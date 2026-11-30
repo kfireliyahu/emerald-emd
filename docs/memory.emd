@@ -5461,6 +5461,16 @@ question: Which words spell a typed format's column, where does a format start i
 answer: A column line is `name: type` then, written in this order and read in any, `to` a format, `found by` a date (`found by date in period`), `in` a unit, `per` another, `scale`, `min`, `max`, `required`, `unique`, and `of` a choice's members, a comma between each, last because a member may hold a space; `—` (or `--`) before a note. The type is written as its English screen word in lower case and read as that or the stored word. A word the type does not take is refused at its place, never dropped. A format starts at a line holding only its name, first or after a blank line; `title` follows only when it is not the name in words. A bare word under a column is that column missing its type. Claims, totals, rollups, row constraints, rule sets, the prose and the pack's hold are carried untouched from the format the text revises and counted in one sentence beside the text, never written into it. Rejected: a line per claim or rollup (a claim's `=` is a computed column's), `note` as a word (a column, format or unit can be called that), the title on every name line. Consequences: a format typed from nothing carries no claim or total until the form or the JSON arguments add one; a column renamed in the text reads as one removed and one added (M65 U7's to tell apart).
 state: live
 
+### D-653
+date: 2026-11-30
+milestone: M65
+scope: plugin
+title: Typed text through the tools: a refusal names its line counted from 1, text beside any other declaration argument is refused, and formats ends with an As text section
+question: How do record_format_rows text: and declare_format text: point a refusal at its line, what may sit beside text, and where does formats put the short text?
+answer: Lines are counted from 1 whichever reader found the problem (U4 counts from 0, the tool adds 1): a row batch's refusal table gains a Line column, a declaration lists line N: per problem or names a refused format with its name line. declare_format text: beside any other declaration argument is refused, naming them; record_format_rows refuses rows with text. formats with a format ends with an As text section, the short spelling in a code block then U4's kept sentence.
+state: live
+affects: ".claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/declare-a-format/SKILL.md\ndocs/plugin.md"
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -7276,6 +7286,15 @@ refs: M65 U4
 state: applied
 answered_by: D-652
 became_unit: M65 U4
+
+### M65 U6 landing proposal: the tools take the same typed text
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-11-30
+body: "M65 U6 built at 74cf482 on worktree-agent-aad9bf9de85aca9c1: record_format_rows and declare_format take text, formats ends with As text (D-653).\n\n```json\n{\"unit\": \"M65 U6\", \"files\": \"src/plugin/tools/formats.ts\\nsrc/plugin/tools/typedTools.test.ts\\nsrc/plugin/server.test.ts\\ndocs/plugin.md\\ndocs/09-decision-log.md\\n.claude/skills/declare-a-format/SKILL.md\\nhosts/claude/skills/declare-a-format/SKILL.md\", \"commit\": \"74cf482\", \"branch\": \"worktree-agent-aad9bf9de85aca9c1\", \"report\": \"record_format_rows text: (in place of rows) reads entries with M65 U1's readTyped, a blank line between, each entry's offered values handed to the same stageRows write; view passes the input view's shape to readTyped so its defaults fill as they do for rows, and the dry run still names what each row took. declare_format text: (in place of the JSON) reads one or several formats with M65 U4's readTypedFormats against the document's formats, then the existing many-format path judges, orders and writes them all or none (declareManyMutation now shares declareSetMutation with the text path). A refusal names its line counted from 1: a Line column in the row refusal table (text problems at their line, write refusals such as a link to no row at the entry's first line), and line N: for a declaration problem or a refused format. Both spellings at once are refused on each tool. formats with a format ends with an As text section: formatText in a code block, then keptSentence. Dry run and commit unchanged per tool (D-573). docs/plugin.md, the declare-a-format skill and its hosts copy show the short spelling; the skill's old claim that two linked formats do not fit in one call is gone. Engine surface budget raised 60k to 60.5k (descriptions trimmed to one clause first). Checks: 10 new tool-layer tests, vitest related (610 tests) green except hosts/claude/plugin.test.ts digest, which is the plugin pin (node scripts/pin-plugin.mjs --plugin), the maintainer's at release; parity, privacy, typecheck, build:plugin, check:package green; ask-cold engine read showed no flag tied to this change. Found: U4's readTypedFormats counts lines from 0 while U1 counts from 1; the tool adds 1 (D-653).\", \"decisions\": [{\"ref\": \"D-653\", \"date\": \"2026-11-30\", \"milestone\": \"M65\", \"title\": \"Typed text through the tools: a refusal names its line counted from 1, text beside any other declaration argument is refused, and formats ends with an As text section\", \"question\": \"How do record_format_rows text: and declare_format text: point a refusal at its line, what may sit beside text, and where does formats put the short text?\", \"answer\": \"Lines are counted from 1 whichever reader found the problem (U4 counts from 0, the tool adds 1): a row batch's refusal table gains a Line column, a declaration lists line N: per problem or names a refused format with its name line. declare_format text: beside any other declaration argument is refused, naming them; record_format_rows refuses rows with text. formats with a format ends with an As text section, the short spelling in a code block then U4's kept sentence.\", \"affects\": \".claude/skills/declare-a-format/SKILL.md\\nhosts/claude/skills/declare-a-format/SKILL.md\\ndocs/plugin.md\"}], \"review_entries\": [], \"follow_ups\": []}\n```"
+refs: M65 U6
+state: applied
+answered_by: D-653
+became_unit: M65 U6
 
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
@@ -20098,14 +20117,18 @@ paths: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/i18n/"
 milestone: M65
 scope: plugin
 title: The tools take the same typed text: `record_format_rows` and `declare_format` gain `text`, and one text declares several formats
-state: in_progress
+landed: 2026-11-30
+decision: D-653
+state: built
 brief: "**Why.** D-649: anything a person can do on a screen, a conversation can do too (D-227), and the same text passing between a person, a model and the app is the point of M65.\n\n**The maintainer's answers, already given (D-649).** `record_format_rows` takes `text` in place of `rows`: entries as M65 U1 reads them, several with a blank line between, an input view's defaults filling by `view` as today. `declare_format` takes `text` in place of its JSON: one format or several, checked together and written all or none, so formats that point at each other need no order. A refusal names the line. The JSON arguments stay; both given is refused. `formats` with a `format` ends with that format's short text (M65 U4's declaration to text), so a model reads the spelling it can write.\n\n**Build.** The two arguments, through the readers of M65 U1 and M65 U4 and the write paths the tools already use: no second check, no new engine write. Dry run and commit behave as each tool does today (D-573). Descriptions stay short (the surface and catalog tests); `docs/plugin.md`; the declare-a-format skill shows the short spelling, in `.claude/skills/` and its copy under `hosts/`. `extend_format text:` is M65 U7's.\n\n**Done.** Tests through the tool layer: three entries from one text; two formats that point at each other from one text; a refusal naming its line; both arguments refused. `src/parity.test.ts` green; `npm run build:plugin` and `npm run check:package`. A release and the plugin's pin are the maintainer's."
-files: "src/plugin/tools/formats.ts\nsrc/plugin/catalog.ts\ndocs/plugin.md\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills"
+files: "src/plugin/tools/formats.ts\nsrc/plugin/tools/typedTools.test.ts\nsrc/plugin/server.test.ts\ndocs/plugin.md\ndocs/09-decision-log.md\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/declare-a-format/SKILL.md"
 blocks: ["M65 U1","M65 U4"]
 taken_by: run-milestone driver
 started: 2026-11-30
-branch: m65-typed-input
+branch: worktree-agent-aad9bf9de85aca9c1
+commit: 74cf482
 paths: "src/plugin/tools/formats.ts\nsrc/plugin/catalog.ts\ndocs/plugin.md\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/"
+report: record_format_rows text: (in place of rows) reads entries with M65 U1's readTyped, a blank line between, each entry's offered values handed to the same stageRows write; view passes the input view's shape to readTyped so its defaults fill as they do for rows, and the dry run still names what each row took. declare_format text: (in place of the JSON) reads one or several formats with M65 U4's readTypedFormats against the document's formats, then the existing many-format path judges, orders and writes them all or none (declareManyMutation now shares declareSetMutation with the text path). A refusal names its line counted from 1: a Line column in the row refusal table (text problems at their line, write refusals such as a link to no row at the entry's first line), and line N: for a declaration problem or a refused format. Both spellings at once are refused on each tool. formats with a format ends with an As text section: formatText in a code block, then keptSentence. Dry run and commit unchanged per tool (D-573). docs/plugin.md, the declare-a-format skill and its hosts copy show the short spelling; the skill's old claim that two linked formats do not fit in one call is gone. Engine surface budget raised 60k to 60.5k (descriptions trimmed to one clause first). Checks: 10 new tool-layer tests, vitest related (610 tests) green except hosts/claude/plugin.test.ts digest, which is the plugin pin (node scripts/pin-plugin.mjs --plugin), the maintainer's at release; parity, privacy, typecheck, build:plugin, check:package green; ask-cold engine read showed no flag tied to this change. Found: U4's readTypedFormats counts lines from 0 while U1 counts from 1; the tool adds 1 (D-653).
 
 ### M65 U7
 milestone: M65
