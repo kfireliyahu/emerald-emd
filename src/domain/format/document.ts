@@ -1135,6 +1135,29 @@ interface Block {
   readonly line: number
 }
 
+/**
+ * **One `column: value` line of a row**, as the row block reads it — or nothing
+ * when the line is not one. Shared with an entry typed on a screen or sent as
+ * text (M65 U1, D-647), so there is one reader of the line and not two: what
+ * `written` holds still goes through `readScalar`, a quoted value being a JSON
+ * string, which is how a text over several lines is written.
+ */
+export interface RowLine {
+  readonly key: string
+  /** The value as written, trimmed and not yet decoded. */
+  readonly written: string
+  /** Where `written` starts in the line: after the colon and the spaces after it. */
+  readonly at: number
+}
+
+export function rowLineOf(text: string): RowLine | undefined {
+  const pair = /^([a-z][a-z0-9_]*):(.*)$/.exec(text)
+  if (pair === null) return undefined
+  const key = pair[1] ?? ''
+  const rest = pair[2] ?? ''
+  return { key, written: rest.trim(), at: key.length + 1 + (rest.length - rest.trimStart().length) }
+}
+
 /** Every row block from `from` onward, or the first line that is not one. */
 function* blocksIn(lines: readonly string[], from: number): Generator<Result<Block, string>> {
   let heading: string | undefined
@@ -1163,20 +1186,20 @@ function* blocksIn(lines: readonly string[], from: number): Generator<Result<Blo
 
     if (text.trim() === '') continue
 
-    const pair = /^([a-z][a-z0-9_]*):(.*)$/.exec(text)
-    if (pair === null || line === 0) {
+    const pair = rowLineOf(text)
+    if (pair === undefined || line === 0) {
       yield err(
         `Line ${String(index + 1)}: expected "### a row's name" or "column: value", got "${text}".`,
       )
       return
     }
 
-    const key = pair[1] ?? ''
+    const key = pair.key
     if (cells.has(key)) {
       yield err(`Line ${String(index + 1)}: ${key} is given twice in one row.`)
       return
     }
-    const value = readScalar((pair[2] ?? '').trim())
+    const value = readScalar(pair.written)
     if (!value.ok) {
       yield err(`Line ${String(index + 1)}: ${value.error}`)
       return
@@ -1848,13 +1871,13 @@ export function readPlaces(text: string): Result<readonly GraphPlace[], string> 
  * covers every string there is with one rule and no dependency, and the common
  * case reads as though nothing were encoded at all, which is the point.
  */
-function writeScalar(text: string): string {
+export function writeScalar(text: string): string {
   const plain =
     text !== '' && text === text.trim() && !/[\n\r]/.test(text) && !text.startsWith('"')
   return plain ? text : JSON.stringify(text)
 }
 
-function readScalar(text: string): Result<string, string> {
+export function readScalar(text: string): Result<string, string> {
   if (!text.startsWith('"')) return ok(text)
   try {
     const value: unknown = JSON.parse(text)

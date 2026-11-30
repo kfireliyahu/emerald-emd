@@ -112,11 +112,12 @@ function tableOf(objects: readonly Record<string, unknown>[]): ReadTable {
   }
 }
 
-function isPlain(value: unknown): value is string | number | boolean | null {
+export function isPlain(value: unknown): value is string | number | boolean | null {
   return value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
 }
 
-function cellOf(value: unknown): ReadCell {
+/** One value of a row's object as a cell — exported for an entry pasted as JSON (M65 U1), read as a file's is. */
+export function cellOf(value: unknown): ReadCell {
   if (value === null || value === undefined) return { kind: 'empty', text: '' }
   if (typeof value === 'string') return value.trim() === '' ? { kind: 'empty', text: value } : { kind: 'text', text: value }
   if (typeof value === 'number') return { kind: 'number', text: String(value), value }

@@ -546,6 +546,7 @@ written out here.
 | D-647 | 2026-11-30 | An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen | M65 |
 | D-648 | 2026-11-30 | Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet | M65 |
 | D-649 | 2026-11-30 | The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other | M65 |
+| D-651 | 2026-11-30 | A typed entry's problems carry a kind and a place: a column nobody typed is said at its entry's first line, an input view's asked defaults are typed and its set ones written beneath, and drafts go back to text in their own order | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1044,6 +1045,33 @@ conversation written against them would break).
 **Consequences.** It helps a model mostly on formats (one call, and smaller: an estimate, not
 measured) and little on rows, which already go as a list in one call. Open: M65 #4, whether a text
 document writes a format's columns in the short spelling too.
+
+## D-651 · 2026-11-30 · A typed entry's problems carry a kind and a place: a column nobody typed is said at its entry's first line, an input view's asked defaults are typed and its set ones written beneath, and drafts go back to text in their own order <a id="d-651"></a>
+
+**Context.** M65 U1 reads typed lines into row drafts with no screen, for the screen (M65 U3) and the
+tool (M65 U6) to share. The brief settled the spelling and the refusals (D-647); four things a reader
+of the result needs were left to the unit.
+
+**Decision.** (M65 U1, `src/domain/format/typed.ts`.) (1) Every problem carries a kind: `value` is
+the engine's sentence about a column that was typed, at its value; `missing` the engine's about a
+required column nobody typed, which has no line of its own and is put at its entry's first line;
+`unknown`, `twice`, `view` and `json` are what only the text gets wrong, at their line. The screen
+chooses when to draw a `missing` one; the reader never holds one back except for the column being
+typed on the unfinished line. (2) On an input view, a default on an asked column is typed into the
+starting text, so deleting it leaves the field empty, as clearing the form's field does; a default
+on a column it does not ask is written beneath what was typed and is never a line. (3) Drafts go back
+to text in each draft's own key order, an empty field as `column: ` with nothing after, and a link a
+form picked by the name its labels give; the starting text is a draft written the same way, so text
+to drafts to text is the same text. (4) What may come next at the cursor is data: a list with the
+range it replaces, or, after a link, a request the caller answers with the target's rows by name
+(`rowSuggestions` turns the answer into suggestions, a list of links gaining one more name).
+
+**Rejected.** A missing column's problem dropped while typing (a row that cannot be added would look
+ready). Merging asked defaults under the text too (a deleted default would come back unseen). A
+draft written in the format's order (a person's order would change on every switch).
+
+**Consequences.** M65 U3 draws `missing` problems where it likes and passes `cursor`; M65 U6 hands
+each entry's `offered` to the write, all entries or none.
 
 ## Related
 

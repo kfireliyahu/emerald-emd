@@ -59,7 +59,7 @@ function isOneDay(kind: string): boolean {
 }
 
 /** A held value as one default: a string, or `true`/`false` — and nothing for a list of several or a `{not}`. */
-function oneValue(held: unknown): string | undefined {
+export function oneValue(held: unknown): string | undefined {
   const one = Array.isArray(held) && held.length === 1 ? (held[0] as unknown) : held
   if (typeof one === 'boolean' || typeof one === 'number') return String(one)
   return typeof one === 'string' ? one : undefined
