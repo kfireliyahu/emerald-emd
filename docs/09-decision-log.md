@@ -543,6 +543,9 @@ written out here.
 | D-644 | 2026-11-26 | A side panel's width is the reader's: its inner edge drags, steps with ← and → and goes back to its default on a double-click; the width is a preference of the machine (`localStorage`, never the document), one for every side panel and one for the wealth lists' pane; between a floor of 360px and a ceiling of half the window | M64 |
 | D-645 | 2026-11-26 | Closing a goal that still holds money asks, at its Close, whether the money was spent: spent, `closeGoal` records the withdrawal of what it holds in each holding (a typed money-out row whose why is *spent on the goal*) and closes it in one write, undoable; not spent, it closes and the money stays held; a goal's panel takes money out beside money in; `close_goals` is the conversation's half | M64 |
 | D-646 | 2026-11-26 | A screen fills the window's width: no page frame, board, roadmap, table, form grid or chart is held narrow by a fixed cap; prose alone keeps its measure, and a chart is drawn at the width it is shown | M64 |
+| D-647 | 2026-11-30 | An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen | M65 |
+| D-648 | 2026-11-30 | Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet | M65 |
+| D-649 | 2026-11-30 | The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -949,6 +952,98 @@ the dashboard's helpers in `src/ui/formats/dashboard.ts` and the refusals of `ma
 **Rejected.** Keeping the Add on the table alone (switching views lost the one action the format
 asks for). A per-view toolbar of its own (three looks for one job). Importing `MessageKey` into the
 domain (the boundary forbids it, and a literal key type checks the same at the call).
+
+## D-647 · 2026-11-30 · An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen <a id="d-647"></a>
+
+**Context.** The maintainer, 2026-11-30, from use outside this repository: shaping a structure by
+filling a form, a field or a column at a time, was slow where typing it would have been quick. He
+pictured an input inside Emerald where a new format is typed as its name and its columns, a computed
+column among them, and a new entry is typed the same way. The session's first answer was a checker
+for the text file in a person's own editor, which was not what he wanted. The forms already keep
+what is typed as text and hand it to one checker (`rowDraft.ts`, `draft.ts`; D-219, D-227), so typed
+lines are one more way to collect the same text, not a second way to write.
+
+**Decision.** (M65. His picks are 1, 4, 5, 6, 7 and 8, and plain lines over braces after seeing
+both; the rest the session's.)
+
+1. **Where.** A Form | Typed switch on every input view (its page and its dashboard block), on New
+   entry and on a format's screen, new or existing. Not a separate kind of input view. Form opens
+   unless Typed was chosen; an input view keeps the choice in its address, so the document carries
+   it, and New entry's and a format's screen's choice is the window's.
+2. **One draft.** Both views sit on the draft the form already keeps and go through the engine's one
+   coercion and one set of declaration problems. Switching loses nothing.
+3. **Plain lines.** An entry is `column: value`, a line each, which is the row block a text document
+   already writes. A format is its name, then a column a line, `name: type` with its words after it,
+   and a computed column as `name = expression`. A pasted JSON object or list is still read.
+4. **English words in every language** (the types, `required`, `unique`, `choice`), so text passes
+   between a person, a model and a file. The suggestion list shows the reader's language beside each.
+5. **Several entries at once.** A blank line starts the next, and Add writes all of them or none.
+   With more than one typed, switching to Form is refused, naming how many.
+6. **A column the input view does not ask** is refused at its line, as the form cannot set it either.
+7. **An existing format** opens as typed text and is changed there, with the refusals changing its
+   columns has today. What the short spelling cannot say is kept, never dropped.
+8. **The word is Typed**, not Text, which is a column type's name on the same screens.
+
+**Rejected.** An editor outside the app with a checker as the only way to type (the session's first
+proposal). Braces, quotes and commas: a missing comma is a mistake that says nothing about the data.
+A separate kind of input view. This is not D-219's rejected paste box, which had no checking and
+stood in the form's place: this checks as you type, suggests, and sits beside the form.
+
+**Consequences.** `src/domain/format/` gains a reader for typed entries and one for typed formats,
+each with its inverse; an input view's address gains its choice. Open: M65 #4 (whether the file
+spells a format the short way too) and M65 #5 (a rename by typing). A list of rows inside a row, and
+fields that apply only for some choices, were raised with this and are open questions of their own.
+
+## D-648 · 2026-11-30 · Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet <a id="d-648"></a>
+
+**Context.** The session proposed a plain text box first, with suggestions and colouring later,
+because suggestions at the cursor are the part that is hard to do well. The maintainer wanted both
+from the start.
+
+**Decision.** (M65 U2.)
+
+1. **A real editor component**, not a text box: an open-source npm dependency, bundled and served by
+   the app itself and loaded on demand as the PDF reader is, so offline holds (D-124) and a person
+   who never types pays nothing. The unit that adds it picks it, judged on suggestions at the
+   cursor, its own undo, an input method, Hebrew inside a left-to-right line, a screen reader, its
+   size and its licence, and records the pick.
+2. **Suggestions at the cursor.** In an entry: the columns not typed yet (required first), a
+   choice's members, a link's rows by name, a date's one-day words. In a format: the types after a
+   name, the words a type takes, the formats a link can point at, a computed line's columns. The
+   keys are `ChoiceField`'s: arrows move, Enter or Tab takes, Esc closes.
+3. **Quiet colouring** (his pick over a code editor's colours): names in strong ink, values in ink,
+   types and words in `ink-secondary`, `negative` only for a problem, whose sentence is said under
+   its line so colour is never the only carrier. A line still being typed is unfinished, not a
+   problem (D-219).
+
+**Rejected.** A plain text box first. An editor built by hand, which is where suggestions at the
+cursor, undo, mixed direction and screen readers go wrong. A code editor's colours, which would be
+an exception to colour carrying meaning.
+
+**Consequences.** The stack gains one dependency, named in `CLAUDE.md` and `docs/02-architecture.md`
+by the unit that adds it.
+
+## D-649 · 2026-11-30 · The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other <a id="d-649"></a>
+
+**Context.** The maintainer asked whether typing helps a model too or only a person. A model
+declares one format a call today, each column an object, and shows a person its proposal in a shape
+the app cannot take back.
+
+**Decision.** (M65 U6, and M65 U7 for `extend_format`.) A conversation types too (D-227).
+`record_format_rows text:` takes entries as the screen does, several with a blank line between and an
+input view's defaults by `view`. `declare_format text:` takes one format or several in one call,
+checked together as a text document's declarations are (D-336), so formats that point at each other
+need no order. `extend_format text:` changes an existing one. A refusal names the line. The JSON
+arguments stay, and both given is refused. `formats` with a format ends with its short text, so a
+model reads the spelling it can write. What a model proposes in a conversation is then text a person
+can paste into the app, and the reverse.
+
+**Rejected.** Text on the screen alone (parity, D-227). Replacing the JSON arguments (every
+conversation written against them would break).
+
+**Consequences.** It helps a model mostly on formats (one call, and smaller: an estimate, not
+measured) and little on rows, which already go as a list in one call. Open: M65 #4, whether a text
+document writes a format's columns in the short spelling too.
 
 ## Related
 

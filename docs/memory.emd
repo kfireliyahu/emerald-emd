@@ -5407,6 +5407,33 @@ answer: As wide as the window leaves it beside the rail and any side panel: page
 state: live
 affects: "src/ui/formats/LinkViews.tsx\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/InputView.tsx\nsrc/ui/formats/ListView.tsx\nsrc/ui/debts/BalanceLine.tsx\nsrc/ui/funds/BalanceChart.tsx\nsrc/ui/theme/tokens.css"
 
+### D-647
+date: 2026-11-30
+milestone: M65
+scope: ui
+title: An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen
+question: A person who thinks in text finds a form slow, a field at a time for an entry and a column at a time for a format. Should Emerald take the same thing typed, and if so where does typing live, in what spelling, and what happens where the form and the typed text cannot agree?
+answer: Yes, as a second view of the same draft, never a second way to write. (1) Where: a Form | Typed switch on every input view (its page and its dashboard block), on New entry and on a format's screen, new or existing; not a separate kind of input view. Form opens unless Typed was chosen; an input view keeps the choice in its address, so the document carries it; New entry's and a format's screen's choice is the window's. (2) One draft: both views sit on the draft the form already keeps as typed text (rowDraft.ts, draft.ts) and go through the engine's one coercion and one set of declaration problems; switching loses nothing. (3) Spelling: plain lines. An entry is `column: value`, a line each, the row block a text document already writes. A format is its name, then a column a line, `name: type` with its words after it, and a computed column as `name = expression`. Never braces, quotes and commas of our own; a pasted JSON object or list is still read. (4) The words of the spelling (the types, required, unique, choice) are English in every language, so text passes between a person, a model and a file; the suggestion list shows the reader's language beside each. (5) A blank line starts the next entry, and Add writes all of them or none. With more than one entry typed, switching to Form is refused, naming how many. (6) On an input view a line for a column the view does not ask is refused at that line, as the form cannot set it either. (7) An existing format opens as typed text and is changed there, with the refusals changing its columns has today; what the short spelling cannot say is kept, never dropped. (8) The switch reads Form | Typed, not Text, which is a column type's name on the same screens. The maintainer's picks, 2026-11-30: 1, 4, 5, 6, 7 and 8, and plain lines over braces after seeing both; the rest the session's. Not D-219's rejected paste box: this checks as you type, suggests, and sits beside the form rather than in its place. Rejected: an editor outside the app with a checker as the only way to type (the session's first proposal; what he wanted is in the app); braces, quotes and commas (a missing comma is a mistake that says nothing about the data); a separate kind of input view.
+state: live
+
+### D-648
+date: 2026-11-30
+milestone: M65
+scope: ui
+title: Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet
+question: Does typed input start as a plain text box, with suggestions and colouring later, and what does colouring mean in an app where colour carries meaning?
+answer: Both are part of it from the start (the maintainer, 2026-11-30), so Typed is drawn by a real editor component, not a text box: an open-source npm dependency bundled and served by the app itself and loaded on demand as the PDF reader is, so offline holds (D-124) and a person who never types pays nothing. The unit that adds it picks it, judged on suggestions at the cursor, its own undo, an input method, Hebrew inside a left-to-right line, a screen reader, its size and its licence, and records the pick. Suggestions come up at the cursor: in an entry, the columns not typed yet (required first), a choice's members, a link's rows by name, a date's one-day words; in a format, the types after a name, the words a type takes, the formats a link can point at, and a computed line's columns. The keys are ChoiceField's: arrows move, Enter or Tab takes, Esc closes. Colouring is quiet (his pick over a code editor's colours): names in strong ink, values in ink, types and words in ink-secondary, negative only for a problem, whose sentence is said under its line so colour is never the only carrier. A line still being typed is unfinished, not a problem (D-219). Rejected: a plain text box first; an editor built by hand, which is where suggestions at the cursor, undo, mixed direction and screen readers go wrong; a code editor's colours, an exception to colour carrying meaning.
+state: live
+
+### D-649
+date: 2026-11-30
+milestone: M65
+scope: plugin
+title: The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other
+question: Is typed text the screen's alone, or a conversation's too, and does it help a model?
+answer: A conversation's too (D-227): `record_format_rows text:` takes entries as the screen does, several with a blank line between and an input view's defaults by `view`; `declare_format text:` takes one format or several in one call, checked together as a text document's declarations are (D-336), so formats that point at each other need no order; `extend_format text:` changes an existing one. A refusal names the line. The JSON arguments stay, and both given is refused. `formats` with a format ends with its short text, so a model reads the spelling it can write. What a model proposes in a conversation is then text a person can paste into the app, and the reverse. It helps a model mostly on formats (one call, and smaller: an estimate, not measured) and little on rows, which already go as a list in one call. Left open: whether a text document writes a format's columns in the short spelling too (M65 #4).
+state: live
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -7544,6 +7571,12 @@ goal: Every screen tells a newcomer what it is for and lets them do its main job
 state: closed
 position: 376
 
+### M65
+title: Typing it: an entry and a format written as typed lines, with suggestions as you type
+goal: A person who thinks in text types instead of filling a form. On every input view and on New entry a Form | Typed switch turns the fields into lines, `column: value`, one a line, with the view's defaults already typed; a blank line starts the next entry and Add writes all of them or none. On a format's screen the same switch turns the columns into a column a line, `name: type` with its words after it, and a computed column as `name = expression`; an existing format opens the same way and is changed there, with the refusals changing its columns has today. Suggestions come up at the cursor (the columns not typed yet, a choice's members, the rows a link can name, the types, a computed line's columns), a problem is said under its line in the engine's own sentence, and the colouring is quiet: names in strong ink, values plain, types lighter, red only for a problem. Form and Typed sit on one draft, so switching loses nothing, and typed text goes through the checks the form goes through, never a second set. The tools take the same text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, and one text declares several formats that point at each other, so what a model proposes in a conversation is what a person can paste into the app, and the reverse. Plain lines, never braces, quotes and commas of our own; a pasted JSON object is still read; the words of the spelling are English in every language. Asked for by the maintainer on 2026-11-30, from use outside this repository (D-647, D-648, D-649). Runs on the branch m65-typed-input until he merges it. Not here: a list of rows inside a row, and fields that apply only for some choices, which are open questions of their own.
+state: planned
+position: 377
+
 <!-- emerald: open_question.format.md -->
 ---
 format: open_question
@@ -7569,6 +7602,10 @@ An open question makes no claim.
 | answer | text |  |  |  | no |  |  |  | The answer in words, for a question settled by a fact rather than a decision — a name turned out to be free, a vendor replied. A question a decision answered names it in `answered_by` instead, and needs no decision made up to hold a fact. |
 
 ## rows
+
+### A list inside a row
+question: Should a row be able to hold a list of rows of another format: typed inside its entry as a small table, kept in order, written and exported with it, and needing no name of their own (a recipe and its steps, an invoice and its lines)? Today the two are separate formats joined by a link, written one after the other, and a text document needs a unique name on anything pointed at (D-241). The model lacks three things for it: a row that belongs to another, an order among them, and a way to point at a row with no name. The maintainer's to answer first: is the list deleted with its row or the delete refused while it has any; is the list also a place of its own; what a row of it is called on screen (part, line, item). After M65.
+state: open
 
 ### A second person's document
 question: Now that a second person may keep a real ledger document, must her .emd keep opening across schema changes — a migration for every changed table — where until now the maintainer was the only user and old documents were never converted? Asked before any M59 unit changes a table.
@@ -7607,6 +7644,10 @@ answer: The dry-run half is answered and built: D-569 (2026-11-10) settled it an
 ### Engine server on its own
 question: Should the engine-only MCP server ship as its own download, as typed memory for AI sessions, and is it the development pack (M27) that sells it rather than general chat memory?
 opened_by: D-284
+state: open
+
+### Fields for some choices
+question: Should a column be able to say it applies only when a choice column is one of these members, with forms and tables drawing only the fields that apply (a payment's last four digits only when its method is card)? The check half exists: `required only when` (D-259). Missing: a column that is optional within its choice, the setting on a column, and screens that follow it; a form draws every field today. The maintainer's to answer first: switching the choice clears what no longer applies, or keeps it hidden. After M65.
 state: open
 
 ### Funds as rows
@@ -8016,6 +8057,16 @@ state: open
 
 ### M64 Q93
 question: The formats index (#/formats) on the synthetic year is over its density budget at base and after M64 F70 alike: words 201 > 45, actions 35 > 22, screens 1.9 > 1 (its limits look measured on a document with few formats). Should its limits be re-measured per document, or the index redesigned to fit them?
+state: open
+
+### M65 #4
+question: Should a text document write a format's columns in the short line spelling too (a column a line, `name: type` and its words), in place of its column table, so the file, the screen and the tools share one spelling of a format? Today the file keeps the table (`artefact.ts`), and two spellings of one declaration are two things to keep in step. Not needed to build M65.
+opened_by: D-649
+state: open
+
+### M65 #5
+question: Should changing a column's name in typed text rename the column, keeping its rows? Typed text cannot tell a rename from one column dropped and another added, so M65 U7 reads it as drop and add and refuses it when the old column holds rows, pointing at Form for a rename. Wanted otherwise: a way to say a rename in the text. The maintainer's, before M65 U7 lands.
+opened_by: D-647
 state: open
 
 ### Many-valued link
@@ -19913,6 +19964,73 @@ commit: 20cc5c5
 paths: "src/ui/screens/Plan.tsx\nsrc/ui/plan/\nsrc/ui/fixed/"
 report: Plan rebuilt as the report (D-621). The answer first: net pay and what the bills take first in one lede sentence that says whether every shekel has a job; to split as the one display figure; a waiting strip (record this month's deposit or payment, charges that look like bills, money with no job, no net pay); net pay and cushion tiles that open their panels; the split's bar (no gradients, whole-unit labels, Esc cancels a drag) over each bucket as a PlanAgainst meter against the month held against, in two columns; the bills as a data table with the role a popover in place. Side panel: a bucket's editor (name, for, how much, keep size, counts as, up/down, split, remove asking at its button with Keep focused and Esc scoped), a bill's form (with It ended and Stop tracking asking at its button), net pay's basis, the cushion, the bill candidates, the plan's months, a new bucket. Plan delete asks in a popover at the menu button naming the plan. Probe: 779->272 words, 4->7 blocks, 117->31 actions, 5->0 primaries, 10->7 type sizes, 15 colours (16 dark), 3.5->2.4 windows, 0 under AA, light/dark/Hebrew; budget exits 0. Kit: PlanAgainst gains optional line fields mark and unknown only. Found, not changed: the shell's waiting notice and Button size sm draw 13px, off the ramp, and cost every non-Home route one of its seven type sizes. Not done: the bar does not mirror in Hebrew (it never did); unmeasured buckets are counted, not named.
 
+### M65 U1
+milestone: M65
+scope: engine
+title: Typed entries, read and checked: lines into row drafts, a problem at its line, and what may come next at the cursor
+state: planned
+brief: "**Why.** M65 lets a person type an entry instead of filling a form (D-647). This is the half with no screen: pure functions in `src/domain/format/`, so the screen (M65 U3) and the tool (M65 U6) read the same text the same way.\n\n**The maintainer's answers, already given (D-647).** Plain lines, `column: value`, one a line: the row block a text document already writes (`document.ts`), so reuse its reader and never write a second one. A blank line starts the next entry. A pasted JSON object, or a list of them, is read too (`jsonRows.ts`'s cells). No braces, quotes or commas of our own. On an input view a line for a column the view does not ask is refused at that line. Add writes all entries or none.\n\n**Build.** (1) Text to row drafts: each entry a `RowDraft` (`rowDraft.ts`), every value the text as typed, with the line and span each column came from. Money and a quantity take what the row block takes; a text value over several lines is written as the text document writes it. (2) Problems: the engine's own `coerceRow`, never a second check. Each problem carries its entry, line and span and the engine's sentence unchanged. A line that names no column of the format is a problem at that line, and so is a column typed twice in one entry. Given an input view (`inputView.ts`), a line for a column it does not ask is a problem at that line saying the view sets it or leaves it out. A line still being typed (a name with no value, the cursor on it) is unfinished, not a problem (D-219). (3) The starting text of an input view: its asked fields in order, a line each, its asked defaults typed, a one-day word (`today`) kept as the word; with no input view, the columns New entry asks, required first. (4) What may come next at a cursor position, as data a screen draws: at a line's start the columns not typed yet, required first; after a choice column its members; after a yes/no its two words; after a link column a request the caller answers with the target's rows by name (the domain reads nothing); after a date the one-day words. Each suggestion carries what to insert and a label. (5) Drafts to text, so Form to Typed loses nothing: text to drafts to text is the same text for anything this wrote.\n\n**Done.** Tests beside the files on a declared format with every column type, Hebrew values included, several entries, and each refusal above. `src/domain/format/` still imports nothing from React, sql.js, the DOM or the ledger (`boundary.test.ts`). No screen, no tool, no dependency. Test examples are neutral (a task, a recipe, a card charge), never from a real document."
+files: "src/domain/format/document.ts\nsrc/domain/format/rowDraft.ts\nsrc/domain/format/row.ts\nsrc/domain/format/inputView.ts\nsrc/domain/format/jsonRows.ts\nsrc/domain/format/completion.ts"
+paths: "src/domain/format/typedRows.ts\nsrc/domain/format/typedRows.test.ts\nsrc/domain/format/document.ts"
+
+### M65 U2
+milestone: M65
+scope: ui
+title: The typed editor in the kit: bundled, loaded when first shown, quiet colouring, suggestions at the cursor and a problem under its line
+state: planned
+brief: "**Why.** D-648: suggestions and colouring are part of typing from the start, so Typed needs a real editor component, not a text box. This unit adds it to the kit with a specimen; no screen uses it yet.\n\n**The maintainer's answers, already given (D-648).** Quiet colouring, not a code editor's colours: names in strong ink, values in ink, types and words in `ink-secondary`, `negative` only for a problem, and the problem's sentence under its line, so colour is never the only carrier. Suggestions come up at the cursor.\n\n**Build.** Pick an open-source editor component: an npm dependency bundled by Vite and served by the app itself, loaded with a dynamic import only when an editor is first shown (as the PDF reader is), so the first paint and offline are untouched: no font link, no CDN, no request (`electron/network.test.ts` stays green). Judge the pick on: suggestions anchored at the cursor, its own undo and redo, an input method, Hebrew inside a left-to-right line (a value's direction from its first strong letter), a screen reader (the field has a name, a suggestion is announced, a problem can be reached), its size when loaded, and a licence AGPL-3.0 can carry. Record the pick, its size and why as a decision row and log entry, describing what was rejected by its kind. Wrap it as one kit component in `src/ui/components/` that takes: the text and a change handler, a function from text and cursor to suggestions, a list of problems each with a line, a span and a sentence, and spans to mark as a name, a value or a word. It knows nothing of formats. Type is `--font-mono` at the body step; every colour, size and duration a token (`tokens.css`); square; no shadow but `--shadow-pop` on the suggestion list. Keys: arrows move in the list, Enter or Tab takes, Esc closes it (ChoiceField's); with no list open Tab moves focus on and never traps, and Esc is left to whatever holds the field. Under reduced motion nothing animates. A specimen on `#/specimen` in each state: empty, typed, a suggestion list open, a problem, Hebrew values, in light and dark.\n\n**Not here.** No knowledge of formats, no screen wired.\n\n**Done.** The specimen in light, dark and a Hebrew window; `npm run probe:screens` on the specimen route clean for contrast and names; typecheck and the related tests; the Stack line in `CLAUDE.md` and `docs/02-architecture.md` name the dependency. A dependency is a broad change: run the full suite once."
+files: "src/ui/components/ChoiceField.tsx\nsrc/ui/screens/specimens.tsx\nsrc/ui/theme/tokens.css\nelectron/network.test.ts\nvite.config.ts\npackage.json"
+paths: "package.json\npackage-lock.json\nvite.config.ts\nsrc/ui/components/TypedEditor.tsx\nsrc/ui/screens/specimens.tsx\nsrc/ui/theme/tokens.css\nCLAUDE.md\ndocs/02-architecture.md"
+
+### M65 U3
+milestone: M65
+scope: ui
+title: Form | Typed on an input view and on New entry: entries typed a line a column, a blank line between them, and Add writes all or none
+state: planned
+brief: "**Why.** The first place a person types (D-647), on the reader of M65 U1 and the editor of M65 U2.\n\n**The maintainer's answers, already given (D-647, D-648).** A Form | Typed switch on every input view, on its page and on its dashboard block, and on New entry. The word is Typed, never Text (a column type's name on the same screens). Form opens unless Typed was chosen. An input view keeps the choice in its address, beside its fields, defaults and widths (D-536, D-596), so the document carries it; New entry's choice is the window's (`localStorage`, per format). Both sit on one draft, so switching keeps what was typed. A blank line starts the next entry; Add writes all of them or none, and Just added lists each with its Undo. With more than one entry typed, switching to Form is refused in one sentence naming how many. A line for a column the view does not ask is refused at that line. After Add the text goes back to the view's starting text.\n\n**Build.** The switch is the screen's own control for two views of one thing, in the form's existing bar, not a second level of tabs. In Typed: M65 U2's editor fed by M65 U1 (starting text, problems, suggestions), with a link's rows read the way the form's ChoiceField reads them. The Adds as line, Add and Just added stay as they are; Add is off while a problem stands, as on the form. The conversation half: `arrange_views` sets and clears an input view's Typed the way it sets `widths`, and `src/parity.test.ts` stays green. No new engine write: entries go in through the path the form uses. Every word through `t()`, Hebrew included, and a `term` row for Form | Typed (named by D-647). A document's value drawn outside the editor goes in `Bidi`.\n\n**Stop and ask** if a dashboard block is too small to type in at the type ramp's body step, rather than shrinking the type.\n\n**Done.** On the demo document: an input view in Typed adds three entries at once; a wrong choice is said under its line and Add stays off; Form to Typed and back keeps the values; the switch back is refused with two entries typed; the choice survives save and reopen. Light, dark and Hebrew; the routes touched stay inside `docs/redesign/budget.json`; `npm run check:tours`, since it touches `src/ui/`."
+files: "src/ui/formats/InputView.tsx\nsrc/ui/formats/InputBlock.tsx\nsrc/ui/formats/inputForm.ts\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/addressFilter.ts\nsrc/domain/format/inputView.ts\nsrc/plugin/tools/views.ts"
+blocks: ["M65 U1","M65 U2"]
+paths: "src/ui/formats/InputView.tsx\nsrc/ui/formats/InputBlock.tsx\nsrc/ui/formats/inputForm.ts\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/addressFilter.ts\nsrc/domain/format/inputView.ts\nsrc/plugin/tools/views.ts\nsrc/i18n/"
+
+### M65 U4
+milestone: M65
+scope: engine
+title: Typed formats, read and checked: a column a line into a format's draft and back, a problem at its line, and what may come next
+state: planned
+brief: "**Why.** The format half of D-647 with no screen: typed text into the draft the form already fills (`draft.ts`), and a declaration back into text, so the screens (M65 U5, M65 U7) and the tools (M65 U6) share one reader.\n\n**The maintainer's answers, already given (D-647).** Plain lines: the format's name on a line, then a column a line, `name: type` with its words after it (required, unique, a choice's members, a unit, bounds, a decimal's scale, the format a link points at, a note), and a computed column as `name = expression` in the grammar computed columns already have (D-334). No braces, quotes or commas of our own. The words are English in every language: read the stored word and the English screen word (`TYPE_WORDS` in `vocabulary.ts`), write the English screen word, and give each suggestion a key the screen can show in the reader's language beside it. Never translate what is typed.\n\n**Build.** (1) Text to a `FormatDraft`, with the line and span of each column and each word; several formats in one text, each starting at its name line. (2) Problems are `declarationProblems`' own (each already carries a column index), placed on their line and checked across every format in the text, as a text document checks its declarations together (D-336), so two formats that point at each other read in either order. A line that reads as nothing is a problem at that line saying what a column line looks like. A line still being typed is unfinished, not a problem. (3) What may come next at a cursor position, as data: after a name the types; after a type only the words that type takes (no unit on money, D-219); after a link the document's formats and the ones in this text; in a computed line this format's columns and totals. (4) A declaration to text, deterministic and tested both ways: text to draft to declaration to text is the same text for anything this wrote. (5) What the short spelling does not say (claims, rollups, row constraints, rule sets, the prose): either a line of its own carrying the one sentence it already has in a `.format.md` (`artefact.ts`), or kept untouched and counted in one line ('3 claims and 1 rollup are kept as they are'). Never dropped; say in the report which you chose for each.\n\n**Done.** Tests on the development pack's own declarations and on `fixtures/synthetic/*.format.md`: each goes to text and back to an equal declaration. `boundary.test.ts` green. No screen, no tool. Test examples are neutral (a task, a recipe and its ingredients), never from a real document."
+files: "src/domain/format/draft.ts\nsrc/domain/format/declaration.ts\nsrc/domain/format/artefact.ts\nsrc/domain/format/vocabulary.ts\nsrc/domain/format/derived.ts\nsrc/domain/format/formula.ts"
+paths: "src/domain/format/typedFormat.ts\nsrc/domain/format/typedFormat.test.ts\nsrc/domain/format/draft.ts\nsrc/domain/format/vocabulary.ts"
+
+### M65 U5
+milestone: M65
+scope: ui
+title: Form | Typed on the new-format screen: a format typed a column a line, with the plan before the button unchanged
+state: planned
+brief: "**Why.** The screen the maintainer first pictured (D-647): a new format typed as its name and a column a line, on M65 U4's reader and M65 U2's editor.\n\n**The maintainer's answers, already given (D-647, D-648).** A Form | Typed switch on the new-format screen; Form opens unless Typed was chosen, and the choice is the window's (`localStorage`). Both sit on the one draft (`draft.ts`), so switching keeps what was typed. Suggestions: after a name the types, after a type its words, after a link the document's formats, in a computed line the columns; each word shown with the reader's language beside it, the typed word English. Quiet colouring. A problem under its line.\n\n**Build.** The switch on New format (Start empty); the plan before the button, the refusals in `negative` and Save off while anything is refused all stay as they are (D-219). A second format's name line in the same text is refused at that line here: this screen makes one format (several in one text is the tool's, M65 U6). Every word through `t()`, Hebrew included.\n\n**Done.** On the demo document: a format with a choice, a link, a number with bounds and a computed column typed and saved, then its table opens with those columns; a misspelt type is said under its line and Save stays off; Form to Typed and back keeps the columns. Light, dark and Hebrew; the route stays inside `docs/redesign/budget.json`; `npm run check:tours`."
+files: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/ui/formats/typePicker.ts\nsrc/domain/format/draft.ts"
+blocks: ["M65 U2","M65 U4"]
+paths: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/i18n/"
+
+### M65 U6
+milestone: M65
+scope: plugin
+title: The tools take the same typed text: `record_format_rows` and `declare_format` gain `text`, and one text declares several formats
+state: planned
+brief: "**Why.** D-649: anything a person can do on a screen, a conversation can do too (D-227), and the same text passing between a person, a model and the app is the point of M65.\n\n**The maintainer's answers, already given (D-649).** `record_format_rows` takes `text` in place of `rows`: entries as M65 U1 reads them, several with a blank line between, an input view's defaults filling by `view` as today. `declare_format` takes `text` in place of its JSON: one format or several, checked together and written all or none, so formats that point at each other need no order. A refusal names the line. The JSON arguments stay; both given is refused. `formats` with a `format` ends with that format's short text (M65 U4's declaration to text), so a model reads the spelling it can write.\n\n**Build.** The two arguments, through the readers of M65 U1 and M65 U4 and the write paths the tools already use: no second check, no new engine write. Dry run and commit behave as each tool does today (D-573). Descriptions stay short (the surface and catalog tests); `docs/plugin.md`; the declare-a-format skill shows the short spelling, in `.claude/skills/` and its copy under `hosts/`. `extend_format text:` is M65 U7's.\n\n**Done.** Tests through the tool layer: three entries from one text; two formats that point at each other from one text; a refusal naming its line; both arguments refused. `src/parity.test.ts` green; `npm run build:plugin` and `npm run check:package`. A release and the plugin's pin are the maintainer's."
+files: "src/plugin/tools/formats.ts\nsrc/plugin/catalog.ts\ndocs/plugin.md\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills"
+blocks: ["M65 U1","M65 U4"]
+paths: "src/plugin/tools/formats.ts\nsrc/plugin/catalog.ts\ndocs/plugin.md\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/"
+
+### M65 U7
+milestone: M65
+scope: ui
+title: An existing format as typed text: opened, changed and saved with the refusals changing its columns has today
+state: planned
+brief: "**Why.** D-647 (7): a format a person already has opens as typed text and is changed there, in the app and in a conversation.\n\n**The maintainer's answers, already given (D-647, D-649).** The Form | Typed switch on an existing format's screen; the text is M65 U4's declaration to text. Saving shows the plan before the button (what is added, retyped, dropped) and the refusals changing its columns has today: a column that holds data dropped, an optional one made required, a unit changed (D-214). What the short spelling cannot say is kept, never dropped. In a conversation `extend_format` takes `text` likewise.\n\n**Build.** The switch where a format's columns are edited today; the same reconciler plan and refusals, with a refusal that belongs to one column drawn under that column's line. A pack's format (`owner.ts`): its own columns are drawn and a change to one is refused at its line; a column a person added is theirs to change. A format's name is not editable (D-219): a changed name line is refused. A line whose column name changed reads as one column dropped and one added, so it is refused when the old one holds rows, and the refusal says a rename is done in Form. `extend_format text:` through the same reader, dry run as today (D-573), with its tests and `src/parity.test.ts` green. Every word through `t()`.\n\n**Stop and ask** if M65 #5 (a rename by typing) is still open and the unit cannot be finished without it; otherwise build the drop-and-add reading above.\n\n**Done.** On the demo document: a column added and one retyped by typing, with the plan shown before Save; dropping a column that holds rows refused at its line; a format with claims keeps them after a typed change. Light, dark and Hebrew; budget; `npm run check:tours`; `npm run build:plugin`."
+files: "src/ui/formats/ShapePanel.tsx\nsrc/ui/formats/shape.ts\nsrc/domain/format/owner.ts\nsrc/plugin/tools/formats.ts"
+blocks: ["M65 U5","M65 U6"]
+paths: "src/ui/formats/ShapePanel.tsx\nsrc/ui/formats/shape.ts\nsrc/plugin/tools/formats.ts\nsrc/i18n/"
+
 <!-- emerald: views.md -->
 ---
 emerald: views
@@ -20064,12 +20182,12 @@ title: line
 emerald: changed
 ---
 
-decision: 2026-11-26
+decision: 2026-11-30
 finding: 2026-10-22
 inbox: 2026-11-26
-milestone: 2026-11-26
-open_question: 2026-11-26
+milestone: 2026-11-30
+open_question: 2026-11-30
 review_entry: 2026-11-26
 rule: 2026-11-26
 term: 2026-11-23
-unit: 2026-11-26
+unit: 2026-11-30
