@@ -5471,6 +5471,16 @@ answer: Lines are counted from 1 whichever reader found the problem (U4 counts f
 state: live
 affects: ".claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/declare-a-format/SKILL.md\ndocs/plugin.md"
 
+### D-654
+date: 2026-11-30
+milestone: M65
+scope: ui
+title: Form or Typed on a screen: an input view keeps Typed in its address as input:typed=true, set by arrange_views typed; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several
+question: How does the Form or Typed switch behave on an input view, its block and New entry, where D-647 left it to the unit: where the choice is kept, when problems are drawn, how Add is pressed, what the switch is, and where New entry goes after Add?
+answer: An input view keeps the choice in its address as input:typed=true beside width: (absent is Form); arrange_views view:saved kind:input typed:true|false sets and clears it. New entry's is localStorage fc-entry-way:<format>. Before Add, a column nobody typed and an empty line are held back; everything else is said under its line as typed, and Add is off while anything drawn stands. Add reads the text whole, judges each entry by the form's judge (judgeEntry, or stageInput on a block), says what that refuses at its entry's line, and writes all in one transaction. Ctrl+Enter adds, Enter starts a line. The switch is the platform's radio pair drawn as two square words (one Tab stop), not drawn on an input view still being made. New entry's Add opens the one entry written, or goes back to where it was opened from with several. A one-column dashboard block keeps Typed (29 characters a line at 1440px, 17 at 1024px) without the how-to line.
+state: live
+affects: "docs/plugin.md\ndocs/04-data-model.md"
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -7277,6 +7287,15 @@ refs: M64 U9
 state: applied
 answered_by: D-621
 became_unit: M64 U9
+
+### M65 U3 landing: Form | Typed on input views, their blocks and New entry (D-654)
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-11-30
+body: "M65 U3 built at c9d37e2 on worktree-agent-ae11ca787772618cc (claimed on m65-typed-input, so land with other_branch). The term row for Form | Typed is in the builder's report to the driver, for the driver to write.\n\n```json\n{\"unit\": \"M65 U3\", \"files\": \"src/ui/formats/InputView.tsx, src/ui/formats/InputBlock.tsx, src/ui/formats/EntryView.tsx, src/ui/screens/FormatRows.tsx, src/ui/formats/FormTypedSwitch.tsx, src/ui/formats/TypedEntries.tsx, src/ui/formats/TypedNewEntry.tsx, src/ui/formats/typedEntries.ts, src/ui/formats/useTypedEntries.ts, src/ui/formats/entryWay.ts, src/ui/formats/addressFilter.ts, src/ui/formats/inputForm.ts, src/domain/format/inputView.ts, src/plugin/tools/views.ts, src/ui/components/TypedEditor.tsx, src/ui/components/typedEditorView.ts, src/i18n/en/formats.ts, src/i18n/he/formats.ts, docs/plugin.md, docs/04-data-model.md\", \"commit\": \"c9d37e2\", \"branch\": \"worktree-agent-ae11ca787772618cc\", \"report\": \"Form | Typed is on every saved input view's page and dashboard block, and on New entry. Typed is M65 U2's TypedEditor fed by M65 U1's reader: names and values marked, each problem said under its line, suggestions at the cursor (columns not typed yet with their type and required in the reader's language, a choice's members, a link's rows by name with their title). Before Add a column nobody typed and an empty line are held back; Add is off while a drawn problem stands; pressed, every entry is judged by the form's own judge (judgeEntry on the page and New entry, stageInput on the block) and all are written in one transaction or none. Just added lists each with Undo; the text goes back to the view's starting text. Ctrl+Enter adds. Switching keeps the one draft both ways; Form is refused in one sentence naming how many when more than one entry is typed; a line for a column the view does not ask is refused at that line. An input view keeps Typed in its address as input:typed=true; arrange_views kind:input takes typed:true|false (tests in src/plugin/tools/inputView.test.ts, round-trip through a text document). New entry's choice is localStorage per format; its Add opens the one entry written, or goes back to the list with several. The switch is a native radio pair (one tab stop, not counted as two actions) and is not drawn on an input view still being made. Dashboard block: kept Typed at one column wide; measured at the body step 29 characters a line in a 1440px window, 17 in a 1024px one (longer lines wrap); the how-to line is left off the block. Checked in the browser on a copy of the custom demo document with a choice column added: three entries added at once, a wrong choice said under its line with Add off, Form to Typed and back keeps values, Form refused with three typed, block Add of two, New entry Add of two. probe:screens light, dark and Hebrew clean; entry/new, input and dashboard routes inside budget.json; check:tours green; related tests, privacy, parity, typecheck green. The engine-only tool size bound in server.test.ts goes to 60.5k for typed. Not run: scripts/ask-cold.mjs (one boolean parameter added to arrange_views). Save and reopen checked through a text document in the tool test, not in the desktop shell.\", \"decisions\": [{\"ref\": \"D-654\", \"date\": \"2026-11-30\", \"milestone\": \"M65\", \"title\": \"Form or Typed on a screen: an input view keeps Typed in its address as input:typed=true, set by arrange_views typed; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several\", \"question\": \"How does the Form or Typed switch behave on an input view, its block and New entry, where D-647 left it to the unit: where the choice is kept, when problems are drawn, how Add is pressed, what the switch is, and where New entry goes after Add?\", \"answer\": \"An input view keeps the choice in its address as input:typed=true beside width: (absent is Form); arrange_views view:saved kind:input typed:true|false sets and clears it. New entry's is localStorage fc-entry-way:<format>. Before Add, a column nobody typed and an empty line are held back; everything else is said under its line as typed, and Add is off while anything drawn stands. Add reads the text whole, judges each entry by the form's judge (judgeEntry, or stageInput on a block), says what that refuses at its entry's line, and writes all in one transaction. Ctrl+Enter adds, Enter starts a line. The switch is the platform's radio pair drawn as two square words (one Tab stop), not drawn on an input view still being made. New entry's Add opens the one entry written, or goes back to where it was opened from with several. A one-column dashboard block keeps Typed (29 characters a line at 1440px, 17 at 1024px) without the how-to line.\", \"affects\": \"docs/plugin.md\\ndocs/04-data-model.md\"}], \"review_entries\": [], \"follow_ups\": []}\n```"
+refs: M65 U3
+state: applied
+answered_by: D-654
+became_unit: M65 U3
 
 ### M65 U4 built: typed formats, read and checked
 from: F:/projects/emerald/docs/memory.emd
@@ -12356,6 +12375,17 @@ screen_hebrew: פק"מ
 scope: ledger
 shown_in: screen
 appears: screen 2 in 1 file (savings/labels 2)
+state: live
+
+### Form | Typed
+means: The switch on an input view's page and dashboard block, and on New entry, between the form's fields and entries typed a line a column with a blank line between them. Both sit on one draft, so switching keeps what was typed. Form opens unless Typed was chosen: an input view keeps the choice in its address (`input:typed=true`); New entry's choice belongs to the window.
+not: Not a second level of tabs, and not a kind of input view.
+rejected: Text (a column type's name on the same screens)
+code_word: `FormTypedSwitch`, `EntryWay`
+screen_hebrew: טופס | הקלדה
+named_by: D-647
+scope: app
+shown_in: screen
 state: live
 
 ### Format
@@ -20078,14 +20108,18 @@ report: Built the kit's TypedEditor (src/ui/components/TypedEditor.tsx). It is d
 milestone: M65
 scope: ui
 title: Form | Typed on an input view and on New entry: entries typed a line a column, a blank line between them, and Add writes all or none
-state: in_progress
+landed: 2026-11-30
+decision: D-654
+state: built
 brief: "**Why.** The first place a person types (D-647), on the reader of M65 U1 and the editor of M65 U2.\n\n**The maintainer's answers, already given (D-647, D-648).** A Form | Typed switch on every input view, on its page and on its dashboard block, and on New entry. The word is Typed, never Text (a column type's name on the same screens). Form opens unless Typed was chosen. An input view keeps the choice in its address, beside its fields, defaults and widths (D-536, D-596), so the document carries it; New entry's choice is the window's (`localStorage`, per format). Both sit on one draft, so switching keeps what was typed. A blank line starts the next entry; Add writes all of them or none, and Just added lists each with its Undo. With more than one entry typed, switching to Form is refused in one sentence naming how many. A line for a column the view does not ask is refused at that line. After Add the text goes back to the view's starting text.\n\n**Build.** The switch is the screen's own control for two views of one thing, in the form's existing bar, not a second level of tabs. In Typed: M65 U2's editor fed by M65 U1 (starting text, problems, suggestions), with a link's rows read the way the form's ChoiceField reads them. The Adds as line, Add and Just added stay as they are; Add is off while a problem stands, as on the form. The conversation half: `arrange_views` sets and clears an input view's Typed the way it sets `widths`, and `src/parity.test.ts` stays green. No new engine write: entries go in through the path the form uses. Every word through `t()`, Hebrew included, and a `term` row for Form | Typed (named by D-647). A document's value drawn outside the editor goes in `Bidi`.\n\n**Stop and ask** if a dashboard block is too small to type in at the type ramp's body step, rather than shrinking the type.\n\n**Done.** On the demo document: an input view in Typed adds three entries at once; a wrong choice is said under its line and Add stays off; Form to Typed and back keeps the values; the switch back is refused with two entries typed; the choice survives save and reopen. Light, dark and Hebrew; the routes touched stay inside `docs/redesign/budget.json`; `npm run check:tours`, since it touches `src/ui/`."
-files: "src/ui/formats/InputView.tsx\nsrc/ui/formats/InputBlock.tsx\nsrc/ui/formats/inputForm.ts\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/addressFilter.ts\nsrc/domain/format/inputView.ts\nsrc/plugin/tools/views.ts"
+files: src/ui/formats/InputView.tsx, src/ui/formats/InputBlock.tsx, src/ui/formats/EntryView.tsx, src/ui/screens/FormatRows.tsx, src/ui/formats/FormTypedSwitch.tsx, src/ui/formats/TypedEntries.tsx, src/ui/formats/TypedNewEntry.tsx, src/ui/formats/typedEntries.ts, src/ui/formats/useTypedEntries.ts, src/ui/formats/entryWay.ts, src/ui/formats/addressFilter.ts, src/ui/formats/inputForm.ts, src/domain/format/inputView.ts, src/plugin/tools/views.ts, src/ui/components/TypedEditor.tsx, src/ui/components/typedEditorView.ts, src/i18n/en/formats.ts, src/i18n/he/formats.ts, docs/plugin.md, docs/04-data-model.md
 blocks: ["M65 U1","M65 U2"]
 taken_by: run-milestone driver
 started: 2026-11-30
-branch: m65-typed-input
+branch: worktree-agent-ae11ca787772618cc
+commit: c9d37e2
 paths: "src/ui/formats/InputView.tsx\nsrc/ui/formats/InputBlock.tsx\nsrc/ui/formats/inputForm.ts\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/addressFilter.ts\nsrc/domain/format/inputView.ts\nsrc/plugin/tools/views.ts\nsrc/i18n/"
+report: Form | Typed is on every saved input view's page and dashboard block, and on New entry. Typed is M65 U2's TypedEditor fed by M65 U1's reader: names and values marked, each problem said under its line, suggestions at the cursor (columns not typed yet with their type and required in the reader's language, a choice's members, a link's rows by name with their title). Before Add a column nobody typed and an empty line are held back; Add is off while a drawn problem stands; pressed, every entry is judged by the form's own judge (judgeEntry on the page and New entry, stageInput on the block) and all are written in one transaction or none. Just added lists each with Undo; the text goes back to the view's starting text. Ctrl+Enter adds. Switching keeps the one draft both ways; Form is refused in one sentence naming how many when more than one entry is typed; a line for a column the view does not ask is refused at that line. An input view keeps Typed in its address as input:typed=true; arrange_views kind:input takes typed:true|false (tests in src/plugin/tools/inputView.test.ts, round-trip through a text document). New entry's choice is localStorage per format; its Add opens the one entry written, or goes back to the list with several. The switch is a native radio pair (one tab stop, not counted as two actions) and is not drawn on an input view still being made. Dashboard block: kept Typed at one column wide; measured at the body step 29 characters a line in a 1440px window, 17 in a 1024px one (longer lines wrap); the how-to line is left off the block. Checked in the browser on a copy of the custom demo document with a choice column added: three entries added at once, a wrong choice said under its line with Add off, Form to Typed and back keeps values, Form refused with three typed, block Add of two, New entry Add of two. probe:screens light, dark and Hebrew clean; entry/new, input and dashboard routes inside budget.json; check:tours green; related tests, privacy, parity, typecheck green. The engine-only tool size bound in server.test.ts goes to 60.5k for typed. Not run: scripts/ask-cold.mjs (one boolean parameter added to arrange_views). Save and reopen checked through a text document in the tool test, not in the desktop shell.
 
 ### M65 U4
 milestone: M65
@@ -20107,10 +20141,13 @@ report: typedFormat.ts, no screen and no tool. readTypedFormats(text, {existing,
 milestone: M65
 scope: ui
 title: Form | Typed on the new-format screen: a format typed a column a line, with the plan before the button unchanged
-state: planned
+state: in_progress
 brief: "**Why.** The screen the maintainer first pictured (D-647): a new format typed as its name and a column a line, on M65 U4's reader and M65 U2's editor.\n\n**The maintainer's answers, already given (D-647, D-648).** A Form | Typed switch on the new-format screen; Form opens unless Typed was chosen, and the choice is the window's (`localStorage`). Both sit on the one draft (`draft.ts`), so switching keeps what was typed. Suggestions: after a name the types, after a type its words, after a link the document's formats, in a computed line the columns; each word shown with the reader's language beside it, the typed word English. Quiet colouring. A problem under its line.\n\n**Build.** The switch on New format (Start empty); the plan before the button, the refusals in `negative` and Save off while anything is refused all stay as they are (D-219). A second format's name line in the same text is refused at that line here: this screen makes one format (several in one text is the tool's, M65 U6). Every word through `t()`, Hebrew included.\n\n**Done.** On the demo document: a format with a choice, a link, a number with bounds and a computed column typed and saved, then its table opens with those columns; a misspelt type is said under its line and Save stays off; Form to Typed and back keeps the columns. Light, dark and Hebrew; the route stays inside `docs/redesign/budget.json`; `npm run check:tours`."
 files: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/ui/formats/typePicker.ts\nsrc/domain/format/draft.ts"
 blocks: ["M65 U2","M65 U4"]
+taken_by: run-milestone driver
+started: 2026-11-30
+branch: m65-typed-input
 paths: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/i18n/"
 
 ### M65 U6
@@ -20298,5 +20335,5 @@ milestone: 2026-11-30
 open_question: 2026-11-30
 review_entry: 2026-11-26
 rule: 2026-11-26
-term: 2026-11-23
+term: 2026-11-30
 unit: 2026-11-30
