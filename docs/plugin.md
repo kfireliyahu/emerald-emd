@@ -1364,6 +1364,16 @@ rather than three decisions.
 > **M53 F4 sizes a block** (D-527): `size:[{name:"Open tasks", width:4, height:8}]` on the same setting
 > — a width in the grid's columns (1 to 4) and a height in its rows (2 to 20), either alone — as dragging
 > the block's edge does on screen; `show_format` names a sized block's size, and one with none draws as it did.
+> **M65 U6 let the two writes take typed text** (D-649, D-653): `record_format_rows text:` in place of
+> `rows` takes entries as the app's Typed box reads them (M65 U1) — `column: value` a line, a blank line
+> between entries, a link by its name, `view` filling what an entry leaves out as it does for rows — and
+> `declare_format text:` in place of its JSON takes one format or several in the short spelling (M65 U4),
+> `recipe` on a line and then `servings: whole number min 1` a line each, checked together and written
+> all or none, so two formats that point at each other need no order. A refusal names its line, counted
+> from 1; both spellings at once is refused; the JSON arguments stay, and only they carry a claim or a
+> total. Dry run and commit are each tool's own (D-573), and the write is the one the JSON takes, with no
+> second check. `formats` with a `format` now ends with **As text**: the format in that spelling, and U4's
+> sentence for what it does not say (*1 claim is kept as it is*).
 > **M55 U2 added input views** (D-533, D-536): `arrange_views view:saved name:"Card charge" kind:input
 > fields:[merchant, amount] defaults:{date:"today", account:"Visa"} default:true` keeps a saved view
 > that asks for rows — the fields in order, the defaults a value of the column's type or a date's

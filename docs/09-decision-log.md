@@ -549,6 +549,7 @@ written out here.
 | D-650 | 2026-11-30 | The typed editor is CodeMirror 6: four of its packages, MIT, one chunk of about 295 KB (96 KB gzipped) imported the first time an editor is shown, wrapped as the kit's `TypedEditor`, which knows nothing of formats | M65 |
 | D-651 | 2026-11-30 | A typed entry's problems carry a kind and a place: a column nobody typed is said at its entry's first line, an input view's asked defaults are typed and its set ones written beneath, and drafts go back to text in their own order | M65 |
 | D-652 | 2026-11-30 | A typed format's words, a name line after a blank line, and what the short spelling does not say kept as it is and counted in one sentence beside the text | M65 |
+| D-653 | 2026-11-30 | Typed text through the tools: a refusal names its line counted from 1, `text` beside any other declaration argument is refused, and `formats` ends with an As text section | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1145,6 +1146,28 @@ every name line (a diff on every format over a fact the name already says).
 **Consequences.** A format typed from nothing can carry no claim or total until the form or the JSON
 arguments add one. A column renamed in the text reads as one removed and one added; telling a rename
 apart is for the screen that opens an existing format (M65 U7).
+
+## D-653 · 2026-11-30 · Typed text through the tools: a refusal names its line counted from 1, `text` beside any other declaration argument is refused, and `formats` ends with an As text section <a id="d-653"></a>
+
+**Context.** D-649 gave `record_format_rows` and `declare_format` a `text` argument, read by the
+readers of M65 U1 and U4, and left how a refusal points at its line and where `formats` puts the
+short text to the unit (M65 U6). The two readers count differently: U1's lines from 1, U4's from 0.
+
+**Decision.** A refusal says its line counted from 1, as a person and an editor count, whichever
+reader found it: a row batch adds a *Line* column to its refusal table (the entry's own line for a
+problem in the text, the entry's first line for one the write found, a link to no row among them),
+and a declaration lists each problem as `line N:` or names a refused format with its name line.
+`declare_format text:` is refused beside any other declaration argument (`format`, `columns`,
+`formats`, `claims` …), naming them, since a text plus a claim would be two declarations of one
+format. `formats` with a `format` ends with an **As text** section: the format in the short
+spelling in a code block, then U4's kept sentence when there is one.
+
+**Rejected.** Moving U4's lines to count from 1 (its screen and tests read offsets and a 0-based
+line, and the shift is one place in the tool). Merging a text with JSON `claims` in one call (a
+second way of saying one format, and the first place two spellings could disagree).
+
+**Consequences.** A claim or a total still needs the JSON arguments or `extend_format`; `extend_format
+text:` is M65 U7's.
 
 ## Related
 
