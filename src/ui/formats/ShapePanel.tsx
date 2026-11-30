@@ -70,6 +70,7 @@ export function ShapePanel({
   onCancel,
   onCopy,
   docked,
+  typed,
 }: {
   draft: FormatDraft
   focus: ShapeFocus
@@ -107,13 +108,21 @@ export function ShapePanel({
    * editor still draws it under its sheet.
    */
   docked?: boolean | undefined
+  /**
+   * Set while the format is typed (M65 U5, D-655): its problems are said under
+   * their lines in the text, so the panel asks no question and draws only what
+   * no line says — `problems` is handed that — and Create waits while `held`
+   * lines stand. The plan, the refusals and the button are as they are.
+   */
+  typed?: { readonly held: number; readonly shown: number } | undefined
 }) {
   const t = useT()
+  const asked = typed === undefined
   const column =
-    focus.kind === 'COLUMN' ? draft.columns.find((each) => each.key === focus.key) : undefined
-  const removed = focus.kind === 'COLUMN' && column === undefined ? origin.get(focus.key) : undefined
+    asked && focus.kind === 'COLUMN' ? draft.columns.find((each) => each.key === focus.key) : undefined
+  const removed = asked && focus.kind === 'COLUMN' && column === undefined ? origin.get(focus.key) : undefined
   const derived =
-    focus.kind === 'DERIVED' ? draft.derived?.find((each) => each.key === focus.key) : undefined
+    asked && focus.kind === 'DERIVED' ? draft.derived?.find((each) => each.key === focus.key) : undefined
   // A column's own problems are drawn on its card, and an identity's on its
   // own while the panel is on them and something is typed in it (M29 F5);
   // everything else is here.
@@ -145,7 +154,7 @@ export function ShapePanel({
   const disabled =
     creating === undefined
       ? blank || problems.length > 0 || plan === undefined || plan.refusals.length > 0 || !changed
-      : waiting.length > 0 || problems.length > 0 || plan === undefined || plan.refusals.length > 0
+      : waiting.length > 0 || problems.length > 0 || (typed?.held ?? 0) > 0 || plan === undefined || plan.refusals.length > 0
 
   const set = (next: ColumnDraft): void =>
     onShape({
@@ -205,7 +214,7 @@ export function ShapePanel({
         />
       )}
 
-      {focus.kind === 'DERIVED' && derived === undefined && (
+      {asked && focus.kind === 'DERIVED' && derived === undefined && (
         <p className="text-body">{t('formats.shape.derivedGoes')}</p>
       )}
 
@@ -224,14 +233,14 @@ export function ShapePanel({
         </p>
       )}
 
-      {focus.kind === 'ORDER' && (
+      {asked && focus.kind === 'ORDER' && (
         <div className="fc-pop-enter">
           <h2 className="mb-1 font-medium">{t('formats.shape.orderTitle')}</h2>
           <p className="max-w-prose text-caption text-ink-tertiary">{t('formats.shape.orderHow')}</p>
         </div>
       )}
 
-      {focus.kind === 'ADDS_UP' && (
+      {asked && focus.kind === 'ADDS_UP' && (
         <div className="fc-pop-enter">
           {/* Claims and Computed head their own sections (M33 U3a). */}
           <AddsUp
@@ -263,7 +272,12 @@ export function ShapePanel({
         </div>
       )}
 
-      <div className="mt-4 space-y-1">
+      <div className={asked ? 'mt-4 space-y-1' : 'space-y-1'}>
+        {typed !== undefined && typed.shown > 0 && (
+          <p className="text-caption text-negative" role="alert">
+            {t(countKey('formats.typed.format.notMade', typed.shown), { count: typed.shown })}
+          </p>
+        )}
         {elsewhere.map((each) => (
           <p key={each.message} className="text-caption text-negative">
             <Bidi>{each.message}</Bidi>
@@ -321,7 +335,7 @@ export function ShapePanel({
             <Button
               variant="ghost"
               size="sm"
-              disabled={problems.length > 0 || waiting.length > 0}
+              disabled={problems.length > 0 || waiting.length > 0 || (typed?.held ?? 0) > 0}
               onClick={onCopy}
             >
               {t('formats.shape.copy')}

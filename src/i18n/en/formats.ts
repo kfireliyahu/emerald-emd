@@ -428,6 +428,32 @@ export const formats = {
     twice: '{column} is typed twice in one entry.',
     sets: 'This view sets {column} itself, so it is not typed here.',
     leavesOut: 'This view leaves {column} out, so it is not typed here.',
+    /** M65 U5 (D-655): New format, Typed — one format, its name then a column a line. */
+    format: {
+      label: 'A format typed: its name, then a column a line',
+      hint: 'Its name on the first line, then a column a line, {column}, and {computed} for one worked out.',
+      second: 'This screen makes one format, and {name} would be a second: make it after this one.',
+      oneForm: 'Form holds one format, and {count} are typed.',
+      notMade: { one: 'Not created: one line to put right.', other: 'Not created: {count} lines to put right.' },
+      kept: {
+        one: '1 thing the lines do not say is kept as it is.',
+        other: '{count} things the lines do not say are kept as they are.',
+      },
+    },
+    /** What each word of a format's spelling does, beside it in the suggestions (D-648); the word itself stays English. */
+    words: {
+      to: 'the format it points at',
+      foundBy: 'which entry, by a date',
+      in: 'its unit',
+      per: 'per another unit',
+      scale: 'places after the point',
+      min: 'the least it may be',
+      max: 'the most it may be',
+      required: 'must be filled',
+      unique: 'no two entries the same',
+      of: 'its choices, a comma between',
+      note: 'a note about it',
+    },
   },
   /** M64 F9: sheet. */
   sheet: {

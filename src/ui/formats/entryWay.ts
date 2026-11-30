@@ -30,3 +30,19 @@ export function useEntryWay(format: string | undefined): readonly [EntryWay, (ne
   }
   return [way, choose]
 }
+
+/**
+ * **A format's Form | Typed** (M65 U5, D-647, D-655): the window's choice for
+ * the new-format screen, one for every format — a format not made yet has no
+ * name to keep it under. Form unless Typed was chosen.
+ */
+const FORMAT_WAY = 'fc-format-way'
+
+export function useFormatWay(): readonly [EntryWay, (next: EntryWay) => void] {
+  const [way, setWay] = useState<EntryWay>(() => (readPreference(FORMAT_WAY) === 'typed' ? 'typed' : 'form'))
+  const choose = (next: EntryWay): void => {
+    writePreference(FORMAT_WAY, next === 'typed' ? 'typed' : undefined)
+    setWay(next)
+  }
+  return [way, choose]
+}

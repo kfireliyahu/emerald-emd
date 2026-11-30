@@ -551,6 +551,7 @@ written out here.
 | D-652 | 2026-11-30 | A typed format's words, a name line after a blank line, and what the short spelling does not say kept as it is and counted in one sentence beside the text | M65 |
 | D-653 | 2026-11-30 | Typed text through the tools: a refusal names its line counted from 1, `text` beside any other declaration argument is refused, and `formats` ends with an As text section | M65 |
 | D-654 | 2026-11-30 | Form or Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several | M65 |
+| D-655 | 2026-11-30 | A new format typed: one format on the screen, a second name line refused at its line and Form refused while the text holds two; every change of the text read into the one draft the screen judges; the panel keeps the plan, the refusals and Create, and holds Create while a line is wrong; the choice is the window's, `fc-format-way` | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1203,6 +1204,35 @@ them).
 
 **Consequences.** The engine-only tool definitions grow by `typed`, and their bound in
 `server.test.ts` goes to 60.5k. M65 U6's `record_format_rows text:` reads the same text the same way.
+
+## D-655 · 2026-11-30 · A new format typed: one format on the screen, a second name line refused at its line and Form refused while the text holds two; every change of the text read into the one draft the screen judges; the panel keeps the plan, the refusals and Create, and holds Create while a line is wrong; the choice is the window's, `fc-format-way` <a id="d-655"></a>
+
+**Context.** D-647 and D-648 put a Form | Typed switch on the new-format screen, on the one draft,
+with suggestions and quiet colouring; M65 U4 gave the reader (`typedFormat.ts`, D-652) and U2 the
+editor. M65 U5 put them on New format (Start empty) and met five things the brief did not say.
+
+**Decision.** (M65 U5, `src/ui/formats/NewFormat.tsx`, `typedFormatScreen.ts`, `ShapePanel.tsx`,
+`entryWay.ts`.) (1) Every change of the text is read into the draft the screen already judges, so
+the problems, what Create waits on, the plan and Create are the form's, unchanged (D-219); the text
+is never judged a second way. A problem is said under its line; one the reader placed on no line
+stays in the panel. (2) The panel, Typed, asks no question: it draws only what no line says, the
+plan's refusals in `negative`, Create, Cancel and Copy, and holds Create while any line stands
+wrong, counted in one sentence (*Not created: one line to put right*), the line being typed
+included though its sentence waits until the line is left. (3) This screen makes one format: a
+second name line is refused at that line, and Form is refused while the text holds two, naming
+how many; several formats in one text are the tool's (M65 U6). (4) Switching keeps the draft: Form
+to Typed writes the form's draft as text (its blank columns left out), and back again, while
+neither view changed it, the text comes back exactly as typed, a misspelling included; what the
+form added that the lines cannot say (a claim, a total) is carried untouched and counted in one
+sentence beside the text, unless the document already has a format of that name. (5) The choice is
+the window's, one for every format, `fc-format-way` in `localStorage`. Suggestions put in the
+English word and show beside it the type's word in the reader's language where it differs, and
+what each word of the spelling does.
+
+**Rejected.** A second editor panel beside the text that asks the form's questions (two places to
+change one column). Taking the first of two typed formats into Form and dropping the second (a
+switch must lose nothing). Letting Create through while the line under the cursor is unfinished
+(Create would write what the line has not said yet).
 
 ## Related
 

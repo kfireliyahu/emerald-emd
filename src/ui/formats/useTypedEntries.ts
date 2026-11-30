@@ -14,7 +14,7 @@ import type { LinkChoice } from './linkTargets.ts'
 import { editorPaint, shownProblems, typedSuggest, type LaterProblem } from './typedEntries.ts'
 
 /** The types the catalogue has a screen word for (`formats.type.*.shown`). */
-const WORDED = new Set([
+export const WORDED: ReadonlySet<string> = new Set([
   'text', 'integer', 'real', 'date', 'boolean', 'enum', 'money', 'link', 'links', 'enums',
   'quantity', 'decimal', 'percent', 'month', 'time', 'elsewhere', 'file', 'instant',
 ])
