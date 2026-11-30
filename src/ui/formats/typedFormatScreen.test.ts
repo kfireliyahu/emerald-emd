@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
-import { declarationOf, draftProblems, newIdentity } from '@/domain/format/draft.ts'
+import type { FormatDeclaration } from '@/domain/format/declaration.ts'
+import { declarationOf, draftOf, draftProblems, newIdentity } from '@/domain/format/draft.ts'
+import type { ReconcilePlan } from '@/domain/format/reconcile.ts'
 import { readTypedFormats } from '@/domain/format/typedFormat.ts'
 
 import {
   carriedFrom,
   draftOfText,
+  existingText,
   formatPaint,
   formatSuggest,
   keptCount,
+  onKeysOf,
+  readExistingFormat,
   readNewFormat,
+  refusalLines,
   textOfDraft,
+  type ExistingSays,
 } from './typedFormatScreen.ts'
 
 const INGREDIENT = declarationOf(draftOfText(readTypedFormats('ingredient\nname: text required unique')))
@@ -105,5 +112,102 @@ describe('a new format typed on the screen', () => {
     expect(read.revising).toBeUndefined()
     // Nothing is carried under a name the document already has.
     expect(carriedFrom({ ...withClaim, name: 'ingredient' }, [INGREDIENT])).toBeUndefined()
+  })
+})
+
+describe('an existing format typed on its screen (M65 U7)', () => {
+  /** A card charge whose figures add up: a claim the short spelling does not say. */
+  const CHARGE: FormatDeclaration = (() => {
+    const read = draftOfText(
+      readTypedFormats('charge title Card charge\nmerchant: text required\nnet: decimal scale 2\ntax: decimal scale 2\ngross: decimal scale 2\nnote: text'),
+    )
+    return declarationOf({
+      ...read,
+      identities: [{ ...newIdentity(), name: 'adds_up', expression: 'net + tax = gross', amount: '0.01' }],
+    })
+  })()
+  const OWNED: FormatDeclaration = { ...CHARGE, owner: { pack: 'ledger', written: 'on the Charges screen', columns: ['merchant', 'net'] } }
+  const SAYS: ExistingSays = { name: (now) => `name: ${now}`, second: (name) => `second: ${name}` }
+  const read = (text: string, before = CHARGE, cursor?: number) =>
+    readExistingFormat(text, before, { existing: [before], ...(cursor === undefined ? {} : { cursor }) }, SAYS)
+  const lines = (change: (each: string[]) => string[], before = CHARGE): string =>
+    change(existingText(draftOf(before)).split('\n')).join('\n')
+
+  it('opens as text that reads back to the same format, its claim kept', () => {
+    const text = existingText(draftOf(CHARGE))
+    expect(text.split('\n')[0]).toBe('charge title Card charge')
+    const reading = read(text)
+    expect(reading.shown).toEqual([])
+    expect(reading.held).toBe(0)
+    expect(reading.draft).toBeDefined()
+    expect(declarationOf(reading.draft ?? draftOf(CHARGE))).toEqual(declarationOf(draftOf(CHARGE)))
+  })
+
+  it('adds a column and retypes another, and keeps the claim it does not say', () => {
+    const reading = read(lines((each) => [...each.map((line) => (line.startsWith('note:') ? 'note: whole number' : line)), 'paid_on: date']))
+    expect(reading.shown).toEqual([])
+    const after = declarationOf(reading.draft ?? draftOf(CHARGE))
+    expect(after.columns.map((each) => [each.name, each.type])).toContainEqual(['paid_on', 'date'])
+    expect(after.columns.find((each) => each.name === 'note')?.type).toBe('integer')
+    expect(after.identities.map((each) => each.expression)).toEqual(['net + tax = gross'])
+  })
+
+  it('refuses another name on the name line, and reads the draft under its own', () => {
+    const reading = read(lines((each) => ['payment', ...each.slice(1)]))
+    expect(reading.shown).toEqual([expect.objectContaining({ line: 0, message: 'name: payment' })])
+    expect(reading.held).toBe(1)
+    expect(reading.draft?.name).toBe('charge')
+    expect(reading.draft?.identities).toHaveLength(1)
+  })
+
+  it('refuses a second format at its name line', () => {
+    const reading = read(lines((each) => [...each, '', 'task', 'title: text']))
+    expect(reading.shown).toEqual([expect.objectContaining({ line: 7, message: 'second: task' })])
+  })
+
+  it('says a change to a pack’s column at that column’s line, and lets a column of your own change', () => {
+    const changed = read(lines((each) => each.map((line) => (line.startsWith('merchant:') ? 'merchant: text' : line)), OWNED), OWNED)
+    expect(changed.shown.map((each) => [each.line, each.message])).toHaveLength(1)
+    expect(changed.shown[0]?.line).toBe(1)
+    expect(changed.shown[0]?.message).toContain('merchant is one of its columns')
+    const own = read(lines((each) => each.map((line) => (line.startsWith('note:') ? 'note: whole number' : line)), OWNED), OWNED)
+    expect(own.shown).toEqual([])
+  })
+
+  it('holds the line being typed back as unfinished, and still holds Save on it', () => {
+    const text = lines((each) => [...each, 'paid_on:'])
+    const reading = read(text, CHARGE, text.length)
+    expect(reading.shown).toEqual([])
+    expect(reading.held).toBe(1)
+  })
+
+  it('draws the plan’s refusals at their lines, a renamed line’s with a rename in Form', () => {
+    const renamed = read(lines((each) => each.map((line) => line.replace(/^note:/, 'remark:'))))
+    const plan: ReconcilePlan = {
+      format: 'charge',
+      table: 'fmt_charge',
+      steps: [],
+      refusals: [
+        { column: 'note', reason: 'DROP_WITH_DATA', detail: 'note holds values.' },
+        { column: 'net', reason: 'TYPE_CHANGED', detail: 'net would change.' },
+      ],
+    }
+    const placed = refusalLines(plan, CHARGE, renamed, (column) => `rename ${column} in Form.`)
+    expect(placed.shown).toEqual([
+      expect.objectContaining({ line: 5, message: 'note holds values. rename note in Form.' }),
+      expect.objectContaining({ line: 2, message: 'net would change.' }),
+    ])
+    expect([...placed.said]).toEqual(['note holds values.', 'net would change.'])
+    // Its line taken out: said at the name line.
+    const gone = read(lines((each) => each.filter((line) => !line.startsWith('note:'))))
+    expect(refusalLines(plan, CHARGE, gone, () => 'rename').shown[0]).toMatchObject({ line: 0, message: 'note holds values.' })
+  })
+
+  it('keeps the screen’s keys by name, so an unchanged column is no rename and a new name is a new column', () => {
+    const base = draftOf(CHARGE)
+    const reading = read(lines((each) => each.map((line) => line.replace(/^note:/, 'remark:'))))
+    const kept = onKeysOf(reading.draft ?? base, base)
+    expect(kept.columns.slice(0, 4).map((each) => each.key)).toEqual(base.columns.slice(0, 4).map((each) => each.key))
+    expect(base.columns.some((each) => each.key === kept.columns[4]?.key)).toBe(false)
   })
 })

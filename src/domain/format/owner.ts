@@ -111,16 +111,11 @@ export function declarationChangeRefusal(
   if (!sameOwner(owner, after.owner)) {
     return `${whose}, and which pack owns a format is the pack's to say.`
   }
-  for (const name of owner.columns) {
-    const was = before.columns.find((each) => each.name === name)
-    if (was === undefined) continue
-    const now = after.columns.find((each) => each.name === name)
-    if (now === undefined) {
-      return `${whose}, and ${name} is one of its columns, so it stays. A column of your own can go.`
-    }
-    if (!sameColumn(was, now)) {
-      return `${whose}, and ${name} is one of its columns, so it stays as the pack declared it. Add a column of your own instead.`
-    }
+  const column = refusedPackColumn(before, after)
+  if (column !== undefined) {
+    return column.gone
+      ? `${whose}, and ${column.name} is one of its columns, so it stays. A column of your own can go.`
+      : `${whose}, and ${column.name} is one of its columns, so it stays as the pack declared it. Add a column of your own instead.`
   }
   // **What the pack's entries are called by is the pack's** (M29 U2, D-332).
   // Columns move freely, but a text column moved ahead of the one that names
@@ -168,6 +163,26 @@ export function declarationChangeRefusal(
   )
 }
 
+/**
+ * **Which of the pack's columns a change would take or alter** — the first, in
+ * the pack's order, or nothing (M65 U7): what `declarationChangeRefusal` is
+ * about when it refuses a column, so a typed format can say it at that
+ * column's line.
+ */
+export function refusedPackColumn(
+  before: FormatDeclaration,
+  after: FormatDeclaration,
+): { readonly name: string; readonly gone: boolean } | undefined {
+  for (const name of before.owner?.columns ?? []) {
+    const was = before.columns.find((each) => each.name === name)
+    if (was === undefined) continue
+    const now = after.columns.find((each) => each.name === name)
+    if (now === undefined) return { name, gone: true }
+    if (!sameColumn(was, now)) return { name, gone: false }
+  }
+  return undefined
+}
+
 export function sameOwner(a: FormatOwner | undefined, b: FormatOwner | undefined): boolean {
   if (a === undefined || b === undefined) return a === b
   return (
@@ -178,7 +193,8 @@ export function sameOwner(a: FormatOwner | undefined, b: FormatOwner | undefined
   )
 }
 
-function sameColumn(a: ColumnDeclaration, b: ColumnDeclaration): boolean {
+/** Whether two declarations of a column say the same, an absent field and an undefined one alike. */
+export function sameColumn(a: ColumnDeclaration, b: ColumnDeclaration): boolean {
   return JSON.stringify(normal(a)) === JSON.stringify(normal(b))
 }
 

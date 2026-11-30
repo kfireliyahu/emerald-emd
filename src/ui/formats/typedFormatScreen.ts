@@ -16,10 +16,13 @@
 
 import { declarationOf, newDraft, pruned, type FormatDraft } from '@/domain/format/draft.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
+import { declarationChangeRefusal, refusedPackColumn } from '@/domain/format/owner.ts'
+import type { ReconcilePlan } from '@/domain/format/reconcile.ts'
 import {
   formatText,
   readTypedFormats,
   typedSuggestions,
+  type TypedLine,
   type TypedOptions,
   type TypedReading,
   type TypedSuggestion as ReaderSuggestion,
@@ -172,4 +175,186 @@ export function carriedFrom(draft: FormatDraft, others: readonly FormatDeclarati
   const declaration = declarationOf(pruned(draft))
   if (declaration.name === '' || others.some((each) => each.name === declaration.name)) return undefined
   return declaration
+}
+
+/* ------------------------------------------------- an existing format, typed */
+
+/**
+ * **An existing format as text** (M65 U7, D-656): the draft being changed —
+ * the stored one, or what Form has changed so far — without its blank columns.
+ */
+export function existingText(draft: FormatDraft): string {
+  return formatText(declarationOf(pruned(draft)))
+}
+
+/** The sentences an existing format's text is refused in, the screen's through `t()`. */
+export interface ExistingSays {
+  /** The name line names another format: `now` in place of its own. */
+  readonly name: (now: string) => string
+  /** A second name line. */
+  readonly second: (name: string) => string
+}
+
+/** An existing format read from its text: what is painted, what is said, and the draft it makes. */
+export interface ExistingReading {
+  /** The text as typed: what is painted. */
+  readonly painted: TypedReading
+  /** Read under the format's own name, whatever the name line says: the lines' problems and the draft. */
+  readonly reading: TypedReading
+  /** The draft the text makes, or nothing while it holds no name line. */
+  readonly draft: FormatDraft | undefined
+  readonly shown: readonly ScreenProblem[]
+  /** What holds Save: the problems shown and the line being typed. */
+  readonly held: number
+}
+
+/**
+ * **An existing format, typed** (M65 U7, D-647 (7), D-656). The text is read
+ * against the format it revises, so what the short spelling cannot say —
+ * claims, totals, rollups, row constraints, rule sets, the prose and the
+ * pack's hold — is carried, never dropped (D-652). Three things are refused at
+ * their line here, on top of the reader's own:
+ *
+ * - **The name line** names the format and is not edited (D-219): another
+ *   name is refused there, and the draft is read under the format's own name,
+ *   so the claims are still carried and the plan is still this format's.
+ * - **A second name line**: this screen changes one format.
+ * - **A pack's column changed or dropped** (D-269): the reader says it at the
+ *   name line, since a format-wide problem has no column; it moves to the
+ *   column's line, or for a column gone, to the line that took its place.
+ */
+export function readExistingFormat(
+  text: string,
+  before: FormatDeclaration,
+  options: TypedOptions,
+  says: ExistingSays,
+): ExistingReading {
+  const revising = { ...options, revising: [before] }
+  const painted = readTypedFormats(text, revising)
+  const first = painted.formats[0]
+  const nameLine = first === undefined ? undefined : painted.lines.find((each) => each.line === first.line)
+  const nameWord = nameLine?.words.find((each) => each.role === 'NAME')
+  const renamed = first !== undefined && nameWord !== undefined && first.draft.name !== before.name
+  const reading =
+    renamed && nameWord !== undefined
+      ? readTypedFormats(text.slice(0, nameWord.from) + before.name + text.slice(nameWord.to), revising)
+      : painted
+  const draft = reading.formats[0]?.draft
+  const cursor = options.cursor
+  const cursorLine =
+    cursor === undefined ? undefined : painted.lines.find((each) => each.from <= cursor && cursor <= each.to)?.line
+
+  const own: ScreenProblem[] = []
+  if (renamed && nameLine !== undefined && first !== undefined) {
+    own.push({ line: nameLine.line, from: nameLine.from, to: nameLine.to, message: says.name(first.draft.name) })
+  }
+  const second = secondFormats(painted, says.second)
+
+  // A problem on the name line is drawn over the line as typed: the reading
+  // under the format's own name has other offsets there.
+  const onName = (problem: ScreenProblem): ScreenProblem =>
+    nameLine !== undefined && problem.line === nameLine.line ? { ...problem, from: nameLine.from, to: nameLine.to } : problem
+  let found: readonly ScreenProblem[] = [...reading.problems, ...reading.unfinished].map(onName)
+  if (draft !== undefined) {
+    const after = declarationOf(draft)
+    const owned = declarationChangeRefusal(before, after)
+    const column = refusedPackColumn(before, after)
+    if (owned !== undefined && column !== undefined) {
+      const line = column.gone ? lineTaking(before, draft, reading, column.name) : columnLine(draft, reading, column.name)
+      if (line !== undefined) {
+        found = found.map((each) =>
+          each.message === owned ? { line: line.line, from: line.from, to: line.to, message: owned } : each,
+        )
+      }
+    }
+  }
+  const all = [...found, ...own, ...second]
+  const shown = all.filter((each) => each.line !== cursorLine).sort((a, b) => a.line - b.line)
+  return { painted, reading, draft, shown, held: all.length }
+}
+
+/** The line a column of the draft is on, by its name. */
+function columnLine(draft: FormatDraft, reading: TypedReading, name: string): TypedLine | undefined {
+  const key = draft.columns.find((each) => each.name.trim() === name)?.key
+  return key === undefined ? undefined : reading.lines.find((each) => each.key === key)
+}
+
+/**
+ * **The line that took a column's place**: a column the format did not have,
+ * where the gone one was — its line renamed, read as one dropped and one added
+ * (D-652) — or nothing, when its line was taken out.
+ */
+function lineTaking(
+  before: FormatDeclaration,
+  draft: FormatDraft,
+  reading: TypedReading,
+  name: string,
+): TypedLine | undefined {
+  const at = before.columns.findIndex((each) => each.name === name)
+  const now = at === -1 ? undefined : draft.columns[at]
+  if (now === undefined || before.columns.some((each) => each.name === now.name.trim())) return undefined
+  return reading.lines.find((each) => each.key === now.key)
+}
+
+/**
+ * **The plan's refusals at their lines** (M65 U7, D-656): a refusal of a
+ * column the text still has, at that column's line; a column that holds rows
+ * and is gone, at the line that took its place with `renamed` after it — a
+ * rename is Form's, where it keeps the values — or at the name line when its
+ * line was taken out. `said` is every refusal drawn, for the panel to hold
+ * Save on without saying it twice.
+ */
+export function refusalLines(
+  plan: ReconcilePlan | undefined,
+  before: FormatDeclaration,
+  read: ExistingReading,
+  renamed: (column: string) => string,
+): { readonly shown: readonly ScreenProblem[]; readonly said: ReadonlySet<string> } {
+  const draft = read.draft
+  const first = read.reading.formats[0]
+  const nameLine = first === undefined ? undefined : read.reading.lines.find((each) => each.line === first.line)
+  if (plan === undefined || draft === undefined || nameLine === undefined) return { shown: [], said: new Set() }
+  const shown: ScreenProblem[] = []
+  const said = new Set<string>()
+  for (const refusal of plan.refusals) {
+    const line = columnLine(draft, read.reading, refusal.column)
+    const taking =
+      line === undefined && refusal.reason === 'DROP_WITH_DATA'
+        ? lineTaking(before, draft, read.reading, refusal.column)
+        : undefined
+    const at = line ?? taking ?? nameLine
+    shown.push({
+      line: at.line,
+      from: at.from,
+      to: at.to,
+      message: taking === undefined ? refusal.detail : `${refusal.detail} ${renamed(refusal.column)}`,
+    })
+    said.add(refusal.detail)
+  }
+  return { shown, said }
+}
+
+/**
+ * **The text's draft on the keys the screen already has** (M65 U7): each
+ * column and computed column the text names as the draft did keeps that one's
+ * key, so a column unchanged is not read as dropped and added, and a rename
+ * made in Form before Typed was chosen stays a rename. A name the draft did
+ * not have is a new column, on a key of its own.
+ */
+export function onKeysOf(read: FormatDraft, base: FormatDraft): FormatDraft {
+  const columns = new Map(base.columns.map((each) => [each.name.trim(), each.key]))
+  const derived = new Map((base.derived ?? []).map((each) => [each.name.trim(), each.key]))
+  const take = (keys: Map<string, string>, name: string, key: string): string => {
+    const kept = keys.get(name.trim())
+    if (kept === undefined) return key
+    keys.delete(name.trim())
+    return kept
+  }
+  return {
+    ...read,
+    columns: read.columns.map((each) => ({ ...each, key: take(columns, each.name, each.key) })),
+    ...(read.derived === undefined
+      ? {}
+      : { derived: read.derived.map((each) => ({ ...each, key: take(derived, each.name, each.key) })) }),
+  }
 }

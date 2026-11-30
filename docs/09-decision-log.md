@@ -552,6 +552,7 @@ written out here.
 | D-653 | 2026-11-30 | Typed text through the tools: a refusal names its line counted from 1, `text` beside any other declaration argument is refused, and `formats` ends with an As text section | M65 |
 | D-654 | 2026-11-30 | Form or Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several | M65 |
 | D-655 | 2026-11-30 | A new format typed: one format on the screen, a second name line refused at its line and Form refused while the text holds two; every change of the text read into the one draft the screen judges; the panel keeps the plan, the refusals and Create, and holds Create while a line is wrong; the choice is the window's, `fc-format-way` | M65 |
+| D-656 | 2026-11-30 | An existing format typed: Form or Typed beside its rows on the one draft and the same plan; the name line refused when changed; a renamed line is a drop and an add, so a column holding rows is refused at the line that took its place, saying a rename is Form's; a pack's column refused at its line; a deleted line's refusal at the name line; `extend_format text` is the whole format | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1233,6 +1234,41 @@ what each word of the spelling does.
 change one column). Taking the first of two typed formats into Form and dropping the second (a
 switch must lose nothing). Letting Create through while the line under the cursor is unfinished
 (Create would write what the line has not said yet).
+
+## D-656 · 2026-11-30 · An existing format typed: Form or Typed beside its rows on the one draft and the same plan; the name line refused when changed; a renamed line is a drop and an add, so a column holding rows is refused at the line that took its place, saying a rename is Form's; a pack's column refused at its line; a deleted line's refusal at the name line; `extend_format text` is the whole format <a id="d-656"></a>
+
+**Context.** D-647 (7) and D-649: a format a person already has opens as typed text and is changed
+there, in the app and in a conversation, with the refusals changing its columns has today (D-214)
+and what the short spelling cannot say kept (D-652). M65 #5, a rename by typing, is still open, so
+the brief asked for the drop-and-add reading. M65 U7 met five things the brief did not settle.
+
+**Decision.** (M65 U7, `src/ui/formats/TypedShape.tsx`, `typedFormatScreen.ts`, `ShapePanel.tsx`,
+`FormatRows.tsx`, `owner.ts`, `reconcile.ts`, `src/plugin/tools/formats.ts`.) (1) The Form | Typed
+switch heads the side panel where a format's shape is changed beside its rows (M64 U13), the
+window's choice `fc-format-way` as on New format. Every change of the text is read against the
+stored format into the draft the screen already judges, so the plan before Save, the refusals and
+Save are Form's. (2) The text's columns keep the screen's keys by name, so an unchanged column is no
+change and a rename made in Form before Typed was chosen stays a rename; a name the format did not
+have is a new column. (3) The name line names the format and is not edited (D-219): another name is
+refused at that line, and the draft is read under the format's own name meanwhile, so the claims
+are carried and the plan stays this format's. The title after `title` is words, not the table's name, and may change. (4) A
+refusal of a column the text still has is drawn under that column's line. A column gone that holds
+rows is drawn under the line that took its place (a column the format did not have, at its
+position), with *rename it in Form, where it keeps its values*; when its line was taken out, under
+the name line, since no line is left. A pack's column changed or dropped (D-269), which the engine
+says format-wide, moves to that column's line the same way. (5) `extend_format text:` takes the
+whole format as `formats` ends with it, read through the same reader against the stored format and
+judged by the same steps as the arguments (now one shared function), dry run first (D-573); a
+refusal names its line from 1 (D-653), the name line changed or a second format is refused, `text`
+beside any change argument is refused, and a gone column holding rows says that `rename` keeps its
+values. Found on the way: a column empty in every row made required over rows was rebuilt as a NOT
+NULL column added to rows with nothing in it, which SQLite threw mid-save; the reconciler now
+refuses it as `REQUIRED_ON_ROWS`, in the words an addition is.
+
+**Rejected.** Guessing a rename from a changed line (M65 #5 is the maintainer's). Moving a gone
+column's refusal to a neighbour's line (it would read as that column's fault). Letting the name line
+rename the format (D-219). `extend_format text` taking only the lines that change (a text that
+leaves a column out would read as dropping it).
 
 ## Related
 

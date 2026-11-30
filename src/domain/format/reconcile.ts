@@ -489,6 +489,17 @@ export function planReconcile(
       settleIndex(column)
       continue
     }
+    // **Empty and now required, over rows** (M65 U7): rebuilt, it would be a
+    // NOT NULL column added to rows with nothing in it, which SQLite refuses
+    // mid-save — so it is refused here, in the words an addition is.
+    if (column.required && observed.rowCount > 0) {
+      refusals.push({
+        column: column.name,
+        reason: 'REQUIRED_ON_ROWS',
+        detail: `${column.name} is required, and ${table} already has ${rows(observed.rowCount)} with no value for it. Make it optional, or fill it in and require it afterwards.`,
+      })
+      continue
+    }
     // Empty, so it can simply be rebuilt in its new shape. This is what makes
     // drafting a format the ordinary work H9 says it is.
     steps.push({

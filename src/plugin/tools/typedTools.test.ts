@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDatabase, exportDatabase } from '@/data/db/database.ts'
 
-import { declareFormatTool, formatRowsTool, formatsTool, recordFormatRowsTool } from './formats.ts'
+import { declareFormatTool, extendFormatTool, formatRowsTool, formatsTool, recordFormatRowsTool } from './formats.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
 import { tempDir } from '../../testing/tempDir'
@@ -200,5 +200,98 @@ describe('record_format_rows text (M65 U6)', () => {
       const typedAState = await recordFormatRowsTool.run({ path, format: 'charge', text: 'merchant: Bakery\nstate: cleared', view: 'Quick' }, NO_CLIENT)
       expect(typedAState).toMatch(/\| #1 \| 2 \| This view sets state itself/)
     })
+  })
+})
+
+describe('extend_format text (M65 U7)', () => {
+  /** The recipe as `formats` prints it, with `change` applied to its lines. */
+  const recipeText = (change: (lines: string[]) => string[]): string =>
+    change([
+      'recipe',
+      'name: text required unique — What it is called',
+      'servings: whole number min 1 max 50',
+      'first_step: link to step',
+    ]).join('\n')
+
+  it('adds a column and retypes another from the whole text, dry run first', async () => {
+    const path = await recipes()
+    const text = recipeText((lines) => [
+      // Empty in every row, so it may take another type.
+      ...lines.map((line) => (line.startsWith('first_step') ? 'first_step: text' : line)),
+      'minutes: whole number min 0',
+    ])
+    const dry = await extendFormatTool.run({ path, format: 'recipe', text }, NO_CLIENT)
+    expect(dry).toContain('Would change')
+    expect(dry).toContain('minutes')
+    expect(dry).toContain('**Nothing has been written.**')
+    expect(await formatsTool.run({ path, format: 'recipe' }, NO_CLIENT)).not.toContain('minutes: whole number')
+    const done = await extendFormatTool.run({ path, format: 'recipe', text, commit: true }, NO_CLIENT)
+    expect(done).toContain('Changed')
+    const recipe = await formatsTool.run({ path, format: 'recipe' }, NO_CLIENT)
+    expect(recipe).toContain('first_step: text')
+    expect(recipe).toContain('minutes: whole number min 0')
+    expect(await formatRowsTool.run({ path, format: 'recipe' }, NO_CLIENT)).toContain('Pancakes')
+  })
+
+  it('refuses a column made required over rows, at its line counted from 1', async () => {
+    const path = await recipes()
+    const text = recipeText((lines) => lines.map((line) => (line.startsWith('first_step') ? 'first_step: link to step required' : line)))
+    const refused = await extendFormatTool.run({ path, format: 'recipe', text, commit: true }, NO_CLIENT)
+    expect(refused).toContain('**nothing was written**')
+    expect(refused).toMatch(/- line 4: `first_step`/)
+  })
+
+  it('reads a renamed line as one column dropped and one added, and refuses it while the old one holds rows', async () => {
+    const path = await recipes()
+    const text = recipeText((lines) => lines.map((line) => line.replace(/^servings:/, 'portions:')))
+    const refused = await extendFormatTool.run({ path, format: 'recipe', text, commit: true }, NO_CLIENT)
+    expect(refused).toContain('**nothing was written**')
+    expect(refused).toContain('`servings`')
+    expect(refused).toContain('`rename` keeps its values')
+    expect(await formatsTool.run({ path, format: 'recipe' }, NO_CLIENT)).toContain('servings: whole number')
+  })
+
+  it('refuses another name on the name line, and a second format', async () => {
+    const path = await recipes()
+    const renamed = await extendFormatTool.run({ path, format: 'recipe', text: recipeText((lines) => ['dish', ...lines.slice(1)]) }, NO_CLIENT)
+    expect(renamed).toContain('**Nothing will be changed.**')
+    expect(renamed).toMatch(/- line 1: This changes `recipe`/)
+    const two = await extendFormatTool.run({ path, format: 'recipe', text: recipeText((lines) => [...lines, '', 'note', 'body: text']) }, NO_CLIENT)
+    expect(two).toMatch(/- line 6: `note` would be a second format/)
+  })
+
+  it('keeps the claims the text does not say', async () => {
+    const path = await blank()
+    await declareFormatTool.run(
+      {
+        path,
+        format: 'charge',
+        title: 'Card charge',
+        columns: [
+          { name: 'net', type: 'real' },
+          { name: 'tax', type: 'real' },
+          { name: 'gross', type: 'real' },
+        ],
+        claims: [{ name: 'adds_up', expression: 'net + tax = gross' }],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    // The text `formats` ends with, and a line added under it — as a model would write it back.
+    const printed = await formatsTool.run({ path, format: 'charge' }, NO_CLIENT)
+    const text = `${printed.slice(printed.lastIndexOf('```', printed.lastIndexOf('```') - 1) + 4, printed.lastIndexOf('```')).trimEnd()}\nmerchant: text`
+    const done = await extendFormatTool.run({ path, format: 'charge', text, commit: true }, NO_CLIENT)
+    expect(done).toContain('Added to **Card charge**')
+    const charge = await formatsTool.run({ path, format: 'charge' }, NO_CLIENT)
+    expect(charge).toContain('merchant: text')
+    expect(charge).toContain('adds_up')
+    expect(charge).toContain('1 claim is kept as it is.')
+  })
+
+  it('refuses the text beside the other arguments', async () => {
+    const path = await recipes()
+    await expect(
+      extendFormatTool.run({ path, format: 'recipe', text: recipeText((lines) => lines), columns: [{ name: 'minutes', type: 'integer' }] }, NO_CLIENT),
+    ).rejects.toThrow(/not both/)
   })
 })

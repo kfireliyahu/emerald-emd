@@ -197,7 +197,9 @@ this whole design was specified against.
 
    **`declare_format` creates and never alters.** Changing a format they already have is
    `#/formats` → **Edit**, because that plan is drawn against the rows the table already holds and
-   four kinds of change are refused rather than guessed.
+   four kinds of change are refused rather than guessed. In a conversation it is `extend_format`,
+   and `extend_format text:` takes the whole format as `formats` ends with it, changed — a line
+   renamed reads as a column dropped and one added, so a rename is its `rename` argument.
    The app shows exactly what it will do before it does anything.
 6. **Then offer to fill it.** Once it compiles, the format is real and this server can put rows in
    it: `formats` says what a row looks like, `record_format_rows` writes them, `format_rows` reads

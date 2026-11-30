@@ -440,6 +440,15 @@ export const formats = {
         other: '{count} things the lines do not say are kept as they are.',
       },
     },
+    /** M65 U7 (D-656): an existing format, Typed — changed as text, saved with the plan and the refusals. */
+    existing: {
+      label: '{name} typed: its name, then a column a line',
+      hint: 'A column a line, {column}, and {computed} for one worked out. The name line stays as it is, and a column is renamed in Form, where it keeps its values.',
+      name: 'This format is {name}, and its name is not changed: put {name} back on this line.',
+      second: 'This changes one format, and {name} would be a second: make it as a new format.',
+      renamed: 'Read as {column} dropped and another added: rename it in Form, where it keeps its values.',
+      notSaved: { one: 'Not saved: one line to put right.', other: 'Not saved: {count} lines to put right.' },
+    },
     /** What each word of a format's spelling does, beside it in the suggestions (D-648); the word itself stays English. */
     words: {
       to: 'the format it points at',

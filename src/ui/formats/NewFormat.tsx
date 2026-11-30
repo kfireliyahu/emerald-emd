@@ -10,10 +10,9 @@ import {
   type DraftProblem,
   type FormatDraft,
 } from '@/domain/format/draft.ts'
-import { readTypedFormats, type TypedSuggestion as ReaderSuggestion } from '@/domain/format/typedFormat.ts'
-import type { MessageKey } from '@/i18n/catalogue.ts'
+import { readTypedFormats } from '@/domain/format/typedFormat.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
-import { TypedEditor, type Suggest } from '@/ui/components/TypedEditor.tsx'
+import { TypedEditor } from '@/ui/components/TypedEditor.tsx'
 import { useFormatWay } from '@/ui/formats/entryWay.ts'
 import { FormTypedSwitch } from '@/ui/formats/FormTypedSwitch.tsx'
 import type { EntryWay } from '@/ui/formats/typedEntries.ts'
@@ -21,12 +20,11 @@ import {
   carriedFrom,
   draftOfText,
   formatPaint,
-  formatSuggest,
   keptCount,
   readNewFormat,
   textOfDraft,
 } from '@/ui/formats/typedFormatScreen.ts'
-import { WORDED } from '@/ui/formats/useTypedEntries.ts'
+import { useFormatSuggest } from '@/ui/formats/TypedShape.tsx'
 import type { ReconcilePlan } from '@/domain/format/reconcile.ts'
 import type { UnitTable } from '@/domain/format/unit.ts'
 import { Button } from '@/ui/components/Button.tsx'
@@ -128,22 +126,7 @@ export function NewFormat({
     [way, text, options, cursor, sayTwice],
   )
   const painted = useMemo(() => (typed === undefined ? undefined : formatPaint(text, typed.reading, typed.shown)), [text, typed])
-  const suggest = useCallback<Suggest>(
-    (now, at) =>
-      formatSuggest(now, at, options, (suggestion: ReaderSuggestion) => {
-        if (suggestion.kind === 'TYPE') {
-          if (!WORDED.has(suggestion.key)) return undefined
-          const shown = t(`formats.type.${suggestion.key}.shown` as MessageKey)
-          // The English word is the one put in; beside it only what the reader's language says otherwise.
-          return shown.toLowerCase() === suggestion.insert.toLowerCase() ? undefined : shown
-        }
-        if (suggestion.kind === 'WORD') {
-          return t(`formats.typed.words.${suggestion.key === 'found by' ? 'foundBy' : suggestion.key}` as MessageKey)
-        }
-        return suggestion.says !== undefined && suggestion.says !== suggestion.insert ? suggestion.says : undefined
-      }),
-    [options, t],
-  )
+  const suggest = useFormatSuggest(options)
   // A column removed from under the panel leaves it open on nothing; the
   // format being made has no *removed* to say, so it moves to the last column,
   // or to a fresh one when none is left.

@@ -171,7 +171,8 @@ import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
-import { ShapePanel, type ShapeFocus } from '@/ui/formats/ShapePanel.tsx'
+import type { ShapeFocus } from '@/ui/formats/ShapePanel.tsx'
+import { TypedShape } from '@/ui/formats/TypedShape.tsx'
 import { inDraftOrder, sheetMark } from '@/ui/formats/shape.ts'
 import { WhatLooksWrong } from '@/ui/formats/WhatLooksWrong.tsx'
 import { auditFormat, joinedTally } from '@/data/repositories/formatAuditRepository.ts'
@@ -2142,38 +2143,43 @@ export function FormatRows({
           title={<Phrase text={t('formats.table.shapePanel')} parts={{ title: <Bidi>{declaration.title}</Bidi> }} />}
           onClose={() => setShaping(undefined)}
         >
-            <ShapePanel
-              docked
-            draft={shaping.draft}
-            focus={shaping.focus}
-            origin={shaping.origin}
-            others={data.declarations.filter((each) => each.name !== declaration.name)}
-            units={data.units}
-            currency={{
-              code: data.currency,
-              onChange: (code) => mutate((database) => void setDocumentCurrency(database, code)),
-            }}
-            entries={data.entries}
-            problems={shaped.problems}
-            plan={shaped.plan}
-            changed={shaped.changed}
-            followed={shaped.followed}
-            order={shaped.order}
-            onShape={(next) => setShaping((was) => (was === undefined ? was : { ...was, ...next }))}
-            onCancel={() => setShaping(undefined)}
-            // The one export a screen has had since the walk carried it (D-219).
-            onCopy={() => {
-              void navigator.clipboard?.writeText(write(shaped.next))
-            }}
-            onSave={() => {
-              const { next, renames } = shaped
-              setShaping(undefined)
-              // A column the order or a foot draft names may be gone or renamed.
-              setOrder(undefined)
-              setFoot(EMPTY_FOOT)
-              mutate((database) => {
-                adoptFormat(database, next, Date.now(), renames)
-              })
+          {/* Form or Typed, on one draft (M65 U7, D-656). */}
+          <TypedShape
+            stored={declaration}
+            all={data.declarations}
+            panel={{
+              docked: true,
+              draft: shaping.draft,
+              focus: shaping.focus,
+              origin: shaping.origin,
+              others: data.declarations.filter((each) => each.name !== declaration.name),
+              units: data.units,
+              currency: {
+                code: data.currency,
+                onChange: (code) => mutate((database) => void setDocumentCurrency(database, code)),
+              },
+              entries: data.entries,
+              problems: shaped.problems,
+              plan: shaped.plan,
+              changed: shaped.changed,
+              followed: shaped.followed,
+              order: shaped.order,
+              onShape: (next) => setShaping((was) => (was === undefined ? was : { ...was, ...next })),
+              onCancel: () => setShaping(undefined),
+              // The one export a screen has had since the walk carried it (D-219).
+              onCopy: () => {
+                void navigator.clipboard?.writeText(write(shaped.next))
+              },
+              onSave: () => {
+                const { next, renames } = shaped
+                setShaping(undefined)
+                // A column the order or a foot draft names may be gone or renamed.
+                setOrder(undefined)
+                setFoot(EMPTY_FOOT)
+                mutate((database) => {
+                  adoptFormat(database, next, Date.now(), renames)
+                })
+              },
             }}
           />
         </SidePanel>

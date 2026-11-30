@@ -53,6 +53,7 @@ import {
   planIsSettled,
   type ReconcilePlan,
   type ReconcileStep,
+  type Refusal,
 } from '@/domain/format/reconcile.ts'
 import { declarationFollowingRenames, declarationOf, neighbourBreaks } from '@/domain/format/draft.ts'
 import { readTyped } from '@/domain/format/typed.ts'
@@ -198,7 +199,7 @@ import { mutatingCall, type Mutation } from '../write.ts'
 import { matchCells, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { chosenColumns, filteredQuery, filterRefusalText } from '@/data/export/formatExport.ts'
 import { columnValues } from '@/data/repositories/formatValuesRepository.ts'
-import { declarationChangeRefusal, deleteFormatRefusal, rowWriteRefusal } from '@/domain/format/owner.ts'
+import { declarationChangeRefusal, deleteFormatRefusal, rowWriteRefusal, sameColumn } from '@/domain/format/owner.ts'
 import { evaluateIdentity, figureText as numberText, type IdentityInputs } from '@/domain/format/identity.ts'
 import {
   compileDerived,
@@ -4223,21 +4224,9 @@ function extendMutation(
   offeredAggregates: readonly unknown[] = [],
   alter: Alteration = NO_ALTERATION,
 ): Mutation<ExtendPlan> {
-  return {
-    refuses: (plan) => plan.blocked !== undefined,
-
+  return extensionMutation({
     plan: (document) => {
-      const nothing = (blocked: string): ExtendPlan => ({
-        before: undefined,
-        base: undefined,
-        after: undefined,
-        rows: 0,
-        renames: alter.renames,
-        changed: [],
-        removed: [],
-        steps: [],
-        blocked,
-      })
+      const nothing = (blocked: string): ExtendPlan => noExtension(blocked, alter.renames)
       const resolved = resolve(document, name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
       const before = resolved.declaration
@@ -4342,82 +4331,121 @@ function extendMutation(
       if (!ordered.ok) return nothing(ordered.error)
       const after = ordered.value
 
-      const declared = listFormats(document.db)
-      const units = listUnits(document.db)
-      const problems = declarationProblems(
-        after,
-        declared.filter((each) => each.name !== after.name),
-        units,
-      )
-      if (problems.length > 0) return nothing(problemText(after, problems))
-      // A pack's format takes a person's own column, and keeps the pack's
-      // as it declared them (M25 E5, D-269) — making one unique changes it.
-      const owned = declarationChangeRefusal(before, after)
-      if (owned !== undefined) return nothing(owned)
-      // Another format reading what this changes is the sheet's refusal too (D-290).
-      const breaks = neighbourBreaks(after, before, declared, units)
-      if (breaks.length > 0) {
-        return nothing(paragraphs('Nothing was written. This change would break another format:', breaks.map((each) => `- ${each}`).join('\n')))
-      }
-
-      const reconcile = planFor(document.db, after, alter.renames)
-      if (reconcile.refusals.length > 0) {
-        const required = reconcile.refusals.some((each) => each.reason === 'REQUIRED_ON_ROWS')
-        return nothing(
-          paragraphs(
-            `\`${tableNameFor(after)}\` cannot take this as it stands, so **nothing was written**:`,
-            reconcile.refusals
-              .map((each) => {
-                const line = `- \`${each.column}\` — ${each.detail}`
-                if (each.reason === 'NOT_HELD') {
-                  // The rows, by id, so they can be corrected with
-                  // `update_format_rows` before the rule goes on (D-259).
-                  const rule = constraints.find((one) => each.detail.includes(`"${constraintText(one)}"`))
-                  const ids = rule === undefined ? [] : rowsBreaking(document.db, after, rule)
-                  return ids.length === 0 ? line : `${line} Among them: ${ids.map((id) => `\`${id}\``).join(', ')}.`
-                }
-                const held = refusedRows(document.db, before, after, alter.renames, each)
-                if (held.length > 0) return `${line} The rows: ${held.map((id) => `\`${id}\``).join(', ')}.`
-                if (each.reason !== 'NOT_UNIQUE') return line
-                const repeats = repeatsIn(document.db, after, each.column)
-                  .map((one) => `${JSON.stringify(one.value)} (${plural(one.rows, 'row')})`)
-                  .join(', ')
-                return `${line} The repeated values: ${repeats}.`
-              })
-              .join('\n'),
-            ...(required
-              ? [
-                  'Add it without `required`, fill it on the rows already there with ' +
-                    '`update_format_rows`, then `change` it to `required: true`.',
-                ]
-              : []),
-            ...(reconcile.refusals.some(
-              (each) =>
-                each.reason === 'UNIT_CHANGED' ||
-                each.reason === 'TARGET_CHANGED' ||
-                (each.reason === 'TYPE_CHANGED' && refusedRows(document.db, before, after, alter.renames, each).length === 0),
-            )
-              ? [
-                  'What a column holds keeps its type and unit. To move it, add a column in the new shape, ' +
-                    'copy the values across with `update_format_rows`, then `remove` this one.',
-                ]
-              : []),
-          ),
-        )
-      }
-
-      return {
-        before,
-        base,
-        after,
-        rows: rowCountOf(document.db, before),
-        renames: alter.renames,
-        changed,
-        removed,
-        steps: reconcile.steps,
-        blocked: undefined,
-      }
+      return judgedExtension(document, { before, base, after, renames: alter.renames, changed, removed }, constraints)
     },
+  })
+}
+
+/** An extension that will not be written, and why. */
+function noExtension(blocked: string, renames: ReadonlyMap<string, string> = new Map()): ExtendPlan {
+  return { before: undefined, base: undefined, after: undefined, rows: 0, renames, changed: [], removed: [], steps: [], blocked }
+}
+
+/**
+ * **What every change to a format is judged by, however it was asked** (M65
+ * U7): the declaration's problems, a pack's columns (D-269), the formats that
+ * read it (D-290), then the reconciler — each refusal naming its rows. `at`
+ * puts a text's line before a refusal of a column, and what to do instead
+ * after it.
+ */
+function judgedExtension(
+  document: OpenDocument,
+  change: {
+    readonly before: FormatDeclaration
+    readonly base: FormatDeclaration
+    readonly after: FormatDeclaration
+    readonly renames: ReadonlyMap<string, string>
+    readonly changed: readonly string[]
+    readonly removed: readonly string[]
+  },
+  constraints: readonly RowConstraint[],
+  at: (refusal: Refusal, line: string) => string = (_, line) => line,
+): ExtendPlan {
+  const { before, base, after, changed, removed } = change
+  const nothing = (blocked: string): ExtendPlan => noExtension(blocked, change.renames)
+  const alter = { renames: change.renames }
+  const declared = listFormats(document.db)
+  const units = listUnits(document.db)
+  const problems = declarationProblems(
+    after,
+    declared.filter((each) => each.name !== after.name),
+    units,
+  )
+  if (problems.length > 0) return nothing(problemText(after, problems))
+  // A pack's format takes a person's own column, and keeps the pack's
+  // as it declared them (M25 E5, D-269) — making one unique changes it.
+  const owned = declarationChangeRefusal(before, after)
+  if (owned !== undefined) return nothing(owned)
+  // Another format reading what this changes is the sheet's refusal too (D-290).
+  const breaks = neighbourBreaks(after, before, declared, units)
+  if (breaks.length > 0) {
+    return nothing(paragraphs('Nothing was written. This change would break another format:', breaks.map((each) => `- ${each}`).join('\n')))
+  }
+
+  const reconcile = planFor(document.db, after, alter.renames)
+  if (reconcile.refusals.length > 0) {
+    const required = reconcile.refusals.some((each) => each.reason === 'REQUIRED_ON_ROWS')
+    return nothing(
+      paragraphs(
+        `\`${tableNameFor(after)}\` cannot take this as it stands, so **nothing was written**:`,
+        reconcile.refusals
+          .map((each) => {
+            const line = at(each, `- \`${each.column}\` — ${each.detail}`)
+            if (each.reason === 'NOT_HELD') {
+              // The rows, by id, so they can be corrected with
+              // `update_format_rows` before the rule goes on (D-259).
+              const rule = constraints.find((one) => each.detail.includes(`"${constraintText(one)}"`))
+              const ids = rule === undefined ? [] : rowsBreaking(document.db, after, rule)
+              return ids.length === 0 ? line : `${line} Among them: ${ids.map((id) => `\`${id}\``).join(', ')}.`
+            }
+            const held = refusedRows(document.db, before, after, alter.renames, each)
+            if (held.length > 0) return `${line} The rows: ${held.map((id) => `\`${id}\``).join(', ')}.`
+            if (each.reason !== 'NOT_UNIQUE') return line
+            const repeats = repeatsIn(document.db, after, each.column)
+              .map((one) => `${JSON.stringify(one.value)} (${plural(one.rows, 'row')})`)
+              .join(', ')
+            return `${line} The repeated values: ${repeats}.`
+          })
+          .join('\n'),
+        ...(required
+          ? [
+              'Add it without `required`, fill it on the rows already there with ' +
+                '`update_format_rows`, then `change` it to `required: true`.',
+            ]
+          : []),
+        ...(reconcile.refusals.some(
+          (each) =>
+            each.reason === 'UNIT_CHANGED' ||
+            each.reason === 'TARGET_CHANGED' ||
+            (each.reason === 'TYPE_CHANGED' && refusedRows(document.db, before, after, alter.renames, each).length === 0),
+        )
+          ? [
+              'What a column holds keeps its type and unit. To move it, add a column in the new shape, ' +
+                'copy the values across with `update_format_rows`, then `remove` this one.',
+            ]
+          : []),
+      ),
+    )
+  }
+
+  return {
+    before,
+    base,
+    after,
+    rows: rowCountOf(document.db, before),
+    renames: alter.renames,
+    changed,
+    removed,
+    steps: reconcile.steps,
+    blocked: undefined,
+  }
+}
+
+/** The shell every change to a format shares: refused while blocked, described, then written whole. */
+function extensionMutation(planning: Pick<Mutation<ExtendPlan>, 'plan'>): Mutation<ExtendPlan> {
+  return {
+    refuses: (plan) => plan.blocked !== undefined,
+    plan: planning.plan,
 
     describe: (plan) => plan.blocked ?? describeExtension(plan, false),
 
@@ -4439,6 +4467,83 @@ function extendMutation(
       )
     },
   }
+}
+
+/**
+ * **A format changed as its text** (M65 U7, D-649, D-656): the whole format as
+ * `formats` ends with it, changed, read by `readTypedFormats` against the
+ * format it revises — so what the short spelling cannot say is carried, never
+ * dropped (D-652) — then judged and written exactly as the arguments are. A
+ * problem refuses it at its line, counted from 1 (D-653); the name line names
+ * the format and is not changed (D-219); a line renamed is one column dropped
+ * and one added, so a column holding rows is refused there with `rename`.
+ */
+function extendTextMutation(name: string, text: string): Mutation<ExtendPlan> {
+  return extensionMutation({
+    plan: (document) => {
+      const resolved = resolve(document, name)
+      if ('refusal' in resolved) return noExtension(resolved.refusal)
+      const before = resolved.declaration
+      const reading = readTypedFormats(text, {
+        existing: listFormats(document.db),
+        units: listUnits(document.db),
+        revising: [before],
+      })
+      const first = reading.formats[0]
+      const said = (line: number, message: string): { readonly line: number; readonly message: string } => ({ line, message })
+      const problems = [
+        ...reading.problems,
+        ...(first !== undefined && first.draft.name !== before.name
+          ? [said(first.line, `This changes \`${before.name}\`, and a format's name stays as it is: the name line is \`${before.name}\`.`)]
+          : []),
+        ...reading.formats
+          .slice(1)
+          .map((each) => said(each.line, `\`${each.draft.name}\` would be a second format; \`declare_format\` makes a new one.`)),
+      ].sort((a, b) => a.line - b.line)
+      if (problems.length > 0) {
+        return noExtension(
+          paragraphs(
+            `**Nothing will be changed.** The text has ${plural(problems.length, 'problem')}, each at its line:`,
+            problems.map((problem) => `- line ${String(problem.line + 1)}: ${problem.message}`).join('\n'),
+          ),
+        )
+      }
+      if (first === undefined) {
+        return noExtension(`The text holds no format. It is \`${before.name}\` on a line, then a column a line — \`formats\` ends with it.`)
+      }
+      const after = declarationOf(first.draft)
+      const columnLine = (column: string): number | undefined => {
+        const key = first.draft.columns.find((each) => each.name.trim() === column)?.key
+        return key === undefined ? undefined : reading.lines.find((each) => each.key === key)?.line
+      }
+      return judgedExtension(
+        document,
+        {
+          before,
+          base: before,
+          after,
+          renames: new Map(),
+          changed: after.columns
+            .filter((column) => {
+              const was = before.columns.find((each) => each.name === column.name)
+              return was !== undefined && !sameColumn(was, column)
+            })
+            .map((column) => column.name),
+          removed: [...before.columns, ...(before.derived ?? [])]
+            .map((each) => each.name)
+            .filter((each) => ![...after.columns, ...(after.derived ?? [])].some((one) => one.name === each)),
+        },
+        [],
+        (refusal, line) => {
+          const at = columnLine(refusal.column)
+          if (at !== undefined) return line.replace(/^- /, `- line ${String(at + 1)}: `)
+          return refusal.reason === 'DROP_WITH_DATA'
+            ? `${line} A line renamed reads as this column dropped and another added; \`rename\` keeps its values.`
+            : line
+        },
+      )
+    },
+  })
 }
 
 function describeExtension(plan: ExtendPlan, done: boolean): string {
@@ -4537,12 +4642,13 @@ export const extendFormatTool: PluginTool = {
       '`declare_format` takes them; `rename`, `change` or `remove` what it has; `order` the columns. ' +
       'A rename keeps its values. Refused, naming the rows: a `required` column on rows, removing ' +
       'a column holding values, a list the rows do not fit, a type or unit change over values. ' +
-      'Writes nothing until `commit: true`.',
+      'Writes nothing until `commit: true`. **Or `text`**: the format as `formats` ends with it.',
     inputSchema: {
       type: 'object',
       properties: {
         path: PATH_PROP,
         format: stringProp('The format to change, by name.'),
+        text: stringProp('In place of the rest. A renamed line is a drop and an add.'),
         columns: {
           type: 'array',
           description: `The new columns, after the ones it has. Up to ${String(COLUMNS_MAX)}. ${typeBriefing()}`,
@@ -4617,6 +4723,17 @@ export const extendFormatTool: PluginTool = {
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
   },
   run: async (args) => {
+    const text = args['text']
+    if (text !== undefined && text !== null) {
+      const others = Object.keys(args).filter((key) => !['path', 'format', 'text', 'commit'].includes(key) && args[key] !== undefined)
+      if (others.length > 0) {
+        throw new ToolInputError(`Send \`text\`, or the changes as arguments — not both (${others.map((key) => `\`${key}\``).join(', ')}).`)
+      }
+      if (typeof text !== 'string' || text.trim() === '') {
+        throw new ToolInputError('`text` is the whole format as typed, changed: its name, then `column: type` a line.')
+      }
+      return mutatingCall(requireString(args, 'path'), args['commit'] === true, extendTextMutation(requireString(args, 'format'), text))
+    }
     const columns = args['columns'] ?? []
     const identities = renamedList(args, 'claims', 'identities') ?? []
     const unique = args['unique'] ?? []

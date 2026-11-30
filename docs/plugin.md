@@ -1374,6 +1374,11 @@ rather than three decisions.
 > total. Dry run and commit are each tool's own (D-573), and the write is the one the JSON takes, with no
 > second check. `formats` with a `format` now ends with **As text**: the format in that spelling, and U4's
 > sentence for what it does not say (*1 claim is kept as it is*).
+> **M65 U7 gave `extend_format` the same `text`** (D-656): the whole format as **As text** prints it,
+> changed, read against the stored format so its claims and the rest are kept, and judged by the same
+> steps as the arguments. A refusal names its line; the name line changed or a second format is
+> refused; a renamed line reads as a column dropped and one added, so one holding rows is refused and
+> `rename` is the way.
 > **M55 U2 added input views** (D-533, D-536): `arrange_views view:saved name:"Card charge" kind:input
 > fields:[merchant, amount] defaults:{date:"today", account:"Visa"} default:true` keeps a saved view
 > that asks for rows — the fields in order, the defaults a value of the column's type or a date's
