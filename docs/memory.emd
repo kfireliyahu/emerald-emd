@@ -5481,6 +5481,15 @@ answer: An input view keeps the choice in its address as input:typed=true beside
 state: live
 affects: "docs/plugin.md\ndocs/04-data-model.md"
 
+### D-655
+date: 2026-11-30
+milestone: M65
+scope: ui
+title: A new format typed: one format on the screen, a second name line refused at its line and Form refused while the text holds two; every change of the text read into the one draft the screen judges; the panel keeps the plan, the refusals and Create, and holds Create while a line is wrong; the choice is the window's, fc-format-way
+question: How does New format's Typed view sit on the screen's draft, what does it do with a second format, and what holds Create?
+answer: Every change of the text is read (readTypedFormats) into the draft the screen already judges, so problems, waiting, plan and Create are the form's (D-219). Problems are said under their lines; ShapePanel's typed prop drops its questions, draws only problems no line says and the plan's refusals, and holds Create while any line stands wrong, the line being typed included (its sentence waits until the line is left). One format here: a second name line is refused at that line, and Form is refused while the text holds two, naming how many. Form to Typed writes the pruned draft as text; back with nothing changed restores the text exactly; claims or totals added in Form are carried and counted in one sentence unless a document format has that name. The choice is the window's, fc-format-way in localStorage. Suggestions insert the English word with the type's word in the reader's language beside it where it differs, and a gloss for each spelling word. Rejected: a question panel beside the text, taking the first of two formats into Form, Create through an unfinished line.
+state: live
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -6556,6 +6565,15 @@ refs: M65 U2
 state: applied
 answered_by: D-650
 became_unit: M65 U2
+
+### Land M65 U5: Form | Typed on the new-format screen
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-11-30
+body: "M65 U5 built at 357ac77 on worktree-agent-a85a5e70e1b066e69: Form | Typed on the new-format screen (D-655).\n\n```json\n{\"unit\": \"M65 U5\", \"commit\": \"357ac77\", \"branch\": \"worktree-agent-a85a5e70e1b066e69\", \"files\": \"src/ui/formats/NewFormat.tsx\\nsrc/ui/formats/typedFormatScreen.ts\\nsrc/ui/formats/typedFormatScreen.test.ts\\nsrc/ui/formats/ShapePanel.tsx\\nsrc/ui/formats/entryWay.ts\\nsrc/ui/formats/useTypedEntries.ts\\nsrc/i18n/en/formats.ts\\nsrc/i18n/he/formats.ts\\ndocs/09-decision-log.md\", \"report\": \"New format (Start empty) has the Form | Typed switch in its bar, on the naming step and the columns step alike. Typed is CodeMirror (U2's TypedEditor) fed by U4's reader through a pure module, typedFormatScreen.ts: every change of the text is read into the one draft DeclaredFormats already judges, so draftProblems, what Create waits on, the plan and Create are the form's, unchanged (D-219). Reader lines count from 0 and the editor's from 1; onItsLine is the one conversion. Problems are said under their lines, the cursor's line held back as unfinished; ShapePanel takes a typed prop that drops its questions, draws only problems no line says plus the plan's refusals, and holds Create while any line is wrong (Not created: N lines to put right). A second name line is refused at its line, and Form is refused naming how many formats are typed. Switching keeps the draft: Form to Typed writes formatText of the pruned draft; back again with nothing changed restores the text exactly, a misspelling included; claims or totals added in Form are carried via revising and counted in one sentence. The choice is the window's, fc-format-way. Suggestions insert the English word; beside it the type's word in the reader's language where it differs (Hebrew), and a gloss for each spelling word (formats.typed.words.*), all through t(). Checked in the pane on demo.emd: recipe with a choice, a link to category, a whole number min 1 max 20, a computed double and a number min 0 max 5 typed and created; the table opened with those six columns. A misspelt type said under its line with Create off. Form and back kept the text. Hebrew dark: words translated, a second format refused at its line, Form refused with 2. Tests: typedFormatScreen.test.ts (7). Related suite green except hosts/claude/plugin.test.ts, whose digest already fails on the branch tip from U6's SKILL.md change (needs node scripts/pin-plugin.mjs --plugin). typecheck, privacy, parity, check:tours green. The reader's own problem sentences stay the engine's English, as U3 left the entry reader's. probe:screens cannot open New format (a mode of #/formats, not a route), so the budget check is the unchanged #/formats list.\", \"decisions\": [{\"ref\": \"D-655\", \"date\": \"2026-11-30\", \"milestone\": \"M65\", \"title\": \"A new format typed: one format on the screen, a second name line refused at its line and Form refused while the text holds two; every change of the text read into the one draft the screen judges; the panel keeps the plan, the refusals and Create, and holds Create while a line is wrong; the choice is the window's, fc-format-way\", \"question\": \"How does New format's Typed view sit on the screen's draft, what does it do with a second format, and what holds Create?\", \"answer\": \"Every change of the text is read (readTypedFormats) into the draft the screen already judges, so problems, waiting, plan and Create are the form's (D-219). Problems are said under their lines; ShapePanel's typed prop drops its questions, draws only problems no line says and the plan's refusals, and holds Create while any line stands wrong, the line being typed included (its sentence waits until the line is left). One format here: a second name line is refused at that line, and Form is refused while the text holds two, naming how many. Form to Typed writes the pruned draft as text; back with nothing changed restores the text exactly; claims or totals added in Form are carried and counted in one sentence unless a document format has that name. The choice is the window's, fc-format-way in localStorage. Suggestions insert the English word with the type's word in the reader's language beside it where it differs, and a gloss for each spelling word. Rejected: a question panel beside the text, taking the first of two formats into Form, Create through an unfinished line.\"}], \"review_entries\": [], \"follow_ups\": []}\n```"
+refs: M65 U5
+state: applied
+answered_by: D-655
+became_unit: M65 U5
 
 ### Landing M56 U3 — the write rules as guards, and /claim and /land
 from: F:/projects/emerald/docs/memory.emd
@@ -20141,14 +20159,18 @@ report: typedFormat.ts, no screen and no tool. readTypedFormats(text, {existing,
 milestone: M65
 scope: ui
 title: Form | Typed on the new-format screen: a format typed a column a line, with the plan before the button unchanged
-state: in_progress
+landed: 2026-11-30
+decision: D-655
+state: built
 brief: "**Why.** The screen the maintainer first pictured (D-647): a new format typed as its name and a column a line, on M65 U4's reader and M65 U2's editor.\n\n**The maintainer's answers, already given (D-647, D-648).** A Form | Typed switch on the new-format screen; Form opens unless Typed was chosen, and the choice is the window's (`localStorage`). Both sit on the one draft (`draft.ts`), so switching keeps what was typed. Suggestions: after a name the types, after a type its words, after a link the document's formats, in a computed line the columns; each word shown with the reader's language beside it, the typed word English. Quiet colouring. A problem under its line.\n\n**Build.** The switch on New format (Start empty); the plan before the button, the refusals in `negative` and Save off while anything is refused all stay as they are (D-219). A second format's name line in the same text is refused at that line here: this screen makes one format (several in one text is the tool's, M65 U6). Every word through `t()`, Hebrew included.\n\n**Done.** On the demo document: a format with a choice, a link, a number with bounds and a computed column typed and saved, then its table opens with those columns; a misspelt type is said under its line and Save stays off; Form to Typed and back keeps the columns. Light, dark and Hebrew; the route stays inside `docs/redesign/budget.json`; `npm run check:tours`."
-files: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/ui/formats/typePicker.ts\nsrc/domain/format/draft.ts"
+files: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/typedFormatScreen.ts\nsrc/ui/formats/typedFormatScreen.test.ts\nsrc/ui/formats/ShapePanel.tsx\nsrc/ui/formats/entryWay.ts\nsrc/ui/formats/useTypedEntries.ts\nsrc/i18n/en/formats.ts\nsrc/i18n/he/formats.ts\ndocs/09-decision-log.md"
 blocks: ["M65 U2","M65 U4"]
 taken_by: run-milestone driver
 started: 2026-11-30
-branch: m65-typed-input
+branch: worktree-agent-a85a5e70e1b066e69
+commit: 357ac77
 paths: "src/ui/formats/NewFormat.tsx\nsrc/ui/formats/ShapePanel.tsx\nsrc/i18n/"
+report: New format (Start empty) has the Form | Typed switch in its bar, on the naming step and the columns step alike. Typed is CodeMirror (U2's TypedEditor) fed by U4's reader through a pure module, typedFormatScreen.ts: every change of the text is read into the one draft DeclaredFormats already judges, so draftProblems, what Create waits on, the plan and Create are the form's, unchanged (D-219). Reader lines count from 0 and the editor's from 1; onItsLine is the one conversion. Problems are said under their lines, the cursor's line held back as unfinished; ShapePanel takes a typed prop that drops its questions, draws only problems no line says plus the plan's refusals, and holds Create while any line is wrong (Not created: N lines to put right). A second name line is refused at its line, and Form is refused naming how many formats are typed. Switching keeps the draft: Form to Typed writes formatText of the pruned draft; back again with nothing changed restores the text exactly, a misspelling included; claims or totals added in Form are carried via revising and counted in one sentence. The choice is the window's, fc-format-way. Suggestions insert the English word; beside it the type's word in the reader's language where it differs (Hebrew), and a gloss for each spelling word (formats.typed.words.*), all through t(). Checked in the pane on demo.emd: recipe with a choice, a link to category, a whole number min 1 max 20, a computed double and a number min 0 max 5 typed and created; the table opened with those six columns. A misspelt type said under its line with Create off. Form and back kept the text. Hebrew dark: words translated, a second format refused at its line, Form refused with 2. Tests: typedFormatScreen.test.ts (7). Related suite green except hosts/claude/plugin.test.ts, whose digest already fails on the branch tip from U6's SKILL.md change (needs node scripts/pin-plugin.mjs --plugin). typecheck, privacy, parity, check:tours green. The reader's own problem sentences stay the engine's English, as U3 left the entry reader's. probe:screens cannot open New format (a mode of #/formats, not a route), so the budget check is the unchanged #/formats list.
 
 ### M65 U6
 milestone: M65
@@ -20171,10 +20193,13 @@ report: record_format_rows text: (in place of rows) reads entries with M65 U1's 
 milestone: M65
 scope: ui
 title: An existing format as typed text: opened, changed and saved with the refusals changing its columns has today
-state: planned
+state: in_progress
 brief: "**Why.** D-647 (7): a format a person already has opens as typed text and is changed there, in the app and in a conversation.\n\n**The maintainer's answers, already given (D-647, D-649).** The Form | Typed switch on an existing format's screen; the text is M65 U4's declaration to text. Saving shows the plan before the button (what is added, retyped, dropped) and the refusals changing its columns has today: a column that holds data dropped, an optional one made required, a unit changed (D-214). What the short spelling cannot say is kept, never dropped. In a conversation `extend_format` takes `text` likewise.\n\n**Build.** The switch where a format's columns are edited today; the same reconciler plan and refusals, with a refusal that belongs to one column drawn under that column's line. A pack's format (`owner.ts`): its own columns are drawn and a change to one is refused at its line; a column a person added is theirs to change. A format's name is not editable (D-219): a changed name line is refused. A line whose column name changed reads as one column dropped and one added, so it is refused when the old one holds rows, and the refusal says a rename is done in Form. `extend_format text:` through the same reader, dry run as today (D-573), with its tests and `src/parity.test.ts` green. Every word through `t()`.\n\n**Stop and ask** if M65 #5 (a rename by typing) is still open and the unit cannot be finished without it; otherwise build the drop-and-add reading above.\n\n**Done.** On the demo document: a column added and one retyped by typing, with the plan shown before Save; dropping a column that holds rows refused at its line; a format with claims keeps them after a typed change. Light, dark and Hebrew; budget; `npm run check:tours`; `npm run build:plugin`."
 files: "src/ui/formats/ShapePanel.tsx\nsrc/ui/formats/shape.ts\nsrc/domain/format/owner.ts\nsrc/plugin/tools/formats.ts"
 blocks: ["M65 U5","M65 U6"]
+taken_by: run-milestone driver
+started: 2026-11-30
+branch: m65-typed-input
 paths: "src/ui/formats/ShapePanel.tsx\nsrc/ui/formats/shape.ts\nsrc/plugin/tools/formats.ts\nsrc/i18n/"
 
 <!-- emerald: views.md -->
