@@ -408,6 +408,27 @@ export const formats = {
     /** M64 F20: an Undo refused because other rows name the row just added. */
     kept: { one: 'Kept: {count} row links to it.', other: 'Kept: {count} rows link to it.' },
   },
+  /**
+   * M65 U3 (D-647): the Form | Typed switch on an input view, its block and
+   * New entry, and what Typed says. Typed, never Text — a column type's name.
+   */
+  typed: {
+    way: 'Form or Typed',
+    form: 'Form',
+    typed: 'Typed',
+    label: 'Entries typed a line a column, a blank line between them',
+    hint: 'A line a column, a blank line between entries. Ctrl+Enter adds.',
+    oneAtATime: {
+      one: 'Form holds one entry, and {count} is typed.',
+      other: 'Form holds one entry, and {count} are typed: add them first, or leave one.',
+    },
+    required: 'required',
+    notAdded: { one: 'Not added: one line to put right.', other: 'Not added: {count} lines to put right.' },
+    nothing: 'Nothing is typed yet.',
+    twice: '{column} is typed twice in one entry.',
+    sets: 'This view sets {column} itself, so it is not typed here.',
+    leavesOut: 'This view leaves {column} out, so it is not typed here.',
+  },
   /** M64 F9: sheet. */
   sheet: {
     move: 'Move {name}',

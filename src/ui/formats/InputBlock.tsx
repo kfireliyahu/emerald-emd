@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Database } from 'sql.js'
 
+import { inTransaction } from '@/data/db/database.ts'
 import { indexOf } from '@/data/repositories/formatJoinRepository.ts'
 import { describeTableError, deleteRows, readRow } from '@/data/repositories/formatRowRepository.ts'
 import { saveView } from '@/data/repositories/formatViewRepository.ts'
@@ -9,6 +10,7 @@ import { documentCurrency, listUnits } from '@/data/repositories/unitRepository.
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { dayOfDefault } from '@/domain/format/inputView.ts'
 import { withField, type RowDraft } from '@/domain/format/rowDraft.ts'
+import { readTyped, startingText } from '@/domain/format/typed.ts'
 import { entryLabel, entryWayOf, type SavedView } from '@/domain/format/view.ts'
 import { countKey } from '@/i18n/count.ts'
 import { useT } from '@/i18n/current.ts'
@@ -22,11 +24,15 @@ import { dashboardEntry } from '@/ui/nav.ts'
 import { inputAddress, inputShapeOf } from './addressFilter.ts'
 import { valueText } from './entryList.ts'
 import { Field, NO_LINKED } from './EntryView.tsx'
+import { FormTypedSwitch } from './FormTypedSwitch.tsx'
 import { inputStart, stageInput, undoRefusal, writeInput, type BlockProblem } from './inputBlock.ts'
-import { dayWordOf, fieldWidthOf, inputFormOf, withWidth } from './inputForm.ts'
+import { dayWordOf, fieldWidthOf, inputFormOf, withTyped, withWidth } from './inputForm.ts'
 import { FOCUSABLE, NARROW } from './InputView.tsx'
 import { linkChoices } from './linkTargets.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
+import { TypedEntries } from './TypedEntries.tsx'
+import { entryAsDraft, formAsText, typedKeys, type EntryWay, type LaterProblem } from './typedEntries.ts'
+import { useTypedEntries } from './useTypedEntries.ts'
 
 /** A row of *Just added*, as a block's list draws a line. */
 const LINE = 32
@@ -115,11 +121,25 @@ export function InputBlock({
   const [fits, setFits] = useState(FEW)
   // Drawn live under a drag and written once, on release, as a table's column is.
   const [sizing, setSizing] = useState<{ readonly column: string; readonly width: number } | undefined>(undefined)
+  // **Form | Typed** (M65 U3, D-647): the view's own choice, read from its address.
+  const way: EntryWay = shape.typed === true && !locked ? 'typed' : 'form'
+  const typedStart = startingText(declaration, { view: shape, carried: startsAt })
+  const [text, setText] = useState(() => (way === 'typed' ? typedStart : ''))
+  const [wayRefusal, setWayRefusal] = useState<string | undefined>(undefined)
+  const typed = useTypedEntries({ declaration, view: shape, today: day, units, links, text })
+  const labels = useMemo(() => new Map([...links.values()].flat().map((each) => [each.id, each.label] as const)), [links])
+  // Typed chosen from elsewhere — its page, a conversation — starts from the view's text.
+  useEffect(() => {
+    if (way === 'typed' && text === '') setText(typedStart)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [way])
 
   // What the view asks or sets changed elsewhere — its page, a conversation: start again.
   useEffect(() => {
     setDraft(startsAt)
     setProblems([])
+    setText(typedStart)
+    typed.reset()
     // By what it holds, not by identity: a write elsewhere — a width dragged here — reads the declaration afresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(startsAt)])
@@ -166,6 +186,62 @@ export function InputBlock({
     setRound((was) => was + 1)
   }
 
+  /**
+   * **Typed's Add, every entry or none** (D-647): what the reader finds is said
+   * at its line; then each entry is staged as the form's row is, and what that
+   * refuses is said at its line; then all are written in one transaction, and
+   * the text starts again.
+   */
+  const addTyped = (): void => {
+    if (locked) return
+    const read = typed.begin()
+    if (read.problems.length > 0) return
+    if (read.entries.length === 0) {
+      setProblems([{ column: undefined, reason: t('formats.typed.nothing') }])
+      return
+    }
+    const staged = read.entries.map((entry) =>
+      stageInput(db, declaration, entryAsDraft(declaration, startsAt, entry.draft, shape), startsAt, day, declarations, t),
+    )
+    const refused: LaterProblem[] = staged.flatMap((each, entry) =>
+      'problems' in each ? each.problems.map((problem) => ({ entry, column: problem.column, reason: problem.reason })) : [],
+    )
+    if (refused.length > 0) {
+      typed.refuse(refused)
+      return
+    }
+    const rows = staged.flatMap((each) => ('row' in each ? [each.row] : []))
+    try {
+      mutate((database) => inTransaction(database, () => rows.forEach((row) => writeInput(database, declaration, row))))
+    } catch (error) {
+      setProblems([{ column: undefined, reason: describeTableError(declaration, error).reason }])
+      return
+    }
+    setAdded((ids) => [...rows.map((row) => row.id).reverse(), ...ids])
+    setText(typedStart)
+    typed.reset()
+    setProblems([])
+  }
+
+  /** **Switching keeps what was typed** (D-647), and the view keeps the choice; Form holds one entry. */
+  const switchTo = (next: EntryWay): void => {
+    setWayRefusal(undefined)
+    setProblems([])
+    if (next === 'typed') {
+      const order = Object.fromEntries(typedKeys(declaration, shape).map((key) => [key, ''])) as RowDraft
+      setText(formAsText(declaration, draft, order, { view: shape, labels }))
+    } else {
+      const entries = readTyped(declaration, text, { today: day, view: shape, units }).entries
+      if (entries.length > 1) {
+        setWayRefusal(t(countKey('formats.typed.oneAtATime', entries.length), { count: entries.length }))
+        return
+      }
+      setDraft(entryAsDraft(declaration, startsAt, entries[0]?.draft, shape))
+    }
+    typed.reset()
+    mutate((database) => saveView(database, { ...view, address: inputAddress(declaration.name, withTyped(shape, next === 'typed')) }))
+  }
+
   const resize = (column: string, width: number | undefined): void => {
     setSizing(undefined)
     mutate((database) =>
@@ -202,6 +278,18 @@ export function InputBlock({
   const stacked = width === 1
   const body = (
     <>
+      {way === 'typed' ? (
+        <TypedEntries
+          text={text}
+          onText={(next) => {
+            setText(next)
+            setWayRefusal(undefined)
+          }}
+          typed={typed}
+          onSubmit={addTyped}
+          hint={false}
+        />
+      ) : (
       <div
         ref={fields}
         role="group"
@@ -279,6 +367,7 @@ export function InputBlock({
           })
         )}
       </div>
+      )}
       {!locked && (
         <section
           ref={room}
@@ -323,9 +412,20 @@ export function InputBlock({
       <div className={fill ? '-mx-2 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-2' : 'flex flex-col'}>{body}</div>
       {!locked && (
         <div className="mt-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-hairline pt-2.5">
-          <Button variant="secondary" size="sm" icon="add" onClick={add}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="add"
+            onClick={way === 'typed' ? addTyped : add}
+            disabled={way === 'typed' && typed.standing > 0}
+          >
             {t('dashboards.make.add')}
           </Button>
+          {way === 'typed' && typed.standing > 0 && (
+            <span className="text-caption text-negative" role="alert">
+              {t(countKey('formats.typed.notAdded', typed.standing), { count: typed.standing })}
+            </span>
+          )}
           {problems.length > 0 && (
             <span className="text-caption text-negative" role="alert">
               {[
@@ -334,6 +434,9 @@ export function InputBlock({
               ].join(' ')}
             </span>
           )}
+          <span className="ms-auto">
+            <FormTypedSwitch way={way} onWay={switchTo} refusal={wayRefusal} />
+          </span>
         </div>
       )}
     </div>

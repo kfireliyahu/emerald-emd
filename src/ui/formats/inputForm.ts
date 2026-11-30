@@ -134,6 +134,12 @@ export function withWidth(shape: InputShape, name: string, width: number | undef
   return Object.keys(widths).length === 0 ? without : { ...without, widths }
 }
 
+/** Open it as Typed, or as Form (M65 U3, D-647): Form is the choice left out. */
+export function withTyped(shape: InputShape, typed: boolean): InputShape {
+  const { typed: _was, ...without } = shape
+  return typed ? { ...without, typed: true } : without
+}
+
 /** Fields' rows: the asked ones in their order, then the rest in the format's. */
 export function fieldsRows(declaration: FormatDeclaration, shape: InputShape): readonly ColumnDeclaration[] {
   const asked = shape.fields.flatMap((name) => declaration.columns.find((each) => each.name === name) ?? [])

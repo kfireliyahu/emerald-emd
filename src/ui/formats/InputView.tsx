@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 import { dayOfDefault, type InputShape } from '@/domain/format/inputView.ts'
 import { withField, type RowDraft } from '@/domain/format/rowDraft.ts'
+import { readTyped, startingText } from '@/domain/format/typed.ts'
 import type { UnitTable } from '@/domain/format/unit.ts'
 import { entryLabel, entryWayOf, type SavedView } from '@/domain/format/view.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
@@ -17,6 +18,7 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { Flip } from '@/ui/motion/Flip.tsx'
 
 import { Field, NO_LINKED, type LinkChoice } from './EntryView.tsx'
+import { FormTypedSwitch } from './FormTypedSwitch.tsx'
 import {
   addsAsWords,
   dayWordOf,
@@ -29,11 +31,15 @@ import {
   withAsked,
   withDefault,
   withMoved,
+  withTyped,
   withWidth,
 } from './inputForm.ts'
 import { Cell } from './ListView.tsx'
 import type { LineCell } from './listView.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
+import { TypedEntries } from './TypedEntries.tsx'
+import { entryAsDraft, formAsText, typedKeys, type EntryWay, type TypedWritten } from './typedEntries.ts'
+import { useTypedEntries } from './useTypedEntries.ts'
 
 
 /** A problem with the row being added: at its field, or about the row when it names none. */
@@ -127,6 +133,7 @@ export function InputView({
   prefill,
   startsAt,
   judge,
+  writeAll,
   lineOf,
   undo,
   save,
@@ -156,6 +163,8 @@ export function InputView({
   /** A new row's draft under this shape: its defaults, a date's word worked out today. */
   startsAt: (shape: InputShape) => RowDraft
   judge: (draft: RowDraft, startsAt: RowDraft) => InputJudged
+  /** Typed's Add (M65 U3, D-647): every entry judged as `judge` judges one, then all written or none. */
+  writeAll: (drafts: readonly RowDraft[], startsAt: RowDraft) => TypedWritten
   lineOf: (id: string) => InputLine | undefined
   /** Delete a row just added, or say why not. */
   undo: (id: string) => string | undefined
@@ -191,6 +200,12 @@ export function InputView({
   const [focusProblem, setFocusProblem] = useState(false)
   const fields = useRef<HTMLDivElement>(null)
   const [sizing, setSizing] = useState<{ readonly column: string; readonly width: number } | undefined>(undefined)
+  // **Form | Typed** (M65 U3, D-647): Form unless the view chose Typed, both on one draft.
+  const [way, setWay] = useState<EntryWay>(savedShape.typed === true && writable ? 'typed' : 'form')
+  const typedStart = (at: InputShape): string => startingText(declaration, { view: at, carried: startsAt(at) })
+  const [text, setText] = useState(() => (way === 'typed' ? typedStart(shape) : ''))
+  const [wayRefusal, setWayRefusal] = useState<string | undefined>(undefined)
+  const typed = useTypedEntries({ declaration, view: shape, today, units, links, text })
 
   // What it asks or sets changed: the fields start again from the new defaults.
   const first = useRef(true)
@@ -201,6 +216,8 @@ export function InputView({
     }
     setDraft(startsAt(shape))
     setTried(false)
+    setText(typedStart(shape))
+    typed.reset()
   }, [shapeKey])
   useEffect(() => {
     if (view !== undefined) setUseForAdd(view.isDefault === true)
@@ -246,6 +263,64 @@ export function InputView({
     setTried(false)
     setFailure(undefined)
     setRound((at) => at + 1)
+  }
+
+  /**
+   * **Typed's Add** (D-647): every entry or none. What the reader finds is said
+   * at its line first; then each entry is judged as the form's row is, and what
+   * that refuses is said at its line too; then all are written in one go, each
+   * joins *Just added* with its Undo, and the text starts again.
+   */
+  const addTyped = (): void => {
+    if (!writable || view === undefined) return
+    const read = typed.begin()
+    if (read.problems.length > 0) return
+    if (read.entries.length === 0) {
+      setFailure(t('formats.typed.nothing'))
+      return
+    }
+    const base = startsAt(shape)
+    const done = writeAll(
+      read.entries.map((entry) => entryAsDraft(declaration, base, entry.draft, shape)),
+      base,
+    )
+    if ('problems' in done) {
+      typed.refuse(done.problems)
+      return
+    }
+    if ('refusal' in done) {
+      setFailure(done.refusal)
+      return
+    }
+    setAdded((ids) => [...[...done.ids].reverse(), ...ids])
+    setText(typedStart(shape))
+    typed.reset()
+    setFailure(undefined)
+  }
+
+  /**
+   * **Switching keeps what was typed** (D-647): Form to Typed writes the
+   * draft as lines; Typed to Form reads the one entry back — refused, in one
+   * sentence, with more than one typed. A saved view keeps the choice.
+   */
+  const switchTo = (next: EntryWay): void => {
+    setWayRefusal(undefined)
+    setFailure(undefined)
+    if (next === 'typed') {
+      const order = Object.fromEntries(typedKeys(declaration, shape).map((key) => [key, ''])) as RowDraft
+      setText(formAsText(declaration, draft, order, { view: shape, labels }))
+    } else {
+      const entries = readTyped(declaration, text, { today, view: shape, units }).entries
+      if (entries.length > 1) {
+        setWayRefusal(t(countKey('formats.typed.oneAtATime', entries.length), { count: entries.length }))
+        return
+      }
+      setDraft(entryAsDraft(declaration, startsAt(shape), entries[0]?.draft, shape))
+      setTried(false)
+    }
+    typed.reset()
+    setWay(next)
+    change(withTyped(shape, next === 'typed'))
   }
 
   /** A change to what the view asks or sets: kept in the draft, saved at once on a saved view. */
@@ -465,7 +540,8 @@ export function InputView({
         )}
         {locked !== undefined && <span className="max-w-prose text-caption text-ink-secondary">{locked}</span>}
         {writable && (
-          <span className="ms-auto flex items-center gap-3">
+          <span className="ms-auto flex flex-wrap items-center gap-3">
+            {view !== undefined && <FormTypedSwitch way={way} onWay={switchTo} refusal={wayRefusal} />}
             <label className="flex items-center gap-1.5 text-caption text-ink-secondary">
               <input
                 type="checkbox"
@@ -517,6 +593,18 @@ export function InputView({
                   )}
                 </p>
               ))}
+            {way === 'typed' ? (
+              <TypedEntries
+                text={text}
+                onText={(next) => {
+                  setText(next)
+                  setFailure(undefined)
+                  setWayRefusal(undefined)
+                }}
+                typed={typed}
+                onSubmit={view === undefined ? undefined : addTyped}
+              />
+            ) : (
             <div
               ref={fields}
               role="group"
@@ -540,12 +628,18 @@ export function InputView({
                 drawn.map(field)
               )}
             </div>
+            )}
             {/* **Add under the fields** (M64 F10, D-627), where the eye already
                 is, and what it just added under Add. */}
             {(writable || addsAs !== null) && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 {writable && view !== undefined && (
-                  <Button variant="primary" icon="add" onClick={add}>
+                  <Button
+                    variant="primary"
+                    icon="add"
+                    onClick={way === 'typed' ? addTyped : add}
+                    disabled={way === 'typed' && typed.standing > 0}
+                  >
                     {t('formats.input.add')}
                   </Button>
                 )}
@@ -565,7 +659,15 @@ export function InputView({
                     {saveRefusal}
                   </span>
                 )}
-                {(failure !== undefined || problems.length > 0) && (
+                {way === 'typed' && (failure !== undefined || typed.standing > 0) && (
+                  <span className="text-caption text-negative" role="alert">
+                    {[
+                      ...(typed.standing === 0 ? [] : [t(countKey('formats.typed.notAdded', typed.standing), { count: typed.standing })]),
+                      ...(failure === undefined ? [] : [failure]),
+                    ].join(' ')}
+                  </span>
+                )}
+                {way === 'form' && (failure !== undefined || problems.length > 0) && (
                   <span className="text-caption text-negative" role="alert">
                     {[
                       ...(fieldProblems === 0

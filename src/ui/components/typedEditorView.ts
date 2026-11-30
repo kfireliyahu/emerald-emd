@@ -53,6 +53,8 @@ export type Suggest = (text: string, cursor: number) => TypedSuggestions | null 
 export interface TypedEditorOptions {
   readonly text: string
   readonly onText: (text: string) => void
+  /** Where the cursor is after each change or move, and nothing once the field is left (M65 U3). */
+  readonly onCursor?: ((cursor: number | undefined) => void) | undefined
   readonly label: string
   readonly suggest?: Suggest | undefined
   readonly marks: readonly TypedMark[]
@@ -209,6 +211,12 @@ export function createTypedEditor(parent: HTMLElement, options: TypedEditorOptio
         attributes.of(contentAttributes(options.label)),
         paintField,
         EditorView.updateListener.of((update) => {
+          // The cursor first, so a caller that holds back the line being typed
+          // reads the new text with the cursor that belongs to it.
+          if (update.focusChanged && !update.view.hasFocus) current.onCursor?.(undefined)
+          else if (update.view.hasFocus && (update.selectionSet || update.docChanged || update.focusChanged)) {
+            current.onCursor?.(update.state.selection.main.head)
+          }
           if (!update.docChanged) return
           if (update.transactions.some((each) => each.annotation(fromCaller) === true)) return
           current.onText(update.state.doc.toString())

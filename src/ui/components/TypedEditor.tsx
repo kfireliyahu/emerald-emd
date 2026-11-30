@@ -45,6 +45,7 @@ function loadEditor(): Promise<EditorModule> {
 export function TypedEditor({
   text,
   onText,
+  onCursor,
   label,
   suggest,
   marks = NONE,
@@ -54,6 +55,8 @@ export function TypedEditor({
 }: {
   readonly text: string
   readonly onText: (text: string) => void
+  /** Where the cursor is as it moves, and nothing once the field is left: a reader holds back the line being typed. */
+  readonly onCursor?: ((cursor: number | undefined) => void) | undefined
   /** The field's name, said by a screen reader; the caller draws any visible label. */
   readonly label: string
   readonly suggest?: Suggest | undefined
@@ -66,8 +69,8 @@ export function TypedEditor({
   const editor = useRef<TypedEditorHandle | undefined>(undefined)
   const [ready, setReady] = useState(false)
   const describedBy = useId()
-  const latest = useRef({ text, onText, label, suggest, marks, problems })
-  latest.current = { text, onText, label, suggest, marks, problems }
+  const latest = useRef({ text, onText, onCursor, label, suggest, marks, problems })
+  latest.current = { text, onText, onCursor, label, suggest, marks, problems }
 
   useEffect(() => {
     let gone = false
@@ -77,6 +80,7 @@ export function TypedEditor({
       editor.current = module.createTypedEditor(host.current, {
         ...now,
         onText: (next) => latest.current.onText(next),
+        onCursor: (at) => latest.current.onCursor?.(at),
         describedBy,
         cursor,
         openSuggestions,

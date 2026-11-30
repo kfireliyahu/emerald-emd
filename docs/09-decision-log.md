@@ -549,6 +549,7 @@ written out here.
 | D-650 | 2026-11-30 | The typed editor is CodeMirror 6: four of its packages, MIT, one chunk of about 295 KB (96 KB gzipped) imported the first time an editor is shown, wrapped as the kit's `TypedEditor`, which knows nothing of formats | M65 |
 | D-651 | 2026-11-30 | A typed entry's problems carry a kind and a place: a column nobody typed is said at its entry's first line, an input view's asked defaults are typed and its set ones written beneath, and drafts go back to text in their own order | M65 |
 | D-652 | 2026-11-30 | A typed format's words, a name line after a blank line, and what the short spelling does not say kept as it is and counted in one sentence beside the text | M65 |
+| D-654 | 2026-11-30 | Form or Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1145,6 +1146,40 @@ every name line (a diff on every format over a fact the name already says).
 **Consequences.** A format typed from nothing can carry no claim or total until the form or the JSON
 arguments add one. A column renamed in the text reads as one removed and one added; telling a rename
 apart is for the screen that opens an existing format (M65 U7).
+
+## D-654 · 2026-11-30 · Form | Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several <a id="d-654"></a>
+
+**Context.** D-647 and D-648 settled where the switch goes, that both views sit on one draft and that
+Add writes every entry or none; M65 U1 left when to draw a column nobody typed to the screen (D-651).
+M65 U3 put Typed on an input view's page and block and on New entry, and met five things the brief
+did not say.
+
+**Decision.** (M65 U3, `src/ui/formats/typedEntries.ts`, `useTypedEntries.ts`, `FormTypedSwitch.tsx`.)
+(1) An input view keeps its choice in its address as `input:typed=true` beside `width:` (no column's
+name holds a `:`, so it is never read as a column held), absent being Form; `arrange_views view:saved
+kind:input typed:true|false` sets and clears it, as `widths` sizes. New entry's choice is the
+window's, `fc-entry-way:<format>` in `localStorage`. (2) Before Add is pressed, a column nobody typed
+and a line left empty are held back, as the form says what is missing only once Add is pressed;
+everything else is said under its line as it is typed, and Add is off while anything drawn stands.
+Pressed, the text is read whole (no line held back), each entry is judged by the form's own judge
+(`judgeEntry` on the page and New entry, `stageInput` on the block), what that refuses is said at its
+entry's line, and all are written in one transaction. (3) Enter starts a line in Typed, so Ctrl+Enter
+adds, as Ctrl+Enter adds from any of a form's fields. (4) The switch is a choice and not an action:
+the platform's radio pair drawn as two square words, one Tab stop, the arrows between them. It is not
+drawn on an input view still being made, which has no Add. (5) New entry's Add, with one entry,
+opens it as the form's Add does; with several it goes back to where New entry was opened from, whose
+list holds them. (6) On a dashboard block, Typed is kept at one column wide: at the body step the
+line holds 29 characters in a 1440px window and 17 in a 1024px one, and longer lines wrap; the line
+saying how to type is left off the block.
+
+**Rejected.** A second level of tabs for the switch (one level of tabs). Two buttons as radios (they
+would count as two actions and put New entry over its density budget for one choice). Drawing every
+problem from the first keystroke (the starting text's empty lines would be a page of red). Staying on
+New entry after several entries are added (it has no *Just added* list, and the list beside it shows
+them).
+
+**Consequences.** The engine-only tool definitions grow by `typed`, and their bound in
+`server.test.ts` goes to 60.5k. M65 U6's `record_format_rows text:` reads the same text the same way.
 
 ## Related
 
