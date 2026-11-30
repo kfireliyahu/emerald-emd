@@ -546,6 +546,7 @@ written out here.
 | D-647 | 2026-11-30 | An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen | M65 |
 | D-648 | 2026-11-30 | Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet | M65 |
 | D-649 | 2026-11-30 | The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other | M65 |
+| D-650 | 2026-11-30 | The typed editor is CodeMirror 6: four of its packages, MIT, one chunk of about 295 KB (96 KB gzipped) imported the first time an editor is shown, wrapped as the kit's `TypedEditor`, which knows nothing of formats | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1044,6 +1045,48 @@ conversation written against them would break).
 **Consequences.** It helps a model mostly on formats (one call, and smaller: an estimate, not
 measured) and little on rows, which already go as a list in one call. Open: M65 #4, whether a text
 document writes a format's columns in the short spelling too.
+
+## D-650 · 2026-11-30 · The typed editor is CodeMirror 6: four of its packages, MIT, one chunk of about 295 KB (96 KB gzipped) imported the first time an editor is shown, wrapped as the kit's `TypedEditor`, which knows nothing of formats <a id="d-650"></a>
+
+**Context.** D-648 asked for a real editor component, picked by the unit that adds it on
+suggestions at the cursor, its own undo, an input method, Hebrew inside a left-to-right line, a
+screen reader, its size and its licence. M65 U2 adds it to the kit with a specimen; no screen uses
+it yet.
+
+**Decision.** (M65 U2.)
+
+1. **CodeMirror 6**: `@codemirror/state`, `@codemirror/view`, `@codemirror/commands` and
+   `@codemirror/autocomplete` (which bring `@codemirror/language` and a few small helpers), all MIT,
+   which AGPL-3.0 carries. On the criteria: its suggestion list is anchored at the cursor and asked
+   of the caller on every keystroke; history is its own; it edits through the browser's
+   `contenteditable`, so the system's input method works; a mark can be a bidi isolate whose
+   direction comes from its first strong letter, and its cursor motion understands isolates, so a
+   Hebrew value sits whole inside a left-to-right line; the field is a named textbox, the list a
+   listbox whose selected option is the field's active descendant, and a problem is reachable as the
+   field's description.
+2. **Loaded on demand** as pdf.js is (D-141): `src/ui/components/typedEditorView.ts` is the only file
+   that imports it, and `TypedEditor.tsx` reaches it through a dynamic `import()` the first time an
+   editor is shown, so the first paint does not carry it (`typedSpans.test.ts` fails on a static
+   import). One chunk, **about 295 KB minified, 96 KB gzipped**, served by the app: no worker, no
+   font, no request (D-124). Until it arrives the text is shown as it is, in the same box.
+3. **The kit's `TypedEditor`** takes the text and a change handler, a function from text and cursor
+   to suggestions, problems each with a line, a span and a sentence, and spans to mark as a name, a
+   value or a word. Mono at the body step, square, a hairline, colours and sizes from `tokens.css`,
+   and `--shadow-pop` on the suggestion list alone. A name is Plex Mono's 500, a face added beside
+   the 400 and fetched only when one is drawn. The keys are `ChoiceField`'s while the list is open;
+   with none open Tab is the browser's and Esc goes to whatever holds the field. The caret is the
+   browser's, so nothing of it animates, and the list enters by `fc-pop-enter`, which reduced motion
+   stills.
+
+**Rejected.** A large code editor of the kind that ships language workers and fonts of its own:
+megabytes, and workers fetched from a URL, which the shell refuses. A rich-text editing framework:
+its document is paragraphs and marks, not lines, and suggestions, colouring and the lines'
+direction would be built on top of it. A text box with a coloured copy drawn behind it, and the
+small packages that pop a list beside a text box: that is the editor built by hand D-648 rejected,
+where mixed direction and screen readers go wrong.
+
+**Consequences.** The stack names it (`CLAUDE.md`, `docs/02-architecture.md`), and
+`THIRD_PARTY_NOTICES.txt` carries its licences from the lock file. U3 to U5 draw Typed with it.
 
 ## Related
 

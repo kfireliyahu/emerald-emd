@@ -85,7 +85,8 @@ keeps a negative's minus sign and says *over* in words.
 ## The components to reach for
 
 `SidePanel` (detail beside the page) · `WaitingList` (what is waiting, below the answer) ·
-`EmptyState` · `Bidi` (any string from a document) · `ChoiceField` · `IconAction` · `Button`
+`EmptyState` · `Bidi` (any string from a document) · `ChoiceField` · `TypedEditor` (lines typed
+with suggestions at the cursor, loaded on demand, D-650) · `IconAction` · `Button`
 (one primary) · `Working` (every loading state) · `Flip`, `Reveal`, `useMark` (motion) ·
 `CountingAmount` · `ViewTabs` (a section's views — never rows in the rail) · the views under
 `src/ui/formats/`.
