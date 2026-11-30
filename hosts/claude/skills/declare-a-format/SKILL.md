@@ -168,13 +168,32 @@ this whole design was specified against.
 
    The dry run prints the identities beside the columns, so what is being agreed to is both.
 
-   **Two linked formats do not both fit in one call, and the order matters.** A line links to the
-   thing it belongs to, and that thing folds the lines — so whichever you declare second can carry
-   the link, and `declare_format` **creates and never alters**, which means the *aggregate* on the
-   first one is added afterwards at `#/formats` → Edit. Say that out loud rather than letting them
-   discover it: declare the parent, declare the line with its links, then open the parent and add
-   what it works out. Adding an aggregate changes no table and loses nothing — the editor will say
-   *already matches*.
+   **The short spelling is the quickest to show and to send** (M65 U6): `declare_format text:` takes
+   the format as the app's Typed box writes it — its name on a line, then a column a line — and
+   `formats` with a `format` ends with the same text, so what you read back is what you can write:
+
+   ```
+   recipe
+   name: text required unique — What it is called
+   servings: whole number min 1 max 50
+   first_step: link to step
+
+   step title Recipe step
+   recipe: link to recipe required
+   position: whole number required min 1
+   says: text required
+   ```
+
+   Several formats go in one text, a blank line between, checked together and written all or none —
+   so two that point at each other need no order. A refusal names its line. The short text carries
+   no claim and no total: send those as the JSON arguments (`claims`, `aggregates`), or add them
+   afterwards with `extend_format`. Rows go the same way: `record_format_rows text:` takes
+   `column: value` a line, a blank line between entries.
+
+   **Linked formats go in one call.** A line links to the thing it belongs to, and that thing folds
+   the lines; `text` or `formats` declares both together in the order their links need. A total the
+   parent works out from its lines is JSON (`aggregates`) in that same `formats` call, or
+   `extend_format` afterwards — adding one changes no table and loses nothing.
 
    **`declare_format` creates and never alters.** Changing a format they already have is
    `#/formats` → **Edit**, because that plan is drawn against the rows the table already holds and

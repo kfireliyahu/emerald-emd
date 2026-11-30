@@ -47,14 +47,16 @@
 import { toISODate } from '@/core/time.ts'
 import { today } from '../today.ts'
 import { savedViewArgs, savedViewNamed, savedViewSaid, shownViewNamed } from './saved.ts'
-import { INPUT_KIND, inputDraft } from '@/domain/format/inputView.ts'
+import { INPUT_KIND, inputDraft, type InputShape } from '@/domain/format/inputView.ts'
 import { inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import {
   planIsSettled,
   type ReconcilePlan,
   type ReconcileStep,
 } from '@/domain/format/reconcile.ts'
-import { declarationFollowingRenames, neighbourBreaks } from '@/domain/format/draft.ts'
+import { declarationFollowingRenames, declarationOf, neighbourBreaks } from '@/domain/format/draft.ts'
+import { readTyped } from '@/domain/format/typed.ts'
+import { formatText, keptSentence, readTypedFormats } from '@/domain/format/typedFormat.ts'
 import {
   identity,
   readTolerance,
@@ -443,7 +445,17 @@ function describeFormat(document: OpenDocument, declaration: FormatDeclaration):
       'amount in major units beside its own currency key, and a `quantity` column takes the ' +
       'figure beside its own unit key — the pair in the Column cell above, and both halves ' +
       'every time, because an amount without what it is in is a number that means nothing.',
+    shortText(declaration),
   )
+}
+
+/**
+ * **The format as the short text `declare_format text:` takes** (M65 U6, D-649):
+ * the spelling a model reads is the one it can write, and U4's sentence says
+ * what that text does not carry.
+ */
+function shortText(declaration: FormatDeclaration): string {
+  return section('As text', paragraphs('```\n' + formatText(declaration) + '\n```', keptSentence(declaration)))
 }
 
 /**
@@ -1262,15 +1274,22 @@ function batchOf(args: Args, field: string, noun: string): readonly Record<strin
 interface Refused {
   readonly index: number
   readonly reason: string
+  /** The line of the typed text it is on (M65 U6), when the batch came as `text`. */
+  readonly line?: number | undefined
 }
 
 function refusalText(refusals: readonly Refused[], noun: string): string {
+  const lined = refusals.some((refusal) => refusal.line !== undefined)
   return paragraphs(
     `**Nothing was written.** ${plural(refusals.length, `${noun} was`, `${noun}s were`)} refused, ` +
       'and this tool applies a batch whole or not at all.',
     table(
-      ['Entry', 'Why'],
-      refusals.map((refusal) => [`#${String(refusal.index + 1)}`, refusal.reason]),
+      lined ? ['Entry', 'Line', 'Why'] : ['Entry', 'Why'],
+      refusals.map((refusal) => [
+        `#${String(refusal.index + 1)}`,
+        ...(lined ? [refusal.line === undefined ? '' : String(refusal.line)] : []),
+        refusal.reason,
+      ]),
     ),
     'Fix them and send the whole batch again.',
   )
@@ -1309,16 +1328,9 @@ export function throughInputView(
   rows: readonly Record<string, unknown>[],
   day: string,
 ): Result<{ readonly rows: readonly Record<string, unknown>[]; readonly filled: readonly (readonly string[])[] }, string> {
-  let view
-  try {
-    view = savedViewNamed(db, declaration.name, name)
-  } catch (error) {
-    return err(error instanceof Error ? error.message : String(error))
-  }
-  if (view.kind !== INPUT_KIND) {
-    return err(`${name} is a ${view.kind} view of ${declaration.name}; \`view\` here takes an input view, whose defaults fill what a row leaves out.`)
-  }
-  const draft = inputDraft(declaration, inputShapeOf(view.address, declaration.name).defaults, day)
+  const shape = inputViewNamed(db, declaration, name)
+  if (!shape.ok) return shape
+  const draft = inputDraft(declaration, shape.value.defaults, day)
   const filled: (readonly string[])[] = []
   const written = rows.map((row) => {
     const took: string[] = []
@@ -1336,6 +1348,67 @@ export function throughInputView(
   return ok({ rows: written, filled })
 }
 
+/** The input view `view` names, or why it is not one. */
+function inputViewNamed(db: Database, declaration: FormatDeclaration, name: string): Result<InputShape, string> {
+  let view
+  try {
+    view = savedViewNamed(db, declaration.name, name)
+  } catch (error) {
+    return err(error instanceof Error ? error.message : String(error))
+  }
+  if (view.kind !== INPUT_KIND) {
+    return err(`${name} is a ${view.kind} view of ${declaration.name}; \`view\` here takes an input view, whose defaults fill what a row leaves out.`)
+  }
+  return ok(inputShapeOf(view.address, declaration.name))
+}
+
+/** Rows given as typed text (M65 U6): the entries, the line each starts on, and what the text itself got wrong. */
+interface TypedRows {
+  readonly rows: readonly Record<string, unknown>[]
+  readonly lines: readonly number[]
+  readonly refusals: readonly Refused[]
+  readonly through: RecordPlan['through']
+}
+
+/**
+ * **Rows as the text a person types** (M65 U6, D-649): entries as `readTyped`
+ * reads them (M65 U1), a blank line between, each handed to the write as its
+ * `offered` values with an input view's defaults already in them. What is
+ * wrong is said at its line, in the engine's own sentence; the batch is then
+ * judged by `stageRows` like any other, so there is no second check.
+ */
+function typedRows(
+  db: Database,
+  declaration: FormatDeclaration,
+  text: string,
+  viewName: string | undefined,
+): Result<TypedRows, string> {
+  let view: InputShape | undefined
+  if (viewName !== undefined) {
+    const shape = inputViewNamed(db, declaration, viewName)
+    if (!shape.ok) return shape
+    view = shape.value
+  }
+  const reading = readTyped(declaration, text, { today: askedOn(), view, units: listUnits(db) })
+  if (reading.entries.length === 0 && reading.problems.length === 0) {
+    return err('The text holds no entry. An entry is `column: value`, a line each, and a blank line starts the next.')
+  }
+  if (reading.entries.length > BATCH_MAX) {
+    return err(`That is ${String(reading.entries.length)} entries; the ceiling is ${String(BATCH_MAX)} in one call.`)
+  }
+  const filled = reading.entries.map((entry) =>
+    declaration.columns
+      .filter((column) => entry.offered[column.name] !== undefined && !Object.hasOwn(entry.draft, column.name))
+      .map((column) => column.name),
+  )
+  return ok({
+    rows: reading.entries.map((entry) => ({ ...entry.offered })),
+    lines: reading.entries.map((entry) => entry.at.line),
+    refusals: reading.problems.map((problem) => ({ index: problem.entry, line: problem.at.line, reason: problem.reason })),
+    through: viewName === undefined ? undefined : { view: viewName, filled },
+  })
+}
+
 /**
  * `resolve`, for a tool about to write the format's rows: a format a pack owns
  * is written only through the pack (M25 E5, D-269), and the refusal says where.
@@ -1351,7 +1424,11 @@ export function resolveWritable(
   return locked === undefined ? resolved : { refusal: locked }
 }
 
-export function recordMutation(name: string, given: readonly Record<string, unknown>[], viewName?: string): Mutation<RecordPlan> {
+export function recordMutation(
+  name: string,
+  given: readonly Record<string, unknown>[] | { readonly text: string },
+  viewName?: string,
+): Mutation<RecordPlan> {
   return {
     // A batch of many rows keeps a named copy first (M34 U6, D-399).
     copyBefore: (plan) => ({ what: `adding ${plan.cells.length} rows to ${name}`, rows: plan.cells.length }),
@@ -1374,9 +1451,22 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
       }
 
       // Through an input view (M55 U2, D-536): its defaults fill what each row leaves out.
-      let offered = given
+      // As typed text (M65 U6): the entries, each refusal at its line.
+      let offered: readonly Record<string, unknown>[] = []
       let through: RecordPlan['through']
-      if (viewName !== undefined) {
+      let lines: readonly number[] | undefined
+      if (!Array.isArray(given)) {
+        const typed = typedRows(document.db, resolved.declaration, (given as { readonly text: string }).text, viewName)
+        if (!typed.ok) return { declaration: undefined, blocked: typed.error, existing: 0, cells: [], ids: [], shown: [], refusals: [] }
+        if (typed.value.refusals.length > 0) {
+          return { declaration: resolved.declaration, blocked: undefined, existing: 0, cells: [], ids: [], shown: [], refusals: typed.value.refusals }
+        }
+        offered = typed.value.rows
+        through = typed.value.through
+        lines = typed.value.lines
+      } else if (viewName === undefined) {
+        offered = given
+      } else {
         const laid = throughInputView(document.db, resolved.declaration, viewName, given, askedOn())
         if (!laid.ok) return { declaration: undefined, blocked: laid.error, existing: 0, cells: [], ids: [], shown: [], refusals: [] }
         offered = laid.value.rows
@@ -1398,7 +1488,7 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
           ...each.typed,
           ...ruledOnly(each.typed, each.named, each.cells),
         })),
-        refusals: batch.refusals.map(({ index, reason }) => ({ index, reason })),
+        refusals: batch.refusals.map(({ index, reason }) => ({ index, reason, line: lines?.[index] })),
       }
     },
 
@@ -1494,10 +1584,11 @@ export const recordFormatRowsTool: PluginTool = {
             `One object per row, keyed by declared column name. Up to ${String(BATCH_MAX)} in a call.`,
           items: { type: 'object', additionalProperties: true },
         },
+        text: stringProp('Or as typed: `column: value` a line, a blank line between entries.'),
         view: stringProp('An input view: its defaults fill left-out fields.'),
         commit: WRITES_NOW_PROP,
       },
-      required: ['path', 'format', 'rows'],
+      required: ['path', 'format'],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -1505,10 +1596,23 @@ export const recordFormatRowsTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const name = requireString(args, 'format')
-    const rows = batchOf(args, 'rows', 'row')
     const view = args['view'] === undefined ? undefined : requireString(args, 'view')
-    return mutatingCall(path, writesNow(args), recordMutation(name, rows, view))
+    const given = rowsOrText(args)
+    return mutatingCall(path, writesNow(args), recordMutation(name, given, view))
   },
+}
+
+/** `rows` or `text` (M65 U6), exactly one of them. */
+function rowsOrText(args: Args): readonly Record<string, unknown>[] | { readonly text: string } {
+  const text = args['text']
+  if (text === undefined || text === null) return batchOf(args, 'rows', 'row')
+  if (args['rows'] !== undefined && args['rows'] !== null) {
+    throw new ToolInputError('Send `rows` or `text`, not both.')
+  }
+  if (typeof text !== 'string' || text.trim() === '') {
+    throw new ToolInputError('`text` is the entries as typed: `column: value` a line, a blank line between entries.')
+  }
+  return { text }
 }
 
 /** ` — date and account from Card charge`: what a row took from the input view it was written through. */
@@ -3109,6 +3213,10 @@ interface DeclareManyPlan {
   readonly order: readonly number[]
   /** The name each was asked for by, for a sentence about one that did not parse. */
   readonly names: readonly string[]
+  /** From `text` (M65 U6): the line each format's name is on. */
+  readonly lines?: readonly number[]
+  /** From `text`: why the text read as no declaration at all, each problem at its line. */
+  readonly blocked?: string
 }
 
 /**
@@ -3143,19 +3251,24 @@ function declarationOrder(declarations: readonly (FormatDeclaration | undefined)
 }
 
 function describeMany(plan: DeclareManyPlan): string {
+  if (plan.blocked !== undefined) return plan.blocked
+  const named = (at: number): string => {
+    const line = plan.lines?.[at]
+    return `\`${plan.names[at] ?? ''}\`${line === undefined ? '' : ` (line ${String(line)})`}`
+  }
   const refused = plan.order.filter((at) => plan.plans[at]?.blocked !== undefined)
   const titles = plan.order.map((at) => `\`${plan.names[at] ?? ''}\``).join(', ')
   return paragraphs(
     refused.length > 0
       ? `**Nothing will be declared.** These are declared all together or not at all, and ` +
-          `${refused.map((at) => `\`${plan.names[at] ?? ''}\``).join(', ')} cannot be — each says why below.`
+          `${refused.map(named).join(', ')} cannot be — each says why below.`
       : `**${plural(plan.plans.length, 'format')}, declared in the order their links need**: ${titles}.`,
     ...plan.order.map((at) => {
       const one = plan.plans[at]
       if (one === undefined) return undefined
       const body =
         one.blocked !== undefined
-          ? `\`${plan.names[at] ?? ''}\`: ${one.blocked}`
+          ? `${named(at)}: ${one.blocked}`
           : one.declaration === undefined
             ? ''
             : describeDeclaration(one.declaration)
@@ -3171,11 +3284,59 @@ function describeMany(plan: DeclareManyPlan): string {
  * order their links need; **all of them or none**.
  */
 function declareManyMutation(all: readonly DeclareArgs[]): Mutation<DeclareManyPlan> {
+  return declareSetMutation(() => ({ parsed: all.map(parseDeclare), names: all.map((each) => each.name) }))
+}
+
+type Parsed = { readonly declaration: FormatDeclaration } | { readonly blocked: string }
+
+/**
+ * **Formats declared from the short text** (M65 U6, D-649): one or several,
+ * read by `readTypedFormats` (M65 U4) against the document's formats and each
+ * other, so two that point at each other need no order. A problem in the text
+ * refuses it at its line; what reads is then judged and written exactly as
+ * `formats` is — all of them or none.
+ */
+function declareTextMutation(text: string): Mutation<DeclareManyPlan> {
+  return declareSetMutation((document) => {
+    const reading = readTypedFormats(text, { existing: listFormats(document.db), units: listUnits(document.db) })
+    if (reading.problems.length > 0) {
+      return {
+        blocked: paragraphs(
+          `**Nothing will be declared.** The text has ${plural(reading.problems.length, 'problem')}, each at its line:`,
+          // U4 counts lines from 0; a person counts them from 1, as U1 does.
+          reading.problems.map((problem) => `- line ${String(problem.line + 1)}: ${problem.message}`).join('\n'),
+        ),
+      }
+    }
+    if (reading.formats.length === 0) {
+      return { blocked: 'The text declares no format. A format is its name on a line, then a column a line: `servings: whole number`.' }
+    }
+    if (reading.formats.length > COLUMNS_MAX) {
+      return { blocked: `${String(reading.formats.length)} formats is more than the ${String(COLUMNS_MAX)} this takes in one call.` }
+    }
+    const declarations = reading.formats.map((each) => declarationOf(each.draft))
+    return {
+      parsed: declarations.map((declaration) => ({ declaration })),
+      names: declarations.map((each) => each.name),
+      lines: reading.formats.map((each) => each.line + 1),
+    }
+  })
+}
+
+function declareSetMutation(
+  read: (
+    document: OpenDocument,
+  ) =>
+    | { readonly parsed: readonly Parsed[]; readonly names: readonly string[]; readonly lines?: readonly number[] }
+    | { readonly blocked: string },
+): Mutation<DeclareManyPlan> {
   return {
-    refuses: (plan) => plan.plans.some((each) => each.blocked !== undefined),
+    refuses: (plan) => plan.blocked !== undefined || plan.plans.some((each) => each.blocked !== undefined),
 
     plan: (document) => {
-      const parsed = all.map(parseDeclare)
+      const set = read(document)
+      if ('blocked' in set) return { plans: [], order: [], names: [], blocked: set.blocked }
+      const parsed = set.parsed
       const declarations = parsed.map((each) => ('declaration' in each ? each.declaration : undefined))
       const plans = parsed.map((each, at): DeclarePlan => {
         const refused = (blocked: string): DeclarePlan => ({ declaration: undefined, blocked, reconcile: undefined })
@@ -3187,13 +3348,18 @@ function declareManyMutation(all: readonly DeclareArgs[]): Mutation<DeclareManyP
         const others = declarations.flatMap((other, k) => (other === undefined || k === at ? [] : [other]))
         return judgeDeclaration(document, each.declaration, others)
       })
-      return { plans, order: declarationOrder(declarations), names: all.map((each) => each.name) }
+      return {
+        plans,
+        order: declarationOrder(declarations),
+        names: set.names,
+        ...(set.lines === undefined ? {} : { lines: set.lines }),
+      }
     },
 
     describe: describeMany,
 
     apply: (document, plan) => {
-      if (plan.plans.some((each) => each.blocked !== undefined)) return describeMany(plan)
+      if (plan.blocked !== undefined || plan.plans.some((each) => each.blocked !== undefined)) return describeMany(plan)
       const now = Date.now()
       const declared: FormatDeclaration[] = []
       for (const at of plan.order) {
@@ -3267,7 +3433,7 @@ export const declareFormatTool: PluginTool = {
       'decided. This **creates and never alters**: `extend_format` changes, `connect_formats` joins ' +
       'two. Writes nothing until `commit: true`. **Several ' +
       'at once**: `formats`, a list of these same arguments — links between them resolved in ' +
-      'the order they need, all or none.',
+      'the order they need, all or none. **Or `text`**: the spelling `formats` ends with, one or several.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -3278,6 +3444,7 @@ export const declareFormatTool: PluginTool = {
           description: 'Several new formats, each `{ format, title, columns, … }`.',
           items: { type: 'object', additionalProperties: true },
         },
+        text: stringProp('In place of the rest: `recipe`, then `servings: whole number` a line.'),
         title: stringProp('What a person calls one of these — `Ingredient`.'),
         notes: stringProp('Prose about the format. Kept verbatim, never parsed. Optional but wanted.'),
         columns: {
@@ -3358,6 +3525,17 @@ export const declareFormatTool: PluginTool = {
   },
   run: async (args) => {
     const path = requireString(args, 'path')
+    const text = args['text']
+    if (text !== undefined && text !== null) {
+      const others = Object.keys(args).filter((key) => !['path', 'text', 'commit'].includes(key) && args[key] !== undefined)
+      if (others.length > 0) {
+        throw new ToolInputError(`Send \`text\`, or the declaration as arguments — not both (${others.map((key) => `\`${key}\``).join(', ')}).`)
+      }
+      if (typeof text !== 'string' || text.trim() === '') {
+        throw new ToolInputError('`text` is the formats as typed: a name on a line, then `column: type` a line.')
+      }
+      return withDeclareAsk(await mutatingCall(path, args['commit'] === true, declareTextMutation(text)))
+    }
     const many = args['formats']
     if (many !== undefined && many !== null) {
       if (args['format'] !== undefined || args['columns'] !== undefined) {
