@@ -546,6 +546,7 @@ written out here.
 | D-647 | 2026-11-30 | An entry and a format can be typed in Emerald: a Form/Typed switch on every input view, on New entry and on a format's screen, both on one draft; plain lines, a blank line between entries, and Form unless Typed was chosen | M65 |
 | D-648 | 2026-11-30 | Typing has suggestions and colouring from its first unit: an open-source editor component bundled with the app and loaded only when Typed opens, and the colouring is quiet | M65 |
 | D-649 | 2026-11-30 | The tools take the same typed text: `record_format_rows`, `declare_format` and `extend_format` gain `text`, read by the screen's reader, and one text declares several formats that point at each other | M65 |
+| D-652 | 2026-11-30 | A typed format's words, a name line after a blank line, and what the short spelling does not say kept as it is and counted in one sentence beside the text | M65 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1044,6 +1045,35 @@ conversation written against them would break).
 **Consequences.** It helps a model mostly on formats (one call, and smaller: an estimate, not
 measured) and little on rows, which already go as a list in one call. Open: M65 #4, whether a text
 document writes a format's columns in the short spelling too.
+
+## D-652 · 2026-11-30 · A typed format's words: `to`, `found by`, `in`, `per`, `scale`, `min`, `max`, `required`, `unique`, `of` with a choice's members last, and `—` before a note; a name line after a blank line, with `title` only when it is not the name in words; and the claims, totals, rollups, row constraints, rule sets and prose are kept as they are and counted in one sentence beside the text <a id="d-652"></a>
+
+**Context.** D-647 settled plain lines, `name: type` with its words after it and `name = expression`,
+and left the words themselves, and what happens to what the short spelling does not say, to the unit
+that writes the reader (M65 U4).
+
+**Decision.** A column line is `name: type` and then, in this order as written and any order as read,
+`to` a format, `found by` a date (`found by date in period`), `in` a unit, `per` another, `scale` the
+places, `min` and `max` a figure, `required`, `unique`, and `of` a choice's members, a comma between
+each, last because a member may hold a space. A note follows `—` (or `--`, which reads the same). The
+type is written as its English screen word in lower case (`whole number`) and read as that or the
+stored word. A word the type does not take is refused at its place on the line rather than dropped,
+so `money in g` is said, never quietly lost. A format starts at a line holding only its name, the
+first line or one after a blank line; `title` and what a person calls it follow the name only when
+that is not the name in words (`recipe_line title Line of a recipe`). A bare word straight under a
+column is that column missing its type, not a new format. The claims, totals, rollups, row
+constraints, rule sets, the prose and the pack's hold are carried untouched from the format the text
+revises, and counted in one sentence beside the text (`2 claims and the notes are kept as they are`),
+never written into it and never dropped.
+
+**Rejected.** A line of its own per claim and rollup, in the `.format.md` sentence (a claim's `=` is
+a computed column's `=`, and a person editing a claim's line would be editing what the form edits
+elsewhere). `note` as a word (a column, a format and a unit can each be called that). The title on
+every name line (a diff on every format over a fact the name already says).
+
+**Consequences.** A format typed from nothing can carry no claim or total until the form or the JSON
+arguments add one. A column renamed in the text reads as one removed and one added; telling a rename
+apart is for the screen that opens an existing format (M65 U7).
 
 ## Related
 

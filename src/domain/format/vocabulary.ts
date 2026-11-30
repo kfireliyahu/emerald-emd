@@ -157,6 +157,38 @@ export const TYPE_WORDS: Readonly<Record<ColumnType, TypeWords>> = {
   },
 }
 
+/**
+ * **A type as typed text spells it** — the English screen word, in lower case
+ * (M65 U4, D-647): `whole number`, never `integer`, and never the reader's own
+ * language, so a format typed in one window reads the same in a conversation
+ * and a file. The screen shows its own language beside it, by the type.
+ */
+export function typedTypeWord(type: ColumnType): string {
+  return TYPE_WORDS[type].shown.toLowerCase()
+}
+
+/**
+ * The type a typed word names: the stored word or the English screen word, in
+ * any case and with any run of spaces — `integer`, `Whole number`. Nothing
+ * for anything else, and never a translation of what was typed.
+ */
+export function typeOfTypedWord(text: string): ColumnType | undefined {
+  const word = text.trim().replace(/\s+/g, ' ').toLowerCase()
+  return COLUMN_TYPES.find((type) => type === word || typedTypeWord(type) === word)
+}
+
+/** Every phrase that names a type when typed, stored words and screen words both. */
+export function typedTypePhrases(): readonly { readonly phrase: string; readonly type: ColumnType }[] {
+  return COLUMN_TYPES.flatMap((type) =>
+    type === typedTypeWord(type)
+      ? [{ phrase: type as string, type }]
+      : [
+          { phrase: typedTypeWord(type), type },
+          { phrase: type as string, type },
+        ],
+  )
+}
+
 /** `text · integer · real · …`, for a sentence that has to name them all. */
 export function wordsForTypes(): string {
   return COLUMN_TYPES.map((type) => `\`${type}\``).join(', ')
