@@ -1147,7 +1147,7 @@ every name line (a diff on every format over a fact the name already says).
 arguments add one. A column renamed in the text reads as one removed and one added; telling a rename
 apart is for the screen that opens an existing format (M65 U7).
 
-## D-654 · 2026-11-30 · Form | Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several <a id="d-654"></a>
+## D-654 · 2026-11-30 · Form or Typed on a screen: an input view keeps Typed in its address as `input:typed=true`, set by `arrange_views typed`; what is missing is said once Add is pressed; Ctrl+Enter adds; the switch is a radio pair, not drawn on a view being made; New entry's Add opens the one entry it wrote, or goes back with several <a id="d-654"></a>
 
 **Context.** D-647 and D-648 settled where the switch goes, that both views sit on one draft and that
 Add writes every entry or none; M65 U1 left when to draw a column nobody typed to the screen (D-651).
