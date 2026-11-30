@@ -66,6 +66,7 @@ which covers the case that timer existed for at a fraction of the complexity.
 | Styling | Tailwind CSS v4 with a CSS-variable token layer | CSS-first config, no config file, purges to almost nothing. Suits a token-driven monochrome system. See [11 UI Design Language](./11-ui-design-language.md). |
 | State | Zustand | Small, no boilerplate, no context gymnastics |
 | Routing | React Router with **HashRouter** | Path routing broke on `file://`, and there is nothing behind `app://` to resolve one either. Kept as a choice (D-133). |
+| Typing lines | **CodeMirror 6** (`@codemirror/state`, `view`, `commands`, `autocomplete`), loaded on demand (D-650) | The kit's `TypedEditor`: suggestions at the cursor, its own undo, the system's input method, a Hebrew value isolated inside a left-to-right line, and a screen reader's field, list and problems — the parts an editor built by hand gets wrong (D-648). MIT. |
 | Charts | **Hand-rolled SVG**, scales and paths included | Six simple chart types. Any charting library would fight the design language rather than serve it. |
 | Dates | `src/core/time.ts` — calendar parts, never `Date` (D-023) | No timezone surprises for date-only values |
 | Words | **Hand-rolled**, `src/i18n/` — English `en/<area>.ts` with typed keys, Hebrew `he/<area>.ts` beside it, `useT()` and `useDates()` (D-584) | Two languages and plain objects: a library would add plurals and loaders nothing here asks for |
@@ -101,6 +102,11 @@ niceties and fall back to download-based saving.
 file that imports it, through a dynamic `import()`, so it is two chunks nobody who never opens a
 payslip fetches — and it runs on the main thread, because the shell's CSP has no `worker-src` in it
 and widening that header is the trade D-124 refuses.
+
+**The typed editor is loaded on demand the same way** (D-650). `ui/components/typedEditorView.ts` is
+the only file that imports CodeMirror, and `TypedEditor.tsx` reaches it through a dynamic `import()`
+the first time an editor is shown: one chunk of about 295 KB (96 KB gzipped), served by the app like
+every other, with no worker, no font and no request of its own.
 
 **The one dependency rule that matters: `domain/` and `core/` import nothing from React, sql.js,
 or the DOM.** That is what makes them testable in Vitest with no setup, and it is enforced by

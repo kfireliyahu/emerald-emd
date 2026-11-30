@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+
 import { money, type Money } from '@/core/money.ts'
 import { HeadlineFigure } from '@/ui/charts/HeadlineFigure.tsx'
 import { MonthFlow } from '@/ui/charts/MonthFlow.tsx'
@@ -14,6 +16,7 @@ import { Button } from '@/ui/components/Button.tsx'
 import { Chip } from '@/ui/components/Chip.tsx'
 import { IconAction } from '@/ui/components/IconAction.tsx'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
+import { TypedEditor, type TypedMark, type TypedProblem, type TypedSuggestions } from '@/ui/components/TypedEditor.tsx'
 import { EmptyState, WaitingList } from '@/ui/components/WaitingList.tsx'
 import { Working } from '@/ui/components/Working.tsx'
 
@@ -398,4 +401,98 @@ export const SPECIMENS: readonly Specimen[] = [
       { name: 'Long Hebrew', render: () => <Chip problem>חסר דף חשבון של כרטיס האשראי לחודש הזה</Chip> },
     ],
   },
+  {
+    name: 'TypedEditor',
+    about:
+      'Lines typed with suggestions at the cursor (D-648): a name in strong ink, a value in ink, a word in ink-secondary, negative only for a problem, whose sentence sits under its line. Arrows, Enter or Tab and Esc work the list; with none open, Tab moves on.',
+    states: [
+      { name: 'Empty', render: () => <TypedSample initial="" /> },
+      { name: 'Typed: an entry', render: () => <TypedSample initial={'name: Shakshuka\ncourse: breakfast\nserves: 2\nminutes: 25'} /> },
+      {
+        name: 'Typed: a format',
+        render: () => <TypedSample initial={'recipe\nname: text required\nserves: number required\ncourse: choice breakfast lunch dinner\nper_serving = cost / serves'} />,
+      },
+      { name: 'A suggestion list open at the cursor', render: () => <TypedSample initial={'name: Shakshuka\ncourse: breakfast\n'} open /> },
+      { name: 'A problem', render: () => <TypedSample initial={'name: Shakshuka\nserves: 2\nminutes: soon'} /> },
+      { name: 'Hebrew values', render: () => <TypedSample initial={'name: שקשוקה\ncourse: ארוחת בוקר\nserves: 2\nnote: 2 ביצים לכל אחד'} /> },
+    ],
+  },
 ]
+
+/**
+ * The typed editor's specimen reads its lines with a reader of its own, as
+ * small as a specimen needs: the editor knows nothing of formats, so the page
+ * hands it the spans, the suggestions and the problems a real reader would.
+ * A recipe, its columns and its courses are invented for the page.
+ */
+const RECIPE_COLUMNS = [
+  { label: 'name', detail: 'text · required' },
+  { label: 'serves', detail: 'number · required' },
+  { label: 'course', detail: 'choice' },
+  { label: 'minutes', detail: 'number' },
+  { label: 'note', detail: 'text' },
+]
+const COURSES = ['breakfast', 'lunch', 'dinner']
+const SPELLING_WORDS = new Set(['text', 'number', 'money', 'date', 'choice', 'link', 'required', 'unique'])
+
+function recipeSuggestions(text: string, cursor: number): TypedSuggestions | null {
+  const lineStart = text.lastIndexOf('\n', cursor - 1) + 1
+  const before = text.slice(lineStart, cursor)
+  const colon = before.indexOf(':')
+  if (colon === -1) {
+    const typed = new Set(text.split('\n').map((line) => line.split(':')[0]?.trim()))
+    const prefix = before.trimStart()
+    const shown = RECIPE_COLUMNS.filter((column) => !typed.has(column.label) && column.label.startsWith(prefix))
+    return { from: cursor - prefix.length, options: shown.map((column) => ({ ...column, insert: `${column.label}: ` })) }
+  }
+  if (before.slice(0, colon).trim() !== 'course') return null
+  const prefix = before.slice(colon + 1).trimStart()
+  return { from: cursor - prefix.length, options: COURSES.filter((course) => course.startsWith(prefix)).map((label) => ({ label })) }
+}
+
+function recipeMarks(text: string): TypedMark[] {
+  return text.split('\n').flatMap((line, index): TypedMark[] => {
+    const at = /[:=]/.exec(line)
+    const name = (at === null ? line : line.slice(0, at.index)).trimEnd()
+    const nameFrom = name.length - name.trimStart().length
+    const marks: TypedMark[] = name.trim() === '' ? [] : [{ line: index + 1, from: nameFrom, to: name.length, kind: 'name' }]
+    if (at === null) return marks
+    // A run of words that are not the spelling's is one value, so a Hebrew
+    // phrase stays one isolate rather than a word each.
+    let run: { from: number; to: number } | undefined
+    for (const word of line.slice(at.index + 1).matchAll(/\S+/g)) {
+      const from = at.index + 1 + word.index
+      const to = from + word[0].length
+      if (SPELLING_WORDS.has(word[0])) {
+        if (run !== undefined) marks.push({ line: index + 1, ...run, kind: 'value' })
+        run = undefined
+        marks.push({ line: index + 1, from, to, kind: 'word' })
+      } else run = { from: run?.from ?? from, to }
+    }
+    if (run !== undefined) marks.push({ line: index + 1, ...run, kind: 'value' })
+    return marks
+  })
+}
+
+function recipeProblems(text: string): TypedProblem[] {
+  const lines = text.split('\n')
+  // A format opens with its name alone on a line; only an entry's values are checked here.
+  if (!(lines[0] ?? '').includes(':')) return []
+  return lines.flatMap((line, index): TypedProblem[] => {
+    const found = /^(serves|minutes):\s*(.*\S)\s*$/.exec(line)
+    if (found === null) return []
+    const [, name = '', value = ''] = found
+    if (/^\d+$/.test(value)) return []
+    const from = line.indexOf(value, name.length + 1)
+    return [{ line: index + 1, from, to: from + value.length, sentence: `${name} takes a number, and “${value}” is not one.` }]
+  })
+}
+
+function TypedSample({ initial, open = false }: { readonly initial: string; readonly open?: boolean }) {
+  const [text, setText] = useState(initial)
+  const marks = useMemo(() => recipeMarks(text), [text])
+  const problems = useMemo(() => recipeProblems(text), [text])
+  return (
+    <TypedEditor text={text} onText={setText} label="A recipe, typed" suggest={recipeSuggestions} marks={marks} problems={problems} openSuggestions={open} />
+  )
+}

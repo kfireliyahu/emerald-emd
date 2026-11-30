@@ -135,7 +135,7 @@ times a 350-turn one for the same work.
 ## Stack
 
 TypeScript (strict) · React · Vite · sql.js (SQLite in WASM) · SheetJS · pdf.js (loaded on
-demand) · Tailwind v4 · Zustand · React Router (HashRouter) · hand-rolled SVG charts · Vitest ·
+demand) · CodeMirror 6 (the typed editor, loaded on demand) · Tailwind v4 · Zustand · React Router (HashRouter) · hand-rolled SVG charts · Vitest ·
 Electron (the desktop shell — `electron/`, of which `src/` imports **`bridge.ts` and nothing
 else**).
 
