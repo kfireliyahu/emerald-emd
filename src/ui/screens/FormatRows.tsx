@@ -145,6 +145,11 @@ import {
   type ListGroup,
 } from '@/domain/format/view.ts'
 import { choicesOf, InputView, type InputLine } from '@/ui/formats/InputView.tsx'
+import { useEntryWay } from '@/ui/formats/entryWay.ts'
+import { FormTypedSwitch } from '@/ui/formats/FormTypedSwitch.tsx'
+import { entryAsDraft, formAsText, type TypedWritten } from '@/ui/formats/typedEntries.ts'
+import { TypedNewEntry } from '@/ui/formats/TypedNewEntry.tsx'
+import { readTyped, startingDraft } from '@/domain/format/typed.ts'
 import { draftShape, inputViewName, keptSentence } from '@/ui/formats/inputForm.ts'
 import { FormatPlus } from '@/ui/formats/FormatPlus.tsx'
 import { ChartForm, newChart, newView, ViewForm, type ChartMaking, type ViewMaking } from '@/ui/formats/MakeBlock.tsx'
@@ -689,6 +694,11 @@ export function FormatRows({
    */
   const onEntry = entry !== undefined && entry !== NEW_ENTRY
   const listHidden = useEntryListHidden()
+  // **New entry's Form | Typed** (M65 U3, D-647): the window's choice per
+  // format, and the text typed, kept with the entry it was typed for.
+  const [entryWay, setEntryWay] = useEntryWay(name)
+  const [entryText, setEntryText] = useState<{ readonly key: string; readonly text: string } | undefined>(undefined)
+  const [entryWayRefusal, setEntryWayRefusal] = useState<string | undefined>(undefined)
   // A new entry keeps the list beside it too (M53 U3), with its draft as a row.
   // **It is the list view, narrow** (M53 U4, D-519): the same groups and ticks.
   const pictured = useMemo(() => {
@@ -1084,6 +1094,28 @@ export function FormatRows({
                     },
             }
           }}
+          writeAll={(drafts, starts) => {
+            // **Typed's Add, every entry or none** (M65 U3, D-647): each judged as
+            // the form's row is, then written by the one `insertRows` the form
+            // writes by, in one go — which is one transaction, so a refusal
+            // half-way writes nothing.
+            const verdicts = drafts.map((draft) => judgeEntry(draft, starts))
+            const problems = verdicts.flatMap((verdict, entry) =>
+              (verdict?.problems ?? []).map((each) => ({ entry, column: each.column, reason: each.reason })),
+            )
+            if (problems.length > 0) return { problems }
+            const rows = verdicts.flatMap((verdict) => (verdict !== undefined && 'cells' in verdict && verdict.cells !== undefined ? [verdict.cells] : []))
+            if (rows.length !== drafts.length) return { refusal: t('formats.rows.notAddedBare') }
+            let ids: readonly string[] = []
+            try {
+              mutate((database) => {
+                ids = insertRows(database, declaration, rows)
+              })
+            } catch (error) {
+              return { refusal: describeTableError(declaration, error).reason }
+            }
+            return { ids }
+          }}
           lineOf={lineOf}
           undo={(id) => {
             // Refused while another row names it, as a delete is (M27 U2, D-300).
@@ -1240,9 +1272,86 @@ export function FormatRows({
         ...along,
       })
     }
+    /**
+     * **New entry, Form | Typed** (M65 U3, D-647): both on the one draft.
+     * Typed starts from the form's draft written as lines — the columns a new
+     * entry asks, then whatever holds a value — and Form reads the one entry
+     * typed back; with more than one typed, Form is refused in one sentence.
+     */
+    const day = toISODate(today())
+    const entryStart = startingDraft(declaration, { asked: data.asked, carried: editing.draft })
+    const typedNow = entryText?.key === key ? entryText.text : formAsText(declaration, editing.draft, entryStart, { labels: data.labels })
+    const switchEntryWay = (next: 'form' | 'typed'): void => {
+      setEntryWayRefusal(undefined)
+      if (next === 'typed') setEntryText({ key, text: formAsText(declaration, editing.draft, entryStart, { labels: data.labels }) })
+      else {
+        const entries = readTyped(declaration, typedNow, { today: day, units: data.units }).entries
+        if (entries.length > 1) {
+          setEntryWayRefusal(t(countKey('formats.typed.oneAtATime', entries.length), { count: entries.length }))
+          return
+        }
+        setTyped({ key, draft: entryAsDraft(declaration, editing.draft, entries[0]?.draft, undefined) })
+        setEntryText(undefined)
+      }
+      setEntryWay(next)
+    }
+    /** Typed's Add on New entry: every entry judged as the form's is, then all written by one `insertRows`, or none. */
+    const addTypedEntries = (drafts: readonly RowDraft[]): TypedWritten | undefined => {
+      if (locked !== undefined) return { refusal: locked }
+      const verdicts = drafts.map((draft) => judgeEntry(draft))
+      const problems = verdicts.flatMap((verdict, at) => (verdict?.problems ?? []).map((each) => ({ entry: at, column: each.column, reason: each.reason })))
+      if (problems.length > 0) return { problems }
+      const rows = verdicts.flatMap((verdict) => (verdict !== undefined && 'cells' in verdict && verdict.cells !== undefined ? [verdict.cells] : []))
+      if (rows.length !== drafts.length) return { refusal: t('formats.rows.notAddedBare') }
+      let ids: readonly string[] = []
+      try {
+        mutate((database) => {
+          ids = insertRows(database, declaration, rows)
+        })
+      } catch (error) {
+        return { refusal: describeTableError(declaration, error).reason }
+      }
+      setTyped(undefined)
+      setEntryText(undefined)
+      setFailure(undefined)
+      if (came?.from === 'read') {
+        navigate(readPath(came.read), { state: { added: { file: came.file, line: came.line } } })
+        return undefined
+      }
+      // One entry opens as the form's Add opens it; several go back to the list that holds them.
+      const [only] = ids
+      if (ids.length === 1 && only !== undefined) navigate(entryPath(declaration.name, only) + address, { replace: true, ...along })
+      else back()
+      return undefined
+    }
+    const entryTyped =
+      existing !== undefined || locked !== undefined
+        ? undefined
+        : {
+            switcher: <FormTypedSwitch way={entryWay} onWay={switchEntryWay} refusal={entryWayRefusal} />,
+            body:
+              entryWay === 'typed' ? (
+                <TypedNewEntry
+                  key={key}
+                  declaration={declaration}
+                  base={editing.draft}
+                  today={day}
+                  units={data.units}
+                  links={data.links}
+                  text={typedNow}
+                  onText={(text) => {
+                    setEntryText({ key, text })
+                    setEntryWayRefusal(undefined)
+                  }}
+                  onAdd={addTypedEntries}
+                  onCancel={back}
+                />
+              ) : undefined,
+          }
     const view = (
       <LinkMakerContext.Provider value={linkMaker}>
       <EntryView
+        typed={entryTyped}
         // Each entry is drawn afresh as it arrives: nothing half-typed in one
         // field follows the list to the next entry.
         key={existing ?? NEW_ENTRY}

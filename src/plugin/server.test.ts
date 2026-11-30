@@ -1091,7 +1091,9 @@ describe('the server makes zero network calls', () => {
       // new tool — growth, ~1.2k chars, its `match` pointing at `format_rows`'
       // rather than saying it again. 60.5k since M65 U6 (D-653): `text` on
       // `record_format_rows` and `declare_format` — two parameters, ~280
-      // chars, the descriptions trimmed to one clause first.
+      // chars, the descriptions trimmed to one clause first; and M65 U3
+      // (D-654): `typed` on an input view in `arrange_views` — one
+      // parameter, ~90 chars, its description trimmed first.
       expect(engineSize).toBeLessThan(60_500)
     })
   })

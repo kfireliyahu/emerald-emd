@@ -57,6 +57,13 @@ export const ORDER_KEY = 'order:'
 /** The key an input view's field width rides under: `width:merchant=320` (Later U-input-widths, D-596). */
 export const WIDTH_KEY = 'width:'
 
+/**
+ * The key an input view's Form | Typed choice rides under: `input:typed=true`
+ * (M65 U3, D-647). Absent is Form. No column's name holds a `:`, so it is never
+ * read as a column held.
+ */
+export const TYPED_KEY = 'input:typed'
+
 const DESCENDING = 'descending'
 const ASCENDING = 'ascending'
 
@@ -79,6 +86,8 @@ export interface ViewAddress {
   readonly order?: AddressOrder
   /** An input view's fields' widths in pixels, by column — absent is the type's (D-596). */
   readonly widths: Readonly<Record<string, number>>
+  /** An input view opens as Typed (M65 U3, D-647); absent is Form. */
+  readonly typed?: boolean
 }
 
 /** Whether a held key names a folded format's column rather than the format's own. */
@@ -109,11 +118,12 @@ export function filterAddress(
     readonly columns?: ColumnChoice
     readonly order?: AddressOrder
     readonly widths?: Readonly<Record<string, number>>
+    readonly typed?: boolean
   } = {},
 ): string {
   const parts: string[] = []
   for (const [name, value] of [...Object.entries(filter.match ?? {}), ...Object.entries(more.folds ?? {})]) {
-    if (name === SEARCH_KEY || name.startsWith(COLUMNS_KEY) || name.startsWith(ORDER_KEY) || name.startsWith(WIDTH_KEY)) continue
+    if (name === SEARCH_KEY || name.startsWith(COLUMNS_KEY) || name.startsWith(ORDER_KEY) || name.startsWith(WIDTH_KEY) || name === TYPED_KEY) continue
     const { values, not } = heldAs(value)
     parts.push(`${escaped(name)}${not ? NOT : ''}=${escaped(values.map(memberText).join(','))}`)
   }
@@ -127,6 +137,7 @@ export function filterAddress(
   for (const [column, width] of Object.entries(more.widths ?? {})) {
     parts.push(`${WIDTH_KEY}${escaped(column)}=${String(width)}`)
   }
+  if (more.typed === true) parts.push(`${TYPED_KEY}=true`)
   return parts.length === 0 ? '' : `?${parts.join('&')}`
 }
 
@@ -166,7 +177,12 @@ export function addressView(query: string): ViewAddress {
   const widths: Record<string, number> = {}
   let search: string | undefined
   let order: AddressOrder | undefined
+  let typed = false
   for (const [key, value] of params) {
+    if (key === TYPED_KEY) {
+      typed = value === 'true'
+      continue
+    }
     if (key === SEARCH_KEY) {
       search = value
       continue
@@ -208,6 +224,7 @@ export function addressView(query: string): ViewAddress {
     columns,
     ...(order === undefined ? {} : { order }),
     widths,
+    ...(typed ? { typed: true } : {}),
   }
 }
 
@@ -244,8 +261,8 @@ export function withFold(
  * saved view's.
  */
 export function canonicalAddress(query: string): string {
-  const { filter, folds, columns, order, widths } = addressView(query)
-  const written = filterAddress(filter, { folds, columns, widths, ...(order === undefined ? {} : { order }) })
+  const { filter, folds, columns, order, widths, typed } = addressView(query)
+  const written = filterAddress(filter, { folds, columns, widths, typed: typed === true, ...(order === undefined ? {} : { order }) })
   return written === '' ? '' : `?${written.slice(1).split('&').sort().join('&')}`
 }
 
@@ -266,12 +283,18 @@ export function holdsAnything(query: string): boolean {
  * merchant and an amount and dates the row today. **A field's width is the
  * view's own** (Later U-input-widths, D-596): `&width:merchant=320`, and only
  * for a field it asks — a table's widths are the format's, and untouched.
+ * **And whether it opens as Typed** (M65 U3, D-647): `&input:typed=true`.
  */
 export function inputShapeOf(address: string, format: string): InputShape {
-  const { filter, columns, widths } = addressView(address)
+  const { filter, columns, widths, typed } = addressView(address)
   const fields = columns[format] ?? []
   const own = Object.entries(widths).filter(([column]) => fields.includes(column))
-  return { fields, defaults: filter.match ?? {}, ...(own.length === 0 ? {} : { widths: Object.fromEntries(own) }) }
+  return {
+    fields,
+    defaults: filter.match ?? {},
+    ...(own.length === 0 ? {} : { widths: Object.fromEntries(own) }),
+    ...(typed === true ? { typed: true } : {}),
+  }
 }
 
 /** An input view's address written from what it asks: its fields as the format's columns, its defaults as exact values, its widths. */
@@ -282,6 +305,6 @@ export function inputAddress(format: string, shape: InputShape): string {
       .map(([column, width]) => [column, boundedWidth(width)]),
   )
   return canonicalAddress(
-    filterAddress(Object.keys(shape.defaults).length === 0 ? {} : { match: shape.defaults }, { columns: { [format]: shape.fields }, widths }),
+    filterAddress(Object.keys(shape.defaults).length === 0 ? {} : { match: shape.defaults }, { columns: { [format]: shape.fields }, widths, typed: shape.typed === true }),
   )
 }

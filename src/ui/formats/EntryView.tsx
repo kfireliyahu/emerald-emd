@@ -277,6 +277,7 @@ export function EntryView({
   onAdd,
   onDelete,
   onOpen,
+  typed,
 }: {
   declaration: FormatDeclaration
   draft: RowDraft
@@ -367,6 +368,11 @@ export function EntryView({
   onDelete: (() => DeleteRefusal | undefined) | undefined
   /** Open a row of a format in this same view. */
   onOpen: (format: string, id: string) => void
+  /**
+   * **New entry's Form | Typed** (M65 U3, D-647): the switch, drawn in the
+   * bar, and — when Typed is chosen — the page drawn in place of the fields.
+   */
+  typed?: { readonly switcher: ReactNode; readonly body: ReactNode | undefined } | undefined
 }) {
   const t = useT()
   // The Fields list (M53 U2): this view's order, what it shows, and what a new
@@ -616,9 +622,12 @@ export function EntryView({
           ← <Bidi>{backLabel ?? declaration.title}</Bidi>
         </button>
         {fresh ? (
-          <h1 className="m-0 text-body font-medium">
-            <Phrase text={t('formats.entry.newTitle')} parts={{ one: <Bidi>{one}</Bidi> }} />
-          </h1>
+          <>
+            <h1 className="m-0 text-body font-medium">
+              <Phrase text={t('formats.entry.newTitle')} parts={{ one: <Bidi>{one}</Bidi> }} />
+            </h1>
+            {typed?.switcher}
+          </>
         ) : (
           pager !== undefined && (
             <span
@@ -670,6 +679,9 @@ export function EntryView({
       </div>
 
       <div ref={page} className="@container min-h-0 flex-1 overflow-auto">
+        {fresh && typed?.body !== undefined ? (
+          <div className="flex flex-col gap-7 px-6 pt-7 pb-16">{typed.body}</div>
+        ) : (
         <div className="flex flex-col gap-7 px-6 pt-7 pb-16">
           <header className="flex flex-col gap-2.5 border-b border-hairline pb-5">
             {/* No label naming the format: the bar's way back and the list beside already do (M64 U13). */}
@@ -803,6 +815,7 @@ export function EntryView({
             )}
           </div>
         </div>
+        )}
       </div>
 
     </div>

@@ -36,6 +36,12 @@ export interface InputShape {
    * table widths (Later U-input-widths, D-596). Absent is the type's.
    */
   readonly widths?: Readonly<Record<string, number>>
+  /**
+   * Whether it opens as Typed rather than Form (M65 U3, D-647): the view's own
+   * choice, kept in its address beside its widths so the document carries it.
+   * Absent is Form.
+   */
+  readonly typed?: boolean
 }
 
 /** The words a date's default may be: each names one day. */

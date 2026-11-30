@@ -349,3 +349,63 @@ describe('an input view’s field widths (D-596)', () => {
     expect(withWidth(shape, 'merchant', undefined)).toEqual({ fields: shape.fields, defaults: shape.defaults })
   })
 })
+
+/**
+ * **Form | Typed is the view's own** — M65 U3, D-647. The switch on an input
+ * view's page and block keeps the choice in its address beside its widths, so
+ * a text document carries it; a conversation sets and clears it with `typed`.
+ */
+describe('an input view’s Form | Typed (M65 U3)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    pin('2026-11-30')
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  async function shapeOf(path: string): Promise<ReturnType<typeof inputShapeOf> | undefined> {
+    const { db } = await openEncoded(readFileSync(path))
+    const view = savedViews(db, 'charge').find((each) => each.name === 'Card charge')
+    db.close()
+    return view === undefined ? undefined : inputShapeOf(view.address, 'charge')
+  }
+
+  it('is set and cleared by arrange_views, kept beside a change of widths, and travels in a text document', async () => {
+    const path = await charges()
+    await arrange(path, CARD_CHARGE)
+    expect((await shapeOf(path))?.typed).toBeUndefined()
+
+    const set = await arrange(path, { name: 'Card charge', kind: 'input', typed: true })
+    expect(set).not.toMatch(/refus/i)
+    expect(set).toMatch(/changes its kind and typed/)
+    expect((await shapeOf(path))?.typed).toBe(true)
+
+    // A width set later keeps the choice, as a choice set keeps the widths.
+    await arrange(path, { name: 'Card charge', kind: 'input', widths: { merchant: 320 } })
+    expect(await shapeOf(path)).toMatchObject({ typed: true, widths: { merchant: 320 } })
+
+    expect(await storeDocumentAsTool.run({ path, as: 'text', commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
+    expect(readFileSync(path, 'utf8')).toMatch(/kind: input\naddress: .*input:typed=true/)
+    expect((await shapeOf(path))?.typed).toBe(true)
+
+    expect(await arrange(path, { name: 'Card charge', kind: 'input', typed: false })).not.toMatch(/refus/i)
+    expect(await shapeOf(path)).toMatchObject({ widths: { merchant: 320 } })
+    expect((await shapeOf(path))?.typed).toBeUndefined()
+  })
+
+  it('refuses typed that is not true or false, and on a view that is not an input view', async () => {
+    const path = await charges()
+    await arrange(path, CARD_CHARGE)
+    expect(await arrange(path, { name: 'Card charge', kind: 'input', typed: 'yes' })).toMatch(/`typed` is true/)
+    expect(await arrange(path, { name: 'Every charge', kind: 'table', typed: true })).toMatch(/`typed` goes with an input view/)
+  })
+
+  it('is never read as a column held: the address round-trips in one spelling', () => {
+    const shape = { fields: ['merchant', 'amount'], defaults: { account: 'Visa' }, typed: true }
+    const address = inputAddress('charge', shape)
+    expect(address).toContain('input:typed=true')
+    expect(inputShapeOf(address, 'charge')).toEqual(shape)
+    expect(inputShapeOf(inputAddress('charge', { ...shape, typed: false }), 'charge').typed).toBeUndefined()
+  })
+})
