@@ -18620,40 +18620,52 @@ report: 557819e; docs:check green after the landing. Added scripts/lib/stale-nam
 milestone: M67
 scope: engine
 title: Comments by judgment in the engine and the domain: the heaviest files and every long preamble
-state: planned
+state: in_progress
 brief: D-668, step 2, src/domain/ (engine and model). Findings: `format_rows finding match:{ref:[CMT-1, CMT-2, CMT-8, CMT-12]}`. Apply the comment rule U12 wrote to the 25 files of src/domain/ with the most comment lines (measure with a script first; declaration.ts, identity.ts, aggregate.ts, debt.ts, funds.ts and savings.ts lead) and to every file preamble there over 8 lines. Keep what the code cannot say: a trap, a unit or locale subtlety, a measured constant with its measurement in a line or two, an invariant. Cut history, a decision's argument (cite `D-xxx` instead) and what the code plainly does. Never change code. Report the comment lines before and after for the folder.
 files: "src/domain/format/declaration.ts\nsrc/domain/format/identity.ts\nsrc/domain/format/aggregate.ts\nsrc/domain/debt.ts\nsrc/domain/funds.ts\nsrc/domain/savings.ts"
 blocks: ["M67 U12"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: src/domain/
 
 ### M67 U14
 milestone: M67
 scope: app
 title: Comments by judgment in the repositories and the importer
-state: planned
+state: in_progress
 brief: D-668, step 2, src/data/ (repositories, importer, packs and their tests). Findings: `format_rows finding match:{ref:[CMT-6, CMT-9, CMT-11, CMT-14]}`. Apply the comment rule U12 wrote to the 25 files of src/data/ with the most comment lines (measure first) and to every file preamble there over 8 lines, a test file's over 3. Keep the importer's measured thresholds as one line with the measurement (CMT-14). Never change code. Report the comment lines before and after.
 files: "src/data/repositories/\nsrc/data/importer/"
 blocks: ["M67 U12"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: src/data/
 
 ### M67 U15
 milestone: M67
 scope: plugin
 title: Comments by judgment in the plugin, the shell and the scripts
-state: planned
+state: in_progress
 brief: D-668, step 2, src/plugin/, electron/ and scripts/. Findings: `format_rows finding match:{ref:[CMT-10, CMT-13]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first) and to every preamble over 8 lines, a test file's over 3. Keep Windows path and platform subtleties in a line (CMT-36 is the example). Tool descriptions and server instructions are not comments and do not change here. Never change code. Report the comment lines before and after.
 files: "src/plugin/tools/\nelectron/"
 blocks: ["M67 U12"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/plugin/\nelectron/\nscripts/"
 
 ### M67 U16
 milestone: M67
 scope: ui
 title: Comments by judgment in the screens and the demo
-state: planned
+state: in_progress
 brief: D-668, step 2, src/ui/, src/demo/ and src/frame/. Findings: `format_rows finding match:{ref:[CMT-5, CMT-7]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first), to every preamble over 8 lines, and fold the paragraph pasted into five files (CMT-7) into the one place it belongs. Keep bidi and Hebrew subtleties in a line. Never change code. Report the comment lines before and after.
 files: "src/ui/formats/\nsrc/ui/screens/\nsrc/demo/tour/"
 blocks: ["M67 U12"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/ui/\nsrc/demo/\nsrc/frame/"
 
 ### M67 U17
