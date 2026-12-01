@@ -1,14 +1,7 @@
 import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-
 import { toISODate } from '@/core/time.ts'
-import {
-  aggregatesOf,
-  danglingLinks,
-  indexOf,
-  inputsFor,
-  inputsWithAggregates,
-} from '@/data/repositories/formatJoinRepository.ts'
+import { aggregatesOf, danglingLinks, indexOf, inputsFor } from '@/data/repositories/formatJoinRepository.ts'
 import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
 import { adoptFormat, listFormats, planFor } from '@/data/repositories/formatRepository.ts'
 import {
@@ -33,32 +26,9 @@ import {
 } from '@/data/repositories/formatRuleRepository.ts'
 import { documentCurrency, listUnits, setDocumentCurrency } from '@/data/repositories/unitRepository.ts'
 import { listReaders } from '@/data/repositories/formatIntakeRepository.ts'
-import {
-  boardSettings,
-  columnWidths,
-  entryAsked,
-  entryHeaders,
-  entryHidden,
-  entryInputs,
-  entryPlaces,
-  setBoardLanes,
-  setListSetting,
-  viewSettings,
-  setColumnWidth,
-  setEntryAsked,
-  setEntryHidden,
-  setEntryInput,
-  setEntryOrder,
-  saveView,
-  dashboardBlocks,
-} from '@/data/repositories/formatViewRepository.ts'
+import { columnWidths, entryAsked, entryHeaders, entryHidden, entryInputs, entryPlaces, setBoardLanes, setListSetting, viewSettings, setColumnWidth, setEntryAsked, setEntryHidden, setEntryInput, setEntryOrder, saveView, dashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { INPUT_KIND, inputDraft, inputViewRefusals, type InputShape } from '@/domain/format/inputView.ts'
-import {
-  isLinkType,
-  labelColumn,
-  orderChange,
-  type FormatDeclaration,
-} from '@/domain/format/declaration.ts'
+import { isLinkType, orderChange, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { write } from '@/domain/format/artefact.ts'
 import { evaluateIdentity } from '@/domain/format/identity.ts'
 import { inputsWithTotals } from '@/domain/format/aggregate.ts'
@@ -103,12 +73,11 @@ import { rowWriteRefusal, rowWriteRefusalOnScreen } from '@/domain/format/owner.
 import { IconAction } from '@/ui/components/IconAction.tsx'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 import { FIELD } from '@/ui/components/fieldLook.ts'
-import { cellText } from '@/ui/formats/cellText.ts'
 import { EntryView } from '@/ui/formats/EntryView.tsx'
 import { LinkMakerContext, type LinkMaker } from '@/ui/formats/Field.tsx'
 import { linkChoices, linkChoicesOf, newLinked, stageLinked } from '@/ui/formats/linkTargets.ts'
 import { RollupView } from '@/ui/formats/RollupView.tsx'
-import { RowSheet, type FootRefusal, type Order } from '@/ui/formats/RowSheet.tsx'
+import { RowSheet } from '@/ui/formats/RowSheet.tsx'
 import { derivedOf } from '@/data/repositories/formatDerivedRepository.ts'
 import { SavedTab, TAB_LABEL, TAB_OFF, TAB_ON } from '@/ui/formats/SavedTab.tsx'
 import { inputDefaults, newRowDefaults, typedOf, useSavedViews, useSaving } from '@/ui/formats/savedView.ts'
@@ -132,9 +101,8 @@ import {
 import { DashboardView } from '@/ui/formats/Dashboard.tsx'
 import { BoardView, boardAnswerOf } from '@/ui/formats/BoardView.tsx'
 import { dashboardAnswer, listAnswer } from '@/ui/formats/viewAnswers.ts'
-import { boardOf } from '@/domain/format/view/board.ts'
 import { entryNeedsEach, entryOrder, readsAsMarkdown, entryDefaults } from '@/domain/format/view/entry.ts'
-import { oneUnitOf, readyOf } from '@/domain/format/view/ready.ts'
+import { readyOf } from '@/domain/format/view/ready.ts'
 import { readListSetting, writeListSetting, type ListGroup } from '@/domain/format/view/list.ts'
 import { roadmapOf } from '@/domain/format/view/roadmap.ts'
 import { savedNameRefusal } from '@/domain/format/view/saved.ts'
@@ -144,19 +112,14 @@ import { FormatPlus } from '@/ui/formats/FormatPlus.tsx'
 import { ChartForm, newChart, newView, ViewForm, type ChartMaking, type ViewMaking } from '@/ui/formats/MakeBlock.tsx'
 import { ListPage, quickAddWords, type QuickChoice } from '@/ui/formats/ListView.tsx'
 import { groupKeyOf, listOrder, listPicture, quickAdd, quickFieldsOf, type ListLine, type ListPicture } from '@/ui/formats/listView.ts'
-import { entryLinked, entryLinks } from '@/data/repositories/formatLinkViewRepository.ts'
-import { figureOf, isPercentFigure } from '@/ui/formats/EntryValue.tsx'
-import { linkedRowOf, type LinkedRow } from '@/ui/formats/LinkViews.tsx'
-import type { RowDerived } from '@/data/repositories/formatDerivedRepository.ts'
-import { convert, type UnitTable } from '@/domain/format/unit.ts'
+import { entryLinks } from '@/data/repositories/formatLinkViewRepository.ts'
+import { type LinkedRow } from '@/ui/formats/LinkViews.tsx'
 import { today } from '@/ui/today.ts'
 import type { RowQuery } from '@/data/repositories/formatRowRepository.ts'
-import type { Database } from 'sql.js'
-
 import { ReadersLine } from '@/ui/formats/ReadersLine.tsx'
 import { DeletedNote, type DeleteRefusal } from '@/ui/formats/DeleteAtOnce.tsx'
 import { useJustDeleted, type JustDeleted } from '@/ui/formats/justDeleted.ts'
-import { useDates, useT, type Translate } from '@/i18n/current.ts'
+import { useDates, useT } from '@/i18n/current.ts'
 import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
@@ -175,6 +138,10 @@ import { toggleEntryList, useEntryListHidden } from '@/ui/useEntryList.ts'
 import { rollupWords } from '@/ui/formats/dashboard.ts'
 import { errorText } from '@/core/errorText.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
+import { ApplyRulesPlan } from '../formats/ApplyRulesPlan.tsx'
+import { atItsField, entryMeasures, type EntryProblem, foldedVerdicts, joined, linkedRows, rowName, spoken } from '../formats/entryMeasures.ts'
+import { cellsToPutRight, EMPTY_FOOT, FOOT_ROWS, type FootProblem, type FootState, nextGroup } from '../formats/foot.ts'
+import { boardData, clockNow, type ImportedShape, PAGE, rollupAsked, type Shaping, sortOf } from '../formats/sheetData.ts'
 
 /**
  * **A format's rows, on the format's own screen** — M20 U1
@@ -2118,299 +2085,4 @@ export function FormatRows({
       ) : null}
     </div>
   )
-}
-
-/** The rollup a dashboard's block asked its format's page to open on (M53 U7), or nothing. */
-function rollupAsked(state: unknown): string | undefined {
-  if (typeof state !== 'object' || state === null) return undefined
-  const rollup = (state as { readonly rollup?: unknown }).rollup
-  return typeof rollup === 'string' ? rollup : undefined
-}
-
-
-/** The time of day as the bar says a write happened: `09:41`. */
-function clockNow(): string {
-  const now = new Date()
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-}
-
-/**
- * How many rows the screen draws at once.
- *
- * A cap rather than a pager, and it is honest about what it is: a row costs a
- * fold per aggregate, so an uncapped table over a format with a total on it is
- * a query count linear in the rows. The search box is the way past it, and it
- * is the filter the repository already had (`RowQuery.search`).
- */
-const PAGE = 200
-
-/**
- * How many rows a board draws (M27 U3). Higher than the sheet's cap: a board
- * folds no aggregate per row, and a lane cut short is a lane that lies about
- * what is in it — so it says so above the lanes rather than quietly.
- */
-const BOARD_PAGE = 1000
-
-/** A format's board, or nothing when it has no enum to lay lanes by. */
-function boardData(
-  db: Database,
-  declaration: FormatDeclaration,
-  declarations: readonly FormatDeclaration[],
-  query: RowQuery,
-) {
-  const shape = boardOf(declaration.columns, boardSettings(db, declaration.name))
-  if (shape === undefined) return undefined
-  const rows = listRows(db, declaration, { ...query, limit: BOARD_PAGE })
-  const total = countRows(db, declaration, query)
-  return {
-    shape,
-    rows,
-    capped: total > rows.length ? total : undefined,
-    labels: linkLabels(db, rows, declaration, declarations),
-  }
-}
-
-/**
- * Which column the table is in the order of.
- *
- * **It needs a default and the default cannot be the row's id.** `listRows`
- * orders by `id` when nobody says otherwise, which is right for a repository —
- * it is the one column every declared table has — and useless on a screen,
- * because an id here is a UUID and a table in UUID order is a table in no order
- * at all. So the first text column, which is what every format written against
- * this engine has been using as a name since D-216 — and since M22 U1 the
- * language does have a word for it: `labelColumn`, the same one a link is read
- * back through. This comment used to end "without the language having a word
- * for it", which is how the fourth copy of the rule got written.
- */
-function defaultOrder(declaration: FormatDeclaration): Order | undefined {
-  const first = labelColumn(declaration)
-  return first === undefined ? undefined : { column: first.name, descending: false }
-}
-
-/**
- * **The order the table is in: the address's, when it names a column the
- * format has** (M42 F14) — stored or worked out — and the default otherwise:
- * a bookmark kept from before a column was renamed sorts by the name, not by id.
- */
-function sortOf(declaration: FormatDeclaration, order: Order | undefined): Order | undefined {
-  if (order === undefined) return defaultOrder(declaration)
-  const named = (each: { readonly name: string }): boolean => each.name === order.column
-  return declaration.columns.some(named) || (declaration.derived ?? []).some(named) ? order : defaultOrder(declaration)
-}
-
-/** One cell, or one row, of the foot that stops a write — and why (M55 U5, D-545). */
-type FootProblem = FootRefusal & { readonly reason: string }
-
-/** " Two cells to put right, each said under it." — or nothing when every problem is a row's. */
-function cellsToPutRight(refusals: readonly FootProblem[], t: Translate): string {
-  const cells = refusals.filter((each) => each.column !== undefined).length
-  if (cells === 0) return ''
-  return ` ${t(countKey('formats.rows.cellsToPutRight', cells), { count: cells })}`
-}
-
-/** The foot's drafts, the batch each belongs to, and every refusal. */
-interface FootState {
-  readonly drafts: readonly RowDraft[]
-  readonly groups: readonly number[]
-  readonly refusals: readonly FootProblem[]
-  /** The batches left and refused, by group, until they are written (M29 F2). */
-  readonly held: readonly number[]
-  /** Cells a paste had past the last column. */
-  readonly dropped: number
-}
-
-const EMPTY_FOOT: FootState = { drafts: [], groups: [], refusals: [], held: [], dropped: 0 }
-
-/** Empty rows at the foot, at the least. */
-const FOOT_ROWS = 3
-
-let groupCount = 0
-/** A batch's name. Only ever compared for equality, inside one screen. */
-function nextGroup(): number {
-  groupCount += 1
-  return groupCount
-}
-
-/**
- * What the formats screen hands this one when a declaration it read in names a
- * format the document already has (M29 U1): the declaration, to open as a
- * change. Location state, so nothing about it lives in the document.
- */
-export interface ImportedShape {
-  readonly imported: FormatDeclaration
-}
-
-/** The format's shape while it is being changed, and each column's name when it opened. */
-interface Shaping {
-  readonly draft: FormatDraft
-  readonly focus: ShapeFocus
-  readonly origin: ReadonlyMap<string, string>
-}
-
-/**
- * What applying a rule set would change, before it does (M25 E4, D-273) — the
- * same counts `apply_rules` prints on its dry run.
- */
-function ApplyRulesPlan({
-  plan,
-  onCancel,
-  onApply,
-}: {
-  plan: RuleSetPlan
-  onCancel: () => void
-  onApply: () => void
-}) {
-  const t = useT()
-  const rows = (count: number): string => t(countKey('formats.rows.applyRows', count), { count })
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="m-0 text-body">
-        <Phrase
-          text={t('formats.rows.applyPlan')}
-          parts={{
-            set: (
-              <span className="font-medium">
-                <Bidi>{plan.set.name}</Bidi>
-              </span>
-            ),
-            rows: rows(plan.rows),
-            target: <Bidi>{plan.target.title}</Bidi>,
-            changes: rows(plan.changes.length),
-            unmatched: rows(plan.unmatched),
-            kept: rows(plan.kept),
-          }}
-        />
-        {plan.ties.length > 0 && <> {t('formats.rows.applyTies', { ties: rows(plan.ties.length) })}</>}
-      </p>
-      <div className="flex gap-2">
-        <Button variant="secondary" onClick={onApply} disabled={plan.changes.length === 0}>
-          {t('formats.table.apply')}
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          {t('formats.table.cancel')}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-/** What a row is called, as a delete names it: its first column with something in it, else its id. */
-function rowName(declaration: FormatDeclaration, row: StoredRow): string {
-  // Its name first — its first text column, what every list calls it by — then anything it has.
-  const named = labelColumn(declaration)
-  const name = named === undefined ? '' : cellText(readValue(named, row))
-  if (name !== '') return name
-  return (
-    declaration.columns.map((column) => cellText(readValue(column, row))).find((text) => text !== '') ?? row.id
-  )
-}
-
-/**
- * One row's identities, judged through the join.
- *
- * `verdictsOf` alone would be cheaper and would be wrong for any identity that
- * names a total: it would say `unchecked` on this screen for a row a
- * conversation reports as `proved`. See the head of this file.
- */
-function foldedVerdicts(
-  db: Parameters<typeof inputsWithAggregates>[0],
-  declaration: FormatDeclaration,
-  row: StoredRow,
-  formats: Parameters<typeof inputsWithAggregates>[3],
-  units: Parameters<typeof inputsWithAggregates>[4],
-): readonly RowVerdict[] {
-  if (declaration.identities.length === 0) return []
-  const inputs = inputsWithAggregates(db, declaration, row, formats, units)
-  return declaration.identities.map((identity) => ({
-    identity,
-    verdict: evaluateIdentity(identity, inputs, units),
-  }))
-}
-
-/**
- * **What the entry's ways measure against, over the page of rows** (D-402): the
- * largest figure of each number column and worked-out figure — a percent's in
- * percent, a quantity's in the one unit it is shown in — and that one unit.
- */
-function entryMeasures(
-  declaration: FormatDeclaration,
-  rows: readonly StoredRow[],
-  worked: ReadonlyMap<string, readonly RowDerived[]>,
-  units: UnitTable,
-): { largest: ReadonlyMap<string, number>; oneUnit: ReadonlyMap<string, string> } {
-  const largest = new Map<string, number>()
-  const oneUnit = new Map<string, string>()
-  const keep = (name: string, figure: number | undefined): void => {
-    if (figure === undefined || !Number.isFinite(figure)) return
-    largest.set(name, Math.max(largest.get(name) ?? figure, figure))
-  }
-  for (const column of declaration.columns) {
-    if (column.type === 'quantity') {
-      const read = rows.map((row) => readValue(column, row))
-      const amounts = read.flatMap((value) =>
-        typeof value === 'object' && value !== null && 'amount' in value ? [value] : [],
-      )
-      const into = oneUnitOf(column.unit, amounts.map((each) => each.unit))
-      if (into === undefined) continue
-      oneUnit.set(column.name, into)
-      for (const each of amounts) {
-        const converted = each.unit === into ? { value: each.amount } : convert(units, each.amount, each.unit, into)
-        if ('value' in converted) keep(column.name, converted.value)
-      }
-      continue
-    }
-    if (!['integer', 'real', 'decimal', 'percent'].includes(column.type)) continue
-    for (const row of rows) {
-      const value = readValue(column, row)
-      if (typeof value === 'number' || typeof value === 'string') keep(column.name, figureOf(column, String(value)))
-    }
-  }
-  for (const derived of worked.values()) {
-    for (const each of derived) {
-      if (each.value.kind !== 'NUMBER') continue
-      keep(each.compiled.declaration.name, isPercentFigure(each, declaration.columns) ? each.value.value * 100 : each.value.value)
-    }
-  }
-  return { largest, oneUnit }
-}
-
-/** The rows one row's links name, as words a card or a list draws (D-402). */
-function linkedRows(
-  db: Database,
-  declaration: FormatDeclaration,
-  declarations: readonly FormatDeclaration[],
-  row: StoredRow,
-  t: Translate,
-): ReadonlyMap<string, LinkedRow> {
-  const lines = entryLinked(db, declaration, declarations, row)
-  const labels = new Map([...lines].map(([id, line]) => [id, linkedRowOf(line, new Map(), t).name]))
-  return new Map([...lines].map(([id, line]) => [id, linkedRowOf(line, labels, t)]))
-}
-
-/** A problem with an entry, at its field — or about the row, when `column` is nothing (M55 U5, D-545). */
-interface EntryProblem {
-  readonly column: string | undefined
-  readonly reason: string
-}
-
-/**
- * A sentence said under its own field, without the field's name in front —
- * `milestone: no milestone is called "M9".` reads `No milestone is called "M9".`
- * there (M55 U5, D-545).
- */
-function atItsField(reason: string, column: string | undefined): string {
-  if (column === undefined || !reason.startsWith(`${column}: `)) return reason
-  const rest = reason.slice(column.length + 2)
-  return rest.charAt(0).toUpperCase() + rest.slice(1)
-}
-
-/** Every problem as one line, or nothing when there is none. */
-function joined(problems: readonly EntryProblem[]): string | undefined {
-  return problems.length === 0 ? undefined : problems.map((each) => each.reason).join(' ')
-}
-
-/** A refusal as the screen says it: the conversation's keys and tool names left out (M33 U2). */
-function spoken(reason: string | undefined, declaration: FormatDeclaration): string | undefined {
-  return reason === undefined ? undefined : screenWords(reason, declaration)
 }

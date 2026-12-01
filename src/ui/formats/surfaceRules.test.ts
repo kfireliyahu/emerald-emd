@@ -20,6 +20,10 @@ import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
 const REVIEWED = [
   'src/ui/screens/DeclaredFormats.tsx',
   'src/ui/screens/FormatRows.tsx',
+  'src/ui/formats/sheetData.ts',
+  'src/ui/formats/foot.ts',
+  'src/ui/formats/ApplyRulesPlan.tsx',
+  'src/ui/formats/entryMeasures.ts',
   'src/ui/screens/FormatLinkViews.tsx',
   'src/ui/formats/NewFormat.tsx',
   'src/ui/formats/EntryView.tsx',
@@ -414,6 +418,10 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
   const SWEPT = [
     'src/ui/screens/DeclaredFormats.tsx',
     'src/ui/screens/FormatRows.tsx',
+    'src/ui/formats/sheetData.ts',
+    'src/ui/formats/foot.ts',
+    'src/ui/formats/ApplyRulesPlan.tsx',
+    'src/ui/formats/entryMeasures.ts',
     'src/ui/formats/BoardView.tsx',
     'src/ui/formats/EntryView.tsx',
     'src/ui/formats/Field.tsx',

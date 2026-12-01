@@ -133,6 +133,10 @@ const M64_U13 = ['src/ui/formats/DeleteAtOnce.tsx']
 /** M64 F9 (D-627): the rest of the engine's formats screens — the table, the entry, the input view, the sheet, the filter band and the shape panel. */
 const M64_F9 = [
   'src/ui/screens/FormatRows.tsx',
+  'src/ui/formats/sheetData.ts',
+  'src/ui/formats/foot.ts',
+  'src/ui/formats/ApplyRulesPlan.tsx',
+  'src/ui/formats/entryMeasures.ts',
   'src/ui/screens/DeclaredFormats.tsx',
   'src/ui/formats/EntryView.tsx',
   'src/ui/formats/Field.tsx',
