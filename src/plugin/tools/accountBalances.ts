@@ -17,7 +17,7 @@ import { accountBalances, setOpeningBalance, type AccountBalance } from '@/data/
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { uncheckedReason, type OpeningCheck } from '@/domain/accountBalances.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import {
@@ -84,7 +84,7 @@ function readRequests(args: Args): readonly Requested[] {
   })
 }
 
-function plan(document: OpenDocument, batch: readonly Requested[]): readonly Entry[] {
+function plan(document: Document, batch: readonly Requested[]): readonly Entry[] {
   const accounts = listAccounts(document.db, { includeArchived: true })
   const currency = documentCurrency(document.db)
   return batch.map((requested): Entry => {

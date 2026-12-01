@@ -68,7 +68,7 @@ import {
 } from '@/domain/paycheck.ts'
 import type { DeductionType, PaycheckLine, PaycheckWithLines } from '@/domain/model/paycheck.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import {
   capNote,
   count,
@@ -92,7 +92,7 @@ import {
   optionalBoolean,
   optionalNumber,
   optionalString,
-  requireString,
+  
   readRecords,
   stringProp,
   type Args,
@@ -120,7 +120,7 @@ const AVERAGE_MONTHS = 12
  * `set_deduction_types` sets it (M36 F1). *Counts as* is in the screen's words,
  * marked when somebody set it by hand rather than leaving the kind's guess.
  */
-function vocabulary(document: OpenDocument): string {
+function vocabulary(document: Document): string {
   const types = listDeductionTypes(document.db)
   const funds = new Map(
     listFunds(document.db, { includeArchived: true }).map((one) => [one.id, one.name]),
@@ -237,7 +237,7 @@ function lineRows(entry: PaycheckWithLines, byId: ReadonlyMap<string, DeductionT
  * filed as salary that no slip accounts for — never a silent pick of one side.
  */
 function salaryAgainstBank(
-  document: OpenDocument,
+  document: Document,
   all: readonly PaycheckWithLines[],
   status: ReadonlyMap<string, SalaryBank>,
   currency: CurrencyCode,
@@ -264,7 +264,7 @@ function salaryAgainstBank(
   )
 }
 
-function renderPaychecks(document: OpenDocument, args: Args): string {
+function renderPaychecks(document: Document, args: Args): string {
   const types = listDeductionTypes(document.db)
   const byId = new Map(types.map((type) => [type.id, type]))
   const all = listPaychecksWithLines(document.db)
@@ -418,7 +418,7 @@ export const paychecksTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderPaychecks(document, args)),
+    withDocument(args, (document) => renderPaychecks(document, args)),
 }
 
 // --- record_paychecks -------------------------------------------------------
@@ -590,7 +590,7 @@ const PROBLEM_TEXT: Readonly<Record<PaycheckProblem, string>> = {
  * information, and blocking on it would be the app arguing with the slip
  * (docs/f04).
  */
-function buildPlan(document: OpenDocument, batch: readonly Requested[]): Plan {
+function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const currency = documentCurrency(document.db)
   const types = listDeductionTypes(document.db)
   const byId = new Map(types.map((type) => [type.id, type]))
@@ -794,7 +794,7 @@ function describePlan(plan: Plan): string {
   )
 }
 
-function applyPlan(document: OpenDocument, plan: Plan): string {
+function applyPlan(document: Document, plan: Plan): string {
   const now = Date.now()
   const done: string[][] = []
 

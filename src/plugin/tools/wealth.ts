@@ -37,7 +37,7 @@ import { MOVED_MONTHS } from '@/domain/goalRhythm.ts'
 import { isLedgerMatched, monthlyShare } from '@/domain/fixedExpenses.ts'
 import type { PayoffProjection } from '@/domain/debt.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import {
   capNote,
   count,
@@ -59,7 +59,7 @@ import {
   numberProp,
   optionalBoolean,
   optionalNumber,
-  requireString,
+  
   type Args,
   type PluginTool,
 } from './tool.ts'
@@ -76,7 +76,7 @@ const LIST_MAX = 500
  * eleven monthly ones is a number that invites the wrong sum. Both are shown,
  * because the charge is the fact and the share is the comparison.
  */
-function renderFixedExpenses(document: OpenDocument, includeInactive: boolean): string {
+function renderFixedExpenses(document: Document, includeInactive: boolean): string {
   // Paths rather than ids, from the same listing `category_tree` prints, so the
   // two tools name a category identically.
   const paths = categoryPaths(document)
@@ -142,7 +142,7 @@ export const fixedExpensesTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) =>
+    withDocument(args, (document) =>
       renderFixedExpenses(document, optionalBoolean(args, 'include_inactive') === true),
     ),
 }
@@ -175,7 +175,7 @@ function projection(value: PayoffProjection): string {
   }
 }
 
-function renderDebts(document: OpenDocument, args: Args): string {
+function renderDebts(document: Document, args: Args): string {
   const from = yearMonthOf(today())
   const summary = debtsSummary(document.db, from)
   const includeClosed = optionalBoolean(args, 'include_closed') === true
@@ -268,7 +268,7 @@ export const debtsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderDebts(document, args)),
+    withDocument(args, (document) => renderDebts(document, args)),
 }
 
 // --- savings ---------------------------------------------------------------
@@ -277,7 +277,7 @@ export const debtsTool: PluginTool = {
  * A goal fed by its holding's rows (M30 U4, D-357): what they put in, and that figure against
  * the cost basis a reading printed — proved, failed or unchecked, and never left unsaid.
  */
-function holdingFeedText(document: OpenDocument, holdingId: string, name: string, currency: CurrencyCode): string {
+function holdingFeedText(document: Document, holdingId: string, name: string, currency: CurrencyCode): string {
   const fed = holdingPutIn(document.db, holdingId, currency)
   const by = fed.reading === undefined ? '' : ` (${money(fed.reading.putIn)} by its reading of ${fed.reading.asOf})`
   const check =
@@ -293,7 +293,7 @@ function holdingFeedText(document: OpenDocument, holdingId: string, name: string
  * The latest reading of every holding that has one (M30 U5, D-358), with what each
  * proves — and, for a goal fed by its holding, what it is worth now beside what went in.
  */
-function readingsSection(document: OpenDocument, currency: CurrencyCode, funds: ReadonlySet<string>): string | undefined {
+function readingsSection(document: Document, currency: CurrencyCode, funds: ReadonlySet<string>): string | undefined {
   const latest = new Map<string, HoldingReading>()
   // A fund's readings are its reports, and `funds` reads them (D-389).
   for (const reading of listHoldingReadings(document.db)) if (!funds.has(reading.holdingId)) latest.set(reading.holdingId, reading)
@@ -313,7 +313,7 @@ function readingsSection(document: OpenDocument, currency: CurrencyCode, funds: 
   )
 }
 
-function renderSavings(document: OpenDocument, args: Args): string {
+function renderSavings(document: Document, args: Args): string {
   const asOf = today()
   const currency = documentCurrency(document.db)
   const includeClosed = optionalBoolean(args, 'include_closed') === true
@@ -509,7 +509,7 @@ function statementPlacesSection(rows: readonly PlaceBalance[]): string | undefin
  * nothing reads exactly as it did.
  */
 function placeAccountsSection(
-  document: OpenDocument,
+  document: Document,
   places: readonly { readonly place?: HoldingPlace | undefined; readonly holdingPlaceId: string }[],
 ): string | undefined {
   const linked = places.flatMap((row) =>
@@ -556,7 +556,7 @@ export const savingsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderSavings(document, args)),
+    withDocument(args, (document) => renderSavings(document, args)),
 }
 
 // --- goal_projection --------------------------------------------------------
@@ -591,7 +591,7 @@ function staleLines(rows: readonly GoalRow[]): string | undefined {
  * Plan bucket that points at it, and the projection is plain addition that stops
  * at the target, with no interest counted. To change an amount, `set_plan`.
  */
-function renderGoalProjection(document: OpenDocument, args: Args): string {
+function renderGoalProjection(document: Document, args: Args): string {
   const asOf = today()
   const currency = documentCurrency(document.db)
   const months = Math.min(600, Math.max(1, Math.round(optionalNumber(args, 'months') ?? 12)))
@@ -660,7 +660,7 @@ function projectionTool(
   name: string,
   title: string,
   description: string,
-  render: (document: OpenDocument, args: Args) => string,
+  render: (document: Document, args: Args) => string,
 ): PluginTool {
   return {
     definition: {
@@ -678,7 +678,7 @@ function projectionTool(
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
-    run: async (args) => readDocument(requireString(args, 'path'), (document) => render(document, args)),
+    run: async (args) => withDocument(args, (document) => render(document, args)),
   }
 }
 
@@ -699,7 +699,7 @@ export const goalProjectionTool: PluginTool = projectionTool(
  * points at it, by plain addition and with no interest counted, because a debt
  * here carries no rate. To change the extra, `set_plan`.
  */
-function renderDebtProjection(document: OpenDocument, args: Args): string {
+function renderDebtProjection(document: Document, args: Args): string {
   const asOf = today()
   const currency = documentCurrency(document.db)
   const months = Math.min(600, Math.max(1, Math.round(optionalNumber(args, 'months') ?? 12)))

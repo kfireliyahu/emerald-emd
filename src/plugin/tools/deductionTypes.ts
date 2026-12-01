@@ -40,7 +40,7 @@ import { allDeclared, declared } from '@/data/packs/ledger/tables.ts'
 import { DEDUCTION_KINDS, type DeductionKind, type DeductionType } from '@/domain/model/paycheck.ts'
 import { countsAsWords, defaultFlags, flagsAsGuessed, KIND_LABEL, kindChange } from '@/domain/paycheckEntry.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import {
@@ -206,7 +206,7 @@ function countsWords(flags: Flags, kind: DeductionKind): string {
   return flagsAsGuessed({ kind, ...flags }) ? words : `${words} (set by hand)`
 }
 
-function planBatch(document: OpenDocument, batch: readonly Requested[], order: readonly string[] | undefined): Plan {
+function planBatch(document: Document, batch: readonly Requested[], order: readonly string[] | undefined): Plan {
   const db = document.db
   const types = listDeductionTypes(db)
   const usage = deductionTypeUsageCounts(db)
@@ -449,7 +449,7 @@ function linkEdit(target: Target | null): Pick<DeductionTypeEdit, 'linkedFundId'
   }
 }
 
-function applyBatch(document: OpenDocument, plan: Plan): string {
+function applyBatch(document: Document, plan: Plan): string {
   if (refuses(plan)) {
     return paragraphs(describeBatch(plan), '**Nothing was written**: the batch applies whole or not at all.')
   }

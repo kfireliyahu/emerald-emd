@@ -31,7 +31,7 @@ import { listGoals, setGoalClosed } from '@/data/repositories/goalRepository.ts'
 import { goalFeeds } from '@/data/repositories/goalDepositRepository.ts'
 import { SUGGESTION_WORDS, type Suggestion } from '@/domain/goalRhythm.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import { today } from '../today.ts'
@@ -49,7 +49,7 @@ import {
 
 const BATCH_MAX = 60
 
-function findGoal(document: OpenDocument, text: string) {
+function findGoal(document: Document, text: string) {
   const wanted = text.trim().toLowerCase()
   return listGoals(document.db, { includeClosed: true }).find(
     (one) => one.id === text || one.name.trim().toLowerCase() === wanted,

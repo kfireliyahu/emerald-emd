@@ -38,7 +38,7 @@ import {
   readDocument,
   refusalText,
   type DocumentProblem,
-  type OpenDocument,
+  type Document,
 } from './document.ts'
 import { collecting, firstTime, unsay } from './once.ts'
 import { BACKUPS_KEPT, type BackupResult } from './backup.ts'
@@ -68,7 +68,7 @@ export { LOCK_STALE_MS, lockPathFor } from './store.ts'
  */
 async function saveDocument(
   store: DocumentStore,
-  document: OpenDocument,
+  document: Document,
 ): Promise<DocumentProblem | undefined> {
   const encoded = await exportEncoded(document.db, document.encoding)
   // Thrown rather than returned: this is called from inside `writeDocument`,
@@ -82,7 +82,7 @@ async function saveDocument(
 /** The bytes to the store, and its refusal as a problem. */
 async function putBack(
   store: DocumentStore,
-  document: OpenDocument,
+  document: Document,
   bytes: Uint8Array,
 ): Promise<DocumentProblem | undefined> {
   const written = await store.write(document.path, bytes, document.version)
@@ -169,8 +169,8 @@ export async function createDocumentFile(
  */
 export async function writeDocument(
   path: string,
-  work: (document: OpenDocument) => string,
-  options: { readonly afterGate?: (document: OpenDocument) => Promise<void> } = {},
+  work: (document: Document) => string,
+  options: { readonly afterGate?: (document: Document) => Promise<void> } = {},
 ): Promise<string> {
   return (await writeThrough(path, work, options)).text
 }
@@ -183,8 +183,8 @@ interface Written {
 
 function writeThrough(
   path: string,
-  work: (document: OpenDocument) => string,
-  options: { readonly afterGate?: (document: OpenDocument) => Promise<void> },
+  work: (document: Document) => string,
+  options: { readonly afterGate?: (document: Document) => Promise<void> },
 ): Promise<Written> {
   // **One writer at a time, from read to rename** (M27 U6). Without it two
   // plugin processes each read the file, each change their copy, and the
@@ -198,8 +198,8 @@ function writeThrough(
 async function writeHeld(
   store: DocumentStore,
   path: string,
-  work: (document: OpenDocument) => string,
-  options: { readonly afterGate?: (document: OpenDocument) => Promise<void> },
+  work: (document: Document) => string,
+  options: { readonly afterGate?: (document: Document) => Promise<void> },
 ): Promise<Written> {
   const opened = await openDocumentForWriting(path)
   if (!opened.ok) return { text: refusalText(path, opened.error), written: false }
@@ -258,8 +258,8 @@ async function writeHeld(
  */
 export async function writeWithBackup(
   path: string,
-  needsBackup: (document: OpenDocument) => boolean,
-  work: (document: OpenDocument) => string,
+  needsBackup: (document: Document) => boolean,
+  work: (document: Document) => string,
 ): Promise<string> {
   let backup: BackupResult | undefined
   const copies = documentStore().copies
@@ -339,9 +339,9 @@ function sweptNote(backup: BackupResult): string {
  * them disagree.
  */
 export interface Mutation<T> {
-  plan(document: OpenDocument): T
+  plan(document: Document): T
   describe(plan: T): string
-  apply(document: OpenDocument, plan: T): string
+  apply(document: Document, plan: T): string
   /**
    * Whether this plan will write nothing at all — optional, and the answer to a
    * sentence that read wrongly (D-217).
@@ -383,7 +383,7 @@ export function writeRun<T>(
 }
 
 /** Whether no format of this document — a pack's included — holds a single row. */
-function holdsNoRows(document: OpenDocument): boolean {
+function holdsNoRows(document: Document): boolean {
   return listFormats(document.db).every((format) => rowCountOf(document.db, format) === 0)
 }
 
@@ -534,7 +534,7 @@ const STORED_AS: Record<DocumentEncoding, string> = { text: 'text', sqlite: 'SQL
  */
 export async function storeDocumentAs(path: string, encoding: DocumentEncoding, commit: boolean): Promise<string> {
   const said = STORED_AS[encoding]
-  const answer = async (document: OpenDocument, write?: (bytes: Uint8Array) => Promise<string>): Promise<string> => {
+  const answer = async (document: Document, write?: (bytes: Uint8Array) => Promise<string>): Promise<string> => {
     if (document.encoding === encoding) return `${path} is already stored as ${said}. Nothing to do.`
     const encoded = await exportEncoded(document.db, encoding)
     if (!encoded.ok) return encoded.error

@@ -24,7 +24,7 @@ import {
 } from '@/data/packs/packs.ts'
 import { isLanguage, LANGUAGES, type Language } from '@/i18n/language.ts'
 
-import type { OpenDocument } from '../document.ts'
+import type { Document } from '../document.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import { commitArg, booleanProp, PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
@@ -124,7 +124,7 @@ function keepPacksMutation(packs: readonly PackDescription[], language: Language
     refuses: (plans) =>
       plans.some((each) => !each.ok || each.plan.clashes.length > 0 && !each.plan.kept) ||
       plans.every((each) => each.ok && upToDate(each.plan)),
-    plan: (document: OpenDocument) =>
+    plan: (document: Document) =>
       packs.map((pack): Planned => {
         const planned = planKeep(document.db, pack)
         return planned.ok ? { pack, ok: true, plan: planned.value } : { pack, ok: false, error: planned.error }

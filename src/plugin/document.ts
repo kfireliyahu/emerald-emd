@@ -43,31 +43,53 @@ import {
   type DocumentEncoding,
 } from '@/data/storage/encoding.ts'
 
+import type { FormatDeclaration } from '@/domain/format/declaration.ts'
+
+import { resolve, type Resolved } from './formatLookup.ts'
 import { documentStore } from './store.ts'
+import { requireString, type Args } from './tools/tool.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /** The plugin's own version, which is not the schema version. */
 export const PLUGIN_VERSION = '0.5.0'
 
-export interface OpenDocument {
-  readonly path: string
-  readonly schemaVersion: number
-  readonly db: Database
+/**
+ * **The open document, for the length of one call** (M67 U10, D-667): its path
+ * and database together, with what a tool asks of them — so a tool is handed
+ * one thing rather than a path threaded through every function and a `db`
+ * that could be another document's. Built only by the opens below, and closed
+ * by whoever opened it; it holds nothing between calls.
+ */
+export class Document {
+  constructor(
+    readonly path: string,
+    readonly schemaVersion: number,
+    readonly db: Database,
+    /**
+     * Which shape the file was in — SQLite bytes or text (M22 U6, D-246).
+     *
+     * Carried through so that **a write puts the document back the way it was
+     * found**. The format is a property of the file and this surface does not get
+     * an opinion about it: a plugin that saved a text document as binary would
+     * silently undo a choice somebody made in the app, and the diff a person
+     * chose text *for* would be gone from the next commit.
+     */
+    readonly encoding: DocumentEncoding,
+    /**
+     * The store's token for the bytes this was opened from (M57 U1): a write
+     * hands it back, and a store that keeps versions refuses one that is stale.
+     */
+    readonly version: string,
+  ) {}
+
   /**
-   * Which shape the file was in — SQLite bytes or text (M22 U6, D-246).
-   *
-   * Carried through so that **a write puts the document back the way it was
-   * found**. The format is a property of the file and this surface does not get
-   * an opinion about it: a plugin that saved a text document as binary would
-   * silently undo a choice somebody made in the app, and the diff a person
-   * chose text *for* would be gone from the next commit.
+   * A declared, readable, settled format by name, or the sentence that refuses
+   * it (`formatLookup.ts`, M67 U8). `declared` is the document's formats when
+   * the caller has them already.
    */
-  readonly encoding: DocumentEncoding
-  /**
-   * The store's token for the bytes this was opened from (M57 U1): a write
-   * hands it back, and a store that keeps versions refuses one that is stale.
-   */
-  readonly version: string
+  format(name: string, declared?: readonly FormatDeclaration[]): Resolved {
+    return resolve(this, name, declared)
+  }
 }
 
 /**
@@ -146,7 +168,7 @@ export function assessSchema(fileSchemaVersion: number, path: string): DocumentP
  * between calls: the plugin holds no document open, which is why the tools are
  * named for questions rather than for a session (see `documentInfo.ts`).
  */
-export async function openDocument(path: string): Promise<Result<OpenDocument, DocumentProblem>> {
+export async function openDocument(path: string): Promise<Result<Document, DocumentProblem>> {
   const opened = await openGated(path)
   if (opened.ok) {
     // Read-only by the engine rather than by intention. `PRAGMA query_only`
@@ -169,14 +191,14 @@ export async function openDocument(path: string): Promise<Result<OpenDocument, D
  */
 export async function openDocumentForWriting(
   path: string,
-): Promise<Result<OpenDocument, DocumentProblem>> {
+): Promise<Result<Document, DocumentProblem>> {
   const opened = await openGated(path)
   if (opened.ok) setQueryOnly(opened.value.db, false)
   return opened
 }
 
 /** Read the bytes, refuse the wrong schema, and leave the mode to the caller. */
-async function openGated(path: string): Promise<Result<OpenDocument, DocumentProblem>> {
+async function openGated(path: string): Promise<Result<Document, DocumentProblem>> {
   const read = await documentStore().read(path)
   if (!read.ok) return err({ code: 'UNREADABLE', message: `Cannot read ${path}: ${read.error}` })
   return openBytes(path, read.value.bytes, read.value.version)
@@ -190,7 +212,7 @@ async function openGated(path: string): Promise<Result<OpenDocument, DocumentPro
 export async function openDocumentBytes(
   label: string,
   bytes: Uint8Array,
-): Promise<Result<OpenDocument, DocumentProblem>> {
+): Promise<Result<Document, DocumentProblem>> {
   const opened = await openBytes(label, bytes, '')
   if (opened.ok) setQueryOnly(opened.value.db, true)
   return opened
@@ -200,7 +222,7 @@ async function openBytes(
   path: string,
   bytes: Uint8Array,
   version: string,
-): Promise<Result<OpenDocument, DocumentProblem>> {
+): Promise<Result<Document, DocumentProblem>> {
   let db: Database
   let encoding: DocumentEncoding
   try {
@@ -261,7 +283,7 @@ async function openBytes(
     })
   }
 
-  return ok({ path, schemaVersion, db, encoding, version })
+  return ok(new Document(path, schemaVersion, db, encoding, version))
 }
 
 /**
@@ -306,7 +328,7 @@ export function refusalText(path: string, problem: DocumentProblem): string {
  */
 export async function readDocument(
   path: string,
-  read: (document: OpenDocument) => string | Promise<string>,
+  read: (document: Document) => string | Promise<string>,
 ): Promise<string> {
   const opened = await openDocument(path)
   if (!opened.ok) return refusalText(path, opened.error)
@@ -322,6 +344,17 @@ export async function readDocument(
   } finally {
     opened.value.db.close()
   }
+}
+
+/**
+ * **A read tool's document** (M67 U10, D-667): the `path` argument, opened for
+ * this call — `readDocument` for a tool, as `writeRun` is `mutatingCall`.
+ */
+export function withDocument(
+  args: Args,
+  read: (document: Document) => string | Promise<string>,
+): Promise<string> {
+  return readDocument(requireString(args, 'path'), read)
 }
 
 /**

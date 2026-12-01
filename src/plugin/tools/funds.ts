@@ -80,7 +80,7 @@ import {
   type ReadDeposit,
 } from '@/domain/model/funds.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import {
   count,
   date,
@@ -103,7 +103,7 @@ import {
   optionalBoolean,
   optionalNumber,
   optionalString,
-  requireString,
+  
   readRecords,
   stringProp,
   type Args,
@@ -454,7 +454,7 @@ function snapshotsSection(snapshots: readonly FundBalanceSnapshot[]): string {
 
 // --- funds ------------------------------------------------------------------
 
-function fundManagers(document: OpenDocument): string {
+function fundManagers(document: Document): string {
   const institutions = listInstitutions(document.db, { kind: 'FUND_MANAGER' })
   return table(
     ['Id', 'Fund manager'],
@@ -462,7 +462,7 @@ function fundManagers(document: OpenDocument): string {
   )
 }
 
-function renderFunds(document: OpenDocument, args: Args): string {
+function renderFunds(document: Document, args: Args): string {
   const asOf = today()
   const includeArchived = optionalBoolean(args, 'include_archived') === true
   const only = optionalString(args, 'fund_id')
@@ -636,7 +636,7 @@ function renderFunds(document: OpenDocument, args: Args): string {
 }
 
 /** The few per-fund facts that have nowhere in a table: the track, the beneficiaries, the rate. */
-function detailNotes(document: OpenDocument, fund: FundAccount, currency: CurrencyCode): string {
+function detailNotes(document: Document, fund: FundAccount, currency: CurrencyCode): string {
   const rate = recentContributionRate(expectedContributionsFor(document.db, fund.id), currency)
   const latest = latestSnapshot(document.db, fund.id)
   const yearlyFee = latest === undefined ? undefined : annualFeeCost(latest.totalBalance, fund.fees)
@@ -703,7 +703,7 @@ export const fundsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderFunds(document, args)),
+    withDocument(args, (document) => renderFunds(document, args)),
 }
 
 // --- record_fund_readings ---------------------------------------------------
@@ -1007,7 +1007,7 @@ function describesFund(requested: Requested): boolean {
  * so a second reading of a fund recorded in euros does not silently arrive in
  * shekels.
  */
-function buildPlan(document: OpenDocument, batch: readonly Requested[]): Plan {
+function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const documentWide = documentCurrency(document.db)
   const existingFunds = listFundsWithLatest(document.db, { includeArchived: true }).map(
     (entry) => entry.fund,
@@ -1375,7 +1375,7 @@ function depositLine(plan: Plan): string | undefined {
   )
 }
 
-function applyPlan(document: OpenDocument, plan: Plan): string {
+function applyPlan(document: Document, plan: Plan): string {
   const now = Date.now()
   const done: string[][] = []
   const created: string[] = []

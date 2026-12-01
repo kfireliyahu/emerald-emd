@@ -33,7 +33,7 @@ import {
 } from '@/data/repositories/transactionRepository.ts'
 import { groupWeight } from '@/domain/merchantGroups.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { today } from '../today.ts'
 import { capNote, count, date, instant, money, paragraphs, table } from '../format.ts'
 import {
@@ -46,7 +46,7 @@ import {
   optionalDate,
   optionalMoney,
   optionalString,
-  requireString,
+  
   stringProp,
   type Args,
   type PluginTool,
@@ -111,7 +111,7 @@ function describeScope(filter: TransactionFilter): string | undefined {
  * since put away, and printing its id there would be the one cell nobody could
  * read.
  */
-export function categoryPaths(document: OpenDocument): ReadonlyMap<string, string> {
+export function categoryPaths(document: Document): ReadonlyMap<string, string> {
   return new Map(
     listCategories(document.db, { includeArchived: true }).map((category) => [
       category.id,
@@ -137,7 +137,7 @@ function categoryFlags(category: Category): string {
  * The id sits beside it because that is what the tier 2 write tools will take —
  * a path is for the human reading the conversation, an id is for the call.
  */
-function renderCategoryTree(document: OpenDocument, includeArchived: boolean): string {
+function renderCategoryTree(document: Document, includeArchived: boolean): string {
   const categories = listCategories(document.db, { includeArchived })
   const shown = categories.slice(0, CATEGORY_MAX)
   const budgets = categoryBudgets(document.db, today(), documentCurrency(document.db))
@@ -182,7 +182,7 @@ export const categoryTreeTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) =>
+    withDocument(args, (document) =>
       renderCategoryTree(document, optionalBoolean(args, 'include_archived') === true),
     ),
 }
@@ -221,7 +221,7 @@ const MERCHANTS_MAX = 500
  * helps answer it. So `groupWeight` still sorts on the totals and
  * `include_amounts` is how a conversation that genuinely needs them asks.
  */
-function renderUncategorized(document: OpenDocument, args: Args): string {
+function renderUncategorized(document: Document, args: Args): string {
   const paths = categoryPaths(document)
   const scope = scopeFrom(args)
   const limit = limitArg(args, MERCHANTS_DEFAULT, MERCHANTS_MAX)
@@ -354,7 +354,7 @@ export const uncategorizedMerchantsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderUncategorized(document, args)),
+    withDocument(args, (document) => renderUncategorized(document, args)),
 }
 
 // --- transactions ----------------------------------------------------------
@@ -390,7 +390,7 @@ function sortFrom(args: Args): TransactionSort {
  * page instead would be exactly the quietly wrong answer that pair of functions
  * exists to prevent.
  */
-function renderTransactions(document: OpenDocument, args: Args): string {
+function renderTransactions(document: Document, args: Args): string {
   const currency = documentCurrency(document.db)
   const categoryId = optionalString(args, 'category_id')
   const uncategorized = optionalBoolean(args, 'uncategorized')
@@ -497,5 +497,5 @@ export const transactionsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderTransactions(document, args)),
+    withDocument(args, (document) => renderTransactions(document, args)),
 }

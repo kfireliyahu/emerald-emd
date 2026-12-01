@@ -14,7 +14,7 @@ import { danglingLinks as danglingLinksIn, type FormatIndex } from '@/data/repos
 import { aggregate, AGGREGATE_KINDS, parseFilter, type AggregateDeclaration, type AggregateFilter, type AggregateKind } from '@/domain/format/aggregate.ts'
 import { parseFoundBy, type FoundBy } from '@/domain/format/foundBy.ts'
 import { type Result } from '@/core/result.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import { paragraphs, plural, section, table, verb } from '../../format.ts'
 import { type DerivedDeclaration } from '@/domain/format/derived.ts'
 import { ToolInputError, optionalString, type Args } from '../tool.ts'
@@ -345,7 +345,7 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
  * wrapper around it and nothing more.
  */
 export function danglingLinks(
-  document: OpenDocument,
+  document: Document,
   declaration: FormatDeclaration,
   cells: Readonly<Record<string, StoredValue>>,
   formats: FormatIndex,
@@ -639,7 +639,7 @@ export function parseDeclare(
  * (M34 U2) — and one `CREATE TABLE`.
  */
 export function judgeDeclaration(
-  document: OpenDocument,
+  document: Document,
   declaration: FormatDeclaration,
   others: readonly FormatDeclaration[],
 ): DeclarePlan {

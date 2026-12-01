@@ -6,7 +6,7 @@ import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts
 import { indexOf } from '@/data/repositories/formatJoinRepository.ts'
 import { tallySentence, type FormatAudit } from '@/domain/format/audit.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import { count, paragraphs, plural, section, table as asTable } from '../../format.ts'
 import { resolveWritable } from '../formats/record.ts'
 import { ToolInputError, optionalString, requireString, type Args } from '../tool.ts'
@@ -77,7 +77,7 @@ export interface Batch {
   readonly audits: readonly FormatAudit[]
 }
 
-export function batchOf(document: OpenDocument, asked: readonly Asked[]): Batch {
+export function batchOf(document: Document, asked: readonly Asked[]): Batch {
   const formats = indexOf(listFormats(document.db))
   const plans: Plan[] = []
   const ready: { at: number; declaration: FormatDeclaration; resolved: Resolved; existing: number }[] = []
@@ -181,7 +181,7 @@ export function describeBatch(asked: readonly Asked[], batch: Batch): string {
   )
 }
 
-export function applyBatch(document: OpenDocument, asked: readonly Asked[], batch: Batch): string {
+export function applyBatch(document: Document, asked: readonly Asked[], batch: Batch): string {
   if (batchRefuses(batch)) return describeBatch(asked, batch)
   const formats = indexOf(listFormats(document.db))
   const written = writeBatch(document.db, batch.files, formats, Date.now())

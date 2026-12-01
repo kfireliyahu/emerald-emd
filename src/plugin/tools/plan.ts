@@ -83,7 +83,7 @@ import {
 import { BASIS_KINDS, type BasisKind, type SplitBucket, type TargetKind } from '@/domain/model/plan.ts'
 import type { Suggestion } from '@/domain/splitter.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { readDocument, type Document, withDocument } from '../document.ts'
 import { count, date, money as showMoney, paragraphs, percent, plural, table } from '../format.ts'
 import { today } from '../today.ts'
 import { mutatingCall } from '../write.ts'
@@ -157,7 +157,7 @@ function withTargetIds(ask: PlanAsk, names: Names): PlanAsk {
   }
 }
 
-function namesIn(document: OpenDocument): Names {
+function namesIn(document: Document): Names {
   const db = document.db
   const named = (rows: readonly { readonly id: string; readonly name: string }[]) =>
     new Map(rows.map((one) => [one.id, one.name]))
@@ -178,7 +178,7 @@ function pointsAt(bucket: SplitBucket, names: Names): string {
 
 // --- plans --------------------------------------------------------------------
 
-function renderPlans(document: OpenDocument, wanted: string | undefined): string {
+function renderPlans(document: Document, wanted: string | undefined): string {
   const db = document.db
   const plans = listSplitPlans(db).filter((one) => wanted === undefined || one.id === wanted)
   if (plans.length === 0) {
@@ -268,7 +268,7 @@ export const plansTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) =>
+    withDocument(args, (document) =>
       renderPlans(document, optionalString(args, 'plan_id')),
     ),
 }
@@ -286,7 +286,7 @@ function monthsLine(plan: { readonly id: string; readonly isDefault: boolean }, 
 
 // --- plan_month ---------------------------------------------------------------
 
-function picture(document: OpenDocument, month: PlanMonth): string {
+function picture(document: Document, month: PlanMonth): string {
   const currency = month.plan.currency
   const names = namesIn(document)
   const { result, parts, basis } = month
@@ -551,7 +551,7 @@ function monthsWhere(months: PlanYearReading['reading']['lines'][number]['months
 
 /** What giving months a plan, or taking them back, would do — the dry run of `months`. */
 function monthsChange(
-  document: OpenDocument,
+  document: Document,
   month: PlanMonth,
   give: readonly YearMonth[],
   back: readonly YearMonth[],
@@ -867,7 +867,7 @@ interface PlanChange {
   readonly problem: string | undefined
 }
 
-function planSetPlan(document: OpenDocument, asks: readonly PlanAsk[]): readonly PlanChange[] {
+function planSetPlan(document: Document, asks: readonly PlanAsk[]): readonly PlanChange[] {
   const db = document.db
   const plans = listSplitPlans(db)
   const buckets = new Map(listSplitBuckets(db).map((one) => [one.id, one]))
@@ -1423,7 +1423,7 @@ interface StarterPlanAsk {
   readonly unknown: readonly string[]
 }
 
-function planStarter(document: OpenDocument, shares: ReadonlyMap<string, StarterAnswer>): StarterPlanAsk {
+function planStarter(document: Document, shares: ReadonlyMap<string, StarterAnswer>): StarterPlanAsk {
   const db = document.db
   const currency: CurrencyCode = listPaychecks(db)[0]?.net.currency ?? documentCurrency(db)
   const asOf = today()

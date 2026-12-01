@@ -33,7 +33,7 @@ import { linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
 
-import { openDocument, openDocumentBytes, refusalText, type OpenDocument } from '../document.ts'
+import { openDocument, openDocumentBytes, refusalText, type Document } from '../document.ts'
 import { paragraphs, plural } from '../format.ts'
 import { lastCommit, type GitRunner } from '../git.ts'
 import { documentStore, localFileStore } from '../store.ts'
@@ -48,13 +48,13 @@ const SHORT = 60
 
 /** The earlier version, opened, and how the answer names it. */
 interface Earlier {
-  readonly document: OpenDocument
+  readonly document: Document
   readonly said: string
 }
 
 /** What `formats` answers when given `since`. */
 export async function changesSince(
-  now: OpenDocument,
+  now: Document,
   since: string,
   wanted: string | undefined,
   run?: GitRunner,
@@ -122,7 +122,7 @@ interface FormatChanges {
   readonly removed: number
 }
 
-function compared(now: OpenDocument, earlier: Earlier, wanted: string | undefined): string {
+function compared(now: Document, earlier: Earlier, wanted: string | undefined): string {
   const nowFormats = listFormats(now.db)
   const thenFormats = listFormats(earlier.document.db)
   const named = (declaration: FormatDeclaration): boolean =>

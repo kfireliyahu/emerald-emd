@@ -44,7 +44,7 @@ import {
   type DebtKind,
 } from '@/domain/model/debt.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { date, money, paragraphs, plural, table, verb } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import {
@@ -170,7 +170,7 @@ function readDebts(args: Args): readonly RequestedDebt[] {
   })
 }
 
-function planDebts(document: OpenDocument, batch: readonly RequestedDebt[]): readonly DebtEntry[] {
+function planDebts(document: Document, batch: readonly RequestedDebt[]): readonly DebtEntry[] {
   const currency = documentCurrency(document.db)
   const existing = listDebts(document.db, { includeClosed: true })
   const categories = new Set(
@@ -456,7 +456,7 @@ function readPayments(args: Args): readonly RequestedPayment[] {
 }
 
 function planPayments(
-  document: OpenDocument,
+  document: Document,
   batch: readonly RequestedPayment[],
 ): readonly PaymentEntry[] {
   const currency = documentCurrency(document.db)

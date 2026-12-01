@@ -15,7 +15,7 @@ import { listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts
 import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import type { Holding, HoldingPlace } from '@/domain/model/savings.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import {
@@ -75,7 +75,7 @@ function byIdOrName<T extends { readonly id: string; readonly name: string }>(
   return rows.find((row) => row.id === wanted) ?? rows.find((row) => row.name.trim().toLowerCase() === lower)
 }
 
-function planLinks(document: OpenDocument, batch: readonly Requested[]): readonly LinkPlan[] {
+function planLinks(document: Document, batch: readonly Requested[]): readonly LinkPlan[] {
   const places = listHoldingPlaces(document.db, { includeArchived: true })
   const accounts = listAccounts(document.db, { includeArchived: true })
   const nameOf = (id: string | undefined): string =>

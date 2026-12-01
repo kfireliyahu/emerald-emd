@@ -31,7 +31,7 @@ import { countTransactions } from '@/data/repositories/transactionRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
 
-import { PLUGIN_VERSION, type OpenDocument, readDocument } from '../document.ts'
+import { PLUGIN_VERSION, type Document, readDocument } from '../document.ts'
 import { count, plural, table } from '../format.ts'
 import { PATH_PROP, requireString, type PluginTool } from './tool.ts'
 
@@ -49,7 +49,7 @@ interface DocumentCounts {
   readonly categories: number
 }
 
-function countDocument(document: OpenDocument): DocumentCounts {
+function countDocument(document: Document): DocumentCounts {
   if (!documentHasLedger(document.db)) return { accounts: 0, transactions: 0, categories: 0 }
   return {
     accounts: listAccounts(document.db, { includeArchived: true }).length,

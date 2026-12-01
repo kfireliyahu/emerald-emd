@@ -37,7 +37,7 @@ import {
   type TransactionFilter,
 } from '@/data/repositories/transactionRepository.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { count, date, paragraphs, plural, table } from '../format.ts'
 import { writeRun, writeDocument, type Mutation } from '../write.ts'
 import {
@@ -243,7 +243,7 @@ function sumOf(rows: readonly StoredTransaction[]): Money | undefined {
  * fix, so it comes back as one sentence naming the row rather than as a silent
  * last-writer-wins.
  */
-function buildPlan(document: OpenDocument, batch: readonly Requested[]): Plan {
+function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const categories = listCategories(document.db, { includeArchived: true })
   const claims = new Map<string, string>()
   const entries: Entry[] = []
@@ -431,7 +431,7 @@ function describePlan(plan: Plan): string {
   )
 }
 
-function applyPlan(document: OpenDocument, plan: Plan): string {
+function applyPlan(document: Document, plan: Plan): string {
   const now = Date.now()
   const merchants = new Set<string>()
 
@@ -530,7 +530,7 @@ interface NoteBatch {
   readonly unknownCategories: readonly string[]
 }
 
-function readNotes(document: OpenDocument, args: Args): NoteBatch {
+function readNotes(document: Document, args: Args): NoteBatch {
   const raw = args['suggestions']
   if (!Array.isArray(raw) || raw.length === 0) {
     throw new ToolInputError('`suggestions` must be a non-empty array of notes.')

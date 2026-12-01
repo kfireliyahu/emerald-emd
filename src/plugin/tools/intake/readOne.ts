@@ -13,7 +13,7 @@ import { PENDING_HEADER, positionRow, stagedRows, type ReadResult, type ReadTabl
 import { keySentence } from '@/domain/format/reread.ts'
 import { offeredKeysOf, type StoredRow } from '@/domain/format/row.ts'
 import { verdictSentence } from '@/domain/format/identity.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import { count, instant, paragraphs, plural, section, table as asTable, verb } from '../../format.ts'
 import { cutShort, rowBlock } from '../formats/read.ts'
 import { resolveWritable } from '../formats/record.ts'
@@ -83,7 +83,7 @@ export function removeGoneFrom(args: Args): boolean {
   return args['remove_gone'] === true
 }
 
-export function planOf(document: OpenDocument, name: string, loaded: Loaded, args: Args): Plan {
+export function planOf(document: Document, name: string, loaded: Loaded, args: Args): Plan {
   const found = resolveWritable(document, name)
   if ('refusal' in found) return refusedPlan(found.refusal)
 
@@ -643,7 +643,7 @@ function headerProofText(plan: Plan): string | undefined {
   )
 }
 
-export function applyPlan(document: OpenDocument, loaded: Loaded, plan: Plan): string {
+export function applyPlan(document: Document, loaded: Loaded, plan: Plan): string {
   if (plan.blocked !== undefined) return plan.blocked
   const declaration = plan.declaration
   const resolved = plan.resolved

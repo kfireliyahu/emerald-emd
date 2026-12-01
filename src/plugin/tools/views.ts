@@ -70,7 +70,6 @@ import {
 import { INPUT_KIND, inputViewRefusals, type InputShape } from '@/domain/format/inputView.ts'
 import { withWidth } from '@/ui/formats/inputForm.ts'
 import { today } from '../today.ts'
-import { resolve } from '../formatLookup.ts'
 import { savedViewSaid } from './saved.ts'
 import { dashboardLine, judgeDashboard, type DashboardChange } from './dashboard.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
@@ -89,7 +88,7 @@ import { roadmapOf } from '@/domain/format/view/roadmap.ts'
 import { isSavedKind, SAVED_ADDRESS_LONGEST, SAVED_KINDS, savedNameRefusal, type SavedView } from '@/domain/format/view/saved.ts'
 import { type DashboardBlock } from '@/domain/format/view/dashboard.ts'
 import type { ColumnDeclaration } from '@/domain/format/declaration.ts'
-import type { OpenDocument } from '../document.ts'
+import type { Document } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import { commitArg, PATH_PROP, ToolInputError, booleanProp, requireString, stringProp, type PluginTool } from './tool.ts'
@@ -206,7 +205,7 @@ function namesOf(columns: readonly { readonly name: string }[]): string {
 
 /** One setting, judged against the document as it is: its changes, or why it is refused. */
 function judge(
-  document: OpenDocument,
+  document: Document,
   declared: readonly FormatDeclaration[],
   offered: unknown,
   working: Map<string, readonly DashboardBlock[]>,
@@ -223,7 +222,7 @@ function judge(
 
   const name = entry['format']
   if (name === undefined) return { reason: '`format` names the format; only a dashboard takes none, for the document’s own.' }
-  const resolved = resolve(document, String(name), declared)
+  const resolved = document.format(String(name), declared)
   if ('refusal' in resolved) return { reason: resolved.refusal }
   const declaration = resolved.declaration
   // `sheet` was the table's name to a model until M43 U3 (D-451), and is still taken.
@@ -884,7 +883,7 @@ function listText(declaration: FormatDeclaration, settings: ReadonlyMap<string, 
   )
 }
 
-function planOf(document: OpenDocument, settings: readonly unknown[]): ViewPlan {
+function planOf(document: Document, settings: readonly unknown[]): ViewPlan {
   const declared = listFormats(document.db)
   const changes: Change[] = []
   const refusals: Refused[] = []
@@ -964,7 +963,7 @@ function describe(plan: ViewPlan): string {
   )
 }
 
-function apply(document: OpenDocument, plan: ViewPlan): string {
+function apply(document: Document, plan: ViewPlan): string {
   // Re-checked here, as every mutation does: a commit runs `apply` whatever
   // `refuses` said, and half a batch is the thing the gate is for.
   if (plan.refusals.length > 0) return describe(plan)
@@ -1032,7 +1031,7 @@ function viewMutation(settings: readonly unknown[]): Mutation<ViewPlan> {
  * column's Show as and the ways it offers, its place, the header line, its
  * width, and the board's lanes.
  */
-export function arrangementText(document: OpenDocument, declaration: FormatDeclaration): string {
+export function arrangementText(document: Document, declaration: FormatDeclaration): string {
   const db = document.db
   const format = declaration.name
   const shown = shownColumns(db, declaration, listFormats(db))

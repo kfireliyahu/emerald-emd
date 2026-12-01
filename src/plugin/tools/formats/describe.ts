@@ -4,10 +4,10 @@ import { planIsSettled } from '@/domain/format/reconcile.ts'
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
 import { changeMarks, listFormats, orphanedTables, planFor, rowCountOf, unreadableFormats } from '@/data/repositories/formatRepository.ts'
 import { documentCurrency, listUnits, chosenWeekStart } from '@/data/repositories/unitRepository.ts'
-import { readDocument } from '../../document.ts'
+import { withDocument } from '../../document.ts'
 import { count, paragraphs, plural, section, table, verb } from '../../format.ts'
 import { changesSince } from '../since.ts'
-import { optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
+import { optionalString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
 import { recordFormatRowsTool } from './record.ts'
 import { withFormat } from './resolve.ts'
 import { changedDay, compactColumn, describeFormat, unitsText } from './text.ts'
@@ -118,11 +118,10 @@ export const formatsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const wanted = optionalString(args, 'format')
     const since = optionalString(args, 'since')
 
-    return readDocument(path, (document) => {
+    return withDocument(args, (document) => {
       // M66 U4 (D-663): which rows changed, rather than when.
       if (since !== undefined) return changesSince(document, since, wanted)
       if (wanted !== undefined) {

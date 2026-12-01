@@ -19,7 +19,6 @@ import { mutatingCall, type Mutation } from '../../write.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { type DerivedDeclaration } from '@/domain/format/derived.ts'
 import { commitArg, ToolInputError, booleanProp, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
-import { resolve } from '../../formatLookup.ts'
 import { aggregateOf, columnOf, constraintOf, identityOf, problemText, renamedList, rollupOf, ruleSetOf, type Wrong, wrongText } from './declareParse.ts'
 import { COLUMNS_MAX } from './resolve.ts'
 import { columnRow, constraintsText, derivedOfOffered, derivedText, identitiesText, rollupsText, ruleSetsText } from './text.ts'
@@ -276,7 +275,7 @@ function extendMutation(
         steps: [],
         blocked,
       })
-      const resolved = resolve(document, name)
+      const resolved = document.format(name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
       const before = resolved.declaration
       const { base, changed, removed, wrong } = alteredOf(before, alter)

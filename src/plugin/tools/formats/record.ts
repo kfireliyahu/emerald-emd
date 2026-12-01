@@ -10,7 +10,7 @@ import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { stageFamily, type OfferedChildren } from '@/data/repositories/formatBatchRepository.ts'
 import { linksBack, NEST_ONE_LEVEL, parseNest, type NestAsk } from '@/domain/format/export.ts'
 import { err, ok, type Result } from '@/core/result.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import type { Database } from 'sql.js'
 import { paragraphs, plural, table } from '../../format.ts'
 import { withFilesPlaced } from '@/domain/format/file.ts'
@@ -20,7 +20,6 @@ import { ToolInputError, optionalString, requireString, stringProp, PATH_PROP, W
 import { firstTime } from '../../once.ts'
 import { errorText } from '@/core/errorText.ts'
 import { listed } from '@/core/text.ts'
-import { resolve } from '../../formatLookup.ts'
 import { askedOn, cellText } from './read.ts'
 import { BATCH_MAX } from './resolve.ts'
 import { ruledOnly } from './text.ts'
@@ -192,7 +191,7 @@ function familiesOf(
  * the nest did not say which, or a child names the link it is given.
  */
 function childrenOf(
-  document: OpenDocument,
+  document: Document,
   parent: FormatDeclaration,
   nests: readonly WrittenNest[],
 ): Result<readonly (OfferedChildren & { readonly as: string })[], string> {
@@ -282,10 +281,10 @@ function throughInputView(
  * Asked in the plan, so the dry run says it before anybody commits.
  */
 export function resolveWritable(
-  document: OpenDocument,
+  document: Document,
   name: string,
 ): { readonly declaration: FormatDeclaration } | { readonly refusal: string } {
-  const resolved = resolve(document, name)
+  const resolved = document.format(name)
   if ('refusal' in resolved) return resolved
   const locked = rowWriteRefusal(resolved.declaration)
   return locked === undefined ? resolved : { refusal: locked }

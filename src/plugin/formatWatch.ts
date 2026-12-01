@@ -29,7 +29,6 @@ import { linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts
 
 import { openDocument, refusalText } from './document.ts'
 import { cellText } from './tools/formats/read.ts'
-import { resolve } from './formatLookup.ts'
 import { watchDocument, type StopWatching } from './watch.ts'
 import { errorText } from '@/core/errorText.ts'
 
@@ -95,7 +94,7 @@ export async function readFormats(path: string, formats: readonly string[]): Pro
   try {
     return formats.map((format): FormatReading => {
       try {
-        const resolved = resolve(opened.value, format)
+        const resolved = opened.value.format(format)
         if ('refusal' in resolved) return { kind: 'problem', message: resolved.refusal }
         return {
           kind: 'rows',

@@ -30,10 +30,9 @@ import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { idsIn, type StoredRow } from '@/domain/format/row.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
-import { resolve } from '../formatLookup.ts'
-import { PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
+import { PATH_PROP, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
 /** At most this many units in one answer. */
 const UNITS_MAX = 50
@@ -205,12 +204,12 @@ function decisionRefsIn(brief: string | undefined): readonly string[] {
   return [...new Set((brief ?? '').match(/\bD-\d{3,}\b/g) ?? [])]
 }
 
-function dispatchText(document: OpenDocument, asked: readonly string[] | undefined): string {
-  const units = resolve(document, 'unit')
+function dispatchText(document: Document, asked: readonly string[] | undefined): string {
+  const units = document.format('unit')
   if ('refusal' in units) {
     return 'This reads the development pack’s `unit` rows. Keep the pack in this document with `keep_packs` first.'
   }
-  const decisions = resolve(document, 'decision')
+  const decisions = document.format('decision')
   const decisionDeclaration: FormatDeclaration | undefined = 'refusal' in decisions ? undefined : decisions.declaration
 
   const rows: readonly UnitRow[] = listRows(document.db, units.declaration)
@@ -353,8 +352,7 @@ export const dispatchPlanTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const asked = refsOf(args)
-    return readDocument(path, (document) => dispatchText(document, asked))
+    return withDocument(args, (document) => dispatchText(document, asked))
   },
 }

@@ -6,7 +6,7 @@ import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { fitReader, type CloseWhy, type Reader } from '@/domain/format/reader.ts'
 import { guessReading, proseLinkNames, type DateOrder, type ReadTable, type Reading, type ReadingHeader } from '@/domain/format/reading.ts'
 import { offeredKeysOf } from '@/domain/format/row.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import { ToolInputError, optionalNumber, optionalString, type Args } from '../tool.ts'
 import { DATE_ORDERS, type Loaded } from './file.ts'
 
@@ -228,7 +228,7 @@ function dateOrderFrom(args: Args): DateOrder | undefined {
 type Alongside = readonly { readonly format: string; readonly names: ReadonlySet<string> }[]
 
 export function resolveReading(
-  document: OpenDocument,
+  document: Document,
   declaration: FormatDeclaration,
   loaded: Loaded,
   args: Args,
@@ -289,7 +289,7 @@ export function resolveReading(
  * same call (M38 U4): the one this format links to that the folder was read
  * onto before.
  */
-function parentInDocument(document: OpenDocument, declaration: FormatDeclaration, loaded: Loaded): string | undefined {
+function parentInDocument(document: Document, declaration: FormatDeclaration, loaded: Loaded): string | undefined {
   const source = loaded.items?.source
   if (source === undefined) return undefined
   const read = new Set(formatsReadFrom(document.db, source))

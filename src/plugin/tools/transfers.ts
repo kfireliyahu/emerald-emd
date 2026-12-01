@@ -18,7 +18,7 @@ import {
   type TransferPair,
 } from '@/data/repositories/transferPairRepository.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import {
@@ -95,12 +95,11 @@ export const transfersTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const wanted = optionalString(args, 'answer') ?? 'undecided'
     if (wanted !== 'all' && ANSWERS[wanted] === undefined) {
       throw new ToolInputError('`answer` is undecided, transfer, not_a_transfer or all.')
     }
-    return readDocument(path, (document) => {
+    return withDocument(args, (document) => {
       const decision = wanted === 'all' ? undefined : ANSWERS[wanted]
       const pairs = listTransferPairs(document.db, decision === undefined ? {} : { decision })
       if (pairs.length === 0) {
@@ -153,7 +152,7 @@ function readAnswers(args: Args): readonly Requested[] {
   })
 }
 
-function planAnswers(document: OpenDocument, batch: readonly Requested[]): readonly AnswerPlan[] {
+function planAnswers(document: Document, batch: readonly Requested[]): readonly AnswerPlan[] {
   return batch.map((one) => {
     const pair = findTransferPair(document.db, one.pairId)
     const decision = ANSWERS[one.answer]

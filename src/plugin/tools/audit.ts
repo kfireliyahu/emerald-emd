@@ -10,10 +10,10 @@ import { auditFormat } from '@/data/repositories/formatAuditRepository.ts'
 import { indexOf } from '@/data/repositories/formatJoinRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 
-import { readDocument } from '../document.ts'
+import { withDocument } from '../document.ts'
 import { paragraphs } from '../format.ts'
 import { auditText } from './intake/readOne.ts'
-import { PATH_PROP, ToolInputError, requireString, type Args, type PluginTool } from './tool.ts'
+import { PATH_PROP, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
 function namesFrom(args: Args): readonly string[] | undefined {
   const given = args['formats']
@@ -44,9 +44,8 @@ export const formatProblemsTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const names = namesFrom(args)
-    return readDocument(path, (document) => {
+    return withDocument(args, (document) => {
       const declared = listFormats(document.db)
       const unknown = (names ?? []).filter((name) => !declared.some((each) => each.name === name))
       if (unknown.length > 0) {

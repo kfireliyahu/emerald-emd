@@ -37,7 +37,7 @@ import {
   type SearchTerm,
 } from '@/domain/format/searchTerms.ts'
 
-import { readDocument } from '../document.ts'
+import { withDocument } from '../document.ts'
 import { count, paragraphs, plural, section, table } from '../format.ts'
 import { PATH_PROP, ToolInputError, requireString, stringProp, type Args, type PluginTool } from './tool.ts'
 
@@ -202,12 +202,11 @@ export const searchDocumentTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const { terms, scan } = termsFrom(args)
-    return readDocument(path, (document) => {
+    return withDocument(args, (document) => {
       const formats = listFormats(document.db)
       const search = searchDocument(document.db, terms, formats)
-      const raw = scan === undefined ? undefined : readFileSync(path).toString('utf8')
+      const raw = scan === undefined ? undefined : readFileSync(document.path).toString('utf8')
       return answerText(search, terms, scan, raw, formats.length)
     })
   },

@@ -13,10 +13,10 @@
 import { guideFor, packsKeptBy } from '@/data/packs/packs.ts'
 import { doneCount, firstOpen, stepState } from '@/domain/guide.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { paragraphs, section, table } from '../format.ts'
 import { today } from '../today.ts'
-import { PATH_PROP, requireString, type PluginTool } from './tool.ts'
+import { PATH_PROP, type PluginTool } from './tool.ts'
 
 /** The tools a conversation does each of the ledger's steps with. */
 const DONE_WITH: Readonly<Record<string, string>> = {
@@ -29,7 +29,7 @@ const DONE_WITH: Readonly<Record<string, string>> = {
   cushion: '`set_cushion`',
 }
 
-function renderGuide(document: OpenDocument): string {
+function renderGuide(document: Document): string {
   const guide = guideFor(packsKeptBy(document.db))
   if (guide === undefined) {
     return `${document.path} keeps no pack with a guide. The ledger has one; a document of declared formats does not yet.`
@@ -89,5 +89,5 @@ export const guideStatusTool: PluginTool = {
     },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
-  run: async (args) => readDocument(requireString(args, 'path'), renderGuide),
+  run: async (args) => withDocument(args, renderGuide),
 }

@@ -26,7 +26,7 @@ import {
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { parseQuantity, quantityText } from '@/data/repositories/transactionRepository.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import { checksTable, costText, moneyCheckText, quantityCheckText } from './holdingReadings.ts'
@@ -148,7 +148,7 @@ function readOffered(args: Args): Offered {
   }
 }
 
-function inputOf(document: OpenDocument, offered: Offered, fileName: string, fileHash: string): HoldingStatementInput {
+function inputOf(document: Document, offered: Offered, fileName: string, fileHash: string): HoldingStatementInput {
   const currency = (offered.currency ?? documentCurrency(document.db)) as CurrencyCode
   const asMoney = (value: number): Money => fromMajorUnits(value, currency)
   return {

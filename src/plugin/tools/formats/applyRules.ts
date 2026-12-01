@@ -8,7 +8,6 @@ import { paragraphs, plural, table } from '../../format.ts'
 import { mutatingCall, type Mutation } from '../../write.ts'
 import { rowWriteRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
-import { resolve } from '../../formatLookup.ts'
 import { resolveWritable } from './record.ts'
 import { ROWS_DEFAULT } from './resolve.ts'
 
@@ -52,7 +51,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
   return {
     refuses: (plan) => plan.blocked !== undefined,
     plan: (document) => {
-      const resolved = resolve(document, name)
+      const resolved = document.format(name)
       if ('refusal' in resolved) return { blocked: resolved.refusal, plan: undefined }
       const found = findRuleSet(listFormats(document.db), resolved.declaration, setName)
       if (typeof found === 'string') return { blocked: found, plan: undefined }
@@ -69,7 +68,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
     describe: (plan) => plan.blocked ?? (plan.plan === undefined ? 'Nothing planned.' : rulePlanText(plan.plan, false)),
     apply: (document, plan) => {
       if (plan.blocked !== undefined || plan.plan === undefined) return plan.blocked ?? 'Nothing planned.'
-      const resolved = resolve(document, name)
+      const resolved = document.format(name)
       if ('refusal' in resolved) return resolved.refusal
       const done = applyRuleSet(document.db, resolved.declaration, plan.plan.set, plan.plan.target)
       return rulePlanText(done, true)

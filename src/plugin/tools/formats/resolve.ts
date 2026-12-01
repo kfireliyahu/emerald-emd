@@ -45,8 +45,7 @@
  */
 
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { type OpenDocument } from '../../document.ts'
-import { resolve } from '../../formatLookup.ts'
+import { type Document } from '../../document.ts'
 
 /** One call. Beyond this the thing to reconsider is the batch, not the ceiling. */
 export const BATCH_MAX = 200
@@ -86,10 +85,10 @@ export const ROLLUPS_DESCRIPTION =
 
 /** Run `work` against a resolved format, or answer with the refusal. */
 export function withFormat<T extends string | Promise<string>>(
-  document: OpenDocument,
+  document: Document,
   name: string,
   work: (declaration: FormatDeclaration) => T,
 ): string | T {
-  const resolved = resolve(document, name)
+  const resolved = document.format(name)
   return 'refusal' in resolved ? resolved.refusal : work(resolved.declaration)
 }

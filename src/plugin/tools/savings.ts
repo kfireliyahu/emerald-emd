@@ -55,7 +55,7 @@ import {
   type SavingGoalKind,
 } from '@/domain/model/savings.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { date, money, paragraphs, plural, table, verb } from '../format.ts'
 import { today } from '../today.ts'
 import { writeRun, type Mutation } from '../write.ts'
@@ -335,7 +335,7 @@ interface MadeRecords {
 }
 
 function createTargets(
-  document: OpenDocument,
+  document: Document,
   resolutions: readonly HoldingResolution[],
   now: number,
 ): MadeRecords {
@@ -550,7 +550,7 @@ function readGoals(args: Args): readonly RequestedGoal[] {
   })
 }
 
-function planGoals(document: OpenDocument, batch: readonly RequestedGoal[]): readonly GoalEntry[] {
+function planGoals(document: Document, batch: readonly RequestedGoal[]): readonly GoalEntry[] {
   const currency = documentCurrency(document.db)
   const existingGoals = listGoals(document.db, { includeClosed: true })
   const places = [...listHoldingPlaces(document.db, { includeArchived: true })]
@@ -893,7 +893,7 @@ function readDeposits(args: Args): readonly RequestedDeposit[] {
 }
 
 function planDeposits(
-  document: OpenDocument,
+  document: Document,
   batch: readonly RequestedDeposit[],
 ): readonly DepositEntry[] {
   const currency = documentCurrency(document.db)

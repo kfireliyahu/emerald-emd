@@ -19,7 +19,7 @@ import {
 } from '@/data/repositories/transactionRepository.ts'
 import type { Holding } from '@/domain/model/savings.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { date, money, paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import {
@@ -81,7 +81,7 @@ function findHolding(holdings: readonly Holding[], wanted: string): Holding | st
   return byIdOrName(holdings, wanted, { noun: 'holding', listedBy: '`savings` lists them with their ids' })
 }
 
-function planRows(document: OpenDocument, batch: readonly Requested[]): readonly RowPlan[] {
+function planRows(document: Document, batch: readonly Requested[]): readonly RowPlan[] {
   const holdings = listHoldings(document.db, { includeArchived: true })
   const nameOf = (id: string | undefined): string =>
     id === undefined ? '—' : (holdings.find((one) => one.id === id)?.name ?? id)
@@ -134,7 +134,7 @@ function describeRows(entries: readonly RowPlan[]): string {
 }
 
 /** What each holding the batch touched holds now — so nobody has to ask. */
-function heldNow(document: OpenDocument, entries: readonly RowPlan[]): string {
+function heldNow(document: Document, entries: readonly RowPlan[]): string {
   const touched = new Set<string>()
   for (const entry of entries) {
     if (entry.holdingId !== undefined) touched.add(entry.holdingId)

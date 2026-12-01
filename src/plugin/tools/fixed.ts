@@ -55,7 +55,7 @@ import {
 } from '@/domain/fixedExpenses.ts'
 import { CADENCES, type Cadence, type FixedExpenseCandidate } from '@/domain/model/fixed.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { count, date, instant, money, paragraphs, percent, plural, table } from '../format.ts'
 import { today } from '../today.ts'
 import { writeRun, writeDocument, type Mutation } from '../write.ts'
@@ -116,7 +116,7 @@ function windowFrom(args: Args): Window {
  * here and not on the screen would be a bug nobody could explain, so there is
  * one call and both front ends make it.
  */
-function detect(document: OpenDocument, window: Window): readonly FixedExpenseCandidate[] {
+function detect(document: Document, window: Window): readonly FixedExpenseCandidate[] {
   const from = monthStart(addMonths(window.endingAt, -(window.months - 1)))
   const to = monthEnd(window.endingAt)
 
@@ -188,7 +188,7 @@ function candidateRow(
   ]
 }
 
-function renderCandidates(document: OpenDocument, args: Args): string {
+function renderCandidates(document: Document, args: Args): string {
   const window = windowFrom(args)
   const candidates = detect(document, window)
   const paths = categoryPaths(document)
@@ -285,7 +285,7 @@ export const fixedExpenseCandidatesTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderCandidates(document, args)),
+    withDocument(args, (document) => renderCandidates(document, args)),
 }
 
 // --- track_fixed_expenses --------------------------------------------------
@@ -377,7 +377,7 @@ function readBatch(args: Args): readonly Requested[] {
  * candidate — imported since, dismissed since, already tracked since — is
  * reported rather than silently confirmed from a memory of it.
  */
-function buildPlan(document: OpenDocument, batch: readonly Requested[], args: Args): Plan {
+function buildPlan(document: Document, batch: readonly Requested[], args: Args): Plan {
   const window = windowFrom(args)
   const candidates = detect(document, window)
   const paths = categoryPaths(document)
@@ -522,7 +522,7 @@ function describePlan(plan: Plan): string {
   )
 }
 
-function applyPlan(document: OpenDocument, plan: Plan): string {
+function applyPlan(document: Document, plan: Plan): string {
   const now = Date.now()
   const done: string[][] = []
 

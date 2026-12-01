@@ -62,7 +62,7 @@ import { listRows, readRow } from '@/data/repositories/formatRowRepository.ts'
 import { toISODate } from '@/core/time.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 
-import type { OpenDocument } from '../document.ts'
+import type { Document } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
 import { today } from '../today.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
@@ -383,7 +383,7 @@ interface Proposal {
  * being dropped.
  */
 function proposalsIn(
-  document: OpenDocument,
+  document: Document,
   refs: readonly ProposalRef[],
 ): { readonly blocked?: string; readonly proposals: readonly Proposal[]; readonly refusals: readonly string[][] } {
   if (refs.length === 0) return { proposals: [], refusals: [] }
@@ -434,7 +434,7 @@ interface Planned {
 interface Step {
   readonly heading: string
   readonly rows: number
-  readonly run: (document: OpenDocument) => Planned
+  readonly run: (document: Document) => Planned
 }
 
 function stepOf<T>(heading: string, rows: number, mutation: Mutation<T>): Step {
@@ -477,13 +477,13 @@ const OPENED_ON = 'opened_on'
  * kept with an older pack has not got a column added since, and a write naming
  * it would be refused whole.
  */
-function declares(document: OpenDocument, format: string, column: string): boolean {
+function declares(document: Document, format: string, column: string): boolean {
   const found = resolveWritable(document, format)
   return !('refusal' in found) && found.declaration.columns.some((each) => each.name === column)
 }
 
 /** The one row of a format whose `ref` is this, or why not. */
-function byRef(document: OpenDocument, declaration: FormatDeclaration, ref: string) {
+function byRef(document: Document, declaration: FormatDeclaration, ref: string) {
   const rows = listRows(document.db, declaration, { match: new Map([['ref', ref]]), limit: 2 })
   return rows.length === 1 ? rows[0] : undefined
 }
@@ -492,7 +492,7 @@ function byRef(document: OpenDocument, declaration: FormatDeclaration, ref: stri
  * Run the steps in order, each judged on the document the steps before it
  * left — rehearsed and taken back, so a dry run writes nothing (D-395).
  */
-function rehearsed(document: OpenDocument, steps: readonly Step[]): Omit<StepsPlan, 'blocked' | 'steps' | 'after'> {
+function rehearsed(document: Document, steps: readonly Step[]): Omit<StepsPlan, 'blocked' | 'steps' | 'after'> {
   return rehearse(document.db, () => {
     const said: { heading: string; text: string }[] = []
     for (const step of steps) {
@@ -508,7 +508,7 @@ function rehearsed(document: OpenDocument, steps: readonly Step[]): Omit<StepsPl
 /** The composed mutation: plan by rehearsal, apply step by step. */
 function stepsMutation(
   what: string,
-  build: (document: OpenDocument) => { blocked?: string; steps: readonly Step[]; after?: string },
+  build: (document: Document) => { blocked?: string; steps: readonly Step[]; after?: string },
 ): Mutation<StepsPlan> {
   const refuses = (plan: StepsPlan): boolean => plan.blocked !== undefined || plan.refusedAt !== undefined
   const describe = (plan: StepsPlan): string => {
@@ -554,7 +554,7 @@ function stepsMutation(
 // --- land_units -------------------------------------------------------------------
 
 function landingSteps(
-  document: OpenDocument,
+  document: Document,
   written: readonly Landing[],
   proposed: readonly ProposalRef[],
 ): { blocked?: string; steps: readonly Step[]; after?: string } {
@@ -747,7 +747,7 @@ function landingSteps(
  * `superseded` is left as it is, and a name no row has is left to the decision
  * step, which refuses it. A decision of the same landing is found by its ref.
  */
-function amendedEdits(document: OpenDocument, decisions: readonly Record<string, unknown>[]): Record<string, unknown>[] {
+function amendedEdits(document: Document, decisions: readonly Record<string, unknown>[]): Record<string, unknown>[] {
   const named = decisions.flatMap((each) => namesIn(each['amends']))
   if (named.length === 0) return []
   const format = resolveWritable(document, 'decision')
@@ -785,7 +785,7 @@ interface OpenEntry {
 }
 
 /** A unit's review entries in state `open`, in the order of their `do`. */
-function openEntries(document: OpenDocument, reviews: FormatDeclaration, unitId: string): readonly OpenEntry[] {
+function openEntries(document: Document, reviews: FormatDeclaration, unitId: string): readonly OpenEntry[] {
   return listRows(document.db, reviews, { match: new Map([['unit', unitId], ['state', 'open']]), limit: 500 })
     .map((row) => ({ id: row.id, do: textCell(row, 'do') ?? '', should: textCell(row, 'should') ?? '' }))
     .sort((a, b) => a.do.localeCompare(b.do))
@@ -971,7 +971,7 @@ export const landUnitsTool: PluginTool = {
  * both get it.
  */
 function takeOverSteps(
-  document: OpenDocument,
+  document: Document,
   refs: readonly string[],
   from: string,
   values: Readonly<Record<string, unknown>>,
@@ -1029,7 +1029,7 @@ function takeOverSteps(
  * nobody until it is moved. Closing stays a person's word.
  */
 function claimSteps(
-  document: OpenDocument,
+  document: Document,
   refs: readonly string[],
   values: Readonly<Record<string, unknown>>,
 ): { blocked?: string; steps: readonly Step[] } {

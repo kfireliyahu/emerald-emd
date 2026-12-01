@@ -33,7 +33,7 @@ import {
 import { holdsWork } from '@/data/repositories/guideRepository.ts'
 
 import { count, paragraphs } from '../format.ts'
-import type { OpenDocument } from '../document.ts'
+import type { Document } from '../document.ts'
 import { createDocumentFile, writeDocument, writeWithBackup } from '../write.ts'
 import { LANGUAGE_PROP, languageArg, packsArg, packsProp } from './packs.ts'
 import {
@@ -56,7 +56,7 @@ import { DOCUMENT_EXTENSION } from '../../../electron/bridge.ts'
  * the state where a write has nothing to lose and takes no copy, and where
  * `keep_ids` may archive everything not listed.
  */
-function isEmpty(document: OpenDocument): boolean {
+function isEmpty(document: Document): boolean {
   return !holdsWork(document.db)
 }
 

@@ -11,7 +11,6 @@ import { paragraphs, plural, verb } from '../../format.ts'
 import { mutatingCall, type Mutation } from '../../write.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, optionalBoolean, optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
-import { resolve } from '../../formatLookup.ts'
 import { aggregateOf, problemText, wrongText } from './declareParse.ts'
 
 // --- connect_formats --------------------------------------------------------
@@ -74,9 +73,9 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
 
       // Both ends through `resolve`, so a table that has not caught up with its
       // declaration is refused here exactly as a row written to it would be.
-      const from = resolve(document, args.from)
+      const from = document.format(args.from)
       if ('refusal' in from) return nothing(from.refusal)
-      const target = resolve(document, args.target)
+      const target = document.format(args.target)
       if ('refusal' in target) return nothing(target.refusal)
 
       const column = args.column ?? freeColumnName(from.declaration, target.declaration.name)

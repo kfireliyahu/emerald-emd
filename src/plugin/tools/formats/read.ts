@@ -14,7 +14,7 @@ import { aggregateFigure, aggregateSentence } from '@/domain/format/aggregate.ts
 import { SEEDED_UNITS, type UnitTable } from '@/domain/format/unit.ts'
 import { elsewhereLabels, elsewhereValues } from '../../elsewhere.ts'
 import { fileLabels } from '../../fileCells.ts'
-import { readDocument, type OpenDocument } from '../../document.ts'
+import { readDocument, type Document } from '../../document.ts'
 import type { Database } from 'sql.js'
 import { count, money, paragraphs, plural, section, table } from '../../format.ts'
 import { type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
@@ -147,7 +147,7 @@ interface JoinedRow {
 }
 
 function joinOf(
-  document: OpenDocument,
+  document: Document,
   declaration: FormatDeclaration,
   row: StoredRow,
   formats: FormatIndex,

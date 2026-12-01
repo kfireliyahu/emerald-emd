@@ -37,7 +37,7 @@ import type { ReadingCheck } from '@/domain/holdingReadings.ts'
 import type { Unchecked } from '@/domain/unchecked.ts'
 import type { Holding } from '@/domain/model/savings.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
 import { writeRun, type Mutation } from '../write.ts'
 import { PATH_PROP, ToolInputError, booleanProp, stringProp, type Args, type PluginTool } from './tool.ts'
@@ -127,7 +127,7 @@ function findHolding(holdings: readonly Holding[], wanted: string): Holding | st
   return byIdOrName(holdings, wanted, { noun: 'holding', listedBy: '`savings` lists them with their ids' })
 }
 
-function planEntries(document: OpenDocument, batch: readonly Requested[]): readonly EntryPlan[] {
+function planEntries(document: Document, batch: readonly Requested[]): readonly EntryPlan[] {
   const holdings = listHoldings(document.db, { includeArchived: true })
   const fallback = documentCurrency(document.db)
   const seen = new Set<string>()
@@ -281,7 +281,7 @@ export function quantityCheckText(check: ReadingCheck<number>): string {
 }
 
 /** What each reading proves — the four checks, each its own column, none left unsaid. */
-export function checksTable(document: OpenDocument, readings: readonly HoldingReading[]): string {
+export function checksTable(document: Document, readings: readonly HoldingReading[]): string {
   const holdings = listHoldings(document.db, { includeArchived: true })
   return table(
     ['Holding', 'Day', 'Worth', 'Cost against the rows', 'Quantity against the rows', 'Quantity × price', 'Cash against the account'],
@@ -302,7 +302,7 @@ export function checksTable(document: OpenDocument, readings: readonly HoldingRe
 }
 
 /** The goals the batch's holdings feed, with what each is worth now and what went in. */
-function goalsNow(document: OpenDocument, holdingIds: ReadonlySet<string>): string | undefined {
+function goalsNow(document: Document, holdingIds: ReadonlySet<string>): string | undefined {
   const currency = documentCurrency(document.db)
   const rows: string[][] = []
   for (const [goalId, holdingId] of goalHoldingFeeds(document.db)) {

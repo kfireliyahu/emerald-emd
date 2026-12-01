@@ -30,8 +30,7 @@ import { listOrder, listPicture } from '@/ui/formats/listView.ts'
 
 import { plural } from '../format.ts'
 import { today } from '../today.ts'
-import type { OpenDocument } from '../document.ts'
-import { resolve } from '../formatLookup.ts'
+import type { Document } from '../document.ts'
 
 /** Whose dashboard, as a sentence says it. */
 function dashboardTitle(dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
@@ -142,7 +141,7 @@ const BLOCK_KEYS = ['format', 'saved', 'rollup', 'total', 'count', 'sum', 'match
  * setting adds.
  */
 export function judgeDashboard(
-  document: OpenDocument,
+  document: Document,
   declared: readonly FormatDeclaration[],
   entry: Record<string, unknown>,
   working: Map<string, readonly DashboardBlock[]>,
@@ -152,7 +151,7 @@ export function judgeDashboard(
   const named = entry['format']
   if (named !== undefined && typeof named !== 'string') return { reason: '`format` is a format’s name, or left out for the document’s dashboard.' }
   if (named !== undefined) {
-    const resolved = resolve(document, named, declared)
+    const resolved = document.format(named, declared)
     if ('refusal' in resolved) return { reason: resolved.refusal }
   }
   const db = document.db
@@ -242,7 +241,7 @@ export function judgeDashboard(
 
 /** One block of `add`, checked: the block, and how the dry run says it. */
 function judgeBlock(
-  document: OpenDocument,
+  document: Document,
   declared: readonly FormatDeclaration[],
   dashboard: string | undefined,
   offered: unknown,
@@ -263,7 +262,7 @@ function judgeBlock(
   if (asked === undefined) return { reason: `${name}: a block on the document’s dashboard names the \`format\` it reads.` }
   if (typeof asked !== 'string') return { reason: '`format` is a format’s name.' }
   if (dashboard !== undefined && asked !== dashboard) return { reason: `${dashboard}’s dashboard holds ${dashboard}’s own views; ${name} would read ${asked}.` }
-  const resolved = resolve(document, asked, declared)
+  const resolved = document.format(asked, declared)
   if ('refusal' in resolved) return { reason: resolved.refusal }
   const declaration = resolved.declaration
   const db = document.db

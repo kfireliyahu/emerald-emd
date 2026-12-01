@@ -22,7 +22,7 @@ import { lastFinishedMonth, salaryProblem } from '@/domain/statistics.ts'
 import type { CurrencyCode } from '@/core/money.ts'
 import { yearMonthOf, type YearMonth } from '@/core/time.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { type Document, withDocument } from '../document.ts'
 import { count, date, money, paragraphs, percent, period, section, table } from '../format.ts'
 import { today } from '../today.ts'
 import {
@@ -31,7 +31,7 @@ import {
   numberProp,
   optionalNumber,
   optionalPeriod,
-  requireString,
+  
   stringProp,
   type Args,
   type PluginTool,
@@ -106,7 +106,7 @@ function savedSection(report: MonthlyReport, currency: CurrencyCode): string | u
   return section('What saved is made of', table(['Part', 'From', 'Amount'], rows))
 }
 
-function renderMonth(document: OpenDocument, requested: YearMonth | undefined): string {
+function renderMonth(document: Document, requested: YearMonth | undefined): string {
   const asOf = today()
   // The last finished month unless one is asked for (D-607), as Home opens on it.
   const report = monthlyReport(
@@ -230,7 +230,7 @@ export const monthSummaryTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) =>
+    withDocument(args, (document) =>
       renderMonth(document, optionalPeriod(args, 'month')),
     ),
 }
@@ -246,7 +246,7 @@ function yearArg(args: Args, fallback: number): number {
   return value
 }
 
-function renderYear(document: OpenDocument, args: Args): string {
+function renderYear(document: Document, args: Args): string {
   const asOf = today()
   const year = yearArg(args, asOf.year)
   const overview = yearlyReport(document.db, year, asOf)
@@ -337,5 +337,5 @@ export const yearSummaryTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderYear(document, args)),
+    withDocument(args, (document) => renderYear(document, args)),
 }

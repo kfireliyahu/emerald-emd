@@ -15,7 +15,7 @@ import { countCardCharges } from '@/data/repositories/cardSettlementRepository.t
 import { readNoPayMonths, setNoPayMonths } from '@/data/repositories/paycheckRepository.ts'
 import type { UnmatchedSettlement } from '@/domain/model/banking.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { readDocument, type Document } from '../document.ts'
 import { date, money, paragraphs, plural, table } from '../format.ts'
 import { mutatingCall, writeRun, type Mutation } from '../write.ts'
 import { commitArg, PATH_PROP, ToolInputError, booleanProp, optionalBoolean, requireString, type Args, type PluginTool } from './tool.ts'
@@ -95,7 +95,7 @@ interface ChargePlan {
   readonly unknown: readonly string[]
 }
 
-function planCharges(document: OpenDocument, cards: readonly string[]): ChargePlan {
+function planCharges(document: Document, cards: readonly string[]): ChargePlan {
   const all = unmatchedSettlements(document.db)
   return {
     chosen: all.filter((entry) => cards.includes(cardKey(entry))),

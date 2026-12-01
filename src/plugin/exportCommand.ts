@@ -42,9 +42,8 @@ import { NEST_FORM, NEST_ONE_LEVEL, parseNest, type ExportAsk, type NestAsk } fr
 import { inDocumentFolder } from '../../electron/bridge.ts'
 import { writeAtomically } from '../../electron/copies.ts'
 
-import { readDocument, type OpenDocument } from './document.ts'
+import { readDocument, type Document } from './document.ts'
 import { askedOn } from './tools/formats/read.ts'
-import { resolve } from './formatLookup.ts'
 
 export { NEST_ONE_LEVEL, parseNest, type ExportAsk, type NestAsk }
 export type { Exported }
@@ -66,8 +65,8 @@ export function withinFolder(documentPath: string, file: string): string | undef
  * work; the plugin hands in its clock and its own `resolve`, whose refusals tell
  * a model what to call.
  */
-function exportRows(document: OpenDocument, ask: ExportAsk): Result<Exported, string> {
-  return exportFromDatabase(document.db, ask, { on: askedOn(), resolve: (name) => resolve(document, name) })
+function exportRows(document: Document, ask: ExportAsk): Result<Exported, string> {
+  return exportFromDatabase(document.db, ask, { on: askedOn(), resolve: (name) => document.format(name) })
 }
 
 
@@ -336,7 +335,7 @@ export function savedLines(run: SavedRun, check: boolean): readonly { readonly l
 export async function runSaved(path: string, check: boolean): Promise<Result<SavedRun, string>> {
   let worked: Result<readonly { readonly file: string; readonly exported: Result<Exported, string> }[], string> | undefined
   const said = await readDocument(path, (document) => {
-    worked = savedExportTexts(document.db, { on: askedOn(), resolve: (name) => resolve(document, name) })
+    worked = savedExportTexts(document.db, { on: askedOn(), resolve: (name) => document.format(name) })
     return ''
   })
   if (worked === undefined) return err(said)

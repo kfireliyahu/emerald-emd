@@ -4,7 +4,7 @@ import { groupFigureText, rollupText } from '@/domain/format/rollup.ts'
 import { formatMoney, money as moneyAmount } from '@/core/money.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
-import { readDocument } from '../../document.ts'
+import { withDocument } from '../../document.ts'
 import { paragraphs, plural, table } from '../../format.ts'
 import { ToolInputError, limitArg, optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
 import { askedOn } from './read.ts'
@@ -42,7 +42,6 @@ export const formatRollupTool: PluginTool = {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   run: async (args) => {
-    const path = requireString(args, 'path')
     const name = requireString(args, 'format')
     const limit = limitArg(args, ROWS_DEFAULT, ROWS_MAX)
     const from = optionalString(args, 'from')
@@ -53,7 +52,7 @@ export const formatRollupTool: PluginTool = {
       }
     }
 
-    return readDocument(path, (document) =>
+    return withDocument(args, (document) =>
       withFormat(document, name, (declaration) => {
         const declared = declaration.rollups ?? []
         if (declared.length === 0) {

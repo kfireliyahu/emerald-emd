@@ -12,7 +12,7 @@ import { ruleSetText } from '@/domain/format/rule.ts'
 import { foundByText } from '@/domain/format/foundBy.ts'
 import { DIMENSIONS, unitsOf, word, type UnitTable } from '@/domain/format/unit.ts'
 import { ok, type Result } from '@/core/result.ts'
-import { type OpenDocument } from '../../document.ts'
+import { type Document } from '../../document.ts'
 import { paragraphs, plural, section, table } from '../../format.ts'
 import { figureText as numberText } from '@/domain/format/identity.ts'
 import { compileDerived, derived as derivedColumn, derivedViewNameFor, type DerivedDeclaration, type DerivedValue } from '@/domain/format/derived.ts'
@@ -107,7 +107,7 @@ export function lastChanged(mark: number | undefined): string {
   return mark === undefined ? 'no change marked yet' : `last changed ${instantDay(mark)}`
 }
 
-export function describeFormat(document: OpenDocument, declaration: FormatDeclaration): string {
+export function describeFormat(document: Document, declaration: FormatDeclaration): string {
   const rows = rowCountOf(document.db, declaration)
   const changed = changeMarks(document.db).get(declaration.name)
 

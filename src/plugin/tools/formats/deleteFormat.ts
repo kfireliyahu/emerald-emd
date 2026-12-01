@@ -6,7 +6,6 @@ import { plural, verb } from '../../format.ts'
 import { mutatingCall, type Mutation } from '../../write.ts'
 import { deleteFormatRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
-import { resolve } from '../../formatLookup.ts'
 
 // --- delete_format ----------------------------------------------------------
 
@@ -37,7 +36,7 @@ function deleteFormatMutation(name: string): Mutation<DeleteFormatPlan> {
         rows: 0,
         blocked,
       })
-      const resolved = resolve(document, name)
+      const resolved = document.format(name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
       const declaration = resolved.declaration
       const owned = deleteFormatRefusal(declaration)

@@ -73,7 +73,7 @@ import {
   type DraftMapping,
 } from '@/domain/model/importing.ts'
 
-import { readDocument, type OpenDocument } from '../document.ts'
+import { readDocument, type Document, withDocument } from '../document.ts'
 import { count, paragraphs, table as asTable } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import {
@@ -246,7 +246,7 @@ function conventionFor(
   return fallback
 }
 
-function resolveMapping(document: OpenDocument, table: SheetTable, args: Args): Resolved {
+function resolveMapping(document: Document, table: SheetTable, args: Args): Resolved {
   const saved = listMappings(document.db)
   const matched = matchSavedMapping(table, saved)
   const columns = columnsFrom(args, columnRoleIds(document.db, 'STATEMENT'))
@@ -325,7 +325,7 @@ function sampleRows(table: SheetTable, mapping: DraftMapping): string {
   return asTable(['Row', 'Cells'], rows)
 }
 
-function renderPreview(document: OpenDocument, args: Args, read: Awaited<ReturnType<typeof readSheet>>): string {
+function renderPreview(document: Document, args: Args, read: Awaited<ReturnType<typeof readSheet>>): string {
   const { table, sheets } = read
   const resolved = resolveMapping(document, table, args)
   const parsed = applyMapping(table, resolved.mapping)
@@ -397,7 +397,7 @@ export const statementPreviewTool: PluginTool = {
   },
   run: async (args) => {
     const read = await readSheet(requireString(args, 'file'), optionalString(args, 'sheet'))
-    return readDocument(requireString(args, 'path'), (document) =>
+    return withDocument(args, (document) =>
       renderPreview(document, args, read),
     )
   },
@@ -458,7 +458,7 @@ function newAccountOf(args: Args): NewAccount | undefined {
   return { name, kind, last4 }
 }
 
-function buildPlan(document: OpenDocument, args: Args, read: Plan['read']): Plan {
+function buildPlan(document: Document, args: Args, read: Plan['read']): Plan {
   const givenId = optionalString(args, 'account_id')
   const newAccount = givenId === undefined ? newAccountOf(args) : undefined
   if (givenId === undefined && newAccount === undefined) {
@@ -598,7 +598,7 @@ function describePlan(plan: Plan): string {
   )
 }
 
-function applyPlan(document: OpenDocument, plan: Plan): string {
+function applyPlan(document: Document, plan: Plan): string {
   // A backstop. The tool refuses before it gets here, in a read pass that runs
   // before any backup is taken; this exists so the rule holds for anything that
   // ever calls `applyPlan` directly.
@@ -724,7 +724,7 @@ interface CardsPlan {
 
 type AnyPlan = { readonly kind: 'one'; readonly plan: Plan } | { readonly kind: 'cards'; readonly plan: CardsPlan }
 
-function planFor(document: OpenDocument, args: Args, read: Plan['read']): AnyPlan {
+function planFor(document: Document, args: Args, read: Plan['read']): AnyPlan {
   const resolved = resolveMapping(document, read.table, args)
   const statements = missingRequiredRoles(resolved.mapping).length > 0 ? [] : statementsOf(read, resolved)
   if (statements.length <= 1) return { kind: 'one', plan: buildPlan(document, args, read) }
@@ -801,7 +801,7 @@ function describeCards(plan: CardsPlan): string {
   )
 }
 
-function applyCards(document: OpenDocument, plan: CardsPlan): string {
+function applyCards(document: Document, plan: CardsPlan): string {
   if (!plan.ignoreTotal && plan.verdicts.some((verdict) => verdict.reconciles === false)) {
     throw new ToolInputError(`Refusing to import ${plan.read.fileName}: a card of it does not add up to its printed total.`)
   }

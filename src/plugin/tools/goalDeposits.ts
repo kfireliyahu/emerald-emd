@@ -43,7 +43,7 @@ import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { isCushionMonths, MAX_CUSHION_MONTHS } from '@/domain/goalDeposits.ts'
 import { type Holding, type HoldingPlace } from '@/domain/model/savings.ts'
 
-import { type OpenDocument } from '../document.ts'
+import { type Document } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
 import { today } from '../today.ts'
 import { writeRun, type Mutation } from '../write.ts'
@@ -156,7 +156,7 @@ function holdingLabel(holding: Holding, places: readonly HoldingPlace[]): string
   return place === undefined ? holding.name : `${place.name} · ${holding.name}`
 }
 
-function plan(document: OpenDocument, batch: readonly Requested[]): readonly Entry[] {
+function plan(document: Document, batch: readonly Requested[]): readonly Entry[] {
   const goals = listGoals(document.db, { includeClosed: true })
   const categories = listCategories(document.db, { includeArchived: true })
   const holdings = listHoldings(document.db).filter((one) => !one.isArchived)
