@@ -33,9 +33,12 @@ interface Seen extends Stamp {
   readonly marks: readonly string[]
 }
 
-/** The folder the caches live in; a test points it elsewhere. */
+/** Points the caches somewhere else — how every test file keeps out of the real folder (`src/testing/setup.ts`). */
+export const HOOK_CACHE_VARIABLE = 'EMERALD_HOOK_CACHE'
+
+/** The folder the caches live in. */
 export function seenFolder(): string {
-  return process.env['EMERALD_HOOK_CACHE'] ?? join(tmpdir(), 'emerald-hooks')
+  return process.env[HOOK_CACHE_VARIABLE] ?? join(tmpdir(), 'emerald-hooks')
 }
 
 function seenPathFor(document: string): string {
