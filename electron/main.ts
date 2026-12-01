@@ -41,23 +41,8 @@ import {
 
 import { aboutCredits, aboutPanelOptions, BUNDLED_TEXTS, SOURCE_URL, type BundledText } from './about.ts'
 import { APP_ORIGIN, APP_SCHEME, contentTypeFor, resolveAppRequest } from './appProtocol.ts'
-import {
-  APP_CHANNELS,
-  DOCUMENT_CHANNELS,
-  DOCUMENT_EXTENSION,
-  EXPORT_CHANNELS,
-  FILE_CHANNELS,
-  RUNTIME_CHANNELS,
-  UPDATE_CHANNELS,
-  VERSION_ARGUMENT,
-  WINDOW_CHANNELS,
-  backupsRoot,
-  type AboutFacts,
-  type GenerateRequest,
-  type RecentDocument,
-  type ShellCommand,
-  type ShellDocumentState,
-} from './bridge.ts'
+import { APP_CHANNELS, DOCUMENT_CHANNELS, DOCUMENT_EXTENSION, EXPORT_CHANNELS, FILE_CHANNELS, RUNTIME_CHANNELS, UPDATE_CHANNELS, VERSION_ARGUMENT, WINDOW_CHANNELS, type AboutFacts, type GenerateRequest, type RecentDocument, type ShellCommand, type ShellDocumentState } from './bridge.ts'
+import { backupsRoot } from './copies.ts'
 import {
   createDocumentWatcher,
   createPathGrants,

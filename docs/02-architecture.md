@@ -263,14 +263,18 @@ now as choices; D-115 asked for the second to be kept on purpose and D-133 is wh
 ## The desktop shell
 
 `electron/` is the host, and it sits **beside** `src/` rather than inside it: the renderer it opens
-is the same bundle `dist/` has always been (D-126). **`src/` imports exactly one file of it —
-`bridge.ts`, the contract** — and nothing else (D-127). Each file opens with what it is for; the
+is the same bundle `dist/` has always been (D-126). **`src/` imports two files of it —
+`bridge.ts`, the contract, and `copies.ts`, a document's copies named and swept** — and nothing
+else (D-127, widened by D-710). Each file opens with what it is for; the
 shape is:
 
 - `main.ts` — the window, the `app://` handler that serves `dist/` (containment in `appProtocol.ts`),
   the session guard that cancels every request to anywhere else (`network.ts`, D-124), the CSP, and
   the IPC behind the document API. `preload.ts` is the only opening between the page and Node, and
   `bridge.ts` is what it exposes.
+- `copies.ts` — a document's copies: a named copy's name, the atomic write, the earlier copies in
+  Emerald's own folder and the sweep that keeps that folder clean, over a file system handed in, so
+  the shell, the renderer's desktop storage and the plugin's backups name a copy one way (D-710).
 - `documents.ts` — the real filesystem: an atomic write, the watcher on the *directory* (D-127), and
   what counts as a document in `argv`. `recents.ts` holds the documents opened before and their
   grants (D-128); `menu.ts` the menu as a testable template (D-128); `windowChrome.ts` the title

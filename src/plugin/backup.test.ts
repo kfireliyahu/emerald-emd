@@ -10,13 +10,7 @@ import { basename, join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { backupDocument, backupFolderFor, listBackups } from './backup.ts'
-import {
-  BACKUP_RECORD_NAME,
-  BACKUPS_ROOT_VARIABLE,
-  ORPHANED_COPIES_DAYS,
-  documentBackupFolderName,
-  rollingCopyName,
-} from '../../electron/bridge.ts'
+import { BACKUP_RECORD_NAME, BACKUPS_ROOT_VARIABLE, ORPHANED_COPIES_DAYS, documentBackupFolderName, rollingCopyName } from '../../electron/copies.ts'
 import { tempDir } from '../testing/tempDir'
 
 describe('backupDocument', () => {

@@ -42,7 +42,7 @@ import { open, readFile, rename, stat, unlink, writeFile } from 'node:fs/promise
 import { err, ok, type Result } from '@/core/result.ts'
 
 import { backupDocument, backupFolderFor, keepNamedCopy, type BackupResult } from './backup.ts'
-import { writeAtomically } from '../../electron/bridge.ts'
+import { writeAtomically } from '../../electron/copies.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /** A document's bytes as they were read, and the token a write gives back. */

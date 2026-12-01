@@ -25,7 +25,7 @@ import {
 } from '@/data/storage/externalChange.ts'
 import { createDesktopAdapter, isDesktopShell } from '@/data/storage/desktop.ts'
 import { createDownloadAdapter, downloadBytes } from '@/data/storage/download.ts'
-import { namedCopyLabel, namedCopyName } from '../../electron/bridge.ts'
+import { namedCopyLabel, namedCopyName } from '../../electron/copies.ts'
 import { createFileSystemAdapter, isFileSystemAccessAvailable } from '@/data/storage/fileSystem.ts'
 import { errorText } from '@/core/errorText.ts'
 

@@ -15,7 +15,7 @@
  * preserves the timestamp to the millisecond and the size to the byte.
  */
 
-import { marksDiffer } from '../../../electron/bridge.ts'
+import { marksDiffer } from '../../../electron/copies.ts'
 
 /** What the file looked like at a moment: cheap facts, not content. */
 export interface FileMark {

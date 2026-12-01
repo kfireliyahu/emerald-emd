@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { backupsRoot } from './bridge.ts'
+import { backupsRoot } from './copies.ts'
 
 /**
  * **The Windows uninstaller takes Emerald's folder of earlier copies** (M45 F3, D-457).

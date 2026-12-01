@@ -19,7 +19,7 @@ import {
   type DocumentWatcher,
 } from './documents.ts'
 import { tempDir } from '../src/testing/tempDir'
-import { BACKUP_RECORD_NAME, BACKUPS_KEPT, ORPHANED_COPIES_DAYS, marksDiffer, namedCopyLabel, rollingCopyName } from './bridge.ts'
+import { BACKUP_RECORD_NAME, BACKUPS_KEPT, ORPHANED_COPIES_DAYS, marksDiffer, namedCopyLabel, rollingCopyName } from './copies.ts'
 
 /**
  * The filesystem half of the desktop adapter (D-127), against a real temporary

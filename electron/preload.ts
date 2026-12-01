@@ -10,37 +10,8 @@
 
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
-import {
-  APP_CHANNELS,
-  BRIDGE_KEY,
-  DOCUMENT_CHANNELS,
-  EXPORT_CHANNELS,
-  FILE_CHANNELS,
-  RUNTIME_CHANNELS,
-  UPDATE_CHANNELS,
-  WINDOW_CHANNELS,
-  versionFromArguments,
-  type AboutFacts,
-  type DocumentFile,
-  type EmeraldApp,
-  type DocumentMarkReading,
-  type EarlierCopy,
-  type EmeraldBridge,
-  type EmeraldExports,
-  type ExportFile,
-  type ExportFileOutcome,
-  type EmeraldFiles,
-  type EmeraldRuntimes,
-  type EmeraldUpdates,
-  type EmeraldWindow,
-  type GenerateRequest,
-  type GenerateResult,
-  type RecentDocument,
-  type RuntimeProbe,
-  type ShellCommand,
-  type ShellDocumentState,
-  type UpdateState,
-} from './bridge.ts'
+import { APP_CHANNELS, BRIDGE_KEY, DOCUMENT_CHANNELS, EXPORT_CHANNELS, FILE_CHANNELS, RUNTIME_CHANNELS, UPDATE_CHANNELS, WINDOW_CHANNELS, versionFromArguments, type AboutFacts, type DocumentFile, type EmeraldApp, type DocumentMarkReading, type EmeraldBridge, type EmeraldExports, type ExportFile, type ExportFileOutcome, type EmeraldFiles, type EmeraldRuntimes, type EmeraldUpdates, type EmeraldWindow, type GenerateRequest, type GenerateResult, type RecentDocument, type RuntimeProbe, type ShellCommand, type ShellDocumentState, type UpdateState } from './bridge.ts'
+import { type EarlierCopy } from './copies.ts'
 import { windowChrome } from './windowChrome.ts'
 
 const documents = Object.freeze({

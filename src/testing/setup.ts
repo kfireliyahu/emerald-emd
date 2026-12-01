@@ -2,7 +2,7 @@
 // made with `tempDir` is gone when it finishes.
 import { afterAll } from 'vitest'
 
-import { BACKUPS_ROOT_VARIABLE } from '../../electron/bridge'
+import { BACKUPS_ROOT_VARIABLE } from '../../electron/copies'
 import { removeTempDirs, tempPathSync } from './tempDir'
 
 // The plugin's copies before a write go to Emerald's own per-user folder

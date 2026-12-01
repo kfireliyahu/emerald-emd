@@ -17,7 +17,8 @@
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import * as nodePath from 'node:path'
 
-import { inDocumentFolder, writeAtomically, type ExportFile, type ExportFileOutcome } from './bridge.ts'
+import { inDocumentFolder, type ExportFile, type ExportFileOutcome } from './bridge.ts'
+import { writeAtomically } from './copies.ts'
 
 /** The disk, as much of it as a saved export needs — a test hands in its own. */
 export interface ExportFileSystem {

@@ -1,22 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  BACKUP_RECORD_NAME,
-  BACKUPS_KEPT,
-  anyRollingCopyMoment,
-  backupsRoot,
-  documentBackupFolderName,
-  namedCopiesPast,
-  newestRollingCopyFirst,
-  rollingCopiesPast,
-  rollingCopyMoment,
-  rollingCopyName,
-  sweepBackupFolders,
-  writeAtomically,
-  RENAME_TRIES,
-  type AtomicWriter,
-  type BackupFileSystem,
-} from './bridge.ts'
+import { BACKUP_RECORD_NAME, BACKUPS_KEPT, anyRollingCopyMoment, backupsRoot, documentBackupFolderName, namedCopiesPast, newestRollingCopyFirst, rollingCopiesPast, rollingCopyMoment, rollingCopyName, sweepBackupFolders, writeAtomically, RENAME_TRIES, type AtomicWriter, type BackupFileSystem } from './copies.ts'
 
 /** A file system in a map, so a failure can be put exactly where it is wanted. */
 function memoryFs(failOn?: 'writeFile' | 'rename'): AtomicWriter & { readonly files: Map<string, Uint8Array> } {

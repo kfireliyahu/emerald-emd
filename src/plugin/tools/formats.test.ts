@@ -33,7 +33,7 @@ import { recordUnitsTool } from './recordUnits.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
-import { BACKUPS_ROOT_VARIABLE } from '../../../electron/bridge.ts'
+import { BACKUPS_ROOT_VARIABLE } from '../../../electron/copies.ts'
 import { listBackups } from '../backup.ts'
 import { tempDir } from '../../testing/tempDir'
 

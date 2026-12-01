@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { EarlierCopy } from '../../electron/bridge.ts'
+import type { EarlierCopy } from '../../electron/copies.ts'
 import { instantDay } from '@/core/instant.ts'
 import { shellDocuments } from '@/data/storage/desktop.ts'
 import { formatBytes } from '@/domain/provider.ts'

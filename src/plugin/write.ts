@@ -43,7 +43,7 @@ import {
 import { collecting, firstTime, unsay } from './once.ts'
 import { BACKUPS_KEPT, type BackupResult } from './backup.ts'
 import { documentStore, type DocumentStore } from './store.ts'
-import { NAMED_COPIES_KEPT, NAMED_COPY_ROWS, ORPHANED_COPIES_DAYS } from '../../electron/bridge.ts'
+import { NAMED_COPIES_KEPT, NAMED_COPY_ROWS, ORPHANED_COPIES_DAYS } from '../../electron/copies.ts'
 import type { Language } from '@/i18n/language.ts'
 import { commitArg, requireString, type Args } from './tools/tool.ts'
 import { errorText } from '@/core/errorText.ts'

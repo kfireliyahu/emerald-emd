@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { ORPHANED_COPIES_DAYS, type AboutFacts } from '../../electron/bridge.ts'
+import { ORPHANED_COPIES_DAYS } from '../../electron/copies.ts'
+import { type AboutFacts } from '../../electron/bridge.ts'
 import { shellApp, shellBridge, shellUpdates } from '@/data/storage/desktop.ts'
 import { formatBytes } from '@/domain/provider.ts'
 import { useT } from '@/i18n/current.ts'

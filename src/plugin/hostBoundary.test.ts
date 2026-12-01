@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
  *
  * - nothing in `src/` or `electron/` imports from `hosts/`;
  * - a host's code reaches `src/` only through `src/plugin/host.ts`, what the
- *   server exports for hosts, and `electron/` only through `bridge.ts`, the
+ *   server exports for hosts, and `electron/` only through `bridge.ts` and `copies.ts` (D-710), the
  *   constants every layer already shares. A host's test may also use
  *   `src/testing/`, the suite's own helpers.
  *
@@ -47,7 +47,7 @@ function crossings(file: string, source: string): string[] {
     if (top !== 'hosts' && into === 'hosts') out.push(`${file} → ${posix}`)
     if (top === 'hosts') {
       if (into === 'src' && posix !== 'src/plugin/host.ts' && !(isTest && posix.startsWith('src/testing/'))) out.push(`${file} → ${posix}`)
-      if (into === 'electron' && posix !== 'electron/bridge.ts') out.push(`${file} → ${posix}`)
+      if (into === 'electron' && posix !== 'electron/bridge.ts' && posix !== 'electron/copies.ts') out.push(`${file} → ${posix}`)
     }
   }
   return out
@@ -60,7 +60,7 @@ function sourcesUnder(folder: string): string[] {
 }
 
 describe('the line between the server and a host', () => {
-  it('holds over the tree: src/ and electron/ import nothing from hosts/, and hosts/ only host.ts and bridge.ts', () => {
+  it('holds over the tree: src/ and electron/ import nothing from hosts/, and hosts/ only host.ts, bridge.ts and copies.ts', () => {
     // This file is left out: its cases below spell crossings out on purpose.
     const files = [...sourcesUnder('src'), ...sourcesUnder('electron'), ...sourcesUnder('hosts')].filter(
       (file) => file !== join('src', 'plugin', 'hostBoundary.test.ts'),

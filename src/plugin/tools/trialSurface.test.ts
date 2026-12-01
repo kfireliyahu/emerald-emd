@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase, exportDatabase } from '@/data/db/database.ts'
-import { isNamedCopyOf } from '../../../electron/bridge.ts'
+import { isNamedCopyOf } from '../../../electron/copies.ts'
 
 import { documentInfoTool } from './documentInfo.ts'
 import { declareFormatTool } from './formats/declare.ts'

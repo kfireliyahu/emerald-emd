@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { marksDiffer } from '../../../electron/bridge.ts'
+import { marksDiffer } from '../../../electron/copies.ts'
 import { compareToDisk, copyFileName, followsDisk, wouldOverwrite } from './externalChange.ts'
 
 const mark = { lastModified: 1_700_000_000_000, size: 4096 }

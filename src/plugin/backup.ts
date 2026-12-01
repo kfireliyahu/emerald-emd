@@ -26,22 +26,9 @@ import { copyFile, lstat, mkdir, readFile, readdir, rm, stat, unlink, writeFile 
 import { homedir } from 'node:os'
 import { basename, join, parse, resolve } from 'node:path'
 
-import {
-  backupsRoot,
-  claimRollingCopy,
-  documentBackupFolderName,
-  recordBackupFolder,
-  sweepBackupFolders,
-  nodeBackupFileSystem,
-  namedCopiesPast,
-  namedCopyLabel,
-  namedCopyName,
-  newestRollingCopyFirst,
-  rollingCopiesPast,
-  rollingCopyMoment,
-} from '../../electron/bridge.ts'
+import { backupsRoot, claimRollingCopy, documentBackupFolderName, recordBackupFolder, sweepBackupFolders, nodeBackupFileSystem, namedCopiesPast, namedCopyLabel, namedCopyName, newestRollingCopyFirst, rollingCopiesPast, rollingCopyMoment } from '../../electron/copies.ts'
 
-export { BACKUPS_KEPT } from '../../electron/bridge.ts'
+export { BACKUPS_KEPT } from '../../electron/copies.ts'
 
 /**
  * The folder this document's copies go to: Emerald's own, per user

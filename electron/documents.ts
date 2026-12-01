@@ -29,30 +29,8 @@ import { constants, watch, watchFile, unwatchFile, type FSWatcher } from 'node:f
 import { copyFile, lstat, mkdir, readFile, readdir, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, parse, resolve } from 'node:path'
 
-import {
-  DOCUMENT_EXTENSION,
-  NAMED_COPY_PREFIX,
-  claimRollingCopy,
-  documentBackupFolderName,
-  marksDiffer,
-  measureBackupsFolder,
-  namedCopiesPast,
-  namedCopyBefore,
-  namedCopyMoment,
-  namedCopyName,
-  newestEarlierCopyFirst,
-  rollingCopiesPast,
-  rollingCopyMoment,
-  recordBackupFolder,
-  sweepBackupFolders,
-  writeAtomically,
-  nodeBackupFileSystem,
-  type BackupsFolder,
-  type DocumentFile,
-  type EarlierCopy,
-  type DocumentMark,
-  type DocumentMarkReading,
-} from './bridge.ts'
+import { DOCUMENT_EXTENSION, type DocumentFile, type DocumentMark, type DocumentMarkReading } from './bridge.ts'
+import { NAMED_COPY_PREFIX, claimRollingCopy, documentBackupFolderName, marksDiffer, measureBackupsFolder, namedCopiesPast, namedCopyBefore, namedCopyMoment, namedCopyName, newestEarlierCopyFirst, rollingCopiesPast, rollingCopyMoment, recordBackupFolder, sweepBackupFolders, writeAtomically, nodeBackupFileSystem, type BackupsFolder, type EarlierCopy } from './copies.ts'
 import { errorText } from '../src/core/errorText.ts'
 
 /**

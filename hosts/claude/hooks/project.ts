@@ -31,7 +31,8 @@ import { execFile } from 'node:child_process'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { DOCUMENT_EXTENSION, isNamedCopyOf } from '../../../electron/bridge.ts'
+import { DOCUMENT_EXTENSION } from '../../../electron/bridge.ts'
+import { isNamedCopyOf } from '../../../electron/copies.ts'
 
 /** Where a project names its document, relative to the project's folder. */
 export const PROJECT_FILE = join('.claude', 'emerald.json')
