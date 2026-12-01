@@ -26,7 +26,7 @@ import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/f
 import { extendFormatTool } from './formats/extend.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
-import { readOntoFormatTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

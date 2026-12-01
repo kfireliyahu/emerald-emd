@@ -21,7 +21,7 @@ import { countRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { declareFormatTool } from './formats/declare.ts'
-import { readOntoFormatTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

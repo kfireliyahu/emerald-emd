@@ -24,7 +24,7 @@ import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
-import { readOntoFormatTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

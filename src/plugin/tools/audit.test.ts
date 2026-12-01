@@ -20,7 +20,7 @@ import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { identity } from '@/domain/format/identity.ts'
 
 import { formatProblemsTool } from './audit.ts'
-import { readOntoFormatTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

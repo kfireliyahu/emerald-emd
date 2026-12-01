@@ -37,7 +37,9 @@ import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { aggregate } from '@/domain/format/aggregate.ts'
 import { identity } from '@/domain/format/identity.ts'
 
-import { readersTool, readOntoFormatTool, supersedeReadingTool } from './intake.ts'
+import { readersTool } from './intake/readers.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
+import { supersedeReadingTool } from './intake/supersede.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

@@ -21,7 +21,8 @@ import { openEncoded } from '@/data/storage/encoding.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
 
-import { readOntoFormatTool, supersedeReadingTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
+import { supersedeReadingTool } from './intake/supersede.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

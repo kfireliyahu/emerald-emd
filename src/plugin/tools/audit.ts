@@ -12,7 +12,7 @@ import { listFormats } from '@/data/repositories/formatRepository.ts'
 
 import { readDocument } from '../document.ts'
 import { paragraphs } from '../format.ts'
-import { auditText } from './intake.ts'
+import { auditText } from './intake/readOne.ts'
 import { PATH_PROP, ToolInputError, requireString, type Args, type PluginTool } from './tool.ts'
 
 function namesFrom(args: Args): readonly string[] | undefined {

@@ -22,7 +22,7 @@ import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { recordFormatRowsTool } from './formats/record.ts'
-import { readOntoFormatTool } from './intake.ts'
+import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { keepCopyTool } from './keepCopy.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
