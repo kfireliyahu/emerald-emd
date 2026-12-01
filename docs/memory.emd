@@ -8234,28 +8234,32 @@ from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U13 is built on worktree-agent-a4c82cbf51f3501f1 at 33f0fce: src/domain/ comments 16,533 -> 9,155 lines, comments only.\n\n```json\n{\n  \"unit\": \"M67 U13\",\n  \"files\": \"src/domain/ (124 files: the 25 heaviest by comment lines, every preamble over 8 lines, and every comment carrying a milestone tag)\",\n  \"commit\": \"33f0fce\",\n  \"branch\": \"worktree-agent-a4c82cbf51f3501f1\",\n  \"report\": \"M67 U13: comments by judgment in src/domain/. Comments only: the comment-stripped AST of all 124 changed files is identical to the base (a TypeScript printer with removeComments, compared file by file).\\nComment lines in src/domain/: 16,533 -> 9,155 (non-test 15,275 -> ~7,920). The 25 heaviest files cut by about half (declaration.ts 596 -> 256, debt.ts 532 -> 254, identity.ts 529 -> 270, funds.ts 523 -> 219, savings.ts 482 -> 209, aggregate.ts 335 -> ~170), and every file preamble is 8 lines or fewer with its invariants one line each and their D-tag. Milestone/unit tags are gone from comments; the two left in document.ts are sample unit names in a links example, not tags.\\nComments made true on the way: rule.ts named ruleSetRejection's file wrongly (it is declarationProblems.ts), rollup.ts said ddl.ts for rollupSql.ts, bankImport.ts and model/banking.ts said merchantRaw for descriptionRaw, modelTasks.ts said four tasks for three, model/statistics.ts put the income note on fixedShareBasisPoints; several doc comments that sat over the wrong declaration moved onto theirs.\\nFindings CMT-1, CMT-2, CMT-8 and CMT-12 marked done (CMT-12 for src/domain/ only).\\nLeft: about a dozen describe/it titles in src/domain tests still carry a tag, e.g. '(M29 U2, D-332)'; they are string literals, and the unit changes no code.\\nNo decision made. Nothing for stale-names' ALLOWED list. docs:check in the worktree shows 4 errors, all pre-existing and outside src/domain: comments in scripts/ naming docs/archive/, which exists only in the main checkout.\",\n  \"decisions\": [],\n  \"review_entries\": [],\n  \"follow_ups\": []\n}\n```\n"
 refs: M67 U13
-state: new
+state: applied
+became_unit: M67 U13
 
 ### M67 U14 ready to land: comments by judgment in src/data/ (worktree-agent-a145b0c3ddb86dda4 at 54d8a9f)
 from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U14 is built on branch worktree-agent-a145b0c3ddb86dda4 at 54d8a9f (base m67-cleanup 94a9819); land it with land_units inbox:[this row].\n\nReport: src/data/ comment lines 14,596 -> 10,336 (175 files, +1,915/-6,175 lines, comments only). The comment rule was applied to the 25 files with the most comment lines (all comments) and to every preamble over 8 lines (test files over 3), plus every milestone/unit tag inside a comment sentence in the folder (ledger feature-spec names such as F03 and F17 kept, since they name docs/packs/ledger notes). Findings CMT-6, CMT-9, CMT-11, CMT-14 marked done with outcomes. CMT-14: PANEL_GAP is now 6 lines keeping 85% of gaps under 8.3 and panel gaps 13-55; pdfText 405 -> 186 comment lines, glyphOrder 150 -> 57. Orphaned docblocks in pdfText.ts (extractPdfText, pageWords, loadPdfJs) and formatRepository.ts (deleteFormat) moved onto their functions. Product names in comments (two card issuers) replaced by generic wording (D-450). No code changed: each changed file was printed by the TypeScript printer with comments removed and compared with HEAD, all equal. Tests: typecheck green; vitest related on every changed file plus privacy.test and hosts/claude/plugin.test: 3062 passed, 1 failed, which was the 200 ms hook timing test under parallel load; it passes alone. docs:check: 4 errors, all present before this unit and none in src/data/ (scripts/archive-decisions.mjs, docs-check.mjs and stale-names.mjs name docs/archive/, which a worktree does not have); stale-names has no hit in src/data/. No decision made, nothing needs adding to ALLOWED.\n\n```json\n{\"unit\":\"M67 U14\",\"files\":\"src/data/ (175 files: repositories, importer, intake, packs/*.ts, storage, runtime, reference, export, db/migrations.test.ts, scale.test.ts)\",\"commit\":\"54d8a9f\",\"branch\":\"worktree-agent-a145b0c3ddb86dda4\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
 refs: M67 U14
-state: new
+state: applied
+became_unit: M67 U14
 
 ### M67 U15 built: comments by judgment in the plugin, the shell and the scripts (c8a847c)
 from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U15 is built on branch worktree-agent-a857e9e02a1ac56b8 at c8a847c, comments only: comment lines 10,295 -> 6,884 (src/plugin 6,597 -> 4,472, electron 2,079 -> 1,315, scripts 1,619 -> 1,097). Every changed file's token stream without comments equals its parent's (a scanner check), so no code changed. The 25 heaviest files were rewritten by the rule, every preamble cut to 8 lines (a test file's to 3), and every milestone or unit tag in a comment is out (what is left is sample data or strings: try-frame's HOST_PAGE template, docs-check and guard-memory-emd error text, example refs like `S1 U5`). On the way: private path `F:/projects/financial-companion/...` gone from watchCommand.ts, product names in backup.ts, server.ts, store.ts, funds.ts, ingest.ts and make-synthetic-fixtures.mjs described by category, false pointers fixed (backup.ts and documents.ts now point at electron/copies.ts; runtimes.ts no longer claims to be the only socket). Findings CMT-10 and CMT-13 marked done. No decision. Typecheck green; vitest related (1,377 tests) green but for load timeouts in formatWatch.test.ts (real-process watch) and two formats.test.ts cases, which pass alone; privacy, hosts/claude, server.test and the path-reading tests green. docs:check: the only errors are 4 stale names `docs/archive/` in scripts/archive-decisions.mjs, docs-check.mjs and lib/stale-names.mjs, already there at the base: the folder is private and ignored, present in the main checkout and absent from a worktree, so the check is green in the main checkout. Nothing for ALLOWED. Light files in src/plugin/ had only their preamble and tags done, by the brief.\n\n```json\n{\"unit\":\"M67 U15\",\"files\":\"src/plugin/ (all comment edits)\\nelectron/\\nscripts/ (not scripts/lib/stale-names.mjs)\",\"commit\":\"c8a847c\",\"branch\":\"worktree-agent-a857e9e02a1ac56b8\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
 refs: M67 U15
-state: new
+state: applied
+became_unit: M67 U15
 
 ### M67 U16 ready to land: comments by judgment in the screens and the demo
 from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U16 is built on branch worktree-agent-aedffd0fec7c7626e at bb94352 (work in c5ddcda). Only comments changed: all 353 files print the same code with comments removed, apart from whitespace-only JSX text, which React drops. The full suite passed (409 files, 6,335 tests) and so did typecheck. docs:check reports 4 errors, all from before this unit, in scripts/: they name docs/archive/, which a worktree does not have. Comment lines: src/ui 15211 to 11136, src/demo 1460 to 1169, src/frame 669 to 516. The 25 files with the most comment lines went from 4605 to 3153. Comment blocks over 8 lines went from 353 to 56, and those 56 hold traps. Tagged comment lines went from 356 to 24, all of them example data such as `M2 U3`. CMT-5 and CMT-7 are marked done. No decision was made, and no name needs adding to ALLOWED. Left as they were: the two-digit F03/F04/F08/F13/F17 references to ledger spec notes in paychecks/import. Worth a look: TypedField's comment about 'the field's right padding' names a physical side, not a logical one, and nobody checked it under RTL.\n\n```json\n{\"unit\":\"M67 U16\",\"files\":\"src/ui/ src/demo/ src/frame/ (comments only, 353 files)\",\"commit\":\"bb94352\",\"branch\":\"worktree-agent-aedffd0fec7c7626e\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
 refs: M67 U16
-state: new
+state: applied
+became_unit: M67 U16
 
 ### M67 U4 built for landing: dead code gone (5c0372f on worktree-agent-a48ccb553ac9c629f)
 from: F:/projects/emerald/docs/memory.emd
@@ -18660,52 +18664,61 @@ report: 557819e; docs:check green after the landing. Added scripts/lib/stale-nam
 milestone: M67
 scope: engine
 title: Comments by judgment in the engine and the domain: the heaviest files and every long preamble
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: D-668, step 2, src/domain/ (engine and model). Findings: `format_rows finding match:{ref:[CMT-1, CMT-2, CMT-8, CMT-12]}`. Apply the comment rule U12 wrote to the 25 files of src/domain/ with the most comment lines (measure with a script first; declaration.ts, identity.ts, aggregate.ts, debt.ts, funds.ts and savings.ts lead) and to every file preamble there over 8 lines. Keep what the code cannot say: a trap, a unit or locale subtlety, a measured constant with its measurement in a line or two, an invariant. Cut history, a decision's argument (cite `D-xxx` instead) and what the code plainly does. Never change code. Report the comment lines before and after for the folder.
-files: "src/domain/format/declaration.ts\nsrc/domain/format/identity.ts\nsrc/domain/format/aggregate.ts\nsrc/domain/debt.ts\nsrc/domain/funds.ts\nsrc/domain/savings.ts"
+files: src/domain/ (124 files: the 25 heaviest by comment lines, every preamble over 8 lines, and every comment carrying a milestone tag)
 blocks: ["M67 U12"]
 taken_by: run-milestone driver 3
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-a4c82cbf51f3501f1
+commit: 33f0fce
 paths: src/domain/
+report: "M67 U13: comments by judgment in src/domain/. Comments only: the comment-stripped AST of all 124 changed files is identical to the base (a TypeScript printer with removeComments, compared file by file).\nComment lines in src/domain/: 16,533 -> 9,155 (non-test 15,275 -> ~7,920). The 25 heaviest files cut by about half (declaration.ts 596 -> 256, debt.ts 532 -> 254, identity.ts 529 -> 270, funds.ts 523 -> 219, savings.ts 482 -> 209, aggregate.ts 335 -> ~170), and every file preamble is 8 lines or fewer with its invariants one line each and their D-tag. Milestone/unit tags are gone from comments; the two left in document.ts are sample unit names in a links example, not tags.\nComments made true on the way: rule.ts named ruleSetRejection's file wrongly (it is declarationProblems.ts), rollup.ts said ddl.ts for rollupSql.ts, bankImport.ts and model/banking.ts said merchantRaw for descriptionRaw, modelTasks.ts said four tasks for three, model/statistics.ts put the income note on fixedShareBasisPoints; several doc comments that sat over the wrong declaration moved onto theirs.\nFindings CMT-1, CMT-2, CMT-8 and CMT-12 marked done (CMT-12 for src/domain/ only).\nLeft: about a dozen describe/it titles in src/domain tests still carry a tag, e.g. '(M29 U2, D-332)'; they are string literals, and the unit changes no code.\nNo decision made. Nothing for stale-names' ALLOWED list. docs:check in the worktree shows 4 errors, all pre-existing and outside src/domain: comments in scripts/ naming docs/archive/, which exists only in the main checkout."
 
 ### M67 U14
 milestone: M67
 scope: app
 title: Comments by judgment in the repositories and the importer
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: D-668, step 2, src/data/ (repositories, importer, packs and their tests). Findings: `format_rows finding match:{ref:[CMT-6, CMT-9, CMT-11, CMT-14]}`. Apply the comment rule U12 wrote to the 25 files of src/data/ with the most comment lines (measure first) and to every file preamble there over 8 lines, a test file's over 3. Keep the importer's measured thresholds as one line with the measurement (CMT-14). Never change code. Report the comment lines before and after.
-files: "src/data/repositories/\nsrc/data/importer/"
+files: src/data/ (175 files: repositories, importer, intake, packs/*.ts, storage, runtime, reference, export, db/migrations.test.ts, scale.test.ts)
 blocks: ["M67 U12"]
 taken_by: run-milestone driver 3
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-a145b0c3ddb86dda4
+commit: 54d8a9f
 paths: src/data/
 
 ### M67 U15
 milestone: M67
 scope: plugin
 title: Comments by judgment in the plugin, the shell and the scripts
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: D-668, step 2, src/plugin/, electron/ and scripts/. Findings: `format_rows finding match:{ref:[CMT-10, CMT-13]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first) and to every preamble over 8 lines, a test file's over 3. Keep Windows path and platform subtleties in a line (CMT-36 is the example). Tool descriptions and server instructions are not comments and do not change here. Never change code. Report the comment lines before and after.
-files: "src/plugin/tools/\nelectron/"
+files: "src/plugin/ (all comment edits)\nelectron/\nscripts/ (not scripts/lib/stale-names.mjs)"
 blocks: ["M67 U12"]
 taken_by: run-milestone driver 3
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-a857e9e02a1ac56b8
+commit: c8a847c
 paths: "src/plugin/\nelectron/\nscripts/"
 
 ### M67 U16
 milestone: M67
 scope: ui
 title: Comments by judgment in the screens and the demo
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: D-668, step 2, src/ui/, src/demo/ and src/frame/. Findings: `format_rows finding match:{ref:[CMT-5, CMT-7]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first), to every preamble over 8 lines, and fold the paragraph pasted into five files (CMT-7) into the one place it belongs. Keep bidi and Hebrew subtleties in a line. Never change code. Report the comment lines before and after.
-files: "src/ui/formats/\nsrc/ui/screens/\nsrc/demo/tour/"
+files: src/ui/ src/demo/ src/frame/ (comments only, 353 files)
 blocks: ["M67 U12"]
 taken_by: run-milestone driver 3
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-aedffd0fec7c7626e
+commit: bb94352
 paths: "src/ui/\nsrc/demo/\nsrc/frame/"
 
 ### M67 U17
