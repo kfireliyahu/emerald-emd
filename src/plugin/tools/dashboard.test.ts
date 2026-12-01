@@ -22,7 +22,7 @@ import { deleteFormat, listFormats } from '@/data/repositories/formatRepository.
 import { dashboardBlocks, deleteSavedView, renameSavedView, setDashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
 import { readViews } from '@/domain/format/document.ts'
-import { blockPixels, defaultBlockWidth } from '@/domain/format/view.ts'
+import { blockPixels, defaultBlockWidth } from '@/domain/format/view/dashboard.ts'
 import { blockResized, headline, snappedSize, steppedSize } from '@/ui/formats/dashboard.ts'
 
 import { declareFormatTool } from './formats/declare.ts'

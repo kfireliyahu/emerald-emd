@@ -17,7 +17,7 @@ import {
   type GraphPort,
   type Port,
 } from '@/domain/format/connections.ts'
-import type { GraphPlace } from '@/domain/format/view.ts'
+import type { GraphPlace } from '@/domain/format/view/kinds.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { spoken } from '@/ui/formats/spoken.ts'
 import { IconAction } from '@/ui/components/IconAction.tsx'

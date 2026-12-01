@@ -25,7 +25,7 @@ import {
 } from '@/data/repositories/formatViewRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { derived } from '@/domain/format/derived.ts'
-import { entryOrder } from '@/domain/format/view.ts'
+import { entryOrder } from '@/domain/format/view/entry.ts'
 
 import { declareFormatTool } from './formats/declare.ts'
 import { extendFormatTool } from './formats/extend.ts'

@@ -130,20 +130,12 @@ import {
 import { DashboardView } from '@/ui/formats/Dashboard.tsx'
 import { BoardView, boardAnswerOf } from '@/ui/formats/BoardView.tsx'
 import { dashboardAnswer, listAnswer } from '@/ui/formats/viewAnswers.ts'
-import {
-  boardOf,
-  entryNeedsEach,
-  entryOrder,
-  oneUnitOf,
-  readListSetting,
-  readsAsMarkdown,
-  readyOf,
-  roadmapOf,
-  writeListSetting,
-  entryDefaults,
-  savedNameRefusal,
-  type ListGroup,
-} from '@/domain/format/view.ts'
+import { boardOf } from '@/domain/format/view/board.ts'
+import { entryNeedsEach, entryOrder, readsAsMarkdown, entryDefaults } from '@/domain/format/view/entry.ts'
+import { oneUnitOf, readyOf } from '@/domain/format/view/ready.ts'
+import { readListSetting, writeListSetting, type ListGroup } from '@/domain/format/view/list.ts'
+import { roadmapOf } from '@/domain/format/view/roadmap.ts'
+import { savedNameRefusal } from '@/domain/format/view/saved.ts'
 import { choicesOf, InputView, type InputLine } from '@/ui/formats/InputView.tsx'
 import { draftShape, inputViewName, keptSentence } from '@/ui/formats/inputForm.ts'
 import { FormatPlus } from '@/ui/formats/FormatPlus.tsx'

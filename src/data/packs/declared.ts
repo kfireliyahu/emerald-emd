@@ -19,7 +19,7 @@ import type { Database } from 'sql.js'
 
 import { err, ok, type Result } from '@/core/result.ts'
 import type { ParsedFormat } from '@/domain/format/document.ts'
-import type { ViewSetting } from '@/domain/format/view.ts'
+import type { ViewSetting } from '@/domain/format/view/kinds.ts'
 
 import { adoptFormat, readFormat } from '../repositories/formatRepository.ts'
 import { restoreViewSettings } from '../repositories/formatViewRepository.ts'

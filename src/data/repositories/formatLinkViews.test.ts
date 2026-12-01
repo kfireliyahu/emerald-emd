@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { readViews, writeWidths } from '@/domain/format/document.ts'
-import { foldUnder, inRoadmapOrder, roadmapOf } from '@/domain/format/view.ts'
+import { foldUnder, inRoadmapOrder, roadmapOf } from '@/domain/format/view/roadmap.ts'
 import { createDatabase } from '../db/database.ts'
 import { entryLineShape, entryLinks, roadmapData } from './formatLinkViewRepository.ts'
 import { applyParts, serializeDocument } from './formatDocumentRepository.ts'

@@ -10,16 +10,9 @@ import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/decla
 import { filterText as ruleText } from '@/domain/format/aggregate.ts'
 import { INPUT_KIND } from '@/domain/format/inputView.ts'
 import type { RollupDeclaration } from '@/domain/format/rollup.ts'
-import {
-  BLOCK_GAP,
-  BLOCK_HEIGHT_MAX,
-  BLOCK_ROW,
-  BLOCK_SIZE_MIN,
-  listOf,
-  sameBlock,
-  type DashboardBlock,
-  type SavedView,
-} from '@/domain/format/view.ts'
+import { BLOCK_GAP, BLOCK_HEIGHT_MAX, BLOCK_ROW, BLOCK_SIZE_MIN, sameBlock, type DashboardBlock } from '@/domain/format/view/dashboard.ts'
+import { listOf } from '@/domain/format/view/list.ts'
+import { type SavedView } from '@/domain/format/view/saved.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 import { parseClockWords } from '@/domain/format/clock.ts'
 import { figureRangeSaying, parseFigureRange } from '@/domain/format/figureRange.ts'

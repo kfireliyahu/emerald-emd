@@ -30,7 +30,7 @@ import type { Saving } from './savedView.ts'
 import { formatMoney, fromDecimalString } from '@/core/money.ts'
 import { toISODate } from '@/core/time.ts'
 import { parseClockWords } from '@/domain/format/clock.ts'
-import { entryLabel } from '@/domain/format/view.ts'
+import { entryLabel } from '@/domain/format/view/entry.ts'
 import { today } from '@/ui/today.ts'
 
 /** `within 14 days`, `before today` — a held value that is a window, said with `is` (D-472). */

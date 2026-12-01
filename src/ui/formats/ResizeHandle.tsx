@@ -1,5 +1,5 @@
 import type { ColumnDeclaration } from '@/domain/format/declaration.ts'
-import { boundedWidth } from '@/domain/format/view.ts'
+import { boundedWidth } from '@/domain/format/view/kinds.ts'
 import { useT } from '@/i18n/current.ts'
 
 /**

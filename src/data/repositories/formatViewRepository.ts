@@ -2,40 +2,20 @@
  * **A format's column widths, kept in the document** — M26 U2, D-289.
  *
  * Presentation rather than the domain layer, so it is kept beside the
- * declaration and never in it (`domain/format/view.ts`). Written by the sheet
+ * declaration and never in it (`domain/format/view/`). Written by the sheet
  * and by `arrange_views` (M35 U4, D-403): the person a conversation works for is
  * looking at the page.
  */
 
 import type { Database } from 'sql.js'
 
-import {
-  boundedCoordinate,
-  boundedWidth,
-  isBlockKind,
-  isBoardPart,
-  isSavedKind,
-  isViewKind,
-  isViewSetting,
-  readEntrySetting,
-  listSettingKept,
-  readListSetting,
-  SAVED_ADDRESS_LONGEST,
-  savedAddress,
-  savedNameRefusal,
-  soleWordOf,
-  writeEntrySetting,
-  writeListSetting,
-  type ColumnWidth,
-  type ShowAs,
-  type EntrySetting,
-  type GraphPlace,
-  type BoardPart,
-  type DashboardBlock,
-  type SavedView,
-  type ViewKind,
-  type ViewSetting,
-} from '@/domain/format/view.ts'
+import { boundedCoordinate, boundedWidth, isViewKind, isViewSetting, soleWordOf, type ColumnWidth, type GraphPlace, type ViewKind, type ViewSetting } from '@/domain/format/view/kinds.ts'
+import { isBlockKind, type DashboardBlock } from '@/domain/format/view/dashboard.ts'
+import { isBoardPart, type BoardPart } from '@/domain/format/view/board.ts'
+import { isSavedKind, SAVED_ADDRESS_LONGEST, savedAddress, savedNameRefusal, type SavedView } from '@/domain/format/view/saved.ts'
+import { readEntrySetting, writeEntrySetting, type EntrySetting } from '@/domain/format/view/entry.ts'
+import { listSettingKept, readListSetting, writeListSetting } from '@/domain/format/view/list.ts'
+import { type ShowAs } from '@/domain/format/view/ways.ts'
 import { inTransaction, query } from '../db/database.ts'
 
 /** Column name to its width, for one format. A column never sized has none. */

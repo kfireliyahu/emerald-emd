@@ -21,7 +21,7 @@ import { dashboardBlocks, savedView, setDashboardBlocks } from '@/data/repositor
 import { setDocumentCurrency } from '@/data/repositories/unitRepository.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { InputShape } from '@/domain/format/inputView.ts'
-import { sameBlock } from '@/domain/format/view.ts'
+import { sameBlock } from '@/domain/format/view/dashboard.ts'
 
 import { inputShapeOf } from './addressFilter.ts'
 import { InputBlock } from './InputBlock.tsx'

@@ -11,7 +11,7 @@
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 import { dayOfDefault, defaultRefusal, ONE_DAY_WORDS, type InputShape } from '@/domain/format/inputView.ts'
-import { entryLabel } from '@/domain/format/view.ts'
+import { entryLabel } from '@/domain/format/view/entry.ts'
 import { translate } from '@/i18n/catalogue.ts'
 import { countKey } from '@/i18n/count.ts'
 import type { Translate } from '@/i18n/current.ts'

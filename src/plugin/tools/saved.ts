@@ -14,7 +14,7 @@ import type { Database } from 'sql.js'
 
 import { savedView, savedViews } from '@/data/repositories/formatViewRepository.ts'
 import { INPUT_KIND } from '@/domain/format/inputView.ts'
-import type { SavedView } from '@/domain/format/view.ts'
+import type { SavedView } from '@/domain/format/view/saved.ts'
 import { addressView, inputShapeOf } from '@/ui/formats/addressFilter.ts'
 
 import { ToolInputError } from './tool.ts'

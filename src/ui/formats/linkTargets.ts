@@ -11,7 +11,7 @@ import {
 } from '@/domain/format/declaration.ts'
 import { readValue } from '@/domain/format/row.ts'
 import { blankDraft, offeredOf, type RowDraft } from '@/domain/format/rowDraft.ts'
-import { entryLayout, entryOrder, entryWayOf } from '@/domain/format/view.ts'
+import { entryLayout, entryOrder, entryWayOf } from '@/domain/format/view/entry.ts'
 import { newRowDefaults } from '@/ui/formats/savedView.ts'
 
 /** A row of another format, as something to pick from a list. */

@@ -1,6 +1,6 @@
 import type { GraphNode, Port } from '@/domain/format/connections.ts'
 import { samePort } from '@/domain/format/connections.ts'
-import type { GraphPlace } from '@/domain/format/view.ts'
+import type { GraphPlace } from '@/domain/format/view/kinds.ts'
 
 /**
  * Where the bubbles and their endpoints go — M20 U5 (D-233).

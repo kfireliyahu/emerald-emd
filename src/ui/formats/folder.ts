@@ -4,7 +4,7 @@ import { filterQuery } from '@/data/repositories/formatFilterRepository.ts'
 import { countRows, listRows, readRow, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
-import { nameColumnOf } from '@/domain/format/view.ts'
+import { nameColumnOf } from '@/domain/format/view/links.ts'
 
 /**
  * **A format's folder in the rail** — M37 U2 (D-475, 1C).

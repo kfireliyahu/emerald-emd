@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { readViews, writeWidths } from '@/domain/format/document.ts'
-import { boardOf, lanesOf } from '@/domain/format/view.ts'
+import { boardOf, lanesOf } from '@/domain/format/view/board.ts'
 import { createDatabase } from '../db/database.ts'
 import { applyParts, serializeDocument } from './formatDocumentRepository.ts'
 import { adoptFormat, deleteFormat } from './formatRepository.ts'

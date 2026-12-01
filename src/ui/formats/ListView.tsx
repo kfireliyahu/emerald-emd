@@ -2,19 +2,10 @@ import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, 
 
 import { parseISODate } from '@/core/time.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
-import {
-  listGroupable,
-  relativeDaySaid,
-  withArticle,
-  type DueKey,
-  type Said,
-  tickSaid,
-  tickValue,
-  weekdayOf,
-  type ListGroup,
-  type ListSetting,
-  type ListShape,
-} from '@/domain/format/view.ts'
+import { listGroupable, type DueKey, tickSaid, tickValue, type ListGroup, type ListSetting, type ListShape } from '@/domain/format/view/list.ts'
+import { relativeDaySaid, weekdayOf } from '@/domain/format/view/days.ts'
+import { withArticle } from '@/domain/format/view/entry.ts'
+import { type Said } from '@/domain/format/view/ways.ts'
 import { countKey } from '@/i18n/count.ts'
 import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import type { DateWords } from '@/i18n/dates.ts'

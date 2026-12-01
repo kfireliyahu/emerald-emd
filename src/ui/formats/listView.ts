@@ -6,22 +6,9 @@ import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/d
 import { readValue, type StoredRow } from '@/domain/format/row.ts'
 import { heldExactly } from '@/domain/format/inputView.ts'
 import { blankDraft, type RowDraft } from '@/domain/format/rowDraft.ts'
-import {
-  dueBucket,
-  dueSaid,
-  dueText,
-  entryDefaults,
-  entryLabel,
-  inDueOrder,
-  isTicked,
-  listGroups,
-  listOf,
-  withArticle,
-  type DueKey,
-  type ListGroup,
-  type ListShape,
-  type Said,
-} from '@/domain/format/view.ts'
+import { dueBucket, dueSaid, dueText, inDueOrder, isTicked, listGroups, listOf, type DueKey, type ListGroup, type ListShape } from '@/domain/format/view/list.ts'
+import { entryDefaults, entryLabel, withArticle } from '@/domain/format/view/entry.ts'
+import { type Said } from '@/domain/format/view/ways.ts'
 import { valueText } from '@/ui/formats/entryList.ts'
 
 /**

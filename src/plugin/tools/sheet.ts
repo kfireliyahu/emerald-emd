@@ -56,7 +56,9 @@ import { countRows, linkLabels, listRows, type RowQuery } from '@/data/repositor
 import { boardSettings, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
-import { boardOf, dayText, type SavedView } from '@/domain/format/view.ts'
+import { boardOf } from '@/domain/format/view/board.ts'
+import { dayText } from '@/domain/format/view/days.ts'
+import { type SavedView } from '@/domain/format/view/saved.ts'
 import {
   COPY_TOOL,
   KEY_META,

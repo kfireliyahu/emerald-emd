@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { deleteSavedView, renameSavedView } from '@/data/repositories/formatViewRepository.ts'
-import type { SavedView } from '@/domain/format/view.ts'
+import type { SavedView } from '@/domain/format/view/saved.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'

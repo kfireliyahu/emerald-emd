@@ -37,7 +37,7 @@
 
 import { heldValue, heldAs, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import type { InputShape } from '@/domain/format/inputView.ts'
-import { boundedWidth } from '@/domain/format/view.ts'
+import { boundedWidth } from '@/domain/format/view/kinds.ts'
 
 /** The key the search rides under. */
 export const SEARCH_KEY = 'search'

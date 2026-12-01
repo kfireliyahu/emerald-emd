@@ -9,7 +9,8 @@ import { defaultInputView, savedViews, saveView } from '@/data/repositories/form
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { heldExactly, INPUT_KIND, inputDraft, inputViewRefusals } from '@/domain/format/inputView.ts'
 import { offeredOf, type RowDraft } from '@/domain/format/rowDraft.ts'
-import { entryDefaults, savedNameRefusal, type SavedKind, type SavedView } from '@/domain/format/view.ts'
+import { entryDefaults } from '@/domain/format/view/entry.ts'
+import { savedNameRefusal, type SavedKind, type SavedView } from '@/domain/format/view/saved.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 
 import { canonicalAddress, holdsAnything, inputShapeOf, sameAddress } from './addressFilter.ts'

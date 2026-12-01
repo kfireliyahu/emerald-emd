@@ -20,15 +20,7 @@ import { countRows, linkLabels, listRows, type RowQuery } from '@/data/repositor
 import { dashboardBlocks, savedView, savedViews, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { groupFigureText } from '@/domain/format/rollup.ts'
-import {
-  blockNamed,
-  blockSizeRefusal,
-  blockSizeText,
-  blocksInOrder,
-  sameBlock,
-  totalNameRefusal,
-  type DashboardBlock,
-} from '@/domain/format/view.ts'
+import { blockNamed, blockSizeRefusal, blockSizeText, blocksInOrder, sameBlock, totalNameRefusal, type DashboardBlock } from '@/domain/format/view/dashboard.ts'
 import { INPUT_KIND } from '@/domain/format/inputView.ts'
 import { addressView, canonicalAddress, filterAddress, inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import { blockGone, blockWhat, headline, ofText, summableColumns } from '@/ui/formats/dashboard.ts'

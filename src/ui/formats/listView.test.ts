@@ -14,20 +14,8 @@ import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { setListSetting, viewSettings } from '@/data/repositories/formatViewRepository.ts'
-import {
-  dueBucket,
-  dueSaid,
-  dueText,
-  inDueOrder,
-  listGroups,
-  listOf,
-  listSettingKept,
-  noteWords,
-  readListSetting,
-  tickValue,
-  tickWords,
-  writeListSetting,
-} from '@/domain/format/view.ts'
+import { dueBucket, dueSaid, dueText, inDueOrder, listGroups, listOf, listSettingKept, readListSetting, tickValue, tickWords, writeListSetting } from '@/domain/format/view/list.ts'
+import { noteWords } from '@/domain/format/view/entry.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { formatsTool } from '@/plugin/tools/formats/describe.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'

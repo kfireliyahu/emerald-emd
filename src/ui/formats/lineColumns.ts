@@ -6,7 +6,8 @@
  */
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
-import type { BoardShape, LineShape } from '@/domain/format/view.ts'
+import type { BoardShape } from '@/domain/format/view/board.ts'
+import type { LineShape } from '@/domain/format/view/links.ts'
 
 export interface Choosable {
   readonly format: FormatDeclaration

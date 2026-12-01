@@ -52,7 +52,7 @@ import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import type { DocumentEncoding } from '@/data/storage/encoding.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
-import { startQuestions } from '@/domain/format/view.ts'
+import { startQuestions } from '@/domain/format/view/ready.ts'
 
 import { DOCUMENT_EXTENSION, isNamedCopyOf } from '../../electron/bridge.ts'
 import { openDocument, PLUGIN_VERSION, refusalText } from './document.ts'

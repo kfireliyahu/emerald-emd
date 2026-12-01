@@ -77,40 +77,17 @@ import { listUnits } from '@/data/repositories/unitRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { compileDerived } from '@/domain/format/derived.ts'
 import { rowWriteRefusal } from '@/domain/format/owner.ts'
-import {
-  boardOf,
-  agendaOf,
-  boundedWidth,
-  entryLayout,
-  entryOrder,
-  isPercentWorkedOut,
-  isShowAs,
-  isViewSetting,
-  listGroupable,
-  listOf,
-  orderColumns,
-  readAgendaDone,
-  listSettingKept,
-  readListSetting,
-  readReadyState,
-  roadmapOf,
-  SETTING_LONGEST,
-  soleWordOf,
-  startOf,
-  startQuestions,
-  VIEW_PARTS,
-  wayOf,
-  waysFor,
-  workedOutType,
-  writeListSetting,
-  isSavedKind,
-  SAVED_ADDRESS_LONGEST,
-  SAVED_KINDS,
-  savedNameRefusal,
-  type SavedView,
-  type DashboardBlock,
-  type ShowAs,
-} from '@/domain/format/view.ts'
+import { boardOf } from '@/domain/format/view/board.ts'
+import { agendaOf, readAgendaDone } from '@/domain/format/view/agenda.ts'
+import { boundedWidth, isViewSetting, SETTING_LONGEST, soleWordOf, VIEW_PARTS } from '@/domain/format/view/kinds.ts'
+import { entryLayout, entryOrder } from '@/domain/format/view/entry.ts'
+import { isPercentWorkedOut, isShowAs, wayOf, waysFor, workedOutType, type ShowAs } from '@/domain/format/view/ways.ts'
+import { listGroupable, listOf, listSettingKept, readListSetting, writeListSetting } from '@/domain/format/view/list.ts'
+import { orderColumns } from '@/domain/format/view/links.ts'
+import { readReadyState, startOf, startQuestions } from '@/domain/format/view/ready.ts'
+import { roadmapOf } from '@/domain/format/view/roadmap.ts'
+import { isSavedKind, SAVED_ADDRESS_LONGEST, SAVED_KINDS, savedNameRefusal, type SavedView } from '@/domain/format/view/saved.ts'
+import { type DashboardBlock } from '@/domain/format/view/dashboard.ts'
 import type { ColumnDeclaration } from '@/domain/format/declaration.ts'
 import type { OpenDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'

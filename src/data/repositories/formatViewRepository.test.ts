@@ -2,15 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { readPlaces, readViews, writePlaces, writeWidths } from '@/domain/format/document.ts'
-import {
-  entryLayout,
-  entryOrder,
-  movedTo,
-  movedWithin,
-  wayOf,
-  readEntrySetting,
-  writeEntrySetting,
-} from '@/domain/format/view.ts'
+import { entryLayout, entryOrder, movedTo, movedWithin, readEntrySetting, writeEntrySetting } from '@/domain/format/view/entry.ts'
+import { wayOf } from '@/domain/format/view/ways.ts'
 import { createDatabase } from '../db/database.ts'
 import { applyParts, serializeDocument } from './formatDocumentRepository.ts'
 import { adoptFormat, deleteFormat } from './formatRepository.ts'

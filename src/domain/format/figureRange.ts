@@ -13,7 +13,7 @@
  * menu, read by `filterQuery` on a column it fits. Pure.
  */
 
-import type { Said } from './view.ts'
+import type { Said } from './view/ways.ts'
 
 /** A range as written: each end as typed, and what it is in. */
 export interface FigureRangeWords {

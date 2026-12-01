@@ -27,7 +27,7 @@ import type { Database } from 'sql.js'
 import { err, ok, type Result } from '@/core/result.ts'
 import type { LocalDate } from '@/core/time.ts'
 import type { ParsedFormat } from '@/domain/format/document.ts'
-import { isViewKind, type ViewSetting } from '@/domain/format/view.ts'
+import { isViewKind, type ViewSetting } from '@/domain/format/view/kinds.ts'
 import type { GuideChecks, GuideProgress, GuideStep } from '@/domain/guide.ts'
 import type { Language } from '@/i18n/language.ts'
 

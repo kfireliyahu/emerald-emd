@@ -16,7 +16,8 @@ import {
 import { parseFigureRange } from '@/domain/format/figureRange.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { parseRollup, type RollupDeclaration } from '@/domain/format/rollup.ts'
-import { sameBlock, savedAddress, savedNameRefusal, SAVED_ADDRESS_LONGEST, type DashboardBlock } from '@/domain/format/view.ts'
+import { sameBlock, type DashboardBlock } from '@/domain/format/view/dashboard.ts'
+import { savedAddress, savedNameRefusal, SAVED_ADDRESS_LONGEST } from '@/domain/format/view/saved.ts'
 
 import { translate } from '@/i18n/catalogue.ts'
 import type { Translate } from '@/i18n/current.ts'

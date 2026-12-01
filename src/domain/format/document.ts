@@ -106,30 +106,11 @@ import { formatDecimal } from './decimal.ts'
 import { parseWeekday, weekdayText } from './clock.ts'
 import { parseCurrency } from './currency.ts'
 import { formatStoredPercent } from './percent.ts'
-import {
-  boundedCoordinate,
-  boundedWidth,
-  waysFor,
-  readEntrySetting,
-  writeEntrySetting,
-  isBlockKind,
-  isSavedKind,
-  isViewKind,
-  isViewSetting,
-  savedAddress,
-  savedNameRefusal,
-  SAVED_KINDS,
-  BLOCK_KINDS,
-  blockSizeRefusal,
-  DOCUMENT_DASHBOARD,
-  totalNameRefusal,
-  VIEW_PARTS,
-  type ColumnWidth,
-  type GraphPlace,
-  type SavedView,
-  type DashboardBlock,
-  type ViewSetting,
-} from './view.ts'
+import { boundedCoordinate, boundedWidth, isViewKind, isViewSetting, VIEW_PARTS, type ColumnWidth, type GraphPlace, type ViewSetting } from './view/kinds.ts'
+import { waysFor } from './view/ways.ts'
+import { readEntrySetting, writeEntrySetting } from './view/entry.ts'
+import { isBlockKind, BLOCK_KINDS, blockSizeRefusal, DOCUMENT_DASHBOARD, totalNameRefusal, type DashboardBlock } from './view/dashboard.ts'
+import { isSavedKind, savedAddress, savedNameRefusal, SAVED_KINDS, type SavedView } from './view/saved.ts'
 import { coerceValue, idsIn, offeredKeysOf, type StoredRow, type StoredValue } from './row.ts'
 import {
   DIMENSIONS,

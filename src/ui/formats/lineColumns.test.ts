@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { boardOf, lineShapeOf } from '@/domain/format/view.ts'
+import { boardOf } from '@/domain/format/view/board.ts'
+import { lineShapeOf } from '@/domain/format/view/links.ts'
 
 import { cardChoosable, chosenCards, chosenLines, lineChoosable, namedByRow } from './lineColumns.ts'
 

@@ -33,7 +33,7 @@
  * is in the pack's own code rather than in somebody's document.
  */
 
-import type { ViewKind } from '@/domain/format/view.ts'
+import type { ViewKind } from '@/domain/format/view/kinds.ts'
 
 /**
  * What every build of a pack declared — the half of its history keeping it again

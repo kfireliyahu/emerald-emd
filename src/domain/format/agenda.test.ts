@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { agendaDays, agendaOf, isViewSetting, meetWindows, readAgendaDone, soleWordOf } from './view.ts'
+import { agendaDays, agendaOf, meetWindows, readAgendaDone } from './view/agenda.ts'
+import { isViewSetting, soleWordOf } from './view/kinds.ts'
 
 const COLUMNS = [
   { name: 'name', type: 'text' },

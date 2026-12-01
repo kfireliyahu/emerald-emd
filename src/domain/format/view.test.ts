@@ -1,38 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  dayText,
-  savedAddress,
-  savedNameRefusal,
-  blockDropped,
-  blockMoved,
-  blockNamed,
-  blocksInOrder,
-  totalNameRefusal,
-  type DashboardBlock,
-  entryDefaults,
-  entryLabel,
-  entryLayout,
-  entryShown,
-  entryWayOf,
-  withArticle,
-  isShowAs,
-  isViewSetting,
-  lineShapeOf,
-  monthText,
-  oneUnitOf,
-  printsAsPercent,
-  readEntrySetting,
-  readsAsMarkdown,
-  relativeDay,
-  relativeMonth,
-  SHOW_AS_LABEL,
-  wayOf,
-  waysFor,
-  workedOutType,
-  writeEntrySetting,
-  type ShowAs,
-} from './view.ts'
+import { dayText, monthText, relativeDay, relativeMonth } from './view/days.ts'
+import { savedAddress, savedNameRefusal } from './view/saved.ts'
+import { blockDropped, blockMoved, blockNamed, blocksInOrder, totalNameRefusal, type DashboardBlock } from './view/dashboard.ts'
+import { entryDefaults, entryLabel, entryLayout, entryShown, entryWayOf, withArticle, readEntrySetting, readsAsMarkdown, writeEntrySetting } from './view/entry.ts'
+import { isShowAs, printsAsPercent, SHOW_AS_LABEL, wayOf, waysFor, workedOutType, type ShowAs } from './view/ways.ts'
+import { isViewSetting } from './view/kinds.ts'
+import { lineShapeOf } from './view/links.ts'
+import { oneUnitOf } from './view/ready.ts'
 
 /**
  * **Show as, per column type** — M35 U3, D-402. The set each type is offered

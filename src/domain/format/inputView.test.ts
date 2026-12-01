@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dayOfDefault, heldExactly, inputDraft, inputViewRefusals } from './inputView.ts'
-import { entryDefaults } from './view.ts'
+import { entryDefaults } from './view/entry.ts'
 import type { FormatDeclaration } from './declaration.ts'
 
 /** A card charge, declared by hand: the shape `inputViewRefusals` reads. */

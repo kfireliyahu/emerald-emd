@@ -5,13 +5,9 @@ import { filterQuery, type RowFilter } from '@/data/repositories/formatFilterRep
 import { listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 import { isList, readValue, type StoredRow } from '@/domain/format/row.ts'
-import {
-  entryLayout,
-  entryOrder,
-  entryWayOf,
-  nameColumnOf,
-  type ShowAs,
-} from '@/domain/format/view.ts'
+import { entryLayout, entryOrder, entryWayOf } from '@/domain/format/view/entry.ts'
+import { nameColumnOf } from '@/domain/format/view/links.ts'
+import { type ShowAs } from '@/domain/format/view/ways.ts'
 
 /**
  * **The entry's list: the pager made visible** — M37 U2b (D-475, 2B;

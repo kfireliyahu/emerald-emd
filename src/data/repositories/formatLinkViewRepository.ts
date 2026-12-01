@@ -7,7 +7,7 @@
  * they stand, which is what lets M27 U6 move a unit under an open roadmap and
  * have the next render show it.
  *
- * The shapes are `domain/format/view.ts`'s; this file only fetches the rows
+ * The shapes are `domain/format/view/`'s; this file only fetches the rows
  * they say to fetch, and the names of whatever those rows' links point at.
  */
 
@@ -16,35 +16,13 @@ import type { Database } from 'sql.js'
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { idsIn, readValue, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
 import { clockRange } from '@/domain/format/clock.ts'
-import {
-  agendaDays,
-  agendaOf,
-  meetWindows,
-  type AgendaDay,
-  type AgendaShape,
-  foldUnder,
-  inRoadmapOrder,
-  lineShapeOf,
-  byName,
-  entryLayout,
-  entryOrder,
-  wayOf,
-  linksNaming,
-  readyOf,
-  readyRows,
-  stalledRows,
-  closingRows,
-  listOf,
-  roadmapOf,
-  startOf,
-  startQuestions,
-  type Fold,
-  type StartShape,
-  type ReadyShape,
-  type StartQuestion,
-  type LineShape,
-  type RoadmapShape,
-} from '@/domain/format/view.ts'
+import { agendaDays, agendaOf, meetWindows, type AgendaDay, type AgendaShape } from '@/domain/format/view/agenda.ts'
+import { foldUnder, inRoadmapOrder, byName, roadmapOf, type Fold, type RoadmapShape } from '@/domain/format/view/roadmap.ts'
+import { lineShapeOf, linksNaming, type LineShape } from '@/domain/format/view/links.ts'
+import { entryLayout, entryOrder } from '@/domain/format/view/entry.ts'
+import { wayOf } from '@/domain/format/view/ways.ts'
+import { readyOf, readyRows, stalledRows, closingRows, startOf, startQuestions, type StartShape, type ReadyShape, type StartQuestion } from '@/domain/format/view/ready.ts'
+import { listOf } from '@/domain/format/view/list.ts'
 import { filterQuery, type FilterRefusal, type RowFilter } from './formatFilterRepository.ts'
 import { countRows, linkLabels, listRows, readRow, type RowQuery } from './formatRowRepository.ts'
 import { entryHeaders, entryInputs, entryPlaces, viewSettings } from './formatViewRepository.ts'

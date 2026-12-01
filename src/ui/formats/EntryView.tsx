@@ -22,23 +22,9 @@ import { currencyKeyOf, isList, unitKeyOf, type ReadValue, type RowVerdict } fro
 import { draftOfMembers, withField, type RowDraft } from '@/domain/format/rowDraft.ts'
 import { PERCENT_PLACES, readPercent } from '@/domain/format/percent.ts'
 import type { UnitTable } from '@/domain/format/unit.ts'
-import {
-  showAsHintKey,
-  showAsKey,
-  entryLabel,
-  noteWords,
-  entryLayout,
-  entryOrder,
-  entryShown,
-  entryWayOf,
-  movedWithin,
-  printsAsPercent,
-  relativeDay,
-  wayOf,
-  waysFor,
-  workedOutType,
-  type ShowAs,
-} from '@/domain/format/view.ts'
+import { showAsHintKey, showAsKey, printsAsPercent, wayOf, waysFor, workedOutType, type ShowAs } from '@/domain/format/view/ways.ts'
+import { entryLabel, noteWords, entryLayout, entryOrder, entryShown, entryWayOf, movedWithin } from '@/domain/format/view/entry.ts'
+import { relativeDay } from '@/domain/format/view/days.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
 import { translate } from '@/i18n/catalogue.ts'
 import { countKey } from '@/i18n/count.ts'

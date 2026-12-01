@@ -32,23 +32,11 @@ import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/d
 import { rowWriteRefusal, rowWriteRefusalOnScreen } from '@/domain/format/owner.ts'
 import { INPUT_KIND } from '@/domain/format/inputView.ts'
 import { brokenConstraints, type StoredRow } from '@/domain/format/row.ts'
-import {
-  BLOCK_COLUMNS,
-  BLOCK_GAP,
-  BLOCK_HEIGHT_MAX,
-  blockDropped,
-  blockMoved,
-  blockPixels,
-  boardOf,
-  defaultBlockWidth,
-  entryLabel,
-  sameBlock,
-  tickSaid,
-  tickValue,
-  totalNameRefusal,
-  type DashboardBlock,
-  type SavedView,
-} from '@/domain/format/view.ts'
+import { BLOCK_COLUMNS, BLOCK_GAP, BLOCK_HEIGHT_MAX, blockDropped, blockMoved, blockPixels, defaultBlockWidth, sameBlock, totalNameRefusal, type DashboardBlock } from '@/domain/format/view/dashboard.ts'
+import { boardOf } from '@/domain/format/view/board.ts'
+import { entryLabel } from '@/domain/format/view/entry.ts'
+import { tickSaid, tickValue } from '@/domain/format/view/list.ts'
+import { type SavedView } from '@/domain/format/view/saved.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'

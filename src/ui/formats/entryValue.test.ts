@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { draftOfMembers } from '@/domain/format/rowDraft.ts'
 import { SEEDED_UNITS } from '@/domain/format/unit.ts'
-import { SHOW_AS_LABEL, waysFor, type ShowAs } from '@/domain/format/view.ts'
+import { SHOW_AS_LABEL, waysFor, type ShowAs } from '@/domain/format/view/ways.ts'
 import { instantText, relativeInstant, Shown, type ShownColumn, type ShownProps } from './EntryValue.tsx'
 
 /**

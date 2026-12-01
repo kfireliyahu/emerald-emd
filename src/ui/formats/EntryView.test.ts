@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { SEEDED_UNITS } from '@/domain/format/unit.ts'
-import { entryDefaults } from '@/domain/format/view.ts'
+import { entryDefaults } from '@/domain/format/view/entry.ts'
 import { EntryView } from './EntryView.tsx'
 
 /**
