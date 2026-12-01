@@ -1686,7 +1686,7 @@ A milestone makes no claim.
 | ref | text |  |  |  | yes | yes |  |  |  | The milestone's short name — `M2`. What a unit's `milestone` names it by, so it is unique. |
 | title | text |  |  |  | yes | no |  |  |  | What the milestone is, in a clause — `Checkout works without an account`. |
 | goal | text |  |  |  | yes | no |  |  |  | What the milestone is for, in a sentence or two: what is true when it is done. |
-| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
+| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built, and claiming its first unit opens it; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
 | position | integer |  |  |  | yes | yes |  |  |  | Where it sits in the plan, so a roadmap has something to order by. Not the number in `ref`. Leave gaps — 10, 20, 30 — so a milestone can be put between two. |
 
 ## rows
@@ -1960,6 +1960,7 @@ An open question makes no claim.
 | answered_by | link | decision |  |  | no |  |  |  | The decision that answered it. Empty while it is open; a row carrying one with `state: open` is a contradiction worth asking for. |
 | state | enum |  |  |  | yes | open, answered, dropped |  |  | `open` is still live. `answered` was settled, by a decision or a fact. `dropped` stopped being worth answering, which is different from being answered. |
 | answer | text |  |  |  | no |  |  |  | The answer in words, for a question settled by a fact rather than a decision — a name turned out to be free, a vendor replied. A question a decision answered names it in `answered_by` instead, and needs no decision made up to hold a fact. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was written down: a start view shows the newest open questions by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows
 
@@ -1988,6 +1989,7 @@ A review entry makes no claim.
 | breaks | text |  |  |  | no |  |  |  | Where it breaks, usually wherever nothing checked it. Said plainly. The column worth reading on its own. |
 | not_tried | text |  |  |  | no |  |  |  | What the session that built it could not try, and why — a real file, a device, an account it had no access to. |
 | state | enum |  |  |  | yes | open, accepted, fault, dropped |  |  | `open` has not been tried yet. `accepted` was tried and holds. `fault` was tried and is wrong, and work follows from it. `dropped` stopped mattering — usually because the work it belonged to stopped. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was left to try; a landing writes its own day. A start view shows the newest open entries by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows
 
@@ -8351,6 +8353,7 @@ ref: header
 state: done answered
 
 ### open_question start
+opened_on: latest 5
 question: line
 state: is open
 
@@ -8361,6 +8364,7 @@ do: line #1
 state: done accepted
 
 ### review_entry start
+opened_on: latest 5
 state: is open
 unit: line
 
@@ -8411,7 +8415,7 @@ state: done built
 
 ### unit ready
 blocks: waits
-milestone: line
+milestone: folds planned
 started: stalls 1
 state: ready planned done built dropped
 title: line

@@ -77,7 +77,8 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npm run build:demo
+      # The test job type-checked this commit; the demo is bundled without a second check (D-704).
+      - run: npm run bundle:plugin && npm run bundle:demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

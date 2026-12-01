@@ -18,7 +18,7 @@ A milestone makes no claim.
 | ref | text |  |  |  | yes | yes |  |  |  | The milestone's short name — `M2`. What a unit's `milestone` names it by, so it is unique. |
 | title | text |  |  |  | yes | no |  |  |  | What the milestone is, in a clause — `Checkout works without an account`. |
 | goal | text |  |  |  | yes | no |  |  |  | What the milestone is for, in a sentence or two: what is true when it is done. |
-| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
+| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built, and claiming its first unit opens it; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
 | position | integer |  |  |  | yes | yes |  |  |  | Where it sits in the plan, so a roadmap has something to order by. Not the number in `ref`. Leave gaps — 10, 20, 30 — so a milestone can be put between two. |
 
 ## rows

@@ -345,7 +345,13 @@ export function isViewSetting(view: ViewKind, setting: string): boolean {
     case 'page':
       return isPagePart(setting)
     case 'ready':
-      return setting === 'waits' || setting === 'line' || readReadyState(setting) !== undefined || readStalls(setting) !== undefined
+      return (
+        setting === 'waits' ||
+        setting === 'line' ||
+        readReadyState(setting) !== undefined ||
+        readStalls(setting) !== undefined ||
+        readFolds(setting) !== undefined
+      )
     case 'start':
       return setting === 'line' || readStartSetting(setting) !== undefined
     case 'agenda':
@@ -369,7 +375,7 @@ export function soleWordOf(view: ViewKind, setting: string): string | undefined 
     case 'roadmap':
       return word === 'order' ? word : undefined
     case 'ready':
-      return word === 'waits' || word === 'ready' || word === 'stalls' ? word : undefined
+      return word === 'waits' || word === 'ready' || word === 'stalls' || word === 'folds' ? word : undefined
     case 'start':
       return word === 'latest' ? word : undefined
     case 'agenda':
@@ -387,7 +393,7 @@ export const VIEW_PARTS: Readonly<Record<Exclude<ViewKind, 'entry'>, readonly st
   board: ['lanes', 'card'],
   roadmap: ['order', 'line', 'under'],
   page: ['body', 'line'],
-  ready: ['waits', 'line', 'ready <member> done <members>', 'stalls <days>'],
+  ready: ['waits', 'line', 'ready <member> done <members>', 'stalls <days>', 'folds <members>'],
   start: ['is <member>', 'latest <count>', 'line'],
   agenda: ['date', 'done <members>', 'line'],
   list: ['group', 'line', 'due', 'done <members>'],
@@ -1109,6 +1115,11 @@ export function foldUnder<R>(
  *   member that is neither ready nor done — being worked — whose date is more
  *   than that many days ago, or that has none, is listed as stalled: a session
  *   that died leaves its unit `in_progress` for ever, and nothing else says so.
+ * - `folds <members>` — on a link to another format, shown on the line as
+ *   `line` is (M67 U6, D-700): in `start_here`, the rows under a row of it in
+ *   one of those members — a unit under a milestone still `planned` — are
+ *   one count line per row rather than listed, ready and held alike. The
+ *   milestone being built lists its units; a parked one says how many it holds.
  *
  * **A row named that is not there holds a row up**: a link to a missing row is
  * refused at the write, so one found here is a document somebody edited by hand,
@@ -1142,6 +1153,12 @@ export function readStalls(setting: string): number | undefined {
   return days >= 1 && days <= STALLS_MAX ? days : undefined
 }
 
+/** `folds planned` into its members — or nothing, when it is not one. */
+export function readFolds(setting: string): readonly string[] | undefined {
+  const [word, ...members] = setting.split(/[\s,]+/).filter((each) => each !== '')
+  return word === 'folds' && members.length > 0 ? members : undefined
+}
+
 /** What a ready view draws. */
 export interface ReadyShape<C> extends LineShape<C> {
   readonly state: C
@@ -1149,6 +1166,8 @@ export interface ReadyShape<C> extends LineShape<C> {
   readonly members: ReadyState
   /** The date a row was taken on, and how many days past it a row being worked is stalled. */
   readonly stalls: { readonly column: C; readonly days: number } | undefined
+  /** The link whose rows, in these members, `start_here` counts what is under rather than listing it (D-700). */
+  readonly folds: { readonly column: C; readonly members: readonly string[] } | undefined
 }
 
 /**
@@ -1182,7 +1201,16 @@ export function readyOf<C extends LinkViewColumn>(
   const dated = format.columns.find((column) => column.type === 'date' && readStalls(settings.get(column.name) ?? '') !== undefined)
   const days = dated === undefined ? undefined : readStalls(settings.get(dated.name) ?? '')
   const stalls = dated === undefined || days === undefined ? undefined : { column: dated, days }
-  return { ...line, state: found.state, waits, members: found.members, stalls }
+  const folding = format.columns.find(
+    (column) => isLink(column.type) && column.target !== format.name && readFolds(settings.get(column.name) ?? '') !== undefined,
+  )
+  const folds = folding === undefined ? undefined : { column: folding, members: readFolds(settings.get(folding.name) ?? '') ?? [] }
+  // A folding link is on the line as `line` would put it, in the declaration's order.
+  const lines =
+    folding === undefined || folding === line.name || line.lines.includes(folding)
+      ? line.lines
+      : format.columns.filter((column) => column === folding || line.lines.includes(column))
+  return { ...line, lines, state: found.state, waits, members: found.members, stalls, folds }
 }
 
 /** Whole days from one ISO date to another, or nothing when either is not one. */
@@ -1409,7 +1437,10 @@ export function startQuestions<C extends LinkViewColumn, F extends ViewFormat<C>
         kind: 'ready',
         what:
           `${shape.state.name} is ${shape.members.ready.join(' or ')}, and nothing in ${shape.waits.name} ` +
-          `is still open (open is anything but ${shape.members.done.join(' or ')})`,
+          `is still open (open is anything but ${shape.members.done.join(' or ')})` +
+          (shape.folds === undefined
+            ? ''
+            : `; under a ${shape.folds.column.name} that is ${shape.folds.members.join(' or ')}, one count line each`),
         call: undefined,
       },
     ]

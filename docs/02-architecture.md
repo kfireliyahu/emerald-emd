@@ -241,6 +241,11 @@ single HTML that preceded it is gone (D-133).
 | The conversation's views | `vite build --mode frame` → `.frame/frame.html` | One HTML page the MCP server hands a host that draws views in the conversation (M41, D-431, D-432): `src/frame/`, its script and style inlined, sql.js as asm.js because a frame's CSP refuses wasm. `build:plugin` runs it first and compiles the page into `server.mjs` |
 | The demo | `npm run build:demo` → `dist-demo/` | Emerald's page at its root (`index.html`, M33 U8, D-459: `src/demo/page/`), the tour frame beside it (`tour.html`, M33 U2) and the app's screens it plays (`app.html`) over a document the plugin builds at build time — one per tour — with no Open or Save (M33 U1, D-413) |
 
+Each `build:` script that type-checks first has a `bundle:` beside it that does not —
+`bundle:plugin`, `bundle:electron`, `bundle:demo` — for a chain that has already checked: `desktop`,
+`pack` and `dist:*` run `build` and then `bundle:electron`, and CI's demo and package jobs bundle
+after the test job's one check. The check itself is incremental (D-704).
+
 No CDN references at runtime, and every dependency is bundled. This stopped being a rule kept by
 discipline when the shell started blocking every request that is not `app://`, `blob:` or `data:`
 (D-124, `electron/network.ts`): **the app works with the network off, and now fails visibly if

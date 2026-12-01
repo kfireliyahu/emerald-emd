@@ -23,7 +23,23 @@ import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 13)
 
+/**
+ * A fresh copy of the starting document for each test: built once per encoding
+ * and written to a new path each time, since building it — the pack installed,
+ * two writes through the tools — was most of each test's time (M67 U6, ENV-12).
+ */
+const STARTING = new Map<string, Promise<Buffer>>()
+
 async function memoryOnDisk(encoding: DocumentEncoding, packs = true): Promise<string> {
+  const key = `${encoding} ${String(packs)}`
+  const starting = STARTING.get(key) ?? startingDocument(encoding, packs).then((path) => readFileSync(path))
+  STARTING.set(key, starting)
+  const path = join(await tempDir('emerald-landing-'), 'memory.emd')
+  await writeFile(path, await starting)
+  return path
+}
+
+async function startingDocument(encoding: DocumentEncoding, packs: boolean): Promise<string> {
   const db = await createDatabase()
   if (packs) {
     const installed = installDevelopmentPack(db, NOW)
@@ -119,7 +135,7 @@ describe('land_units (M47 U3)', () => {
         decision: decision?.id,
       })
       const [entry] = await rowsOf(path, 'review_entry')
-      expect(entry?.cells).toMatchObject({ do: 'Call land_units', should: 'One call', state: 'open' })
+      expect(entry?.cells).toMatchObject({ do: 'Call land_units', should: 'One call', state: 'open', opened_on: '2026-10-13' })
       const [milestone] = await rowsOf(path, 'milestone')
       expect(milestone?.cells).toMatchObject({ state: 'closed' })
     })
@@ -249,6 +265,40 @@ describe('claim_units (M47 U3)', () => {
     const again = await claimUnitsTool.run({ path, units: ['M47 U3', 'M47 U4'], taken_by: 'session B', commit: true }, NO_CLIENT)
     expect(again).toContain('not as this edit expected')
     expect(await unit(path, 'M47 U4')).toMatchObject({ taken_by: 'session A' })
+  })
+
+  it('opens the milestone a claim is under while it is planned, never Later, and leaves an open one alone (M67 U6, D-702)', async () => {
+    const path = await memoryOnDisk('text')
+    await recordFormatRowsTool.run(
+      {
+        path,
+        format: 'milestone',
+        rows: [
+          { ref: 'M48', title: 'Next', goal: 'More', state: 'planned', position: 48 },
+          { ref: 'Later', title: 'Parked', goal: 'Some day', state: 'planned', position: 9999 },
+        ],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    await recordFormatRowsTool.run(
+      {
+        path,
+        format: 'unit',
+        rows: [
+          { ref: 'M48 U1', milestone: 'M48', scope: 'engine', title: 'first', state: 'planned' },
+          { ref: 'L1', milestone: 'Later', scope: 'engine', title: 'parked', state: 'planned' },
+        ],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    const dry = await claimUnitsTool.run({ path, units: ['M48 U1', 'L1', 'M47 U4'], taken_by: 'one', commit: false }, NO_CLIENT)
+    expect(dry).toContain('## milestone opened')
+    expect(dry).toContain('Nothing has been written')
+    await claimUnitsTool.run({ path, units: ['M48 U1', 'L1', 'M47 U4'], taken_by: 'one', commit: true }, NO_CLIENT)
+    const states = Object.fromEntries((await rowsOf(path, 'milestone')).map((row) => [row.cells['ref'], row.cells['state']]))
+    expect(states).toEqual({ M47: 'open', M48: 'open', Later: 'planned' })
   })
 })
 

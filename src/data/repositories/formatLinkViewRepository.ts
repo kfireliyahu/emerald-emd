@@ -411,14 +411,15 @@ function owedData(
   const stateOf = (row: StoredRow): string | undefined => textIn(shape.state, row) || undefined
   const isDone = (row: StoredRow): boolean => shape.members.done.includes(stateOf(row) ?? '')
 
-  // Who owes: every format but this one whose start view asks only `is`, through each link to this one.
+  // Who owes: every format but this one whose start view asks `is`, through each link to this one —
+  // all the rows it finds, whether or not it shows only the latest of them (D-701).
   const counts = new Map<string, number>()
   const asked: { readonly what: string; readonly ids: ReadonlySet<string> }[] = []
   for (const owing of declarations) {
     if (owing.name === declaration.name) continue
     const links = owing.columns.filter((each) => (each.type === 'link' || each.type === 'links') && each.target === declaration.name)
     const start = startOf(owing.columns, viewSettings(db, owing.name, 'start'))
-    if (links.length === 0 || start === undefined || start.is.length === 0 || start.latest !== undefined) continue
+    if (links.length === 0 || start === undefined || start.is.length === 0) continue
     const ids = new Set<string>()
     for (const row of listRows(db, owing, { match: startMatch(start), limit: ROADMAP_CAP })) {
       for (const link of links) {
@@ -552,9 +553,71 @@ export interface StartAnswer {
   readonly stalls: { readonly column: ColumnDeclaration; readonly days: number } | undefined
   /** A ready view's done rows still owed, and the rows they fold under that may close (M61 U1); nothing for a start view. */
   readonly owed: OwedData | undefined
+  /** A ready view's rows under a row its `folds` names, one count per row and left out of `lines` and `held` (D-700). */
+  readonly counted: readonly CountedLine[]
   /** The columns the question already says the value of — not printed again on every line. */
   readonly asked: readonly ColumnDeclaration[]
   readonly labels: ReadonlyMap<string, string>
+}
+
+/** The ready and held rows under one row a ready view `folds`, counted rather than listed. */
+export interface CountedLine {
+  /** The row they fold under, by its name. */
+  readonly name: string
+  readonly ready: number
+  readonly held: number
+  /** The `format_rows` call that lists them. */
+  readonly call: string
+}
+
+/**
+ * **What a parked row holds, counted** (M67 U6, D-700): the ready and held
+ * lines under a row of the format `folds` points at whose state is one of its
+ * members — a unit under a milestone still `planned` — taken out and counted
+ * per row, in name order. Everything else is as it was.
+ */
+function foldedAway(
+  db: Database,
+  declaration: FormatDeclaration,
+  ready: ReadyData,
+  declarations: readonly FormatDeclaration[],
+): { readonly lines: readonly ViewLine[]; readonly held: readonly HeldLines[]; readonly counted: readonly CountedLine[] } {
+  const folds = ready.shape.folds
+  const parent = folds === undefined ? undefined : declarations.find((each) => each.name === folds.column.target)
+  const state = parent?.columns.find((column) => column.type === 'enum' && folds?.members.some((member) => column.values?.includes(member)))
+  if (folds === undefined || parent === undefined || state === undefined) return { lines: ready.ready, held: ready.held, counted: [] }
+  const parentShape = lineShapeOf(parent.columns, new Map())
+  const parked = new Map(
+    listRows(db, parent, { match: new Map([[state.name, { values: [...folds.members] }]]), limit: ROADMAP_CAP }).map((row) => [
+      row.id,
+      nameOf(parentShape, row),
+    ]),
+  )
+  const under = (line: ViewLine): string | undefined => idsIn(line.row.cells[folds.column.name]).find((id) => parked.has(id))
+  const counts = new Map<string, { ready: number; held: number }>()
+  const count = (id: string, key: 'ready' | 'held'): void => {
+    const each = counts.get(id) ?? { ready: 0, held: 0 }
+    counts.set(id, { ...each, [key]: each[key] + 1 })
+  }
+  const lines = ready.ready.filter((line) => {
+    const id = under(line)
+    if (id !== undefined) count(id, 'ready')
+    return id === undefined
+  })
+  const held = ready.held.filter((each) => {
+    const id = under(each.line)
+    if (id !== undefined) count(id, 'held')
+    return id === undefined
+  })
+  const members = ready.shape.members.ready
+  const asked = `${ready.shape.state.name}:${members.length === 1 ? (members[0] ?? '') : `[${members.join(', ')}]`}`
+  const counted = [...counts]
+    .map(([id, each]) => {
+      const name = parked.get(id) ?? id
+      return { name, ...each, call: `format_rows ${declaration.name} match:{${folds.column.name}:${name}, ${asked}}` }
+    })
+    .sort((a, b) => byName(a.name, b.name))
+  return { lines, held, counted }
 }
 
 /**
@@ -581,13 +644,15 @@ export function startHere(db: Database, declarations: readonly FormatDeclaration
     if (question.kind === 'ready') {
       const ready = readyData(db, declaration, declarations, {}, asOf)
       if (ready === undefined) return []
+      const { lines, held, counted } = foldedAway(db, declaration, ready, declarations)
       return [
         {
           question,
           declaration,
-          lines: ready.ready,
-          total: ready.ready.length,
-          held: ready.held,
+          lines,
+          total: lines.length,
+          held,
+          counted,
           stalled: ready.stalled,
           stalls: ready.shape.stalls,
           owed: owedData(db, declaration, declarations),
@@ -626,6 +691,7 @@ export function startHere(db: Database, declarations: readonly FormatDeclaration
         stalled: [],
         stalls: undefined,
         owed: undefined,
+        counted: [],
         asked: shape.is.map((each) => each.column),
         labels,
       },

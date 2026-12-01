@@ -21,5 +21,6 @@ An open question makes no claim.
 | answered_by | link | decision |  |  | no |  |  |  | The decision that answered it. Empty while it is open; a row carrying one with `state: open` is a contradiction worth asking for. |
 | state | enum |  |  |  | yes | open, answered, dropped |  |  | `open` is still live. `answered` was settled, by a decision or a fact. `dropped` stopped being worth answering, which is different from being answered. |
 | answer | text |  |  |  | no |  |  |  | The answer in words, for a question settled by a fact rather than a decision — a name turned out to be free, a vendor replied. A question a decision answered names it in `answered_by` instead, and needs no decision made up to hold a fact. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was written down: a start view shows the newest open questions by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows

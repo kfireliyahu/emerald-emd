@@ -14,7 +14,7 @@ import { createDatabase, exportDatabase } from '../db/database.ts'
 import { stageRows } from './formatBatchRepository.ts'
 import { readyData, startCount, startHere } from './formatLinkViewRepository.ts'
 import { adoptFormat } from './formatRepository.ts'
-import { insertRows, updateRow } from './formatRowRepository.ts'
+import { insertRows, listRows, updateRow } from './formatRowRepository.ts'
 import { restoreViewSettings, viewSettings } from './formatViewRepository.ts'
 import { tempDirSync } from '../../testing/tempDir'
 
@@ -461,5 +461,28 @@ phase: under
       ['D1', 1, 'P4'],
     ])
     db.close()
+  })
+
+  it('counts what is under a phase still planned, one line each, and lists what is under an open one (M67 U6, D-700)', async () => {
+    const db = await withPhases(VIEWED.replace('### piece ready\nblocks: waits\n', '### piece ready\nblocks: waits\nphase: folds planned\n'))
+    const [p3 = ''] = listRows(db, PHASE, { match: new Map([['ref', 'P3']]) }).map((row) => row.id)
+    const [c1 = ''] = insertRows(db, PIECE, [{ ref: 'C1', phase: p3, state: 'planned' }])
+    insertRows(db, PIECE, [
+      { ref: 'C2', phase: p3, state: 'planned', blocks: [c1] },
+      { ref: 'C3', state: 'planned' },
+    ])
+    const [answer] = startHere(db, [PHASE, PIECE, CHECK])
+    // B2 is under P2, which is open; C3 is under no phase; C1 and C2 are under P3, which is planned.
+    expect(answer?.lines.map((line) => line.row.cells['ref'])).toEqual(['B2', 'C3'])
+    expect(answer?.held).toEqual([])
+    expect(answer?.counted).toEqual([{ name: 'P3', ready: 1, held: 1, call: 'format_rows piece match:{phase:P3, state:planned}' }])
+    expect(answer?.question.what).toContain('; under a phase that is planned, one count line each')
+    const path = join(tempDirSync('emerald-folds-'), 'phases.emd')
+    writeFileSync(path, exportDatabase(db))
+    db.close()
+    const text = await startHereTool.run({ path }, NO_CLIENT)
+    expect(text).toContain('Counted rather than listed, 1 line:\n- P3 · 1 ready, 1 held · `format_rows piece match:{phase:P3, state:planned}`')
+    // The folding link is on each listed line, as `line` put it.
+    expect(text).toContain('- B2 · P2')
   })
 })

@@ -22,6 +22,9 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "noEmit": true,
+    // A check repeated with nothing changed reads what the last one found (M67 U6, D-704).
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/emerald.tsbuildinfo",
 
     "baseUrl": ".",
     "paths": {

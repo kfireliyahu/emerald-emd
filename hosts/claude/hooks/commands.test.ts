@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, utimes, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -215,6 +215,31 @@ describe('the inbox, told once per session (M51 U6)', () => {
     expect((await prompt(folder, 'session-a')).out).toBe('')
   })
 
+  it('answers from what it saw while the document is unchanged, and opens it again once it changes (M67 U6, D-703)', async () => {
+    const { path } = await aProject()
+    // Named outright, so a document that will not open is said, never passed over.
+    const ask = (session: string) => run(['rows', path, 'inbox', '--match', 'state=new', '--once-per-session'], process.cwd(), session)
+    await sendInbox(path, 'Seen once')
+    // A whole second, which every file system keeps exactly.
+    const second = new Date(Date.UTC(2026, 10, 1, 12))
+    await utimes(path, second, second)
+    await ask('session-a')
+    expect((await ask('session-a')).out).toContain('printed in full earlier this session')
+    // The same size and modified time, and bytes nothing could open: answered without opening it.
+    const kept = await readFile(path)
+    await writeFile(path, Buffer.alloc(kept.length, 0x20))
+    await utimes(path, second, second)
+    expect(await ask('session-a')).toEqual({ code: 0, out: '', err: '' })
+    // A session told nothing yet opens it, to print the row in full.
+    expect((await ask('session-b')).code).toBe(1)
+    // Changed: opened again, and only the new row printed.
+    await writeFile(path, kept)
+    await sendInbox(path, 'Arrived after')
+    const arrived = await ask('session-a')
+    expect(arrived.out).toContain('Arrived after')
+    expect(arrived.out).not.toContain('Seen once')
+  })
+
   it('reads the session id from the hook input, and takes --once-per-session for rows only', () => {
     expect(sessionOf(JSON.stringify({ session_id: 'abc', hook_event_name: 'UserPromptSubmit' }))).toBe('abc')
     expect(sessionOf('')).toBeUndefined()
@@ -283,17 +308,20 @@ describe('the status line (M51 U6)', () => {
     // pair by pair against a Node that loads nothing, run in the same moment. Alone it is ~100 ms
     // against ~60; loading the server's bundle instead would add ~290 ms of parsing to it, so a pair
     // passes under 200 ms, or within 150 ms of its bare Node. Wall time keeps a ceiling of its own, a
-    // second, for a line that waits rather than works.
-    const pairs: { line: { wall: number; cpu: number }; bare: number }[] = []
+    // second past its bare Node's in the same pair, for a line that waits rather than works — measured
+    // against the pair, as the CPU is, since a loaded runner slows a bare Node's start too (M67 U6).
+    const pairs: { line: { wall: number; cpu: number }; bare: number; bareWall: number }[] = []
     const holds = ({ line, bare }: (typeof pairs)[number]): boolean => line.cpu < 200 || line.cpu < bare + 150
     for (let run = 0; run < 10 && !pairs.some(holds); run += 1) {
       const line = await timed([join('hosts', 'claude', 'hooks', 'statusLineMain.ts'), process.cwd()])
       expect(line.out).toMatch(/^inbox \d+ new/)
-      pairs.push({ line, bare: (await timed(['-e', '0'])).cpu })
+      const bare = await timed(['-e', '0'])
+      pairs.push({ line, bare: bare.cpu, bareWall: bare.wall })
     }
     const said = pairs.map(({ line, bare }) => `${line.cpu.toFixed(0)}/${bare.toFixed(0)}`).join(', ')
     expect(pairs.some(holds), `CPU ms, line/bare Node: ${said}`).toBe(true)
-    expect(Math.min(...pairs.map(({ line }) => line.wall)), `wall ms: ${pairs.map(({ line }) => line.wall.toFixed(0)).join(', ')}`).toBeLessThan(1000)
+    const waits = pairs.map(({ line, bareWall }) => line.wall - bareWall)
+    expect(Math.min(...waits), `wall ms past a bare Node: ${waits.map((each) => each.toFixed(0)).join(', ')}`).toBeLessThan(1000)
   }, 60_000)
 
   it('never opens the document: what it prints comes from beside it', async () => {

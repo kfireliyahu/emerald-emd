@@ -137,7 +137,8 @@ superseded decision, and fails when CLAUDE.md's block differs from the `always` 
   the test setup in `src/testing/` — `related` reaches half the suite from there anyway.
   `.github/workflows/test.yml` runs typecheck and the whole suite on every push to main, and the demo
   deploys only after it passes. A brief never asks for repeat full runs. Measured 2026-10-22 on the
-  maintainer's 8 cores: the suite ~115 s, typecheck ~24 s, `related` for a plugin or UI change ~22 s.
+  maintainer's 8 cores: the suite ~115 s, typecheck ~24 s, `related` for a plugin or UI change ~22 s;
+  since M67 U6 the typecheck is incremental (D-704): ~32 s cold, ~6 s once it has run.
 - **`npm run check:tours` → only when the unit touches what a tour drives or shows**: `src/ui/`,
   `src/demo/`, the tours' data, or the words on a screen a tour passes through. A unit in
   `electron/`, `src/plugin/`, `hosts/`, `scripts/` or the docs alone skips it and says so; it rebuilds

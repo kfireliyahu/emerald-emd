@@ -8019,6 +8019,13 @@ refs: M67 U4
 state: applied
 became_unit: M67 U4
 
+### M67 U7 built at 74ad9b9: one implementation per job in the screens
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U7 is built on worktree-agent-a105350c54a415261 at 74ad9b9: Centered, useDocumentWrite, errorText (src/ui), the read-then-review flow, the display blocks, the editor scaffolding, joined, basisPointsOrBlank and isolated each have one home; probe:screens identical before and after on 112 results; full suite green.\n\n```json\n{\"unit\":\"M67 U7\",\"files\":\"src/ui/components/Centered.tsx\\nsrc/ui/useDocumentWrite.ts\\nsrc/core/errorText.ts\\nsrc/core/errorText.test.ts\\nsrc/ui/documents/useReadFlow.ts\\nsrc/ui/documents/ReadStep.tsx\\nsrc/ui/documents/ReviewFrame.tsx\\nsrc/ui/funds/ReadReport.tsx\\nsrc/ui/paychecks/ReadSlip.tsx\\nsrc/ui/funds/ReportReview.tsx\\nsrc/ui/paychecks/SlipReview.tsx\\nsrc/ui/wealth/parts.tsx\\nsrc/ui/components/Field.tsx\\nsrc/ui/components/PanelForm.tsx\\nsrc/ui/savings/EditorField.tsx\\nsrc/ui/components/useDismiss.ts\\nsrc/i18n/joined.ts\\nsrc/core/text.ts\\nsrc/core/percent.ts\\nsrc/data/export/csv.ts\\nsrc/domain/format/reread.ts\\nsrc/i18n/en/views.ts\\nsrc/i18n/he/views.ts\\nsrc/ui/screens/ (24 screens' Centered, 11 screens' guarded write)\",\"commit\":\"74ad9b9\",\"branch\":\"worktree-agent-a105350c54a415261\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
+refs: M67 U7
+state: new
+
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
 sent_on: 2026-11-13
@@ -8079,7 +8086,7 @@ A milestone makes no claim.
 | ref | text |  |  |  | yes | yes |  |  |  | The milestone's short name — `M2`. What a unit's `milestone` names it by, so it is unique. |
 | title | text |  |  |  | yes | no |  |  |  | What the milestone is, in a clause — `Checkout works without an account`. |
 | goal | text |  |  |  | yes | no |  |  |  | What the milestone is for, in a sentence or two: what is true when it is done. |
-| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
+| state | enum |  |  |  | yes | no | planned, open, closed |  |  | `planned` is scoped and not started; `open` is being built, and claiming its first unit opens it; `closed` is done, and closed by whoever owns the project, never by a session on its own. A milestone stopped short is `closed`, and its goal says so. |
 | position | integer |  |  |  | yes | yes |  |  |  | Where it sits in the plan, so a roadmap has something to order by. Not the number in `ref`. Leave gaps — 10, 20, 30 — so a milestone can be put between two. |
 
 ## rows
@@ -8375,7 +8382,7 @@ position: 382
 ### M67
 title: Cleanup and a coding pass: old notes archived, dead code gone, one implementation per job, objects where they belong, comments that earn their place
 goal: Five read-only surveys on 2026-12-01 (M67 U0) found 139 faults across the code, the project's notes and the working environment; each is a `finding` row with its evidence (`format_rows finding match:{found_by:"M67 U0"}`). The maintainer ruled on fifteen decisions the same day, taking every recommendation, with the comment pass made cheaper (D-668): stale rows settled and history moved to a committed archive document (D-664); old docs and replaced mockups gone and the decision log's index dropped (D-665); dead code deleted; a branch per milestone made the rule, with scripts for the hand work (D-666); sessions and pushes made faster; one implementation per job; the big files split and the import cycles broken; objects where a concept's data and operations travel together (D-667); comments that say what the code cannot; and an end-of-milestone pass so drift is caught each time (D-669). Runs on the branch m67-cleanup, cut from conversation-gaps after M66, so it builds on M66; main is untouched until the maintainer merges. Planned without the cheap units parked under Later, which become a milestone of their own after this one.
-state: planned
+state: open
 position: 383
 
 <!-- emerald: open_question.format.md -->
@@ -8401,6 +8408,7 @@ An open question makes no claim.
 | answered_by | link | decision |  |  | no |  |  |  | The decision that answered it. Empty while it is open; a row carrying one with `state: open` is a contradiction worth asking for. |
 | state | enum |  |  |  | yes | open, answered, dropped |  |  | `open` is still live. `answered` was settled, by a decision or a fact. `dropped` stopped being worth answering, which is different from being answered. |
 | answer | text |  |  |  | no |  |  |  | The answer in words, for a question settled by a fact rather than a decision — a name turned out to be free, a vendor replied. A question a decision answered names it in `answered_by` instead, and needs no decision made up to hold a fact. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was written down: a start view shows the newest open questions by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows
 
@@ -8431,12 +8439,14 @@ answer: D-569: a decision row may name the files it affects, anywhere on the mac
 question: How does a person declare a rule the engine cannot know mechanically - a project whose status is Done while a task linking to it is Not started - so that what looks wrong can report it without guessing?
 opened_by: D-396
 state: open
+opened_on: 2026-10-06
 
 ### Dry runs and concurrency
 question: Every emerald write dry-runs until commit: true. M56 U3 asked how a guard should tell that a commit is the same write as an earlier dry run; the maintainer answered (2026-11-03): "i think we need to soften the dry run requirements in general and handle concurrency better probably." So: when may a write commit without a dry run first (a small or reversible one, a landing whose proposal was already shown, a row a person typed), and how do parallel sessions writing one document (worktree children, a driver, a session in the app) avoid refused ids, lost writes and the text document renewing ids on every write? The third guard was dropped until this is answered. Evidence, 2026-11-09: a six-week usage report outside this repo counted about 360 updates against 175 new rows, each written twice; commit: true on the first call is already allowed and still refuses a bad value, so the instructions are what make sessions dry-run first.
 opened_by: D-549
 state: open
 answer: The dry-run half is answered and built: D-569 (2026-11-10) settled it and D-573 (M58 U3) built it — record_format_rows, update_format_rows, claim_units and land_units write on the first call, commit: false previews, and deletes and format changes still dry-run until commit: true. Still open, and why this row stays open: the concurrency half (parallel writers, refused ids, lost writes, a text document renewing ids on every write).
+opened_on: 2026-11-03
 
 ### Engine server on its own
 question: Should the engine-only MCP server ship as its own download, as typed memory for AI sessions, and is it the development pack (M27) that sells it rather than general chat memory?
@@ -8573,6 +8583,7 @@ answer: A decision's state (live, amended, superseded) says which is live in one
 question: Should search rank by relevance rather than match a substring? format_rows search is a case-insensitive substring over text and enum columns. It returns matches in naming order with a default limit of 25, so the best hit can fall off the page, a word inside another word matches (search:'hop' finds 'shop'), and a synonym finds nothing. Across 208 decisions a model mostly works around this by guessing several words over several calls, and every call re-reads the context. Is ranking the engine's job, for example an FTS index if the bundled sql.js carries one (unchecked), or is it the caller's job, with the tool just returning more rows more cheaply?
 opened_by: D-238
 state: open
+opened_on: 2026-09-20
 
 ### M22 U3 #5
 question: Is one file on one machine a ceiling on who Emerald is for, and does a text .emd in git lift it? D-238 named it. D-115 makes the app document-based on purpose, so today there is no second writer except whoever edits the same file. Since D-246, a text document in git is how a team would share one: rows are blocks keyed by name, and ids are derived (D-247). Two branches adding different rows should therefore merge as text, and the same row edited on both sides conflicts as text. None of this has been tried, and 'M22 market #1' records that at least one agent tracker abandoned exactly this shape over merge conflicts. Before anyone builds for a team, should one real two-branch merge of a text .emd be run and written down?
@@ -8648,6 +8659,7 @@ state: answered
 question: Should a latest pick be able to read a non-figure — a task's current status, an enum — when an aggregate's value is a number an identity may name?
 opened_by: D-272
 state: open
+opened_on: 2026-09-25
 
 ### M25 U1 #1
 question: How does a declaration say that two or more columns are unique together? Nine of the ledger's old uniques need it — a transaction's natural_key per account, a fund snapshot per fund and day, an allocation per plan and bucket, one remainder per plan, a price per security, day and source, an FX rate per pair, day and source, a deposit or payment per source — and D-255 makes one column unique. Owed before U3 moves transactions.
@@ -8699,6 +8711,7 @@ state: open
 question: A server that runs on the person's own computer needs no sign-in. Should Emerald call such a server itself, so a row typed in the app is carried at once instead of waiting for a conversation, or does every action go through a conversation, local servers too?
 opened_by: D-597
 state: open
+opened_on: 2026-11-18
 
 ### M62 #8
 question: A row that already holds what an action keeps (an id filled by hand, or read in) was not made by the action. Should the action adopt it, recording it as sent at its current version so a later change is followed, or leave it alone for good, as the spike did?
@@ -8945,6 +8958,7 @@ state: open
 question: Does OCR read a scanned document correctly inside the desktop shell? Every other model task has run against a real runtime in the shell (D-124, D-134): a pension PDF proved in 14s, a broken mapping repaired in 6s, a format proposal against a real local model in M20's review. The OCR path (Tesseract in its own worker, src/data/importer/ocr.ts, D-147) never has. Carried from status.md's 'Open, and carried' when it was retired (D-434).
 opened_by: D-147
 state: open
+opened_on: 2026-08-27
 
 ### Other models
 question: Do we claim support for models other than Claude, and in-app, do we allow a bring-your-own-API-key cloud model? The MCP server is model-agnostic over stdio (Cursor, Codex CLI, Gemini CLI, recent ChatGPT desktop), but has only ever been driven by Claude, so the claim needs one real session with another client first. In the app, electron/runtimes.ts reaches only Ollama and LM Studio on loopback; a cloud API would be a second outbound socket against D-124/D-178 and would need a decision. Suggested line meanwhile: 'your model, whichever it is — local in the app, or any MCP-capable assistant outside it.'
@@ -8958,6 +8972,7 @@ state: open
 question: Should packs be priced — and if so, what is actually sold? Pricing the declarations contradicts the pitch: a pack's formats are a copyable .format.md and the types are the user's. What has real, ongoing value is the maintained intake — readers that survive a real issuer's export (the ledger's four documents) and break when the issuer changes it. Candidate: free packs, paid maintained readers. Only matters once there are users holding those documents.
 opened_by: D-238
 state: open
+opened_on: 2026-09-20
 
 ### Read-logging
 question: Should a document record when a session reads a decision, finding or open question before it acts, so a row can say 'read 4 times, cited by U8, U9'? Asked by another project's use (inbox 2026-11-13, 'Make the payoff visible'), whose document could not show it had changed anything. Against it: every read becomes a write, so a read takes the document's lock, a text document diffs on every question, and 'reads the file; never modifies it' stops being true of format_rows. M61 U4 answers the cheaper half, 'cited by' from refs the rows already name. Is a record of reads worth that cost, and if so, is it kept in the document or beside it?
@@ -8971,6 +8986,7 @@ state: open
 question: Should the engine be able to filter or fold forward through a row's own `links` column — list the `rule` rows whose decided_by names a decision that is superseded? Today a computed column refuses to read through `links` and its refusal advises an aggregate, but an aggregate folds only the rows that point back, and a view's `is <member>` filters only the format's own enum; so the question has no syntax, and docs:check warns on it instead (M40 U2). Whatever answers it must not become D-224's forbidden second hop.
 opened_by: D-435
 state: open
+opened_on: 2026-10-08
 
 ### Stable ids
 question: Should a row's id be made once, at creation, and written into the text document — a short random id that never changes — instead of derived from the row's content (D-247) and left out of the text (D-245)? A derived id changes on every edit: on 2026-09-23 an update was refused because the ids from the call before it were already stale. A written id stays valid across edits, survives a merge (two branches cannot collide on a random short id), and answers 'M22 U6 #1'. Cost: a text row carries one more line, and D-245 and D-247 are revisited.
@@ -8980,6 +8996,7 @@ state: open
 question: The 2026-11-09 usage report said a security plugin blocked emerald's SessionStart hook. Which plugin or tool was it, and what did its message say it refused (npx fetching a package, node starting a child, a read of ~/.claude.json, the text the hook prints)? Until that is known the hook is unchanged (D-574); the answer picks the fix.
 opened_by: D-574
 state: open
+opened_on: 2026-11-10
 
 ### entry overview
 question: Does a format need a view for looking over its entries, a dashboard of some kind, beside the table, board, roadmap and agenda? The maintainer felt one was missing after weeks on a real document, and said it may be only a feeling. Before any build: what would it show that the table and the other views don't (counts by a column, what's due, recent changes, rollups), is that a new view kind or a start_here-like page for one format, and would a conversation get the same through show_format?
@@ -9023,6 +9040,7 @@ A review entry makes no claim.
 | breaks | text |  |  |  | no |  |  |  | Where it breaks, usually wherever nothing checked it. Said plainly. The column worth reading on its own. |
 | not_tried | text |  |  |  | no |  |  |  | What the session that built it could not try, and why — a real file, a device, an account it had no access to. |
 | state | enum |  |  |  | yes | open, accepted, fault, dropped |  |  | `open` has not been tried yet. `accepted` was tried and holds. `fault` was tried and is wrong, and work follows from it. `dropped` stopped mattering — usually because the work it belonged to stopped. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was left to try; a landing writes its own day. A start view shows the newest open entries by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows
 
@@ -9030,16 +9048,19 @@ A review entry makes no claim.
 unit: M64 F17
 should: Add is top right on every view and opens the unit's new entry; the strip under the tabs holds the same kind of controls in the same place on all three (Filter unit by… in full, In the order of, Columns, Fold all), and nothing jumps when switching.
 state: open
+opened_on: 2026-11-26
 
 ### On project.emd open Unit > Ready to start and Unit > Board; then choose Columns and tick milestone and state.
 unit: M64 F19
 should: Ready's rows show no PLANNED chip and no M2 beside M2 U3, a board card no M2 under its ref; once chosen under Columns, the milestone and state are drawn again.
 state: open
+opened_on: 2026-11-26
 
 ### Open the synthetic year in Hebrew, then Wealth: a fund, a goal and the car loan from their lists, and a net-worth row with its Edit for the holding and for the place.
 unit: M64 F38
 should: Every word is Hebrew but the document's own names; the fund chart's key reads הופקד and הרוויחה, a holding's line says when it was last checked in Hebrew, and the forms' labels and hints read naturally. Wrong would be an English word, or a Hebrew phrase that reads as a translation (the check tags read '<name>: תואם').
 state: open
+opened_on: 2026-11-26
 
 ### Restart the Claude desktop app, open a new Code-tab session here and ask to see what is ready in docs/memory.emd. Read the copy bar's last line, then press Float (or Full screen) if it is there, scroll the chat, and press Back in the chat.
 unit: Later T-pip
@@ -18559,6 +18580,7 @@ ref: header
 state: done answered
 
 ### open_question start
+opened_on: latest 5
 question: line
 state: is open
 
@@ -18569,6 +18591,7 @@ do: line #1
 state: done accepted
 
 ### review_entry start
+opened_on: latest 5
 state: is open
 unit: line
 
@@ -18619,7 +18642,7 @@ state: done built
 
 ### unit ready
 blocks: waits
-milestone: line
+milestone: folds planned
 started: stalls 1
 state: ready planned done built dropped
 title: line

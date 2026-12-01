@@ -848,7 +848,8 @@ across a week's three documents carried one row, most of them the unit to `built
 two, review entries. Two shaped tools over the development pack (`tools/landing.ts`):
 
 - **`claim_units`** — refs to `in_progress` with `taken_by` and `started`, each `expect`ing
-  `planned`: `update_format_rows`'s own mutation, for a list.
+  `planned`, and in the same write each milestone they are under that is still `planned` to `open`
+  — never Later — so the one being built says so (M67 U6, D-702).
 - **`land_units`** — per unit, its new `decisions` (date, milestone, scope and `live` default to
   the unit's), the unit to `built` with `landed`, `files` and `decision`, its `review_entries`, and
   `close_milestone`. A unit already built or dropped is refused before anything is judged. A new
@@ -885,6 +886,12 @@ how many rows are still open on them; it offers, and closing stays a person's wo
 every built or dropped unit that rows of another format's start question still point at —
 `review_entry where state is open` — with how many, grouped by milestone, newest first. There is no
 state between built and done: an accepted review entry is what says it was checked.
+
+**The milestone being built is listed; the rest are counted** (M67 U6, D-700, D-701). The unit ready
+view says `milestone: folds planned`, so the ready and held units of a milestone still `planned` —
+Later, a parked one, one not started — are one line each, `Later · 12 ready, 1 held` with its call,
+and only the open milestone's are listed. Open questions and review entries show the newest five by
+`opened_on` and the count. It took the hook's answer on this repository from 15 KB to 10 KB.
 
 **A landing shows what its report may already prove** (M61 U2, D-592). After its diff, `land_units`
 lists each landed unit's review entries still `open`, `do` and `should`, under the unit's report, and

@@ -60,6 +60,7 @@ ref: header
 state: done answered
 
 ### open_question start
+opened_on: latest 5
 question: line
 state: is open
 
@@ -70,6 +71,7 @@ do: line #1
 state: done accepted
 
 ### review_entry start
+opened_on: latest 5
 state: is open
 unit: line
 
@@ -94,7 +96,7 @@ state: done built
 
 ### unit ready
 blocks: waits
-milestone: line
+milestone: folds planned
 started: stalls 1
 state: ready planned done built dropped
 title: line

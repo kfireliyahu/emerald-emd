@@ -241,7 +241,10 @@ function checkUnitRows() {
     if (state === 'built' && !/^landed: /m.test(block)) {
       errors.push(`${ref} is built and has no landed date in ${file} — the row is the record of a finished unit (D-286)`)
     }
-    if (state === 'planned' && !/^files: \S/m.test(block)) {
+    // A unit under Later is taken by nobody until it is moved into a real milestone, which is when its
+    // files are listed: warning on it every run hid the warnings that mean something (M67 U6, ENV-17).
+    const parked = /^milestone: Later\s*$/m.test(block)
+    if (state === 'planned' && !parked && !/^files: \S/m.test(block)) {
       warnings.push(`${ref} is planned and has no files — list what a session should open first (D-286, M27 U1)`)
     }
   }

@@ -599,6 +599,46 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Decision.** A folder, `docs/history/`, committed: the archive document holds rows of the development pack's formats, and these are long arguments with headings and links, which a format would hold only as one body column nobody can slice. Each file is the moved text verbatim with its links rebased and a line saying where it came from; the note it left keeps a paragraph and a link. `npm run docs:check` checks its links and leaves it out of the read-cost and heading-map checks, since it is read by grep and never edited. Rejected: rows in docs/memory-archive.emd (prose in a cell), the private docs/archive (cloud sessions and worktrees lose it, D-664), and deleting it (the reasoning behind the tool surface's shape lives there).
 
+## D-700 · 2026-12-01 · start_here lists the units of the milestone being built and counts the rest: a ready view's `folds <members>` on its link to another format makes each row of it in those members one count line, and the development pack folds units under a milestone still `planned` <a id="d-700"></a>
+
+**Context.** M67 U6, ENV-16, the maintainer's ruling of 2026-12-01: start_here printed 15-19 KB at every session start, and 18 of its 19 ready units were under Later or a parked milestone, with the held chains of M32, M57 and Later under them; the next unit of the milestone being driven was one line among them.
+
+**Decision.** A ready view takes a fifth word, `folds <members>`, on a link to another format (shown on the line, as `line` would): in `start_here`, the ready and held rows under a row of that format in one of those members are taken out of the lists and said as one line per row — `Later · 12 ready, 1 held` with the `format_rows` call that lists them. The development pack's unit ready view says `milestone: folds planned`. With D-702 the milestone being built is `open`, so its units are listed and every other milestone's are counted: Later, M32 and M57 today. The screen's ready view still lists every row; only `start_here`, read whole at every start, counts.
+
+**Alternatives rejected.** A `parked` milestone state for Later and M57 (another member someone must remember to set; *not open* already says it once a claim opens a milestone); counting only Later (M32's and M57's held chains were the rest of the noise); a rule in startHere.ts naming the development pack (the views are the pack's, and the engine reads them).
+
+## D-701 · 2026-12-01 · Open questions and review entries carry the day they were written, `opened_on`, and start_here shows the newest five of each with the count; land_units writes it <a id="d-701"></a>
+
+**Context.** M67 U6, ENV-16: start_here listed every open question (20) and every open review entry (25 at the survey) at every start. The ruling was a count and the newest five, and neither format had a date to say which are newest.
+
+**Decision.** Both formats gain an optional date column, `opened_on`, and their start views `opened_on: latest 5` beside `state: is open`: five lines, then "20 rows in all" and the whole list's call. `land_units` writes the landing's day on the review entries and follow-up questions it records, where the document's pack has the column. Rows written before have none and sort as older than any that has. What a milestone still owes reads every open row, as before, though the start view shows five.
+
+**Alternatives rejected.** The order rows were written in (a text document writes its rows sorted by name, so the order is lost on every save); a `newest` view word reading the table's row order (the same loss); a required column (every existing row would need a day nobody knows).
+
+## D-702 · 2026-12-01 · Claiming a unit opens its milestone while it is still `planned`, Later never; closing stays the maintainer's <a id="d-702"></a>
+
+**Context.** M67 U6, MEM-15 and MEM-24: no milestone was ever `open` — 42 closed, 6 planned, the one being built among them — so start_here's "milestone — state is open" always said None, and CLAUDE.md's table promised an answer it never gave.
+
+**Decision.** `claim_units` writes, in the same call, each milestone the claimed units are under that is still `planned` to `open`. Later is never opened: a unit there is taken by no session until the maintainer moves it. A milestone already open or closed is left alone, and closing it stays the maintainer's word (`land_units close_milestone`). M67 is set open by hand as the first case; M66, built on its own branch, is the maintainer's.
+
+**Alternatives rejected.** Dropping the `open` state (it is what D-700 tells the milestone being built by); opening at the first landing (the milestone is being built from the claim on).
+
+## D-703 · 2026-12-01 · The inbox hook keeps what it matched with the document's modified time and size, in the system's temporary folder, and does not open an unchanged document for a session it has told everything <a id="d-703"></a>
+
+**Context.** M67 U6, ENV-15: the `UserPromptSubmit` hook opened docs/memory.emd before every prompt — 2.1-2.5 s on 3 MB, 0.85 s on 1.7 MB — to print, almost always, nothing.
+
+**Decision.** `rows … --once-per-session` stamps the document (modified time and size) before it reads, and keeps the marks of the rows the question matched under that stamp in `emerald-hooks/` in the system's temporary folder. A run whose stamp is unchanged and whose session was told every one of those marks answers from them — the count once, then nothing — without opening the document. A session not yet told a row opens it, since the row's text is not kept.
+
+**Alternatives rejected.** Beside the document, as `.told` is (the ruling put it outside the repository; losing it costs one open); caching the printed text (a session's answer depends on what it was told, and a second copy of a row's text would go stale).
+
+## D-704 · 2026-12-01 · Type checks are incremental, and a chain checks once: `tsc` keeps its build info in node_modules/.cache, each build script is a check and a `bundle:` script, a chain that already checked calls the bundle, and CI checks once per push <a id="d-704"></a>
+
+**Context.** M67 U6, ENV-13 and ENV-14: `tsc --noEmit` took 31-35 s, and build, build:plugin and build:electron each ran it, so `npm run desktop` and the installers ran it twice; CI ran it in the test job, again in the demo job's build:plugin, and three more times in the package workflow, which built the same plugin on each of three Nodes.
+
+**Decision.** `incremental: true` with `tsBuildInfoFile` under node_modules/.cache/tsc: a check with nothing changed reads the last one's answer. `build:plugin`, `build:electron` and `build:demo` are `tsc --noEmit` followed by `bundle:plugin`, `bundle:electron` and `bundle:demo`; desktop, pack and dist:* call `build` (which checks) and then `bundle:electron`. In CI the test job's typecheck is the one full check: the demo job bundles, and the package workflow bundles the plugin once and hands it to the three Node versions as an artifact.
+
+**Alternatives rejected.** Taking `tsc` out of the build scripts (a local build would ship code nothing checked); `tsc --build` with project references (a restructure for the same saving).
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)

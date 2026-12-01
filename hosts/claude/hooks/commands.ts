@@ -61,7 +61,8 @@ import {
 
 import { projectDocument } from './project.ts'
 import { refreshMarkFor, stampOf, statusText, writeStatusCache, type StatusParts } from './statusCache.ts'
-import { recall, remember, rowMark } from './told.ts'
+import { keepSeen, seenRows, stampNow } from './seen.ts'
+import { recall, remember, rowMark, type SessionMemory } from './told.ts'
 
 /**
  * **What `start-here` opens with: this is text, and nothing was drawn** (M51 F2).
@@ -216,6 +217,28 @@ export async function refreshStatus(path: string): Promise<string> {
   }
 }
 
+/**
+ * A session told every row a question matches: nothing when none matches, else
+ * the count once, then nothing until it changes.
+ */
+async function toldEvery(
+  path: string,
+  session: string,
+  memory: SessionMemory,
+  marks: readonly string[],
+  counted: string,
+  output: HookOutput,
+): Promise<void> {
+  if (marks.length === 0) {
+    if (memory.told.length > 0 || memory.said !== '') await remember(path, session, { told: [], said: '' })
+    return
+  }
+  const line = `${counted}, every one printed in full earlier this session.`
+  if (line === memory.said) return
+  output.line(line)
+  await remember(path, session, { told: marks, said: line })
+}
+
 /** Prints the answer, or nothing; resolves with the exit code — 0, or 1 for a problem worth saying. */
 export async function runHook(args: HookArgs, output: HookOutput): Promise<number> {
   const there = await stat(args.target).catch(() => undefined)
@@ -256,6 +279,22 @@ export async function runHook(args: HookArgs, output: HookOutput): Promise<numbe
     }
 
     const format = args.format as string
+    const head = args.match.size === 0 ? format : `${format} (${[...args.match].map(([key, value]) => `${key}=${value}`).join(', ')})`
+    const countedOf = (matched: number): string => `${head}: ${String(matched)} ${matched === 1 ? 'row' : 'rows'} in ${shownPath(path)}`
+
+    // An unchanged document is not opened again when the session was told every row it matched (D-703).
+    const stamp = args.session === undefined ? undefined : await stampNow(path)
+    if (args.session !== undefined && stamp !== undefined) {
+      const seen = await seenRows(path, head, stamp)
+      if (seen !== undefined) {
+        const memory = await recall(path, args.session)
+        if (seen.every((mark) => memory.told.includes(mark))) {
+          await toldEvery(path, args.session, memory, seen, countedOf(seen.length), output)
+          return 0
+        }
+      }
+    }
+
     const reading = await readFormat(path, format)
     if (reading.kind !== 'rows') {
       if (fromProject) return 0
@@ -269,8 +308,7 @@ export async function runHook(args: HookArgs, output: HookOutput): Promise<numbe
     }
     const rows = matching(reading.rows, args.match)
     const matched = rows.length
-    const head = args.match.size === 0 ? format : `${format} (${[...args.match].map(([key, value]) => `${key}=${value}`).join(', ')})`
-    const counted = `${head}: ${String(matched)} ${matched === 1 ? 'row' : 'rows'} in ${shownPath(path)}`
+    const counted = countedOf(matched)
 
     if (args.session === undefined) {
       if (matched === 0) return 0
@@ -281,12 +319,9 @@ export async function runHook(args: HookArgs, output: HookOutput): Promise<numbe
 
     // Once per session (M51 U6): a row in full the first time, then the count once, then nothing.
     const memory = await recall(path, args.session)
-    if (matched === 0) {
-      if (memory.told.length > 0 || memory.said !== '') await remember(path, args.session, { told: [], said: '' })
-      return 0
-    }
     const told = new Set(memory.told)
     const marks = rows.map((row) => rowMark(row.key))
+    if (stamp !== undefined) await keepSeen(path, head, stamp, marks)
     const fresh = rows.filter((_row, at) => !told.has(marks[at] as string))
     if (fresh.length > 0) {
       const text = await formatRowsTool.run({ path, format, match: Object.fromEntries(args.match) }, NO_CLIENT)
@@ -296,10 +331,7 @@ export async function runHook(args: HookArgs, output: HookOutput): Promise<numbe
       await remember(path, args.session, { told: marks, said: '' })
       return 0
     }
-    const line = `${counted}, every one printed in full earlier this session.`
-    if (line === memory.said) return 0
-    output.line(line)
-    await remember(path, args.session, { told: marks, said: line })
+    await toldEvery(path, args.session, memory, marks, counted, output)
     return 0
   } catch (error) {
     output.complain(error instanceof Error ? error.message : String(error))

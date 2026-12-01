@@ -316,13 +316,11 @@ describe('committing', () => {
         { path, assignments: [{ category_id: i % 2 === 0 ? groceries : other, merchant: 'שופרסל דיל' }], commit: true },
         NO_CLIENT,
       )
-      // The stamp is second-resolution, so two batches inside one second would
-      // land on the same name. Real batches do not, and neither does this.
-      await new Promise((resolve) => setTimeout(resolve, 1100))
     }
 
+    // No pause between them: a stamp is to the millisecond, and two in one take a suffix (backup.test.ts).
     expect((await listBackups(path)).length).toBe(BACKUPS_KEPT)
-  }, 30_000)
+  })
 })
 
 describe('what it refuses outright', () => {

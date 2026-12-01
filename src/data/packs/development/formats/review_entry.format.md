@@ -23,5 +23,6 @@ A review entry makes no claim.
 | breaks | text |  |  |  | no |  |  |  | Where it breaks, usually wherever nothing checked it. Said plainly. The column worth reading on its own. |
 | not_tried | text |  |  |  | no |  |  |  | What the session that built it could not try, and why — a real file, a device, an account it had no access to. |
 | state | enum |  |  |  | yes | open, accepted, fault, dropped |  |  | `open` has not been tried yet. `accepted` was tried and holds. `fault` was tried and is wrong, and work follows from it. `dropped` stopped mattering — usually because the work it belonged to stopped. |
+| opened_on | date |  |  |  | no |  |  |  | The day it was left to try; a landing writes its own day. A start view shows the newest open entries by it. One written before the column has none, and counts as older than any that has. |
 
 ## rows

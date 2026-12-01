@@ -230,6 +230,8 @@ describe('where a session starts (M27 U5, D-303)', () => {
     const of = (view: string) =>
       views.value.filter((each) => each.view === view).map((each) => `${each.format}.${each.column}: ${each.setting}`)
     expect(of('ready')).toContain('unit.state: ready planned done built dropped')
+    // The milestone being built lists its units; one still planned is a count line (M67 U6, D-700).
+    expect(of('ready')).toContain('unit.milestone: folds planned')
     expect(new Set(views.value.filter((each) => each.view === 'start').map((each) => each.format))).toEqual(
       new Set(['decision', 'inbox', 'milestone', 'open_question', 'review_entry']),
     )
@@ -260,8 +262,8 @@ describe('where a session starts (M27 U5, D-303)', () => {
     expect(answer).toContain('### decision — the 5 latest by date')
     expect(answer).toContain('### inbox — state is new')
     expect(answer).toContain('### milestone — state is open')
-    expect(answer).toContain('### open_question — state is open')
-    expect(answer).toContain('### review_entry — state is open')
+    expect(answer).toContain('### open_question — the 5 latest by opened_on, state is open')
+    expect(answer).toContain('### review_entry — the 5 latest by opened_on, state is open')
     // And what a row of each looks like, so the next call can write one (M47 U2).
     const shapes = answer.slice(answer.indexOf('### What a row looks like'))
     expect(shapes).toMatch(/^- `unit` — \*\*ref\*\*: unique · \*\*milestone\*\*: → milestone · /m)

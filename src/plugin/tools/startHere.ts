@@ -304,7 +304,7 @@ ${text}`, path, '', 'start') : { text, meta: {} }
       }
       const answered = answers
         .map((answer) => {
-          const { question, declaration, lines, total, held, stalled, stalls, asked } = answer
+          const { question, declaration, lines, total, held, stalled, stalls, asked, counted } = answer
           const labels = elsewhere.size === 0 ? answer.labels : new Map([...answer.labels, ...elsewhere])
           const heading =
             question.kind === 'ready' ? `### Ready to start — ${declaration.name}` : `### ${declaration.name} — ${question.what}`
@@ -326,6 +326,16 @@ ${text}`, path, '', 'start') : { text, meta: {} }
                         .join(', ')}`,
                   ),
                 ].join('\n')
+          // What a parked row holds, one line each (D-700): the one being built is listed above.
+          const parked =
+            counted.length === 0
+              ? undefined
+              : [
+                  `Counted rather than listed, ${plural(counted.length, 'line')}:`,
+                  ...counted.map(
+                    (each) => `- ${each.name} · ${String(each.ready)} ready, ${String(each.held)} held · \`${each.call}\``,
+                  ),
+                ].join('\n')
           const stuck = stalledText(answer, labels, stalled, stalls)
           const [closing, owing] = owedText(answer)
           const whole =
@@ -337,6 +347,7 @@ ${text}`, path, '', 'start') : { text, meta: {} }
             question.kind === 'ready' ? `_${question.what}._` : undefined,
             body,
             waiting,
+            parked,
             stuck,
             closing,
             owing,

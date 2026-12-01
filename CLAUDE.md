@@ -55,19 +55,19 @@ The full record of earlier milestones is kept privately; every decision is a `de
 *see* what is ready, the roadmap or the board, call `start_here` or `show_format` anyway — in the
 Claude desktop app on `emerald-ledger`**, since the app draws only the servers it runs itself, never
 `emerald` from `.mcp.json` (D-489, M51 F2) — and its first line is for you: follow it, say nothing to the person about drawing, servers or tools, and where it drew, never retype what the view shows (D-493). One answer says what is ready (planned,
-and nothing it is blocked by still open), which milestones are open and which nothing holds open any more, which built units rows still point at (D-591), what is still open, what is left
-to review and the latest decisions. **The table is the pack's, not prose** — generated from the development pack's views
+and nothing it is blocked by still open) in the milestone being built, with every other milestone's units one count line (D-700), which milestones are open — a claim opens one (D-702) — and which nothing holds open any more, which built units rows still point at (D-591), the newest open questions and review entries with their counts (D-701)
+and the latest decisions. **The table is the pack's, not prose** — generated from the development pack's views
 (`src/data/packs/development/views.md`); `pack.test.ts` fails when it drifts and prints the new one.
 
 <!-- start-here: generated from the development pack's views; pack.test.ts checks it -->
 | `start_here` answers | The whole list |
 |---|---|
-| **Ready to start** `unit`: state is planned, and nothing in blocks is still open (open is anything but built or dropped) | only `start_here` |
+| **Ready to start** `unit`: state is planned, and nothing in blocks is still open (open is anything but built or dropped); under a milestone that is planned, one count line each | only `start_here` |
 | `decision`: the 5 latest by date | `format_rows decision order:date descending:true limit:5` |
 | `inbox`: state is new | `format_rows inbox match:{state:new}` |
 | `milestone`: state is open | `format_rows milestone match:{state:open}` |
-| `open_question`: state is open | `format_rows open_question match:{state:open}` |
-| `review_entry`: state is open | `format_rows review_entry match:{state:open}` |
+| `open_question`: the 5 latest by opened_on, state is open | `format_rows open_question match:{state:open} order:opened_on descending:true limit:5` |
+| `review_entry`: the 5 latest by opened_on, state is open | `format_rows review_entry match:{state:open} order:opened_on descending:true limit:5` |
 <!-- /start-here -->
 
 Two questions take an argument, so they stay calls of their own: *what did a milestone build?*

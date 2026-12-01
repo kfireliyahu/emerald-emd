@@ -3,8 +3,8 @@
 # `emerald-mcp` says `engines.node >=20.19.0` (scripts/npm-package.mjs), and npm prints
 # `npm warn EBADENGINE` before every plugin hook on a Node below that range — a cloud host on Node 22
 # did, at every prompt, while the range was `>=24`. So the range is what this workflow runs, and
-# nothing lower: the package is built once per job on Node 24, as the maintainer builds what is
-# published, then `scripts/check-package.mjs` runs it on the matrix's Node — the server's handshake
+# nothing lower: the package is built once on Node 24, as the maintainer builds what is
+# published, then `scripts/check-package.mjs` runs it on each matrix Node — the server's handshake
 # and a document written and read back, the hooks against it, and an `npx` install of the packed
 # tarball that fails on an EBADENGINE warning. The oldest entry is the floor, exactly; moving the
 # floor moves both.
@@ -33,16 +33,14 @@ permissions:
   contents: read
 
 jobs:
-  run:
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['20.19.0', '22', '24']
-    name: Node ${{ matrix.node }}
+  # Built once, on Node 24 as the maintainer builds what is published, and handed to each Node it is
+  # checked on (M67 U6, ENV-14): the three builds were the same bytes. The Test workflow type-checks
+  # the same push, so this bundles without a check of its own (D-704).
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -51,9 +49,29 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npm run build:plugin
+      - run: npm run bundle:plugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-plugin
+          path: dist-plugin
+          retention-days: 1
 
-      # Then the Node it is checked on, with the npm that ships with it.
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.19.0', '22', '24']
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-plugin
+          path: dist-plugin
+      # The Node it is checked on, with the npm that ships with it. check-package imports only Node's
+      # own modules and mcp-call.mjs, so nothing is installed here.
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}

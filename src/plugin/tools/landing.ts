@@ -467,6 +467,19 @@ function textCell(row: { readonly cells: Readonly<Record<string, unknown>> }, co
   return typeof value === 'string' && value !== '' ? value : undefined
 }
 
+/** The column a review entry and an open question are dated by (D-701). */
+const OPENED_ON = 'opened_on'
+
+/**
+ * Whether the document's own declaration of a format has a column: a document
+ * kept with an older pack has not got a column added since, and a write naming
+ * it would be refused whole.
+ */
+function declares(document: OpenDocument, format: string, column: string): boolean {
+  const found = resolveWritable(document, format)
+  return !('refusal' in found) && found.declaration.columns.some((each) => each.name === column)
+}
+
 /** The one row of a format whose `ref` is this, or why not. */
 function byRef(document: OpenDocument, declaration: FormatDeclaration, ref: string) {
   const rows = listRows(document.db, declaration, { match: new Map([['ref', ref]]), limit: 2 })
@@ -605,6 +618,9 @@ function landingSteps(
     }
     const ref = textCell(row, 'ref') ?? landing.unit
     const landed = landing.landed ?? toISODate(today())
+    // The day an entry or a question was left (D-701), where the document's pack has the column.
+    const entryDay = declares(document, 'review_entry', OPENED_ON) ? { [OPENED_ON]: landed } : {}
+    const questionDay = declares(document, 'open_question', OPENED_ON) ? { [OPENED_ON]: landed } : {}
     // A decision row's milestone and scope are its unit's, unless it says otherwise.
     const linked = textCell(row, 'milestone')
     const milestoneRow = milestones === undefined || linked === undefined ? undefined : readRow(document.db, milestones, linked)
@@ -628,7 +644,7 @@ function landingSteps(
         ...(landing.report === undefined ? {} : { report: landing.report }),
       },
     })
-    for (const entry of landing.reviewEntries) entries.push({ unit: ref, state: 'open', ...entry })
+    for (const entry of landing.reviewEntries) entries.push({ unit: ref, state: 'open', ...entryDay, ...entry })
     // The entries already open on it (M61 U2): those its report proves accepted
     // here, the rest listed beside the report after the diff.
     const open = reviews === undefined ? [] : openEntries(document, reviews, row.id)
@@ -657,9 +673,9 @@ function landingSteps(
       if (owed.kind === 'unit') {
         owedUnits.push({ milestone: later === undefined ? milestone : 'Later', scope, state: 'planned', ...owed.columns })
       } else if (owed.kind === 'question') {
-        owedQuestions.push({ state: 'open', ...owed.columns })
+        owedQuestions.push({ state: 'open', ...questionDay, ...owed.columns })
       } else {
-        entries.push({ unit: ref, state: 'open', ...owed.columns })
+        entries.push({ unit: ref, state: 'open', ...entryDay, ...owed.columns })
       }
     }
     // A report that says work is left, and a landing that does not say: quoted, and asked.
@@ -1003,13 +1019,47 @@ function takeOverSteps(
   return { steps: [stepOf('unit', edits.length, updateMutation('unit', edits))] }
 }
 
+/**
+ * **A claim opens its milestone** (M67 U6, D-702): the units taken, `planned` to
+ * `in_progress`, and then each milestone they are under that is still
+ * `planned` goes `open` — so the one being built says so, and `start_here`'s
+ * open milestones name it. Later is never opened: a unit there is taken by
+ * nobody until it is moved. Closing stays a person's word.
+ */
+function claimSteps(
+  document: OpenDocument,
+  refs: readonly string[],
+  values: Readonly<Record<string, unknown>>,
+): { blocked?: string; steps: readonly Step[] } {
+  const edits = refs.map((ref) => ({ where: { ref }, expect: { state: 'planned' }, values }))
+  const steps: Step[] = [stepOf('unit', edits.length, updateMutation('unit', edits))]
+  const units = resolveWritable(document, 'unit')
+  const milestones = resolveWritable(document, 'milestone')
+  if ('refusal' in units || 'refusal' in milestones) return { steps }
+  const opening = new Map<string, string>()
+  for (const ref of refs) {
+    const unit = byRef(document, units.declaration, ref)
+    const linked = unit === undefined ? undefined : textCell(unit, 'milestone')
+    const milestone = linked === undefined ? undefined : readRow(document.db, milestones.declaration, linked)
+    const named = milestone === undefined ? undefined : textCell(milestone, 'ref')
+    if (milestone === undefined || named === undefined || named === 'Later' || textCell(milestone, 'state') !== 'planned') continue
+    opening.set(named.toLowerCase(), named)
+  }
+  if (opening.size > 0) {
+    const opens = [...opening.values()].map((ref) => ({ where: { ref }, values: { state: 'open' } }))
+    steps.push(stepOf('milestone opened', opens.length, updateMutation('milestone', opens)))
+  }
+  return { steps }
+}
+
 export const claimUnitsTool: PluginTool = {
   definition: {
     name: 'claim_units',
     title: 'Claim units',
     description:
       'In a document that keeps the `development` pack, take units by `ref`: `planned` to `in_progress` with `taken_by`, the git `branch` they are ' +
-      'taken on and `started` (default today), the batch refused unless every one is still planned. ' +
+      'taken on and `started` (default today), the batch refused unless every one is still planned; ' +
+      'a milestone they are under that is still `planned` goes `open`. ' +
       'With `take_over`, take units already `in_progress` from that taker — a session that stopped ' +
       'mid-unit — refused unless each is held by exactly that taker; `started` is reset and the taker ' +
       'replaced is kept on `taken_over_from`. Writes on this call; `commit: false` previews instead.',
@@ -1051,8 +1101,10 @@ export const claimUnitsTool: PluginTool = {
         stepsMutation(`taking over ${refs.join(', ')}`, (document) => takeOverSteps(document, refs, takeOver, values)),
       )
     }
-    const edits = refs.map((ref) => ({ where: { ref }, expect: { state: 'planned' }, values }))
-    // One format, one step: `update_format_rows`'s own mutation, as it is.
-    return mutatingCall(path, writesNow(args), updateMutation('unit', edits))
+    return mutatingCall(
+      path,
+      writesNow(args),
+      stepsMutation(`claiming ${refs.join(', ')}`, (document) => claimSteps(document, refs, values)),
+    )
   },
 }
