@@ -20072,9 +20072,12 @@ milestone: M66
 scope: engine
 title: Variants named and taught, and a row written with its children in one call
 decision: D-657
-state: planned
+state: in_progress
 brief: "D-657: a variant is one format with an enum `kind` column and `x is required only when kind is A` claims, which the engine already enforces. Another project's session never found it and moved the structure into code, and writing a row with its child rows takes two calls.\n\n(1) Named: the guide, the declare-a-format skill (both copies) and the server's instructions say *variants* and show the pattern with a neutral example. `formats` with a `format` that has such claims prints, per member of the kind, the columns it requires. (2) Written in one call: `record_format_rows` takes a row's children inline, mirroring `export_format_rows`' `nest` (D-603): the child format, its link back read off the graph and refused when there are two, one level, the whole batch checked and applied or none of it. Child rows are counted toward the batch limit.\n\nTests: a kind's required column missing and another kind's column filled both refused, through the tool; a parent and three children in one call, in both encodings; a child that fails refuses the parent too. Not here: the form showing only the chosen kind's fields, which waits on M65."
 files: "src/domain/format/constraint.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/tools/exportRows.ts\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/declare-a-format/SKILL.md\nsrc/plugin/tools/guide.ts"
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: "src/plugin/tools/formats.ts\n.claude/skills/declare-a-format/\nhosts/claude/skills/declare-a-format/\nsrc/plugin/tools/guide.ts"
 
 <!-- emerald: views.md -->
