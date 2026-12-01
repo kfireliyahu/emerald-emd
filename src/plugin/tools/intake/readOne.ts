@@ -87,7 +87,7 @@ export function planOf(document: Document, name: string, loaded: Loaded, args: A
   const found = resolveWritable(document, name)
   if ('refusal' in found) return refusedPlan(found.refusal)
 
-  const declaration = found.declaration
+  const declaration = found.format.declaration
   const formats = indexOf(listFormats(document.db))
   const resolved = resolveReading(document, declaration, loaded, args, formats, ownNotes(declaration, loaded))
   const existing = rowCountOf(document.db, declaration)

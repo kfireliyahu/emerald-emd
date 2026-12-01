@@ -277,7 +277,7 @@ function extendMutation(
       })
       const resolved = document.format(name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
-      const before = resolved.declaration
+      const before = resolved.format.declaration
       const { base, changed, removed, wrong } = alteredOf(before, alter)
 
       const columns: ColumnDeclaration[] = []

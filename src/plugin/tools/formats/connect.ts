@@ -78,7 +78,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       const target = document.format(args.target)
       if ('refusal' in target) return nothing(target.refusal)
 
-      const column = args.column ?? freeColumnName(from.declaration, target.declaration.name)
+      const column = args.column ?? freeColumnName(from.format.declaration, target.format.declaration.name)
 
       let figure: AggregateDeclaration | undefined
       if (args.aggregate !== undefined) {
@@ -97,7 +97,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
         // The parser `declare_format` uses, handed the over this call implies,
         // so a figure reads the same whichever tool it arrives through.
         const parsed = aggregateOf(
-          { ...offered, over_format: from.declaration.name, over_column: column },
+          { ...offered, over_format: from.format.declaration.name, over_column: column },
           0,
         )
         if (!parsed.ok) return nothing(wrongText([{ column: undefined, message: parsed.error }]))
@@ -112,9 +112,9 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       }
 
       const request: ConnectionRequest = {
-        from: from.declaration.name,
+        from: from.format.declaration.name,
         column,
-        target: target.declaration.name,
+        target: target.format.declaration.name,
         required: args.required,
         note: args.note,
         figure,
@@ -175,8 +175,8 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       return {
         revised,
         request,
-        newLink: !from.declaration.columns.some((each) => each.name === column),
-        rows: rowCountOf(document.db, from.declaration),
+        newLink: !from.format.declaration.columns.some((each) => each.name === column),
+        rows: rowCountOf(document.db, from.format.declaration),
         blocked: undefined,
       }
     },

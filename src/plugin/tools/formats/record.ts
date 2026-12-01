@@ -5,6 +5,7 @@ import { INPUT_KIND, inputDraft } from '@/domain/format/inputView.ts'
 import { inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import { companionKeyOf, type StoredValue } from '@/domain/format/row.ts'
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'
+import type { FormatNamed } from '@/domain/format/named.ts'
 import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { stageFamily, type OfferedChildren } from '@/data/repositories/formatBatchRepository.ts'
@@ -204,7 +205,7 @@ function childrenOf(
     }
     const resolved = resolveWritable(document, name)
     if ('refusal' in resolved) return err(resolved.refusal)
-    const child = resolved.declaration
+    const child = resolved.format.declaration
     const backs = linksBack(listed, child.name, parent.name)
     const listedBacks = backs.map((each) => `${child.name}.${each}`).join(' or ')
     let link: string
@@ -283,10 +284,10 @@ function throughInputView(
 export function resolveWritable(
   document: Document,
   name: string,
-): { readonly declaration: FormatDeclaration } | { readonly refusal: string } {
+): FormatNamed {
   const resolved = document.format(name)
   if ('refusal' in resolved) return resolved
-  const locked = rowWriteRefusal(resolved.declaration)
+  const locked = rowWriteRefusal(resolved.format.declaration)
   return locked === undefined ? resolved : { refusal: locked }
 }
 
@@ -324,7 +325,7 @@ export function recordMutation(
       let offered = given
       let through: RecordPlan['through']
       if (viewName !== undefined) {
-        const laid = throughInputView(document.db, resolved.declaration, viewName, given, askedOn())
+        const laid = throughInputView(document.db, resolved.format.declaration, viewName, given, askedOn())
         if (!laid.ok) return blocked(laid.error)
         offered = laid.value.rows
         through = { view: viewName, filled: laid.value.filled }
@@ -333,14 +334,14 @@ export function recordMutation(
       // by the same function, so a screen and a conversation cannot disagree
       // about what a batch of rows may hold (D-227).
       // A file under the document's folder is kept beside it (M37 U6).
-      const families = childrenOf(document, resolved.declaration, nests)
+      const families = childrenOf(document, resolved.format.declaration, nests)
       if (!families.ok) return blocked(families.error)
       // **A row and its children, judged whole** (M66 U6, D-657): a child that
       // fails refuses its parent, and the batch, like any other refusal.
       const family = stageFamily(
         document.db,
-        resolved.declaration,
-        withFilesPlaced(resolved.declaration, offered, document.path),
+        resolved.format.declaration,
+        withFilesPlaced(resolved.format.declaration, offered, document.path),
         families.value.map((child) => {
           const placed = withFilesPlaced(child.declaration, child.rows.map((each) => each.row), document.path)
           return { ...child, rows: child.rows.map((each, at) => ({ parent: each.parent, row: placed[at] ?? each.row })) }
@@ -357,9 +358,9 @@ export function recordMutation(
       })
       return {
         ...(through === undefined ? {} : { through }),
-        declaration: resolved.declaration,
+        declaration: resolved.format.declaration,
         blocked: undefined,
-        existing: rowCountOf(document.db, resolved.declaration),
+        existing: rowCountOf(document.db, resolved.format.declaration),
         cells: batch.accepted.map((each) => each.cells),
         ids: batch.accepted.map((each) => each.id),
         shown: batch.accepted.map((each) => ({

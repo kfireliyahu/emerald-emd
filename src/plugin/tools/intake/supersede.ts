@@ -46,10 +46,10 @@ function supersedeMutation(name: string, id: string | undefined): Mutation<Super
           unknown: undefined,
         }
       }
-      const intakes = listIntakes(document.db, found.declaration.name)
+      const intakes = listIntakes(document.db, found.format.declaration.name)
       const chosen = id === undefined ? undefined : intakes.find((one) => one.id === id)
       return {
-        declaration: found.declaration,
+        declaration: found.format.declaration,
         blocked: undefined,
         intakes,
         chosen,

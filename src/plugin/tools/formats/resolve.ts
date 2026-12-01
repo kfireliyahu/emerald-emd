@@ -90,5 +90,5 @@ export function withFormat<T extends string | Promise<string>>(
   work: (declaration: FormatDeclaration) => T,
 ): string | T {
   const resolved = document.format(name)
-  return 'refusal' in resolved ? resolved.refusal : work(resolved.declaration)
+  return 'refusal' in resolved ? resolved.refusal : work(resolved.format.declaration)
 }

@@ -73,13 +73,13 @@ function readersMutation(name: string, changes: ReaderChanges): Mutation<Readers
           unknown: [],
         }
       }
-      const readers = listReaders(document.db, found.declaration.name)
+      const readers = listReaders(document.db, found.format.declaration.name)
       const byId = new Map(readers.map((each) => [readerId(each), each]))
       const unknown = [...changes.rename.map((each) => each.reader), ...changes.forget].filter(
         (id) => !byId.has(id),
       )
       return {
-        declaration: found.declaration,
+        declaration: found.format.declaration,
         blocked: undefined,
         readers,
         renames: changes.rename.flatMap((each) => {

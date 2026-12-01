@@ -285,7 +285,7 @@ function nestedOf(
   if (deeper !== undefined) throw new ToolInputError(NEST_ONE_LEVEL(name))
   const resolved = context.resolve(name)
   if ('refusal' in resolved) throw new ToolInputError(resolved.refusal)
-  const child = resolved.declaration
+  const child = resolved.format.declaration
   const via = linkBack(child, parent, formats, named)
   if (nest.columns?.includes(via) === true) {
     throw new ToolInputError(
@@ -321,7 +321,7 @@ export function exportRows(db: Database, ask: ExportAsk, given: ExportContext): 
   const context: Required<ExportContext> = { on: given.on, resolve: given.resolve ?? ((name) => declaredFormat(db, name)) }
   const resolved = context.resolve(ask.format)
   if ('refusal' in resolved) return err(resolved.refusal)
-  const declaration = resolved.declaration
+  const declaration = resolved.format.declaration
   try {
     const formats = listFormats(db)
     const order = ask.order ?? labelColumn(declaration)?.name

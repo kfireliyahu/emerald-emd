@@ -49,7 +49,7 @@ function removeMutation(name: string, ids: readonly string[]): Mutation<RemovePl
           units: SEEDED_UNITS,
         }
       }
-      const declaration = resolved.declaration
+      const declaration = resolved.format.declaration
 
       const rows: StoredRow[] = []
       const refusals: Refused[] = []

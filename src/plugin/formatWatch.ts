@@ -98,8 +98,8 @@ export async function readFormats(path: string, formats: readonly string[]): Pro
         if ('refusal' in resolved) return { kind: 'problem', message: resolved.refusal }
         return {
           kind: 'rows',
-          columns: resolved.declaration.columns.map((column) => column.name),
-          rows: rowsOf(resolved.declaration, opened.value.db),
+          columns: resolved.format.declaration.columns.map((column) => column.name),
+          rows: rowsOf(resolved.format.declaration, opened.value.db),
         }
       } catch (error) {
         return { kind: 'problem', message: `Cannot read ${format} in ${path}: ${errorText(error)}` }

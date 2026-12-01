@@ -392,7 +392,7 @@ function proposalsIn(
   const proposals: Proposal[] = []
   const refusals: string[][] = []
   for (const ref of refs) {
-    const row = readRow(document.db, inbox.declaration, ref.id)
+    const row = readRow(document.db, inbox.format.declaration, ref.id)
     if (row === undefined) {
       refusals.push([`inbox ${ref.id}`, 'No `inbox` row has this id; `format_rows inbox match:{state:new}` prints them.'])
       continue
@@ -479,7 +479,7 @@ const OPENED_ON = 'opened_on'
  */
 function declares(document: Document, format: string, column: string): boolean {
   const found = resolveWritable(document, format)
-  return !('refusal' in found) && found.declaration.columns.some((each) => each.name === column)
+  return !('refusal' in found) && found.format.declaration.columns.some((each) => each.name === column)
 }
 
 /** The one row of a format whose `ref` is this, or why not. */
@@ -561,9 +561,9 @@ function landingSteps(
   const unitFormat = resolveWritable(document, 'unit')
   if ('refusal' in unitFormat) return { blocked: paragraphs(unitFormat.refusal, NO_PACK), steps: [] }
   const milestoneFormat = resolveWritable(document, 'milestone')
-  const milestones = 'refusal' in milestoneFormat ? undefined : milestoneFormat.declaration
+  const milestones = 'refusal' in milestoneFormat ? undefined : milestoneFormat.format.declaration
   const entryFormat = resolveWritable(document, 'review_entry')
-  const reviews = 'refusal' in entryFormat ? undefined : entryFormat.declaration
+  const reviews = 'refusal' in entryFormat ? undefined : entryFormat.format.declaration
 
   const read = proposalsIn(document, proposed)
   if (read.blocked !== undefined) return { blocked: read.blocked, steps: [] }
@@ -591,7 +591,7 @@ function landingSteps(
   const landedAs = new Map<string, { readonly ref: string; readonly decision: string | undefined }>()
 
   for (const landing of landings) {
-    const row = byRef(document, unitFormat.declaration, landing.unit)
+    const row = byRef(document, unitFormat.format.declaration, landing.unit)
     if (row === undefined) {
       refusals.push([landing.unit, 'No `unit` row has this ref.'])
       continue
@@ -759,7 +759,7 @@ function amendedEdits(document: Document, decisions: readonly Record<string, unk
   )
   const refs = new Map<string, string>()
   for (const name of named) {
-    const held = byRef(document, format.declaration, name) ?? readRow(document.db, format.declaration, name)
+    const held = byRef(document, format.format.declaration, name) ?? readRow(document.db, format.format.declaration, name)
     const ref = held === undefined ? undefined : textCell(held, 'ref')
     if (held !== undefined && ref !== undefined) {
       if (textCell(held, 'state') === 'live') refs.set(ref.toLowerCase(), ref)
@@ -981,7 +981,7 @@ function takeOverSteps(
   const refusals: string[][] = []
   const edits: Record<string, unknown>[] = []
   for (const ref of refs) {
-    const row = byRef(document, unitFormat.declaration, ref)
+    const row = byRef(document, unitFormat.format.declaration, ref)
     if (row === undefined) {
       refusals.push([ref, 'No `unit` row has this ref.'])
       continue
@@ -1040,9 +1040,9 @@ function claimSteps(
   if ('refusal' in units || 'refusal' in milestones) return { steps }
   const opening = new Map<string, string>()
   for (const ref of refs) {
-    const unit = byRef(document, units.declaration, ref)
+    const unit = byRef(document, units.format.declaration, ref)
     const linked = unit === undefined ? undefined : textCell(unit, 'milestone')
-    const milestone = linked === undefined ? undefined : readRow(document.db, milestones.declaration, linked)
+    const milestone = linked === undefined ? undefined : readRow(document.db, milestones.format.declaration, linked)
     const named = milestone === undefined ? undefined : textCell(milestone, 'ref')
     if (milestone === undefined || named === undefined || named === 'Later' || textCell(milestone, 'state') !== 'planned') continue
     opening.set(named.toLowerCase(), named)

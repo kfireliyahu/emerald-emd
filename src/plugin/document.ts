@@ -83,9 +83,10 @@ export class Document {
   ) {}
 
   /**
-   * A declared, readable, settled format by name, or the sentence that refuses
-   * it (`formatLookup.ts`, M67 U8). `declared` is the document's formats when
-   * the caller has them already.
+   * A declared, readable, settled format by name — a `Format`, its declaration
+   * and its columns together (M67 U19) — or the sentence that refuses it
+   * (`formatLookup.ts`, M67 U8). `declared` is the document's formats when the
+   * caller has them already.
    */
   format(name: string, declared?: readonly FormatDeclaration[]): Resolved {
     return resolve(this, name, declared)

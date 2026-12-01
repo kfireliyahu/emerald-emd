@@ -38,7 +38,7 @@ function deleteFormatMutation(name: string): Mutation<DeleteFormatPlan> {
       })
       const resolved = document.format(name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
-      const declaration = resolved.declaration
+      const declaration = resolved.format.declaration
       const owned = deleteFormatRefusal(declaration)
       if (owned !== undefined) return nothing(owned)
 

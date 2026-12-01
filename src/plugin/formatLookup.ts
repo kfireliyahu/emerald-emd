@@ -49,8 +49,8 @@ export function resolve(
   }
   const named = formatNamed(declared, name)
   if ('refusal' in named) return named
-  const plan = planFor(document.db, named.declaration)
-  if (!planIsSettled(plan)) return { refusal: unsettled(named.declaration, plan) }
+  const plan = planFor(document.db, named.format.declaration)
+  if (!planIsSettled(plan)) return { refusal: unsettled(named.format.declaration, plan) }
   return named
 }
 

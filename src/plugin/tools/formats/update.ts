@@ -82,7 +82,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
       if ('refusal' in resolved) {
         return { declaration: undefined, blocked: resolved.refusal, edits: [], refusals: [] }
       }
-      const declaration = resolved.declaration
+      const declaration = resolved.format.declaration
 
       const edits: Edit[] = []
       const refusals: Refused[] = []

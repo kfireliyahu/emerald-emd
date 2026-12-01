@@ -211,9 +211,9 @@ function dispatchText(document: Document, asked: readonly string[] | undefined):
     return 'This reads the development pack’s `unit` rows. Keep the pack in this document with `keep_packs` first.'
   }
   const decisions = document.format('decision')
-  const decisionDeclaration: FormatDeclaration | undefined = 'refusal' in decisions ? undefined : decisions.declaration
+  const decisionDeclaration: FormatDeclaration | undefined = 'refusal' in decisions ? undefined : decisions.format.declaration
 
-  const rows: readonly UnitRow[] = listRows(document.db, units.declaration)
+  const rows: readonly UnitRow[] = listRows(document.db, units.format.declaration)
   const byId = new Map(rows.map((row) => [row.id, row]))
   const byRef = new Map(rows.map((row) => [(text(row, 'ref') ?? '').toLowerCase(), row]))
   const decisionRows: readonly UnitRow[] = decisionDeclaration === undefined ? [] : listRows(document.db, decisionDeclaration)

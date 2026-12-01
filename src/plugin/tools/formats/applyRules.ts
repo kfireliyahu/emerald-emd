@@ -53,7 +53,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
     plan: (document) => {
       const resolved = document.format(name)
       if ('refusal' in resolved) return { blocked: resolved.refusal, plan: undefined }
-      const found = findRuleSet(listFormats(document.db), resolved.declaration, setName)
+      const found = findRuleSet(listFormats(document.db), resolved.format.declaration, setName)
       if (typeof found === 'string') return { blocked: found, plan: undefined }
       // What a rule set writes is the target's rows, so a pack's target is
       // the pack's to sort (D-269) — on its write, where the rules run by
@@ -62,7 +62,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
       if (locked !== undefined) return { blocked: locked, plan: undefined }
       return {
         blocked: undefined,
-        plan: planRuleSet(document.db, resolved.declaration, found.set, found.target),
+        plan: planRuleSet(document.db, resolved.format.declaration, found.set, found.target),
       }
     },
     describe: (plan) => plan.blocked ?? (plan.plan === undefined ? 'Nothing planned.' : rulePlanText(plan.plan, false)),
@@ -70,7 +70,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
       if (plan.blocked !== undefined || plan.plan === undefined) return plan.blocked ?? 'Nothing planned.'
       const resolved = document.format(name)
       if ('refusal' in resolved) return resolved.refusal
-      const done = applyRuleSet(document.db, resolved.declaration, plan.plan.set, plan.plan.target)
+      const done = applyRuleSet(document.db, resolved.format.declaration, plan.plan.set, plan.plan.target)
       return rulePlanText(done, true)
     },
   }
@@ -136,7 +136,7 @@ function applyFoundMutation(name: string, link: string): Mutation<FoundLinkPlan>
       // A link is a write of this format's rows, so a pack's is the pack's (D-269).
       const resolved = resolveWritable(document, name)
       if ('refusal' in resolved) return { blocked: resolved.refusal, plan: undefined }
-      const plan = planFoundLink(document.db, resolved.declaration, link)
+      const plan = planFoundLink(document.db, resolved.format.declaration, link)
       return typeof plan === 'string' ? { blocked: plan, plan: undefined } : { blocked: undefined, plan }
     },
     describe: (plan) =>
@@ -150,7 +150,7 @@ function applyFoundMutation(name: string, link: string): Mutation<FoundLinkPlan>
       if (plan.blocked !== undefined || plan.plan === undefined) return plan.blocked ?? 'Nothing planned.'
       const resolved = resolveWritable(document, name)
       if ('refusal' in resolved) return resolved.refusal
-      const done = applyFoundLink(document.db, resolved.declaration, link)
+      const done = applyFoundLink(document.db, resolved.format.declaration, link)
       return typeof done === 'string' ? done : foundPlanText(name, done, true)
     },
   }

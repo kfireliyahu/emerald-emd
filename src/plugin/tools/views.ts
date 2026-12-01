@@ -224,7 +224,7 @@ function judge(
   if (name === undefined) return { reason: '`format` names the format; only a dashboard takes none, for the document’s own.' }
   const resolved = document.format(String(name), declared)
   if ('refusal' in resolved) return { reason: resolved.refusal }
-  const declaration = resolved.declaration
+  const declaration = resolved.format.declaration
   // `sheet` was the table's name to a model until M43 U3 (D-451), and is still taken.
   const view = entry['view'] === 'sheet' ? 'table' : entry['view']
   if (typeof view !== 'string' || !(VIEWS as readonly string[]).includes(view)) {

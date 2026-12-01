@@ -8,12 +8,14 @@
  */
 
 import type { FormatDeclaration } from './declaration.ts'
+import { Format } from './format.ts'
 
-export type FormatNamed = { readonly declaration: FormatDeclaration } | { readonly refusal: string }
+/** The format, built here where it is read in (M67 U19, D-667), or the sentence refusing the name. */
+export type FormatNamed = { readonly format: Format } | { readonly refusal: string }
 
 export function formatNamed(declared: readonly FormatDeclaration[], name: string): FormatNamed {
   const declaration = declared.find((one) => one.name === name)
-  if (declaration !== undefined) return { declaration }
+  if (declaration !== undefined) return { format: Format.of(declaration) }
   return {
     refusal:
       declared.length === 0

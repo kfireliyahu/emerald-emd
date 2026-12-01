@@ -264,7 +264,7 @@ function judgeBlock(
   if (dashboard !== undefined && asked !== dashboard) return { reason: `${dashboard}’s dashboard holds ${dashboard}’s own views; ${name} would read ${asked}.` }
   const resolved = document.format(asked, declared)
   if ('refusal' in resolved) return { reason: resolved.refusal }
-  const declaration = resolved.declaration
+  const declaration = resolved.format.declaration
   const db = document.db
   const format = declaration.name
   const totalOnly = ['count', 'sum', 'match', 'search'].filter((key) => item[key] !== undefined)
