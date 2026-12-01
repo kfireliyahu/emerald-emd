@@ -18337,10 +18337,13 @@ milestone: M67
 scope: practice
 title: Old docs: the investment notes and replaced mockups gone, the argument archived, the decision log's index dropped, drifted claims fixed
 decision: D-665
-state: planned
+state: in_progress
 brief: "Maintainer's rulings, 2026-12-01 (decision 10), and D-665. Findings: `format_rows finding match:{ref:[MEM-16, MEM-17, MEM-18, MEM-19, MEM-20, MEM-21, MEM-22, MEM-23, MEM-24, ENV-10]}`.\n\n(1) Delete the notes on investments, removed by D-308 (MEM-18: f18-investments.md, about 190 lines of the ledger's 04-data-model.md, a section of plugin.md), keeping one line that names the migrations. (2) engine.md's answered section H and plugin.md's measurement history (MEM-19) go to the archive document U2 made, or to a committed docs/history/ folder beside it if prose fits a folder better than rows; say which; each note keeps a paragraph. The ledger roadmap's \"Parked\" opening is false since D-575 (MEM-17): fix it or archive the roadmap the same way. (3) D-665: drop the decision log's index table (MEM-16); `npm run docs:check` reads the decision rows instead of the index, and still fails when a `## D-xxx` entry has no row. (4) Delete the mockups of screens the redesign replaced (MEM-22, ENV-10; git keeps them); keep any a live screen still ports from, and say which. (5) Bring docs/04-data-model.md inside its budget (MEM-20), fix the decisions whose `affects` names gone files (MEM-23) and the drifted claims (MEM-24). (6) The notes nothing links to (MEM-21): onto-formats.md goes to the archive; page-recording*.md stays as it is (the maintainer, 2026-12-01).\n\nEach finding taken: state `done` with an `outcome`."
 files: "docs/09-decision-log.md\nscripts/docs-check.mjs\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/README.md"
 blocks: ["M67 U2"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "docs/09-decision-log.md\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/\ndocs/mockups/\ndocs/04-data-model.md\nscripts/docs-check.mjs"
 
 ### M67 U4
