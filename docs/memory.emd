@@ -20029,9 +20029,12 @@ report: M66 U3 built at 71f7576 on conversation-gaps. format_rows' 'No … rows 
 milestone: M66
 scope: plugin
 title: Rows changed since a point: since the last commit when the document is in git, otherwise since a copy a session names
-state: planned
+state: in_progress
 brief: "To write a commit message or close a sitting, the session relied on its own memory of what it had touched. Emerald says when each format last changed (D-462) but not which rows.\n\nThe maintainer chose both: one read-only tool (or an argument of an existing one, whichever keeps the surface smaller; say which and why) that answers, per format, the rows added, changed (with the columns that changed, as a short before-and-after) and removed, between the document now and an earlier version. The earlier version is the last git commit when the document sits in a git repository (`git show HEAD:<path>`, run locally, no network, D-124), or any `.emd` the call names, such as one of Emerald's earlier copies. Rows are matched by each format's unique naming column, since a text document renews ids (say what happens for a format with none). No git, or the file not committed: the answer says so and names the other way.\n\nTests: added, changed and removed across two formats; a text and a bytes document; no repository; a format with no unique column. The answer scales with the changes, not the rows. Offline rule: running git is a local process; check the network tests still hold."
 files: "src/plugin/tools/changed.test.ts\nsrc/plugin/server.ts\nelectron/network.test.ts"
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: "src/plugin/tools/\nsrc/plugin/server.ts"
 
 ### M66 U5
