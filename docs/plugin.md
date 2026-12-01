@@ -638,7 +638,7 @@ own, which stay in `.claude/skills/` — `skills.test.ts` fails when a generic o
 unit, note, script or npm script of this repo's; since M56 U4 and U7 a newcomer's four — `read-a-file`,
 `what-looks-wrong`, `bring-in-a-plan` and `set-up-a-project` — the plugin's alone, under the same rule), and the plugin's
 manifest (M42 U4, below). A second host later is `hosts/<name>/`. A host reaches the server only through
-`src/plugin/host.ts` (and the shell's constants through `electron/bridge.ts`); nothing in `src/` or
+`src/plugin/host.ts` (and the shell's constants and copies through `electron/bridge.ts` and `electron/copies.ts`, D-710); nothing in `src/` or
 `electron/` imports from `hosts/`; `src/plugin/hostBoundary.test.ts` fails on either. This repo's own
 `.claude/` stays the configuration for developing Emerald.
 

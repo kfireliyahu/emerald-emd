@@ -679,6 +679,22 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Alternatives rejected.** Keeping the lenient reader for the ledger (two answers to one damaged value).
 
+## D-710 · 2026-12-01 · `src/` imports two files of the shell: `bridge.ts`, the contract, and `copies.ts`, a document's copies <a id="d-710"></a>
+
+**Context.** M67 U9, DUP-31: `electron/bridge.ts` was 1,335 lines, the IPC contract and, below it, the naming and sweeping of a document's copies — a named copy, the atomic write, the earlier copies in Emerald's folder and their sweep — which the plugin's backups and the renderer's desktop storage use too. The maintainer ruled the split, the rule widened to name the second file (2026-12-01).
+
+**Decision.** The copies are `electron/copies.ts`, moved without change; `bridge.ts` keeps the contract and imports `copies.ts` for types only. `src/` imports `bridge.ts` and `copies.ts` from the shell and nothing else, held by `src/shellSeam.test.ts` (a test may reach further: the menu's parity test reads the menu); a host reaches the shell through the same two (`src/plugin/hostBoundary.test.ts`). Widens D-127; the shell's reach into `src/core/hash.ts` (D-705) is `copies.ts`'s now.
+
+**Alternatives rejected.** The copies in `src/core/` (they name the shell's own folder and read `DOCUMENT_EXTENSION` from the contract). Leaving them in `bridge.ts` (a contract a reader has to page past six hundred lines of file naming to see).
+
+## D-711 · 2026-12-01 · No module imports itself round a loop: the shared piece moves below both, and a test fails on a new cycle <a id="d-711"></a>
+
+**Context.** M67 U9, DUP-25: twenty runtime import cycles — seventeen among the ledger's repositories around `splitPlanRepository` and `savingsRepository`, two in the engine (`declaration` ↔ `derived` ↔ `ddl`), one among the entry's views. An ES module cycle works until one of its imports is used while the modules load; then a reorder elsewhere fails with `undefined`.
+
+**Decision.** `scripts/import-cycles.mjs` walks `src/` and `electron/` over the imports that exist at run time (not `import type`, not all-`type` names, not `import()`), and `src/importCycles.test.ts` fails naming each cycle. They were broken by moves, no logic changed: the relinks a removal or a merge makes (`unaimBuckets`, `reaimBuckets`, `reaimBucketLink`, `unbasePlans`, `refileFixedExpenses`) are `relinkRepository.ts`, importing no other repository; the savings split is layered — goal rows, goal feeds, deposits, goal detail, then the reads across everything; `declaration.ts` keeps the shape and the names and `declarationProblems.ts` says what is wrong; a rollup's query is `rollupSql.ts`; `forgetIntakes` sits in `formatRepository.ts`, which calls it. Components that draw one another — a field, its control, a link's control and the form that makes a linked row — stay one file (`ui/formats/Field.tsx`).
+
+**Alternatives rejected.** `madge` through `npx` (a package fetched at check time, against D-124's offline rule, for what fifty lines over the TypeScript parser already in the tree do). An `import type` that hides a value. Passing a component through context to split a recursion (a rewrite, not a move).
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)
