@@ -9,7 +9,7 @@ import { createDatabase } from '../../db/database.ts'
 import { ok } from '@/core/result.ts'
 import { adoptFormat, listFormats, readFormat } from '../../repositories/formatRepository.ts'
 import { insertRows, listRows } from '../../repositories/formatRowRepository.ts'
-import { openEncoded } from '../../storage/encoding.ts'
+import { exportEncoded, openEncoded } from '../../storage/encoding.ts'
 import { formatRowsTool } from '@/plugin/tools/formats.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
 import {
@@ -595,8 +595,8 @@ describe('a decision names the files it makes wrong (M58 U4, D-569)', () => {
 
     const planned = planKeep(db, development)
     if (!planned.ok) throw new Error(planned.error)
-    expect(planned.value.completes).toEqual([{ format: 'decision', columns: ['affects'] }])
-    expect(planParts(planned.value, false)).toContain('completes decision with affects')
+    expect(planned.value.completes).toEqual([{ format: 'decision', columns: ['affects', 'amends'] }])
+    expect(planParts(planned.value, false)).toContain('completes decision with affects, amends')
 
     const kept = keepPack(db, development, NOW)
     if (!kept.ok) throw new Error(kept.error)
@@ -626,4 +626,86 @@ describe('a decision names the files it makes wrong (M58 U4, D-569)', () => {
     expect(again.value.completes).toEqual([])
     db.close()
   })
+})
+
+describe('a decision names the decisions it amends (M66 U5, D-658)', () => {
+  const found = packById('development')
+  if (found === undefined) throw new Error('no development pack')
+  const development: PackDescription = found
+
+  it('declares amends as an optional list of decisions, beside supersedes', () => {
+    const decision = formats().find((each) => each.name === 'decision')
+    const amends = decision?.columns.find((each) => each.name === 'amends')
+    expect(amends).toMatchObject({ type: 'links', target: 'decision', required: false })
+    expect(decision?.columns.find((each) => each.name === 'supersedes')).toMatchObject({ type: 'link', target: 'decision' })
+  })
+
+  for (const encoding of ['text', 'sqlite'] as const) {
+    it(`carries a ${encoding} document made before it forward with its rows, and it takes amends after`, async () => {
+      // The build before this one: `decision` without `amends`, at the language before `links`.
+      const made = await createDatabase()
+      const kept = keepPack(made, development, NOW)
+      if (!kept.ok) throw new Error(kept.error)
+      const current = readFormat(made, 'decision')
+      if (current === undefined) throw new Error('no decision')
+      adoptFormat(made, { ...current, language: 13, columns: current.columns.filter((each) => each.name !== 'amends') }, NOW)
+      const before = readFormat(made, 'decision')
+      if (before === undefined) throw new Error('no decision')
+      expect(before.columns.some((each) => each.name === 'amends')).toBe(false)
+      const [one] = insertRows(made, before, [
+        { ref: 'D-1', date: '2026-01-02', milestone: 'M1', scope: 'api', title: 'One', question: 'Q?', answer: 'A.', state: 'live' },
+      ])
+      insertRows(made, before, [
+        { ref: 'D-2', date: '2026-01-03', milestone: 'M1', scope: 'api', title: 'Two', question: 'Q?', answer: 'A.', state: 'live', supersedes: one ?? null },
+      ])
+      const saved = await exportEncoded(made, encoding)
+      made.close()
+      if (!saved.ok) throw new Error(saved.error)
+
+      // It opens on this build with its rows, and keeping the pack again completes it.
+      const { db } = await openEncoded(saved.value)
+      const planned = planKeep(db, development)
+      if (!planned.ok) throw new Error(planned.error)
+      expect(planned.value.completes).toEqual([{ format: 'decision', columns: ['amends'] }])
+      const again = keepPack(db, development, NOW)
+      if (!again.ok) throw new Error(again.error)
+      const after = readFormat(db, 'decision')
+      if (after === undefined) throw new Error('no decision')
+      expect(after.columns.map((each) => each.name)).toContain('amends')
+      const byRef = (rows: ReturnType<typeof listRows>) => new Map(rows.map((row) => [String(row.cells['ref']), row] as const))
+      const held = byRef(listRows(db, after))
+      expect(held.get('D-2')?.cells['supersedes']).toBe(held.get('D-1')?.id)
+      const idOf = (ref: string): string => {
+        const id = held.get(ref)?.id
+        if (id === undefined) throw new Error(`no ${ref}`)
+        return id
+      }
+
+      // A later decision amends both, and the list survives a save in the same encoding.
+      insertRows(db, after, [
+        {
+          ref: 'D-3',
+          date: '2026-01-04',
+          milestone: 'M1',
+          scope: 'api',
+          title: 'Three',
+          question: 'Q?',
+          answer: 'A.',
+          state: 'live',
+          amends: [idOf('D-1'), idOf('D-2')],
+        },
+      ])
+      const resaved = await exportEncoded(db, encoding)
+      db.close()
+      if (!resaved.ok) throw new Error(resaved.error)
+      const reopened = await openEncoded(resaved.value)
+      const decision = readFormat(reopened.db, 'decision')
+      if (decision === undefined) throw new Error('no decision')
+      const rows = byRef(listRows(reopened.db, decision))
+      expect(rows.get('D-3')?.cells['amends']).toEqual([rows.get('D-1')?.id, rows.get('D-2')?.id])
+      expect(rows.get('D-1')?.cells['amends'] ?? []).toEqual([])
+      expect(planKeep(reopened.db, development)).toMatchObject({ ok: true, value: { completes: [] } })
+      reopened.db.close()
+    })
+  }
 })

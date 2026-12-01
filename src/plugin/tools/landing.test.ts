@@ -186,6 +186,56 @@ describe('land_units (M47 U3)', () => {
   })
 })
 
+describe('a landed decision that amends others marks them amended (M66 U5, D-658)', () => {
+  it('sets each live decision it amends to amended, leaves a superseded one, and says so in the diff', async () => {
+    const path = await memoryOnDisk('text')
+    const earlier = { date: '2026-10-01', milestone: 'M47', scope: 'engine', question: 'Q?', answer: 'A.' }
+    await recordFormatRowsTool.run(
+      {
+        path,
+        format: 'decision',
+        rows: [
+          { ...earlier, ref: 'D-1', title: 'One', state: 'live' },
+          { ...earlier, ref: 'D-2', title: 'Two', state: 'superseded' },
+          { ...earlier, ref: 'D-3', title: 'Three', state: 'live' },
+        ],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    const amending = { ...DECISION, amends: ['D-1', 'D-2'] }
+    const dry = await landUnitsTool.run({ path, units: [landing({ decisions: [amending] })], commit: false }, NO_CLIENT)
+    expect(dry).toContain('## decision amended')
+    expect(dry.indexOf('## decision amended')).toBeGreaterThan(dry.indexOf('## decision'))
+
+    const done = await landUnitsTool.run({ path, units: [landing({ decisions: [amending] })], commit: true }, NO_CLIENT)
+    expect(done).toContain('1 row of Decision changed')
+    const rows = new Map((await rowsOf(path, 'decision')).map((row) => [row.cells['ref'], row] as const))
+    expect(rows.get('D-1')?.cells['state']).toBe('amended')
+    expect(rows.get('D-2')?.cells['state']).toBe('superseded')
+    expect(rows.get('D-3')?.cells['state']).toBe('live')
+    expect(rows.get('D-461')?.cells).toMatchObject({ state: 'live', amends: [rows.get('D-1')?.id, rows.get('D-2')?.id] })
+  })
+
+  it('takes one name as well as a list, and marks nothing when a decision amends nothing', async () => {
+    const path = await memoryOnDisk('sqlite')
+    await recordFormatRowsTool.run(
+      {
+        path,
+        format: 'decision',
+        rows: [{ ref: 'D-1', date: '2026-10-01', milestone: 'M47', scope: 'engine', title: 'One', question: 'Q?', answer: 'A.', state: 'live' }],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    const plain = await landUnitsTool.run({ path, units: [landing()], commit: false }, NO_CLIENT)
+    expect(plain).not.toContain('## decision amended')
+    await landUnitsTool.run({ path, units: [landing({ decisions: [{ ...DECISION, amends: 'D-1' }] })], commit: true }, NO_CLIENT)
+    const one = (await rowsOf(path, 'decision')).find((row) => row.cells['ref'] === 'D-1')
+    expect(one?.cells['state']).toBe('amended')
+  })
+})
+
 describe('claim_units (M47 U3)', () => {
   it('takes a list of planned units, and refuses all of it when one is taken', async () => {
     const path = await memoryOnDisk('text')

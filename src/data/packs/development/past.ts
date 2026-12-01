@@ -10,7 +10,7 @@ import type { PackPast } from '../past.ts'
 
 export const DEVELOPMENT_PAST: PackPast = {
   notes: {
-    decision: ['bfcb631c', '48850fbe', '56d447c8', '0b148025'],
+    decision: ['bfcb631c', '48850fbe', '56d447c8', '0b148025', '0c1bdcc3'],
     inbox: ['7dec8a8d', '3e98d801', 'ebddaacc', 'cb4d2a3b', 'e46e8f35', 'e6292d58', '3ee14562', '8de904c3', 'fb036da3'],
     milestone: ['42ff3e1e', 'f66c5f53', '2efff3bf'],
     open_question: ['1cc7a401', 'e278a436', 'd592b597'],
@@ -20,6 +20,7 @@ export const DEVELOPMENT_PAST: PackPast = {
   // Every column note, from the pack's git history on 2026-11-03 (M52 F4).
   columns: {
     'decision.affects': ['b8ee2c80'],
+    'decision.amends': ['48f0d243'],
     'decision.answer': ['8e4e7e80'],
     'decision.date': ['9e498fd9', 'b14a03d4'],
     'decision.milestone': ['7c4702d7', 'e363ce4a'],
@@ -27,7 +28,7 @@ export const DEVELOPMENT_PAST: PackPast = {
     'decision.ref': ['9453d3fd', 'd61a9f5d'],
     'decision.scope': ['2170d001', '623f7d09'],
     'decision.state': ['7ca40eb4', '92347201'],
-    'decision.supersedes': ['7e2802e2', 'ec211cc2'],
+    'decision.supersedes': ['7e2802e2', 'ec211cc2', '6b8107b6'],
     'decision.title': ['4ecb9d71', 'cd143772'],
     'inbox.about': ['a3aa6168', 'a90e4378'],
     'inbox.answered_by': ['638a9fcc'],
@@ -76,6 +77,7 @@ export const DEVELOPMENT_PAST: PackPast = {
     'unit.undone_by': ['0938b887', '17e3fa18'],
   },
   views: {
+    'decision entry amends': [null, 'header'],
     'decision entry answer': ['markdown', null],
     'decision entry milestone': ['header', null],
     'decision entry question': ['markdown', null],

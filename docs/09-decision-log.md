@@ -543,6 +543,7 @@ written out here.
 | D-644 | 2026-11-26 | A side panel's width is the reader's: its inner edge drags, steps with ← and → and goes back to its default on a double-click; the width is a preference of the machine (`localStorage`, never the document), one for every side panel and one for the wealth lists' pane; between a floor of 360px and a ceiling of half the window | M64 |
 | D-645 | 2026-11-26 | Closing a goal that still holds money asks, at its Close, whether the money was spent: spent, `closeGoal` records the withdrawal of what it holds in each holding (a typed money-out row whose why is *spent on the goal*) and closes it in one write, undoable; not spent, it closes and the money stays held; a goal's panel takes money out beside money in; `close_goals` is the conversation's half | M64 |
 | D-646 | 2026-11-26 | A screen fills the window's width: no page frame, board, roadmap, table, form grid or chart is held narrow by a fixed cap; prose alone keeps its measure, and a chart is drawn at the width it is shown | M64 |
+| D-658 | 2026-12-01 | A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -949,6 +950,34 @@ the dashboard's helpers in `src/ui/formats/dashboard.ts` and the refusals of `ma
 **Rejected.** Keeping the Add on the table alone (switching views lost the one action the format
 asks for). A per-view toolbar of its own (three looks for one job). Importing `MessageKey` into the
 domain (the boundary forbids it, and a literal key type checks the same at the call).
+
+## D-658 · 2026-12-01 · A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` <a id="d-658"></a>
+
+**Context.** M66 U5. A decision that changed part of earlier ones said so in prose (*Amended by
+D-x* in their answers), so finding what one amended was a text search, and the amended row's state
+was set by hand. `supersedes` held one decision, and its note said *replaces or amends*.
+
+**Decision.**
+
+1. **`amends: → [decision]`** on the development pack's `decision`: optional, a `links` list, so a
+   decision amending three earlier ones names all three. `supersedes` stays a single link and now
+   means *replaced whole*; its note and the format's notes say which is which.
+2. **A document made before it carries forward** (D-276, D-443, D-576): keeping the pack again
+   completes its `decision` with `amends` at the format's language (14, the first with `links`),
+   its rows kept. `pack.test.ts` proves it in both encodings, and `docs/memory.emd` is kept with
+   this build's pack. The decision entry shows `amends` in its header line beside `supersedes`.
+3. **Landing sets the state.** `land_units`' decisions take `amends` as any column, and each decision
+   it names that is `live` goes to `amended`, a step of its own after the decisions are written, so
+   the diff says so (`## decision amended`). One already `amended` or `superseded` is left: a
+   decision that amends a superseded one does not bring it back. Written through
+   `record_format_rows` directly, nothing changes state: that stays the writer's.
+
+**Rejected.** Making `supersedes` a list and reading *amended* off the state alone: one column
+would mean two things again. Setting the state on every write of `amends`, not only a landing: the
+pack carries no code that writes, and a landing is the one place the pack's own tool writes
+decisions.
+
+**Not in this unit.** Rewriting this project's past *Amended by* prose into links.
 
 ## Related
 

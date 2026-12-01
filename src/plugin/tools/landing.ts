@@ -684,6 +684,10 @@ function landingSteps(
   // decision, the review entry its unit.
   const steps: Step[] = []
   if (decisions.length > 0) steps.push(stepOf('decision', decisions.length, recordMutation('decision', decisions)))
+  const amended = amendedEdits(document, decisions)
+  if (amended.length > 0) {
+    steps.push(stepOf('decision amended', amended.length, updateMutation('decision', amended)))
+  }
   steps.push(stepOf('unit', edits.length, updateMutation('unit', edits)))
   if (entries.length > 0) steps.push(stepOf('review_entry', entries.length, recordMutation('review_entry', entries)))
   if (accepted.length > 0) {
@@ -716,6 +720,43 @@ function landingSteps(
     steps.push(stepOf('inbox', applied.length, updateMutation('inbox', applied)))
   }
   return { steps, ...(stillOpen.length === 0 ? {} : { after: stillOpen.join('\n\n') }) }
+}
+
+/**
+ * **A decision that amends others marks them** (M66 U5, D-658): each one a new
+ * decision names in `amends` goes from `live` to `amended`, the step after the
+ * decisions are written, so the diff says so. One already `amended` or
+ * `superseded` is left as it is, and a name no row has is left to the decision
+ * step, which refuses it. A decision of the same landing is found by its ref.
+ */
+function amendedEdits(document: OpenDocument, decisions: readonly Record<string, unknown>[]): Record<string, unknown>[] {
+  const named = decisions.flatMap((each) => namesIn(each['amends']))
+  if (named.length === 0) return []
+  const format = resolveWritable(document, 'decision')
+  if ('refusal' in format) return []
+  const landing = new Map(
+    decisions
+      .filter((each) => typeof each['ref'] === 'string')
+      .map((each) => [String(each['ref']).toLowerCase(), each] as const),
+  )
+  const refs = new Map<string, string>()
+  for (const name of named) {
+    const held = byRef(document, format.declaration, name) ?? readRow(document.db, format.declaration, name)
+    const ref = held === undefined ? undefined : textCell(held, 'ref')
+    if (held !== undefined && ref !== undefined) {
+      if (textCell(held, 'state') === 'live') refs.set(ref.toLowerCase(), ref)
+      continue
+    }
+    const fresh = landing.get(name.toLowerCase())
+    if (fresh !== undefined && (fresh['state'] ?? 'live') === 'live') refs.set(name.toLowerCase(), String(fresh['ref']))
+  }
+  return [...refs.values()].map((ref) => ({ where: { ref }, expect: { state: 'live' }, values: { state: 'amended' } }))
+}
+
+/** The names an `amends` holds: one, or a list of them. */
+function namesIn(value: unknown): readonly string[] {
+  const all = Array.isArray(value) ? value : [value]
+  return all.filter((each): each is string => typeof each === 'string' && each.trim() !== '').map((each) => each.trim())
 }
 
 /** One open review entry: its id, what to do and what should happen. */
