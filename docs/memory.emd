@@ -5407,6 +5407,15 @@ answer: As wide as the window leaves it beside the rail and any side panel: page
 state: live
 affects: "src/ui/formats/LinkViews.tsx\nsrc/ui/formats/EntryView.tsx\nsrc/ui/formats/InputView.tsx\nsrc/ui/formats/ListView.tsx\nsrc/ui/debts/BalanceLine.tsx\nsrc/ui/funds/BalanceChart.tsx\nsrc/ui/theme/tokens.css"
 
+### D-657
+date: 2026-12-01
+milestone: M66
+scope: engine
+title: A variant is one format with a kind column and the columns each kind requires, already enforced; Emerald names and teaches it and writes a row's children in one call, and builds no new concept for it
+question: Another project's session found no variants (one kind of thing in several kinds, each with its own fields) and moved that structure into code. Should the engine get variants as a new concept?
+answer: No. A format with an enum `kind` column and `x is required only when kind is A` claims is a variant: the database refuses a row of one kind carrying another's fields or missing its own. What was missing is that nobody could find it, and that a row and its child rows take two calls. So the guide, the declare-a-format skill and `formats` name the pattern as variants, and `record_format_rows` takes a row's children inline, as `export_format_rows` folds them in (D-603). A form showing only the chosen kind's fields waits on M65. Rejected: a variant type in the declaration language (a second way to say what claims already say).
+state: live
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -7543,6 +7552,12 @@ title: A redesign: every screen easy to read and to use, the ledger first, then 
 goal: Every screen tells a newcomer what it is for and lets them do its main jobs without explanation. The look is impressive: minimal but nice to the eye, with well-thought ways of showing data, never confusing. The ledger goes first and is no longer parked: its month adds up the way a person reads it (U1, D-607), and each of its screens is rebuilt in the new direction. The engine's screens follow in the same direction. The figures behind the screens stay; only how they are shown changes, apart from U1. Maintainer's answers, 2026-11-25 (D-606, D-608): a redesign, not a review against the old rules, so the old look is evidence and may be replaced; screens are designed for someone opening the ledger for the first time (the second person of M59); what leaves a screen moves one click behind the thing it explains, so nothing is lost; the engine follows the ledger in this milestone. Tools come first: a synthetic year in place of any real document, because no session reads his own files any more (U16, D-608); a contact sheet and density measures (U2); a data display kit and a specimen page (U4); and an Impeccable finish review checking taste in each unit. The session picks the direction (U3). His one look is the real Home in the app (U5, STOP): if he likes it, the rest runs without him. Unlike M54, which reviewed against the 73 ui rules and parked the ledger's findings: this starts from what each screen is for, can remove, is measured for density, and writes its skill from the first rebuilt screen.
 state: closed
 position: 376
+
+### M66
+title: Small edits and quiet answers: what a long session spent going around the tools
+goal: Another project kept its memory in a development-pack document through a long session and reported where it went around Emerald (inbox 2026-12-01, kept without that project's names or content). Checked against the code: a change to part of a field means resending the whole field, so the session edited the text-stored document with a script, where nothing checks the write; every write and export repeats notices that say nothing new; a filter that misses says nothing about the near value; nothing says which rows changed since a point; amendments between decisions are prose. Its claim that Emerald has no variants was half wrong: one format with a kind column and `x is required only when kind is A` already holds them, and the session never found it (D-657). M66 closes those: a write that changes part of a field, quieter answers, near-miss hints, rows changed since a point, an amends link on decisions, and variants named, taught and written with their children in one call. Runs on the branch conversation-gaps, off main; main is untouched until the maintainer merges it. The form showing only a kind's fields waits on M65, which works on the same forms.
+state: planned
+position: 382
 
 <!-- emerald: open_question.format.md -->
 ---
@@ -19913,6 +19928,61 @@ commit: 20cc5c5
 paths: "src/ui/screens/Plan.tsx\nsrc/ui/plan/\nsrc/ui/fixed/"
 report: Plan rebuilt as the report (D-621). The answer first: net pay and what the bills take first in one lede sentence that says whether every shekel has a job; to split as the one display figure; a waiting strip (record this month's deposit or payment, charges that look like bills, money with no job, no net pay); net pay and cushion tiles that open their panels; the split's bar (no gradients, whole-unit labels, Esc cancels a drag) over each bucket as a PlanAgainst meter against the month held against, in two columns; the bills as a data table with the role a popover in place. Side panel: a bucket's editor (name, for, how much, keep size, counts as, up/down, split, remove asking at its button with Keep focused and Esc scoped), a bill's form (with It ended and Stop tracking asking at its button), net pay's basis, the cushion, the bill candidates, the plan's months, a new bucket. Plan delete asks in a popover at the menu button naming the plan. Probe: 779->272 words, 4->7 blocks, 117->31 actions, 5->0 primaries, 10->7 type sizes, 15 colours (16 dark), 3.5->2.4 windows, 0 under AA, light/dark/Hebrew; budget exits 0. Kit: PlanAgainst gains optional line fields mark and unknown only. Found, not changed: the shell's waiting notice and Button size sm draw 13px, off the ramp, and cost every non-Home route one of its seven type sizes. Not done: the bar does not mirror in Hebrew (it never did); unmeasured buckets are counted, not named.
 
+### M66 U1
+milestone: M66
+scope: plugin
+title: Part of a field: add to its end, replace one passage, add or remove one item of a list
+state: planned
+brief: "The gap that sent another project's session around the tool: `update_format_rows` replaces a whole value, so adding a sentence to a 2,000-character field means reading it and sending all of it back, and the answer prints the field whole, before and after. The session edited the text-stored document with a script instead, where nothing checks the write.\n\nBuild, on `update_format_rows`, beside `values` in each edit: `append` (column to text added to the end of a text column; say how it joins, a space or a new line, and choose the plainer), `replace` (column to `{from, to}`: refused unless `from` occurs exactly once, the refusal saying how many times it does; an optional count for several), and for a list column `add` and `remove` (members, as `values` would take them; adding one already there and removing one absent are refusals that say so, never silent). Every one checked like any write (types, enum members, links, claims, `expect`), the batch whole or nothing. The answer shows only the changed passage with a little context either side, never the whole field twice. A text-stored document and a bytes document behave the same.\n\nTests: each operation in both encodings; a `from` matching zero and two times refused; a claim broken by an append refuses the batch; the answer's size does not grow with the field's length. The tool's description says when to use which, in one sentence each. Parity (D-227): a person edits part of a field on the screen already, so no screen half is owed; check `src/parity.test.ts` agrees."
+files: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/parity.test.ts"
+paths: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts"
+
+### M66 U2
+milestone: M66
+scope: plugin
+title: Quiet answers: an export names what it wrote, and the notes about ids and backups are said once per conversation
+state: planned
+brief: "Over a long session the same text came back thousands of times: every write to a text-stored document ends with the paragraph about ids ending with the call; every committed write ends with where the backup went and how many were pruned; a saved-exports run prints a line for every file, current or not (19 lines when 2 changed).\n\nThe maintainer chose: once per conversation. The server process is the conversation: the first write in a process says the ids paragraph and the backup note in full, later ones say nothing of either, unless something differs (a backup failed or was refused, copies of a gone document swept, the encoding changed). A refusal still says where the earlier copies are. The every-saved-export answer names each file written or refused, then one line: N already current. The command line `export` keeps its own output, and decide whether it takes the same summary (a person at a terminal reads it once).\n\nTests: two writes in one process, the second without either note; a refused write still points at the copies; an export of 19 files with 2 changed answers in 3 lines. Keep `check: true` listing what differs."
+files: "src/plugin/write.ts\nsrc/plugin/backup.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts"
+paths: "src/plugin/write.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts\nsrc/plugin/tools/formats.ts"
+
+### M66 U3
+milestone: M66
+scope: plugin
+title: A filter that matches nothing names the near values
+state: planned
+brief: "`format_rows unit match:{ref:\"U1\"}` answers `No unit rows match` while `M32 U1` exists, and the session concludes the row is missing. When an exact `match` on a text, enum or link column finds no row, the answer names up to five values that column holds that contain the asked value, end with it, or differ only in spacing or punctuation (`M32 U1`, `D-657` for `D657`), and the call that would find them. Same for `where` in `update_format_rows` and `delete_format_rows`, whose refusal today says no row. Under a `search` that finds nothing, nothing new. Never a fuzzy guess that names an unrelated row: no edit distance across words.\n\nTests: the three near kinds; a miss with nothing near says what it says today; a link column's near value is the linked row's name. The text stays one or two lines."
+files: src/plugin/tools/formats.ts
+paths: src/plugin/tools/formats.ts
+
+### M66 U4
+milestone: M66
+scope: plugin
+title: Rows changed since a point: since the last commit when the document is in git, otherwise since a copy a session names
+state: planned
+brief: "To write a commit message or close a sitting, the session relied on its own memory of what it had touched. Emerald says when each format last changed (D-462) but not which rows.\n\nThe maintainer chose both: one read-only tool (or an argument of an existing one, whichever keeps the surface smaller; say which and why) that answers, per format, the rows added, changed (with the columns that changed, as a short before-and-after) and removed, between the document now and an earlier version. The earlier version is the last git commit when the document sits in a git repository (`git show HEAD:<path>`, run locally, no network, D-124), or any `.emd` the call names, such as one of Emerald's earlier copies. Rows are matched by each format's unique naming column, since a text document renews ids (say what happens for a format with none). No git, or the file not committed: the answer says so and names the other way.\n\nTests: added, changed and removed across two formats; a text and a bytes document; no repository; a format with no unique column. The answer scales with the changes, not the rows. Offline rule: running git is a local process; check the network tests still hold."
+files: "src/plugin/tools/changed.test.ts\nsrc/plugin/server.ts\nelectron/network.test.ts"
+paths: "src/plugin/tools/\nsrc/plugin/server.ts"
+
+### M66 U5
+milestone: M66
+scope: plugin
+title: A decision amends others: an `amends` link on the development pack's decision
+state: planned
+brief: "A decision that changes earlier ones says so in prose (\"Amended by D-x\" in their answers), so finding what one amended is a text search, and the amended row's state is set by hand. `supersedes` exists, for a decision that replaces another whole.\n\nAdd `amends: → [decision]` to the development pack's `decision` format. A document made before it opens and carries forward with its rows (D-276, D-443, D-576), with the test, in both encodings. The pack's views and `start_here`'s column line follow (`pack.test.ts` prints the new table). `land_units`' decisions take `amends` too. Decide, and say in the report, whether landing a decision that amends another sets that one's state to `amended`; if it does, say it in the answer.\n\nNot in this unit: rewriting this project's own past \"amended by\" prose into links."
+files: "src/data/packs/development/formats\nsrc/data/packs/development/pack.test.ts\nsrc/plugin/tools/landing.ts"
+paths: src/data/packs/development/
+
+### M66 U6
+milestone: M66
+scope: engine
+title: Variants named and taught, and a row written with its children in one call
+decision: D-657
+state: planned
+brief: "D-657: a variant is one format with an enum `kind` column and `x is required only when kind is A` claims, which the engine already enforces. Another project's session never found it and moved the structure into code, and writing a row with its child rows takes two calls.\n\n(1) Named: the guide, the declare-a-format skill (both copies) and the server's instructions say *variants* and show the pattern with a neutral example. `formats` with a `format` that has such claims prints, per member of the kind, the columns it requires. (2) Written in one call: `record_format_rows` takes a row's children inline, mirroring `export_format_rows`' `nest` (D-603): the child format, its link back read off the graph and refused when there are two, one level, the whole batch checked and applied or none of it. Child rows are counted toward the batch limit.\n\nTests: a kind's required column missing and another kind's column filled both refused, through the tool; a parent and three children in one call, in both encodings; a child that fails refuses the parent too. Not here: the form showing only the chosen kind's fields, which waits on M65."
+files: "src/domain/format/constraint.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/tools/exportRows.ts\n.claude/skills/declare-a-format/SKILL.md\nhosts/claude/skills/declare-a-format/SKILL.md\nsrc/plugin/tools/guide.ts"
+paths: "src/plugin/tools/formats.ts\n.claude/skills/declare-a-format/\nhosts/claude/skills/declare-a-format/\nsrc/plugin/tools/guide.ts"
+
 <!-- emerald: views.md -->
 ---
 emerald: views
@@ -20064,12 +20134,12 @@ title: line
 emerald: changed
 ---
 
-decision: 2026-11-26
+decision: 2026-12-01
 finding: 2026-10-22
 inbox: 2026-11-26
-milestone: 2026-11-26
+milestone: 2026-12-01
 open_question: 2026-11-26
 review_entry: 2026-11-26
 rule: 2026-11-26
 term: 2026-11-23
-unit: 2026-11-26
+unit: 2026-12-01
