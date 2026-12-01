@@ -1000,7 +1000,7 @@ function free(taken: ReadonlySet<string>, base: string): string {
  * computed are the same place.
  */
 export function foldNames(
-  source: FormatDeclaration,
+  source: Format,
   declarations: readonly FormatDeclaration[],
 ): readonly FormulaName[] {
   const usable = (type: ColumnType): boolean =>
@@ -1008,7 +1008,7 @@ export function foldNames(
   const own = source.columns
     .filter((each) => usable(each.type))
     .map((each) => ({ name: each.name, says: each.type as string }))
-  const worked = (source.derived ?? []).map((each) => ({ name: each.name, says: 'computed' }))
+  const worked = (source.declaration.derived ?? []).map((each) => ({ name: each.name, says: 'computed' }))
   const hopped = source.columns.flatMap((link) => {
     if (link.type !== 'link') return []
     const target = declarations.find((each) => each.name === link.target)

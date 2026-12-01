@@ -142,6 +142,7 @@ import { ApplyRulesPlan } from '../formats/ApplyRulesPlan.tsx'
 import { atItsField, entryMeasures, type EntryProblem, foldedVerdicts, joined, linkedRows, rowName, spoken } from '../formats/entryMeasures.ts'
 import { cellsToPutRight, EMPTY_FOOT, FOOT_ROWS, type FootProblem, type FootState, nextGroup } from '../formats/foot.ts'
 import { boardData, clockNow, type ImportedShape, PAGE, rollupAsked, type Shaping, sortOf } from '../formats/sheetData.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A format's rows, on the format's own screen** — M20 U1
@@ -312,7 +313,7 @@ export function FormatRows({
   useEffect(() => {
     const imported = (location.state as ImportedShape | null)?.imported
     if (imported === undefined || imported.name !== name) return
-    const draft = draftOf(imported)
+    const draft = draftOf(Format.of(imported))
     setShaping({ draft, focus: { kind: 'ADDS_UP' }, origin: originOf(draft) })
     navigate(location.pathname, { replace: true, state: null })
   }, [location.state, name])
@@ -495,7 +496,7 @@ export function FormatRows({
           typed?.key === key
             ? typed.draft
             : {
-                ...blankDraft(declaration, data.rows[data.rows.length - 1]?.row, data.currency),
+                ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency),
                 // D-536's one defaults rule: the default input view's, the address's, a first member.
                 ...newRowDefaults(db, declaration, filter, toISODate(today())),
                 // **A line a read refused starts as what it held** (M55 U9, D-540).
@@ -513,8 +514,8 @@ export function FormatRows({
     return {
       key,
       existing: row.id,
-      draft: typed?.key === key ? typed.draft : draftOfRow(declaration, row),
-      stored: draftOfRow(declaration, row),
+      draft: typed?.key === key ? typed.draft : draftOfRow(Format.of(declaration), row),
+      stored: draftOfRow(Format.of(declaration), row),
       // Read for this row, not looked up among the ones the sheet drew: a row
       // past the cap or outside a search has its totals too.
       aggregates: aggregatesOf(db, declaration, row, data.formats, data.units),
@@ -568,15 +569,15 @@ export function FormatRows({
     // row nobody meant. Asked of the *offered* row, so a currency the form
     // carried forward by itself does not count as having been typed — nor a
     // member a new entry starts at (D-518).
-    const offered = offeredOf(declaration, draft, day)
+    const offered = offeredOf(Format.of(declaration), draft, day)
     const touched = existing === undefined ? typedOf(declaration, draft, fresh ?? newRowDefaults(db, declaration, filter, day)) : offered
     if (isEmpty(touched)) {
       if (problems.length === 0) say(undefined, 'Nothing has been filled in yet.')
       return { ...none, problems, problem: joined(problems) }
     }
-    const typed = coerceRow(declaration, offered, data.units)
+    const typed = coerceRow(Format.of(declaration), offered, data.units)
     if (!typed.ok) {
-      for (const each of coerceProblems(declaration, offered, data.units)) say(each.column, each.reason)
+      for (const each of coerceProblems(Format.of(declaration), offered, data.units)) say(each.column, each.reason)
       // A link that names no row is said with the rest, though the row as a
       // whole could not be read: each link is asked alone.
       for (const column of declaration.columns.filter((each) => isLinkType(each.type))) {
@@ -606,7 +607,7 @@ export function FormatRows({
     // repeat here, in words, rather than as SQLite's constraint error.
     for (const each of repeatedValues(db, declaration, [coerced.value], [existing])) say(each.column, each.message)
     // A row constraint (D-259) the form has no control for until M26.
-    for (const reason of brokenConstraints(declaration, coerced.value)) say(undefined, reason)
+    for (const reason of brokenConstraints(Format.of(declaration), coerced.value)) say(undefined, reason)
     // **And the table's own word** (M29 F2, D-343): the row written and taken
     // back, so what SQLite would refuse is a sentence here before Add, rather
     // than an exception after it.
@@ -625,7 +626,7 @@ export function FormatRows({
     // draft's too. Without them an identity naming a total said `unchecked`
     // here while the sheet beside it said `proved` (M29 F7).
     const [hopped] = inputsFor(db, declaration, [staged], data.formats)
-    const inputs = inputsWithTotals(hopped ?? identityInputsOf(declaration, staged), aggregates)
+    const inputs = inputsWithTotals(hopped ?? identityInputsOf(Format.of(declaration), staged), aggregates)
     return {
       problems,
       problem: joined(problems),
@@ -709,7 +710,7 @@ export function FormatRows({
       plan: problems.length > 0 ? undefined : planFor(db, next, renames),
       // What a move does to the order, and to what the entries are called by (D-332).
       order: orderChange(data.declaration, next, renames),
-      changed: JSON.stringify(next) !== JSON.stringify(declarationOf(draftOf(data.declaration))),
+      changed: JSON.stringify(next) !== JSON.stringify(declarationOf(draftOf(Format.of(data.declaration)))),
     }
   }, [db, shaping, data?.declaration, data?.declarations, data?.units, revision])
 
@@ -729,7 +730,7 @@ export function FormatRows({
   // A copy nothing is saved from is locked the same way (M41 U2), and says
   // so once, at the top of the frame, rather than here.
   // Said to a person: where, never which tool (M54 F2).
-  const locked = rowWriteRefusalOnScreen(declaration) ?? readOnly
+  const locked = rowWriteRefusalOnScreen(Format.of(declaration)) ?? readOnly
   /**
    * **Delete deletes, at once** (M64 U13, D-625, after D-617): the row is read
    * whole first, so its Undo can put it back, and the note says its name. A row
@@ -780,7 +781,7 @@ export function FormatRows({
           plan: (target, typed) => {
             const format = targetOf(target)
             // A pack's format is written only through the pack (D-269).
-            if (format === undefined || rowWriteRefusalOnScreen(format) !== undefined) return undefined
+            if (format === undefined || rowWriteRefusalOnScreen(Format.of(format)) !== undefined) return undefined
             return newLinked(db, format, typed, toISODate(today()))
           },
           choices: (target) => {
@@ -838,7 +839,7 @@ export function FormatRows({
     const refused = [
       ...ruled.refusals.map((each) => each.reason),
       ...danglingLinks(db, declaration, cells, data.formats),
-      ...brokenConstraints(declaration, standing),
+      ...brokenConstraints(Format.of(declaration), standing),
       ...repeatedValues(db, declaration, [standing], [row.id]).map((each) => each.message),
     ]
     if (refused.length > 0) {
@@ -904,7 +905,7 @@ export function FormatRows({
       navigate(entryPath(declaration.name, NEW_ENTRY) + address, list ? { state: { from: 'list' } } : along)
       return false
     }
-    const batch = stageRows(db, declaration, [offeredOf(declaration, draft, toISODate(today()))], data.declarations)
+    const batch = stageRows(db, declaration, [offeredOf(Format.of(declaration), draft, toISODate(today()))], data.declarations)
     const [first] = batch.refusals
     if (first !== undefined) {
       setMoveRefusal(t('formats.rows.notAdded', { reason: first.reason }))
@@ -988,8 +989,8 @@ export function FormatRows({
     if (shown === undefined && locked !== undefined) return <Navigate to={tablePath(declaration.name, address)} replace />
     const day = toISODate(today())
     const startsAt = (shape: InputShape): RowDraft => ({
-      ...blankDraft(declaration, data.rows[data.rows.length - 1]?.row, data.currency),
-      ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(declaration, shape.defaults, day), address: {} }),
+      ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency),
+      ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(Format.of(declaration), shape.defaults, day), address: {} }),
     })
     const titled = listColumns(declaration, data).title
     const lineOf = (id: string): InputLine | undefined => {
@@ -1067,7 +1068,7 @@ export function FormatRows({
             if (was === undefined && saved.some((each) => each.name.toLowerCase() === named.toLowerCase())) {
               return t('formats.rows.viewTaken', { title: declaration.title, name: named })
             }
-            const reasons = inputViewRefusals(declaration, next.shape)
+            const reasons = inputViewRefusals(Format.of(declaration), next.shape)
             if (reasons.length > 0) return reasons.join(' ')
             try {
               mutate((database) =>
@@ -1384,7 +1385,7 @@ export function FormatRows({
   // cells and not counted as typed — so a row given only a title takes its
   // state, as Add's does, rather than being refused for it (M54 U1).
   const startsAt = newRowDefaults(db, declaration, filter, toISODate(today()))
-  const blank: RowDraft = { ...blankDraft(declaration, data.rows[data.rows.length - 1]?.row, data.currency), ...startsAt }
+  const blank: RowDraft = { ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency), ...startsAt }
   const untyped = (draft: RowDraft): boolean => isEmpty(typedOf(declaration, draft, startsAt))
   const lastTyped = foot.drafts.reduce(
     (last, draft, at) => (untyped(draft) ? last : at),
@@ -1426,7 +1427,7 @@ export function FormatRows({
       const refusals = stageRows(
         db,
         declaration,
-        typed.map((at) => offeredOf(declaration, drafts[at] ?? blank, toISODate(today()))),
+        typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
         data.declarations,
       ).refusals
       for (const each of refusals) {
@@ -1456,7 +1457,7 @@ export function FormatRows({
     const batch = stageRows(
       db,
       declaration,
-      typed.map((at) => offeredOf(declaration, drafts[at] ?? blank, toISODate(today()))),
+      typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
       data.declarations,
     )
     const refuse = (refusals: FootState['refusals']): void => {
@@ -1544,7 +1545,7 @@ export function FormatRows({
    * what was already changed, so two columns can be changed in one save.
    */
   const shape = (pick: (draft: FormatDraft) => { draft: FormatDraft; focus: ShapeFocus }): void => {
-    const base = shaping?.draft ?? draftOf(declaration)
+    const base = shaping?.draft ?? draftOf(Format.of(declaration))
     const origin = shaping?.origin ?? originOf(base)
     setShaping({ ...pick(base), origin })
   }
@@ -1602,7 +1603,7 @@ export function FormatRows({
             const target = data.declarations.find((format) => format.name === each.target)
             // A pack's target is sorted by the pack, on its own write (D-269).
             // What it would change opens beside the rows, before it writes (D-273).
-            return target === undefined || rowWriteRefusal(target) !== undefined || readOnly !== undefined ? null : (
+            return target === undefined || rowWriteRefusal(Format.of(target)) !== undefined || readOnly !== undefined ? null : (
               <Button
                 key={each.name}
                 variant="ghost"
@@ -1918,7 +1919,7 @@ export function FormatRows({
           // other, saved from the panel: open on the order when it was shut, and
           // left on what it was open on otherwise, so the arrows keep the grip.
           onMove={readOnly !== undefined ? undefined : (column, before) => {
-            const base = shaping?.draft ?? draftOf(declaration)
+            const base = shaping?.draft ?? draftOf(Format.of(declaration))
             const origin = shaping?.origin ?? originOf(base)
             const keyOf = (name: string): string | undefined =>
               [...origin].find(([, was]) => was === name)?.[0]
@@ -2017,7 +2018,7 @@ export function FormatRows({
             onCancel={() => setShaping(undefined)}
             // The one export a screen has had since the walk carried it (D-219).
             onCopy={() => {
-              void navigator.clipboard?.writeText(write(shaped.next))
+              void navigator.clipboard?.writeText(write(Format.of(shaped.next)))
             }}
             onSave={() => {
               const { next, renames } = shaped

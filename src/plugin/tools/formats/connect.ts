@@ -12,6 +12,7 @@ import { mutatingCall, type Mutation } from '../../write.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, optionalBoolean, optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
 import { aggregateOf, problemText, wrongText } from './declareParse.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- connect_formats --------------------------------------------------------
 
@@ -78,7 +79,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       const target = document.format(args.target)
       if ('refusal' in target) return nothing(target.refusal)
 
-      const column = args.column ?? freeColumnName(from.format.declaration, target.format.declaration.name)
+      const column = args.column ?? freeColumnName(from.format.declaration, target.format.name)
 
       let figure: AggregateDeclaration | undefined
       if (args.aggregate !== undefined) {
@@ -97,7 +98,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
         // The parser `declare_format` uses, handed the over this call implies,
         // so a figure reads the same whichever tool it arrives through.
         const parsed = aggregateOf(
-          { ...offered, over_format: from.format.declaration.name, over_column: column },
+          { ...offered, over_format: from.format.name, over_column: column },
           0,
         )
         if (!parsed.ok) return nothing(wrongText([{ column: undefined, message: parsed.error }]))
@@ -112,9 +113,9 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       }
 
       const request: ConnectionRequest = {
-        from: from.format.declaration.name,
+        from: from.format.name,
         column,
-        target: target.format.declaration.name,
+        target: target.format.name,
         required: args.required,
         note: args.note,
         figure,
@@ -128,7 +129,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       // (D-269), and the check says so rather than assuming it.
       for (const each of revised) {
         const was = declared.find((one) => one.name === each.name)
-        const owned = was === undefined ? undefined : declarationChangeRefusal(was, each)
+        const owned = was === undefined ? undefined : declarationChangeRefusal(Format.of(was), each)
         if (owned !== undefined) return nothing(owned)
       }
 
@@ -136,7 +137,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       const units = listUnits(document.db)
       for (const declaration of revised) {
         const problems = declarationProblems(
-          declaration,
+          Format.of(declaration),
           merged.filter((each) => each.name !== declaration.name),
           units,
         )
@@ -175,7 +176,7 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
       return {
         revised,
         request,
-        newLink: !from.format.declaration.columns.some((each) => each.name === column),
+        newLink: !from.format.columns.some((each) => each.name === column),
         rows: rowCountOf(document.db, from.format.declaration),
         blocked: undefined,
       }

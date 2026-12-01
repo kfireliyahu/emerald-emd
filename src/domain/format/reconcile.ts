@@ -262,7 +262,7 @@ export function planIsApplicable(plan: ReconcilePlan): boolean {
  * always either empty or a straightforward create.
  */
 export function planReconcile(
-  next: FormatDeclaration,
+  next: Format,
   held: FormatDeclaration | undefined,
   seen: ObservedTable | undefined,
   renames: ReadonlyMap<string, string> = new Map(),
@@ -273,10 +273,10 @@ export function planReconcile(
    */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
-  const table = tableNameFor(next)
+  const table = tableNameFor(next.declaration)
   const steps: ReconcileStep[] = []
   const refusals: Refusal[] = []
-  const vouches = next.owner === undefined ? new Set<string>() : vouched
+  const vouches = next.declaration.owner === undefined ? new Set<string>() : vouched
   const relisted: string[] = []
   // **A rename is asked for, never inferred** (M26 U3). Declaration to
   // declaration, `price` gone and `cost` arrived is a drop and an add, and
@@ -301,7 +301,7 @@ export function planReconcile(
             createTableSql(next),
             ...next.columns.flatMap((each) => indexOf(next, each)),
             ...next.columns.flatMap((each) => (isListType(each.type) ? [createMemberTableSql(next, each)] : [])),
-            ...(next.constraints ?? []).flatMap((each) => createCheckTriggersSql(next, each)),
+            ...(next.declaration.constraints ?? []).flatMap((each) => createCheckTriggersSql(next, each)),
           ],
         },
       ],
@@ -572,7 +572,7 @@ export function planReconcile(
  * are the unit change wearing a third hat.
  */
 function settleMembers(
-  next: FormatDeclaration,
+  next: Format,
   column: ColumnDeclaration,
   was: ColumnDeclaration | undefined,
   observed: ObservedTable,
@@ -580,7 +580,7 @@ function settleMembers(
   steps: ReconcileStep[],
   refusals: Refusal[],
 ): void {
-  const table = tableNameFor(next)
+  const table = tableNameFor(next.declaration)
   const present = new Map(observed.columns.map((each) => [each.name, each]))
   const change = was === undefined ? undefined : changeBetween(was, column)
   const listed = members[column.name]
@@ -637,7 +637,7 @@ function settleMembers(
  * it there and not find it.
  */
 function renameFirst(
-  next: FormatDeclaration,
+  next: Format,
   current: FormatDeclaration | undefined,
   observed: ObservedTable | undefined,
   renames: ReadonlyMap<string, string>,
@@ -647,7 +647,7 @@ function renameFirst(
   if (observed === undefined || current === undefined || renames.size === 0) {
     return { observed, current }
   }
-  const table = tableNameFor(next)
+  const table = tableNameFor(next.declaration)
   let seen: ObservedTable = observed
   const moved = new Map<string, string>()
   let renamedMembers = false
@@ -670,7 +670,7 @@ function renameFirst(
           count === undefined
             ? []
             : [
-                `ALTER TABLE ${quoteIdentifier(memberTableNameFor(next, was))} RENAME TO ${quoteIdentifier(memberTableNameFor(next, { name: to }))}`,
+                `ALTER TABLE ${quoteIdentifier(memberTableNameFor(next.declaration, was))} RENAME TO ${quoteIdentifier(memberTableNameFor(next.declaration, { name: to }))}`,
               ],
       })
       if (count !== undefined) {
@@ -730,13 +730,13 @@ function renameFirst(
  * governed, since only an empty column is ever dropped.
  */
 function settleChecks(
-  next: FormatDeclaration,
+  next: Format,
   observed: ObservedTable,
   steps: ReconcileStep[],
   refusals: Refusal[],
 ): void {
   const present = new Set(observed.checks ?? [])
-  const declared = new Map((next.constraints ?? []).map((each) => [constraintKey(each), each]))
+  const declared = new Map((next.declaration.constraints ?? []).map((each) => [constraintKey(each), each]))
   const rebuilding = steps.some(
     (step) => step.kind === 'DROP_COLUMN' || step.kind === 'LOOSEN_COLUMN' || step.kind === 'REBUILD_TABLE',
   )
@@ -887,11 +887,11 @@ function onlyLoosened(was: ColumnDeclaration, now: ColumnDeclaration): boolean {
  * pair (`money`, `quantity`) moves pair for pair.
  */
 function loosenSql(
-  next: FormatDeclaration,
+  next: Format,
   column: ColumnDeclaration,
   present: ReadonlyMap<string, { readonly unique: boolean }>,
 ): readonly string[] {
-  const table = quoteIdentifier(tableNameFor(next))
+  const table = quoteIdentifier(tableNameFor(next.declaration))
   const twin: ColumnDeclaration = { ...column, name: `${column.name}__loosened`, unique: false }
   const olds = storedColumnsOf(column)
   const news = storedColumnsOf(twin)
@@ -914,8 +914,8 @@ function loosenSql(
  * `settleChecks`, as for any plan that drops a column; a `links` column's
  * member table is a table of its own and is not touched.
  */
-function rebuildTableSql(next: FormatDeclaration): readonly string[] {
-  const table = tableNameFor(next)
+function rebuildTableSql(next: Format): readonly string[] {
+  const table = tableNameFor(next.declaration)
   const working = `${table}__rebuilt`
   const named = createTableSql(next).replace(quoteIdentifier(table), quoteIdentifier(working))
   const columns = storedColumnsFor(next).map(quoteIdentifier).join(', ')
@@ -929,8 +929,8 @@ function rebuildTableSql(next: FormatDeclaration): readonly string[] {
 }
 
 /** The index a column brings with it when it is made, or none. */
-function indexOf(declaration: FormatDeclaration, column: ColumnDeclaration): readonly string[] {
-  return column.unique ? [createUniqueIndexSql(declaration, column.name)] : []
+function indexOf(format: Format, column: ColumnDeclaration): readonly string[] {
+  return column.unique ? [createUniqueIndexSql(format, column.name)] : []
 }
 
 /** What storage class one of a declared column's SQL columns should have. */

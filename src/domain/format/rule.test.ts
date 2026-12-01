@@ -19,6 +19,7 @@ import {
   type RuleRow,
   type RuleSetDeclaration,
 } from './rule.ts'
+import { Format } from './format.ts'
 
 const SENTENCE =
   'product.shelf from shelf when label or brand matches pattern by kind (WHOLE equals, PART contains, ' +
@@ -139,7 +140,7 @@ describe('the sentence', () => {
   })
 
   it('travels through a .format.md as a sixth table', () => {
-    const text = write(RULES)
+    const text = write(Format.of(RULES))
     expect(text).toContain('| rule set | sets | note |')
     const back = read(text, undefined, [SHELF, PRODUCT])
     expect(back.ok).toBe(true)
@@ -149,7 +150,7 @@ describe('the sentence', () => {
 
 describe('what a declaration may say', () => {
   const problems = (set: RuleSetDeclaration): string[] =>
-    declarationProblems({ ...RULES, ruleSets: [set] }, [SHELF, PRODUCT]).map((each) => each.message)
+    declarationProblems(Format.of({ ...RULES, ruleSets: [set] }), [SHELF, PRODUCT]).map((each) => each.message)
 
   it('takes the one above', () => {
     expect(problems(ruleSet())).toEqual([])
@@ -162,7 +163,7 @@ describe('what a declaration may say', () => {
   it('refuses an order a rule may leave empty', () => {
     expect(problems({ ...ruleSet(), order: ['only_brand'] }).join(' ')).toContain('which is a text')
     const optional = { ...RULES, columns: RULES.columns.map((each) => (each.name === 'priority' ? { ...each, required: false } : each)) }
-    const said = declarationProblems({ ...optional, ruleSets: [ruleSet()] }, [SHELF, PRODUCT]).map((each) => each.message)
+    const said = declarationProblems(Format.of({ ...optional, ruleSets: [ruleSet()] }), [SHELF, PRODUCT]).map((each) => each.message)
     expect(said.join(' ')).toContain('Make priority required')
   })
 
@@ -177,7 +178,7 @@ describe('what a declaration may say', () => {
   })
 
   it('refuses a rule set on a language that cannot say one', () => {
-    const said = declarationProblems({ ...RULES, language: 11 }, [SHELF, PRODUCT]).map((each) => each.message)
+    const said = declarationProblems(Format.of({ ...RULES, language: 11 }), [SHELF, PRODUCT]).map((each) => each.message)
     expect(said.join(' ')).toContain('format language 12')
   })
 })

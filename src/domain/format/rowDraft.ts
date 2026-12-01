@@ -30,7 +30,6 @@ import { toDecimalString } from '@/core/money.ts'
 import {
   isListType,
   type ColumnDeclaration,
-  type FormatDeclaration,
 } from './declaration.ts'
 import {
   companionKeyOf,
@@ -41,6 +40,7 @@ import {
 } from './row.ts'
 import { dayOfWord } from './completion.ts'
 import { stringListOf } from './stringList.ts'
+import { Format } from './format.ts'
 
 /**
  * One row being typed: an offered key to the text in its field.
@@ -63,14 +63,14 @@ export type RowDraft = Readonly<Record<string, string>>
  * an answer may be offered, the answer may not.
  */
 export function blankDraft(
-  declaration: FormatDeclaration,
+  format: Format,
   previous?: StoredRow | undefined,
   currency?: string | undefined,
 ): RowDraft {
   const draft: Record<string, string> = {}
-  for (const key of offeredKeysOf(declaration)) draft[key] = ''
+  for (const key of offeredKeysOf(format)) draft[key] = ''
 
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const companion = companionKeyOf(column)
     if (companion === undefined) continue
     const carried = previous?.cells[companion]
@@ -92,9 +92,9 @@ export function blankDraft(
  * the `fromMajorUnits` on the way in, and it is exact: both sides are integers
  * and a decimal point, and no float is involved in either direction.
  */
-export function draftOfRow(declaration: FormatDeclaration, row: StoredRow): RowDraft {
+export function draftOfRow(format: Format, row: StoredRow): RowDraft {
   const draft: Record<string, string> = {}
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const value = readValue(column, row)
     draft[column.name] = fieldText(column, value)
     const companion = companionKeyOf(column)
@@ -142,12 +142,12 @@ function fieldText(column: ColumnDeclaration, value: ReturnType<typeof readValue
  * engine is what is in the fields.
  */
 export function offeredOf(
-  declaration: FormatDeclaration,
+  format: Format,
   draft: RowDraft,
   today?: string,
 ): Readonly<Record<string, string | readonly string[]>> {
   const offered: Record<string, string | readonly string[]> = {}
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const typed = draft[column.name] ?? ''
     // **A date typed as a word is the day it names** (M55 U5, D-545), given
     // today: `tomorrow` in a cell or on the form is offered as its date.
@@ -171,10 +171,10 @@ export function offeredOf(
  * field for left out.
  */
 export function draftOfOffered(
-  declaration: FormatDeclaration,
+  format: Format,
   offered: Readonly<Record<string, unknown>>,
 ): RowDraft {
-  const keys = new Set(offeredKeysOf(declaration))
+  const keys = new Set(offeredKeysOf(format))
   const draft: Record<string, string> = {}
   for (const [key, value] of Object.entries(offered)) {
     if (!keys.has(key)) continue

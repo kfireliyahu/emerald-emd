@@ -4,6 +4,7 @@ import { read, write } from './artefact.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
 import { declarationProblems, rollupRejection } from './declarationProblems.ts'
 import { assembleRollup, groupFigureText, parseRollup, rollupText, type RollupDeclaration } from './rollup.ts'
+import { Format } from './format.ts'
 
 const CATEGORY: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -108,9 +109,9 @@ describe('the rollup sentence', () => {
 
   it('is language 10, and shares a name with nothing else the format declares', () => {
     const rollup = parsed('sum of amount by period', 'amount')
-    const problems = declarationProblems({ ...SPEND, rollups: [rollup] }, [CATEGORY])
+    const problems = declarationProblems(Format.of({ ...SPEND, rollups: [rollup] }), [CATEGORY])
     expect(problems.map((each) => each.message).join(' ')).toContain('same thing as a column')
-    const older = declarationProblems({ ...SPEND, language: 9, rollups: [parsed('count by period')] }, [CATEGORY])
+    const older = declarationProblems(Format.of({ ...SPEND, language: 9, rollups: [parsed('count by period')] }), [CATEGORY])
     expect(older.some((each) => each.rollupIndex === 0 && each.message.includes('language 10'))).toBe(true)
   })
 
@@ -119,7 +120,7 @@ describe('the rollup sentence', () => {
       ...SPEND,
       rollups: [{ ...parsed('sum of amount by month of bought_on and category'), note: 'per category' }],
     }
-    const text = write(declaration)
+    const text = write(Format.of(declaration))
     expect(text).toContain('| rollup | works out | note |')
     const back = read(text, undefined, [CATEGORY])
     expect(back.ok ? back.value.rollups : back.error).toEqual(declaration.rollups)

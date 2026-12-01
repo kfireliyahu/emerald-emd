@@ -19,6 +19,7 @@ import { identity } from './identity.ts'
 import { parseRollup } from './rollup.ts'
 import { parseRuleSet } from './rule.ts'
 import { identityInputsOf } from './row.ts'
+import { Format } from './format.ts'
 
 const TODAY = '2026-10-14'
 
@@ -68,11 +69,11 @@ describe('a window around today', () => {
     const rollup = parseRollup('soon', 'sum of hours by month of due where due is within 14 days')
     if (!rollup.ok) throw new Error(rollup.error)
     const declared = { ...ASSIGNMENT, rollups: [rollup.value] }
-    expect(declarationRejection(declared)).toBeUndefined()
-    expect(rollupQuerySql(declared, rollup.value, [], { today: TODAY }).sql).toContain("'2026-10-28'")
+    expect(declarationRejection(Format.of(declared))).toBeUndefined()
+    expect(rollupQuerySql(Format.of(declared), rollup.value, [], { today: TODAY }).sql).toContain("'2026-10-28'")
     const wrong = parseRollup('soon', 'sum of hours by month of due where hours is within 14 days')
     if (!wrong.ok) throw new Error(wrong.error)
-    expect(declarationRejection({ ...ASSIGNMENT, rollups: [wrong.value] })).toMatch(/hours is an integer\. A window around today is a date's/)
+    expect(declarationRejection(Format.of({ ...ASSIGNMENT, rollups: [wrong.value] }))).toMatch(/hours is an integer\. A window around today is a date's/)
   })
 })
 
@@ -141,11 +142,11 @@ describe('the words around today grew (M53 F6, D-528)', () => {
 
 describe('a claim may not read the clock', () => {
   it('refuses an identity that names today, saying why', () => {
-    const problem = declarationRejection({
+    const problem = declarationRejection(Format.of({
       ...ASSIGNMENT,
       nothingMustHold: false,
       identities: [identity('not_late', 'due - today = 0')],
-    })
+    }))
     expect(problem).toMatch(/The claim not_late names today, and a claim may not read the clock: a proof that held yesterday must not fail tomorrow/)
   })
 
@@ -162,15 +163,15 @@ describe('a claim may not read the clock', () => {
       derived: [derived('days_left', 'due - today')],
     }
     const filtered = declarationRejection(
-      {
+      Format.of({
         ...course,
         aggregates: [aggregate('due_soon', 'COUNT', { format: 'assignment', column: 'course' }, { where: { column: 'due', is: 'within 14 days', clock: { kind: 'WITHIN', days: 14 } } })],
-      },
+      }),
       [lines],
     )
     expect(filtered).toMatch(/due is within 14 days: a total is what a claim reads, and a claim may not read the clock/)
     const folded = declarationRejection(
-      { ...course, aggregates: [aggregate('left', 'SUM', { format: 'assignment', column: 'course' }, { expression: 'days_left' })] },
+      Format.of({ ...course, aggregates: [aggregate('left', 'SUM', { format: 'assignment', column: 'course' }, { expression: 'days_left' })] }),
       [lines],
     )
     expect(folded).toMatch(/folds days_left, which reads today: a total is what a claim reads/)
@@ -210,7 +211,7 @@ describe('days left — a question’s computed column', () => {
     const declared = { ...ASSIGNMENT, derived: [derived('days_left', 'due - today')] }
     const [days] = compileDerived(declared, [], undefined, TODAY).compiled
     if (days === undefined) throw new Error('not compiled')
-    const inputs = (due: string | null) => identityInputsOf(declared, { id: 'r1', cells: { due } })
+    const inputs = (due: string | null) => identityInputsOf(Format.of(declared), { id: 'r1', cells: { due } })
     expect(evaluateDerived(days, inputs('2026-10-20'), undefined, TODAY)).toEqual({ kind: 'NUMBER', value: 6, unit: 'day' })
     expect(evaluateDerived(days, inputs('2026-10-10'), undefined, TODAY)).toEqual({ kind: 'NUMBER', value: -4, unit: 'day' })
     expect(evaluateDerived(days, inputs(null), undefined, TODAY)).toMatchObject({ kind: 'EMPTY' })

@@ -150,9 +150,9 @@ export interface Finder {
 
 /** The links of `declaration` that are found by a date. */
 export function foundColumns(
-  declaration: FormatDeclaration,
+  format: Format,
 ): readonly (ColumnDeclaration & { readonly foundBy: FoundBy })[] {
-  return declaration.columns.filter(
+  return format.columns.filter(
     (column): column is ColumnDeclaration & { readonly foundBy: FoundBy } =>
       column.type === 'link' && column.foundBy !== undefined,
   )

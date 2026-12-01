@@ -22,6 +22,7 @@ import {
   type Reading,
 } from './reading.ts'
 import { tally } from './row.ts'
+import { Format } from './format.ts'
 
 /**
  * A reading is judgement and `row.ts` is typing, and the tests are split the
@@ -101,22 +102,22 @@ describe('guessing which column is which key', () => {
   )
 
   it('matches a header to the key it spells, then to the words it uses', () => {
-    expect(matchKey(declaration, 'name', new Set())).toBe('name')
-    expect(matchKey(declaration, 'Amount G', new Set())).toBe('amount_g')
+    expect(matchKey(Format.of(declaration), 'name', new Set())).toBe('name')
+    expect(matchKey(Format.of(declaration), 'Amount G', new Set())).toBe('amount_g')
     // `energy` declares its unit as kcal, which is what a spreadsheet's header
     // actually says.
-    expect(matchKey(declaration, 'kcal', new Set())).toBe('energy')
+    expect(matchKey(Format.of(declaration), 'kcal', new Set())).toBe('energy')
   })
 
   it('leaves a header it does not recognise unmapped rather than guessing', () => {
     // D-114: a reference column read as an amount is a file that imports
     // cleanly and is wrong in every figure.
-    expect(matchKey(declaration, 'אסמכתא', new Set())).toBeUndefined()
-    expect(matchKey(declaration, 'notes', new Set())).toBeUndefined()
+    expect(matchKey(Format.of(declaration), 'אסמכתא', new Set())).toBeUndefined()
+    expect(matchKey(Format.of(declaration), 'notes', new Set())).toBeUndefined()
   })
 
   it('offers a key once, because the person knows which of two is which', () => {
-    expect(matchKey(declaration, 'name', new Set(['name']))).toBeUndefined()
+    expect(matchKey(Format.of(declaration), 'name', new Set(['name']))).toBeUndefined()
   })
 
   it('never proposes a link: which column names a row is the person’s to say', () => {
@@ -125,7 +126,7 @@ describe('guessing which column is which key', () => {
       column('recipe', 'link', { target: 'recipe' }),
     )
 
-    expect(matchKey(withLink, 'recipe', new Set())).toBeUndefined()
+    expect(matchKey(Format.of(withLink), 'recipe', new Set())).toBeUndefined()
   })
 
   it('guesses a whole reading, header row and date order included', () => {
@@ -134,7 +135,7 @@ describe('guessing which column is which key', () => {
       [text('Pasta'), number(100), number(350)],
     )
 
-    const guessed = guessReading(declaration, sheet)
+    const guessed = guessReading(Format.of(declaration), sheet)
     expect(guessed.format).toBe('line')
     expect(guessed.headerRow).toBe(0)
     expect(guessed.columns).toEqual([
@@ -159,7 +160,7 @@ describe('a guess reads figures as figures (M54 F4)', () => {
       [text('1/7/26'), text('Greenleaf Market'), text('₪ 438.20'), text('₪ 438.20')],
       [text('2/7/26'), text('Harbor Foods'), text('₪ 1,152.75'), text('₪ 1,152.75')],
     )
-    const guessed = guessReading(charges, sheet)
+    const guessed = guessReading(Format.of(charges), sheet)
     expect(guessed.columns).toEqual([
       { index: 0, key: 'date' },
       { index: 1, key: 'merchant' },
@@ -172,18 +173,18 @@ describe('a guess reads figures as figures (M54 F4)', () => {
       [text('Date'), text('Merchant'), text('Amount'), text('Amount currency')],
       [text('1/7/26'), text('Greenleaf Market'), number(438.2), text('EUR')],
     )
-    expect(guessReading(charges, coded).columns.map((each) => each.key)).toEqual(['date', 'merchant', 'amount', 'amount_currency'])
-    expect(guessReading(charges, coded).fixed).toEqual([])
+    expect(guessReading(Format.of(charges), coded).columns.map((each) => each.key)).toEqual(['date', 'merchant', 'amount', 'amount_currency'])
+    expect(guessReading(Format.of(charges), coded).fixed).toEqual([])
   })
 
   it('takes the currency the rows already hold when the cells carry no sign, and none a shared sign names', () => {
     const plain = table([text('Date'), text('Merchant'), text('Amount')], [text('1/7/26'), text('Bakery'), text('5,000.00')])
-    expect(guessReading(charges, plain).fixed).toEqual([])
-    expect(guessReading(charges, plain, undefined, undefined, undefined, new Map([['amount_currency', 'ILS']])).fixed).toEqual([
+    expect(guessReading(Format.of(charges), plain).fixed).toEqual([])
+    expect(guessReading(Format.of(charges), plain, undefined, undefined, undefined, new Map([['amount_currency', 'ILS']])).fixed).toEqual([
       { key: 'amount_currency', value: 'ILS' },
     ])
     const yen = table([text('Date'), text('Merchant'), text('Amount')], [text('1/7/26'), text('Bakery'), text('¥ 500')])
-    expect(guessReading(charges, yen).fixed).toEqual([])
+    expect(guessReading(Format.of(charges), yen).fixed).toEqual([])
   })
 })
 
@@ -224,7 +225,7 @@ describe('what a reading refuses before it runs', () => {
   )
 
   it('names a required column nothing fills', () => {
-    const problems = readingProblems(declaration, reading({ columns: [{ index: 1, key: 'paid' }] }), undefined)
+    const problems = readingProblems(Format.of(declaration), reading({ columns: [{ index: 1, key: 'paid' }] }), undefined)
 
     expect(problems.map((each) => each.key)).toContain('name')
     expect(problems.find((each) => each.key === 'name')?.message).toContain('is required')
@@ -232,7 +233,7 @@ describe('what a reading refuses before it runs', () => {
 
   it('asks for a currency once rather than four hundred times', () => {
     const problems = readingProblems(
-      declaration,
+      Format.of(declaration),
       reading({ columns: [{ index: 0, key: 'name' }, { index: 1, key: 'paid' }] }),
       undefined,
     )
@@ -243,7 +244,7 @@ describe('what a reading refuses before it runs', () => {
 
   it('takes a currency fixed for the file as an answer', () => {
     const problems = readingProblems(
-      declaration,
+      Format.of(declaration),
       reading({
         columns: [{ index: 0, key: 'name' }, { index: 1, key: 'paid' }],
         fixed: [{ key: 'paid_currency', value: 'ILS' }],
@@ -256,7 +257,7 @@ describe('what a reading refuses before it runs', () => {
 
   it('refuses a key filled twice over', () => {
     const problems = readingProblems(
-      declaration,
+      Format.of(declaration),
       reading({
         columns: [{ index: 0, key: 'name' }, { index: 2, key: 'name' }],
       }),
@@ -269,7 +270,7 @@ describe('what a reading refuses before it runs', () => {
   it('refuses a column pointed at a link when it cannot see what the link names', () => {
     // No formats handed in is a caller that cannot look, and the answer is no.
     const problems = readingProblems(
-      declaration,
+      Format.of(declaration),
       reading({ columns: [{ index: 0, key: 'name' }, { index: 1, key: 'recipe' }] }),
       undefined,
     )
@@ -285,25 +286,25 @@ describe('what a reading refuses before it runs', () => {
       new Map([['recipe', { columns: [column('title', 'text', { unique })] }]])
 
     // Not unique: a cell could name two rows, and the first would be a guess.
-    const shared = readingProblems(declaration, bound, undefined, named(false))
+    const shared = readingProblems(Format.of(declaration), bound, undefined, named(false))
     expect(shared.find((each) => each.key === 'recipe')?.message).toContain(
       'title — which is not unique',
     )
     // No text column at all: nothing a cell could be the name of.
     const nameless = readingProblems(
-      declaration,
+      Format.of(declaration),
       bound,
       undefined,
       new Map([['recipe', { columns: [column('servings', 'integer')] }]]),
     )
     expect(nameless.find((each) => each.key === 'recipe')?.message).toContain('no text column')
 
-    expect(readingProblems(declaration, bound, undefined, named(true))).toEqual([])
+    expect(readingProblems(Format.of(declaration), bound, undefined, named(true))).toEqual([])
   })
 
   it('reads a link cell as the text the file shows, so a card keeps its leading zero', () => {
     const read = readRows(
-      declaration,
+      Format.of(declaration),
       reading({ columns: [{ index: 0, key: 'name' }, { index: 1, key: 'recipe' }] }),
       table(
         [text('name'), text('card')],
@@ -317,7 +318,7 @@ describe('what a reading refuses before it runs', () => {
 
   it('accepts one link chosen for the whole file', () => {
     const problems = readingProblems(
-      declaration,
+      Format.of(declaration),
       reading({
         columns: [{ index: 0, key: 'name' }],
         fixed: [{ key: 'recipe', value: 'row-1' }],
@@ -329,7 +330,7 @@ describe('what a reading refuses before it runs', () => {
   })
 
   it('refuses a reading for another format outright', () => {
-    const problems = readingProblems(declaration, reading({ format: 'other' }), undefined)
+    const problems = readingProblems(Format.of(declaration), reading({ format: 'other' }), undefined)
 
     expect(problems).toHaveLength(1)
     expect(problems[0]?.message).toContain('is for other')
@@ -360,7 +361,7 @@ describe('running a reading over a file', () => {
   })
 
   it('types every row the same way a conversation is typed', () => {
-    const read = readRows(declaration, over, sheet)
+    const read = readRows(Format.of(declaration), over, sheet)
 
     expect(read.rows[0]?.cells).toEqual({ name: 'Pasta', grams: 1200, bought: '2026-04-13' })
     expect(read.rows[1]?.cells).toEqual({ name: 'Salt', grams: 5, bought: '2026-04-02' })
@@ -369,7 +370,7 @@ describe('running a reading over a file', () => {
   it('keeps the row that failed, with the sentence that says why', () => {
     // A reading that threw away what it could not type would be hiding the
     // evidence from the one surface built to show it (D-149).
-    const read = readRows(declaration, over, sheet)
+    const read = readRows(Format.of(declaration), over, sheet)
     const failed = read.rows.find((row) => row.cells === undefined)
 
     expect(failed?.line).toBe(4)
@@ -377,7 +378,7 @@ describe('running a reading over a file', () => {
   })
 
   it('counts a blank row as nothing rather than as a failure', () => {
-    const read = readRows(declaration, over, sheet)
+    const read = readRows(Format.of(declaration), over, sheet)
 
     expect(read.blank).toBe(1)
     expect(read.rows).toHaveLength(3)
@@ -388,7 +389,7 @@ describe('running a reading over a file', () => {
     const priced = table([text('name'), text('paid')], [text('Pasta'), text('12.90')])
 
     const read = readRows(
-      withMoney,
+      Format.of(withMoney),
       reading({
         columns: [{ index: 0, key: 'name' }, { index: 1, key: 'paid' }],
         fixed: [{ key: 'paid_currency', value: 'ILS' }],
@@ -408,7 +409,7 @@ describe('running a reading over a file', () => {
     )
 
     const read = readRows(
-      withMoney,
+      Format.of(withMoney),
       reading({
         columns: [{ index: 0, key: 'name' }, { index: 1, key: 'paid' }, { index: 2, key: 'weight' }],
         fixed: [{ key: 'paid_currency', value: 'ILS' }, { key: 'weight_unit', value: 'g' }],
@@ -446,7 +447,7 @@ describe('the proof is the document’s, not the importer’s', () => {
     )
 
     const read = readRows(
-      declaration,
+      Format.of(declaration),
       reading({
         columns: [
           { index: 0, key: 'name' },
@@ -458,7 +459,7 @@ describe('the proof is the document’s, not the importer’s', () => {
       sheet,
     )
 
-    expect(tally(declaration, stagedRows(read))).toEqual({ proved: 1, failed: 1, unchecked: 1 })
+    expect(tally(Format.of(declaration), stagedRows(read))).toEqual({ proved: 1, failed: 1, unchecked: 1 })
   })
 })
 
@@ -532,7 +533,7 @@ describe('a reading writes its own header row (M24 U10, D-262)', () => {
   })
 
   it('reads the header off the file with the same typing a line gets', () => {
-    const read = readHeader(statement, header, sheet, 'dmy')
+    const read = readHeader(Format.of(statement), header, sheet, 'dmy')
     expect(read.problem).toBeUndefined()
     expect(read.cells).toMatchObject({
       period: '2026-07',
@@ -543,20 +544,20 @@ describe('a reading writes its own header row (M24 U10, D-262)', () => {
 
   it('refuses a header row that did not read, by the column it is missing', () => {
     const blank = { ...header, cells: [{ key: 'printed_total', row: 5, index: 1 }] }
-    expect(readHeader(statement, blank, sheet, 'dmy').problem).toMatch(/^The header row: .*printed_total/)
+    expect(readHeader(Format.of(statement), blank, sheet, 'dmy').problem).toMatch(/^The header row: .*printed_total/)
   })
 
   it('fills every line’s link with a stand-in, and does not read the header’s own rows as lines', () => {
-    const read = readRows(lines, bound, sheet)
+    const read = readRows(Format.of(lines), bound, sheet)
     // Two lines: the total row under them is the header's, not a line that failed.
     expect(read.rows.map((row) => row.line)).toEqual([2, 3])
     expect(read.rows.every((row) => row.cells?.['statement'] === PENDING_HEADER)).toBe(true)
   })
 
   it('counts the header link as filled, and refuses it filled twice', () => {
-    expect(readingProblems(lines, bound, sheet, formats)).toEqual([])
+    expect(readingProblems(Format.of(lines), bound, sheet, formats)).toEqual([])
     const twice = readingProblems(
-      lines,
+      Format.of(lines),
       { ...bound, fixed: [...bound.fixed, { key: 'statement', value: 'x' }] },
       sheet,
       formats,
@@ -565,23 +566,23 @@ describe('a reading writes its own header row (M24 U10, D-262)', () => {
   })
 
   it('says what is wrong with a header before it runs', () => {
-    expect(headerProblems(lines, header, statement, sheet, formats)).toEqual([])
+    expect(headerProblems(Format.of(lines), header, statement, sheet, formats)).toEqual([])
 
-    expect(headerProblems(lines, header, undefined, sheet)[0]?.message).toContain(
+    expect(headerProblems(Format.of(lines), header, undefined, sheet)[0]?.message).toContain(
       'declares no format called statement',
     )
     expect(
-      headerProblems(lines, { ...header, link: 'merchant' }, statement, sheet)[0]?.message,
+      headerProblems(Format.of(lines), { ...header, link: 'merchant' }, statement, sheet)[0]?.message,
     ).toContain('no link called merchant pointing at statement')
 
-    const unfilled = headerProblems(lines, { ...header, cells: [] }, statement, sheet)
+    const unfilled = headerProblems(Format.of(lines), { ...header, cells: [] }, statement, sheet)
     expect(unfilled.map((each) => each.key)).toContain('printed_total')
 
-    const noCurrency = headerProblems(lines, { ...header, fixed: [] }, statement, sheet)
+    const noCurrency = headerProblems(Format.of(lines), { ...header, fixed: [] }, statement, sheet)
     expect(noCurrency.map((each) => each.key)).toContain('printed_total_currency')
 
     const offFile = headerProblems(
-      lines,
+      Format.of(lines),
       { ...header, cells: [{ key: 'printed_total', row: 40, index: 1 }] },
       statement,
       sheet,
@@ -589,7 +590,7 @@ describe('a reading writes its own header row (M24 U10, D-262)', () => {
     expect(offFile[0]?.message).toContain('not a cell of this file')
 
     const unknown = headerProblems(
-      lines,
+      Format.of(lines),
       { ...header, cells: [...header.cells, { key: 'card', row: 0, index: 0 }] },
       statement,
       sheet,

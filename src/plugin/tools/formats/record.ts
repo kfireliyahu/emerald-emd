@@ -24,6 +24,7 @@ import { listed } from '@/core/text.ts'
 import { askedOn, cellText } from './read.ts'
 import { BATCH_MAX } from './resolve.ts'
 import { ruledOnly } from './text.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- the three writes -------------------------------------------------------
 
@@ -258,7 +259,7 @@ function throughInputView(
   if (view.kind !== INPUT_KIND) {
     return err(`${name} is a ${view.kind} view of ${declaration.name}; \`view\` here takes an input view, whose defaults fill what a row leaves out.`)
   }
-  const draft = inputDraft(declaration, inputShapeOf(view.address, declaration.name).defaults, day)
+  const draft = inputDraft(Format.of(declaration), inputShapeOf(view.address, declaration.name).defaults, day)
   const filled: (readonly string[])[] = []
   const written = rows.map((row) => {
     const took: string[] = []
@@ -287,7 +288,7 @@ export function resolveWritable(
 ): FormatNamed {
   const resolved = document.format(name)
   if ('refusal' in resolved) return resolved
-  const locked = rowWriteRefusal(resolved.format.declaration)
+  const locked = rowWriteRefusal(resolved.format)
   return locked === undefined ? resolved : { refusal: locked }
 }
 
@@ -341,9 +342,9 @@ export function recordMutation(
       const family = stageFamily(
         document.db,
         resolved.format.declaration,
-        withFilesPlaced(resolved.format.declaration, offered, document.path),
+        withFilesPlaced(resolved.format, offered, document.path),
         families.value.map((child) => {
-          const placed = withFilesPlaced(child.declaration, child.rows.map((each) => each.row), document.path)
+          const placed = withFilesPlaced(Format.of(child.declaration), child.rows.map((each) => each.row), document.path)
           return { ...child, rows: child.rows.map((each, at) => ({ parent: each.parent, row: placed[at] ?? each.row })) }
         }),
       )

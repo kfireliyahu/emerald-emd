@@ -10,6 +10,7 @@ import { rowWriteRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, optionalString, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
 import { resolveWritable } from './record.ts'
 import { ROWS_DEFAULT } from './resolve.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- apply_rules ------------------------------------------------------------
 
@@ -58,7 +59,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
       // What a rule set writes is the target's rows, so a pack's target is
       // the pack's to sort (D-269) — on its write, where the rules run by
       // themselves, and never from here.
-      const locked = rowWriteRefusal(found.target)
+      const locked = rowWriteRefusal(Format.of(found.target))
       if (locked !== undefined) return { blocked: locked, plan: undefined }
       return {
         blocked: undefined,

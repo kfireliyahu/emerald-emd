@@ -16,6 +16,7 @@ import { containScrolling } from './contained.ts'
 import type { DemoHandle } from './contract.ts'
 import { declarationFrom } from './tour/declare.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The demo's entry** (M33 U1, D-413): the app's own screens, hash-routed,
@@ -137,8 +138,8 @@ const handle: DemoHandle = {
     if (!made.ok) throw new Error(made.error)
     const neighbours = listFormats(db).filter((each) => each.name !== input.format)
     const refused =
-      declarationRejection(made.value, neighbours, listUnits(db)) ??
-      (held === undefined ? undefined : declarationChangeRefusal(held, made.value))
+      declarationRejection(Format.of(made.value), neighbours, listUnits(db)) ??
+      (held === undefined ? undefined : declarationChangeRefusal(Format.of(held), made.value))
     if (refused !== undefined) throw new Error(refused)
     store.mutate((open) => {
       const plan = adoptFormat(open, made.value, Date.now())

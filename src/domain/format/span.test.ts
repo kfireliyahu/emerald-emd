@@ -15,6 +15,7 @@ import { evaluateExpression, evaluateIdentity, identity, parseExpression } from 
 import { coerceValue, identityInputsOf, type StoredRow } from './row.ts'
 import { parseTime, pointOrdinal, spanBetween, timeOfDayFraction } from './span.ts'
 import { SEEDED_UNITS } from './unit.ts'
+import { Format } from './format.ts'
 
 function format(columns: FormatDeclaration['columns'], extra: Partial<FormatDeclaration> = {}): FormatDeclaration {
   return {
@@ -44,7 +45,7 @@ function row(cells: StoredRow['cells']): StoredRow {
 }
 
 function verdictOf(cells: StoredRow['cells'], expression = 'end - start = hours') {
-  return evaluateIdentity(identity('x', expression), identityInputsOf(SHIFT, row(cells)))
+  return evaluateIdentity(identity('x', expression), identityInputsOf(Format.of(SHIFT), row(cells)))
 }
 
 describe('a time of day', () => {
@@ -85,9 +86,9 @@ describe('a time of day', () => {
     expect(coerceValue(start, '9:30pm', undefined)).toEqual({ ok: true, value: { start: '21:30' } })
     const number = coerceValue(start, 9, undefined)
     expect(number.ok ? '' : number.error).toMatch(/written as "09:30"/)
-    expect(declarationRejection(format([column('start', 'time', { unit: 'h' })]))).toMatch(/not in h/)
-    expect(declarationRejection({ ...SHIFT, language: 16 })).toMatch(/format language 17/)
-    expect(createTableSql(SHIFT)).toContain(`"start" GLOB '[0-2][0-9]:[0-5][0-9]' AND "start" <= '23:59'`)
+    expect(declarationRejection(Format.of(format([column('start', 'time', { unit: 'h' })])))).toMatch(/not in h/)
+    expect(declarationRejection(Format.of({ ...SHIFT, language: 16 }))).toMatch(/format language 17/)
+    expect(createTableSql(Format.of(SHIFT))).toContain(`"start" GLOB '[0-2][0-9]:[0-5][0-9]' AND "start" <= '23:59'`)
   })
 
   it('is written to a text document as it is shown, and read back', () => {
@@ -133,7 +134,7 @@ describe('the span between two points', () => {
   })
 
   it('is exact, and in hours or days', () => {
-    const inputs = identityInputsOf(SHIFT, row({ start: '08:40', end: '17:00', date: '2026-01-01', until: '2026-03-01' }))
+    const inputs = identityInputsOf(Format.of(SHIFT), row({ start: '08:40', end: '17:00', date: '2026-01-01', until: '2026-03-01' }))
     const hours = parseExpression('end - start')
     const days = parseExpression('until - date')
     if ('problem' in hours || 'problem' in days) throw new Error('does not parse')
@@ -143,7 +144,7 @@ describe('the span between two points', () => {
 
   it('is refused anywhere but end - start of two of one kind', () => {
     const rejected = (expression: string): string | undefined =>
-      declarationRejection(format(SHIFT.columns, { identities: [identity('x', expression)], nothingMustHold: false }))
+      declarationRejection(Format.of(format(SHIFT.columns, { identities: [identity('x', expression)], nothingMustHold: false })))
     expect(rejected('end - start = hours')).toBeUndefined()
     expect(rejected('(end - start) in min = hours * 60')).toBeUndefined()
     expect(rejected('end + start = hours')).toMatch(/end is a time — a point/)
@@ -154,7 +155,7 @@ describe('the span between two points', () => {
   })
 
   it('is one span, not two chips on a pan', () => {
-    const inputs = identityInputsOf(SHIFT, row({ start: '09:00', end: '17:30', hours: 8.5 }))
+    const inputs = identityInputsOf(Format.of(SHIFT), row({ start: '09:00', end: '17:30', hours: 8.5 }))
     expect(weighIdentity(identity('x', 'end - start = hours'), inputs)).toBeUndefined()
   })
 })

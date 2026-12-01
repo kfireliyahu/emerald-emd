@@ -479,7 +479,7 @@ const OPENED_ON = 'opened_on'
  */
 function declares(document: Document, format: string, column: string): boolean {
   const found = resolveWritable(document, format)
-  return !('refusal' in found) && found.format.declaration.columns.some((each) => each.name === column)
+  return !('refusal' in found) && found.format.columns.some((each) => each.name === column)
 }
 
 /** The one row of a format whose `ref` is this, or why not. */

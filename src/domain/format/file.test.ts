@@ -5,6 +5,7 @@ import { column, type ColumnDeclaration, type FormatDeclaration } from './declar
 import { declarationRejection } from './declarationProblems.ts'
 import { fileNameOf, fileValueFor, fileWhere, parseFile, withFilesPlaced } from './file.ts'
 import { coerceValue } from './row.ts'
+import { Format } from './format.ts'
 
 /** A file on this computer, in a cell — M37 U6. Every path here is made up. */
 
@@ -94,17 +95,17 @@ describe('a file on this computer (M37 U6)', () => {
   })
 
   it('places every file cell of a batch, and touches nothing else', () => {
-    const placed = withFilesPlaced(format(24), [{ shop: 'C:/work/plans/x', scan: 'C:/work/plans/a.pdf' }, { shop: 'b' }], 'C:/work/plans/plans.emd')
+    const placed = withFilesPlaced(Format.of(format(24)), [{ shop: 'C:/work/plans/x', scan: 'C:/work/plans/a.pdf' }, { shop: 'b' }], 'C:/work/plans/plans.emd')
     expect(placed).toEqual([{ shop: 'C:/work/plans/x', scan: 'a.pdf' }, { shop: 'b' }])
   })
 
   it('compiles to text that may not be empty', () => {
-    expect(createTableSql(format(24))).toContain(`length(trim("scan")) > 0`)
+    expect(createTableSql(Format.of(format(24)))).toContain(`length(trim("scan")) > 0`)
   })
 
   it('takes language 24, and no unit or target', () => {
     const problems = (language: number, scan: ColumnDeclaration = SCAN): string =>
-      declarationRejection(format(language, scan)) ?? ''
+      declarationRejection(Format.of(format(language, scan))) ?? ''
     expect(problems(24)).toBe('')
     expect(problems(23)).toContain('format language 24')
     expect(problems(24, { ...SCAN, target: 'receipt' })).toContain('Leave out what it points at')

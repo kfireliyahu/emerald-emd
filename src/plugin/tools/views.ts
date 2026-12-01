@@ -290,7 +290,7 @@ function judge(
     }
 
     case 'entry': {
-      const locked = rowWriteRefusal(declaration)
+      const locked = rowWriteRefusal(Format.of(declaration))
       if (locked !== undefined) return { reason: `${locked} Its entry is read-only, as on the screen.` }
 
       if (entry['order'] !== undefined) {
@@ -746,7 +746,7 @@ function judgeInput(
     ...sized,
     defaults: (defaults as Record<string, unknown> | undefined) ?? holding?.defaults ?? {},
   }
-  const reasons = inputViewRefusals(declaration, shape)
+  const reasons = inputViewRefusals(Format.of(declaration), shape)
   if (reasons.length > 0) return { reason: reasons.join(' ') }
   const address = inputAddress(format, shape)
   if (address.length > SAVED_ADDRESS_LONGEST) {

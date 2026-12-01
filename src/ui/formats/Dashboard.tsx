@@ -92,6 +92,7 @@ import { dashboardEntry, dashboardState, formatPath, listPath, savedViewPath } f
 import { today } from '@/ui/today.ts'
 import { errorText } from '@/core/errorText.ts'
 import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A dashboard** — M53 U7, D-514, D-521, ported from the approved mockup
@@ -395,7 +396,7 @@ function tick(
   value: string,
   mutate: (work: (db: Database) => void) => void,
 ): string | undefined {
-  if (rowWriteRefusal(declaration) !== undefined) return rowWriteRefusal(declaration)
+  if (rowWriteRefusal(Format.of(declaration)) !== undefined) return rowWriteRefusal(Format.of(declaration))
   const before = readRow(db, declaration, row.id)
   if (before === undefined) return undefined
   const asked = { [column.name]: column.type === 'boolean' ? (value === 'true' ? 1 : 0) : value }
@@ -404,7 +405,7 @@ function tick(
   const refused = [
     ...ruled.refusals.map((each) => each.reason),
     ...danglingLinks(db, declaration, ruled.cells, indexOf(declarations)),
-    ...brokenConstraints(declaration, standing),
+    ...brokenConstraints(Format.of(declaration), standing),
     ...repeatedValues(db, declaration, [standing], [row.id]).map((each) => each.message),
   ]
   if (refused.length > 0) return refused.join(' ')
@@ -734,7 +735,7 @@ function Block({
             dashboard={dashboard}
             day={day}
             // A pack's format is written only through the pack (D-269), here as on its screen.
-            locked={locked || rowWriteRefusalOnScreen(declaration) !== undefined}
+            locked={locked || rowWriteRefusalOnScreen(Format.of(declaration)) !== undefined}
             fill={fill}
             width={width}
           />
@@ -1162,7 +1163,7 @@ function ListBody({
   const line = (each: ListLine) => (
     <Line key={each.key} done={each.ticked}>
       {done !== undefined &&
-        (locked || rowWriteRefusal(declaration) !== undefined ? (
+        (locked || rowWriteRefusal(Format.of(declaration)) !== undefined ? (
           <span className={`inline-flex size-4 flex-none items-center justify-center border-[1.5px] ${each.ticked ? 'border-ink bg-ink text-background' : 'border-ink-secondary'}`} role="img" aria-label={t(each.ticked ? 'dashboards.body.done' : 'dashboards.body.notDone')}>
             {each.ticked && <ActionGlyph name="check" size={12} />}
           </span>
@@ -1463,7 +1464,7 @@ function AddMenu({
   const dashboard = document ? undefined : formats[0]?.name
   const on = (format: string, name: string): boolean => blocks.some((each) => each.format === format && each.name === name)
   // An input view adds rows, so only a format a person writes here is offered one (D-269).
-  const writable = formats.filter((each) => rowWriteRefusalOnScreen(each) === undefined)
+  const writable = formats.filter((each) => rowWriteRefusalOnScreen(Format.of(each)) === undefined)
   const offered = formats.map((each) => offeredOf(db, each)).filter((each) => !document || each.saved.length > 0 || each.rollups.length > 0)
   return (
     <div

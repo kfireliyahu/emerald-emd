@@ -20,7 +20,7 @@
  */
 
 import { clockRange, parseClockWords, looksLikeClock } from './clock.ts'
-import type { ColumnDeclaration, FormatDeclaration } from './declaration.ts'
+import type { ColumnDeclaration } from './declaration.ts'
 import { coerceValue, companionKeyOf } from './row.ts'
 import { Format } from './format.ts'
 
@@ -73,8 +73,8 @@ function figureAndUnit(text: string): { readonly figure: string; readonly unit: 
 }
 
 /** The names of a format's computed columns: what is worked out from the row, and what is counted over others. */
-function computedNames(declaration: FormatDeclaration): ReadonlySet<string> {
-  return new Set([...(declaration.derived ?? []).map((each) => each.name), ...declaration.aggregates.map((each) => each.name)])
+function computedNames(format: Format): ReadonlySet<string> {
+  return new Set([...(format.declaration.derived ?? []).map((each) => each.name), ...format.declaration.aggregates.map((each) => each.name)])
 }
 
 /** Why one column's default is not one, or nothing. */
@@ -105,30 +105,30 @@ export function defaultRefusal(column: ColumnDeclaration, held: unknown): string
  * **Why an input view cannot be kept, every reason at once** — the screen and
  * `arrange_views` both ask this before `saveView` (D-533). Empty when it can.
  */
-export function inputViewRefusals(declaration: FormatDeclaration, shape: InputShape): readonly string[] {
+export function inputViewRefusals(format: Format, shape: InputShape): readonly string[] {
   const reasons: string[] = []
-  const computed = computedNames(declaration)
-  const named = (name: string): ColumnDeclaration | undefined => Format.of(declaration).column(name)
-  const has = declaration.columns.map((each) => each.name).join(', ')
+  const computed = computedNames(format)
+  const named = (name: string): ColumnDeclaration | undefined => format.column(name)
+  const has = format.columns.map((each) => each.name).join(', ')
   const seen = new Set<string>()
   for (const field of shape.fields) {
     if (computed.has(field)) reasons.push(`${field} is worked out, so an input view cannot ask it.`)
-    else if (named(field) === undefined) reasons.push(`${declaration.name} has no column ${field}; it has ${has}.`)
+    else if (named(field) === undefined) reasons.push(`${format.name} has no column ${field}; it has ${has}.`)
     else if (seen.has(field)) reasons.push(`${field} is asked twice.`)
     seen.add(field)
   }
   for (const [name, held] of Object.entries(shape.defaults)) {
     const column = named(name)
     if (computed.has(name)) reasons.push(`${name} is worked out, so it takes no default.`)
-    else if (column === undefined) reasons.push(`${declaration.name} has no column ${name} to give a default; it has ${has}.`)
+    else if (column === undefined) reasons.push(`${format.name} has no column ${name} to give a default; it has ${has}.`)
     else {
       const refusal = defaultRefusal(column, held)
       if (refusal !== undefined) reasons.push(refusal)
     }
   }
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     if (!column.required || seen.has(column.name) || Object.hasOwn(shape.defaults, column.name)) continue
-    reasons.push(`${declaration.title} needs ${column.name}, and this view neither asks it nor gives it a default.`)
+    reasons.push(`${format.declaration.title} needs ${column.name}, and this view neither asks it nor gives it a default.`)
   }
   return reasons
 }
@@ -140,13 +140,13 @@ export function inputViewRefusals(declaration: FormatDeclaration, shape: InputSh
  * view could not have kept is left out rather than guessed at.
  */
 export function inputDraft(
-  declaration: FormatDeclaration,
+  format: Format,
   defaults: Readonly<Record<string, unknown>>,
   day: string,
 ): Readonly<Record<string, string>> {
   const draft: Record<string, string> = {}
   for (const [name, held] of Object.entries(defaults)) {
-    const column = Format.of(declaration).column(name)
+    const column = format.column(name)
     const text = oneValue(held)
     if (column === undefined || text === undefined) continue
     const companion = companionKeyOf(column)
@@ -174,13 +174,13 @@ export function inputDraft(
  * imply nothing.
  */
 export function heldExactly(
-  declaration: FormatDeclaration,
+  format: Format,
   match: Readonly<Record<string, unknown>> | undefined,
   day: string,
 ): Readonly<Record<string, string>> {
   const implied: Record<string, string> = {}
   for (const [name, held] of Object.entries(match ?? {})) {
-    const column = Format.of(declaration).column(name)
+    const column = format.column(name)
     const one = Array.isArray(held) && held.length === 1 ? (held[0] as unknown) : held
     if (column === undefined) continue
     if (typeof one === 'boolean' && column.type === 'boolean') {

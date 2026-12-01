@@ -895,7 +895,7 @@ function TotalSentence({
   const names =
     source === undefined
       ? []
-      : foldNames(source, declarations).map((each) => {
+      : foldNames(Format.of(source), declarations).map((each) => {
           const [link, column] = each.name.split('.')
           return {
             name: each.name,
@@ -1315,7 +1315,7 @@ function buildDrafts(
     const declaration = index.get(owner)
     if (declaration === undefined) return
     const foundBy = foundByOf(fields, index.get(target))
-    const draft = draftOf(declaration)
+    const draft = draftOf(Format.of(declaration))
     if (removing && held !== undefined) {
       drafts.push({ ...draft, columns: draft.columns.filter((each) => each.name !== held) })
       return
@@ -1356,7 +1356,7 @@ function buildDrafts(
     // format — a self-link with a total over it, which is legal and would
     // otherwise lose the column that was just added.
     const started = drafts.findIndex((each) => each.revising === owner)
-    const draft = started === -1 ? draftOf(declaration) : drafts[started]
+    const draft = started === -1 ? draftOf(Format.of(declaration)) : drafts[started]
     if (draft === undefined) return
     const held = existing?.kind === 'FIGURE' ? existing.figure : undefined
     const next =

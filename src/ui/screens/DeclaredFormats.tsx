@@ -52,6 +52,7 @@ import type { ImportedShape } from '@/ui/formats/sheetData.ts'
 import { deleteFormatRefusal, rowWriteRefusal } from '@/domain/format/owner.ts'
 import { formatsByPack, useKeptPacks } from '@/ui/packs.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The formats this document declares** — M19 U1 (D-216), rebuilt by U2a
@@ -194,7 +195,7 @@ export function DeclaredFormats() {
         onShape={(shape) => setMode({ kind: 'NEW', shape })}
         onCancel={() => setMode({ kind: 'LIST' })}
         onCopy={() => {
-          void navigator.clipboard?.writeText(write(declaration))
+          void navigator.clipboard?.writeText(write(Format.of(declaration)))
         }}
         onCreate={() => {
           mutate((database) => adoptFormat(database, declaration, Date.now()))
@@ -354,7 +355,7 @@ export function DeclaredFormats() {
         <td className="py-1 text-end align-baseline whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
           <span className="inline-flex items-center gap-0.5 opacity-0 transition-opacity duration-[var(--duration-micro)] group-hover:opacity-100 focus-within:opacity-100">
             {/* A pack's format is read only through the pack (M25 E5, D-269). */}
-            {rowWriteRefusal(format) === undefined && (
+            {rowWriteRefusal(Format.of(format)) === undefined && (
               <IconAction label={t('formats.list.readFile', { title: format.title })} onClick={() => navigate(readPath(format.name))}>
                 <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" />
                 <path d="M14 3v5h5" />
@@ -362,7 +363,7 @@ export function DeclaredFormats() {
                 <path d="m9 14 3 3 3-3" />
               </IconAction>
             )}
-            {deleteFormatRefusal(format) === undefined &&
+            {deleteFormatRefusal(Format.of(format)) === undefined &&
               (referrers.length > 0 ? (
                 // **Refused rather than cascaded** (D-224): it names the formats, because the fix is there.
                 <DeleteAtOnce
@@ -660,7 +661,7 @@ function ImportPanel({
           if (parsed === undefined || !parsed.ok) return
           const declaration = parsed.value
           onOpen({
-            ...draftOf(declaration),
+            ...draftOf(Format.of(declaration)),
             revising: existingNames.includes(declaration.name) ? declaration.name : undefined,
           })
         }}

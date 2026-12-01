@@ -112,7 +112,7 @@ export interface NewLinked {
 export function newLinked(db: Database, target: FormatDeclaration, name: string, day: string): NewLinked {
   const named = labelColumn(target)
   const draft: RowDraft = {
-    ...blankDraft(target),
+    ...blankDraft(Format.of(target)),
     ...newRowDefaults(db, target, {}, day),
     ...(named === undefined ? {} : { [named.name]: name.trim() }),
   }
@@ -140,7 +140,7 @@ export function stageLinked(
   day: string,
   declarations: readonly FormatDeclaration[],
 ): { readonly row: StagedRow } | { readonly refusals: readonly LinkedRefusal[] } {
-  const batch = stageRows(db, made.format, [offeredOf(made.format, made.draft, day)], declarations)
+  const batch = stageRows(db, made.format, [offeredOf(Format.of(made.format), made.draft, day)], declarations)
   const [row] = batch.accepted
   if (batch.refusals.length > 0 || row === undefined) {
     return { refusals: batch.refusals.map((each) => ({ column: each.column, reason: each.reason })) }

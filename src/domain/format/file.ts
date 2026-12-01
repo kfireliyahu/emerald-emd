@@ -21,8 +21,8 @@
 
 import { err, ok, type Result } from '@/core/result.ts'
 
-import type { FormatDeclaration } from './declaration.ts'
 import { isAbsolutePath, pathFrom } from './elsewhere.ts'
+import { Format } from './format.ts'
 
 /**
  * **The addresses a cell may hold besides a path: a local app's own** — an
@@ -153,11 +153,11 @@ function lastPart(path: string): string {
  * written to `C:/…/plans/plans.emd` lands as `a.pdf`. Other cells are untouched.
  */
 export function withFilesPlaced(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly Record<string, unknown>[],
   holder: string | undefined,
 ): readonly Record<string, unknown>[] {
-  const files = declaration.columns.filter((column) => column.type === 'file').map((column) => column.name)
+  const files = format.columns.filter((column) => column.type === 'file').map((column) => column.name)
   if (files.length === 0) return rows
   return rows.map((row) => {
     const placed: Record<string, unknown> = { ...row }

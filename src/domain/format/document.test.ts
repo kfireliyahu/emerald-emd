@@ -25,6 +25,7 @@ import {
 } from './document.ts'
 import type { StoredRow, StoredValue } from './row.ts'
 import { SEEDED_UNITS, type UnitRow, type UnitTable } from './unit.ts'
+import { Format } from './format.ts'
 
 function format(
   name: string,
@@ -435,7 +436,7 @@ describe('the units', () => {
 
 describe('what it refuses', () => {
   it('refuses a key the format does not declare rather than dropping it', () => {
-    const written = writeFormat(NOTE, [row('1', { name: 'x' })], new Map())
+    const written = writeFormat(Format.of(NOTE), [row('1', { name: 'x' })], new Map())
     if (!written.ok) throw new Error(written.error)
 
     const read = readFormat(`${written.value}protein: 12\n`)
@@ -445,7 +446,7 @@ describe('what it refuses', () => {
   })
 
   it('refuses a row whose name is written twice', () => {
-    const written = writeFormat(NOTE, [row('1', { name: 'x' })], new Map())
+    const written = writeFormat(Format.of(NOTE), [row('1', { name: 'x' })], new Map())
     if (!written.ok) throw new Error(written.error)
 
     const read = readFormat(`${written.value}name: x\n`)
@@ -455,7 +456,7 @@ describe('what it refuses', () => {
   })
 
   it('refuses a value that breaks the declaration, the same way a tool does', () => {
-    const written = writeFormat(NOTE, [row('1', { name: 'x', rating: 3 })], new Map())
+    const written = writeFormat(Format.of(NOTE), [row('1', { name: 'x', rating: 3 })], new Map())
     if (!written.ok) throw new Error(written.error)
 
     const read = readFormat(written.value.replace('rating: 3', 'rating: 9'))
@@ -465,7 +466,7 @@ describe('what it refuses', () => {
   })
 
   it('refuses a declaration whose notes contain the line that separates the rows', () => {
-    const written = writeFormat(format('note', [column('name', 'text')], { notes: '## rows' }), [], new Map())
+    const written = writeFormat(Format.of(format('note', [column('name', 'text')], { notes: '## rows' })), [], new Map())
     expect(written.ok).toBe(false)
     if (written.ok) throw new Error('expected a refusal')
     expect(written.error).toContain('Reword it')

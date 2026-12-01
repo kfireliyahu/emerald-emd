@@ -44,6 +44,7 @@ import type { RollupDeclaration } from './rollup.ts'
 import type { RuleSetDeclaration } from './rule.ts'
 import type { FoundBy } from './foundBy.ts'
 import { workedOutColumn } from './workedOut.ts'
+import { Format } from './format.ts'
 
 /**
  * One column, as typed.
@@ -273,27 +274,27 @@ export function newDraft(): FormatDraft {
 }
 
 /** An existing format, opened for editing. */
-export function draftOf(declaration: FormatDeclaration): FormatDraft {
+export function draftOf(format: Format): FormatDraft {
   return {
-    name: declaration.name,
-    title: declaration.title,
-    notes: declaration.notes,
-    revising: declaration.name,
-    ...(declaration.constraints === undefined ? {} : { constraints: declaration.constraints }),
-    ...(declaration.rollups === undefined ? {} : { rollups: declaration.rollups }),
-    ...(declaration.ruleSets === undefined ? {} : { ruleSets: declaration.ruleSets }),
-    ...(declaration.owner === undefined ? {} : { owner: declaration.owner }),
-    ...(declaration.derived === undefined
+    name: format.name,
+    title: format.declaration.title,
+    notes: format.declaration.notes,
+    revising: format.name,
+    ...(format.declaration.constraints === undefined ? {} : { constraints: format.declaration.constraints }),
+    ...(format.declaration.rollups === undefined ? {} : { rollups: format.declaration.rollups }),
+    ...(format.declaration.ruleSets === undefined ? {} : { ruleSets: format.declaration.ruleSets }),
+    ...(format.declaration.owner === undefined ? {} : { owner: format.declaration.owner }),
+    ...(format.declaration.derived === undefined
       ? {}
       : {
-          derived: declaration.derived.map((each) => ({
+          derived: format.declaration.derived.map((each) => ({
             key: nextKey(),
             name: each.name,
             expression: each.expression,
             note: each.note,
           })),
         }),
-    identities: declaration.identities.map((each) => ({
+    identities: format.declaration.identities.map((each) => ({
       key: nextKey(),
       name: each.name,
       expression: each.expression,
@@ -303,7 +304,7 @@ export function draftOf(declaration: FormatDeclaration): FormatDraft {
       ),
       note: each.note,
     })),
-    aggregates: declaration.aggregates.map((each) => ({
+    aggregates: format.declaration.aggregates.map((each) => ({
       key: nextKey(),
       name: each.name,
       kind: each.kind,
@@ -316,7 +317,7 @@ export function draftOf(declaration: FormatDeclaration): FormatDraft {
       ...(each.where === undefined ? {} : { where: each.where }),
       by: each.by ?? '',
     })),
-    columns: declaration.columns.map((each) => ({
+    columns: format.columns.map((each) => ({
       key: nextKey(),
       name: each.name,
       type: each.type,
@@ -564,11 +565,11 @@ export function draftProblems(
   const declaration = declarationOf(draft)
   // A pack's format takes a person's own column and keeps the pack's (D-269).
   const before = existing.find((each) => each.name === draft.revising)
-  const owned = before === undefined ? undefined : declarationChangeRefusal(before, declaration)
+  const owned = before === undefined ? undefined : declarationChangeRefusal(Format.of(before), declaration)
   const problems = [
-    ...declarationProblems(declaration, neighbours, units),
+    ...declarationProblems(Format.of(declaration), neighbours, units),
     ...(owned === undefined ? [] : [{ columnIndex: undefined, about: 'COLUMNS' as const, message: owned }]),
-    ...(before === undefined ? [] : neighbourProblems(declaration, before, neighbours, units)),
+    ...(before === undefined ? [] : neighbourProblems(Format.of(declaration), before, neighbours, units)),
   ]
   return problems.map((problem) => {
     const columnKey =
@@ -611,7 +612,7 @@ export function draftProblems(
  * name. One that was already there is not this edit's to report.
  */
 function neighbourProblems(
-  declaration: FormatDeclaration,
+  format: Format,
   before: FormatDeclaration,
   neighbours: readonly FormatDeclaration[],
   units: UnitTable,
@@ -620,11 +621,11 @@ function neighbourProblems(
     neighbours.filter((each) => each.name !== other.name)
   return neighbours.flatMap((other) => {
     const was = new Set(
-      declarationProblems(other, [...rest(other), before], units).map(
+      declarationProblems(Format.of(other), [...rest(other), before], units).map(
         (each) => each.message,
       ),
     )
-    return declarationProblems(other, [...rest(other), declaration], units)
+    return declarationProblems(Format.of(other), [...rest(other), format.declaration], units)
       .filter((each) => !was.has(each.message))
       .map((each) => ({
         columnIndex: undefined,
@@ -691,24 +692,24 @@ export function followingRenames(
  * same things: a link's `found_by` date, each identity, each derived column.
  */
 export function declarationFollowingRenames(
-  declaration: FormatDeclaration,
+  format: Format,
   renames: ReadonlyMap<string, string>,
 ): FormatDeclaration {
-  if (renames.size === 0) return declaration
+  if (renames.size === 0) return format.declaration
   const follow = (text: string): string =>
     [...renames].reduce((written, [to, from]) => renameInExpression(written, from, to), text)
   const renamed = new Map([...renames].map(([to, from]) => [from, to]))
   return {
-    ...declaration,
-    columns: declaration.columns.map((each) =>
+    ...format.declaration,
+    columns: format.columns.map((each) =>
       each.foundBy === undefined || !renamed.has(each.foundBy.from)
         ? each
         : { ...each, foundBy: { ...each.foundBy, from: renamed.get(each.foundBy.from) ?? each.foundBy.from } },
     ),
-    identities: declaration.identities.map((each) => ({ ...each, expression: follow(each.expression) })),
-    ...(declaration.derived === undefined
+    identities: format.declaration.identities.map((each) => ({ ...each, expression: follow(each.expression) })),
+    ...(format.declaration.derived === undefined
       ? {}
-      : { derived: declaration.derived.map((each) => ({ ...each, expression: follow(each.expression) })) }),
+      : { derived: format.declaration.derived.map((each) => ({ ...each, expression: follow(each.expression) })) }),
   }
 }
 
@@ -718,13 +719,13 @@ export function declarationFollowingRenames(
  * (M38 U6, D-412).
  */
 export function neighbourBreaks(
-  declaration: FormatDeclaration,
+  format: Format,
   before: FormatDeclaration,
   existing: readonly FormatDeclaration[],
   units: UnitTable = SEEDED_UNITS,
 ): readonly string[] {
   const neighbours = existing.filter((each) => each.name !== before.name)
-  return neighbourProblems(declaration, before, neighbours, units).map((each) => each.message)
+  return neighbourProblems(format, before, neighbours, units).map((each) => each.message)
 }
 
 /** Each column's name by its key — `renamesOf`'s `origin`, taken when a draft opens. */

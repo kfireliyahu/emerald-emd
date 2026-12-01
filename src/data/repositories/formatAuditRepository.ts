@@ -17,6 +17,7 @@ import type { UnitTable } from '@/domain/format/unit.ts'
 import { aggregatesOf, inputsFor, type FormatIndex } from './formatJoinRepository.ts'
 import { listRows } from './formatRowRepository.ts'
 import { listUnits } from './unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 export function auditFormat(
   db: Database,
@@ -25,7 +26,7 @@ export function auditFormat(
   units: UnitTable = listUnits(db),
 ): FormatAudit {
   const rows = listRows(db, declaration)
-  return auditRows(declaration, rows, joinedVerdicts(db, declaration, rows, formats, units))
+  return auditRows(Format.of(declaration), rows, joinedVerdicts(db, declaration, rows, formats, units))
 }
 
 /**

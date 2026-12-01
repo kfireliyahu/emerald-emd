@@ -73,7 +73,7 @@ function readersMutation(name: string, changes: ReaderChanges): Mutation<Readers
           unknown: [],
         }
       }
-      const readers = listReaders(document.db, found.format.declaration.name)
+      const readers = listReaders(document.db, found.format.name)
       const byId = new Map(readers.map((each) => [readerId(each), each]))
       const unknown = [...changes.rename.map((each) => each.reader), ...changes.forget].filter(
         (id) => !byId.has(id),

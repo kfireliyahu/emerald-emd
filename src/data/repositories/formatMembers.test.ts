@@ -21,6 +21,7 @@ import { applyParts, serializeDocument } from './formatDocumentRepository.ts'
 import { aggregatesOf, danglingLinks, indexOf, linksByName } from './formatJoinRepository.ts'
 import { adoptFormat, listFormats, orphanedTables, readFormat } from './formatRepository.ts'
 import { countRows, deleteRows, LinkedRowsError, insertRows, listRows, readRow, updateRow } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 1)
 
@@ -53,7 +54,7 @@ async function withUnits(): Promise<Database> {
 }
 
 function cells(offered: Record<string, unknown>): Record<string, StoredValue> {
-  const coerced = coerceRow(UNIT, offered)
+  const coerced = coerceRow(Format.of(UNIT), offered)
   if (!coerced.ok) throw new Error(coerced.error)
   return coerced.value
 }
@@ -96,8 +97,8 @@ describe('a links column (M27 U2, D-300)', () => {
   })
 
   it('refuses a member named twice, and a list that is not of names', () => {
-    expect(coerceRow(UNIT, { ref: 'U1', blocks: ['U2', 'U2'] })).toMatchObject({ ok: false })
-    expect(coerceRow(UNIT, { ref: 'U1', blocks: [2] })).toMatchObject({ ok: false })
+    expect(coerceRow(Format.of(UNIT), { ref: 'U1', blocks: ['U2', 'U2'] })).toMatchObject({ ok: false })
+    expect(coerceRow(Format.of(UNIT), { ref: 'U1', blocks: [2] })).toMatchObject({ ok: false })
   })
 
   it('refuses a member that names no row, by its name', async () => {
@@ -112,7 +113,7 @@ describe('a links column (M27 U2, D-300)', () => {
     const [one = '', two = '', three = ''] = write(db, [{ ref: 'U1' }, { ref: 'U2' }, { ref: 'U3', blocks: ['U1'] }])
     expect(updateRow(db, UNIT, three, { blocks: [two, one] })).toBe(true)
     expect(refs(db, readRow(db, UNIT, three)?.cells['blocks'])).toEqual(['U2', 'U1'])
-    const rename = coerceEdit(UNIT, { ref: 'U3b' })
+    const rename = coerceEdit(Format.of(UNIT), { ref: 'U3b' })
     if (!rename.ok) throw new Error(rename.error)
     updateRow(db, UNIT, three, rename.value)
     expect(refs(db, readRow(db, UNIT, three)?.cells['blocks'])).toEqual(['U2', 'U1'])
@@ -161,7 +162,7 @@ describe('a links column (M27 U2, D-300)', () => {
       ...UNIT,
       aggregates: [aggregate('blocking', 'COUNT', { format: 'unit', column: 'blocks' })],
     }
-    expect(declarationProblems(counting, [])).toEqual([])
+    expect(declarationProblems(Format.of(counting), [])).toEqual([])
     const db = await withUnits()
     expect(adoptFormat(db, counting, NOW).refusals).toEqual([])
     const [one = ''] = write(db, [{ ref: 'U1' }, { ref: 'U2', blocks: ['U1'] }, { ref: 'U3', blocks: ['U1'] }])
@@ -192,11 +193,11 @@ language: 14
   })
 
   it('is refused in a declaration written in a language before 14, and cannot be required', () => {
-    expect(declarationProblems({ ...UNIT, language: 13 }, []).map((each) => each.message).join(' ')).toContain(
+    expect(declarationProblems(Format.of({ ...UNIT, language: 13 }), []).map((each) => each.message).join(' ')).toContain(
       'format language 14',
     )
     const required = { ...UNIT, columns: UNIT.columns.map((each) => (each.type === 'links' ? { ...each, required: true } : each)) }
-    expect(declarationProblems(required, []).map((each) => each.message).join(' ')).toContain('cannot be required')
+    expect(declarationProblems(Format.of(required), []).map((each) => each.message).join(' ')).toContain('cannot be required')
   })
 
   it('drops an empty list’s table when the column goes, and refuses while it holds members', async () => {

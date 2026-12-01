@@ -87,7 +87,7 @@ export function batchOf(document: Document, asked: readonly Asked[]): Batch {
     const each = found[at]
     return each === undefined || 'refusal' in each || one.loaded.notes === undefined || one.loaded.items !== undefined
       ? []
-      : [{ at, format: each.format.declaration.name, names: new Set(one.loaded.notes.map((note) => note.title)) }]
+      : [{ at, format: each.format.name, names: new Set(one.loaded.notes.map((note) => note.title)) }]
   })
   for (const [at, one] of asked.entries()) {
     const each = found[at]
@@ -103,7 +103,7 @@ export function batchOf(document: Document, asked: readonly Asked[]): Batch {
     const items = one.loaded.items
     const notesAt = items === undefined ? -1 : asked.findIndex((other, k) => k !== at && other.loaded.items === undefined && other.loaded.fileName === items.source)
     const notesFormat = notesAt === -1 ? undefined : found[notesAt]
-    const parent = notesFormat === undefined || 'refusal' in notesFormat ? undefined : notesFormat.format.declaration.name
+    const parent = notesFormat === undefined || 'refusal' in notesFormat ? undefined : notesFormat.format.name
     ready.push({
       at,
       declaration,

@@ -25,6 +25,7 @@ import { formatRowsTool } from './formats/read.ts'
 import { NO_CLIENT } from './tool.ts'
 import { writeDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 14)
 
@@ -79,7 +80,7 @@ beforeAll(async () => {
     db,
     TEAM,
     TEAMS.map((name) => {
-      const coerced = coerceRow(TEAM, { name })
+      const coerced = coerceRow(Format.of(TEAM), { name })
       if (!coerced.ok) throw new Error(coerced.error)
       return coerced.value
     }),
@@ -96,7 +97,7 @@ beforeAll(async () => {
       ...(at % 5 === 0 ? {} : { weight: at % 20, weight_unit: at % 2 === 0 ? 'g' : 'kg' }),
       body: at === 3 ? 'a line\nand another' : `short ${String(at % 2)}`,
     }
-    const coerced = coerceRow(TASK, offered)
+    const coerced = coerceRow(Format.of(TASK), offered)
     if (!coerced.ok) throw new Error(coerced.error)
     return coerced.value
   })

@@ -4,6 +4,7 @@ import { coerceValue } from './row.ts'
 import { column, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
 import { declarationRejection } from './declarationProblems.ts'
 import { elsewhereText, parseElsewhere, pathFrom, readingOf, readingText } from './elsewhere.ts'
+import { Format } from './format.ts'
 
 /** A row in another document — M47 U4, D-461. */
 
@@ -64,7 +65,7 @@ describe('a row in another document (M47 U4, D-461)', () => {
 
   it('takes language 23, and no unit or target', () => {
     const problems = (language: number, about: ColumnDeclaration): string =>
-      declarationRejection({
+      declarationRejection(Format.of({
         language,
         name: 'inbox',
         title: 'Inbox',
@@ -73,7 +74,7 @@ describe('a row in another document (M47 U4, D-461)', () => {
         aggregates: [],
         nothingMustHold: true,
         columns: [column('subject', 'text'), about],
-      } satisfies FormatDeclaration) ?? ''
+      } satisfies FormatDeclaration)) ?? ''
     expect(problems(23, ABOUT)).toBe('')
     expect(problems(22, ABOUT)).toContain('format language 23')
     expect(problems(23, { ...ABOUT, target: 'unit' })).toContain('Leave out what it points at')

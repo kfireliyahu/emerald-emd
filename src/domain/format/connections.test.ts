@@ -26,6 +26,7 @@ import {
   suggestedFigureName,
   type Port,
 } from './connections.ts'
+import { Format } from './format.ts'
 
 function format(
   name: string,
@@ -432,7 +433,7 @@ describe('the names it suggests', () => {
 describe('what a fold can name', () => {
   it('lists the source’s own numbers and one hop through its links', () => {
     // Both of the line's links are one hop, so both targets' numbers are here.
-    expect(foldNames(LINE, VAULT).map((each) => each.name)).toEqual(['amount_g', 'recipe.servings', 'ingredient.kcal'])
+    expect(foldNames(Format.of(LINE), VAULT).map((each) => each.name)).toEqual(['amount_g', 'recipe.servings', 'ingredient.kcal'])
   })
 
   it('offers the source’s worked-out columns and its times, each saying what it is', () => {
@@ -447,7 +448,7 @@ describe('what a fold can name', () => {
       { derived: [{ name: 'earned', expression: '(end - start) * rate', note: '' }] },
     )
     const paycheck = format('paycheck', [column('gross', 'money')])
-    expect(foldNames(day, [day, paycheck])).toEqual([
+    expect(foldNames(Format.of(day), [day, paycheck])).toEqual([
       { name: 'start', says: 'time' },
       { name: 'end', says: 'time' },
       { name: 'rate', says: 'money' },
@@ -473,7 +474,7 @@ describe('what a fold can name', () => {
   it('does not reach a second hop, because there is no syntax for one', () => {
     // `recipe_line.ingredient.kcal` read from `recipe` would be two hops, and
     // D-224 made that a parse error rather than a rule.
-    expect(foldNames(RECIPE, VAULT).map((each) => each.name)).toEqual(['servings'])
+    expect(foldNames(Format.of(RECIPE), VAULT).map((each) => each.name)).toEqual(['servings'])
   })
 
   it('names the figures that would be orphaned by taking a link away', () => {

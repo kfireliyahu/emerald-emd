@@ -20,6 +20,7 @@ import { edgeHeadline, edgesOf, headlineOf } from './connections.ts'
 import { aggregateRejection, declarationProblems } from './declarationProblems.ts'
 import { column, EVERY_ROW_LANGUAGE, type FormatDeclaration } from './declaration.ts'
 import { evaluateIdentity, identity, type IdentityInputs } from './identity.ts'
+import { Format } from './format.ts'
 
 const COURSE: FormatDeclaration = {
   language: EVERY_ROW_LANGUAGE,
@@ -104,7 +105,7 @@ describe('a total over every row of a format (M34 U4)', () => {
   it('is written `every course` and reads back the same', () => {
     expect(foldsEvery(WEIGHTED.over)).toBe(true)
     expect(overText(WEIGHTED)).toBe('every course')
-    const text = write(DEGREE)
+    const text = write(Format.of(DEGREE))
     expect(text).toContain('| every course |')
     const back = parse(text)
     expect(back.ok).toBe(true)
@@ -115,7 +116,7 @@ describe('a total over every row of a format (M34 U4)', () => {
   })
 
   it('keeps a forgotten column a refusal, and one hop a parse rule', () => {
-    const forgot = write(DEGREE).replace('| every course |', '| course |')
+    const forgot = write(Format.of(DEGREE)).replace('| every course |', '| course |')
     const refused = parse(forgot)
     expect(refused.ok).toBe(false)
     if (!refused.ok) expect(refused.error).toContain('every course')
@@ -127,9 +128,9 @@ describe('a total over every row of a format (M34 U4)', () => {
 
   it('needs the language that can say it', () => {
     const older = { ...DEGREE, language: EVERY_ROW_LANGUAGE - 1 }
-    const problems = declarationProblems(older, [COURSE]).map((each) => each.message)
+    const problems = declarationProblems(Format.of(older), [COURSE]).map((each) => each.message)
     expect(problems.join(' ')).toContain(`folds every row of course, which format language ${String(EVERY_ROW_LANGUAGE)} says`)
-    expect(declarationProblems(DEGREE, [COURSE])).toEqual([])
+    expect(declarationProblems(Format.of(DEGREE), [COURSE])).toEqual([])
   })
 
   it('draws its curve to the whole bubble, and says every course', () => {

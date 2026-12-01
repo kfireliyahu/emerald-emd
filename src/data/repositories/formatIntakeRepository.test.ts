@@ -29,6 +29,7 @@ import { indexOf, stagedHeaderVerdicts } from './formatJoinRepository.ts'
 import { countRows, listRows } from './formatRowRepository.ts'
 import { forgetIntakes } from './formatRepository.ts'
 import { listIntakes, priorIntake, recordIntake, supersedeIntake } from './formatIntakeRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 8, 18)
 
@@ -78,7 +79,7 @@ async function document(): Promise<Database> {
 }
 
 function commit(db: Database, fileName = 'pantry.xlsx', fileHash = 'hash-1', now = NOW) {
-  const read = readRows(LINE, READING, SHEET)
+  const read = readRows(Format.of(LINE), READING, SHEET)
   return recordIntake(db, {
     declaration: LINE,
     reading: READING,
@@ -257,8 +258,8 @@ describe('a reading that writes its own header row (M24 U10, D-262)', () => {
 
   function staged(total: string) {
     const table = sheet(total)
-    const header = readHeader(STATEMENT, reading.header ?? { format: '', link: '', cells: [], fixed: [] }, table, 'dmy')
-    const lines = stagedRows(readRows(CHARGE, reading, table))
+    const header = readHeader(Format.of(STATEMENT), reading.header ?? { format: '', link: '', cells: [], fixed: [] }, table, 'dmy')
+    const lines = stagedRows(readRows(Format.of(CHARGE), reading, table))
     return { table, header, lines }
   }
 

@@ -55,6 +55,7 @@ import { stringListOf } from '@/domain/format/stringList.ts'
 import { inTransaction, query } from '../db/database.ts'
 import { deleteRows, insertRows, readRow, updateRow } from './formatRowRepository.ts'
 import { findersFor, rulesSetting, withRules } from './formatRuleRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** One file, read. */
 export interface Intake {
@@ -198,7 +199,7 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
       fresh.map(({ at }) => rowIds[at] ?? newId()),
     )
     // What this reading fills, and no column it never maps (M50 U3).
-    const filled = filledKeys(linked, readingFills(request.declaration, request.reading))
+    const filled = filledKeys(linked, readingFills(Format.of(request.declaration), request.reading))
     const written = new Map<number, string>()
     fresh.forEach(({ at }, k) => {
       const rowId = inserted[k]
@@ -281,7 +282,7 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
         !stillAsWritten(now.cells, previous.written)
           ? previous.written
           : undefined
-      const mark = kept ?? (now === undefined ? null : writtenMark(request.declaration, now.cells, filled))
+      const mark = kept ?? (now === undefined ? null : writtenMark(Format.of(request.declaration), now.cells, filled))
       db.run(
         `INSERT INTO format_intake_row (intake_id, row_id, source_key, written) VALUES (?, ?, ?, ?)`,
         [id, rowId, key ?? null, key === undefined ? null : mark],

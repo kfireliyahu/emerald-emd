@@ -20,6 +20,7 @@ import { resolveWritable } from '../formats/record.ts'
 import { type Args } from '../tool.ts'
 import { type Loaded, LONG_TEXT, PROBLEM_ROWS, SAMPLE_TEXT, STORED_ROWS } from './file.ts'
 import { ownNotes, type Resolved, resolveReading } from './reading.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- read_onto_format -------------------------------------------------------
 
@@ -286,7 +287,7 @@ function mappingText(loaded: Loaded, plan: Plan): string {
     sampleOf(index),
   ])
 
-  const unbound = offeredKeysOf(declaration).filter(
+  const unbound = offeredKeysOf(Format.of(declaration)).filter(
     (key) => !reading.columns.some((each) => each.key === key) &&
       !reading.fixed.some((each) => each.key === key),
   )

@@ -28,6 +28,7 @@ import type { Translate } from '@/i18n/current.ts'
 
 import { inputAddress } from './addressFilter.ts'
 import { addsAsWords, inputFormOf, keptSentence } from './inputForm.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** A problem with the row a block adds: at its field, or about the row when it names none. */
 export interface BlockProblem {
@@ -54,8 +55,8 @@ export function inputStart(
   currency?: string | undefined,
 ): RowDraft {
   return {
-    ...blankDraft(declaration, previous, currency),
-    ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(declaration, shape.defaults, day), address: {} }),
+    ...blankDraft(Format.of(declaration), previous, currency),
+    ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(Format.of(declaration), shape.defaults, day), address: {} }),
   }
 }
 
@@ -81,12 +82,12 @@ export function stageInput(
   t: Translate = english,
 ): { readonly row: StagedRow } | { readonly problems: readonly BlockProblem[] } {
   // `typedOf`'s test, here so the conversation's dashboard text can read this module without React's.
-  const start = offeredOf(declaration, startsAt)
-  const typed = Object.entries(offeredOf(declaration, draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key]))
+  const start = offeredOf(Format.of(declaration), startsAt)
+  const typed = Object.entries(offeredOf(Format.of(declaration), draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key]))
   if (typed.length === 0) {
     return { problems: [{ column: undefined, reason: t('dashboards.refuse.nothingFilled') }] }
   }
-  const batch = stageRows(db, declaration, [offeredOf(declaration, draft, day)], declarations)
+  const batch = stageRows(db, declaration, [offeredOf(Format.of(declaration), draft, day)], declarations)
   if (batch.refusals.length > 0) {
     const problems: BlockProblem[] = []
     for (const each of batch.refusals) {
@@ -145,7 +146,7 @@ export function inputMadeRefusal(
   if (savedViews(db, declaration.name).some((each) => each.name.toLowerCase() === name.toLowerCase())) {
     return t('dashboards.refuse.inputTaken', { format: declaration.title, name })
   }
-  const reasons = inputViewRefusals(declaration, made.shape)
+  const reasons = inputViewRefusals(Format.of(declaration), made.shape)
   return reasons.length > 0 ? reasons.join(' ') : undefined
 }
 

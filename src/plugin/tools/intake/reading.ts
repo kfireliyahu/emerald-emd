@@ -48,7 +48,7 @@ function columnsFrom(
     throw new ToolInputError('`columns` must be an object of column number → key, or → null to read nothing from it.')
   }
 
-  const known = offeredKeysOf(declaration)
+  const known = offeredKeysOf(Format.of(declaration))
   const bound: { index: number; key: string | null }[] = []
   for (const [at, value] of Object.entries(raw as Record<string, unknown>)) {
     const index = Number(at)
@@ -135,7 +135,7 @@ function fixedFrom(args: Args, declaration: FormatDeclaration): readonly { key: 
     throw new ToolInputError('`fixed` must be an object of key → value.')
   }
 
-  const known = offeredKeysOf(declaration)
+  const known = offeredKeysOf(Format.of(declaration))
   const held: { key: string; value: string }[] = []
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!known.includes(key)) {
@@ -242,7 +242,7 @@ export function resolveReading(
   const mentioned = proseLinkNames(loaded.table)
   const into = mentioned.length === 0 ? undefined : formatsNamed(document.db, declaration, mentioned, formats, alongside)
   // A folder's items go back to the format its notes are read onto (M38 U4).
-  const guess = guessReading(declaration, loaded.table, formats, into, parent ?? parentInDocument(document, declaration, loaded))
+  const guess = guessReading(Format.of(declaration), loaded.table, formats, into, parent ?? parentInDocument(document, declaration, loaded))
   const headerRow = optionalNumber(args, 'header_row')
   const columns = columnsFrom(args, declaration)
   const fixed = fixedFrom(args, declaration)
@@ -252,7 +252,7 @@ export function resolveReading(
 
   // Every reader the format has, the one that fits taken — the same
   // `fitReader` the bulk reading screen picks with (M26 U5).
-  const fit = fitReader(declaration, listReaders(document.db, declaration.name), loaded.table, formats)
+  const fit = fitReader(Format.of(declaration), listReaders(document.db, declaration.name), loaded.table, formats)
   const exact = fit.kind === 'FITS' ? fit : undefined
 
   // `columns` is applied over the mapping the caller was shown — the reading

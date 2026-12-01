@@ -290,7 +290,7 @@ export function planFor(
   /** Columns the owning pack vouches may be rebuilt over what they hold (M36 U09). */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
-  return planReconcile(declaration, readFormat(db, declaration.name), observe(db, declaration, renames), renames, vouched)
+  return planReconcile(Format.of(declaration), readFormat(db, declaration.name), observe(db, declaration, renames), renames, vouched)
 }
 
 /**
@@ -408,7 +408,7 @@ export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
   for (const declaration of listFormats(db)) {
     // On open the stored declaration is both sides of the comparison: nothing is
     // being adopted, so only the table can disagree.
-    const plan = planReconcile(declaration, declaration, observe(db, declaration))
+    const plan = planReconcile(Format.of(declaration), declaration, observe(db, declaration))
     if (plan.refusals.length > 0) {
       refused.push(plan)
       continue
@@ -429,7 +429,7 @@ export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
  */
 export function pendingPlans(db: Database): readonly ReconcilePlan[] {
   return listFormats(db)
-    .map((declaration) => planReconcile(declaration, declaration, observe(db, declaration)))
+    .map((declaration) => planReconcile(Format.of(declaration), declaration, observe(db, declaration)))
     .filter((plan) => plan.steps.length > 0 || plan.refusals.length > 0)
 }
 
@@ -463,7 +463,7 @@ export function deleteFormat(db: Database, name: string): void {
     if (declaration !== undefined) {
       db.run(`DROP TABLE IF EXISTS ${quoteIdentifier(tableNameFor(declaration))}`)
       for (const column of declaration.columns) {
-        if (isListType(column.type)) db.run(dropMemberTableSql(declaration, column))
+        if (isListType(column.type)) db.run(dropMemberTableSql(Format.of(declaration), column))
       }
     }
     db.run('DELETE FROM format_column_value WHERE format_name = ?', [name])
@@ -545,7 +545,7 @@ export function observe(
   // (D-259), and for each constraint the table has not got yet, how many rows
   // already break it. A column the table lacks reads as empty, which is what
   // it will hold once it is added.
-  const prefix = checkTriggerPrefix(declaration)
+  const prefix = checkTriggerPrefix(Format.of(declaration))
   const checks = [
     ...new Set(
       // `one row per` is an index rather than a pair of triggers (D-270).
@@ -751,7 +751,7 @@ export function buildDerivedViews(db: Database): void {
  * nothing is missing — it runs on every open and every adopt.
  */
 export function keepChangeMarks(db: Database): void {
-  const wanted = new Map(listFormats(db).flatMap((declaration) => changeTriggersFor(declaration).map((each) => [each.name, each])))
+  const wanted = new Map(listFormats(db).flatMap((declaration) => changeTriggersFor(Format.of(declaration)).map((each) => [each.name, each])))
   const tables = new Set(
     query(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ?", [`${TABLE_PREFIX}%`]).map((row) =>
       String(row['name'] ?? ''),

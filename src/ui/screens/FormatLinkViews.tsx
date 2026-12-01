@@ -43,6 +43,7 @@ import { INPUT_KIND } from '@/domain/format/inputView.ts'
 import { ReadOnly } from '@/ui/formats/readOnly.ts'
 import { readyAnswer, roadmapAnswer } from '@/ui/formats/viewAnswers.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A format's roadmap, as a screen** — M27 U4, D-302. Read on every revision
@@ -330,7 +331,7 @@ function Frame({
   // **The format's one Add, on every view of it** (M64 F17, D-632): behind the
   // table's refusal (a pack's format, a copy nothing is saved from), opening
   // what the table's opens: the default input view, or a new entry.
-  const locked = rowWriteRefusalOnScreen(declaration) ?? readOnly
+  const locked = rowWriteRefusalOnScreen(Format.of(declaration)) ?? readOnly
   const defaultInput = every.find((each) => each.kind === INPUT_KIND && each.isDefault === true)
   const addPath = (defaultInput === undefined ? entryPath(format, NEW_ENTRY) : inputPath(format, defaultInput.name)) + address
   const tabs = [

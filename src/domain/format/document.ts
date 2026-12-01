@@ -347,7 +347,7 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
   }
 
   for (const format of formats) {
-    const text = writeFormat(format.declaration, format.rows, labels.value)
+    const text = writeFormat(Format.of(format.declaration), format.rows, labels.value)
     if (!text.ok) return text
     parts.push({ name: `${format.declaration.name}${ARTEFACT_EXTENSION}`, text: text.value })
   }
@@ -432,7 +432,7 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
       const known = refs.get(name)
       if (known !== undefined) return known
       const format = formats.find((each) => each.declaration.name === name)
-      const made = format === undefined ? new Map<string, RowRef>() : rowRefsOf(format.declaration, format.rows, labels.value)
+      const made = format === undefined ? new Map<string, RowRef>() : rowRefsOf(Format.of(format.declaration), format.rows, labels.value)
       refs.set(name, made)
       return made
     }
@@ -462,13 +462,13 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
  * which of that name it is in the order `writeFormat` writes the rows.
  */
 function rowRefsOf(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly StoredRow[],
   labels: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, RowRef> {
-  const blocks = sortedBlocks(declaration, rows, labels)
+  const blocks = sortedBlocks(format, rows, labels)
   if (!blocks.ok) return new Map()
-  const naming = labelColumn(declaration)
+  const naming = labelColumn(format.declaration)
   const seen = new Map<string, number>()
   const refs = new Map<string, RowRef>()
   for (const block of blocks.value) {
@@ -486,8 +486,8 @@ function rowRefsOf(
  * which is the order `rowRefsOf` counted in. A repository pairs each with the
  * id the row was written under.
  */
-export function parsedRowRefs(declaration: FormatDeclaration, rows: readonly ParsedRow[]): readonly RowRef[] {
-  const naming = labelColumn(declaration)
+export function parsedRowRefs(format: Format, rows: readonly ParsedRow[]): readonly RowRef[] {
+  const naming = labelColumn(format.declaration)
   const seen = new Map<string, number>()
   return rows.map((row) => {
     const label = naming === undefined ? undefined : row.cells[naming.name]
@@ -562,12 +562,12 @@ export function readDocument(parts: readonly DocumentPart[]): Result<ParsedDocum
   const done: ParsedFormat[] = []
   for (const { part, split, declaration } of parsed) {
     const rejection = declarationRejection(
-      declaration,
+      Format.of(declaration),
       declarations.filter((each) => each.name !== declaration.name),
       units.value,
     )
     if (rejection !== undefined) return err(`${part.name}: ${rejection}`)
-    const rows = readRows(declaration, split, units.value)
+    const rows = readRows(Format.of(declaration), split, units.value)
     if (!rows.ok) return err(`${part.name}: ${rows.error}`)
     done.push({ declaration, rows: rows.value })
   }
@@ -621,19 +621,19 @@ function inLinkOrder(formats: readonly ParsedFormat[]): readonly ParsedFormat[] 
  * format this call knows nothing about.
  */
 export function writeFormat(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly StoredRow[],
   labels: ReadonlyMap<string, string>,
 ): Result<string, string> {
-  const artefact = writeArtefact(declaration)
+  const artefact = writeArtefact(format)
   if (artefact.split('\n').some((line) => line.trim() === ROWS_MARKER)) {
     return err(
-      `The notes on ${declaration.name} contain a line saying "${ROWS_MARKER}", which is the line ` +
+      `The notes on ${format.name} contain a line saying "${ROWS_MARKER}", which is the line ` +
         'that separates a declaration from its rows. Reword it.',
     )
   }
 
-  const sorted = sortedBlocks(declaration, rows, labels)
+  const sorted = sortedBlocks(format, rows, labels)
   if (!sorted.ok) return sorted
   const blocks = sorted.value
 
@@ -664,13 +664,13 @@ interface RowBlock {
  * the round trip it exists to make stable.
  */
 function sortedBlocks(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly StoredRow[],
   labels: ReadonlyMap<string, string>,
 ): Result<readonly RowBlock[], string> {
   const blocks: RowBlock[] = []
   for (const row of rows) {
-    const block = writeRow(declaration, row, labels)
+    const block = writeRow(format, row, labels)
     if (!block.ok) return block
     blocks.push({ ...block.value, row })
   }
@@ -693,7 +693,7 @@ export function readFormat(
   const declaration = readArtefact(split.value.declaration, units, neighbours)
   if (!declaration.ok) return declaration
 
-  const rows = readRows(declaration.value, split.value, units)
+  const rows = readRows(Format.of(declaration.value), split.value, units)
   return rows.ok ? ok({ declaration: declaration.value, rows: rows.value }) : rows
 }
 
@@ -724,14 +724,14 @@ function splitFormat(text: string): Result<SplitFormat, string> {
 }
 
 function readRows(
-  declaration: FormatDeclaration,
+  format: Format,
   split: SplitFormat,
   units: UnitTable,
 ): Result<readonly ParsedRow[], string> {
   const rows: ParsedRow[] = []
   for (const block of blocksIn(split.lines, split.at + 1)) {
     if (!block.ok) return block
-    const row = readRow(declaration, block.value, units)
+    const row = readRow(format, block.value, units)
     if (!row.ok) return row
     rows.push(row.value)
   }
@@ -843,19 +843,19 @@ function labelIndexOf(formats: readonly FormatContent[]): Result<ReadonlyMap<str
 
 /** One row as its heading and its `key: value` lines. */
 function writeRow(
-  declaration: FormatDeclaration,
+  format: Format,
   row: StoredRow,
   labels: ReadonlyMap<string, string>,
 ): Result<{ readonly heading: string; readonly body: readonly string[] }, string> {
   // **The name is the heading and is not written twice.** A row whose name
   // appeared in both would be a row whose two copies can disagree after a merge,
   // and the one thing this file sells is a shape that cannot drift.
-  const naming = labelColumn(declaration)
+  const naming = labelColumn(format.declaration)
   const label = naming === undefined ? null : row.cells[naming.name]
   const heading = typeof label === 'string' ? writeScalar(label) : ''
 
   const body: string[] = []
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     if (column.name === naming?.name) continue
 
     if (column.type === 'money') {
@@ -893,7 +893,7 @@ function writeRow(
         const named = labels.get(id)
         if (named === undefined) {
           return err(
-            `A row of ${declaration.name} has ${column.name} listing a row of ` +
+            `A row of ${format.name} has ${column.name} listing a row of ` +
               `${column.target ?? 'another format'} that is not in the document. Take it out of the ` +
               'list, or put the row back.',
           )
@@ -923,7 +923,7 @@ function writeRow(
         // delete the pointer on the way back in — quietly, which is the one
         // thing this project has decided it will not do.
         return err(
-          `A row of ${declaration.name} has ${column.name} pointing at a row of ` +
+          `A row of ${format.name} has ${column.name} pointing at a row of ` +
             `${column.target ?? 'another format'} that is not in the document. Clear it, or put ` +
             'the row back.',
         )
@@ -959,17 +959,17 @@ function writeRow(
 
 /** One row's lines back into cells, through the same coercion a tool uses. */
 function readRow(
-  declaration: FormatDeclaration,
+  format: Format,
   block: Block,
   units: UnitTable,
 ): Result<ParsedRow, string> {
-  const naming = labelColumn(declaration)
+  const naming = labelColumn(format.declaration)
   const offered = new Map(block.cells)
 
   if (naming !== undefined) {
     if (offered.has(naming.name)) {
       return err(
-        `Line ${String(block.line)}: ${naming.name} is the name of a row of ${declaration.name}, ` +
+        `Line ${String(block.line)}: ${naming.name} is the name of a row of ${format.name}, ` +
           'so it is written as the ### heading rather than as a line of its own.',
       )
     }
@@ -980,11 +980,11 @@ function readRow(
   // file that says `protein` where the format declares `protein_g` has not
   // written a row with a figure missing — whoever wrote it believes the figure
   // is there.
-  const known = new Set(offeredKeysOf(declaration))
+  const known = new Set(offeredKeysOf(format))
   for (const key of offered.keys()) {
     if (!known.has(key)) {
       return err(
-        `Line ${String(block.line)}: ${declaration.name} has no ${key}. It has ` +
+        `Line ${String(block.line)}: ${format.name} has no ${key}. It has ` +
           `${[...known].join(', ')}.`,
       )
     }
@@ -993,7 +993,7 @@ function readRow(
   const cells: Record<string, StoredValue> = {}
   const links: Record<string, string | readonly string[]> = {}
 
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     if (column.type === 'links') {
       const written = offered.get(column.name)
       if (written === undefined || written === '') continue

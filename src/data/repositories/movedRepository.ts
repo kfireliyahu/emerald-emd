@@ -192,7 +192,7 @@ export function spendingRuleSql(db: Database, alias = ''): string {
     }),
   )
   const neighbours = [...targets].map((name) => declared(db, name))
-  return rollupFilterSql(transaction, spending, neighbours, alias === '' ? 'fmt_transaction' : alias, ['direction'])
+  return rollupFilterSql(Format.of(transaction), spending, neighbours, alias === '' ? 'fmt_transaction' : alias, ['direction'])
 }
 
 /** The rollup the ledger declares its rule for spending as. */

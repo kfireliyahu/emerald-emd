@@ -54,7 +54,7 @@ export function runRollup(
   if (rollup === undefined) return undefined
 
   // A week starts on the document's day unless the caller said (D-528).
-  const { sql, params } = rollupQuerySql(declaration, rollup, formats, { weekStart: documentWeekStart(db), ...range })
+  const { sql, params } = rollupQuerySql(Format.of(declaration), rollup, formats, { weekStart: documentWeekStart(db), ...range })
   const queried: RollupQueryRow[] = query(db, sql, [...params]).map((row) => ({
     period: textOrNull(row['period']),
     by: textOrNull(row['by']),

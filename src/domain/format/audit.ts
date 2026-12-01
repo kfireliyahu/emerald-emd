@@ -25,11 +25,12 @@
  * reading cannot drop a row quietly, which is what the trial's model did.
  */
 
-import { isLinkType, labelColumn, type FormatDeclaration } from './declaration.ts'
+import { isLinkType, labelColumn } from './declaration.ts'
 import { figureIn } from './identity.ts'
 import { positionRow, type ReadResult, type ReadTable, type Reading } from './reading.ts'
 import { type RowVerdict, type StoredRow } from './row.ts'
 import { idsIn } from './columnType.ts'
+import { Format } from './format.ts'
 
 /** A row, by what it is called — its naming column, or its id when that is empty. */
 export interface AuditRow {
@@ -70,11 +71,11 @@ export interface FormatAudit {
  * through the join by the caller — the domain holds no database.
  */
 export function auditRows(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly StoredRow[],
   verdictsFor: (row: StoredRow) => readonly RowVerdict[],
 ): FormatAudit {
-  const naming = labelColumn(declaration)
+  const naming = labelColumn(format.declaration)
   const named = (row: StoredRow): AuditRow => {
     const label = naming === undefined ? undefined : row.cells[naming.name]
     return { id: row.id, name: typeof label === 'string' && label !== '' ? label : row.id }
@@ -82,9 +83,9 @@ export function auditRows(
 
   const findings: Finding[] = []
 
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     if (!isLinkType(column.type) || column.target === undefined) continue
-    if (column.target === declaration.name) continue
+    if (column.target === format.name) continue
     const empty = rows.filter((row) => idsIn(row.cells[column.name]).length === 0)
     const filled = rows.length - empty.length
     if (empty.length > 0 && filled * 2 > rows.length) {
@@ -103,7 +104,7 @@ export function auditRows(
     if (same.length > 1) findings.push({ kind: 'DUPLICATE', rows: same.map(named) })
   }
 
-  if (declaration.identities.length > 0) {
+  if (format.declaration.identities.length > 0) {
     const failed = new Map<string, AuditRow[]>()
     const unchecked = new Map<string, AuditRow[]>()
     for (const row of rows) {
@@ -131,7 +132,7 @@ export function auditRows(
     for (const [identity, list] of unchecked) findings.push({ kind: 'UNCHECKED', identity, rows: list })
   }
 
-  return { format: declaration.name, title: declaration.title, rows: rows.length, findings }
+  return { format: format.name, title: format.declaration.title, rows: rows.length, findings }
 }
 
 /** Rows a sentence names before it says how many more. */

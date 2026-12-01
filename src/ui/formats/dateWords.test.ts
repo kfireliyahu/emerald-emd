@@ -21,6 +21,7 @@ import { coerceRow } from '@/domain/format/row.ts'
 
 import { addressFilter, filterAddress } from './addressFilter.ts'
 import { ColumnMenu, filteredQuery } from './FilterBand.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 const TASK: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -52,7 +53,7 @@ async function tasks() {
     db,
     TASK,
     offered.map((each) => {
-      const coerced = coerceRow(TASK, each)
+      const coerced = coerceRow(Format.of(TASK), each)
       if (!coerced.ok) throw new Error(coerced.error)
       return coerced.value
     }),

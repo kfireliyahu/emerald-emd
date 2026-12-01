@@ -11,8 +11,9 @@
  * (`formatNamed`, so the plugin's `Document.format`) and is never stored or sent —
  * `.declaration` is the JSON, as it was. It holds nothing but the declaration,
  * so building one is free and two built from one declaration answer alike. The
- * engine's functions still take the declaration (`Format.of(declaration)` where
- * they ask a column of it) until they take the format itself (M67 U20).
+ * engine's functions that take a whole declaration first take the format itself
+ * (M67 U20), so a caller holding the plain form builds one where it calls them;
+ * `listFormats` still hands back declarations (M67 U21).
  *
  * **A shape that is not yet a declaration asks its own columns** — a draft on the
  * screen, a `Pick` of one being checked before it is declared, an observed table.

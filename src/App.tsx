@@ -76,6 +76,7 @@ import { useDiskWatch } from '@/ui/hooks/useDiskWatch.ts'
 import { useSaveShortcuts } from '@/ui/hooks/useSaveShortcuts.ts'
 import { useShellCommands } from '@/ui/hooks/useShellCommands.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 export function App() {
   const navigate = useNavigate()
@@ -88,7 +89,7 @@ export function App() {
   const writable = useMemo(() => {
     if (db === undefined) return []
     const grouped = formatsByPack(
-      listFormats(db).filter((each) => rowWriteRefusal(each) === undefined),
+      listFormats(db).filter((each) => rowWriteRefusal(Format.of(each)) === undefined),
       kept,
       (each) => each.name,
     )

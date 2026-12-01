@@ -14,6 +14,7 @@ import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { findHolding } from './holdingRepository.ts'
 import { holdingQuantity } from './transactionHoldingRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A dated reading of what a holding is worth** (M30 U5, D-358): the
@@ -453,7 +454,7 @@ export function priceCheck(
     id: 'reading',
     cells: { value_minor: value.minor, value_currency: value.currency, quantity: quantityMicro, price: priceMicro },
   }
-  const verdict = evaluateIdentity(identity, identityInputsOf(declaration, row))
+  const verdict = evaluateIdentity(identity, identityInputsOf(Format.of(declaration), row))
   if (verdict.kind === 'UNCHECKED') return { kind: 'UNCHECKED', why: { code: 'OTHER', reason: verdict.reason } }
   if (verdict.kind === 'PROVED') return { kind: 'PROVED' }
   return { kind: 'FAILED', ours: money(Math.round(verdict.right), value.currency), printed: value }

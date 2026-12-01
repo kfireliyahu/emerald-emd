@@ -180,7 +180,7 @@ function checkedLinks(declaration: FormatDeclaration, formats: readonly FormatDe
 
 /** `columns` and `order` held to a declaration — refused with a sentence naming what it has. */
 function checkedColumns(declaration: FormatDeclaration, columns: readonly string[] | undefined, order: string | undefined): void {
-  const computed = computedNames(declaration)
+  const computed = computedNames(Format.of(declaration))
   const stored = columns?.filter((name) => !computed.includes(name))
   if (stored !== undefined) chosenColumns(declaration, { columns: stored }, computed)
   if (order !== undefined && !declaration.columns.some((one) => one.name === order) && !computed.includes(order)) {
@@ -206,7 +206,7 @@ function shapeOf(
   ask: ShapeAsk,
   on: string,
 ): ExportShape {
-  const computed = computedNames(declaration)
+  const computed = computedNames(Format.of(declaration))
   const wantedComputed = (ask.columns ?? []).filter((name) => computed.includes(name))
   const figures = new Map<string, Map<string, ComputedValue>>()
   if (wantedComputed.length > 0) {
@@ -239,7 +239,7 @@ function keysOf(declaration: FormatDeclaration): Set<string> {
     if (column.type === 'money') keys.add(currencyKeyOf(column))
     if (column.type === 'quantity') keys.add(unitKeyOf(column))
   }
-  for (const name of computedNames(declaration)) for (const key of [name, `${name}_currency`, `${name}_unit`]) keys.add(key)
+  for (const name of computedNames(Format.of(declaration))) for (const key of [name, `${name}_currency`, `${name}_unit`]) keys.add(key)
   return keys
 }
 

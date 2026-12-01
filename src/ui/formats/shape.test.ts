@@ -12,6 +12,7 @@ import {
   pruned,
 } from '@/domain/format/draft.ts'
 import { chooseType, creationOf, inDraftOrder, openingShape, sheetMark, type Shape } from '@/ui/formats/shape.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * M26 F3: *"whenever i try to pick a different type for the column it goes
@@ -110,7 +111,7 @@ describe('inDraftOrder', () => {
     aggregates: [],
     nothingMustHold: true,
   }
-  const draft = draftOf(book)
+  const draft = draftOf(Format.of(book))
   const origin = originOf(draft)
   const [title, pages, author] = draft.columns.map((each) => each.key)
   const names = (each: FormatDeclaration): string[] => each.columns.map((one) => one.name)
@@ -148,7 +149,7 @@ describe('sheetMark', () => {
     derived: [{ name: 'per_page', expression: 'pages', note: '' }],
     nothingMustHold: true,
   }
-  const draft = draftOf(book)
+  const draft = draftOf(Format.of(book))
   const origin = originOf(draft)
   const pages = draft.columns[1]?.key ?? ''
 

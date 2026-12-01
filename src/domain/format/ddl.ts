@@ -70,14 +70,14 @@ import { Format } from './format.ts'
  * would quietly succeed against a table of the same name with the wrong shape —
  * which is the one outcome the reconciler exists to prevent.
  */
-export function createTableSql(declaration: FormatDeclaration): string {
+export function createTableSql(format: Format): string {
   const lines = [
     // Every row has an identity, because U4b's links will name one. `TEXT
     // PRIMARY KEY` is what every table in this document already uses.
     `  ${quoteIdentifier(ROW_ID_COLUMN)} TEXT PRIMARY KEY NOT NULL`,
-    ...declaration.columns.flatMap((column) => columnClauses(column).map((clause) => `  ${clause}`)),
+    ...format.columns.flatMap((column) => columnClauses(column).map((clause) => `  ${clause}`)),
   ]
-  return `CREATE TABLE ${quoteIdentifier(tableNameFor(declaration))} (\n${lines.join(',\n')}\n)`
+  return `CREATE TABLE ${quoteIdentifier(tableNameFor(format.declaration))} (\n${lines.join(',\n')}\n)`
 }
 
 /**
@@ -93,37 +93,37 @@ export function createTableSql(declaration: FormatDeclaration): string {
  * already been answered.
  */
 export function addColumnSql(
-  declaration: FormatDeclaration,
+  format: Format,
   column: ColumnDeclaration,
 ): readonly string[] {
-  const table = quoteIdentifier(tableNameFor(declaration))
+  const table = quoteIdentifier(tableNameFor(format.declaration))
   return columnClauses(column).map((clause) => `ALTER TABLE ${table} ADD COLUMN ${clause}`)
 }
 
 /** The one index a `unique` column has. Its name is how `observe` finds it again. */
-function uniqueIndexName(declaration: FormatDeclaration, column: string): string {
-  return `${tableNameFor(declaration)}__${column}__unique`
+function uniqueIndexName(format: Format, column: string): string {
+  return `${tableNameFor(format.declaration)}__${column}__unique`
 }
 
 /**
  * The index that makes a column unique. Only ever built for a type in
  * `UNIQUE_TYPES`, each of which is one stored column under its own name.
  */
-export function createUniqueIndexSql(declaration: FormatDeclaration, column: string): string {
-  return `CREATE UNIQUE INDEX ${quoteIdentifier(uniqueIndexName(declaration, column))} ON ${quoteIdentifier(tableNameFor(declaration))} (${quoteIdentifier(column)})`
+export function createUniqueIndexSql(format: Format, column: string): string {
+  return `CREATE UNIQUE INDEX ${quoteIdentifier(uniqueIndexName(format, column))} ON ${quoteIdentifier(tableNameFor(format.declaration))} (${quoteIdentifier(column)})`
 }
 
 /**
  * Dropping it — before the column goes, too, because SQLite refuses to drop an
  * indexed column rather than taking the index with it.
  */
-export function dropUniqueIndexSql(declaration: FormatDeclaration, column: string): string {
-  return `DROP INDEX IF EXISTS ${quoteIdentifier(uniqueIndexName(declaration, column))}`
+export function dropUniqueIndexSql(format: Format, column: string): string {
+  return `DROP INDEX IF EXISTS ${quoteIdentifier(uniqueIndexName(format, column))}`
 }
 
 /** What a constraint's triggers are called, before the `__insert` or `__update`. */
-export function checkTriggerPrefix(declaration: FormatDeclaration): string {
-  return `${tableNameFor(declaration)}__check_`
+export function checkTriggerPrefix(format: Format): string {
+  return `${tableNameFor(format.declaration)}__check_`
 }
 
 /**
@@ -199,11 +199,11 @@ export function constraintConditionSql(
  * is refused in words that name the columns rather than *constraint failed*.
  */
 export function createCheckTriggersSql(
-  declaration: FormatDeclaration,
+  format: Format,
   each: RowConstraint,
 ): readonly string[] {
-  const table = quoteIdentifier(tableNameFor(declaration))
-  const name = `${checkTriggerPrefix(declaration)}${constraintKey(each)}`
+  const table = quoteIdentifier(tableNameFor(format.declaration))
+  const name = `${checkTriggerPrefix(format)}${constraintKey(each)}`
   if (isTableConstraint(each)) {
     // `one row per` is an index (D-270). SQLite's own words when it fires are
     // *UNIQUE constraint failed*, which is why `repeatedValues` refuses first.
@@ -213,12 +213,12 @@ export function createCheckTriggersSql(
         : ` WHERE ${quoteIdentifier(each.when)} IN (${each.is.map(quoteLiteral).join(', ')})`
     return [
       `CREATE UNIQUE INDEX ${quoteIdentifier(`${name}__index`)} ON ${table} (${each.columns
-        .map((column) => quoteIdentifier(figureColumnOf(declaration, column)))
+        .map((column) => quoteIdentifier(figureColumnOf(format.declaration, column)))
         .join(', ')})${where}`,
     ]
   }
-  const condition = constraintConditionSql(declaration, each, (stored) => `NEW.${quoteIdentifier(stored)}`)
-  const message = quoteLiteral(`${declaration.name}: ${constraintText(each)}`)
+  const condition = constraintConditionSql(format.declaration, each, (stored) => `NEW.${quoteIdentifier(stored)}`)
+  const message = quoteLiteral(`${format.name}: ${constraintText(each)}`)
   return (['insert', 'update'] as const).map(
     (event) =>
       `CREATE TRIGGER ${quoteIdentifier(`${name}__${event}`)} BEFORE ${event.toUpperCase()} ON ${table} FOR EACH ROW WHEN NOT (${condition}) BEGIN SELECT RAISE(ABORT, ${message}); END`,
@@ -229,8 +229,8 @@ export function createCheckTriggersSql(
  * Dropping a constraint's triggers — or its index, for `one row per` — by the
  * key its name carries. A key is all a dropped constraint leaves, so both go.
  */
-export function dropCheckTriggersSql(declaration: FormatDeclaration, key: string): readonly string[] {
-  const name = `${checkTriggerPrefix(declaration)}${key}`
+export function dropCheckTriggersSql(format: Format, key: string): readonly string[] {
+  const name = `${checkTriggerPrefix(format)}${key}`
   return [
     ...['insert', 'update'].map((event) => `DROP TRIGGER IF EXISTS ${quoteIdentifier(`${name}__${event}`)}`),
     `DROP INDEX IF EXISTS ${quoteIdentifier(`${name}__index`)}`,
@@ -239,10 +239,10 @@ export function dropCheckTriggersSql(declaration: FormatDeclaration, key: string
 
 /** Dropping one stored column. Only ever reached for a column holding no data. */
 export function dropColumnSql(
-  declaration: FormatDeclaration,
+  format: Format,
   storedColumn: string,
 ): string {
-  return `ALTER TABLE ${quoteIdentifier(tableNameFor(declaration))} DROP COLUMN ${quoteIdentifier(storedColumn)}`
+  return `ALTER TABLE ${quoteIdentifier(tableNameFor(format.declaration))} DROP COLUMN ${quoteIdentifier(storedColumn)}`
 }
 
 /**
@@ -271,8 +271,8 @@ export function columnClauses(column: ColumnDeclaration): readonly string[] {
  * primary key refuses the same member twice in one list. `REFERENCES` is
  * documentation, as on a `link` — see the head of this file.
  */
-export function createMemberTableSql(declaration: FormatDeclaration, column: ColumnDeclaration): string {
-  const owner = quoteIdentifier(tableNameFor(declaration))
+export function createMemberTableSql(format: Format, column: ColumnDeclaration): string {
+  const owner = quoteIdentifier(tableNameFor(format.declaration))
   const target = quoteIdentifier(`${TABLE_PREFIX}${column.target ?? ''}`)
   const id = quoteIdentifier(ROW_ID_COLUMN)
   const row = quoteIdentifier(MEMBER_COLUMNS.row)
@@ -283,7 +283,7 @@ export function createMemberTableSql(declaration: FormatDeclaration, column: Col
   // enum's one value is, and never a word inside a delimited cell.
   if (column.type === 'enums') {
     return (
-      `CREATE TABLE ${quoteIdentifier(memberTableNameFor(declaration, column))} (
+      `CREATE TABLE ${quoteIdentifier(memberTableNameFor(format.declaration, column))} (
 ` +
       `  ${row} TEXT NOT NULL REFERENCES ${owner} (${id}),
 ` +
@@ -296,7 +296,7 @@ export function createMemberTableSql(declaration: FormatDeclaration, column: Col
     )
   }
   return (
-    `CREATE TABLE ${quoteIdentifier(memberTableNameFor(declaration, column))} (
+    `CREATE TABLE ${quoteIdentifier(memberTableNameFor(format.declaration, column))} (
 ` +
     `  ${row} TEXT NOT NULL REFERENCES ${owner} (${id}),
 ` +
@@ -310,13 +310,13 @@ export function createMemberTableSql(declaration: FormatDeclaration, column: Col
 }
 
 /** Dropping one — only ever when it holds nothing, which the reconciler decides. */
-export function dropMemberTableSql(declaration: FormatDeclaration, column: Pick<ColumnDeclaration, 'name'>): string {
-  return `DROP TABLE IF EXISTS ${quoteIdentifier(memberTableNameFor(declaration, column))}`
+export function dropMemberTableSql(format: Format, column: Pick<ColumnDeclaration, 'name'>): string {
+  return `DROP TABLE IF EXISTS ${quoteIdentifier(memberTableNameFor(format.declaration, column))}`
 }
 
 /** Every SQL column a declaration occupies, `id` included, in order. */
-export function storedColumnsFor(declaration: FormatDeclaration): readonly string[] {
-  return [ROW_ID_COLUMN, ...declaration.columns.flatMap(storedColumnsOf)]
+export function storedColumnsFor(format: Format): readonly string[] {
+  return [ROW_ID_COLUMN, ...format.columns.flatMap(storedColumnsOf)]
 }
 
 /* ------------------------------------------------------------- a filter */
@@ -376,7 +376,7 @@ export function filterConditionSql(
  * `rollupRejection` passed, and every member is one the column declares.
  */
 export function rollupFilterSql(
-  declaration: FormatDeclaration,
+  format: Format,
   each: RollupDeclaration,
   neighbours: readonly FormatDeclaration[],
   alias: string,
@@ -388,14 +388,14 @@ export function rollupFilterSql(
   for (const filter of each.where) {
     if (skip.includes(filter.column)) continue
     const [first = '', second] = filter.column.split('.')
-    const own = Format.of(declaration).column(first)
+    const own = format.column(first)
     let column: ColumnDeclaration | undefined
     let sql: string
     if (second === undefined) {
       column = own
       sql = `${alias}.${quoteIdentifier(column === undefined ? first : (storedColumnsOf(column)[0] ?? first))}`
     } else {
-      const target = own?.target === declaration.name ? declaration : neighbours.find((one) => one.name === own?.target)
+      const target = own?.target === format.name ? format.declaration : neighbours.find((one) => one.name === own?.target)
       column = Format.of(target)?.column(second)
       const read = quoteIdentifier(column === undefined ? second : (storedColumnsOf(column)[0] ?? second))
       sql = `(SELECT h.${read} FROM ${quoteIdentifier(tableNameFor(target ?? { name: own?.target ?? '' }))} AS h WHERE h.${quoteIdentifier(ROW_ID_COLUMN)} = ${alias}.${quoteIdentifier(first)})`

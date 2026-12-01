@@ -25,6 +25,7 @@ import { indexOf } from './formatJoinRepository.ts'
 import { listIntakes, recordIntake } from './formatIntakeRepository.ts'
 import { adoptFormat, listFormats } from './formatRepository.ts'
 import { deleteRows, insertRows, listRows, readRow, updateRow } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 6)
 
@@ -60,7 +61,7 @@ async function withRecipes(): Promise<Database> {
 }
 
 function cells(offered: Record<string, unknown>): Record<string, StoredValue> {
-  const coerced = coerceRow(RECIPE, offered)
+  const coerced = coerceRow(Format.of(RECIPE), offered)
   if (!coerced.ok) throw new Error(coerced.error)
   return coerced.value
 }
@@ -96,13 +97,13 @@ describe('an enums column (M34 U5, D-398)', () => {
   })
 
   it('refuses a value outside the list, naming it and the list', () => {
-    const refused = coerceRow(RECIPE, { name: 'Curry', tags: ['vegan', 'spicy'] })
+    const refused = coerceRow(Format.of(RECIPE), { name: 'Curry', tags: ['vegan', 'spicy'] })
     expect(refused.ok).toBe(false)
     if (refused.ok) return
     expect(refused.error).toContain('"spicy"')
     expect(refused.error).toContain('vegan, quick, freezes, one pot')
-    expect(coerceRow(RECIPE, { name: 'Curry', tags: ['vegan', 'Vegan'] }).ok).toBe(false)
-    expect(coerceRow(RECIPE, { name: 'Curry', tags: [3] }).ok).toBe(false)
+    expect(coerceRow(Format.of(RECIPE), { name: 'Curry', tags: ['vegan', 'Vegan'] }).ok).toBe(false)
+    expect(coerceRow(Format.of(RECIPE), { name: 'Curry', tags: [3] }).ok).toBe(false)
   })
 
   it('matches a row holding the one member named, and searches by its members', async () => {
@@ -134,11 +135,11 @@ describe('an enums column (M34 U5, D-398)', () => {
   it('replaces the whole list on an edit, and takes a deleted row’s members with it', async () => {
     const db = await withRecipes()
     const [id = ''] = write(db, [{ name: 'Toast', tags: ['quick', 'vegan'] }])
-    const edit = coerceEdit(RECIPE, { tags: ['freezes'] })
+    const edit = coerceEdit(Format.of(RECIPE), { tags: ['freezes'] })
     if (!edit.ok) throw new Error(edit.error)
     updateRow(db, RECIPE, id, edit.value)
     expect(tagsOf(db, id)).toEqual(['freezes'])
-    const rename = coerceEdit(RECIPE, { name: 'Frozen toast' })
+    const rename = coerceEdit(Format.of(RECIPE), { name: 'Frozen toast' })
     if (!rename.ok) throw new Error(rename.error)
     updateRow(db, RECIPE, id, rename.value)
     expect(tagsOf(db, id)).toEqual(['freezes'])
@@ -177,15 +178,15 @@ describe('an enums column (M34 U5, D-398)', () => {
   })
 
   it('is refused before language 22, cannot be required, and takes no unit', () => {
-    expect(declarationProblems({ ...RECIPE, language: 21 }, []).map((each) => each.message).join(' ')).toContain(
+    expect(declarationProblems(Format.of({ ...RECIPE, language: 21 }), []).map((each) => each.message).join(' ')).toContain(
       'format language 22',
     )
     const required = RECIPE.columns.map((each) => (each.name === 'tags' ? { ...each, required: true } : each))
-    expect(declarationProblems({ ...RECIPE, columns: required }, []).length).toBeGreaterThan(0)
+    expect(declarationProblems(Format.of({ ...RECIPE, columns: required }), []).length).toBeGreaterThan(0)
     const unit = RECIPE.columns.map((each) => (each.name === 'tags' ? { ...each, unit: 'g' } : each))
-    expect(declarationProblems({ ...RECIPE, columns: unit }, []).length).toBeGreaterThan(0)
+    expect(declarationProblems(Format.of({ ...RECIPE, columns: unit }), []).length).toBeGreaterThan(0)
     const none = RECIPE.columns.map((each) => (each.name === 'tags' ? { ...each, values: [] } : each))
-    expect(declarationProblems({ ...RECIPE, columns: none }, []).map((each) => each.message).join(' ')).toContain(
+    expect(declarationProblems(Format.of({ ...RECIPE, columns: none }), []).map((each) => each.message).join(' ')).toContain(
       'names no values',
     )
   })
@@ -257,8 +258,8 @@ const READING: Reading = {
 
 describe('reading a cell of several members (M34 U5, D-398)', () => {
   it('splits a cell by the separator the mapping states, and refuses a line naming a member off the list', () => {
-    expect(readingProblems(RECIPE, READING, SHEET)).toEqual([])
-    const result = readRows(RECIPE, READING, SHEET)
+    expect(readingProblems(Format.of(RECIPE), READING, SHEET)).toEqual([])
+    const result = readRows(Format.of(RECIPE), READING, SHEET)
     expect(result.rows.map((row) => row.cells?.['tags'] ?? row.problem)).toEqual([
       ['vegan', 'one pot'],
       ['quick', 'vegan'],
@@ -273,18 +274,18 @@ describe('reading a cell of several members (M34 U5, D-398)', () => {
 
   it('reads a cell as one member when no separator is stated, rather than guessing one', () => {
     const plain: Reading = { ...READING, columns: [{ index: 0, key: 'name' }, { index: 1, key: 'tags' }] }
-    const [first] = readRows(RECIPE, plain, SHEET).rows
+    const [first] = readRows(Format.of(RECIPE), plain, SHEET).rows
     expect(first?.problem).toContain('"Vegan; one pot"')
   })
 
   it('refuses a separator on a column that is not several of a list', () => {
     const wrong: Reading = { ...READING, columns: [{ index: 0, key: 'name', separator: ',' }, { index: 1, key: 'tags' }] }
-    expect(readingProblems(RECIPE, wrong, SHEET).map((each) => each.key)).toEqual(['name'])
+    expect(readingProblems(Format.of(RECIPE), wrong, SHEET).map((each) => each.key)).toEqual(['name'])
   })
 
   it('keeps the separator with the reader, so a file read again splits the same way', async () => {
     const db = await withRecipes()
-    const rows = readRows(RECIPE, READING, SHEET).rows.flatMap((row) => (row.cells === undefined ? [] : [row.cells]))
+    const rows = readRows(Format.of(RECIPE), READING, SHEET).rows.flatMap((row) => (row.cells === undefined ? [] : [row.cells]))
     recordIntake(db, {
       declaration: RECIPE,
       reading: READING,

@@ -12,6 +12,7 @@ import { ChoiceField, ChoiceMenu } from '@/ui/components/ChoiceField.tsx'
 import { FIELD } from '@/ui/components/fieldLook.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { useT } from '@/i18n/current.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The mapper: a file's columns pointed at a format's keys** — M19 U5
@@ -307,7 +308,7 @@ export function keyWords(declaration: FormatDeclaration, key: string): string {
 
 /** A sentence the engine wrote for a conversation, with each of the format's keys in its words. */
 export function keysInWords(sentence: string, declaration: FormatDeclaration): string {
-  const keys = new Set(offeredKeysOf(declaration))
+  const keys = new Set(offeredKeysOf(Format.of(declaration)))
   return sentence.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (word) => (keys.has(word) ? keyWords(declaration, word) : word))
 }
 

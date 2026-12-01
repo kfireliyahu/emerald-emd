@@ -109,7 +109,7 @@ export function inputsFor(
   rows: readonly StoredRow[],
   formats: FormatIndex,
 ): readonly IdentityInputs[] {
-  const base = rows.map((row) => ({ ...identityInputsOf(declaration, row), id: row.id }))
+  const base = rows.map((row) => ({ ...identityInputsOf(Format.of(declaration), row), id: row.id }))
   if (rows.length === 0) return base
 
   const numbers = base.map((each) => new Map(each.numbers))
@@ -426,7 +426,7 @@ export function danglingLinks(
   elsewhere: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): readonly string[] {
   return missingTargets(
-    declaration,
+    Format.of(declaration),
     cells,
     (format, id) => {
       if (format === declaration.name && pending.has(id)) return true

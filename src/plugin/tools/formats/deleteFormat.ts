@@ -6,6 +6,7 @@ import { plural, verb } from '../../format.ts'
 import { mutatingCall, type Mutation } from '../../write.ts'
 import { deleteFormatRefusal } from '@/domain/format/owner.ts'
 import { commitArg, booleanProp, requireString, stringProp, PATH_PROP, type PluginTool } from '../tool.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- delete_format ----------------------------------------------------------
 
@@ -39,7 +40,7 @@ function deleteFormatMutation(name: string): Mutation<DeleteFormatPlan> {
       const resolved = document.format(name)
       if ('refusal' in resolved) return nothing(resolved.refusal)
       const declaration = resolved.format.declaration
-      const owned = deleteFormatRefusal(declaration)
+      const owned = deleteFormatRefusal(Format.of(declaration))
       if (owned !== undefined) return nothing(owned)
 
       const referrers = formatsPointingAt(document.db, declaration.name)

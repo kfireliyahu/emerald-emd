@@ -206,7 +206,7 @@ export function applyDocument(
       const refs = new Map<string, ReadonlyMap<string, string>>()
       for (const format of document.formats) {
         const pairs = written.get(format.declaration.name) ?? []
-        const named = parsedRowRefs(format.declaration, pairs.map((pair) => pair.row))
+        const named = parsedRowRefs(Format.of(format.declaration), pairs.map((pair) => pair.row))
         refs.set(
           format.declaration.name,
           new Map(pairs.map((pair, at) => [refKey(named[at]), pair.id])),

@@ -375,7 +375,7 @@ function extendMutation(
       // **A new order, every column named once** (M29 U2, D-332) — the new
       // ones included, so a column can be added where it belongs.
       // What reads a renamed column on this format follows it, as on the sheet.
-      const followed = declarationFollowingRenames(added, alter.renames)
+      const followed = declarationFollowingRenames(Format.of(added), alter.renames)
       const ordered = order === undefined ? { ok: true as const, value: followed } : inOrder(followed, order)
       if (!ordered.ok) return nothing(ordered.error)
       const after = ordered.value
@@ -383,17 +383,17 @@ function extendMutation(
       const declared = listFormats(document.db)
       const units = listUnits(document.db)
       const problems = declarationProblems(
-        after,
+        Format.of(after),
         declared.filter((each) => each.name !== after.name),
         units,
       )
       if (problems.length > 0) return nothing(problemText(after, problems))
       // A pack's format takes a person's own column, and keeps the pack's
       // as it declared them (M25 E5, D-269) — making one unique changes it.
-      const owned = declarationChangeRefusal(before, after)
+      const owned = declarationChangeRefusal(Format.of(before), after)
       if (owned !== undefined) return nothing(owned)
       // Another format reading what this changes is the sheet's refusal too (D-290).
-      const breaks = neighbourBreaks(after, before, declared, units)
+      const breaks = neighbourBreaks(Format.of(after), before, declared, units)
       if (breaks.length > 0) {
         return nothing(paragraphs('Nothing was written. This change would break another format:', breaks.map((each) => `- ${each}`).join('\n')))
       }

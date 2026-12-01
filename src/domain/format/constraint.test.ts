@@ -16,6 +16,7 @@ import { declarationProblems } from './declarationProblems.ts'
 import { constraintConditionSql } from './ddl.ts'
 import { planReconcile, type ObservedTable } from './reconcile.ts'
 import { brokenConstraints } from './row.ts'
+import { Format } from './format.ts'
 
 /** The ledger's three shapes, as a synthetic debt and a synthetic transaction. */
 const DEBT_COLUMNS = [
@@ -99,18 +100,18 @@ describe('what a constraint may say', () => {
   })
 
   it('stands for the three the ledger says', () => {
-    expect(declarationProblems(debt([TRACKED, ONE_SOURCE, OUT_IS_NEGATIVE]))).toEqual([])
+    expect(declarationProblems(Format.of(debt([TRACKED, ONE_SOURCE, OUT_IS_NEGATIVE])))).toEqual([])
   })
 
   it('needs language 7', () => {
-    const problems = declarationProblems(debt([ONE_SOURCE], 6))
+    const problems = declarationProblems(Format.of(debt([ONE_SOURCE], 6)))
     expect(problems[0]?.constraintIndex).toBe(0)
     expect(problems[0]?.message).toContain('format language 7')
   })
 
   it('is refused when a column it names is renamed away', () => {
     const renamed = { ...debt([ONE_SOURCE]), columns: DEBT_COLUMNS.filter((each) => each.name !== 'fund') }
-    expect(declarationProblems(renamed)[0]?.message).toContain('fund')
+    expect(declarationProblems(Format.of(renamed))[0]?.message).toContain('fund')
   })
 })
 
@@ -143,7 +144,7 @@ describe('whether a row keeps it', () => {
   it('reads a money column by its minor units, and names the rule', () => {
     const format = debt([OUT_IS_NEGATIVE])
     expect(
-      brokenConstraints(format, { direction: 'OUTFLOW', amount_minor: 1200, amount_currency: 'ILS' }),
+      brokenConstraints(Format.of(format), { direction: 'OUTFLOW', amount_minor: 1200, amount_currency: 'ILS' }),
     ).toEqual(['This row breaks "amount is at most 0 when direction is OUTFLOW".'])
     expect(constraintConditionSql(format, OUT_IS_NEGATIVE)).toContain('"amount_minor" <= 0')
   })
@@ -170,7 +171,7 @@ describe('the reconciler and the triggers', () => {
   })
 
   it('creates a table with an insert and an update trigger per constraint', () => {
-    const sql = planReconcile(debt([ONE_SOURCE]), undefined, undefined).steps[0]?.sql ?? []
+    const sql = planReconcile(Format.of(debt([ONE_SOURCE])), undefined, undefined).steps[0]?.sql ?? []
     expect(sql).toHaveLength(3)
     expect(sql[1]).toContain(`CREATE TRIGGER "fmt_debt__check_${constraintKey(ONE_SOURCE)}__insert" BEFORE INSERT`)
     expect(sql[2]).toContain('BEFORE UPDATE')
@@ -178,13 +179,13 @@ describe('the reconciler and the triggers', () => {
   })
 
   it('adds one no row breaks, and takes one away that is gone', () => {
-    const plan = planReconcile(debt([OUT_IS_NEGATIVE]), debt([ONE_SOURCE]), table([constraintKey(ONE_SOURCE)]))
+    const plan = planReconcile(Format.of(debt([OUT_IS_NEGATIVE])), debt([ONE_SOURCE]), table([constraintKey(ONE_SOURCE)]))
     expect(plan.refusals).toEqual([])
     expect(plan.steps.map((step) => step.kind)).toEqual(['DROP_CHECK', 'ADD_CHECK'])
   })
 
   it('refuses one that rows already break, saying how many', () => {
-    const plan = planReconcile(debt([TRACKED]), debt([]), table([], { [constraintKey(TRACKED)]: 2 }))
+    const plan = planReconcile(Format.of(debt([TRACKED])), debt([]), table([], { [constraintKey(TRACKED)]: 2 }))
     expect(plan.steps).toEqual([])
     expect(plan.refusals).toMatchObject([{ column: 'track_ref', reason: 'NOT_HELD' }])
     expect(plan.refusals[0]?.detail).toContain('2 rows')
@@ -192,21 +193,21 @@ describe('the reconciler and the triggers', () => {
 
   it('leaves a kept constraint alone', () => {
     const format = debt([ONE_SOURCE])
-    expect(planReconcile(format, format, table([constraintKey(ONE_SOURCE)])).steps).toEqual([])
+    expect(planReconcile(Format.of(format), format, table([constraintKey(ONE_SOURCE)])).steps).toEqual([])
   })
 })
 
 describe('the artefact', () => {
   it('writes a constraints table only when there is one, and reads it back', () => {
-    expect(write(debt([]))).not.toContain('| constraint | note |')
-    const text = write(debt([{ ...ONE_SOURCE, note: 'a debt is paid from one place' }]))
+    expect(write(Format.of(debt([])))).not.toContain('| constraint | note |')
+    const text = write(Format.of(debt([{ ...ONE_SOURCE, note: 'a debt is paid from one place' }])))
     expect(text).toContain('| constraint | note |\n| --- | --- |\n| at most one of goal, fund | a debt is paid from one place |')
     const back = read(text)
     expect(back.ok && back.value.constraints).toEqual([{ ...ONE_SOURCE, note: 'a debt is paid from one place' }])
   })
 
   it('refuses a rule it cannot read, naming the line', () => {
-    const text = write(debt([ONE_SOURCE])).replace('at most one of goal, fund', 'goal or fund')
+    const text = write(Format.of(debt([ONE_SOURCE]))).replace('at most one of goal, fund', 'goal or fund')
     const back = read(text)
     expect(back.ok).toBe(false)
     if (!back.ok) expect(back.error).toMatch(/^Line \d+: /)
@@ -257,17 +258,17 @@ describe('one row per (M25 E1, D-270)', () => {
   })
 
   it('stands in language 9 and not before', () => {
-    expect(declarationProblems(allocation([PER_BUCKET, ONE_REMAINDER]))).toEqual([])
-    const problems = declarationProblems(allocation([PER_BUCKET], 8))
+    expect(declarationProblems(Format.of(allocation([PER_BUCKET, ONE_REMAINDER])))).toEqual([])
+    const problems = declarationProblems(Format.of(allocation([PER_BUCKET], 8)))
     expect(problems[0]?.message).toContain('format language 9')
   })
 
   it('is no fact about one row, so a row alone always keeps it', () => {
-    expect(brokenConstraints(allocation([PER_BUCKET]), { plan: 'a', bucket: 'b' })).toEqual([])
+    expect(brokenConstraints(Format.of(allocation([PER_BUCKET])), { plan: 'a', bucket: 'b' })).toEqual([])
   })
 
   it('compiles to a unique index, partial under a when, and drops by key', () => {
-    const sql = planReconcile(allocation([PER_BUCKET, ONE_REMAINDER]), undefined, undefined).steps[0]?.sql ?? []
+    const sql = planReconcile(Format.of(allocation([PER_BUCKET, ONE_REMAINDER])), undefined, undefined).steps[0]?.sql ?? []
     expect(sql).toContain(
       `CREATE UNIQUE INDEX "fmt_allocation__check_${constraintKey(PER_BUCKET)}__index" ON "fmt_allocation" ("plan", "bucket")`,
     )

@@ -16,6 +16,7 @@ import { coerceValue } from './row.ts'
 import { blankDraft, offeredOf } from './rowDraft.ts'
 import { parseTime } from './span.ts'
 import { SEEDED_UNITS } from './unit.ts'
+import { Format } from './format.ts'
 
 const ITEM: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -190,18 +191,18 @@ describe('a currency', () => {
 
 describe("the document's currency", () => {
   it('is what a new row starts in when no row above says one', () => {
-    const blank = blankDraft(ITEM, undefined, 'ILS')
+    const blank = blankDraft(Format.of(ITEM), undefined, 'ILS')
     expect(blank['price_currency']).toBe('ILS')
     // A row above still wins: it is the currency this format is actually kept in.
-    const carried = blankDraft(ITEM, { id: 'a', cells: { price_currency: 'USD' } }, 'ILS')
+    const carried = blankDraft(Format.of(ITEM), { id: 'a', cells: { price_currency: 'USD' } }, 'ILS')
     expect(carried['price_currency']).toBe('USD')
-    expect(blankDraft(ITEM)['price_currency']).toBe('')
+    expect(blankDraft(Format.of(ITEM))['price_currency']).toBe('')
   })
 
   it('is offered only beside a figure, so it never makes an empty row a row', () => {
-    const blank = blankDraft(ITEM, undefined, 'ILS')
-    expect(offeredOf(ITEM, blank)['price_currency']).toBe('')
-    expect(offeredOf(ITEM, { ...blank, price: '12.90' })['price_currency']).toBe('ILS')
+    const blank = blankDraft(Format.of(ITEM), undefined, 'ILS')
+    expect(offeredOf(Format.of(ITEM), blank)['price_currency']).toBe('')
+    expect(offeredOf(Format.of(ITEM), { ...blank, price: '12.90' })['price_currency']).toBe('ILS')
   })
 
   it('is kept in a text document, one line, and read back', () => {

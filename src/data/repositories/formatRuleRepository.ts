@@ -73,7 +73,7 @@ export function findersFor(
   declaration: FormatDeclaration,
   formats: readonly FormatDeclaration[] = listFormats(db),
 ): readonly Finder[] {
-  return foundColumns(declaration).flatMap((column) => {
+  return foundColumns(Format.of(declaration)).flatMap((column) => {
     const target =
       column.target === declaration.name ? declaration : formats.find((each) => each.name === column.target)
     return target === undefined ? [] : [{ column, target, rows: listRows(db, target) }]

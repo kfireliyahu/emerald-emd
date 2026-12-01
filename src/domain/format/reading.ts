@@ -378,7 +378,7 @@ export interface ReadingProblem {
 }
 
 export function readingProblems(
-  declaration: FormatDeclaration,
+  format: Format,
   reading: Reading,
   table: ReadTable | undefined,
   /**
@@ -390,29 +390,29 @@ export function readingProblems(
 ): readonly ReadingProblem[] {
   const problems: ReadingProblem[] = []
 
-  if (reading.format !== declaration.name) {
+  if (reading.format !== format.name) {
     problems.push({
       key: undefined,
-      message: `This reading is for ${reading.format}, and the format is ${declaration.name}.`,
+      message: `This reading is for ${reading.format}, and the format is ${format.name}.`,
     })
     return problems
   }
 
-  const known = new Set(offeredKeysOf(declaration))
+  const known = new Set(offeredKeysOf(format))
   const bound = new Map<string, number>()
 
   for (const each of reading.columns) {
     if (!known.has(each.key)) {
       problems.push({
         key: each.key,
-        message: `${declaration.name} has no ${each.key}. Its keys are ${[...known].join(', ')}.`,
+        message: `${format.name} has no ${each.key}. Its keys are ${[...known].join(', ')}.`,
       })
       continue
     }
     bound.set(each.key, (bound.get(each.key) ?? 0) + 1)
     // A separator splits a cell into members, which only several of a list has.
     if (each.separator !== undefined) {
-      const column = Format.of(declaration).column(each.key)
+      const column = format.column(each.key)
       if (each.separator === '') {
         problems.push({ key: each.key, message: `${each.key} is split by a separator with nothing in it. Name one, like a comma.` })
       } else if (column?.type !== 'enums' && column?.type !== 'links') {
@@ -428,7 +428,7 @@ export function readingProblems(
     if (!known.has(each.key)) {
       problems.push({
         key: each.key,
-        message: `${declaration.name} has no ${each.key}. Its keys are ${[...known].join(', ')}.`,
+        message: `${format.name} has no ${each.key}. Its keys are ${[...known].join(', ')}.`,
       })
       continue
     }
@@ -455,7 +455,7 @@ export function readingProblems(
     }
   }
 
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const companion = companionKeyOf(column)
     const hasValue = bound.has(column.name)
 
@@ -498,7 +498,7 @@ export function readingProblems(
         })
       }
     } else if (!keyed && isLinkType(column.type) && reading.columns.some((each) => each.key === column.name)) {
-      const problem = linkColumnProblem(column, formats, parentsOf(declaration, bound))
+      const problem = linkColumnProblem(column, formats, parentsOf(format, bound))
       if (problem !== undefined) problems.push({ key: column.name, message: problem })
     }
   }
@@ -567,9 +567,9 @@ function linkColumnProblem(
  * The formats a reading's `link` columns point at — those it fills, when
  * `bound` says which, or every one, for a guess that cannot know yet (M48 U1).
  */
-function parentsOf(declaration: FormatDeclaration, bound?: ReadonlyMap<string, number>): ReadonlySet<string> {
+function parentsOf(format: Format, bound?: ReadonlyMap<string, number>): ReadonlySet<string> {
   return new Set(
-    declaration.columns.flatMap((column) =>
+    format.columns.flatMap((column) =>
       column.type === 'link' && column.target !== undefined && (bound === undefined || bound.has(column.name))
         ? [column.target]
         : [],
@@ -606,7 +606,7 @@ function companionDemand(column: ColumnDeclaration, companion: string): string {
  * format — a problem this says, rather than one the caller has to.
  */
 export function headerProblems(
-  declaration: FormatDeclaration,
+  format: Format,
   header: ReadingHeader,
   headerDeclaration: FormatDeclaration | undefined,
   table: ReadTable | undefined,
@@ -621,20 +621,20 @@ export function headerProblems(
     at(`This document declares no format called ${header.format} for the header row to be a row of.`)
     return problems
   }
-  if (header.format === declaration.name) {
+  if (header.format === format.name) {
     at('The header row has to be a row of another format: a line is not its own statement.')
     return problems
   }
 
-  const link = Format.of(declaration).column(header.link)
+  const link = format.column(header.link)
   if (link === undefined || link.type !== 'link' || link.target !== header.format) {
     at(
-      `${declaration.name} has no link called ${header.link} pointing at ${header.format}, so its ` +
+      `${format.name} has no link called ${header.link} pointing at ${header.format}, so its ` +
         'lines could not belong to the header row. Add one first (`connect_formats`).',
     )
   }
 
-  const known = new Set(offeredKeysOf(headerDeclaration))
+  const known = new Set(offeredKeysOf(Format.of(headerDeclaration)))
   const bound = new Map<string, number>()
   const bind = (key: string): void => {
     if (!known.has(key)) {
@@ -716,7 +716,7 @@ export interface ReadHeader {
  * nothing to belong to.
  */
 export function readHeader(
-  declaration: FormatDeclaration,
+  format: Format,
   header: ReadingHeader,
   table: ReadTable,
   order: DateOrder,
@@ -733,13 +733,13 @@ export function readHeader(
     if (row === undefined) continue
     const cell = table.rows[row]?.[each.index]
     if (cell === undefined || cell.kind === 'empty') continue
-    const column = declaration.columns.find(
+    const column = format.columns.find(
       (one) => one.name === each.key || companionKeyOf(one) === each.key,
     )
     offered[each.key] = column === undefined ? cell.text : valueOf(cell, each.key, column, order)
   }
 
-  const coerced = coerceRow(declaration, offered, units)
+  const coerced = coerceRow(format, offered, units)
   return {
     offered,
     cells: coerced.ok ? coerced.value : undefined,
@@ -795,7 +795,7 @@ export interface ReadResult {
  * failures that matter.
  */
 export function readRows(
-  declaration: FormatDeclaration,
+  format: Format,
   reading: Reading,
   table: ReadTable,
   units: UnitTable = SEEDED_UNITS,
@@ -820,7 +820,7 @@ export function readRows(
   }
 
   const keyTypes = new Map<string, ColumnDeclaration>()
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     keyTypes.set(column.name, column)
     const companion = companionKeyOf(column)
     if (companion !== undefined) keyTypes.set(companion, column)
@@ -855,7 +855,7 @@ export function readRows(
       if (offered[column.name] === undefined) delete offered[each.key]
     }
 
-    const coerced = coerceRow(declaration, offered, units)
+    const coerced = coerceRow(format, offered, units)
     rows.push({
       line,
       offered,
@@ -1035,7 +1035,7 @@ const HEADER_SEARCH_DEPTH = 20
  * read as an amount — a file that imports cleanly and is wrong in every figure.
  */
 export function guessReading(
-  declaration: FormatDeclaration,
+  format: Format,
   table: ReadTable,
   formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
   /**
@@ -1064,7 +1064,7 @@ export function guessReading(
   // **A currency key takes only a column of codes** (M54 F4): `Charge amount`
   // shares a word with `amount_currency`, and a column of figures read as a
   // code refused every line of a card statement.
-  const currencyKeys = declaration.columns.flatMap((column) => (column.type === 'money' ? [currencyKeyOf(column)] : []))
+  const currencyKeys = format.columns.flatMap((column) => (column.type === 'money' ? [currencyKeyOf(column)] : []))
 
   for (const [index, cell] of header.entries()) {
     // A prose column is no header to match by its words (`body links` is not
@@ -1074,12 +1074,12 @@ export function guessReading(
     // they are, below (M38 U4) — `link` is not a column called link.
     if (table.parts?.[index] !== undefined || table.keyedBy?.[index] !== undefined) continue
     const closed = currencyKeys.length === 0 || isCodeColumn(table, headerRow, index) ? taken : new Set([...taken, ...currencyKeys])
-    const key = matchKey(declaration, cell.text, closed, formats)
+    const key = matchKey(format, cell.text, closed, formats)
     if (key === undefined) continue
     taken.add(key)
     // A list the file held as a list is split the way the file joined it.
     const separator = table.separators?.[index]
-    const type = Format.of(declaration).column(key)?.type
+    const type = format.column(key)?.type
     columns.push(
       separator !== undefined && (type === 'enums' || type === 'links') ? { index, key, separator } : { index, key },
     )
@@ -1090,12 +1090,12 @@ export function guessReading(
   // them, and the guess is shown and one click from changed either way.
   for (const [index] of header.entries()) {
     if (table.prose?.[index] !== true) continue
-    const fits = declaration.columns.filter(
+    const fits = format.columns.filter(
       (column) =>
         column.type === 'links' &&
         !taken.has(column.name) &&
         formats !== undefined &&
-        linkColumnProblem(column, formats, parentsOf(declaration)) === undefined &&
+        linkColumnProblem(column, formats, parentsOf(format)) === undefined &&
         (into === undefined || (column.target !== undefined && into.has(column.target))),
     )
     const only = fits.length === 1 ? fits[0] : undefined
@@ -1104,12 +1104,12 @@ export function guessReading(
     const separator = table.separators?.[index]
     columns.push(separator === undefined ? { index, key: only.name } : { index, key: only.name, separator })
   }
-  columns.push(...itemGuess(declaration, table, header.length, taken, formats, parent))
+  columns.push(...itemGuess(format, table, header.length, taken, formats, parent))
   columns.sort((a, b) => a.index - b.index)
 
   const dateColumns = columns.filter(
     (each) =>
-      Format.of(declaration).column(each.key)?.type === 'date',
+      format.column(each.key)?.type === 'date',
   )
   const samples: string[] = []
   for (let line = headerRow + 1; line < table.rows.length && samples.length < 40; line += 1) {
@@ -1120,9 +1120,9 @@ export function guessReading(
   }
 
   return withInferredCurrency(
-    declaration,
+    format,
     table,
-    { format: declaration.name, headerRow, dateOrder: inferDateOrder(samples), columns, fixed: [] },
+    { format: format.name, headerRow, dateOrder: inferDateOrder(samples), columns, fixed: [] },
     held,
   )
 }
@@ -1136,14 +1136,14 @@ export function guessReading(
  * A sign two currencies share (`¥`, `kr`) names neither.
  */
 export function withInferredCurrency(
-  declaration: FormatDeclaration,
+  format: Format,
   table: ReadTable,
   reading: Reading,
   held?: ReadonlyMap<string, string>,
 ): Reading {
   const bound = new Set(reading.columns.map((each) => each.key))
   const fixed = new Set(reading.fixed.map((each) => each.key))
-  const added = declaration.columns.flatMap((column) => {
+  const added = format.columns.flatMap((column) => {
     if (column.type !== 'money') return []
     const key = currencyKeyOf(column)
     if (!bound.has(column.name) || bound.has(key) || fixed.has(key)) return []
@@ -1195,7 +1195,7 @@ function signedCurrency(table: ReadTable, headerRow: number, index: number): str
  * a choice between them.
  */
 function itemGuess(
-  declaration: FormatDeclaration,
+  format: Format,
   table: ReadTable,
   width: number,
   taken: Set<string>,
@@ -1214,35 +1214,35 @@ function itemGuess(
 
   const keyed = (table.keyedBy ?? []).findIndex((each) => each !== undefined)
   if (keyed !== -1 && parent !== undefined) {
-    bind(keyed, only(declaration.columns.filter((column) => column.type === 'link' && column.target === parent && free(column)))?.name)
+    bind(keyed, only(format.columns.filter((column) => column.type === 'link' && column.target === parent && free(column)))?.name)
   }
   if (table.parts === undefined) return columns
 
-  const quantity = only(declaration.columns.filter((column) => column.type === 'quantity' && free(column)))
+  const quantity = only(format.columns.filter((column) => column.type === 'quantity' && free(column)))
   if (quantity !== undefined) {
     bind(at('figure'), quantity.name)
     bind(at('unit'), companionKeyOf(quantity))
   } else {
     const numeric = only(
-      declaration.columns.filter((column) => ['integer', 'decimal', 'real'].includes(column.type) && free(column)),
+      format.columns.filter((column) => ['integer', 'decimal', 'real'].includes(column.type) && free(column)),
     )
     bind(at('figure'), numeric?.name)
   }
   bind(
     at('link'),
     only(
-      declaration.columns.filter(
+      format.columns.filter(
         (column) =>
           column.type === 'link' &&
           column.target !== parent &&
           free(column) &&
           formats !== undefined &&
-          linkColumnProblem(column, formats, parentsOf(declaration)) === undefined,
+          linkColumnProblem(column, formats, parentsOf(format)) === undefined,
       ),
     )?.name,
   )
-  bind(at('checked'), only(declaration.columns.filter((column) => column.type === 'boolean' && free(column)))?.name)
-  const label = labelColumn(declaration)
+  bind(at('checked'), only(format.columns.filter((column) => column.type === 'boolean' && free(column)))?.name)
+  const label = labelColumn(format.declaration)
   if (label !== undefined && label.type === 'text' && free(label)) bind(at('text'), label.name)
   return columns
 }
@@ -1324,7 +1324,7 @@ function scoreHeaderRow(row: readonly ReadCell[]): number {
  * which.
  */
 export function matchKey(
-  declaration: FormatDeclaration,
+  format: Format,
   header: string,
   taken: ReadonlySet<string>,
   formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
@@ -1332,16 +1332,16 @@ export function matchKey(
   const text = normalizeHeader(header)
   if (text === '') return undefined
 
-  const label = labelColumn(declaration)
+  const label = labelColumn(format.declaration)
   const candidates: { readonly key: string; readonly words: readonly string[] }[] = []
   const links: { readonly key: string; readonly words: readonly string[] }[] = []
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     // **A link is guessed only by a header that names it** (M34 U7, D-400), and
     // only where a cell can fill it at all — the row it points at is called by
     // a unique name (D-261). The guess is shown before anything is written, and
     // a cell naming no row is still refused by line.
     if (isLinkType(column.type)) {
-      if (formats !== undefined && linkColumnProblem(column, formats, parentsOf(declaration)) === undefined) {
+      if (formats !== undefined && linkColumnProblem(column, formats, parentsOf(format)) === undefined) {
         links.push({ key: column.name, words: wordsOf(column.name, undefined) })
       }
       continue

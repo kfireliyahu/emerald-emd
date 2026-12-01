@@ -164,7 +164,7 @@ export function filterImplies(
   day: string,
 ): Readonly<Record<string, string>> {
   // The domain's since M55 U2 (D-536): the one defaults rule reads it too.
-  return heldExactly(declaration, filter.match, day)
+  return heldExactly(Format.of(declaration), filter.match, day)
 }
 
 /**
@@ -216,7 +216,7 @@ export function quickAdd(
     address: filterImplies(declaration, filter, day),
   })
   const set = { ...defaults, ...implies }
-  const draft: Record<string, string> = { ...blankDraft(declaration, previous, currency), ...set }
+  const draft: Record<string, string> = { ...blankDraft(Format.of(declaration), previous, currency), ...set }
   // What the line types: the view's asked fields where it has some, else the title.
   const typed = (column: ColumnDeclaration): boolean => (asked.length > 0 ? asked.includes(column.name) : column === shape.name)
   const said = declaration.columns.flatMap((column): QuickWord[] => {

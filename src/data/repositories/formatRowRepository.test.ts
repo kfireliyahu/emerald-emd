@@ -33,6 +33,7 @@ import {
   readRow,
   updateRow,
 } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const PASTA = (() => {
   const result = read(
@@ -59,7 +60,7 @@ function cells(
   declaration: FormatDeclaration,
   offered: Record<string, unknown>,
 ): Record<string, StoredValue> {
-  const coerced = coerceRow(declaration, offered)
+  const coerced = coerceRow(Format.of(declaration), offered)
   if (!coerced.ok) throw new Error(coerced.error)
   return coerced.value
 }
@@ -200,7 +201,7 @@ describe('correcting and removing rows', () => {
     const db = await withIngredients()
     const [id] = insertRows(db, PASTA, [cells(PASTA, PASTA_ROW)])
 
-    const edit = coerceEdit(PASTA, { protein_g: 13, label_source: 'the packet' })
+    const edit = coerceEdit(Format.of(PASTA), { protein_g: 13, label_source: 'the packet' })
     expect(edit.ok).toBe(true)
     expect(updateRow(db, PASTA, id!, edit.ok ? edit.value : {})).toBe(true)
 

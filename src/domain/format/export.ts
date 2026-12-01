@@ -46,6 +46,7 @@ import type { DerivedValue } from './derived.ts'
 import { parseElsewhere } from './elsewhere.ts'
 import { decimalText, plainNumber, type JsonNumber, type JsonObject, type JsonValue } from './jsonValue.ts'
 import { currencyKeyOf, readValue, unitKeyOf, type StoredRow } from './row.ts'
+import { Format } from './format.ts'
 
 /**
  * **One column's value, for the column alone** — what a cell is when the export
@@ -164,8 +165,8 @@ export function childrenByParent(column: string, rows: readonly StoredRow[]): Re
 }
 
 /** The computed columns a declaration has, in its order: derived, then totals. */
-export function computedNames(declaration: FormatDeclaration): readonly string[] {
-  return [...(declaration.derived ?? []).map((each) => each.name), ...declaration.aggregates.map((each) => each.name)]
+export function computedNames(format: Format): readonly string[] {
+  return [...(format.declaration.derived ?? []).map((each) => each.name), ...format.declaration.aggregates.map((each) => each.name)]
 }
 
 /** One row's keys and values, in declaration order, its empty columns left out. */
@@ -198,7 +199,7 @@ function rowEntries(shape: ExportShape, row: StoredRow): readonly (readonly [str
   }
   if (asked !== undefined) {
     const figures = shape.computed?.get(row.id)
-    for (const name of computedNames(shape.declaration)) {
+    for (const name of computedNames(Format.of(shape.declaration))) {
       const value = asked.has(name) ? figures?.get(name) : undefined
       if (value !== undefined) entries.push(...computedEntries(name, value))
     }

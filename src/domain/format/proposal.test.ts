@@ -9,6 +9,7 @@ import {
   formatFromExample,
   toProposedDraft,
 } from './proposal.ts'
+import { Format } from './format.ts'
 
 const LABEL = [
   'Tahini, whole sesame',
@@ -131,7 +132,7 @@ describe('toProposedDraft', () => {
     // waits for somebody to say *nothing does* — a draft with none says it — so
     // the person who owns the data adds one or simply creates the format.
     expect(draft?.identities).toEqual([])
-    expect(declarationProblems(declarationOf(draft ?? never()), [])).toEqual([])
+    expect(declarationProblems(Format.of(declarationOf(draft ?? never())), [])).toEqual([])
   })
 
   it('never arrives as a revision of a format that already exists', () => {
@@ -154,7 +155,7 @@ describe('toProposedDraft', () => {
       columns: [{ name: 'Sat Fat (g)', type: 'real', unit: 'g' }],
     })
     expect(draft?.columns[0]?.name).toBe('Sat Fat (g)')
-    expect(declarationProblems(declarationOf(draft ?? never()), [])[0]?.message).toContain(
+    expect(declarationProblems(Format.of(declarationOf(draft ?? never())), [])[0]?.message).toContain(
       'not a usable column name',
     )
   })

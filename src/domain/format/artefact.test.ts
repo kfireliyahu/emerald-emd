@@ -18,6 +18,7 @@ import { aggregate } from './aggregate.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
 import { identity } from './identity.ts'
 import { read, write } from './artefact.ts'
+import { Format } from './format.ts'
 
 const PASTA = readFileSync(
   fileURLToPath(new URL('../../../fixtures/synthetic/ingredient.format.md', import.meta.url)),
@@ -59,11 +60,11 @@ describe('the ingredient format', () => {
     const first = read(PASTA)
     if (!first.ok) throw new Error(first.error)
 
-    const second = read(write(first.value))
+    const second = read(write(Format.of(first.value)))
     if (!second.ok) throw new Error(second.error)
 
     expect(second.value).toEqual(first.value)
-    expect(write(second.value)).toBe(write(first.value))
+    expect(write(Format.of(second.value))).toBe(write(Format.of(first.value)))
   })
 })
 
@@ -73,7 +74,7 @@ describe('a moved column (M29 U2, D-332)', () => {
     if (!first.ok) throw new Error(first.error)
     const moved = { ...first.value, columns: [...first.value.columns].reverse() }
 
-    const back = read(write(moved))
+    const back = read(write(Format.of(moved)))
     if (!back.ok) throw new Error(back.error)
 
     expect(back.value.columns.map((each) => each.name)).toEqual(moved.columns.map((each) => each.name))
@@ -104,15 +105,15 @@ describe('writing', () => {
     // `fat_g` → `total_fat_g` show twenty-five changed lines for one changed
     // word, and "a person can diff it" is one of the three reasons this
     // artefact is markdown at all.
-    const text = write(declaration)
+    const text = write(Format.of(declaration))
     expect(text).toContain('| rating | integer |  |  |  | no |  | 1 | 5 | Out of five |')
 
-    const renamed = write({
+    const renamed = write(Format.of({
       ...declaration,
       columns: declaration.columns.map((each) =>
         each.name === 'product' ? { ...each, name: 'product_name_at_some_length' } : each,
       ),
-    })
+    }))
     const lines = (text: string) => text.split('\n').filter((line) => !line.includes('product'))
     expect(lines(renamed)).toEqual(lines(text))
   })
@@ -121,14 +122,14 @@ describe('writing', () => {
     // The dataset that picked declare-and-compile over map-only: a product you
     // tried, whose whole value is one link into the ledger. Under map-only
     // there is no table for it to land on and the case is simply impossible.
-    const back = read(write(declaration))
+    const back = read(write(Format.of(declaration)))
     if (!back.ok) throw new Error(back.error)
     expect(back.value).toEqual(declaration)
   })
 
   it('escapes a pipe in a note rather than refusing the sentence', () => {
     const withPipe = { ...declaration, columns: [column('unit', 'text', { note: 'g | ml' })] }
-    const back = read(write(withPipe))
+    const back = read(write(Format.of(withPipe)))
     if (!back.ok) throw new Error(back.error)
     expect(back.value.columns[0]?.note).toBe('g | ml')
   })
@@ -184,7 +185,7 @@ describe('identities in a file', () => {
     expect(atwater?.expression).toBe('4*protein_g + 4*(carbs_g - fiber_g) + 9*fat_g + 2*fiber_g = kcal')
     expect(atwater?.tolerance).toEqual({ kind: 'RELATIVE', percent: 2 })
 
-    const second = read(write(first.value))
+    const second = read(write(Format.of(first.value)))
     if (!second.ok) throw new Error(second.error)
     expect(second.value).toEqual(first.value)
   })
@@ -192,7 +193,7 @@ describe('identities in a file', () => {
   it('keeps the arithmetic exactly as it was typed', () => {
     // The artefact exists so two versions of a format can be diffed by a person.
     // A normalizer would make every diff a diff of this build's opinions.
-    const text = write({
+    const text = write(Format.of({
       language: DECLARATION_LANGUAGE,
       name: 'thing',
       title: 'Thing',
@@ -201,7 +202,7 @@ describe('identities in a file', () => {
       identities: [identity('spaced', 'a  +  a = b')],
       aggregates: [],
       nothingMustHold: false,
-    })
+    }))
     expect(text).toContain('a  +  a = b')
   })
 
@@ -216,7 +217,7 @@ describe('identities in a file', () => {
       aggregates: [],
       nothingMustHold: true,
     }
-    const text = write(declared)
+    const text = write(Format.of(declared))
     expect(text).toContain('claims: none')
     const back = read(text)
     if (!back.ok) throw new Error(back.error)
@@ -238,7 +239,7 @@ describe('identities in a file', () => {
       aggregates: [],
       nothingMustHold: false,
     }
-    const text = write(declared)
+    const text = write(Format.of(declared))
     expect(text).toContain('| claim | holds | tolerance | note |')
     expect(text).not.toContain('| identity |')
     const before = read(text.replace('| claim | holds |', '| identity | holds |'))
@@ -247,7 +248,7 @@ describe('identities in a file', () => {
   })
 
   it('refuses a file that answers H3 with a word this build does not know', () => {
-    const text = write({
+    const text = write(Format.of({
       language: DECLARATION_LANGUAGE,
       name: 'thing',
       title: 'Thing',
@@ -256,7 +257,7 @@ describe('identities in a file', () => {
       identities: [],
       aggregates: [],
       nothingMustHold: true,
-    }).replace('claims: none', 'claims: whatever')
+    })).replace('claims: none', 'claims: whatever')
     const back = read(text)
     expect(back.ok).toBe(false)
     if (back.ok) return
@@ -266,7 +267,7 @@ describe('identities in a file', () => {
   it('reads a file with no identities and no `checks:` line — the default (M38 U5)', () => {
     // H3 in the third surface: `checks: none` may still be written, and is no
     // longer needed.
-    const text = write({
+    const text = write(Format.of({
       language: DECLARATION_LANGUAGE,
       name: 'thing',
       title: 'Thing',
@@ -275,12 +276,12 @@ describe('identities in a file', () => {
       identities: [],
       aggregates: [],
       nothingMustHold: true,
-    }).replace('claims: none\n', '')
+    })).replace('claims: none\n', '')
     expect(read(text).ok).toBe(true)
   })
 
   it('refuses a tolerance cell that is not one of the three shapes', () => {
-    const text = write({
+    const text = write(Format.of({
       language: DECLARATION_LANGUAGE,
       name: 'thing',
       title: 'Thing',
@@ -289,7 +290,7 @@ describe('identities in a file', () => {
       identities: [identity('one', 'a = b')],
       aggregates: [],
       nothingMustHold: false,
-    }).replace('| exactly |', '| about right |')
+    })).replace('| exactly |', '| about right |')
     const back = read(text)
     expect(back.ok).toBe(false)
     if (back.ok) return
@@ -323,14 +324,14 @@ describe('a file with a quantity and a ratio in it', () => {
   }
 
   it('round-trips both halves of the ratio and the quantity', () => {
-    const back = read(write(RECIPE_LINE))
+    const back = read(write(Format.of(RECIPE_LINE)))
     if (!back.ok) throw new Error(back.error)
     expect(back.value).toEqual(RECIPE_LINE)
   })
 
   it('writes `per` beside `unit`, because the two are one fact', () => {
-    expect(write(RECIPE_LINE)).toContain('| column | type | points at | unit | per |')
-    expect(write(RECIPE_LINE)).toContain('| density | real |  | g | ml | no |')
+    expect(write(Format.of(RECIPE_LINE))).toContain('| column | type | points at | unit | per |')
+    expect(write(Format.of(RECIPE_LINE))).toContain('| density | real |  | g | ml | no |')
   })
 
   it('reads a file written before `per` existed, as what it is', () => {
@@ -408,7 +409,7 @@ describe('a declaration read beside the ones the document already has', () => {
     // What the editor's `draftProblems` does with `revising`, done here from the
     // name in the frontmatter: a `.format.md` of `ingredient` pasted into a
     // document that already declares `ingredient` is that format being changed.
-    const again = read(write(INGREDIENT), undefined, [INGREDIENT])
+    const again = read(write(Format.of(INGREDIENT)), undefined, [INGREDIENT])
     if (!again.ok) throw new Error(again.error)
     expect(again.value.name).toBe('ingredient')
   })
@@ -427,7 +428,7 @@ describe('a unique column in a file (M24 U4, D-255)', () => {
   }
 
   it('is written in a column of its own, and read back', () => {
-    const text = write(base)
+    const text = write(Format.of(base))
     expect(text).toContain('| column | type | points at | unit | per | required | unique |')
     const back = read(text)
     expect(back.ok).toBe(true)
@@ -435,7 +436,7 @@ describe('a unique column in a file (M24 U4, D-255)', () => {
   })
 
   it('leaves a file with no unique column exactly as it was written before', () => {
-    const text = write({ ...base, columns: [column('ref', 'text'), column('title', 'text')] })
+    const text = write(Format.of({ ...base, columns: [column('ref', 'text'), column('title', 'text')] }))
     expect(text).not.toContain('| unique |')
     expect(text).toContain('| column | type | points at | unit | per | required | values |')
   })
@@ -483,14 +484,14 @@ describe('an aggregate that says where (M24 U8, D-260)', () => {
   ]
 
   it('writes the filter into the over cell, and reads it back', () => {
-    const text = write(paycheck)
+    const text = write(Format.of(paycheck))
     expect(text).toContain('| paycheck_line.paycheck where deduction_type.reduces_net is true |')
     const back = read(text, undefined, NEIGHBOURS)
     expect(back.ok ? back.value.aggregates : back.error).toEqual(paycheck.aggregates)
   })
 
   it('refuses a filter it cannot read, by line', () => {
-    const text = write(paycheck).replace('reduces_net is true', 'reduces_net = true')
+    const text = write(Format.of(paycheck)).replace('reduces_net is true', 'reduces_net = true')
     const back = read(text)
     expect(back.ok).toBe(false)
     expect(!back.ok && back.error).toMatch(/^Line \d+: .* is not a filter/)
@@ -531,7 +532,7 @@ describe('an aggregate that picks the latest (M25 E3, D-272)', () => {
   ]
 
   it('writes the order into the over cell before the filter, and reads it back', () => {
-    const text = write(security)
+    const text = write(Format.of(security))
     expect(text).toContain('| price | latest | security_price.security by as_of where source is TYPED | price |')
     const back = read(text, undefined, NEIGHBOURS)
     expect(back.ok ? back.value.aggregates : back.error).toEqual(security.aggregates)

@@ -26,6 +26,7 @@ import { ToolInputError, booleanProp, limitArg, numberProp, optionalBoolean, opt
 import { nearMatchText, nearValues } from '../../near.ts'
 import { ROWS_DEFAULT, ROWS_MAX, withFormat } from './resolve.ts'
 import { derivedValueText } from './text.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- format_rows ------------------------------------------------------------
 
@@ -198,7 +199,7 @@ export function rowBlock(
   // D-138 keeps catching, and this is the surface where a row is actually read.
   const proofs = (
     joined === undefined
-      ? verdictsOf(declaration, row, units)
+      ? verdictsOf(Format.of(declaration), row, units)
       : declaration.identities.map((identity) => ({
           identity,
           verdict: evaluateIdentity(identity, joined.inputs, units),

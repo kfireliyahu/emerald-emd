@@ -4,6 +4,7 @@ import { auditRows, lineTally, tallyAccounts, tallySentence } from './audit.ts'
 import { column, type FormatDeclaration } from './declaration.ts'
 import type { ReadCell, ReadTable } from './reading.ts'
 import type { StoredRow } from './row.ts'
+import { Format } from './format.ts'
 
 const TASK: FormatDeclaration = {
   language: 5,
@@ -27,18 +28,18 @@ const row = (id: string, name: string, project: string | null, parent: string | 
 
 describe('auditRows (M34 U3)', () => {
   it('names a link empty where most rows fill it, and only then', () => {
-    const most = auditRows(TASK, [row('a', 'A', 'p'), row('b', 'B', 'p'), row('c', 'C', null)], () => [])
+    const most = auditRows(Format.of(TASK), [row('a', 'A', 'p'), row('b', 'B', 'p'), row('c', 'C', null)], () => [])
     expect(most.findings).toEqual([
       { kind: 'LINK_GAP', column: 'project', target: 'project', filled: 2, empty: [{ id: 'c', name: 'C' }] },
     ])
     // Half is not most: a link usually empty says nothing.
-    const half = auditRows(TASK, [row('a', 'A', 'p'), row('b', 'B', null)], () => [])
+    const half = auditRows(Format.of(TASK), [row('a', 'A', 'p'), row('b', 'B', null)], () => [])
     expect(half.findings).toEqual([])
   })
 
   it('leaves a link into its own rows alone — a tree has top rows on purpose', () => {
     const tree = auditRows(
-      TASK,
+      Format.of(TASK),
       [row('a', 'A', 'p', null), row('b', 'B', 'p', 'a'), row('c', 'C', 'p', 'a')],
       () => [],
     )
@@ -46,7 +47,7 @@ describe('auditRows (M34 U3)', () => {
   })
 
   it('names rows the same in every column, once per set', () => {
-    const audit = auditRows(TASK, [row('a', 'A', 'p'), row('b', 'A', 'p'), row('c', 'C', 'p')], () => [])
+    const audit = auditRows(Format.of(TASK), [row('a', 'A', 'p'), row('b', 'A', 'p'), row('c', 'C', 'p')], () => [])
     expect(audit.findings).toEqual([{ kind: 'DUPLICATE', rows: [{ id: 'a', name: 'A' }, { id: 'b', name: 'A' }] }])
   })
 })

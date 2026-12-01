@@ -39,6 +39,7 @@ import { createPaycheck } from './paycheckRepository.ts'
 import { readFormat } from './formatRepository.ts'
 import { readRow } from './formatRowRepository.ts'
 import { verdictsOf } from '@/domain/format/row.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const ILS = 'ILS'
 const ils = (minor: number) => money(minor, ILS)
@@ -811,7 +812,7 @@ describe('snapshotProblems — the parts are the pack’s identity (D-280)', () 
     const declaration = readFormat(db, 'holding_reading')
     const row = declaration === undefined ? undefined : readRow(db, declaration, stored.id)
     if (declaration === undefined || row === undefined) throw new Error('no row')
-    expect(verdictsOf(declaration, row).find((each) => each.identity.name === 'parts')?.verdict.kind).toBe('FAILED')
+    expect(verdictsOf(Format.of(declaration), row).find((each) => each.identity.name === 'parts')?.verdict.kind).toBe('FAILED')
     expect(snapshotProblems(db, stored, []).parts?.kind).toBe('FAILED')
   })
 })

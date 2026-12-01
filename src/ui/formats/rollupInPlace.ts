@@ -9,6 +9,7 @@ import { declarationProblems } from '@/domain/format/declarationProblems.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 
 import { rollupName } from './madeInPlace.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A chart is renamed and deleted where it is listed** — M53 F3, amending
@@ -39,12 +40,12 @@ function judged(
 ): Result<FormatDeclaration, string> {
   const after: FormatDeclaration = { ...before, language: DECLARATION_LANGUAGE, rollups }
   const problems = declarationProblems(
-    after,
+    Format.of(after),
     declarations.filter((each) => each.name !== before.name),
     listUnits(db),
   )
   if (problems.length > 0) return err(problems.map((each) => each.message).join(' '))
-  const owned = declarationChangeRefusal(before, after)
+  const owned = declarationChangeRefusal(Format.of(before), after)
   if (owned !== undefined) return err(owned)
   return ok(after)
 }

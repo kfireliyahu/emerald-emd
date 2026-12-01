@@ -55,11 +55,11 @@ export interface FormatOwner {
 }
 
 /** Why a generic surface may not write this format's rows, or nothing. */
-export function rowWriteRefusal(declaration: FormatDeclaration): string | undefined {
-  const owner = declaration.owner
+export function rowWriteRefusal(format: Format): string | undefined {
+  const owner = format.declaration.owner
   if (owner === undefined) return undefined
   return (
-    `${declaration.title} belongs to the ${owner.pack} pack, so its rows are written only ` +
+    `${format.declaration.title} belongs to the ${owner.pack} pack, so its rows are written only ` +
     `through it — ${owner.written}. Reading them here is fine.`
   )
 }
@@ -70,8 +70,8 @@ export function rowWriteRefusal(declaration: FormatDeclaration): string | undefi
  * `on the Debts screen, or with \`create_debts\`` reads *on the Debts screen*;
  * a pack that names only tools reads *in the pack's own screens*.
  */
-export function rowWriteRefusalOnScreen(declaration: FormatDeclaration): string | undefined {
-  const owner = declaration.owner
+export function rowWriteRefusalOnScreen(format: Format): string | undefined {
+  const owner = format.declaration.owner
   if (owner === undefined) return undefined
   const places = owner.written
     .split(/,\s*(?:or\s+)?|\s+or\s+/)
@@ -83,14 +83,14 @@ export function rowWriteRefusalOnScreen(declaration: FormatDeclaration): string 
       : places.length === 1
         ? (places[0] ?? '')
         : `${places.slice(0, -1).join(', ')} or ${places.at(-1) ?? ''}`
-  return `${declaration.title} belongs to the ${owner.pack} pack, so its rows are written only through it — ${where}. Reading them here is fine.`
+  return `${format.declaration.title} belongs to the ${owner.pack} pack, so its rows are written only through it — ${where}. Reading them here is fine.`
 }
 
 /** Why a generic surface may not delete this format, or nothing. */
-export function deleteFormatRefusal(declaration: FormatDeclaration): string | undefined {
-  const owner = declaration.owner
+export function deleteFormatRefusal(format: Format): string | undefined {
+  const owner = format.declaration.owner
   if (owner === undefined) return undefined
-  return `${declaration.title} belongs to the ${owner.pack} pack, and only the pack can take it away.`
+  return `${format.declaration.title} belongs to the ${owner.pack} pack, and only the pack can take it away.`
 }
 
 /**
@@ -102,18 +102,18 @@ export function deleteFormatRefusal(declaration: FormatDeclaration): string | un
  * the pack's and so may not take away.
  */
 export function declarationChangeRefusal(
-  before: FormatDeclaration,
+  before: Format,
   after: FormatDeclaration,
 ): string | undefined {
-  const owner = before.owner
+  const owner = before.declaration.owner
   if (owner === undefined) return undefined
-  const whose = `${before.title} belongs to the ${owner.pack} pack`
+  const whose = `${before.declaration.title} belongs to the ${owner.pack} pack`
 
   if (!sameOwner(owner, after.owner)) {
     return `${whose}, and which pack owns a format is the pack's to say.`
   }
   for (const name of owner.columns) {
-    const was = Format.of(before).column(name)
+    const was = before.column(name)
     if (was === undefined) continue
     const now = Format.of(after).column(name)
     if (now === undefined) {
@@ -127,7 +127,7 @@ export function declarationChangeRefusal(
   // Columns move freely, but a text column moved ahead of the one that names
   // the entries would rename every one of them where it is read back — the
   // pack's links, its pickers, its rows' headings in a text document.
-  const naming = labelColumn(before)?.name
+  const naming = labelColumn(before.declaration)?.name
   if (naming !== undefined && owner.columns.includes(naming) && labelColumn(after)?.name !== naming) {
     return `${whose}, and its entries are called by their ${naming}, so ${naming} stays its first text column.`
   }
@@ -143,27 +143,27 @@ export function declarationChangeRefusal(
   return (
     kept(
       'the constraint',
-      (before.constraints ?? []).map(constraintKey),
+      (before.declaration.constraints ?? []).map(constraintKey),
       (after.constraints ?? []).map(constraintKey),
     ) ??
     kept(
       'the claim',
-      before.identities.map((each) => `${each.name}: ${each.expression}`),
+      before.declaration.identities.map((each) => `${each.name}: ${each.expression}`),
       after.identities.map((each) => `${each.name}: ${each.expression}`),
     ) ??
     kept(
       'the aggregate',
-      before.aggregates.map((each) => JSON.stringify(each)),
+      before.declaration.aggregates.map((each) => JSON.stringify(each)),
       after.aggregates.map((each) => JSON.stringify(each)),
     ) ??
     kept(
       'the rollup',
-      (before.rollups ?? []).map((each) => `${each.name}: ${rollupText(each)}`),
+      (before.declaration.rollups ?? []).map((each) => `${each.name}: ${rollupText(each)}`),
       (after.rollups ?? []).map((each) => `${each.name}: ${rollupText(each)}`),
     ) ??
     kept(
       'the rule set',
-      (before.ruleSets ?? []).map((each) => `${each.name}: ${ruleSetText(each)}`),
+      (before.declaration.ruleSets ?? []).map((each) => `${each.name}: ${ruleSetText(each)}`),
       (after.ruleSets ?? []).map((each) => `${each.name}: ${ruleSetText(each)}`),
     )
   )

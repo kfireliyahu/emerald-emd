@@ -31,6 +31,7 @@ import {
   type FormatDraft,
   type IdentityDraft,
 } from './draft.ts'
+import { Format } from './format.ts'
 
 function draft(overrides: Partial<FormatDraft> = {}): FormatDraft {
   return {
@@ -100,14 +101,14 @@ describe('an existing format, opened and closed again', () => {
     // The one field that is deliberately not preserved: a declaration opened and
     // saved is written in the language this build speaks (2 since U3), which is
     // what the integer is for. Everything a person typed survives.
-    expect(declarationOf(draftOf(ingredient))).toEqual({
+    expect(declarationOf(draftOf(Format.of(ingredient)))).toEqual({
       ...ingredient,
       language: DECLARATION_LANGUAGE,
     })
   })
 
   it('remembers what it is revising, so its own name is not a duplicate of itself', () => {
-    const opened = draftOf(ingredient)
+    const opened = draftOf(Format.of(ingredient))
     expect(opened.revising).toBe('ingredient')
     expect(draftProblems(opened, [ingredient, { ...ingredient, name: 'recipe' }])).toEqual([])
     // A new format with the same name is still a duplicate.
@@ -225,7 +226,7 @@ describe('a problem knows which field it is about', () => {
       tolerance: { kind: 'RELATIVE', percent: 2 },
       note: 'the label rounds',
     })
-    expect(draftOf(declared).identities[0]).toMatchObject({
+    expect(draftOf(Format.of(declared)).identities[0]).toMatchObject({
       name: 'atwater',
       toleranceKind: 'RELATIVE',
       amount: '2',
@@ -345,7 +346,7 @@ describe('a filtered aggregate on the screen (M24 U8, D-260)', () => {
         }),
       ],
     }
-    expect(declarationOf(draftOf(declaration)).aggregates[0]?.where).toEqual(where)
+    expect(declarationOf(draftOf(Format.of(declaration))).aggregates[0]?.where).toEqual(where)
   })
 })
 
@@ -383,7 +384,7 @@ describe('a format changed on its sheet (M26 U3)', () => {
   }
 
   it('knows a rename from a removal and an addition, by the key the column opened with', () => {
-    const draft = draftOf(INGREDIENT)
+    const draft = draftOf(Format.of(INGREDIENT))
     const origin = originOf(draft)
     const [name, kcal] = draft.columns
     if (name === undefined || kcal === undefined) throw new Error('two columns')
@@ -396,7 +397,7 @@ describe('a format changed on its sheet (M26 U3)', () => {
   })
 
   it('says what a change would break in another format, by that format’s name', () => {
-    const draft = draftOf(INGREDIENT)
+    const draft = draftOf(Format.of(INGREDIENT))
     const renamed: FormatDraft = {
       ...draft,
       columns: draft.columns.map((each) => (each.name === 'kcal' ? { ...each, name: 'energy' } : each)),
@@ -419,7 +420,7 @@ describe('pruned', () => {
 })
 
 describe('moveColumn (M29 U2, D-332)', () => {
-  const book = draftOf({
+  const book = draftOf(Format.of({
     language: DECLARATION_LANGUAGE,
     name: 'book',
     title: 'Book',
@@ -428,7 +429,7 @@ describe('moveColumn (M29 U2, D-332)', () => {
     identities: [],
     aggregates: [],
     nothingMustHold: true,
-  })
+  }))
   const keys = book.columns.map((each) => each.key)
   const names = (each: FormatDraft): string[] => each.columns.map((one) => one.name)
 
@@ -467,7 +468,7 @@ describe('a derived column in a draft (M29 U3b, D-334)', () => {
   }
 
   it('survives an edit on screen, and follows a renamed column', () => {
-    const draft = draftOf(item)
+    const draft = draftOf(Format.of(item))
     expect(declarationOf(draft).derived).toEqual(item.derived)
 
     const renamed = {
@@ -479,7 +480,7 @@ describe('a derived column in a draft (M29 U3b, D-334)', () => {
   })
 
   it('draws a problem beside the derived column that caused it', () => {
-    const draft = draftOf({ ...item, derived: [derived('total', 'price * price')] })
+    const draft = draftOf(Format.of({ ...item, derived: [derived('total', 'price * price')] }))
     const problems = draftProblems(draft)
     expect(problems).toContainEqual({
       where: { kind: 'DERIVED', key: draft.derived?.[0]?.key },

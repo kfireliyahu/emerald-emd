@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { dayOfDefault, heldExactly, inputDraft, inputViewRefusals } from './inputView.ts'
 import { entryDefaults } from './view/entry.ts'
 import type { FormatDeclaration } from './declaration.ts'
+import { Format } from './format.ts'
 
 /** A card charge, declared by hand: the shape `inputViewRefusals` reads. */
 const CHARGE = {
@@ -30,7 +31,7 @@ describe('an input view’s defaults (M55 U2, D-536)', () => {
   })
 
   it('refuses a range word, a value its column refuses, a computed column and a required one left out — every reason at once', () => {
-    const reasons = inputViewRefusals(CHARGE, {
+    const reasons = inputViewRefusals(Format.of(CHARGE), {
       fields: ['merchant', 'week'],
       defaults: { date: 'within 7 days', state: 'void', tip: '-2', amount: ['1 ILS', '2 ILS'] },
     })
@@ -41,19 +42,19 @@ describe('an input view’s defaults (M55 U2, D-536)', () => {
       expect.stringMatching(/^tip’s default: .*minimum/),
       expect.stringMatching(/^amount’s default is one value/),
     ])
-    expect(inputViewRefusals(CHARGE, { fields: ['merchant'], defaults: {} })).toEqual([
+    expect(inputViewRefusals(Format.of(CHARGE), { fields: ['merchant'], defaults: {} })).toEqual([
       'Card charge needs amount, and this view neither asks it nor gives it a default.',
       'Card charge needs date, and this view neither asks it nor gives it a default.',
       'Card charge needs state, and this view neither asks it nor gives it a default.',
     ])
-    expect(inputViewRefusals(CHARGE, { fields: ['merchant', 'amount'], defaults: { date: 'yesterday', state: 'pending' } })).toEqual([])
+    expect(inputViewRefusals(Format.of(CHARGE), { fields: ['merchant', 'amount'], defaults: { date: 'yesterday', state: 'pending' } })).toEqual([])
   })
 
   it('is one rule: the input view’s defaults, then the address’s exact values, then a first member', () => {
     const day = '2026-11-03'
-    const input = inputDraft(CHARGE, { date: 'today', amount: '12.90 ILS' }, day)
+    const input = inputDraft(Format.of(CHARGE), { date: 'today', amount: '12.90 ILS' }, day)
     expect(input).toEqual({ date: day, amount: '12.90', amount_currency: 'ILS' })
-    const address = heldExactly(CHARGE, { date: 'yesterday', state: 'cleared' }, day)
+    const address = heldExactly(Format.of(CHARGE), { date: 'yesterday', state: 'cleared' }, day)
     expect(address).toEqual({ date: '2026-11-02', state: 'cleared' })
     const columns = CHARGE.columns.map((each) => ({ ...each, values: each.values ?? [] }))
     expect(entryDefaults(columns, new Set(), { input, address })).toEqual({ date: day, amount: '12.90', amount_currency: 'ILS', state: 'cleared' })

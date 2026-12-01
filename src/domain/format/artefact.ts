@@ -65,6 +65,7 @@ import { parseRuleSet, ruleSetText, type RuleSetDeclaration } from './rule.ts'
 import { foundByText, parseFoundBy, type FoundBy } from './foundBy.ts'
 import { identity, readTolerance, toleranceText, type IdentityDeclaration } from './identity.ts'
 import { SEEDED_UNITS, type UnitTable } from './unit.ts'
+import { Format } from './format.ts'
 
 /** What the file is called, by convention — `ingredient.format.md`. */
 export const ARTEFACT_EXTENSION = '.format.md'
@@ -254,11 +255,11 @@ const NO_CHECKS_KEY_BEFORE = 'checks'
  * Deterministic: the same declaration always writes the same bytes, which is
  * what lets a diff between two versions of a format be a diff of two files.
  */
-export function write(declaration: FormatDeclaration): string {
-  const withScale = declaration.columns.some((column) => column.scale !== undefined)
-  const withUnique = withScale || declaration.columns.some((column) => column.unique)
+export function write(format: Format): string {
+  const withScale = format.columns.some((column) => column.scale !== undefined)
+  const withUnique = withScale || format.columns.some((column) => column.unique)
   const header = withScale ? TABLE_HEADER_V6 : withUnique ? TABLE_HEADER_V5 : TABLE_HEADER
-  const rows = declaration.columns.map((column) =>
+  const rows = format.columns.map((column) =>
     row([
       column.name,
       column.type,
@@ -279,11 +280,11 @@ export function write(declaration: FormatDeclaration): string {
     ]),
   )
 
-  const identities = declaration.identities.map((each) =>
+  const identities = format.declaration.identities.map((each) =>
     row([each.name, each.expression, toleranceText(each.tolerance), each.note]),
   )
 
-  const aggregates = declaration.aggregates.map((each) =>
+  const aggregates = format.declaration.aggregates.map((each) =>
     row([
       each.name,
       each.kind.toLowerCase(),
@@ -294,40 +295,40 @@ export function write(declaration: FormatDeclaration): string {
     ]),
   )
 
-  const constraints = (declaration.constraints ?? []).map((each) =>
+  const constraints = (format.declaration.constraints ?? []).map((each) =>
     row([constraintText(each), each.note]),
   )
 
-  const rollups = (declaration.rollups ?? []).map((each) =>
+  const rollups = (format.declaration.rollups ?? []).map((each) =>
     row([each.name, rollupText(each), each.note]),
   )
 
-  const ruleSets = (declaration.ruleSets ?? []).map((each) =>
+  const ruleSets = (format.declaration.ruleSets ?? []).map((each) =>
     row([each.name, ruleSetText(each), each.note]),
   )
 
-  const derivedRows = (declaration.derived ?? []).map((each) =>
+  const derivedRows = (format.declaration.derived ?? []).map((each) =>
     row([each.name, each.expression, each.note]),
   )
 
-  const notes = declaration.notes.trim()
+  const notes = format.declaration.notes.trim()
   return [
     '---',
-    `format: ${declaration.name}`,
-    `title: ${declaration.title}`,
-    `language: ${declaration.language}`,
+    `format: ${format.name}`,
+    `title: ${format.declaration.title}`,
+    `language: ${format.declaration.language}`,
     // Written only when it is true, and then it is the person's own sentence
     // rather than a default: *nothing about one of these has to add up* (H3).
-    ...(declaration.nothingMustHold ? [`${NO_CHECKS_KEY}: ${NO_CHECKS}`] : []),
+    ...(format.declaration.nothingMustHold ? [`${NO_CHECKS_KEY}: ${NO_CHECKS}`] : []),
     // Which pack owns it (D-269): its name, where its rows are written instead,
     // and the columns that are the pack's — so a column somebody added is
     // theirs in the text as it is in the file.
-    ...(declaration.owner === undefined
+    ...(format.declaration.owner === undefined
       ? []
       : [
-          `pack: ${declaration.owner.pack}`,
-          `written: ${declaration.owner.written}`,
-          `pack columns: ${declaration.owner.columns.join(', ')}`,
+          `pack: ${format.declaration.owner.pack}`,
+          `written: ${format.declaration.owner.written}`,
+          `pack columns: ${format.declaration.owner.columns.join(', ')}`,
         ]),
     '---',
     '',
@@ -385,7 +386,7 @@ export function read(
   const parsed = parse(text)
   if (!parsed.ok) return parsed
   const rejection = declarationRejection(
-    parsed.value,
+    Format.of(parsed.value),
     neighbours.filter((each) => each.name !== parsed.value.name),
     units,
   )

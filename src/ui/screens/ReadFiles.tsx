@@ -97,6 +97,7 @@ import { useAskHere } from '@/ui/components/useDismiss.ts'
 import { tallyAccounts, type FormatAudit } from '@/domain/format/audit.ts'
 import { entryPath, formatPath, readLineAdded, readLineEntry } from '@/ui/nav.ts'
 import { formatsByPack, useKeptPacks } from '@/ui/packs.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **Reading files onto a format, any number at once** — M26 U5.
@@ -193,7 +194,7 @@ export function ReadFiles() {
     const declaration = declarations.find((each) => each.name === name)
     if (declaration === undefined) return { declaration: undefined }
     // Every format a file may be read onto — a pack's own is the pack's (D-269).
-    const writable = declarations.filter((each) => rowWriteRefusal(each) === undefined)
+    const writable = declarations.filter((each) => rowWriteRefusal(Format.of(each)) === undefined)
     return {
       declaration,
       declarations,
@@ -248,7 +249,7 @@ export function ReadFiles() {
   if (context === undefined || context.declaration === undefined) return <Navigate to="/formats" replace />
   const { declaration, declarations, writable, formats, readers } = context
 
-  const locked = rowWriteRefusal(declaration)
+  const locked = rowWriteRefusal(Format.of(declaration))
   const isTicked = (each: Reviewed): boolean =>
     each.writable && (ticks.get(each.file.id) ?? each.preAccepted)
   const { accepted, across } = batch
@@ -534,7 +535,7 @@ export function ReadFiles() {
                         read: declaration.name,
                         file: each.file.id,
                         line: row.line,
-                        prefill: draftOfOffered(each.declaration, row.offered),
+                        prefill: draftOfOffered(Format.of(each.declaration), row.offered),
                       })
                       navigate(to.to, { state: to.state })
                     }}
@@ -754,7 +755,7 @@ function batchFileOf(
     hash: each.file.hash,
     table: each.table,
     declaration: each.declaration,
-    reading: each.reading ?? guessReading(each.declaration, each.table),
+    reading: each.reading ?? guessReading(Format.of(each.declaration), each.table),
     removeGone: removing.get(each.file.id) === true,
   }
 }
@@ -855,7 +856,7 @@ function review(
         const ours = session.get(format.name) ?? []
         const candidates = [...ours, ...(readersOf.get(format.name) ?? [])]
         for (const [at, table] of file.tables.entries()) {
-          const fit = fitReader(format, candidates, table, formats)
+          const fit = fitReader(Format.of(format), candidates, table, formats)
           if (fit.kind === 'FITS') {
             declaration = format
             sheet = at
@@ -900,7 +901,7 @@ function review(
         : [{ format: other.declaration.name, names: new Set(other.file.notes.map((note) => note.title)) }],
     )
     const into = mentioned.length === 0 ? undefined : formatsNamed(db, each.declaration, mentioned, formats, alongside)
-    return { ...each, reading: guessReading(each.declaration, each.table, formats, into, each.parent, heldCurrencies(db, each.declaration)) }
+    return { ...each, reading: guessReading(Format.of(each.declaration), each.table, formats, into, each.parent, heldCurrencies(db, each.declaration)) }
   })
 
   // One batch of the files that read and are not a file again, rehearsed in
@@ -1065,7 +1066,7 @@ function FileRow({
       fileId: file.id,
       format: declaration.name,
       sheet: reviewed.sheet,
-      reading: reviewed.reading ?? guessReading(declaration, table, formats, undefined, undefined, heldCurrencies(db, declaration)),
+      reading: reviewed.reading ?? guessReading(Format.of(declaration), table, formats, undefined, undefined, heldCurrencies(db, declaration)),
     }
   }
 
@@ -1187,7 +1188,7 @@ function FileRow({
           table={reviewed.table}
           added={added}
           // A pack's format is written by its own code, never a hand Add (D-269).
-          onAddLine={rowWriteRefusal(declaration) === undefined ? onAddLine : undefined}
+          onAddLine={rowWriteRefusal(Format.of(declaration)) === undefined ? onAddLine : undefined}
         />
       )}
 
@@ -1730,7 +1731,7 @@ function ReaderEditor({
             onPick={(choice) => {
               const sheet = Number(choice.value)
               const next = file.tables[sheet] ?? { rows: [], columnCount: 0 }
-              onChange({ ...editing, sheet, reading: guessReading(declaration, next, formats, undefined, undefined, held) })
+              onChange({ ...editing, sheet, reading: guessReading(Format.of(declaration), next, formats, undefined, undefined, held) })
             }}
           />
         </label>
@@ -1739,10 +1740,10 @@ function ReaderEditor({
         declaration={declaration}
         table={table}
         reading={editing.reading}
-        keys={offeredKeysOf(declaration)}
+        keys={offeredKeysOf(Format.of(declaration))}
         // A money column mapped by hand takes the currency its cells or the
         // document say, as a value to confirm (M54 F4).
-        onChange={(reading) => onChange({ ...editing, reading: withInferredCurrency(declaration, table, reading, held) })}
+        onChange={(reading) => onChange({ ...editing, reading: withInferredCurrency(Format.of(declaration), table, reading, held) })}
       />
       <Fixed
         db={db}

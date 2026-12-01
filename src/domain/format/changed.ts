@@ -29,7 +29,8 @@
  */
 
 import { quoteIdentifier, quoteLiteral } from './sqlText.ts'
-import { isListType, memberTableNameFor, tableNameFor, type FormatDeclaration } from './declaration.ts'
+import { isListType, memberTableNameFor, tableNameFor } from './declaration.ts'
+import { Format } from './format.ts'
 
 const EVENTS = ['insert', 'update', 'delete'] as const
 
@@ -50,16 +51,16 @@ interface ChangeTrigger {
 }
 
 /** Every table a format's rows live in: its own, and one per `links` or `enums` column. */
-function tablesOf(declaration: FormatDeclaration): readonly string[] {
+function tablesOf(format: Format): readonly string[] {
   return [
-    tableNameFor(declaration),
-    ...declaration.columns.filter((column) => isListType(column.type)).map((column) => memberTableNameFor(declaration, column)),
+    tableNameFor(format.declaration),
+    ...format.columns.filter((column) => isListType(column.type)).map((column) => memberTableNameFor(format.declaration, column)),
   ]
 }
 
 /** The triggers that keep `declaration`'s mark — three per table its rows live in. */
-export function changeTriggersFor(declaration: FormatDeclaration): readonly ChangeTrigger[] {
-  return tablesOf(declaration).flatMap((table) =>
+export function changeTriggersFor(format: Format): readonly ChangeTrigger[] {
+  return tablesOf(format).flatMap((table) =>
     EVENTS.map((event) => {
       const name = `${table}${CHANGED_TRIGGER_MARKER}${event}`
       return {
@@ -68,7 +69,7 @@ export function changeTriggersFor(declaration: FormatDeclaration): readonly Chan
         sql:
           `CREATE TRIGGER ${quoteIdentifier(name)} AFTER ${event.toUpperCase()} ON ${quoteIdentifier(table)} ` +
           `FOR EACH ROW BEGIN UPDATE format SET updated_at = ${NOW_MS_SQL} ` +
-          `WHERE name = ${quoteLiteral(declaration.name)}; END`,
+          `WHERE name = ${quoteLiteral(format.name)}; END`,
       }
     }),
   )

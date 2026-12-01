@@ -5,6 +5,7 @@ import { declarationRejection } from '@/domain/format/declarationProblems.ts'
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { declarationFrom } from './declare.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The ledger's paycheck as the pack declares it: what the timesheet tour adds to. */
 function paycheck(): FormatDeclaration {
@@ -36,7 +37,7 @@ describe("a tour's declaring write (M33 U7)", () => {
     if (!made.ok) throw new Error(made.error)
     expect(made.value.columns.find((each) => each.name === 'paycheck')?.foundBy).toEqual({ from: 'date', in: 'period', grain: 'MONTH' })
     expect(made.value.derived?.map((each) => each.name)).toEqual(['hours', 'earned'])
-    expect(declarationRejection(made.value, [paycheck()])).toBeUndefined()
+    expect(declarationRejection(Format.of(made.value), [paycheck()])).toBeUndefined()
   })
 
   it("adds a total and a claim to a pack's format and none of its columns, which the pack's lock lets through", () => {
@@ -52,7 +53,7 @@ describe("a tour's declaring write (M33 U7)", () => {
     if (!added.ok) throw new Error(added.error)
     expect(added.value.columns).toEqual(held.columns)
     expect(added.value.identities.map((each) => each.name)).toEqual([...held.identities.map((each) => each.name), 'hours_paid'])
-    expect(declarationChangeRefusal(held, added.value)).toBeUndefined()
+    expect(declarationChangeRefusal(Format.of(held), added.value)).toBeUndefined()
     // Whether the engine takes it beside the rest of the ledger is the demo's
     // own judging, played by check:tours; here, only what was added.
     expect(added.value.aggregates.at(-1)?.over).toEqual({ format: 'timesheet_day', column: 'paycheck' })

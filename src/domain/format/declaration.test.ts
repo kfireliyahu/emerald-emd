@@ -3,6 +3,7 @@ import { column, inOrder, moneyColumnNames, orderChange, quantityColumnNames, st
 import { declarationProblems, declarationRejection } from './declarationProblems.ts'
 import { aggregate, parseFilter, type AggregateFilter } from './aggregate.ts'
 import { identity } from './identity.ts'
+import { Format } from './format.ts'
 
 function declaration(overrides: Partial<FormatDeclaration> = {}): FormatDeclaration {
   return {
@@ -23,44 +24,44 @@ describe('a name', () => {
     // `Cost`, `עלות` and `two words` are refused on purpose: a name goes into a
     // grammar handed to a model, and into SQL.
     for (const name of ['Ingredient', 'עגבניה', 'two words', '1st', '']) {
-      expect(declarationRejection(declaration({ name })), name).toBeDefined()
+      expect(declarationRejection(Format.of(declaration({ name }))), name).toBeDefined()
     }
-    expect(declarationRejection(declaration({ name: 'product_trial' }))).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration({ name: 'product_trial' })))).toBeUndefined()
   })
 
   it('refuses a column called id, because every declared table already has one', () => {
-    const rejection = declarationRejection(declaration({ columns: [column('id', 'text')] }))
+    const rejection = declarationRejection(Format.of(declaration({ columns: [column('id', 'text')] })))
     expect(rejection).toContain('id')
   })
 
   it('refuses a second format of the same name', () => {
-    expect(declarationRejection(declaration(), [declaration()])).toContain('already has a format')
-    expect(declarationRejection(declaration(), [declaration({ name: 'recipe' })])).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration()), [declaration()])).toContain('already has a format')
+    expect(declarationRejection(Format.of(declaration()), [declaration({ name: 'recipe' })])).toBeUndefined()
   })
 })
 
 describe('a column', () => {
   it('must be an enum to name values, and must name some if it is', () => {
-    expect(declarationRejection(declaration({ columns: [column('basis', 'enum')] }))).toContain(
+    expect(declarationRejection(Format.of(declaration({ columns: [column('basis', 'enum')] })))).toContain(
       'names no values',
     )
     expect(
-      declarationRejection(declaration({ columns: [column('brand', 'text', { values: ['a'] })] })),
+      declarationRejection(Format.of(declaration({ columns: [column('brand', 'text', { values: ['a'] })] }))),
     ).toContain('not an enum')
     expect(
       declarationRejection(
-        declaration({ columns: [column('basis', 'enum', { values: ['dry', 'dry'] })] }),
+        Format.of(declaration({ columns: [column('basis', 'enum', { values: ['dry', 'dry'] })] })),
       ),
     ).toContain('twice')
   })
 
   it('can only be bounded if it is a number', () => {
     expect(
-      declarationRejection(declaration({ columns: [column('brand', 'text', { minimum: 0 })] })),
+      declarationRejection(Format.of(declaration({ columns: [column('brand', 'text', { minimum: 0 })] }))),
     ).toContain('only integer, real, decimal and percent')
     expect(
       declarationRejection(
-        declaration({ columns: [column('kcal', 'real', { minimum: 10, maximum: 1 })] }),
+        Format.of(declaration({ columns: [column('kcal', 'real', { minimum: 10, maximum: 1 })] })),
       ),
     ).toContain('above its maximum')
   })
@@ -70,7 +71,7 @@ describe('a column', () => {
     // disagree. One ingredient bought abroad and one bought here are two rows
     // of one format, not two formats.
     expect(
-      declarationRejection(declaration({ columns: [column('price', 'money', { unit: 'ILS' })] })),
+      declarationRejection(Format.of(declaration({ columns: [column('price', 'money', { unit: 'ILS' })] }))),
     ).toContain('stored per row')
   })
 })
@@ -89,7 +90,7 @@ describe('money', () => {
 
   it('collides with a column that would take one of its two names', () => {
     const rejection = declarationRejection(
-      declaration({ columns: [column('price', 'money'), column('price_minor', 'integer')] }),
+      Format.of(declaration({ columns: [column('price', 'money'), column('price_minor', 'integer')] })),
     )
     expect(rejection).toContain('price_minor')
   })
@@ -105,7 +106,7 @@ describe('the declaration language', () => {
   it('refuses a declaration from the future rather than reading it down', () => {
     // The same refusal `SchemaTooNewError` makes about a whole file. What has to
     // be version-compatible is this one integer, not the set of tables (D-214).
-    expect(declarationRejection(declaration({ language: 99 }))).toContain('format language 99')
+    expect(declarationRejection(Format.of(declaration({ language: 99 })))).toContain('format language 99')
   })
 })
 
@@ -123,24 +124,24 @@ describe('an identity', () => {
 
   it('is accepted when it parses and names numbers this format has', () => {
     expect(
-      declarationRejection(withIdentity(identity('atwater', '4*protein_g = kcal'))),
+      declarationRejection(Format.of(withIdentity(identity('atwater', '4*protein_g = kcal')))),
     ).toBeUndefined()
     // Money is a number too — it is minor units, and `units * price = value` is
     // the identity the engine's own line names first.
     expect(
-      declarationRejection(withIdentity(identity('paid', 'price = 100 * kcal'))),
+      declarationRejection(Format.of(withIdentity(identity('paid', 'price = 100 * kcal')))),
     ).toBeUndefined()
   })
 
   it('refuses one that names a column this format has not got', () => {
-    const rejection = declarationRejection(withIdentity(identity('atwater', 'fibre_g = kcal')))
+    const rejection = declarationRejection(Format.of(withIdentity(identity('atwater', 'fibre_g = kcal'))))
     expect(rejection).toContain('fibre_g')
     expect(rejection).toContain('no such column')
   })
 
   it('refuses arithmetic on something that is not a number', () => {
     // A category error rather than a limitation: there is no sum of an enum.
-    const rejection = declarationRejection(withIdentity(identity('odd', 'basis = kcal')))
+    const rejection = declarationRejection(Format.of(withIdentity(identity('odd', 'basis = kcal'))))
     expect(rejection).toContain('basis')
     expect(rejection).toContain('enum')
   })
@@ -148,35 +149,35 @@ describe('an identity', () => {
   it('refuses an equation that does not parse, at the moment it is declared', () => {
     // Rather than at the moment somebody relies on it, which is the whole
     // difference between a check and a proof that quietly never ran.
-    expect(declarationRejection(withIdentity(identity('bad', '4*protein_g')))).toContain('`=`')
+    expect(declarationRejection(Format.of(withIdentity(identity('bad', '4*protein_g'))))).toContain('`=`')
   })
 
   it('refuses one that names nothing, because it says the same thing about every row', () => {
-    expect(declarationRejection(withIdentity(identity('silly', '2 + 2 = 4')))).toContain(
+    expect(declarationRejection(Format.of(withIdentity(identity('silly', '2 + 2 = 4'))))).toContain(
       'names no column',
     )
   })
 
   it('refuses two identities of one name, and says which', () => {
     const rejection = declarationRejection(
-      declaration({
+      Format.of(declaration({
         columns,
         nothingMustHold: false,
         identities: [identity('atwater', 'kcal = kcal'), identity('atwater', 'protein_g = kcal')],
         aggregates: [],
-      }),
+      })),
     )
     expect(rejection).toContain('Two claims are called atwater')
   })
 
   it('draws its problem on the identity rather than on the format', () => {
     const problems = declarationProblems(
-      declaration({
+      Format.of(declaration({
         columns,
         nothingMustHold: false,
         identities: [identity('atwater', '4*protein_g = kcal'), identity('two', 'nope = kcal')],
         aggregates: [],
-      }),
+      })),
     )
     expect(problems).toHaveLength(1)
     expect(problems[0]?.identityIndex).toBe(1)
@@ -186,21 +187,21 @@ describe('an identity', () => {
 
 describe('H3, answered prompted', () => {
   it('allows a format that declares no identity without saying so — the default (M38 U5)', () => {
-    expect(declarationRejection(declaration({ nothingMustHold: false }))).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration({ nothingMustHold: false })))).toBeUndefined()
   })
 
   it('allows one that says so on purpose', () => {
-    expect(declarationRejection(declaration({ nothingMustHold: true }))).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration({ nothingMustHold: true })))).toBeUndefined()
   })
 
   it('refuses a format that says both things at once', () => {
     const rejection = declarationRejection(
-      declaration({
+      Format.of(declaration({
         columns: [column('kcal', 'real')],
         identities: [identity('atwater', 'kcal = kcal')],
         aggregates: [],
         nothingMustHold: true,
-      }),
+      })),
     )
     expect(rejection).toContain('One or the other')
   })
@@ -213,14 +214,14 @@ describe('a column called `in` or `via`', () => {
     // Two reserved words are what the whole conversion syntax costs. The
     // alternative is `serving_weight in g` meaning two things, and `via
     // density` meaning two more.
-    expect(declarationRejection(declaration({ columns: [column('in', 'real')] }))).toContain(
+    expect(declarationRejection(Format.of(declaration({ columns: [column('in', 'real')] })))).toContain(
       'convert',
     )
-    expect(declarationRejection(declaration({ columns: [column('via', 'real')] }))).toContain(
+    expect(declarationRejection(Format.of(declaration({ columns: [column('via', 'real')] })))).toContain(
       'convert',
     )
-    expect(declarationRejection(declaration({ columns: [column('inches', 'real')] }))).toBeUndefined()
-    expect(declarationRejection(declaration({ columns: [column('viable', 'real')] }))).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration({ columns: [column('inches', 'real')] })))).toBeUndefined()
+    expect(declarationRejection(Format.of(declaration({ columns: [column('viable', 'real')] })))).toBeUndefined()
   })
 })
 
@@ -239,14 +240,14 @@ describe('a quantity', () => {
 
   it('takes no unit of its own, because that is the difference between it and a real', () => {
     const rejection = declarationRejection(
-      declaration({ columns: [column('amount', 'quantity', { unit: 'g' })] }),
+      Format.of(declaration({ columns: [column('amount', 'quantity', { unit: 'g' })] })),
     )
     expect(rejection).toContain('per row')
   })
 
   it('takes no bound, because a maximum of 500 means nothing across two units', () => {
     expect(
-      declarationRejection(declaration({ columns: [column('amount', 'quantity', { maximum: 500 })] })),
+      declarationRejection(Format.of(declaration({ columns: [column('amount', 'quantity', { maximum: 500 })] }))),
     ).toContain('bound')
   })
 })
@@ -255,21 +256,21 @@ describe('a ratio column', () => {
   it('is a number with both halves of the fact on it', () => {
     expect(
       declarationRejection(
-        declaration({ columns: [column('density', 'real', { unit: 'g', per: 'ml' })] }),
+        Format.of(declaration({ columns: [column('density', 'real', { unit: 'g', per: 'ml' })] })),
       ),
     ).toBeUndefined()
   })
 
   it('is refused with only the half that says what it is per', () => {
     expect(
-      declarationRejection(declaration({ columns: [column('density', 'real', { per: 'ml' })] })),
+      declarationRejection(Format.of(declaration({ columns: [column('density', 'real', { per: 'ml' })] }))),
     ).toContain('half a fact')
   })
 
   it('is refused on a type that cannot hold a ratio', () => {
     expect(
       declarationRejection(
-        declaration({ columns: [column('density', 'text', { unit: 'g', per: 'ml' })] }),
+        Format.of(declaration({ columns: [column('density', 'text', { unit: 'g', per: 'ml' })] })),
       ),
     ).toContain('is a number')
   })
@@ -277,7 +278,7 @@ describe('a ratio column', () => {
   it('is refused when both halves are the same unit, which is the number one', () => {
     expect(
       declarationRejection(
-        declaration({ columns: [column('density', 'real', { unit: 'g', per: 'g' })] }),
+        Format.of(declaration({ columns: [column('density', 'real', { unit: 'g', per: 'g' })] })),
       ),
     ).toContain('the number one')
   })
@@ -297,7 +298,7 @@ describe('an identity that converts', () => {
 
   it('is accepted inside a dimension', () => {
     expect(
-      declarationRejection(withIdentity(identity('portions', 'pack in g = serving * servings'))),
+      declarationRejection(Format.of(withIdentity(identity('portions', 'pack in g = serving * servings')))),
     ).toBeUndefined()
   })
 
@@ -309,7 +310,7 @@ describe('an identity that converts', () => {
    */
   it('is refused across a dimension, beside the identity that asked for it', () => {
     const problems = declarationProblems(
-      withIdentity(identity('weighs', 'volume in g = serving')),
+      Format.of(withIdentity(identity('weighs', 'volume in g = serving'))),
     )
     expect(problems).toHaveLength(1)
     expect(problems[0]?.identityIndex).toBe(0)
@@ -318,7 +319,7 @@ describe('an identity that converts', () => {
 
   it('is refused when the unit is one this document has never heard of', () => {
     expect(
-      declarationRejection(withIdentity(identity('portions', 'pack in slice = servings'))),
+      declarationRejection(Format.of(withIdentity(identity('portions', 'pack in slice = servings')))),
     ).toContain('not a unit this document knows')
   })
 
@@ -329,7 +330,7 @@ describe('an identity that converts', () => {
     ]
     expect(
       declarationRejection(
-        withIdentity(identity('portions', 'servings in slice = servings')),
+        Format.of(withIdentity(identity('portions', 'servings in slice = servings'))),
         [],
         kitchen,
       ),
@@ -350,31 +351,31 @@ describe('a link', () => {
   }
 
   it('is accepted when it points at a format this document declares', () => {
-    expect(declarationRejection(withLink('recipe'), [recipe])).toBeUndefined()
+    expect(declarationRejection(Format.of(withLink('recipe')), [recipe])).toBeUndefined()
   })
 
   it('may point at the format it is on, which is the cooked-against-dry case', () => {
     const cooked = declaration({
       columns: [column('analogue', 'link', { target: 'ingredient' }), column('kcal', 'real')],
     })
-    expect(declarationRejection(cooked)).toBeUndefined()
+    expect(declarationRejection(Format.of(cooked))).toBeUndefined()
   })
 
   it('is refused when it points at nothing this document has', () => {
-    const rejection = declarationRejection(withLink('pantry'), [recipe])
+    const rejection = declarationRejection(Format.of(withLink('pantry')), [recipe])
     expect(rejection).toContain('pantry')
     expect(rejection).toContain('recipe')
   })
 
   it('needs a target at all', () => {
-    expect(declarationRejection(withLink(''))).toContain('declares no format called that')
+    expect(declarationRejection(Format.of(withLink('')))).toContain('declares no format called that')
   })
 
   it('takes no unit, because an id is not in anything', () => {
     const wrong = declaration({
       columns: [column('recipe', 'link', { target: 'ingredient', unit: 'g' })],
     })
-    expect(declarationRejection(wrong)).toBeDefined()
+    expect(declarationRejection(Format.of(wrong))).toBeDefined()
   })
 })
 
@@ -397,31 +398,31 @@ describe('one hop in an expression', () => {
 
   it('reaches a numeric column of the row a link names', () => {
     expect(
-      declarationRejection(withHop('amount_g / 100 * ingredient.kcal = 10'), [ingredient]),
+      declarationRejection(Format.of(withHop('amount_g / 100 * ingredient.kcal = 10')), [ingredient]),
     ).toBeUndefined()
   })
 
   it('refuses a hop through a column that is not a link', () => {
-    expect(declarationRejection(withHop('amount_g.kcal = 10'), [ingredient])).toContain(
+    expect(declarationRejection(Format.of(withHop('amount_g.kcal = 10')), [ingredient])).toContain(
       'rather than a link',
     )
   })
 
   it('refuses a hop that reaches a column the other format has not got', () => {
-    const rejection = declarationRejection(withHop('ingredient.protein_g = 10'), [ingredient])
+    const rejection = declarationRejection(Format.of(withHop('ingredient.protein_g = 10')), [ingredient])
     expect(rejection).toContain('ingredient')
     expect(rejection).toContain('protein_g')
   })
 
   it('refuses arithmetic on a hop that lands on text', () => {
-    expect(declarationRejection(withHop('ingredient.name = 10'), [ingredient])).toContain(
+    expect(declarationRejection(Format.of(withHop('ingredient.name = 10')), [ingredient])).toContain(
       'which is a text',
     )
   })
 
   /** One hop and no more: the syntax has no way to write a traversal. */
   it('refuses a second hop', () => {
-    expect(declarationRejection(withHop('ingredient.supplier.kcal = 10'), [ingredient])).toContain(
+    expect(declarationRejection(Format.of(withHop('ingredient.supplier.kcal = 10')), [ingredient])).toContain(
       'two links',
     )
   })
@@ -433,7 +434,7 @@ describe('one hop in an expression', () => {
       columns: [column('ingredient', 'link', { target: 'ingredient' }), column('x', 'real')],
       identities: [identity('odd', 'ingredient.kcal in g = x')],
     })
-    expect(declarationRejection(converting, [ingredient])).toContain('energy')
+    expect(declarationRejection(Format.of(converting), [ingredient])).toContain('energy')
   })
 })
 
@@ -465,7 +466,7 @@ describe('an aggregate', () => {
   )
 
   it('is accepted when the source points back at this format', () => {
-    expect(declarationRejection(withAggregate(total), [line, ingredient])).toBeUndefined()
+    expect(declarationRejection(Format.of(withAggregate(total)), [line, ingredient])).toBeUndefined()
   })
 
   /**
@@ -475,34 +476,34 @@ describe('an aggregate', () => {
    */
   it('is refused when the column it gathers by points somewhere else', () => {
     const wrong = { ...total, over: { format: 'recipe_line', column: 'ingredient' } }
-    const rejection = declarationRejection(withAggregate(wrong), [line, ingredient])
+    const rejection = declarationRejection(Format.of(withAggregate(wrong)), [line, ingredient])
     expect(rejection).toContain('points at ingredient rather than at recipe')
     expect(rejection).toContain('every row')
   })
 
   it('is refused when it gathers by something that is not a link', () => {
     const wrong = { ...total, over: { format: 'recipe_line', column: 'amount_g' } }
-    expect(declarationRejection(withAggregate(wrong), [line, ingredient])).toContain(
+    expect(declarationRejection(Format.of(withAggregate(wrong)), [line, ingredient])).toContain(
       'rather than a link',
     )
   })
 
   it('is refused when the format it runs over is not declared', () => {
     const wrong = { ...total, over: { format: 'pantry_line', column: 'recipe' } }
-    expect(declarationRejection(withAggregate(wrong), [line, ingredient])).toContain('pantry_line')
+    expect(declarationRejection(Format.of(withAggregate(wrong)), [line, ingredient])).toContain('pantry_line')
   })
 
   /** The expression is in the *source's* vocabulary, not this format's. */
   it('is refused when its expression names a column of the wrong format', () => {
     const wrong = { ...total, expression: 'servings * 2' }
-    expect(declarationRejection(withAggregate(wrong), [line, ingredient])).toContain('servings')
+    expect(declarationRejection(Format.of(withAggregate(wrong)), [line, ingredient])).toContain('servings')
   })
 
   it('counts with no expression, and refuses one that has both', () => {
     const counting = aggregate('lines', 'COUNT', { format: 'recipe_line', column: 'recipe' })
-    expect(declarationRejection(withAggregate(counting), [line, ingredient])).toBeUndefined()
+    expect(declarationRejection(Format.of(withAggregate(counting)), [line, ingredient])).toBeUndefined()
     expect(
-      declarationRejection(withAggregate({ ...counting, expression: 'amount_g' }), [
+      declarationRejection(Format.of(withAggregate({ ...counting, expression: 'amount_g' })), [
         line,
         ingredient,
       ]),
@@ -511,20 +512,20 @@ describe('an aggregate', () => {
 
   it('is refused when its unit is one this document does not know', () => {
     expect(
-      declarationRejection(withAggregate({ ...total, unit: 'slice' }), [line, ingredient]),
+      declarationRejection(Format.of(withAggregate({ ...total, unit: 'slice' })), [line, ingredient]),
     ).toContain('not a unit this document knows')
   })
 
   it('may not be called the same thing as a column', () => {
     const clashing = { ...total, name: 'servings' }
-    expect(declarationRejection(withAggregate(clashing), [line, ingredient])).toContain(
+    expect(declarationRejection(Format.of(withAggregate(clashing)), [line, ingredient])).toContain(
       'same thing as a column',
     )
   })
 
   it('is drawn beside the aggregate that caused it', () => {
     const wrong = { ...total, over: { format: 'pantry_line', column: 'recipe' } }
-    const problems = declarationProblems(withAggregate(wrong), [line, ingredient])
+    const problems = declarationProblems(Format.of(withAggregate(wrong)), [line, ingredient])
     expect(problems).toHaveLength(1)
     expect(problems[0]?.aggregateIndex).toBe(0)
   })
@@ -542,7 +543,7 @@ describe('an aggregate', () => {
       aggregates: [total],
       identities: [identity('per_serving', 'total_kcal / servings = printed')],
     })
-    expect(declarationRejection(proving, [line, ingredient])).toBeUndefined()
+    expect(declarationRejection(Format.of(proving), [line, ingredient])).toBeUndefined()
   })
 
   it('stands without an identity, since nothing adding up is the default (M38 U5)', () => {
@@ -552,7 +553,7 @@ describe('an aggregate', () => {
       aggregates: [total],
       nothingMustHold: false,
     })
-    expect(declarationRejection(silent, [line, ingredient])).toBeUndefined()
+    expect(declarationRejection(Format.of(silent), [line, ingredient])).toBeUndefined()
   })
 })
 
@@ -600,7 +601,7 @@ describe('an aggregate that says where (M24 U8, D-260)', () => {
     ],
   })
   const problem = (where: AggregateFilter, language = 8): string | undefined =>
-    declarationProblems(account(where, language), [transaction, category])[0]?.message
+    declarationProblems(Format.of(account(where, language)), [transaction, category])[0]?.message
 
   it('takes an enum member or a boolean of the source row', () => {
     expect(problem({ column: 'direction', is: 'OUTFLOW' })).toBeUndefined()
@@ -689,7 +690,7 @@ describe('an aggregate that picks the latest by an order (M25 E3, D-272)', () =>
     by: string | undefined,
     language = 11,
   ): string | undefined =>
-    declarationProblems(security(kind, by, language), [security_price])[0]?.message
+    declarationProblems(Format.of(security(kind, by, language)), [security_price])[0]?.message
 
   it('picks by a date, a month, an instant or an integer of the source row', () => {
     expect(problem('LATEST', 'as_of')).toBeUndefined()

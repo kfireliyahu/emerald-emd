@@ -78,6 +78,7 @@ import { listDeductionTypes, unlinkDeductionTypes } from './deductionTypeReposit
 import { listPaychecksWithLines } from './paycheckRepository.ts'
 import { unaimBuckets } from './relinkRepository.ts'
 import { moneyCells, textOf as text } from './cells.ts'
+import { Format } from '@/domain/format/format.ts'
 
 export interface NewFundAccount {
   readonly name: string
@@ -455,7 +456,7 @@ export function snapshotProblems(
 ): SnapshotJudgement {
   const problems = [...validateSnapshot(snapshot, existing)]
   const declaration = declared(db, 'holding_reading')
-  const judged = verdictsOf(declaration, {
+  const judged = verdictsOf(Format.of(declaration), {
     id: snapshot.id,
     cells: { holding: snapshot.fundAccountId, ...snapshotColumns(snapshot) },
   }).find((each) => each.identity.name === PARTS)

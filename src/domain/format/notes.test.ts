@@ -23,6 +23,7 @@ import {
   parseYamlSubset,
 } from './notes.ts'
 import { guessReading, proseLinkNames, readRows, rowLabel } from './reading.ts'
+import { Format } from './format.ts'
 
 describe('a Markdown note (M34 U7)', () => {
   it('reads its frontmatter, its title and its body', () => {
@@ -184,24 +185,24 @@ describe('notes as a table (M34 U7)', () => {
     ])
 
     const ingredients = notesTable(INGREDIENTS)
-    const reading = guessReading(INGREDIENT, ingredients, formats)
+    const reading = guessReading(Format.of(INGREDIENT), ingredients, formats)
     expect(reading.headerRow).toBe(0)
     expect(reading.columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'kcal' },
       { index: 3, key: 'tags', separator: NOTE_LIST_SEPARATOR },
     ])
-    const read = readRows(INGREDIENT, reading, ingredients)
+    const read = readRows(Format.of(INGREDIENT), reading, ingredients)
     expect(read.rows[0]?.cells?.['tags']).toEqual(['baking', 'staple'])
 
     const recipes = notesTable(RECIPES, noteIndex([...INGREDIENTS, ...RECIPES]))
-    expect(guessReading(RECIPE, recipes, formats).columns).toEqual([
+    expect(guessReading(Format.of(RECIPE), recipes, formats).columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'main' },
       { index: 3, key: 'with', separator: NOTE_LIST_SEPARATOR },
     ])
     // Without the formats, no link can be judged fillable, so none is guessed.
-    expect(guessReading(RECIPE, recipes).columns).toEqual([{ index: 0, key: 'name' }])
+    expect(guessReading(Format.of(RECIPE), recipes).columns).toEqual([{ index: 0, key: 'name' }])
   })
 
   it('hashes a folder the same whatever order its notes were listed in', () => {
@@ -265,9 +266,9 @@ describe('the small faults of a folder of notes (M38 U1)', () => {
       aggregates: [],
       nothingMustHold: true,
     }
-    const reading = guessReading(MEAL, table)
+    const reading = guessReading(Format.of(MEAL), table)
     expect(reading.columns).toContainEqual({ index: 3, key: 'tags', separator: NOTE_LIST_SEPARATOR })
-    expect(readRows(MEAL, reading, table).rows[0]?.cells?.['tags']).toEqual(['breakfast', 'quick'])
+    expect(readRows(Format.of(MEAL), reading, table).rows[0]?.cells?.['tags']).toEqual(['breakfast', 'quick'])
   })
 })
 
@@ -329,22 +330,22 @@ describe("links in a note's body (M38 U2)", () => {
 
   it('guesses the one links column pointing where the links resolve, and leaves the body column to the body', () => {
     const DISH = dish(column('uses', 'links', { target: 'ingredient' }), column('needs', 'links', { target: 'tool' }))
-    const reading = guessReading(DISH, table, formats(DISH), new Set(['ingredient']))
+    const reading = guessReading(Format.of(DISH), table, formats(DISH), new Set(['ingredient']))
     expect(reading.columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'uses', separator: NOTE_LIST_SEPARATOR },
       { index: 3, key: 'body' },
     ])
     // Two columns where the links go is a guess between them: none is made.
-    expect(guessReading(DISH, table, formats(DISH), new Set(['ingredient', 'tool'])).columns.map((each) => each.key)).toEqual([
+    expect(guessReading(Format.of(DISH), table, formats(DISH), new Set(['ingredient', 'tool'])).columns.map((each) => each.key)).toEqual([
       'name',
       'body',
     ])
     // Nowhere found, nothing guessed; not told, only a format with one fillable links column.
-    expect(guessReading(DISH, table, formats(DISH), new Set()).columns.some((each) => each.index === 2)).toBe(false)
-    expect(guessReading(DISH, table, formats(DISH)).columns.some((each) => each.index === 2)).toBe(false)
+    expect(guessReading(Format.of(DISH), table, formats(DISH), new Set()).columns.some((each) => each.index === 2)).toBe(false)
+    expect(guessReading(Format.of(DISH), table, formats(DISH)).columns.some((each) => each.index === 2)).toBe(false)
     const ONE = dish(column('uses', 'links', { target: 'ingredient' }))
-    expect(guessReading(ONE, table, formats(ONE)).columns).toContainEqual({ index: 2, key: 'uses', separator: NOTE_LIST_SEPARATOR })
+    expect(guessReading(Format.of(ONE), table, formats(ONE)).columns).toContainEqual({ index: 2, key: 'uses', separator: NOTE_LIST_SEPARATOR })
   })
 })
 
@@ -450,7 +451,7 @@ describe('a note’s items (M38 U4)', () => {
       ['soup', named('soup')],
       ['vegetable', named('vegetable')],
     ])
-    expect(guessReading(line, table, all, undefined, 'soup').columns).toEqual([
+    expect(guessReading(Format.of(line), table, all, undefined, 'soup').columns).toEqual([
       { index: 0, key: 'soup' },
       { index: 4, key: 'bought' },
       { index: 5, key: 'amount' },
@@ -459,7 +460,7 @@ describe('a note’s items (M38 U4)', () => {
       { index: 8, key: 'what' },
     ])
     // No parent named: the way back is the person's to map.
-    expect(guessReading(line, table, all).columns.some((each) => each.index === 0)).toBe(false)
+    expect(guessReading(Format.of(line), table, all).columns.some((each) => each.index === 0)).toBe(false)
   })
 })
 

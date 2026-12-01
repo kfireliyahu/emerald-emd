@@ -50,7 +50,7 @@ function listMembers(
   const offered = { [column.name]: members }
   const byColumns = linksByColumns(db, declaration, offered, formats)
   if (!byColumns.ok) return err(byColumns.error.reason)
-  const coerced = coerceEdit(declaration, byColumns.value, listUnits(db))
+  const coerced = coerceEdit(Format.of(declaration), byColumns.value, listUnits(db))
   if (!coerced.ok) return err(coerced.error)
   const [named = coerced.value] = linksByName(db, declaration, [coerced.value], formats)
   const list = named[column.name]
@@ -134,13 +134,13 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           return
         }
         const offeredValues = { ...(values as Record<string, unknown>), ...parts.value.values }
-        const [placed = {}] = withFilesPlaced(declaration, [offeredValues], document.path)
+        const [placed = {}] = withFilesPlaced(Format.of(declaration), [offeredValues], document.path)
         const byColumns = linksByColumns(document.db, declaration, placed, formats)
         if (!byColumns.ok) {
           refusals.push({ index, reason: byColumns.error.reason })
           return
         }
-        const coerced = coerceEdit(declaration, byColumns.value, listUnits(document.db))
+        const coerced = coerceEdit(Format.of(declaration), byColumns.value, listUnits(document.db))
         if (!coerced.ok) {
           refusals.push({ index, reason: coerced.error })
           return
@@ -167,7 +167,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
         }
         // Judged on the row as it would stand: an edit naming one column of a
         // constraint over two is still held to both (D-259).
-        const broken = brokenConstraints(declaration, { ...before.cells, ...cells })
+        const broken = brokenConstraints(Format.of(declaration), { ...before.cells, ...cells })
         if (broken.length > 0) {
           refusals.push({ index, reason: broken.join(' ') })
           return

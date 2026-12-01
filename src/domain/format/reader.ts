@@ -53,6 +53,7 @@ import {
   type ReadingColumn,
   type ReadingHeaderCell,
 } from './reading.ts'
+import { Format } from './format.ts'
 
 /** One layout of file, and how it is read. */
 export interface Reader {
@@ -161,7 +162,7 @@ export function readersOf(
  * header, so the surface can name what nearly fitted rather than apply it.
  */
 export function fitReader(
-  declaration: FormatDeclaration,
+  format: Format,
   readers: readonly Reader[],
   table: ReadTable,
   formats?: ReadonlyMap<string, FormatDeclaration>,
@@ -177,7 +178,7 @@ export function fitReader(
       if (overlap === 1) {
         const placed = placeColumns(reader, table, headerRow)
         if (placed.kind === 'PLACED') {
-          if (problemsOf(declaration, placed.reading, table, formats) === 0) {
+          if (problemsOf(format, placed.reading, table, formats) === 0) {
             return { kind: 'FITS', reader, reading: placed.reading, moved: placed.moved }
           }
           // A header that matches but whose reading no longer works is close,
@@ -261,17 +262,17 @@ function indexesOf(cells: readonly string[], name: string): readonly number[] {
 }
 
 function problemsOf(
-  declaration: FormatDeclaration,
+  format: Format,
   reading: Reading,
   table: ReadTable,
   formats: ReadonlyMap<string, FormatDeclaration> | undefined,
 ): number {
   const header = reading.header
   return (
-    readingProblems(declaration, reading, table, formats).length +
+    readingProblems(format, reading, table, formats).length +
     (header === undefined
       ? 0
-      : headerProblems(declaration, header, formats?.get(header.format), table, formats).length)
+      : headerProblems(format, header, formats?.get(header.format), table, formats).length)
   )
 }
 

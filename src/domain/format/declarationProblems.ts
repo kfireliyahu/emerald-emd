@@ -88,7 +88,7 @@ export interface DeclarationProblem {
  * answer the first of those three and would have made the other two unsayable.
  */
 export function declarationProblems(
-  declaration: FormatDeclaration,
+  format: Format,
   neighbours: readonly FormatDeclaration[] = [],
   units: UnitTable = SEEDED_UNITS,
 ): readonly DeclarationProblem[] {
@@ -116,32 +116,32 @@ export function declarationProblems(
     problems.push({ columnIndex: undefined, ruleSetIndex, message })
   }
 
-  if (declaration.language > DECLARATION_LANGUAGE) {
+  if (format.declaration.language > DECLARATION_LANGUAGE) {
     wrongFormat(
-      `This declaration is written in format language ${declaration.language}; this build understands ${DECLARATION_LANGUAGE}. Update the app rather than editing it down.`,
+      `This declaration is written in format language ${format.declaration.language}; this build understands ${DECLARATION_LANGUAGE}. Update the app rather than editing it down.`,
       'LANGUAGE',
     )
-  } else if (declaration.language < 1) {
+  } else if (format.declaration.language < 1) {
     wrongFormat('A declaration needs a format language of at least 1.', 'LANGUAGE')
   }
 
-  const nameProblem = nameRejection(declaration.name, 'format')
+  const nameProblem = nameRejection(format.name, 'format')
   if (nameProblem !== undefined) wrongFormat(nameProblem, 'NAME')
-  else if (existingNames.includes(declaration.name)) {
-    wrongFormat(`This document already has a format called ${declaration.name}.`, 'NAME')
+  else if (existingNames.includes(format.name)) {
+    wrongFormat(`This document already has a format called ${format.name}.`, 'NAME')
   }
-  if (declaration.title.trim() === '') {
-    wrongFormat(`The format ${declaration.name} needs a title.`, 'TITLE')
+  if (format.declaration.title.trim() === '') {
+    wrongFormat(`The format ${format.name} needs a title.`, 'TITLE')
   }
-  if (declaration.columns.length === 0) {
+  if (format.columns.length === 0) {
     wrongFormat(
-      `The format ${declaration.name} declares no columns, so there would be nothing to put in it.`,
+      `The format ${format.name} declares no columns, so there would be nothing to put in it.`,
       'COLUMNS',
     )
   }
 
   const seen = new Set<string>([ROW_ID_COLUMN])
-  declaration.columns.forEach((column, index) => {
+  format.columns.forEach((column, index) => {
     const problem = columnRejection(column)
     // A column that is already wrong does not also get to collide: its stored
     // names are not registered, so the next column is judged against the ones
@@ -150,58 +150,58 @@ export function declarationProblems(
       wrong(problem, index)
       return
     }
-    if (column.unique && declaration.language < UNIQUE_LANGUAGE) {
+    if (column.unique && format.declaration.language < UNIQUE_LANGUAGE) {
       wrong(
-        `${column.name} is unique, which format language ${UNIQUE_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} is unique, which format language ${UNIQUE_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (LANGUAGE_6_TYPES.has(column.type) && declaration.language < TIME_AND_SCALE_LANGUAGE) {
+    if (LANGUAGE_6_TYPES.has(column.type) && format.declaration.language < TIME_AND_SCALE_LANGUAGE) {
       wrong(
-        `${column.name} is a ${column.type}, which format language ${TIME_AND_SCALE_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} is a ${column.type}, which format language ${TIME_AND_SCALE_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'links' && declaration.language < LINKS_LANGUAGE) {
+    if (column.type === 'links' && format.declaration.language < LINKS_LANGUAGE) {
       wrong(
-        `${column.name} links several rows, which format language ${LINKS_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} links several rows, which format language ${LINKS_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'percent' && declaration.language < PERCENT_LANGUAGE) {
+    if (column.type === 'percent' && format.declaration.language < PERCENT_LANGUAGE) {
       wrong(
-        `${column.name} is a percent, which format language ${PERCENT_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} is a percent, which format language ${PERCENT_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'enums' && declaration.language < ENUMS_LANGUAGE) {
+    if (column.type === 'enums' && format.declaration.language < ENUMS_LANGUAGE) {
       wrong(
-        `${column.name} holds several of a list, which format language ${ENUMS_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} holds several of a list, which format language ${ENUMS_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'elsewhere' && declaration.language < ELSEWHERE_LANGUAGE) {
+    if (column.type === 'elsewhere' && format.declaration.language < ELSEWHERE_LANGUAGE) {
       wrong(
-        `${column.name} names a row in another document, which format language ${ELSEWHERE_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} names a row in another document, which format language ${ELSEWHERE_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'file' && declaration.language < FILE_LANGUAGE) {
+    if (column.type === 'file' && format.declaration.language < FILE_LANGUAGE) {
       wrong(
-        `${column.name} is a file on this computer, which format language ${FILE_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} is a file on this computer, which format language ${FILE_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (column.type === 'time' && declaration.language < TIME_LANGUAGE) {
+    if (column.type === 'time' && format.declaration.language < TIME_LANGUAGE) {
       wrong(
-        `${column.name} is a time of day, which format language ${TIME_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `${column.name} is a time of day, which format language ${TIME_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
@@ -210,7 +210,7 @@ export function declarationProblems(
     // is why it is here and not in `columnRejection` (U4b, D-224).
     if (isLinkType(column.type)) {
       const target = column.target ?? ''
-      if (target !== declaration.name && !existingNames.includes(target)) {
+      if (target !== format.name && !existingNames.includes(target)) {
         wrong(
           existingNames.length === 0
             ? `${column.name} points at ${target}, and this document declares no format called that.`
@@ -221,18 +221,18 @@ export function declarationProblems(
       }
     }
     if (column.foundBy !== undefined) {
-      if (declaration.language < FOUND_BY_LANGUAGE) {
+      if (format.declaration.language < FOUND_BY_LANGUAGE) {
         wrong(
-          `${column.name} is found by ${foundByText(column.foundBy)}, which format language ${FOUND_BY_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+          `${column.name} is found by ${foundByText(column.foundBy)}, which format language ${FOUND_BY_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
           index,
         )
         return
       }
       const pointed =
-        column.target === declaration.name
-          ? declaration
+        column.target === format.name
+          ? format.declaration
           : neighbours.find((each) => each.name === column.target)
-      const found = foundByRejection(column, column.foundBy, declaration, pointed)
+      const found = foundByRejection(column, column.foundBy, format.declaration, pointed)
       if (found !== undefined) {
         wrong(found, index)
         return
@@ -257,8 +257,8 @@ export function declarationProblems(
   // the table: a format being written for the first time has no table, and an
   // identity naming a column three lines below it is the ordinary case.
   const named = new Set<string>()
-  declaration.identities.forEach((each, index) => {
-    const problem = identityRejection(each, declaration, neighbours, units, declaration.aggregates)
+  format.declaration.identities.forEach((each, index) => {
+    const problem = identityRejection(each, format.declaration, neighbours, units, format.declaration.aggregates)
     if (problem !== undefined) {
       wrongIdentity(problem, index)
       return
@@ -274,36 +274,36 @@ export function declarationProblems(
   // come after the identities because an identity may name one, and a reader
   // following a problem list reads them in the order the format declares them.
   const folded = new Set<string>()
-  declaration.aggregates.forEach((each, index) => {
-    if (each.where !== undefined && declaration.language < FILTER_LANGUAGE) {
+  format.declaration.aggregates.forEach((each, index) => {
+    if (each.where !== undefined && format.declaration.language < FILTER_LANGUAGE) {
       wrongAggregate(
-        `The total ${each.name} says where, which format language ${FILTER_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The total ${each.name} says where, which format language ${FILTER_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (each.where !== undefined && isWiderFilter(each.where) && declaration.language < FILTER_TESTS_LANGUAGE) {
+    if (each.where !== undefined && isWiderFilter(each.where) && format.declaration.language < FILTER_TESTS_LANGUAGE) {
       wrongAggregate(
-        `The total ${each.name} says where ${filterText(each.where)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The total ${each.name} says where ${filterText(each.where)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (foldsEvery(each.over) && declaration.language < EVERY_ROW_LANGUAGE) {
+    if (foldsEvery(each.over) && format.declaration.language < EVERY_ROW_LANGUAGE) {
       wrongAggregate(
-        `The total ${each.name} folds every row of ${each.over.format}, which format language ${EVERY_ROW_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The total ${each.name} folds every row of ${each.over.format}, which format language ${EVERY_ROW_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (isOrdered(each.kind) && declaration.language < LATEST_LANGUAGE) {
+    if (isOrdered(each.kind) && format.declaration.language < LATEST_LANGUAGE) {
       wrongAggregate(
-        `The total ${each.name} is a ${aggregateWord(each.kind)}, which format language ${LATEST_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The total ${each.name} is a ${aggregateWord(each.kind)}, which format language ${LATEST_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    const problem = aggregateRejection(each, declaration, neighbours, units)
+    const problem = aggregateRejection(each, format.declaration, neighbours, units)
     if (problem !== undefined) {
       wrongAggregate(problem, index)
       return
@@ -312,7 +312,7 @@ export function declarationProblems(
       wrongAggregate(`Two aggregates are called ${each.name}.`, index)
       return
     }
-    if (declaration.columns.some((column) => column.name === each.name)) {
+    if (format.columns.some((column) => column.name === each.name)) {
       wrongAggregate(
         `The total ${each.name} is called the same thing as a column of this format, so a claim naming it would mean two things.`,
         index,
@@ -324,24 +324,24 @@ export function declarationProblems(
 
   // The row constraints, against the columns as declared — a renamed column
   // is a refusal here rather than a trigger naming a column that is gone.
-  const constraints = declaration.constraints ?? []
+  const constraints = format.declaration.constraints ?? []
   const written = new Set<string>()
   constraints.forEach((each, index) => {
-    if (declaration.language < CONSTRAINT_LANGUAGE) {
+    if (format.declaration.language < CONSTRAINT_LANGUAGE) {
       wrongConstraint(
-        `This format has a row constraint, which format language ${CONSTRAINT_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `This format has a row constraint, which format language ${CONSTRAINT_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    if (each.kind === 'ONE_PER' && declaration.language < ONE_PER_LANGUAGE) {
+    if (each.kind === 'ONE_PER' && format.declaration.language < ONE_PER_LANGUAGE) {
       wrongConstraint(
-        `"one row per" is a constraint format language ${ONE_PER_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `"one row per" is a constraint format language ${ONE_PER_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    const problem = constraintProblem(each, declaration.columns)
+    const problem = constraintProblem(each, format.columns)
     if (problem !== undefined) {
       wrongConstraint(problem, index)
       return
@@ -358,23 +358,23 @@ export function declarationProblems(
   // links (D-271). A name is shared with nothing else the format declares,
   // since a view and a column called the same would be one word for two things.
   const rolled = new Set<string>()
-  ;(declaration.rollups ?? []).forEach((each, index) => {
-    if (declaration.language < ROLLUP_LANGUAGE) {
+  ;(format.declaration.rollups ?? []).forEach((each, index) => {
+    if (format.declaration.language < ROLLUP_LANGUAGE) {
       wrongRollup(
-        `The rollup ${each.name} is something format language ${ROLLUP_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The rollup ${each.name} is something format language ${ROLLUP_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
     const wider = each.where.find(isWiderFilter)
-    if (wider !== undefined && declaration.language < FILTER_TESTS_LANGUAGE) {
+    if (wider !== undefined && format.declaration.language < FILTER_TESTS_LANGUAGE) {
       wrongRollup(
-        `The rollup ${each.name} says where ${filterText(wider)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The rollup ${each.name} says where ${filterText(wider)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    const problem = rollupRejection(each, declaration, neighbours)
+    const problem = rollupRejection(each, format.declaration, neighbours)
     if (problem !== undefined) {
       wrongRollup(problem, index)
       return
@@ -384,8 +384,8 @@ export function declarationProblems(
       return
     }
     if (
-      declaration.columns.some((column) => column.name === each.name) ||
-      declaration.aggregates.some((aggregate) => aggregate.name === each.name)
+      format.columns.some((column) => column.name === each.name) ||
+      format.declaration.aggregates.some((aggregate) => aggregate.name === each.name)
     ) {
       wrongRollup(
         `The rollup ${each.name} is called the same thing as a column or an aggregate of this format.`,
@@ -399,24 +399,24 @@ export function declarationProblems(
   // The rule sets (M25 E4, D-273), against this format's own columns and the
   // target's. A name is shared with nothing else the format declares.
   const ruled = new Set<string>()
-  ;(declaration.ruleSets ?? []).forEach((each, index) => {
-    if (declaration.language < RULE_LANGUAGE) {
+  ;(format.declaration.ruleSets ?? []).forEach((each, index) => {
+    if (format.declaration.language < RULE_LANGUAGE) {
       wrongRuleSet(
-        `The rule set ${each.name} is something format language ${RULE_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The rule set ${each.name} is something format language ${RULE_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
     // A rule set has said `is empty` since 12; `not` and `one of` are 19's.
     const wider = each.where.find((filter) => filter.not === true || filter.oneOf !== undefined)
-    if (wider !== undefined && declaration.language < FILTER_TESTS_LANGUAGE) {
+    if (wider !== undefined && format.declaration.language < FILTER_TESTS_LANGUAGE) {
       wrongRuleSet(
-        `The rule set ${each.name} says where ${filterText(wider)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The rule set ${each.name} says where ${filterText(wider)}, which format language ${FILTER_TESTS_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         index,
       )
       return
     }
-    const problem = ruleSetRejection(each, declaration, neighbours)
+    const problem = ruleSetRejection(each, format.declaration, neighbours)
     if (problem !== undefined) {
       wrongRuleSet(problem, index)
       return
@@ -426,9 +426,9 @@ export function declarationProblems(
       return
     }
     if (
-      declaration.columns.some((column) => column.name === each.name) ||
-      declaration.aggregates.some((aggregate) => aggregate.name === each.name) ||
-      (declaration.rollups ?? []).some((rollup) => rollup.name === each.name)
+      format.columns.some((column) => column.name === each.name) ||
+      format.declaration.aggregates.some((aggregate) => aggregate.name === each.name) ||
+      (format.declaration.rollups ?? []).some((rollup) => rollup.name === each.name)
     ) {
       wrongRuleSet(
         `The rule set ${each.name} is called the same thing as a column, an aggregate or a rollup of this format.`,
@@ -441,40 +441,40 @@ export function declarationProblems(
 
   // Which pack owns it (M25 E5, D-269): a language that can say so, and
   // columns the format has.
-  const owner = declaration.owner
+  const owner = format.declaration.owner
   if (owner !== undefined) {
-    if (declaration.language < OWNED_LANGUAGE) {
+    if (format.declaration.language < OWNED_LANGUAGE) {
       wrongFormat(
-        `The format ${declaration.name} says the ${owner.pack} pack owns it, which is something format language ${OWNED_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+        `The format ${format.name} says the ${owner.pack} pack owns it, which is something format language ${OWNED_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         'LANGUAGE',
       )
     } else if (owner.pack.trim() === '' || owner.written.trim() === '') {
       wrongFormat(
-        `The format ${declaration.name} says a pack owns it without saying which, or where its rows are written instead.`,
+        `The format ${format.name} says a pack owns it without saying which, or where its rows are written instead.`,
         'NAME',
       )
     } else {
-      const stray = owner.columns.find((name) => !declaration.columns.some((each) => each.name === name))
+      const stray = owner.columns.find((name) => !format.columns.some((each) => each.name === name))
       if (stray !== undefined) {
-        wrongFormat(`The format ${declaration.name} says ${stray} is its pack's column, and has no column by that name.`, 'COLUMNS')
+        wrongFormat(`The format ${format.name} says ${stray} is its pack's column, and has no column by that name.`, 'COLUMNS')
       }
     }
   }
 
   // The derived columns (M29 U3b, D-334): parsed, typed and compiled, so one
   // that would not make a view is refused here rather than missing later.
-  if ((declaration.derived ?? []).length > 0 && declaration.language < DERIVED_LANGUAGE) {
+  if ((format.declaration.derived ?? []).length > 0 && format.declaration.language < DERIVED_LANGUAGE) {
     problems.push({
       columnIndex: undefined,
       derivedIndex: 0,
-      message: `A computed column is something format language ${DERIVED_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+      message: `A computed column is something format language ${DERIVED_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
     })
   } else {
     const picks = new Set(
-      declaration.aggregates.filter((each) => each.kind === 'LATEST' || each.kind === 'EARLIEST').map((each) => each.name),
+      format.declaration.aggregates.filter((each) => each.kind === 'LATEST' || each.kind === 'EARLIEST').map((each) => each.name),
     )
-    if (picks.size > 0 && declaration.language < LATEST_DERIVED_LANGUAGE) {
-      ;(declaration.derived ?? []).forEach((each, index) => {
+    if (picks.size > 0 && format.declaration.language < LATEST_DERIVED_LANGUAGE) {
+      ;(format.declaration.derived ?? []).forEach((each, index) => {
         const parsed = parseExpression(each.expression)
         if ('problem' in parsed) return
         const picked = columnsNamedBy({ left: parsed, right: parsed }).find((name) => picks.has(name))
@@ -482,11 +482,11 @@ export function declarationProblems(
         problems.push({
           columnIndex: undefined,
           derivedIndex: index,
-          message: `The computed column ${each.name} names ${picked}, a total that picks one row, which format language ${LATEST_DERIVED_LANGUAGE} says and this declaration's ${declaration.language} cannot.`,
+          message: `The computed column ${each.name} names ${picked}, a total that picks one row, which format language ${LATEST_DERIVED_LANGUAGE} says and this declaration's ${format.declaration.language} cannot.`,
         })
       })
     }
-    for (const problem of derivedProblems(declaration, neighbours, units)) {
+    for (const problem of derivedProblems(format.declaration, neighbours, units)) {
       problems.push({ columnIndex: undefined, derivedIndex: problem.index, message: problem.message })
     }
   }
@@ -495,9 +495,9 @@ export function declarationProblems(
   // is the default** — it needs no flag saying so (D-345's prompt is gone). A
   // declaration that says nothing adds up *and* declares an identity is still
   // refused: one or the other.
-  if (declaration.identities.length > 0 && declaration.nothingMustHold) {
+  if (format.declaration.identities.length > 0 && format.declaration.nothingMustHold) {
     wrongFormat(
-      `The format ${declaration.name} says it makes no claim and then declares ${declaration.identities.length === 1 ? 'a claim' : `${declaration.identities.length} claims`}. One or the other.`,
+      `The format ${format.name} says it makes no claim and then declares ${format.declaration.identities.length === 1 ? 'a claim' : `${format.declaration.identities.length} claims`}. One or the other.`,
       'IDENTITIES',
     )
   }
@@ -1092,11 +1092,11 @@ function ruleSetRejection(
  * artefact parser, the plugin's refusal, a model's retry.
  */
 export function declarationRejection(
-  declaration: FormatDeclaration,
+  format: Format,
   neighbours: readonly FormatDeclaration[] = [],
   units: UnitTable = SEEDED_UNITS,
 ): string | undefined {
-  return declarationProblems(declaration, neighbours, units)[0]?.message
+  return declarationProblems(format, neighbours, units)[0]?.message
 }
 
 /** One column's own rules, which are the ones that become `CHECK`s. */

@@ -19,6 +19,7 @@ import { createDatabase } from '../db/database.ts'
 import { filterQuery, filterText, type RowFilter } from './formatFilterRepository.ts'
 import { adoptFormat, listFormats } from './formatRepository.ts'
 import { countRows, insertRows, listRows } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 14)
 
@@ -55,7 +56,7 @@ async function recipes(): Promise<Database> {
     { name: 'Water' },
     { name: 'Cake', course: 'dessert', cook: 'Cy' },
   ].map((offered) => {
-    const coerced = coerceRow(RECIPE, offered)
+    const coerced = coerceRow(Format.of(RECIPE), offered)
     if (!coerced.ok) throw new Error(coerced.error)
     return coerced.value
   })

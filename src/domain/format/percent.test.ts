@@ -13,6 +13,7 @@ import { evaluateIdentity, identity } from './identity.ts'
 import { formatStoredPercent, parsePercent, percentFigure, roundHalfAway } from './percent.ts'
 import { coerceValue, identityInputsOf, readValue, type StoredRow } from './row.ts'
 import { SEEDED_UNITS } from './unit.ts'
+import { Format } from './format.ts'
 
 function format(columns: FormatDeclaration['columns'], extra: Partial<FormatDeclaration> = {}): FormatDeclaration {
   return {
@@ -46,7 +47,7 @@ function row(cells: StoredRow['cells']): StoredRow {
 }
 
 function verdictOf(cells: StoredRow['cells'], expression = 'price * (1 + vat) = total') {
-  return evaluateIdentity(identity('x', expression), identityInputsOf(PRICED, row(cells)))
+  return evaluateIdentity(identity('x', expression), identityInputsOf(Format.of(PRICED), row(cells)))
 }
 
 describe('the figure', () => {
@@ -109,7 +110,7 @@ describe('the column', () => {
   })
 
   it('compiles to an INTEGER whose bounds are in millionths', () => {
-    const sql = createTableSql(PRICED)
+    const sql = createTableSql(Format.of(PRICED))
     expect(sql).toMatch(/"vat" INTEGER/)
     expect(sql).toContain('"vat" >= 0')
     expect(sql).toContain('"vat" <= 1000000')
@@ -117,7 +118,7 @@ describe('the column', () => {
 
   it('needs language 15, takes no unit, and a bound it could hold', () => {
     const problems = (declaration: FormatDeclaration): string =>
-      declarationProblems(declaration).map((each) => each.message).join(' | ')
+      declarationProblems(Format.of(declaration)).map((each) => each.message).join(' | ')
     expect(problems(PRICED)).toBe('')
     expect(problems({ ...PRICED, language: 14 })).toContain('format language 15')
     expect(problems(format([column('vat', 'percent', { unit: 'g' })]))).toContain('a share')
@@ -170,7 +171,7 @@ describe('in an identity', () => {
   it('takes an agorot tolerance from the rounded figure', () => {
     const verdict = evaluateIdentity(
       identity('x', 'price * (1 + vat) = total', { tolerance: { kind: 'ABSOLUTE', amount: 1 } }),
-      identityInputsOf(PRICED, row(cells(1999, 170000, 2338))),
+      identityInputsOf(Format.of(PRICED), row(cells(1999, 170000, 2338))),
     )
     expect(verdict).toMatchObject({ kind: 'PROVED', difference: 1, allowed: 1 })
   })
@@ -181,14 +182,14 @@ describe('in an identity', () => {
       { nothingMustHold: false, identities: [identity('adds', 'a + b = sum')] },
     )
     // 0.1 + 0.2 is 0.30000000000000004 as doubles.
-    const inputs = identityInputsOf(rates, row({ a: 100000, b: 200000, sum: 300000 }))
+    const inputs = identityInputsOf(Format.of(rates), row({ a: 100000, b: 200000, sum: 300000 }))
     expect(evaluateIdentity(identity('adds', 'a + b = sum'), inputs)).toMatchObject({
       kind: 'PROVED',
       difference: 0,
     })
     // A tolerance on a percent identity is in its fraction: a hundredth of a
     // point is 0.0001.
-    const off = identityInputsOf(rates, row({ a: 100000, b: 200000, sum: 300100 }))
+    const off = identityInputsOf(Format.of(rates), row({ a: 100000, b: 200000, sum: 300100 }))
     expect(
       evaluateIdentity(identity('adds', 'a + b = sum', { tolerance: { kind: 'ABSOLUTE', amount: 0.0001 } }), off),
     ).toMatchObject({ kind: 'PROVED' })

@@ -159,7 +159,7 @@ export function Connections() {
     // (D-269); asked against the format as it is, which `merged` no longer holds.
     for (const draft of drafts) {
       const before = data.declarations.find((each) => each.name === draft.revising)
-      const owned = before === undefined ? undefined : declarationChangeRefusal(before, declarationOf(draft))
+      const owned = before === undefined ? undefined : declarationChangeRefusal(Format.of(before), declarationOf(draft))
       if (owned !== undefined) problems.push(owned)
     }
     return {
@@ -177,7 +177,7 @@ export function Connections() {
    */
   const findPlan = (format: string, column: string): FindPlan | undefined => {
     const declaration = data.declarations.find((each) => each.name === format)
-    if (declaration === undefined || rowWriteRefusal(declaration) !== undefined) return undefined
+    if (declaration === undefined || rowWriteRefusal(Format.of(declaration)) !== undefined) return undefined
     const plan = planFoundLink(db, declaration, column, data.declarations)
     return typeof plan === 'string' ? undefined : plan
   }
@@ -346,7 +346,7 @@ export function Connections() {
             const after = listFormats(db)
             setOpen(
               offerFor(drafts, data.declarations, after, (format, column) => {
-                if (rowWriteRefusal(format) !== undefined) return false
+                if (rowWriteRefusal(Format.of(format)) !== undefined) return false
                 const plan = planFoundLink(db, format, column, after)
                 return typeof plan !== 'string' && plan.empty > 0
               }),

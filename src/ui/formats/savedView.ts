@@ -16,6 +16,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { canonicalAddress, holdsAnything, inputShapeOf, sameAddress } from './addressFilter.ts'
 import { ReadOnly } from './readOnly.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **Saving the view on screen** — M53 U5, D-514, D-520.
@@ -76,7 +77,7 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
       // An input view is refused by the function the tool asks too (M55 U2, D-536).
       const declaration = db === undefined ? undefined : listFormats(db).find((each) => each.name === format)
       if (kind === INPUT_KIND && declaration !== undefined) {
-        const reasons = inputViewRefusals(declaration, inputShapeOf(search, format))
+        const reasons = inputViewRefusals(Format.of(declaration), inputShapeOf(search, format))
         if (reasons.length > 0) return reasons.join(' ')
       }
       try {
@@ -95,7 +96,7 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
  */
 export function inputDefaults(db: Database, declaration: FormatDeclaration, day: string): Readonly<Record<string, string>> {
   const view = defaultInputView(db, declaration.name)
-  return view === undefined ? {} : inputDraft(declaration, inputShapeOf(view.address, declaration.name).defaults, day)
+  return view === undefined ? {} : inputDraft(Format.of(declaration), inputShapeOf(view.address, declaration.name).defaults, day)
 }
 
 /**
@@ -113,7 +114,7 @@ export function newRowDefaults(
 ): Readonly<Record<string, string>> {
   return entryDefaults(declaration.columns, implied, {
     input: inputDefaults(db, declaration, day),
-    address: heldExactly(declaration, filter.match, day),
+    address: heldExactly(Format.of(declaration), filter.match, day),
   })
 }
 
@@ -127,8 +128,8 @@ export function typedOf(
   draft: RowDraft,
   startsAt: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string | readonly string[]>> {
-  const start = offeredOf(declaration, startsAt)
+  const start = offeredOf(Format.of(declaration), startsAt)
   return Object.fromEntries(
-    Object.entries(offeredOf(declaration, draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key])),
+    Object.entries(offeredOf(Format.of(declaration), draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key])),
   )
 }

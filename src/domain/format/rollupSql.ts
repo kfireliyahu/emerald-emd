@@ -36,7 +36,7 @@ export interface RollupRange {
  * members and months are bound parameters; nothing a person typed is spliced.
  */
 export function rollupQuerySql(
-  declaration: FormatDeclaration,
+  format: Format,
   each: RollupDeclaration,
   neighbours: readonly FormatDeclaration[],
   range: RollupRange = {},
@@ -48,14 +48,14 @@ export function rollupQuerySql(
   const basis = periods.length === 1 ? row(periods[0] ?? '') : `COALESCE(${periods.map(row).join(', ')})`
   const period = each.period.truncate ? `substr(${basis}, 1, 7)` : basis
 
-  const figure = Format.of(declaration).column(each.of)
+  const figure = format.column(each.of)
   const money = figure?.type === 'money'
   // A derived figure is read off the rows its view's SQL makes (M29 U4,
   // D-335): the same `SELECT`, so the hours a rollup sums are the hours each
   // row shows.
   const worked =
-    figure === undefined && each.of !== '' && (declaration.derived ?? []).some((one) => one.name === each.of)
-      ? derivedSelectSql(declaration, neighbours.filter((one) => one.name !== declaration.name), true, range.today)
+    figure === undefined && each.of !== '' && (format.declaration.derived ?? []).some((one) => one.name === each.of)
+      ? derivedSelectSql(format.declaration, neighbours.filter((one) => one.name !== format.name), true, range.today)
       : undefined
   const figureSql =
     figure !== undefined
@@ -72,13 +72,13 @@ export function rollupQuerySql(
     let column: ColumnDeclaration | undefined
     let sql: string
     if (second === undefined) {
-      column = Format.of(declaration).column(first)
+      column = format.column(first)
       // A money column's figure is its minor units, which is what is empty.
       sql = row(column === undefined ? first : (storedColumnsOf(column)[0] ?? first))
     } else {
-      const link = Format.of(declaration).column(first)
+      const link = format.column(first)
       const target =
-        link?.target === declaration.name ? declaration : neighbours.find((one) => one.name === link?.target)
+        link?.target === format.name ? format.declaration : neighbours.find((one) => one.name === link?.target)
       column = Format.of(target)?.column(second)
       const alias = quoteIdentifier(`hop_${first}`)
       if (!joins.some((each) => each.includes(alias)) && target !== undefined) {
@@ -138,7 +138,7 @@ export function rollupQuerySql(
     `       ${fold} AS "figure", COUNT(*) AS "rows",`,
     `       SUM(CASE WHEN ${silent} THEN 1 ELSE 0 END) AS "silent",`,
     `       MIN(CASE WHEN ${silent} THEN ${id} END) AS "silent_row"`,
-    `  FROM ${worked === undefined ? quoteIdentifier(tableNameFor(declaration)) : `(${worked})`} AS "row"`,
+    `  FROM ${worked === undefined ? quoteIdentifier(tableNameFor(format.declaration)) : `(${worked})`} AS "row"`,
     ...joins.map((join) => `  ${join}`),
     ...(where.length === 0 ? [] : [` WHERE ${where.join('\n   AND ')}`]),
     ` GROUP BY 1, 2, 3`,

@@ -23,6 +23,7 @@ import { indexOf } from './formatJoinRepository.ts'
 import { adoptFormat, listFormats } from './formatRepository.ts'
 import { deleteRows, insertRows, listRows, updateRow } from './formatRowRepository.ts'
 import { listSeeds, seedRows } from './formatSeedRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const CATEGORY: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -41,7 +42,7 @@ const CATEGORY: FormatDeclaration = {
 
 /** The pack's file: the declaration, and its rows under `## rows`, links by name. */
 function pack(rows: readonly string[]): ParsedFormat {
-  const declaration = writeFormat(CATEGORY, [], new Map())
+  const declaration = writeFormat(Format.of(CATEGORY), [], new Map())
   if (!declaration.ok) throw new Error(declaration.error)
   const parsed = readFormat(`${declaration.value}\n${rows.join('\n\n')}\n`)
   if (!parsed.ok) throw new Error(parsed.error)

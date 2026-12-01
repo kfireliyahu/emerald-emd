@@ -62,6 +62,7 @@ import {
   type Verdict,
 } from './identity.ts'
 import { SEEDED_UNITS, type Quantity, type UnitTable } from './unit.ts'
+import { Format } from './format.ts'
 
 /**
  * What one SQL cell of a declared table holds — or, for a `links` column, the
@@ -160,8 +161,8 @@ export function companionKeyOf(column: ColumnDeclaration): string | undefined {
  * unknown key is refused by naming the ones that exist, and a surface that
  * derived that list a second way would eventually name a key nothing reads.
  */
-export function offeredKeysOf(declaration: FormatDeclaration): readonly string[] {
-  return declaration.columns.flatMap((column) => {
+export function offeredKeysOf(format: Format): readonly string[] {
+  return format.columns.flatMap((column) => {
     const companion = companionKeyOf(column)
     return companion === undefined ? [column.name] : [column.name, companion]
   })
@@ -195,16 +196,16 @@ export function coerceValue(
  * form: a write that reports what it wrote has to report what was *offered*.
  */
 export function coerceRow(
-  declaration: FormatDeclaration,
+  format: Format,
   offered: Readonly<Record<string, unknown>>,
   units: UnitTable = SEEDED_UNITS,
 ): Result<Record<string, StoredValue>, string> {
-  const known = new Set(offeredKeysOf(declaration))
-  const unknownKey = firstUnknownKey(Object.keys(offered), known, declaration)
+  const known = new Set(offeredKeysOf(format))
+  const unknownKey = firstUnknownKey(Object.keys(offered), known, format.declaration)
   if (unknownKey !== undefined) return err(unknownKey)
 
   const cells: Record<string, StoredValue> = {}
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const coerced = coerceOffered(column, offered, units)
     if (!coerced.ok) return coerced
     Object.assign(cells, coerced.value)
@@ -220,14 +221,14 @@ export function coerceRow(
  * `coerceRow` says it. Empty when `coerceRow` would accept the row.
  */
 export function coerceProblems(
-  declaration: FormatDeclaration,
+  format: Format,
   offered: Readonly<Record<string, unknown>>,
   units: UnitTable = SEEDED_UNITS,
 ): readonly { readonly column: string | undefined; readonly reason: string }[] {
-  const unknownKey = firstUnknownKey(Object.keys(offered), new Set(offeredKeysOf(declaration)), declaration)
+  const unknownKey = firstUnknownKey(Object.keys(offered), new Set(offeredKeysOf(format)), format.declaration)
   if (unknownKey !== undefined) return [{ column: undefined, reason: unknownKey }]
   const problems: { column: string | undefined; reason: string }[] = []
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const coerced = coerceOffered(column, offered, units)
     if (!coerced.ok) problems.push({ column: column.name, reason: coerced.error })
   }
@@ -245,18 +246,18 @@ export function coerceProblems(
  * for a required column is a blank offer whichever call it arrived in.
  */
 export function coerceEdit(
-  declaration: FormatDeclaration,
+  format: Format,
   offered: Readonly<Record<string, unknown>>,
   units: UnitTable = SEEDED_UNITS,
 ): Result<Record<string, StoredValue>, string> {
-  const known = new Set(offeredKeysOf(declaration))
+  const known = new Set(offeredKeysOf(format))
   const named = Object.keys(offered)
   if (named.length === 0) return err('This edit names no columns, so there is nothing to change.')
-  const unknownKey = firstUnknownKey(named, known, declaration)
+  const unknownKey = firstUnknownKey(named, known, format.declaration)
   if (unknownKey !== undefined) return err(unknownKey)
 
   const cells: Record<string, StoredValue> = {}
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     const companion = companionKeyOf(column)
     const mentioned =
       Object.hasOwn(offered, column.name) ||
@@ -359,7 +360,7 @@ function firstUnknownKey(
  * verified another.
  */
 export function missingTargets(
-  declaration: FormatDeclaration,
+  declaration: Format,
   cells: Readonly<Record<string, StoredValue>>,
   exists: (format: string, id: string) => boolean,
   namedBy: (format: string) => NamingColumn | undefined = () => undefined,
@@ -416,18 +417,18 @@ function heldByMany(target: string, naming: string, held: NameHolders): string {
  * so a dry run refuses exactly what the write would, and names the rule.
  */
 export function brokenConstraints(
-  declaration: FormatDeclaration,
+  format: Format,
   cells: Readonly<Record<string, StoredValue>>,
 ): readonly string[] {
   return [
-    ...(declaration.constraints ?? [])
+    ...(format.declaration.constraints ?? [])
       .filter(
-        (each) => !constraintHolds(each, (name) => scalarOf(cells[figureColumnOf(declaration, name)])),
+        (each) => !constraintHolds(each, (name) => scalarOf(cells[figureColumnOf(format.declaration, name)])),
       )
       .map((each) => `This row breaks "${constraintText(each)}".`),
     // A rule's pattern (D-273): empty, too long, or a regex that will not
     // compile is refused at its write rather than matching nothing forever.
-    ...rulePatternProblems(declaration.ruleSets ?? [], cells),
+    ...rulePatternProblems(format.declaration.ruleSets ?? [], cells),
   ]
 }
 
@@ -517,7 +518,7 @@ export interface RowVerdict {
  * back `unchecked` — which is the honest answer and not a failure.
  */
 export function identityInputsOf(
-  declaration: FormatDeclaration,
+  format: Format,
   row: StoredRow,
 ): IdentityInputs {
   const numbers = new Map<string, number>()
@@ -544,7 +545,7 @@ export function identityInputsOf(
   const points = new Map<string, Point>()
   // Every column that holds something, for `is empty` (M36 U04).
   const filled = new Set<string>()
-  for (const column of declaration.columns) {
+  for (const column of format.columns) {
     if (isFilled(column, row)) filled.add(column.name)
     if (column.unit !== undefined) units.set(column.name, column.unit)
     if (column.per !== undefined) per.set(column.name, column.per)
@@ -634,12 +635,12 @@ export function memberOf(column: ColumnDeclaration, row: StoredRow): string | un
  * over one row, and the answer is therefore about the declaration as it is now.
  */
 export function verdictsOf(
-  declaration: FormatDeclaration,
+  format: Format,
   row: StoredRow,
   units: UnitTable = SEEDED_UNITS,
 ): readonly RowVerdict[] {
-  const inputs = identityInputsOf(declaration, row)
-  return declaration.identities.map((identity) => ({
+  const inputs = identityInputsOf(format, row)
+  return format.declaration.identities.map((identity) => ({
     identity,
     verdict: evaluateIdentity(identity, inputs, units),
   }))
@@ -662,7 +663,7 @@ export interface Tally {
  * D-138 in a counter, and D-138 is what this whole unit exists to serve.
  */
 export function tally(
-  declaration: FormatDeclaration,
+  format: Format,
   rows: readonly StoredRow[],
   units: UnitTable = SEEDED_UNITS,
 ): Tally {
@@ -670,7 +671,7 @@ export function tally(
   let failed = 0
   let unchecked = 0
   for (const row of rows) {
-    const verdicts = verdictsOf(declaration, row, units)
+    const verdicts = verdictsOf(format, row, units)
     if (verdicts.length === 0) continue
     if (verdicts.some((each) => each.verdict.kind === 'FAILED')) failed += 1
     else if (verdicts.some((each) => each.verdict.kind === 'UNCHECKED')) unchecked += 1

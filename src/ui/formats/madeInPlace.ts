@@ -19,6 +19,7 @@ import { translate } from '@/i18n/catalogue.ts'
 import type { Translate } from '@/i18n/current.ts'
 
 import { summableColumns } from './dashboard.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The refusals say their words with a `t` (M64 F36); left out, English — what a conversation reads. */
 const english: Translate = (key, parts) => translate('en', key, parts)
@@ -243,12 +244,12 @@ export function chartPlan(
     rollups: [...(before.rollups ?? []), rollup.value],
   }
   const problems = declarationProblems(
-    after,
+    Format.of(after),
     declarations.filter((each) => each.name !== before.name),
     listUnits(db),
   )
   if (problems.length > 0) return err(problems.map((each) => each.message).join(' '))
-  const owned = declarationChangeRefusal(before, after)
+  const owned = declarationChangeRefusal(Format.of(before), after)
   if (owned !== undefined) return err(owned)
   return ok({
     after,

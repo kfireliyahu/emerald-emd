@@ -92,11 +92,11 @@ export function stageRows(
       return
     }
     const row = byColumns.value
-    const coerced = coerceRow(declaration, row, units)
+    const coerced = coerceRow(Format.of(declaration), row, units)
     if (coerced.ok) typed.push({ index, cells: coerced.value })
     // **Every cell it refuses, at once** (M55 U5, D-545): a row with an empty
     // date and "abc" for an amount is two refusals, never one and then another.
-    else for (const problem of coerceProblems(declaration, row, units)) refusals.push({ index, ...problem })
+    else for (const problem of coerceProblems(Format.of(declaration), row, units)) refusals.push({ index, ...problem })
   })
 
   const ids = typed.map(() => newId())
@@ -139,7 +139,7 @@ export function stageRows(
       refusals.push({ index: each.index, column: column?.name, reason: self.join(' ') })
       return
     }
-    const broken = brokenConstraints(declaration, cells)
+    const broken = brokenConstraints(Format.of(declaration), cells)
     if (broken.length > 0) {
       refusals.push({ index: each.index, column: undefined, reason: broken.join(' ') })
       return

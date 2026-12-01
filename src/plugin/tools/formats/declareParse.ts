@@ -21,6 +21,7 @@ import { ToolInputError, optionalString, type Args } from '../tool.ts'
 import type { DeclareArgs } from './declare.ts'
 import { COLUMNS_MAX } from './resolve.ts'
 import { columnRow, constraintsText, derivedOfOffered, derivedText, identitiesText, rollupsText, ruleSetsText, variantsText } from './text.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- declare_format ---------------------------------------------------------
 
@@ -667,7 +668,7 @@ export function judgeDeclaration(
     )
   }
 
-  const problems = declarationProblems(declaration, [...declared, ...others], listUnits(document.db))
+  const problems = declarationProblems(Format.of(declaration), [...declared, ...others], listUnits(document.db))
   if (problems.length > 0) return nothing(problemText(declaration, problems))
 
   // **The last gate, and it is checked rather than assumed.** With the two

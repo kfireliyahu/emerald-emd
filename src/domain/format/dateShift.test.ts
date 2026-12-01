@@ -13,6 +13,7 @@ import { formulaPieces } from './formula.ts'
 import { evaluateExpression, evaluateIdentity, identity, parseExpression, parseIdentity } from './identity.ts'
 import { identityInputsOf, type StoredRow } from './row.ts'
 import { dateOfOrdinal, pointOrdinal } from './span.ts'
+import { Format } from './format.ts'
 
 const PLAN: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -34,15 +35,15 @@ const PLAN: FormatDeclaration = {
 }
 
 function inputs(cells: StoredRow['cells']) {
-  return identityInputsOf(PLAN, { id: 'r1', cells })
+  return identityInputsOf(Format.of(PLAN), { id: 'r1', cells })
 }
 
 function rejected(expression: string, tolerance?: { kind: 'RELATIVE'; percent: number }): string | undefined {
-  return declarationRejection({
+  return declarationRejection(Format.of({
     ...PLAN,
     nothingMustHold: false,
     identities: [identity('x', expression, tolerance === undefined ? {} : { tolerance })],
-  })
+  }))
 }
 
 function derivedProblem(expression: string): string | undefined {

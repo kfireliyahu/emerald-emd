@@ -4,6 +4,7 @@ import { parse, write } from './artefact.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
 import { declarationProblems } from './declarationProblems.ts'
 import { applyFinds, foundByText, parseFoundBy, planFinds, type Finder, type FoundBy } from './foundBy.ts'
+import { Format } from './format.ts'
 
 /**
  * A link found by a date (M29 F8, D-350): the sentence, the declaration's
@@ -58,7 +59,7 @@ describe('the sentence', () => {
   })
 
   it('round-trips through a .format.md in the cell that says what the link points at', () => {
-    const text = write(DAY)
+    const text = write(Format.of(DAY))
     expect(text).toContain('| paycheck | link | paycheck, found by date in period |')
     const back = parse(text)
     expect(back.ok && back.value.columns[2]?.foundBy).toEqual(BY_MONTH)
@@ -68,25 +69,25 @@ describe('the sentence', () => {
 
 describe('the declaration', () => {
   it('is accepted against a month, and against a date by month or by day', () => {
-    expect(declarationProblems(DAY, [PAYCHECK])).toEqual([])
+    expect(declarationProblems(Format.of(DAY), [PAYCHECK])).toEqual([])
     const byDay = format('work_day', [
       column('date', 'date'),
       column('paycheck', 'link', { target: 'paycheck', foundBy: { from: 'date', in: 'paid_on', grain: 'DAY' } }),
     ])
-    expect(declarationProblems(byDay, [PAYCHECK])).toEqual([])
+    expect(declarationProblems(Format.of(byDay), [PAYCHECK])).toEqual([])
   })
 
   it('names what is wrong: no such date, not a date, a day on a month, an old language', () => {
     const problem = (found: FoundBy, extra: Partial<FormatDeclaration> = {}): string =>
       declarationProblems(
-        {
+        Format.of({
           ...format('work_day', [
             column('date', 'date'),
             column('hours', 'real'),
             column('paycheck', 'link', { target: 'paycheck', foundBy: found }),
           ]),
           ...extra,
-        },
+        }),
         [PAYCHECK],
       )
         .map((each) => each.message)

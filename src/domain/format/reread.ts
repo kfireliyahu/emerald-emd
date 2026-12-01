@@ -61,6 +61,7 @@ import type { ReadResult, ReadTable, Reading } from './reading.ts'
 import { companionKeyOf, type StoredRow, type StoredValue } from './row.ts'
 import { fingerprint64 } from '@/core/hash.ts'
 import { listed } from '@/core/text.ts'
+import { Format } from './format.ts'
 
 /** How a read's lines are told apart from one read to the next. */
 export type SourceKey =
@@ -72,14 +73,14 @@ export type SourceKey =
 const KEYABLE: ReadonlySet<string> = new Set(['text', 'integer', 'date', 'decimal', 'month'])
 
 /** What keys this read's lines: the file's own row names, a unique column, or nothing. */
-export function sourceKeyOf(declaration: FormatDeclaration, reading: Reading, table: ReadTable): SourceKey {
+export function sourceKeyOf(format: Format, reading: Reading, table: ReadTable): SourceKey {
   // A note's item is named by its note and its place in it (M38 U4).
   if (table.rowNames !== undefined) return table.keyedBy === undefined ? { kind: 'NAMED' } : { kind: 'NAMED', items: true }
   const mapped = new Set(reading.columns.map((each) => each.key))
-  const candidates = declaration.columns.filter(
+  const candidates = format.columns.filter(
     (column) => column.unique && mapped.has(column.name) && KEYABLE.has(column.type),
   )
-  const naming = labelColumn(declaration)
+  const naming = labelColumn(format.declaration)
   const column = candidates.find((each) => each.name === naming?.name) ?? candidates[0]
   return column === undefined ? { kind: 'NONE' } : { kind: 'COLUMN', column: column.name }
 }
@@ -100,12 +101,12 @@ export function keySentence(key: SourceKey): string {
  * Why a read is not keyed, in one sentence (M50 U3): reading the file again —
  * or next month's — adds every line again, and nothing else is matched on.
  */
-export function unkeyedSentence(declaration: FormatDeclaration, reading: Reading): string {
-  const unique = declaration.columns.filter((column) => column.unique && KEYABLE.has(column.type))
+export function unkeyedSentence(format: Format, reading: Reading): string {
+  const unique = format.columns.filter((column) => column.unique && KEYABLE.has(column.type))
   const again = 'so reading this file again, or a later export of it, adds every line again rather than updating rows'
   const mapped = new Set(reading.columns.map((each) => each.key))
   const unfilled = unique.filter((column) => !mapped.has(column.name)).map((column) => column.name)
-  if (unfilled.length === 0) return `${declaration.title} has no unique column to find a row by, ${again}.`
+  if (unfilled.length === 0) return `${format.declaration.title} has no unique column to find a row by, ${again}.`
   const named = listed(unfilled)
   return `${named} ${unfilled.length === 1 ? 'is' : 'are'} unique but this reading does not fill ${unfilled.length === 1 ? 'it' : 'them'}, ${again}.`
 }
@@ -147,14 +148,14 @@ export function filledKeys(
  * row holds it — a money column's two, a list by its name — and a currency or
  * unit given alone as only that key.
  */
-export function readingFills(declaration: FormatDeclaration, reading: Reading): ReadonlySet<string> {
+export function readingFills(format: Format, reading: Reading): ReadonlySet<string> {
   const named = new Set([
     ...reading.columns.map((each) => each.key),
     ...reading.fixed.filter((each) => each.value.trim() !== '').map((each) => each.key),
     ...(reading.header === undefined ? [] : [reading.header.link]),
   ])
   return new Set(
-    declaration.columns.flatMap((column) => {
+    format.columns.flatMap((column) => {
       if (named.has(column.name)) return isListType(column.type) ? [column.name] : storedColumnsOf(column)
       const companion = companionKeyOf(column)
       if (companion === undefined || !named.has(companion)) return []
@@ -171,11 +172,11 @@ export function readingFills(declaration: FormatDeclaration, reading: Reading): 
  * one would call every row of a text document edited.
  */
 export function writtenMark(
-  declaration: FormatDeclaration,
+  format: Format,
   cells: Readonly<Record<string, StoredValue>>,
   keys: readonly string[],
 ): string {
-  const links = new Set(declaration.columns.filter((column) => isLinkType(column.type)).map((column) => column.name))
+  const links = new Set(format.columns.filter((column) => isLinkType(column.type)).map((column) => column.name))
   const covered = keys.filter((key) => !links.has(key))
   return `${markOf(cells, covered)}:${covered.join(',')}`
 }
@@ -296,7 +297,7 @@ export function compareRereading(input: {
       continue
     }
     matched.push(record.rowId)
-    const columns = differing(declaration, row.cells, now.cells, filled)
+    const columns = differing(Format.of(declaration), row.cells, now.cells, filled)
     if (columns.length === 0) {
       update.push(false)
       same += 1
@@ -321,18 +322,18 @@ export function compareRereading(input: {
 
 /** The columns a line would change in a row, by the column's name, in declaration order. */
 function differing(
-  declaration: FormatDeclaration,
+  format: Format,
   line: Readonly<Record<string, StoredValue>>,
   row: Readonly<Record<string, StoredValue>>,
   filled: readonly string[],
 ): readonly string[] {
   const keys = filled.filter((key) => JSON.stringify(line[key] ?? null) !== JSON.stringify(row[key] ?? null))
-  const columns = new Set(keys.map((key) => columnOf(declaration, key)?.name ?? key))
-  return declaration.columns.map((column) => column.name).filter((name) => columns.has(name))
+  const columns = new Set(keys.map((key) => columnOf(format, key)?.name ?? key))
+  return format.columns.map((column) => column.name).filter((name) => columns.has(name))
 }
 
-function columnOf(declaration: FormatDeclaration, key: string): ColumnDeclaration | undefined {
-  return declaration.columns.find((column) => {
+function columnOf(format: Format, key: string): ColumnDeclaration | undefined {
+  return format.columns.find((column) => {
     if (column.name === key) return true
     if (column.type === 'money') {
       const names = moneyColumnNames(column)
