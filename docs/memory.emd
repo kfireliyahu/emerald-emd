@@ -6651,7 +6651,8 @@ location: docs/mockups/ (m27-u8 ... m64-u3)
 evidence: "1.5 MB, 55 tracked files, 28 folders; two launch.json configs serve m33-u4 and m33-u8. Most belong to milestones long closed (M27-M33).\n\nAsked the maintainer: Move mockups of closed milestones to the private archive, as decisions were (D-606 to D-646)? Ruled 2026-12-01 in the brief of M67 U3."
 action: maintainer
 risk: Low; they may be referenced from decision rows. Moving them to the private docs/archive/ is the alternative to deleting.
-state: open
+state: done
+outcome: M67 U3 (109a535): mockups of replaced screens deleted rather than archived, git keeps them; the demo-embed and page-mockup launch configs that served m33-u4 and m33-u8 removed.
 
 ### ENV-11
 found_by: M67 U0
@@ -7015,7 +7016,8 @@ location: docs/09-decision-log.md, '## Index' (lines 34-559)
 evidence: "The file is 174 KB and 1,056 lines (docs:check: reading it whole costs ~43k tokens); the index table is ~525 lines, 132 KB: one line per core decision (ref, date, title, milestone), the same as format_rows decision columns:[ref, date, title, milestone]. The entries written out are only those of open milestones (D-560..D-562 M57, D-596 and D-632 Later, D-597/D-598 M62, D-601..D-605 M63, D-657..D-661 M66).\n\nAsked the maintainer: Replace the index with the query (or keep only open milestones' rows) now that every decision is a row? Ruled 2026-12-01 in the brief of M67 U3."
 action: maintainer
 risk: A reader without the MCP server (GitHub, a plain grep) loses the one-page list of decisions; archive-decisions.mjs and docs:check rewrite index rows and would need changing.
-state: open
+state: done
+outcome: M67 U3 (109a535, D-665): the log's index table dropped, 1,137 lines to 605; docs:check reads the decision rows and still fails on an entry with no row; archive-decisions.mjs and its test no longer use the index.
 
 ### MEM-17
 found_by: M67 U0
@@ -7026,7 +7028,8 @@ location: docs/packs/ledger/roadmap.md (42 KB)
 evidence: "Line 9: 'Parked on 2026-09-16, and parked is not abandoned.' The ledger README (line 10, 22) says it was unparked by M59 (D-575), and CLAUDE.md says to take ledger work from M59's units; roadmap.md mentions neither D-575 nor M59. The rest is the M18-era cleanup checklist with open boxes (decision log '2,669 against 1,400', 'status.md is back under (200/200)') about files that are gone or archived.\n\nAsked the maintainer: Move roadmap.md to the private archive, leaving the README's summary? Ruled 2026-12-01 in the brief of M67 U3."
 action: archive
 risk: The account of what M0-M15 built, if nothing else carries it; README.md summarises it.
-state: open
+state: done
+outcome: M67 U3 (109a535, D-685): roadmap.md moved to docs/history/ledger-roadmap.md with a line saying it was unparked by D-575; the README, decisions.md and 00-index no longer say parked.
 
 ### MEM-18
 found_by: M67 U0
@@ -7037,7 +7040,8 @@ location: docs/packs/ledger/f18-investments.md (22 KB, whole note); docs/packs/l
 evidence: "Each says 'Removed' at its head and is kept as a record; the ledger data model note is 1,379 lines (docs:check: ~23k tokens to read whole).\n\nAsked the maintainer: Move the removed sections to the private archive, keeping one line that names the migrations? Ruled 2026-12-01 in the brief of M67 U3."
 action: archive
 risk: The record of migrations 025/030/048, which a document made before M28 still carries forward (the rule that old documents keep opening, D-576).
-state: open
+state: done
+outcome: M67 U3 (109a535): f18-investments.md deleted; the ledger 04-data-model's Investments section is one paragraph naming migrations 025-030 and 048; plugin.md's D-207 note and 08's exchange-rate item gone. The retired fund_account sections were left. Five migrations still cite f18 in their headers (immutable, D-020).
 
 ### MEM-19
 found_by: M67 U0
@@ -7048,7 +7052,8 @@ location: docs/plugin.md (1,958 lines, 155 KB): 'Seven that are about no subject
 evidence: "docs:check: plugin.md costs ~38.5k tokens to read whole, engine.md ~12.6k. Engine H1-H11 were the questions before the engine was built; only H5 and H8 are still open (as open_question rows).\n\nAsked the maintainer: Archive engine.md's answered H questions and plugin.md's measurement history, leaving a paragraph each? Ruled 2026-12-01 in the brief of M67 U3."
 action: maintainer
 risk: The reasoning behind the tool surface's shape ('shaped tools only, never a general query') lives in those sections; sessions arguing with it would have to look in the archive.
-state: open
+state: done
+outcome: M67 U3 (109a535, D-685): engine.md's first unit and section H (but H5, H8) and plugin.md's argument, first-session measurements and the tool that lied moved to docs/history/, each note keeping a paragraph; engine.md 736 to 354 lines, plugin.md 1,979 to 1,609.
 
 ### MEM-2
 found_by: M67 U0
@@ -7071,7 +7076,8 @@ location: docs/04-data-model.md (636 lines, budget 300)
 evidence: docs:check warns: 'over its 300-line budget — the engine has few tables on purpose'. '## Formats — the engine, beside the app' alone is lines 81-613.
 action: fix
 risk: None if what moves is history (which schema added which column).
-state: open
+state: done
+outcome: M67 U3 (109a535): docs/04-data-model.md 636 to 300 lines; reading tables to mapping-templates.md, seeds/views/units/settings to docs/04-data-model-beside.md (budget 220), history tags condensed.
 
 ### MEM-21
 found_by: M67 U0
@@ -7082,7 +7088,8 @@ location: docs/page-recording.md (M33 U8, 0 links, not in code); docs/page-recor
 evidence: "Inbound links counted from every docs/ note, CLAUDE.md, README.md, .claude/ and hosts/. The recording notes are 'A proposal: the maintainer records it'.\n\nAsked the maintainer: Were the page recordings made (archive the scripts) or still to do? Archive onto-formats.md (its gaps became M24/M25 units)? Ruled 2026-12-01 in the brief of M67 U3."
 action: maintainer
 risk: The recording scripts, if the recordings are still to be made.
-state: open
+state: done
+outcome: M67 U3 (109a535): onto-formats.md moved to docs/history/ledger-onto-formats.md; the m33/m39/m55/m59 mockup notes deleted with their folders; page-recording*.md left as it is (the maintainer, 2026-12-01).
 
 ### MEM-22
 found_by: M67 U0
@@ -7093,7 +7100,8 @@ location: docs/mockups/ (28 folders, 1.5 MB): m27-u8 .. m60-u2 (~1.25 MB) and m6
 evidence: "Each folder is named only by its unit row (1-2 refs; m33-u2 has 11 via the tours). M64 redesigned every screen, so the m27-m37 and m53 mockups show screens that are gone. The tracked repo carries them to every clone.\n\nAsked the maintainer: Move pre-M64 mockups to the private archive? Ruled 2026-12-01 in the brief of M67 U3."
 action: archive
 risk: A unit that 'ports the mockup's source' needs its mockup only until it is built; all these units are built. The tour scripts in m33-* are still used by docs/demo.md's tours (check before moving).
-state: open
+state: done
+outcome: M67 U3 (109a535): 25 mockup folders deleted (git keeps them); kept m35 and m60-u2 (tests read them) and m64-u3 (the redesign's comp). 25 src comments still cite deleted mockups, for D-668's comment pass.
 
 ### MEM-23
 found_by: M67 U0
@@ -7104,7 +7112,8 @@ location: decision D-584 (src/ui/funds/labels.ts), D-628 (src/ui/rules/PickField
 evidence: docs:check warns that this machine cannot read either file; neither exists in the tree.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U3: D-584 and D-628 affects no longer name gone files, nor D-577 the deleted m59-u1 brief.
 
 ### MEM-24
 found_by: M67 U0
@@ -7115,7 +7124,8 @@ location: docs/packs/ledger/roadmap.md, docs/packs/ledger/README.md, docs/09-dec
 evidence: False or drifted: (1) ledger roadmap.md 'Parked' (unparked by D-575); (2) CLAUDE.md/start_here 'which milestones are open' (none ever is); (3) rule names src/ui/Bidi.ts (is .tsx); (4) term code words IntakeBand/onAddByHand (gone); (5) D-584/D-628 affects (files gone). Still true: (6) ledger README 'unparked by M59'; (7) 09-decision-log 'a closed milestone's entries leave this file' (only Later/open ones remain; D-632 is an M64 decision filed Later); (8) plugin.md 'no network call since price fetch went (D-308)'; (9) ledger 04-data-model's Investments marked removed; (10) every relative .md link in docs/*.md and docs/packs/ledger resolves (the three 'file.md' hits are syntax examples).
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U3 (109a535): (1) roadmap archived and parked claims fixed; (3) Bidi.tsx and (4) the term were already right; (5) affects fixed. Not fixed: (2) start_here's 'which milestones are open' asks a state no milestone row holds — it is src/data/packs/development/views.md, outside a docs unit.
 
 ### MEM-25
 found_by: M67 U0
@@ -18353,15 +18363,18 @@ report: LANDED 31ee58d. History moved to docs/memory-archive.emd, committed as t
 milestone: M67
 scope: practice
 title: Old docs: the investment notes and replaced mockups gone, the argument archived, the decision log's index dropped, drifted claims fixed
+landed: 2026-12-01
 decision: D-665
-state: in_progress
+state: built
 brief: "Maintainer's rulings, 2026-12-01 (decision 10), and D-665. Findings: `format_rows finding match:{ref:[MEM-16, MEM-17, MEM-18, MEM-19, MEM-20, MEM-21, MEM-22, MEM-23, MEM-24, ENV-10]}`.\n\n(1) Delete the notes on investments, removed by D-308 (MEM-18: f18-investments.md, about 190 lines of the ledger's 04-data-model.md, a section of plugin.md), keeping one line that names the migrations. (2) engine.md's answered section H and plugin.md's measurement history (MEM-19) go to the archive document U2 made, or to a committed docs/history/ folder beside it if prose fits a folder better than rows; say which; each note keeps a paragraph. The ledger roadmap's \"Parked\" opening is false since D-575 (MEM-17): fix it or archive the roadmap the same way. (3) D-665: drop the decision log's index table (MEM-16); `npm run docs:check` reads the decision rows instead of the index, and still fails when a `## D-xxx` entry has no row. (4) Delete the mockups of screens the redesign replaced (MEM-22, ENV-10; git keeps them); keep any a live screen still ports from, and say which. (5) Bring docs/04-data-model.md inside its budget (MEM-20), fix the decisions whose `affects` names gone files (MEM-23) and the drifted claims (MEM-24). (6) The notes nothing links to (MEM-21): onto-formats.md goes to the archive; page-recording*.md stays as it is (the maintainer, 2026-12-01).\n\nEach finding taken: state `done` with an `outcome`."
-files: "docs/09-decision-log.md\nscripts/docs-check.mjs\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/README.md"
+files: "docs/09-decision-log.md\nscripts/docs-check.mjs\nscripts/archive-decisions.mjs\nsrc/archiveDecisions.test.ts\ndocs/history/\ndocs/engine.md\ndocs/plugin.md\ndocs/04-data-model.md\ndocs/04-data-model-beside.md\ndocs/mapping-templates.md\ndocs/packs/ledger/04-data-model.md\ndocs/packs/ledger/README.md\ndocs/packs/ledger/decisions.md\ndocs/00-index.md\ndocs/conventions.md\nCLAUDE.md\n.claude/launch.json\ndocs/mockups/"
 blocks: ["M67 U2"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 109a535
 paths: "docs/09-decision-log.md\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/\ndocs/mockups/\ndocs/04-data-model.md\nscripts/docs-check.mjs"
+report: "Built at 109a535 on m67-cleanup; docs:check green (0 errors, 8 warnings, all the M64 F planned-without-files ones; 11 before).\n\nIndex (D-665): the decision log's index table is gone, 1,137 lines to 605. docs:check reads the decision rows (a ## D-xxx entry with no row still fails, proved with a fake D-999 entry) and keeps a written-out-twice check; archive-decisions.mjs cuts its preamble at the first ## heading and no longer rewrites index rows, its test (src/archiveDecisions.test.ts) follows, and a --dry run on the real log moves nothing. Found: the log's first line has been a stray sentence about the history rewrite in place of its front matter's --- since the public release; fixed. The log's budget is now 800.\n\nInvestments (MEM-18): f18-investments.md deleted; the ledger 04-data-model's Investments section (~190 lines) is one paragraph naming migrations 025-030 and 048; plugin.md's D-207 note and 08's exchange-rate item gone. The retired fund_account sections were left (not in the brief).\n\nArchive (MEM-17, MEM-19, MEM-21; D-685): prose went to a committed docs/history/ folder rather than memory-archive.emd rows, since these are long arguments with headings and links: engine-the-first-questions.md (engine.md's first unit and section H but H5 and H8, which stay), plugin-the-argument.md (Seven about no subject, the first real session measured, the tool that lied), ledger-roadmap.md (its Parked opening annotated) and ledger-onto-formats.md. Each note keeps a paragraph and link. docs:check checks history's links and skips it for read cost and heading map. engine.md 736 to 354 lines, plugin.md 1,979 to 1,609. page-recording*.md untouched.\n\nMockups (MEM-22, ENV-10): 25 folders deleted (1.1 MB) with the demo-embed and page-mockup launch configs; kept m35 (entryValue.test.ts reads entry.html), m60-u2 (language.test.ts reads glossary.md) and m64-u3 (DESIGN.md's comp).\n\n04-data-model.md (MEM-20): 636 to 300 lines; the reading tables (ColumnRole, FormatIntake*, FormatReader) moved to mapping-templates.md, seeds/views/dashboards/units/settings to a new docs/04-data-model-beside.md (budget 220), history tags condensed.\n\nDrift (MEM-23, MEM-24): D-577 (m59 brief), D-584 and D-628 affects fixed; ledger README/decisions.md and 00-index no longer say parked; the log rule row says the rows are the index; conventions, CLAUDE.md, review-phase and run-milestone no longer name index rows; the price-fetch switch claim gone. Bidi.tsx and the IntakeBand term were already right.\n\nLeft for others: 25 src files' comments cite deleted mockups and 5 migrations cite f18-investments.md (src untouched; D-668's comment pass); start_here's 'which milestones are open' asks a state no milestone row ever holds (src/data/packs/development/views.md). src/frame/routes.test.ts fails at HEAD too (expects no M43 U1 row), not from this unit."
 
 ### M67 U4
 milestone: M67
