@@ -117,6 +117,7 @@ import {
   type UnitTable,
 } from './unit.ts'
 import { stringListOf } from './stringList.ts'
+import { Format } from './format.ts'
 
 /** One format and every row it has. */
 export interface FormatContent {
@@ -378,7 +379,7 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
     // them it is takes compiling the expression.
     const worked = (declaration?.derived ?? []).some((candidate) => candidate.name === each.column)
     const column =
-      declaration?.columns.find((candidate) => candidate.name === each.column) ??
+      Format.of(declaration)?.column(each.column) ??
       (worked && each.view === 'entry' ? { type: 'percent' as const } : undefined)
     if (column === undefined) return []
     // A board's words are kept as they are (M27 U3, D-301): one that names a

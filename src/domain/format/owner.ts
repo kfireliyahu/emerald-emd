@@ -39,6 +39,7 @@ import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from './d
 import { constraintKey } from './constraint.ts'
 import { rollupText } from './rollup.ts'
 import { ruleSetText } from './rule.ts'
+import { Format } from './format.ts'
 
 /** Who owns a format, and where its rows are written instead. */
 export interface FormatOwner {
@@ -112,9 +113,9 @@ export function declarationChangeRefusal(
     return `${whose}, and which pack owns a format is the pack's to say.`
   }
   for (const name of owner.columns) {
-    const was = before.columns.find((each) => each.name === name)
+    const was = Format.of(before).column(name)
     if (was === undefined) continue
-    const now = after.columns.find((each) => each.name === name)
+    const now = Format.of(after).column(name)
     if (now === undefined) {
       return `${whose}, and ${name} is one of its columns, so it stays. A column of your own can go.`
     }

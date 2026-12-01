@@ -102,6 +102,7 @@ import {
 } from './ddl.ts'
 import { quoteIdentifier } from './sqlText.ts'
 import { typeOf } from './columnType.ts'
+import { Format } from './format.ts'
 
 /** One SQL column as the database actually has it — `PRAGMA table_info` plus a count. */
 export interface ObservedColumn {
@@ -653,7 +654,7 @@ function renameFirst(
   const columns = new Map(current.columns.map((column) => [column.name, column]))
 
   for (const [to, from] of renames) {
-    const was = current.columns.find((column) => column.name === from)
+    const was = Format.of(current).column(from)
     if (was === undefined || to === from || !next.columns.some((column) => column.name === to)) continue
     // A `links` column's members are a table named after it (M27 U2, D-300),
     // so it is the table that is renamed, and its rows stay where they were.

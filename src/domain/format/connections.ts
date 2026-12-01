@@ -79,6 +79,7 @@ import { IDENTITY_TYPES } from './identity.ts'
 import { isPointType } from './span.ts'
 import { SEEDED_UNITS, type UnitTable } from './unit.ts'
 import { capitalize } from '@/core/text.ts'
+import { Format } from './format.ts'
 
 /**
  * A place a connection can start or end — an *endpoint*, in the roadmap's word.
@@ -525,7 +526,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
   // An existing column, re-pointed or retyped. Which of the two it is matters
   // only for the sentence: the reconciler decides whether it may happen.
   if (from.kind === 'COLUMN' && to.kind === 'ROW') {
-    const column = index.get(from.format)?.columns.find((each) => each.name === from.column)
+    const column = Format.of(index.get(from.format))?.column(from.column)
     if (column === undefined) {
       return nothing({ key: 'connections.said.noColumn', parts: { ...named('format', title(from.format)), column: from.column } })
     }
@@ -546,7 +547,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
 
   // A figure, dropped on the link that gathers it.
   if (from.kind === 'NEW_FIGURE' && to.kind === 'COLUMN') {
-    const column = index.get(to.format)?.columns.find((each) => each.name === to.column)
+    const column = Format.of(index.get(to.format))?.column(to.column)
     if (column === undefined || column.type !== 'link') {
       return nothing({ key: 'connections.said.notLink', parts: { column: to.column } })
     }
@@ -645,7 +646,7 @@ export function headlineSaid(
       const head = belongs(title(proposal.from), title(proposal.to), answers.found)
       if (proposal.column === undefined) return end(head)
       if (proposal.retyping) return { key: 'connections.said.through', parts: { head, column: proposal.column } }
-      const was = index.get(proposal.from)?.columns.find((each) => each.name === proposal.column)?.target
+      const was = Format.of(index.get(proposal.from))?.column(proposal.column)?.target
       if (was === undefined || was === proposal.to) return end(head)
       const totals = foldsOver(declarations, proposal.from, proposal.column).length > 0
       return {
@@ -691,7 +692,7 @@ export function edgeHeadlineSaid(edge: Edge, declarations: readonly FormatDeclar
   const title = titleIn(declarations)
   const index = new Map(declarations.map((each) => [each.name, each]))
   if (edge.kind === 'LINK') {
-    const column = index.get(edge.format)?.columns.find((each) => each.name === edge.column)
+    const column = Format.of(index.get(edge.format))?.column(edge.column)
     // A link found by its date says how; any other says which column, and how many (M54 F3).
     const said =
       column?.foundBy?.grain !== undefined || column === undefined
@@ -745,7 +746,7 @@ export function edgeSaid(edge: Edge, declarations: readonly FormatDeclaration[])
   const gone = edgeGone(edge, declarations)
   if (gone !== undefined) return { says: gone, under }
   if (edge.kind === 'LINK') {
-    const column = declarations.find((each) => each.name === edge.format)?.columns.find((each) => each.name === edge.column)
+    const column = Format.of(declarations.find((each) => each.name === edge.format))?.column(edge.column)
     return { says: linkSpoken(title(edge.format), column ?? { name: edge.column, type: 'link' }, title(edge.target)), under }
   }
   return {
@@ -1125,7 +1126,7 @@ export function connect(
   if (from === undefined) return err(`This document declares no format called ${request.from}.`)
   if (target === undefined) return err(`This document declares no format called ${request.target}.`)
 
-  const held = from.columns.find((each) => each.name === request.column)
+  const held = Format.of(from).column(request.column)
   if (held !== undefined && held.type !== 'link') {
     return err(
       `${from.name} already has a column called ${held.name}, and it is a ${held.type} rather ` +

@@ -60,6 +60,7 @@ import { constraintKey, constraintText, isTableConstraint, type RowConstraint } 
 import type { RollupDeclaration } from './rollup.ts'
 import { quoteIdentifier, quoteLiteral } from './sqlText.ts'
 import { typeOf } from './columnType.ts'
+import { Format } from './format.ts'
 
 /**
  * A `CREATE TABLE` for a format, as one statement.
@@ -387,7 +388,7 @@ export function rollupFilterSql(
   for (const filter of each.where) {
     if (skip.includes(filter.column)) continue
     const [first = '', second] = filter.column.split('.')
-    const own = declaration.columns.find((one) => one.name === first)
+    const own = Format.of(declaration).column(first)
     let column: ColumnDeclaration | undefined
     let sql: string
     if (second === undefined) {
@@ -395,7 +396,7 @@ export function rollupFilterSql(
       sql = `${alias}.${quoteIdentifier(column === undefined ? first : (storedColumnsOf(column)[0] ?? first))}`
     } else {
       const target = own?.target === declaration.name ? declaration : neighbours.find((one) => one.name === own?.target)
-      column = target?.columns.find((one) => one.name === second)
+      column = Format.of(target)?.column(second)
       const read = quoteIdentifier(column === undefined ? second : (storedColumnsOf(column)[0] ?? second))
       sql = `(SELECT h.${read} FROM ${quoteIdentifier(tableNameFor(target ?? { name: own?.target ?? '' }))} AS h WHERE h.${quoteIdentifier(ROW_ID_COLUMN)} = ${alias}.${quoteIdentifier(first)})`
     }

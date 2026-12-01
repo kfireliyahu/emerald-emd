@@ -25,6 +25,7 @@ import { CLOCK_REASON, TODAY } from './clock.ts'
 import { foundByRejection, foundByText } from './foundBy.ts'
 import { SEEDED_UNITS, unitNamed, type UnitTable } from './unit.ts'
 import { column, COLUMN_TYPES, type ColumnDeclaration, type ColumnType, CONSTRAINT_LANGUAGE, DECLARATION_LANGUAGE, DERIVED_LANGUAGE, ELSEWHERE_LANGUAGE, ENUMS_LANGUAGE, EVERY_ROW_LANGUAGE, FILE_LANGUAGE, FILTER_LANGUAGE, FILTER_TESTS_LANGUAGE, type FormatDeclaration, FOUND_BY_LANGUAGE, isChoiceType, isLinkType, isListType, LANGUAGE_6_TYPES, LATEST_DERIVED_LANGUAGE, LATEST_LANGUAGE, LINKS_LANGUAGE, MAX_SCALE, nameRejection, NUMERIC_TYPES, numericName, ONE_PER_LANGUAGE, ORDER_TYPES, OWNED_LANGUAGE, PERCENT_LANGUAGE, resolveName, ROLLUP_LANGUAGE, ROW_ID_COLUMN, RULE_LANGUAGE, storedColumnsOf, TIME_AND_SCALE_LANGUAGE, TIME_LANGUAGE, UNIQUE_LANGUAGE, UNIQUE_TYPES } from './declaration.ts'
+import { Format } from './format.ts'
 
 /**
  * One problem with a declaration, and **which column it is about**.
@@ -977,7 +978,7 @@ function ruleSetRejection(
   const target = neighbours.find((format) => format.name === each.target)
   if (target === undefined) return `${who} sets ${each.target}, and this document declares no such format.`
   const theirs = (name: string): ColumnDeclaration | undefined =>
-    target.columns.find((column) => column.name === name)
+    Format.of(target).column(name)
 
   const sets = theirs(each.sets)
   if (sets === undefined) return `${who} sets ${each.target}.${each.sets}, and ${each.target} has no such column.`

@@ -7,6 +7,7 @@ import { derivedSelectSql } from './derived.ts'
 import type { RollupDeclaration } from './rollup.ts'
 import { filterConditionSql, undecidable } from './ddl.ts'
 import { quoteIdentifier } from './sqlText.ts'
+import { Format } from './format.ts'
 
 /* ------------------------------------------------------------- a rollup */
 
@@ -47,7 +48,7 @@ export function rollupQuerySql(
   const basis = periods.length === 1 ? row(periods[0] ?? '') : `COALESCE(${periods.map(row).join(', ')})`
   const period = each.period.truncate ? `substr(${basis}, 1, 7)` : basis
 
-  const figure = declaration.columns.find((column) => column.name === each.of)
+  const figure = Format.of(declaration).column(each.of)
   const money = figure?.type === 'money'
   // A derived figure is read off the rows its view's SQL makes (M29 U4,
   // D-335): the same `SELECT`, so the hours a rollup sums are the hours each
@@ -71,14 +72,14 @@ export function rollupQuerySql(
     let column: ColumnDeclaration | undefined
     let sql: string
     if (second === undefined) {
-      column = declaration.columns.find((one) => one.name === first)
+      column = Format.of(declaration).column(first)
       // A money column's figure is its minor units, which is what is empty.
       sql = row(column === undefined ? first : (storedColumnsOf(column)[0] ?? first))
     } else {
-      const link = declaration.columns.find((one) => one.name === first)
+      const link = Format.of(declaration).column(first)
       const target =
         link?.target === declaration.name ? declaration : neighbours.find((one) => one.name === link?.target)
-      column = target?.columns.find((one) => one.name === second)
+      column = Format.of(target)?.column(second)
       const alias = quoteIdentifier(`hop_${first}`)
       if (!joins.some((each) => each.includes(alias)) && target !== undefined) {
         joins.push(

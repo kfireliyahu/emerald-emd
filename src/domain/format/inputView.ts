@@ -22,6 +22,7 @@
 import { clockRange, parseClockWords, looksLikeClock } from './clock.ts'
 import type { ColumnDeclaration, FormatDeclaration } from './declaration.ts'
 import { coerceValue, companionKeyOf } from './row.ts'
+import { Format } from './format.ts'
 
 /** The saved view's kind that asks for rows rather than showing them. */
 export const INPUT_KIND = 'input'
@@ -107,7 +108,7 @@ export function defaultRefusal(column: ColumnDeclaration, held: unknown): string
 export function inputViewRefusals(declaration: FormatDeclaration, shape: InputShape): readonly string[] {
   const reasons: string[] = []
   const computed = computedNames(declaration)
-  const named = (name: string): ColumnDeclaration | undefined => declaration.columns.find((each) => each.name === name)
+  const named = (name: string): ColumnDeclaration | undefined => Format.of(declaration).column(name)
   const has = declaration.columns.map((each) => each.name).join(', ')
   const seen = new Set<string>()
   for (const field of shape.fields) {
@@ -145,7 +146,7 @@ export function inputDraft(
 ): Readonly<Record<string, string>> {
   const draft: Record<string, string> = {}
   for (const [name, held] of Object.entries(defaults)) {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     const text = oneValue(held)
     if (column === undefined || text === undefined) continue
     const companion = companionKeyOf(column)
@@ -179,7 +180,7 @@ export function heldExactly(
 ): Readonly<Record<string, string>> {
   const implied: Record<string, string> = {}
   for (const [name, held] of Object.entries(match ?? {})) {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     const one = Array.isArray(held) && held.length === 1 ? (held[0] as unknown) : held
     if (column === undefined) continue
     if (typeof one === 'boolean' && column.type === 'boolean') {

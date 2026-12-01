@@ -82,6 +82,7 @@ import {
 import { isLinkType, labelColumn, namingScope, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
 import { timeOfDayFraction } from './span.ts'
 import { SEEDED_UNITS, type UnitTable } from './unit.ts'
+import { Format } from './format.ts'
 
 /* ------------------------------------------------------------- what a cell is */
 
@@ -411,7 +412,7 @@ export function readingProblems(
     bound.set(each.key, (bound.get(each.key) ?? 0) + 1)
     // A separator splits a cell into members, which only several of a list has.
     if (each.separator !== undefined) {
-      const column = declaration.columns.find((one) => one.name === each.key)
+      const column = Format.of(declaration).column(each.key)
       if (each.separator === '') {
         problems.push({ key: each.key, message: `${each.key} is split by a separator with nothing in it. Name one, like a comma.` })
       } else if (column?.type !== 'enums' && column?.type !== 'links') {
@@ -625,7 +626,7 @@ export function headerProblems(
     return problems
   }
 
-  const link = declaration.columns.find((column) => column.name === header.link)
+  const link = Format.of(declaration).column(header.link)
   if (link === undefined || link.type !== 'link' || link.target !== header.format) {
     at(
       `${declaration.name} has no link called ${header.link} pointing at ${header.format}, so its ` +
@@ -1078,7 +1079,7 @@ export function guessReading(
     taken.add(key)
     // A list the file held as a list is split the way the file joined it.
     const separator = table.separators?.[index]
-    const type = declaration.columns.find((column) => column.name === key)?.type
+    const type = Format.of(declaration).column(key)?.type
     columns.push(
       separator !== undefined && (type === 'enums' || type === 'links') ? { index, key, separator } : { index, key },
     )
@@ -1108,7 +1109,7 @@ export function guessReading(
 
   const dateColumns = columns.filter(
     (each) =>
-      declaration.columns.find((column) => column.name === each.key)?.type === 'date',
+      Format.of(declaration).column(each.key)?.type === 'date',
   )
   const samples: string[] = []
   for (let line = headerRow + 1; line < table.rows.length && samples.length < 40; line += 1) {

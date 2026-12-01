@@ -47,6 +47,7 @@ import { err, ok, type Result } from '@/core/result.ts'
 
 import type { ColumnDeclaration, FormatDeclaration } from './declaration.ts'
 import type { StoredRow, StoredValue } from './row.ts'
+import { Format } from './format.ts'
 
 export type FoundGrain = 'MONTH' | 'DAY'
 
@@ -95,7 +96,7 @@ export function foundByRejection(
   if (column.type !== 'link') {
     return `${who} is found by ${foundByText(found)}, and only a link to one row is found — a ${column.type} is not.`
   }
-  const from = self.columns.find((each) => each.name === found.from)
+  const from = Format.of(self).column(found.from)
   if (from === undefined) {
     return `${who} is found by ${found.from}, and ${self.name} has no column called that.`
   }
@@ -103,7 +104,7 @@ export function foundByRejection(
     return `${who} is found by ${found.from}, which is a ${from.type}. A link is found by a day this row is about, so ${found.from} is a date.`
   }
   if (target === undefined) return undefined
-  const into = target.columns.find((each) => each.name === found.in)
+  const into = Format.of(target).column(found.in)
   if (into === undefined) {
     return `${who} is found by ${found.from} ${found.grain === 'DAY' ? 'on' : 'in'} ${target.name}.${found.in}, and ${target.name} has no column called that.`
   }
@@ -214,7 +215,7 @@ export function applyFinds(
 function refusalOf(finder: Finder, date: string, decided: Found): string {
   const { column, target, rows } = finder
   const found = column.foundBy
-  const into = target.columns.find((each) => each.name === found.in)
+  const into = Format.of(target).column(found.in)
   const shown = found.grain === 'DAY' ? date : date.slice(0, 7)
   const where =
     found.grain === 'DAY'
