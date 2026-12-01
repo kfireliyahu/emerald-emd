@@ -5456,6 +5456,16 @@ question: When an exact match or an edit's where finds no row, what does the ans
 answer: For each text, enum or link column held to one value that alone finds no row: up to five values it holds near the asked one, nearest first — equal once case, spacing, punctuation and symbols are gone; ending with it; holding it — both at a word's edge (U10 is never near U1); a link by the linked row's name. Then the `match` (that column alone) that finds them, or the `where` (other columns kept) that names the first. Columns that exclude everything only together, a miss with nothing near, and any `search` say what they said before. src/plugin/near.ts.
 state: live
 
+### D-663
+date: 2026-12-01
+milestone: M66
+scope: plugin
+title: A format's rows changed since a point — added, changed with the columns that changed, removed — are `formats since:`, an argument rather than a tool: `commit` reads the last git commit by a local `git show`, or a path names any earlier `.emd`; rows match by a unique column, the naming one first, and a format with none by whole rows
+question: How does a session learn which rows changed since its last commit or an earlier copy, rather than only when each format changed (D-462)?
+answer: `formats since:` — an argument of `formats`, not a new tool (the surface is the bill; `formats` already answers when). `since: commit` runs `git log -1` and `git show HEAD:./<file>` in the file's folder (src/plugin/git.ts; a local process, no remote, D-124 holds) and opens the bytes through the same gate and packs (openDocumentBytes); `since: <path>` opens any .emd. No git, no repository, no commit yet, the file never committed, or a document not on this machine: the answer says which and names the other way with the copies folder. Per format (src/plugin/tools/since.ts): rows added (with id), changed (each column was → is; a list as gained/lost; a long or multi-line text as the passage that changed, as D-660), removed; columns declared or dropped; a format declared since or gone. Rows match by the naming column when unique, else the first unique column both versions declare (a text document renews ids); an empty key and a format with no unique column match whole rows, so a change is one removed and one added, and the answer says so. Values compare as printed, a link by name, so encodings compare equal. Unchanged formats are one count; each list stops at 25.
+state: live
+affects: docs/plugin.md
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -20029,13 +20039,17 @@ report: M66 U3 built at 71f7576 on conversation-gaps. format_rows' 'No … rows 
 milestone: M66
 scope: plugin
 title: Rows changed since a point: since the last commit when the document is in git, otherwise since a copy a session names
-state: in_progress
+landed: 2026-12-01
+decision: D-663
+state: built
 brief: "To write a commit message or close a sitting, the session relied on its own memory of what it had touched. Emerald says when each format last changed (D-462) but not which rows.\n\nThe maintainer chose both: one read-only tool (or an argument of an existing one, whichever keeps the surface smaller; say which and why) that answers, per format, the rows added, changed (with the columns that changed, as a short before-and-after) and removed, between the document now and an earlier version. The earlier version is the last git commit when the document sits in a git repository (`git show HEAD:<path>`, run locally, no network, D-124), or any `.emd` the call names, such as one of Emerald's earlier copies. Rows are matched by each format's unique naming column, since a text document renews ids (say what happens for a format with none). No git, or the file not committed: the answer says so and names the other way.\n\nTests: added, changed and removed across two formats; a text and a bytes document; no repository; a format with no unique column. The answer scales with the changes, not the rows. Offline rule: running git is a local process; check the network tests still hold."
-files: "src/plugin/tools/changed.test.ts\nsrc/plugin/server.ts\nelectron/network.test.ts"
+files: "src/plugin/git.ts\nsrc/plugin/tools/since.ts\nsrc/plugin/tools/since.test.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/tools/partEdit.ts\nsrc/plugin/document.ts\nsrc/plugin/server.test.ts\ndocs/09-decision-log.md\ndocs/plugin.md"
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: conversation-gaps
+commit: 79bf87a
 paths: "src/plugin/tools/\nsrc/plugin/server.ts"
+report: M66 U4 built at 79bf87a on conversation-gaps. `since` on `formats` (not a new tool; ~300 chars of tool list, server.test's 61k limit holds): `commit` = the file's last git commit via local `git log`/`git show HEAD:./<file>` (src/plugin/git.ts, GIT_TERMINAL_PROMPT=0, works with git 2.24 — %ci, not %cs), or an absolute path of any earlier .emd. Per format: added (with id), changed (columns was → is; lists as added/removed; long text as the differing passage via partEdit's new differingPassage), removed; declaration column changes; formats new or gone. Keyed by the unique naming column, else first unique column; none → whole-row match (said in the answer). No git / no repo / no commit / never committed / non-local store each say so and name `since: <path>` with the copies folder. Tests: src/plugin/tools/since.test.ts (9: two formats in both encodings, git in both encodings, no repo, no commit, never committed, git missing via injected runner, unreadable copy, no-unique format, scaling with 120 rows); the server's zero-network test now also calls `formats since: commit`. Related suite 86 files/917 tests green, privacy, network, typecheck green. Live: memory.emd since commit 7cb6fa0 → nothing changed (correct); against 91638ab's copy → D-662 added, M66 U3/U4 changed with columns. ask-cold (engine, 6 runs): two flags, both the standing framing (finance pack named; planning file outside repos), nothing about `since`.
 
 ### M66 U5
 milestone: M66
