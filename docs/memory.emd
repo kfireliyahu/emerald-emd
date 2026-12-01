@@ -5724,6 +5724,16 @@ answer: No. Their bodies move out as plain functions of what they read (sheetDat
 state: live
 affects: src/ui/screens/FormatRows.tsx
 
+### D-726
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: A comment's names are checked against the code, the configuration and the live notes; a tag goes only where a script can take it out cleanly
+question: What counts as a true name in a comment, and how far does a script take milestone tags out?
+answer: scripts/lib/stale-names.mjs, run by docs:check, fails on a backticked camelCase or two-hump PascalCase identifier, a backticked .ts/.tsx/.mjs/.cjs/.js/.mts/.json/.md file name, or a docs/ src/ electron/ scripts/ hosts/ path in a comment of the tracked source under those four folders, unless code there, package.json, tsconfig.json, vite.config.ts or a note under docs/ (not archive/ or history/) spells it, the path exists or a file in its folder starts with it; a true name nothing spells goes in its ALLOWED, and a false one in a file the plugin ships waits in HELD for the next plugin release. Tags went wherever a pattern could take them (a refs-only parenthetical keeps its D-refs); the ~560 left in prose are the folder-by-folder judgment units'. Rejected: checking against code alone, failing on any tag, deleting tagged sentences.
+state: live
+affects: docs/conventions.md
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -5837,7 +5847,8 @@ location: src/data/repositories/categoryRepository.ts:135
 evidence: ' `undefined` clears, in the same shape as `setMonthlyTarget`' — no identifier `setMonthlyTarget` anywhere in src/electron/scripts code.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: the comparison to a setter that does not exist dropped (categoryRepository.ts). Caught by scripts/lib/stale-names.mjs from now on.
 
 ### CMT-16
 found_by: M67 U0
@@ -5848,7 +5859,8 @@ location: src/data/repositories/debtRepository.ts:181
 evidence: '`trackingColumns` writes both columns from the one union' — no such function; the pair is written inline from `edit.tracking` (debtRepository.ts:210).
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `debtColumns`, which writes both tracking columns from the one union.
 
 ### CMT-17
 found_by: M67 U0
@@ -5859,7 +5871,8 @@ location: src/data/repositories/debtRepository.ts:324
 evidence: 'Discovery goes through `insertPayment` with `isConfirmed: false`' — only `function insertPayments` (debtRepository.ts:1294) exists; discovery sets isConfirmed:false at :500 and :567.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `insertPayments`.
 
 ### CMT-18
 found_by: M67 U0
@@ -5870,7 +5883,8 @@ location: src/data/repositories/documentTemplateRepository.ts:442
 evidence: '// Already parsed — `parseObject` takes the JSON *string* the column holds' — no `parseObject` in code.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `objectOf` (cells.ts), which parses the column's JSON string.
 
 ### CMT-19
 found_by: M67 U0
@@ -5881,7 +5895,8 @@ location: src/data/packs/ledger/pack.ts:220
 evidence: 'a seed names it by the name, which is what `seededCategoryIds.json` maps.' — no file of that name in the repo.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `seededIds.json`.
 
 ### CMT-2
 found_by: M67 U0
@@ -5903,7 +5918,8 @@ location: src/domain/bankImport.ts:824
 evidence: 'and `classifyBankRow` already refuses to call one that.' — no such function in code.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `classifyRow`.
 
 ### CMT-21
 found_by: M67 U0
@@ -5914,7 +5930,8 @@ location: src/domain/savings.ts:944
 evidence: 'What each valued holding is worth, from `positionValuations` (D-186).' — no such identifier in code.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `holdingValuations`.
 
 ### CMT-22
 found_by: M67 U0
@@ -5925,7 +5942,8 @@ location: src/domain/statistics.ts:19
 evidence: '`NetTrend` already draws breaks for this reason (M3)' — no `NetTrend` component in src/ui.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: says a chart draws a break, with no component named.
 
 ### CMT-23
 found_by: M67 U0
@@ -5936,7 +5954,8 @@ location: src/ui/fixed/AmountHistory.tsx:13
 evidence: 'Bars rather than the line `NetTrend` draws' — no such component.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: "Bars rather than a line".
 
 ### CMT-24
 found_by: M67 U0
@@ -5947,7 +5966,8 @@ location: src/state/documentStore.ts:94
 evidence: PendingOpenBar is named only here and in src/ui/Notices.tsx:27, which says 'There used to be four independent bars — `DiskConflictBar`, `PendingOpenBar`...'.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: the user answers it in `Notices`; Notices.tsx's history names the old bars in words.
 
 ### CMT-25
 found_by: M67 U0
@@ -5958,7 +5978,8 @@ location: src/ui/funds/ReadReport.tsx:275; src/ui/paychecks/ReadSlip.tsx:275
 evidence: 'the whole of what U11 stores for a fund report, and `ReadStatement`'s `editReading` with a third noun.' — no `ReadStatement` component or `editReading` in code.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed in useReadFlow.ts, where the comment now lives: the clause naming `ReadStatement` dropped.
 
 ### CMT-26
 found_by: M67 U0
@@ -5969,7 +5990,8 @@ location: src/ui/theme/useTheme.ts:12
 evidence: '(see `applyThemeEarly`, called from the HTML head)' — no such function; `initTheme` (useTheme.ts:75) is called from src/main.tsx:7, and index.html mentions no theme.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: names `initTheme`, called from `main.tsx`.
 
 ### CMT-27
 found_by: M67 U0
@@ -5980,7 +6002,8 @@ location: src/data/importer/fundReportTemplate.ts:250; src/data/importer/payslip
 evidence: '(M16 U11 — `restateStatement` and `restateSlip` are this function for the other two documents)' — `restateSlip` and `restateReport` exist; `restateStatement` does not.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: fundReportTemplate.ts names `restateSlip`, payslipTemplate.ts `restateReport`. docs/mapping-templates.md still names `restateStatement` (a note, not a comment).
 
 ### CMT-28
 found_by: M67 U0
@@ -5991,7 +6014,8 @@ location: src/domain/model/templates.ts:4
 evidence: 'See docs/f17-mapping-templates.md and D-132' — the file is docs/mapping-templates.md.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Fixed: docs/mapping-templates.md.
 
 ### CMT-29
 found_by: M67 U0
@@ -6002,7 +6026,8 @@ location: src/domain (173), src/data (136), src/ui (49), importer (26), plugin (
 evidence: 'docs/f08-debts.md and docs/04-data-model.md's Debts section' — docs/ has no f08; it is docs/packs/ledger/f08-debts.md. Same for f01-f18.
 action: fix
 risk: None; a mechanical rewrite (or drop the pointer: most only say 'see the spec').
-state: open
+state: done
+outcome: Fixed by script: 407 docs/fNN, docs/05, 06 and 08 citations repointed at docs/packs/ledger/, f17 at docs/mapping-templates.md; citations of retired notes (f14, 03, 13, 06.5, the archived mockups) dropped. Migrations (.sql) and paycheck.format.md left as they are. conventions.md's paragraph rewritten.
 
 ### CMT-3
 found_by: M67 U0
@@ -6013,7 +6038,8 @@ location: src/plugin/server.test.ts:1000-1095 (88 comment lines)
 evidence: server.test.ts:1090-1092 '60k since M63 U1 (D-601): `export_format_rows`, a ... 61k since M66 U1 (D-660): `append`'; 38 'since M.. U..' entries in one file, 210 repo-wide. Every unit appends a line; nothing ever removes one.
 action: fix
 risk: None; git log holds the history of the budget constant.
-state: open
+state: done
+outcome: Cut to two lines: a new tool or parameter raises the budget in its commit; a description swelling is drift. The same changelog in parity.test.ts (the ledger ratchet) cut the same way.
 
 ### CMT-30
 found_by: M67 U0
@@ -6024,7 +6050,8 @@ location: src/plugin/tools/intake.ts:369
 evidence: "review.md went with the notes (scripts/docs-check.mjs:42, M40 U5, D-438); open review items are review_entry rows now. The comment points at a list that no longer exists for a known wrong (second sheet offers to supersede).\n\nAsked the maintainer: Is the second-sheet supersede issue a review_entry row today? If not, should it become one before the comment is cut? Ruled 2026-12-01 in the brief of M67 U12."
 action: maintainer
 risk: None for the comment; the known wrong itself may be unrecorded.
-state: open
+state: done
+outcome: No review_entry held it: written under M67 U12 (the second sheet offers to supersede), and the comment now says it is an open review entry. intake.test.ts's review.md mention dropped too.
 
 ### CMT-31
 found_by: M67 U0
@@ -6047,7 +6074,8 @@ location: scripts/docs-check.mjs:13, :42, :54, :107
 evidence: docs-check.mjs:107 '`status.md`, and all of them named it.'; :54 '`07-roadmap.md` was ...' — history of files that no longer exist, in the script every session runs.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: docs-check.mjs's header now says what it checks; status.md, 07-roadmap.md, review.md and M22 U2 narration gone.
 
 ### CMT-33
 found_by: M67 U0
@@ -6058,7 +6086,8 @@ location: src/demo (178 milestone-tag lines over 1,290 comment lines)
 evidence: e.g. src/demo/tour/rows.test.ts:11 'The tours as the demo reads them (M33 U3): the committed `.format.md` files,'
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Tags taken out of src/demo by the same script as the rest (parentheticals, beside a D-ref, after a dash); tags left in prose are U13-U16's.
 
 ### CMT-34
 found_by: M67 U0
@@ -6105,7 +6134,8 @@ location: src/ui (1,307 comment lines with an M.. U../F.. tag, 1,296 with a D- r
 evidence: "FormatRows.tsx:460-462 '// How each column is filled in on the entry page (M26 U6).\\n chosen: entryInputs(db, declaration.name),\\n // The columns its header line takes beyond their type's (M35 U2, D-401).' — the comment restates the call it sits on and adds a tag git blame already has.\n\nAsked the maintainer: Drop M/U/F tags from code comments entirely (git blame and the unit rows have them), keeping a bare D- tag only where code obeys a non-obvious decision? Ruled 2026-12-01 in the brief of M67 U12."
 action: fix
 risk: None.
-state: open
+state: done
+outcome: Tags taken out of ~4,200 comment lines in ~920 files where a pattern could (a refs-only parenthetical keeps its D-refs). ~560 lines keep a tag in running prose (since M28 F10...), for U13-U16. The plugin's shipped files (hosts/claude/mod, hooks .mjs) wait for its next release (Later U-plugin-comments).
 
 ### CMT-5
 found_by: M67 U0
@@ -9239,6 +9269,14 @@ should: Every word is Hebrew but the document's own names; the fund chart's key 
 state: open
 opened_on: 2026-11-26
 
+### Read a workbook whose two sheets are two different statements onto a format: read the first sheet, then the second (src/plugin/tools/intake/file.ts, loadFile).
+unit: M67 U12
+should: The second sheet reads as new rows beside the first sheet's.
+breaks: It offers to supersede the first sheet's rows: the hash is of the whole file and the table is of one sheet (D-226). Known and unfixed; the comment pointed at the retired review.md, and no review_entry row held it until M67 U12 (CMT-30).
+not_tried: Not tried; recorded from the comment in loadFile.
+state: open
+opened_on: 2026-12-01
+
 ### Restart the Claude desktop app, open a new Code-tab session here and ask to see what is ready in docs/memory.emd. Read the copy bar's last line, then press Float (or Full screen) if it is there, scroll the chat, and press Back in the chat.
 unit: Later T-pip
 should: The line says which display modes the Code tab offers. Where it offers pip, Float puts the board in a small window that stays while the conversation scrolls, and Back in the chat returns it at its height. Wrong: a Float button that does nothing, or a board that keeps growing or jumping while floating.
@@ -9336,6 +9374,16 @@ why: M54 U6 found the same commands under two names and two casings (New / New d
 kind: style
 scope: shell
 decided_by: ["D-531"]
+state: live
+
+### A comment says what the code cannot
+statement: A comment says what the code cannot — why this and not the obvious way, a trap, a unit or a locale — in the fewest lines that hold it; never what a session did, what the code used to be, or an argument a decision row already makes.
+why: Comments were about 23% of the code's bytes, and 15 of 25 claims the survey checked were false: a name renamed away, a note moved, a changelog every unit appended to and none read. A comment nothing compiles goes on being read as current after it stops being true. A milestone or unit tag is git blame's and the unit row's, so a bare D-xxx stays only where code obeys a decision a reader would not guess. docs:check fails on a backticked name or a path a comment gives that nothing in the code, the configuration or the notes spells.
+kind: style
+scope: practice
+decided_by: ["D-668","D-726"]
+enforced_by: scripts/lib/stale-names.mjs, scripts/docs-check.mjs
+always: true
 state: live
 
 ### A component is one file
@@ -12615,6 +12663,14 @@ started: 2026-11-17
 branch: main
 commit: f1a5b08
 report: Built at f1a5b08. A field of an input view is now sized by dragging its edge on the dashboard block and on the form's page, and arrange_views kind:input takes widths. The maintainer chose the form's own width over the table's (asked 2026-11-17). Kept in the view's address (width:<column>=<px>), so no migration; a text document carries it. Fixed along the way: the block's typed draft was cleared by any write that re-read the declaration (now reset only when what a row starts at changes). Verified: 3 new tests in inputView.test.ts, full suite 5757 passing, and in the dev app on a probe document — arrows widened Merchant 240→320 and saved it in the address, Delete reset it, typed text survived a resize, the page drew the width the block set. Not tried by the maintainer on his own document.
+
+### Later U-plugin-comments
+milestone: Later
+scope: practice
+title: The plugin's shipped files get U12's comment pass with its next release
+state: planned
+brief: M67 U12 left hosts/claude/mod/*.ts(x) and hosts/claude/hooks/*.mjs as they were, because a change to a file the plugin ships is a plugin release (hosts/claude/plugin.test.ts digest). With the next plugin release: fix the false `project.test.ts` in hosts/claude/mod/project.ts (it is mod.test.ts) and empty HELD in scripts/lib/stale-names.mjs, and take the milestone tags out of those files' comments the way U12 did (a refs-only parenthetical keeps its D-refs).
+files: scripts/lib/stale-names.mjs hosts/claude/mod/project.ts
 
 ### Later U-screens-hold-Format
 milestone: Later
@@ -18547,15 +18603,18 @@ report: "M67 U11 built on m67-cleanup (work 076db1f..9138b3f, 8 commits). No dec
 milestone: M67
 scope: practice
 title: Comments, the mechanical part: false names fixed, moved paths, milestone and unit tags, and a check that keeps them true
-decision: D-668
-state: in_progress
+landed: 2026-12-01
+decision: D-726
+state: built
 brief: "D-668, step 1 of 2: what a script can do. Findings: `format_rows finding match:{ref:[CMT-3, CMT-4, CMT-15, CMT-16, CMT-17, CMT-18, CMT-19, CMT-20, CMT-21, CMT-22, CMT-23, CMT-24, CMT-25, CMT-26, CMT-27, CMT-28, CMT-29, CMT-30, CMT-32, CMT-33]}`.\n\n(1) A stale-name check in `npm run docs:check`: a backticked identifier or a path in a comment that names nothing in the code or the repo fails the check (the survey's finder found the false ones in a second; start from it, and tune it until the current tree passes only after the fixes). (2) Fix every false comment it finds (CMT-15 to CMT-28), and the 387 `docs/fNN` paths that moved to docs/packs/ledger/ (CMT-29). The comment naming the gone review.md (CMT-30): check whether the second-sheet supersede issue is a review_entry row; if not, write one, then fix the comment. (3) Milestone, unit and follow-up tags (`M54 U6`, `F12`) leave code comments; a bare `D-xxx` stays where code obeys a non-obvious decision (CMT-4, CMT-33). The test changelog in server.test.ts goes (CMT-3), and script headers stop narrating removed notes (CMT-32). (4) Write the rule row: *A comment says what the code cannot — why this and not the obvious way, a trap, a unit or a locale — in the fewest lines that hold it; never what a session did, what the code used to be, or an argument a decision row already makes*, with why, this unit's decision in `decided_by`, and the check in `enforced_by`; mark it `always` and run `npm run docs:check -- --write`.\n\nMechanical only: no judgment cuts here, so the diff reads quickly. Each finding taken: state `done` with an `outcome`."
-files: "scripts/docs-check.mjs\nsrc/plugin/server.test.ts"
+files: "scripts/lib/stale-names.mjs\nscripts/docs-check.mjs\nsrc/plugin/server.test.ts\nsrc/parity.test.ts\ndocs/conventions.md\ndocs/09-decision-log.md\n(comments in ~920 files under src/, electron/, scripts/, hosts/)"
 blocks: ["M67 U11"]
 taken_by: run-milestone driver 3
 started: 2026-12-01
 branch: m67-cleanup
+commit: 557819e
 paths: "src/\nelectron/\nscripts/\nscripts/docs-check.mjs"
+report: 557819e; docs:check green after the landing. Added scripts/lib/stale-names.mjs, called from docs:check (checkCommentNames; `node scripts/lib/stale-names.mjs` lists every hit). It fails on a backticked camelCase/two-hump PascalCase identifier, a backticked .ts/.tsx/.mjs/.cjs/.js/.mts/.json/.md file name, or a docs|src|electron|scripts|hosts/ path in a comment of the tracked source under src/ electron/ scripts/ hosts/, unless code there, package.json, tsconfig.json, vite.config.ts or a docs/ note (not archive/history) spells it, the path exists, or a file in its folder starts with it (docs/packs/ledger/f06); ALLOWED holds true names nothing spells, HELD false ones in plugin-shipped files. Fixed: CMT-15..28 and ~40 more false names (seededIds.json, debtColumns, insertPayments, objectOf, classifyRow, holdingValuations, initTheme, restateSlip/restateReport...), 407 docs/fNN|05|06|08 paths to docs/packs/ledger/, f17 to docs/mapping-templates.md, retired notes (f14, 03, 13, 06.5, 22 mockup paths) dropped. CMT-30: no review_entry held the second-sheet supersede; written, comment repointed. Tags out of ~4,200 comment lines in ~920 files by script (refs-only parenthetical keeps its D-refs; tag before a D-ref or after a dash goes); ~560 prose tags (since M28 F10...) left for U13-U16. CMT-3: server.test.ts changelog cut; parity.test.ts's identical count changelog cut too. CMT-32: docs-check header and notes stop narrating removed files. conventions.md's docs/fNN paragraph rewritten. D-726. Full suite: 6334 passed, 1 failed (hosts/claude/plugin.test.ts digest) until I reverted the comment edits in the 12 files the plugin ships; hosts/claude then passes. Left: plugin-shipped files (follow-up unit); docs/mapping-templates.md still names restateStatement, which does not exist. Nothing for the maintainer to look at.
 
 ### M67 U13
 milestone: M67

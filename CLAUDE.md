@@ -181,6 +181,7 @@ marked `always`. The rest are a query, and it is cheaper than a read:
 - **all of them** — `format_rows rule match:{state:live} columns:[statement, kind, scope] limit:100`
 
 <!-- rules: the rule rows marked always, rendered by `npm run docs:check -- --write`; docs:check fails when they differ -->
+- **A comment says what the code cannot — why this and not the obvious way, a trap, a unit or a locale — in the fewest lines that hold it; never what a session did, what the code used to be, or an argument a decision row already makes.** (D-668, D-726) — `scripts/lib/stale-names.mjs, scripts/docs-check.mjs`
 - **A diff on `docs/memory.emd` is somebody's write, never your debris: commit it or ask.** — `scripts/guard-memory-emd.mjs`
 - **A change to a ledger format or an engine table carries a document made before it forward with its rows, and the unit that makes the change carries the test.** (D-276, D-443, D-576)
 - **What a model may produce is a mapping, a position or a declaration — never a value, and never a program.** (D-132, D-137)
