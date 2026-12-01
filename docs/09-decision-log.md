@@ -549,6 +549,12 @@ written out here.
 | D-661 | 2026-12-01 | A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too | M66 |
 | D-662 | 2026-12-01 | A `match` or `where` that finds nothing names, for each column that alone excludes every row, up to five values it holds near the one asked — the same after spacing and punctuation, ending with it, or holding it as a whole word — and the call that finds them; never an edit distance | M66 |
 | D-663 | 2026-12-01 | A format's rows changed since a point — added, changed with the columns that changed, removed — are `formats since:`, an argument rather than a tool: `commit` reads the last git commit by a local `git show`, or a path names any earlier `.emd`; rows match by a unique column, the naming one first, and a format with none by whole rows | M66 |
+| D-664 | 2026-12-01 | History moves out of docs/memory.emd into a second document committed beside it, docs/memory-archive.emd, which start_here and the hooks never read and every checkout, worktree and cloud session still has | M67 |
+| D-665 | 2026-12-01 | The decision log keeps its entries and drops its index: the decision rows are the index, and docs:check reads them | M67 |
+| D-666 | 2026-12-01 | A milestone runs on its own branch, cut from main or from the milestone it builds on; units land there, no session pushes or touches main, and the maintainer merges | M67 |
+| D-667 | 2026-12-01 | An object where a concept’s data and its operations travel together — a plugin Document, a Format, one object per column type — and plain functions everywhere else; repositories stay named functions taking the Database first | M67 |
+| D-668 | 2026-12-01 | A comment says what the code cannot, in the fewest lines; a check keeps the names comments cite true; the cut is a script, then judgment on the heaviest 100 files and the long preambles, then the rule as each file is next touched | M67 |
+| D-669 | 2026-12-01 | Every milestone ends with a pass over what it changed — dead code, repeated helpers, comments, its own stale rows, leftovers — before the maintainer closes it, so drift is caught each time | M67 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1099,6 +1105,42 @@ answer scales with the changes: unchanged formats are one count, and each list s
 **Rejected.** A tool of its own (`changed_rows`): a name and a description for what is the same
 question `formats` answers about time. Matching by id: a text document renews them. A per-row
 timestamp: D-462 rejected it. Reading git's objects without git: a second implementation of git.
+
+## D-664 · 2026-12-01 · History moves out of docs/memory.emd into a second document committed beside it, docs/memory-archive.emd, which start_here and the hooks never read and every checkout, worktree and cloud session still has <a id="d-664"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). About 1.2 MB of the 3 MB project-notes document is history (closed milestones’ unit briefs and reports, applied inbox bodies, settled review entries, M45’s findings). Where does it go: the private docs/archive as M64’s decisions went, a committed second document, or nowhere?
+
+**Decision.** A second document, docs/memory-archive.emd, stored as text and committed beside docs/memory.emd: what moved is found by the same ref with format_rows on the archive’s path, start_here and the hooks never open it, and the move repeats when a milestone closes. Decision rows stay in docs/memory.emd. Rejected: the private docs/archive (cloud sessions and worktrees lose it) and keeping everything (every session pays for history it never reads). The maintainer, 2026-12-01 (M67 survey, decision 1).
+
+## D-665 · 2026-12-01 · The decision log keeps its entries and drops its index: the decision rows are the index, and docs:check reads them <a id="d-665"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). The decision log’s index table repeats every decision row line for line (about 525 lines). Keep it?
+
+**Decision.** No. The rows answer it (format_rows decision search:…, order:date), and docs:check fails when a ## D-xxx entry has no row by reading the rows rather than the index. The entries stay, never edited. The maintainer, 2026-12-01 (M67 survey, decision 10).
+
+## D-666 · 2026-12-01 · A milestone runs on its own branch, cut from main or from the milestone it builds on; units land there, no session pushes or touches main, and the maintainer merges <a id="d-666"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). M57, M64, M65 and M66 each ran on a branch of their own while closing-pass and run-milestone still said to commit and push to main, so every driver overrode them by hand. Is a branch per milestone the rule?
+
+**Decision.** Yes. The skills say so, a worktree child is handed the main document’s absolute path outright, and landing a worktree child is one script (M67 U5). The maintainer, 2026-12-01 (M67 survey, decision 12).
+
+## D-667 · 2026-12-01 · An object where a concept’s data and its operations travel together — a plugin Document, a Format, one object per column type — and plain functions everywhere else; repositories stay named functions taking the Database first <a id="d-667"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). The maintainer asked for object-oriented code; a live rule said domain logic is plain exported functions, not classes. Where should objects be?
+
+**Decision.** Where a concept’s data and operations already travel together by convention: a plugin Document opened once per call (instead of path threaded through every function), a Format wrapping a declaration (replacing 131 copies of a column lookup), and one object per column type (gathering the type switches spread over 11 files). Repositories and the rest of the domain stay functions; the rule Plain functions is reworded to say when each is right. Rejected: classes throughout (renames 524 functions for little gain) and no objects at all. The maintainer, 2026-12-01 (M67 survey, decision 6).
+
+## D-668 · 2026-12-01 · A comment says what the code cannot, in the fewest lines; a check keeps the names comments cite true; the cut is a script, then judgment on the heaviest 100 files and the long preambles, then the rule as each file is next touched <a id="d-668"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). Comments are about 23% of the code’s bytes and 15 of 25 checked claims were false. How much of a pass?
+
+**Decision.** A script first: false names fixed, the 387 moved docs/fNN paths, milestone and unit tags dropped (a bare D-xxx stays), and a stale-name check in docs:check. Then judgment only where the weight is: the 100 heaviest files (49% of the 52,141 comment lines) and every preamble over 8 lines (3 in a test), in four sessions by folder. Everything else under the rule as it is next touched. Rejected: reading every comment now (about 30 sessions). The maintainer, 2026-12-01 (M67 survey, decision 5, made cheaper).
+
+## D-669 · 2026-12-01 · Every milestone ends with a pass over what it changed — dead code, repeated helpers, comments, its own stale rows, leftovers — before the maintainer closes it, so drift is caught each time <a id="d-669"></a>
+
+**Context.** M67, planned from five read-only surveys (M67 U0). How does drift stop building up to a survey of 139 findings?
+
+**Decision.** An end-of-milestone pass, a skill run-milestone calls before saying a milestone is built, scoped to the milestone’s diff and its rows: plain faults fixed in the pass, anything that changes what a person or tool can do listed for the maintainer, then the archive step. Rejected: a survey every fifth milestone (later, wider and colder). The maintainer, 2026-12-01.
 
 ## Related
 

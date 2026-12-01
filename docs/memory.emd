@@ -5466,6 +5466,60 @@ answer: `formats since:` — an argument of `formats`, not a new tool (the surfa
 state: live
 affects: docs/plugin.md
 
+### D-664
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: History moves out of docs/memory.emd into a second document committed beside it, docs/memory-archive.emd, which start_here and the hooks never read and every checkout, worktree and cloud session still has
+question: About 1.2 MB of the 3 MB project-notes document is history (closed milestones’ unit briefs and reports, applied inbox bodies, settled review entries, M45’s findings). Where does it go: the private docs/archive as M64’s decisions went, a committed second document, or nowhere?
+answer: A second document, docs/memory-archive.emd, stored as text and committed beside docs/memory.emd: what moved is found by the same ref with format_rows on the archive’s path, start_here and the hooks never open it, and the move repeats when a milestone closes. Decision rows stay in docs/memory.emd. Rejected: the private docs/archive (cloud sessions and worktrees lose it) and keeping everything (every session pays for history it never reads). The maintainer, 2026-12-01 (M67 survey, decision 1).
+state: live
+
+### D-665
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: The decision log keeps its entries and drops its index: the decision rows are the index, and docs:check reads them
+question: The decision log’s index table repeats every decision row line for line (about 525 lines). Keep it?
+answer: No. The rows answer it (format_rows decision search:…, order:date), and docs:check fails when a ## D-xxx entry has no row by reading the rows rather than the index. The entries stay, never edited. The maintainer, 2026-12-01 (M67 survey, decision 10).
+state: live
+
+### D-666
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: A milestone runs on its own branch, cut from main or from the milestone it builds on; units land there, no session pushes or touches main, and the maintainer merges
+question: M57, M64, M65 and M66 each ran on a branch of their own while closing-pass and run-milestone still said to commit and push to main, so every driver overrode them by hand. Is a branch per milestone the rule?
+answer: Yes. The skills say so, a worktree child is handed the main document’s absolute path outright, and landing a worktree child is one script (M67 U5). The maintainer, 2026-12-01 (M67 survey, decision 12).
+state: live
+
+### D-667
+date: 2026-12-01
+milestone: M67
+scope: engine
+title: An object where a concept’s data and its operations travel together — a plugin Document, a Format, one object per column type — and plain functions everywhere else; repositories stay named functions taking the Database first
+question: The maintainer asked for object-oriented code; a live rule said domain logic is plain exported functions, not classes. Where should objects be?
+answer: Where a concept’s data and operations already travel together by convention: a plugin Document opened once per call (instead of path threaded through every function), a Format wrapping a declaration (replacing 131 copies of a column lookup), and one object per column type (gathering the type switches spread over 11 files). Repositories and the rest of the domain stay functions; the rule Plain functions is reworded to say when each is right. Rejected: classes throughout (renames 524 functions for little gain) and no objects at all. The maintainer, 2026-12-01 (M67 survey, decision 6).
+state: live
+
+### D-668
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: A comment says what the code cannot, in the fewest lines; a check keeps the names comments cite true; the cut is a script, then judgment on the heaviest 100 files and the long preambles, then the rule as each file is next touched
+question: Comments are about 23% of the code’s bytes and 15 of 25 checked claims were false. How much of a pass?
+answer: A script first: false names fixed, the 387 moved docs/fNN paths, milestone and unit tags dropped (a bare D-xxx stays), and a stale-name check in docs:check. Then judgment only where the weight is: the 100 heaviest files (49% of the 52,141 comment lines) and every preamble over 8 lines (3 in a test), in four sessions by folder. Everything else under the rule as it is next touched. Rejected: reading every comment now (about 30 sessions). The maintainer, 2026-12-01 (M67 survey, decision 5, made cheaper).
+state: live
+
+### D-669
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: Every milestone ends with a pass over what it changed — dead code, repeated helpers, comments, its own stale rows, leftovers — before the maintainer closes it, so drift is caught each time
+question: How does drift stop building up to a survey of 139 findings?
+answer: An end-of-milestone pass, a skill run-milestone calls before saying a milestone is built, scoped to the milestone’s diff and its rows: plain faults fixed in the pass, anything that changes what a person or tool can do listed for the maintainer, then the archive step. Rejected: a survey every fifth milestone (later, wider and colder). The maintainer, 2026-12-01.
+state: live
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -5486,12 +5540,12 @@ The queries: U2 `format_rows finding match:{action:delete, state:open}`; U3 `for
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ref | text |  |  |  | yes | yes |  |  |  | S-001 onward; a later session names the row by it, since a text document renews ids on every write. |
 | found_by | link | unit |  |  | yes | no |  |  |  | The unit whose survey found it (M45 U1). |
-| kind | enum |  |  |  | yes | no | dead, duplicated, retired, bad |  |  | dead: nothing imports or reads it; duplicated: two implementations of one job; retired: it serves a decision that no longer holds; bad: a type hole, a swallowed error, a stale comment. |
-| area | enum |  |  |  | yes | no | core, domain, engine, data, importer, storage, ui, plugin, electron, scripts, demo, frame, deps, css, fixtures |  |  | Where it lives, so a session takes a batch of one area at a time. |
+| kind | enum |  |  |  | yes | no | dead, duplicated, retired, bad, structure, good, bloat, stale, leftover, slow, gap |  |  | dead: nothing imports or reads it; duplicated: two implementations of one job; retired: it serves a decision that no longer holds; bad: a type hole, a swallowed error, a stale comment. |
+| area | enum |  |  |  | yes | no | core, domain, engine, data, importer, storage, ui, plugin, electron, scripts, demo, frame, deps, css, fixtures, memory, docs, git, tooling, ci, hooks, skills |  |  | Where it lives, so a session takes a batch of one area at a time. |
 | title | text |  |  |  | yes | no |  |  |  | What it is, in a line. |
 | location | text |  |  |  | yes | no |  |  |  | Exact paths, with line numbers and symbol names — every twin of a duplicate. |
 | evidence | text |  |  |  | yes | no |  |  |  | Why it is what kind says: no importer (and how that was checked), the decision that retired it, the twin's path and how the bodies differ. |
-| action | enum |  |  |  | yes | no | delete, merge, fix, maintainer |  |  | delete and the retired code go to M45 U2; merge and fix go to M45 U3; maintainer is the maintainer's to rule on first — removing it would change what a person or a tool can do. |
+| action | enum |  |  |  | yes | no | delete, merge, fix, maintainer, split, archive, new |  |  | delete and the retired code go to M45 U2; merge and fix go to M45 U3; maintainer is the maintainer's to rule on first — removing it would change what a person or a tool can do. |
 | into | text |  |  |  | no | no |  |  |  | For a merge, the path and symbol that should own the job; for a fix, what the fix is. |
 | risk | text |  |  |  | yes | no |  |  |  | What reaches it: a screen, a tool, a test, a person's document — and what to run after the change. |
 | state | enum |  |  |  | yes | no | open, done, kept |  |  | open until the unit that takes it lands; done when it did; kept when it should not be done, with outcome saying why. |
@@ -5503,6 +5557,1579 @@ The queries: U2 `format_rows finding match:{action:delete, state:open}`; U3 `for
 | outcome is required when state is kept | A finding left alone says why. |
 
 ## rows
+
+### CMT-1
+found_by: M67 U0
+kind: bad
+area: domain
+title: Comments are half the domain folder
+location: src/domain/*.ts and src/domain/model/*.ts (54 non-test files)
+evidence: "41.9% of non-test lines and 50.2% of non-blank characters are comment; model/savings.ts 71%, model/funds.ts 67%, model/statistics.ts 65%, debt.ts 543 comment lines over 925 code. Preambles retell how the milestone was built: debt.ts:6-9 'Written and tested before a screen or a table exists, exactly as M2 opened with the rules engine, M3 with the paycheck figures, M4 with the fixed-expense detector...'.\n\nAsked the maintainer: Is a cap of ~8 lines on a file preamble (what the module is, its invariants) acceptable, with the argument moved to the decision rows it already cites? Ruled 2026-12-01 in the brief of M67 U13."
+action: fix
+risk: Low for behaviour (comments only); the real risk is cutting a why that holds a real-document lesson. Keep one sentence plus the D- tag for each.
+state: open
+
+### CMT-10
+found_by: M67 U0
+kind: bad
+area: plugin
+title: Test-file preambles retell the unit
+location: src/plugin/tools/intake.test.ts:1-21; src/plugin/noSql.test.ts:1-30; src/plugin/annotations.test.ts:1-22
+evidence: "intake.test.ts:11-13 'which U5 shipped without, and said so in `review.md`: *\"no `.xlsx` has been through it at all\"*. `typed-cells.xlsx` is the pack's own synthetic card statement'. 1,352 preamble lines over test files; 41 test files open with 10+ comment lines; src/parity.test.ts 74.\n\nAsked the maintainer: Cap a test file's preamble at ~3 lines (what it covers, which fixture), with the rest in the it() names? Ruled 2026-12-01 in the brief of M67 U15."
+action: fix
+risk: None; the describe/it names carry what the test proves.
+state: open
+
+### CMT-11
+found_by: M67 U0
+kind: bad
+area: data
+title: Test-file preambles retell the unit
+location: src/data/storage/encoding.test.ts:1-12; src/data/db/migrations.test.ts:1-23; src/data/repositories/formatRowRepository.test.ts:1-12
+evidence: encoding.test.ts:2 '**U6 against the only real document the engine has** — M22 U6, D-246. ... U4 proved the serializer round-trips; what is proved here is the *file*'
+action: fix
+risk: None.
+state: open
+
+### CMT-12
+found_by: M67 U0
+kind: bad
+area: engine
+title: Long doc-comments on one-line constants
+location: src/domain/format/declaration.ts:312 (81 lines over COLUMN_TYPES), view.ts:2119 (21 over SAVED_KINDS), view.ts:57, unit.ts:178
+evidence: 326 places where a 12+ line doc-comment sits on a declaration of 10 lines or fewer, 5,391 doc lines in all (domain 1,665, data 1,628, ui 1,562). A per-member list of what each enum value means is fine; the narrative around it is not.
+action: fix
+risk: Low.
+state: open
+
+### CMT-13
+found_by: M67 U0
+kind: bad
+area: electron
+title: Shell comments carry the decision trail
+location: electron/bridge.ts:733-748; electron/main.ts (343 comment lines); electron/menu.ts:44
+evidence: bridge.ts:741-743 '(M48 U4, D-470, amending D-455: the first big write of a session left one in a project folder that was a git repository)'. 35% of electron lines are comment.
+action: fix
+risk: Low; the security reasons in main.ts (CSP, network) must stay.
+state: open
+
+### CMT-14
+found_by: M67 U0
+kind: bad
+area: importer
+title: Measured thresholds wrapped in a story
+location: src/data/importer/pdfText.ts:158-186 (29 lines over `const PANEL_GAP = 8`); pdfText.ts 405 comment / 461 code; glyphOrder.ts 68% comment
+evidence: pdfText.ts:169-170 'That is not a hypothetical: it is what the first real payslip did'. The why (panel boundary = wide gap followed by a word; 85% of gaps < 8.3, panels 13-55) earns its place and fits in ~8 lines.
+action: fix
+risk: Medium: this is the kind of comment that holds a real-document lesson; trim, never cut.
+state: open
+
+### CMT-15
+found_by: M67 U0
+kind: bad
+area: data
+title: False: names `setMonthlyTarget`, which does not exist
+location: src/data/repositories/categoryRepository.ts:135
+evidence: ' `undefined` clears, in the same shape as `setMonthlyTarget`' — no identifier `setMonthlyTarget` anywhere in src/electron/scripts code.
+action: fix
+risk: None.
+state: open
+
+### CMT-16
+found_by: M67 U0
+kind: bad
+area: data
+title: False: names `trackingColumns`, which does not exist
+location: src/data/repositories/debtRepository.ts:181
+evidence: '`trackingColumns` writes both columns from the one union' — no such function; the pair is written inline from `edit.tracking` (debtRepository.ts:210).
+action: fix
+risk: None.
+state: open
+
+### CMT-17
+found_by: M67 U0
+kind: bad
+area: data
+title: False: names `insertPayment`; the function is `insertPayments`
+location: src/data/repositories/debtRepository.ts:324
+evidence: 'Discovery goes through `insertPayment` with `isConfirmed: false`' — only `function insertPayments` (debtRepository.ts:1294) exists; discovery sets isConfirmed:false at :500 and :567.
+action: fix
+risk: None.
+state: open
+
+### CMT-18
+found_by: M67 U0
+kind: bad
+area: data
+title: False: names `parseObject`, which does not exist
+location: src/data/repositories/documentTemplateRepository.ts:442
+evidence: '// Already parsed — `parseObject` takes the JSON *string* the column holds' — no `parseObject` in code.
+action: fix
+risk: None.
+state: open
+
+### CMT-19
+found_by: M67 U0
+kind: bad
+area: data
+title: False: names `seededCategoryIds.json`, which does not exist
+location: src/data/packs/ledger/pack.ts:220
+evidence: 'a seed names it by the name, which is what `seededCategoryIds.json` maps.' — no file of that name in the repo.
+action: fix
+risk: None.
+state: open
+
+### CMT-2
+found_by: M67 U0
+kind: bad
+area: engine
+title: Engine file preambles argue the decision log again
+location: src/domain/format/aggregate.ts:1-111, document.ts:1-86, unit.ts:1-86, reconcile.ts:1-78, proposal.ts:1-71, declaration.ts (710 comment lines)
+evidence: aggregate.ts:7-11 'the whole of what D-209 permitted was stateless and within-row. **D-210 moved the line after a real domain needed a sum across a join**'; aggregate.ts:40 'So there are three states again (D-149), for the tenth time'. 35% of engine characters are comment; preambles alone are 13,516 lines across the repo.
+action: fix
+risk: Low; engine invariants (one hop, unchecked over a skipped row, computed on read) must survive as one line each.
+state: open
+
+### CMT-20
+found_by: M67 U0
+kind: bad
+area: domain
+title: False: names `classifyBankRow`, which does not exist
+location: src/domain/bankImport.ts:824
+evidence: 'and `classifyBankRow` already refuses to call one that.' — no such function in code.
+action: fix
+risk: None.
+state: open
+
+### CMT-21
+found_by: M67 U0
+kind: bad
+area: domain
+title: False: names `positionValuations`, which does not exist
+location: src/domain/savings.ts:944
+evidence: 'What each valued holding is worth, from `positionValuations` (D-186).' — no such identifier in code.
+action: fix
+risk: None.
+state: open
+
+### CMT-22
+found_by: M67 U0
+kind: bad
+area: domain
+title: False: `NetTrend` 'already draws breaks' — there is no NetTrend
+location: src/domain/statistics.ts:19
+evidence: '`NetTrend` already draws breaks for this reason (M3)' — no `NetTrend` component in src/ui.
+action: fix
+risk: None.
+state: open
+
+### CMT-23
+found_by: M67 U0
+kind: bad
+area: ui
+title: False: 'the line `NetTrend` draws' — there is no NetTrend
+location: src/ui/fixed/AmountHistory.tsx:13
+evidence: 'Bars rather than the line `NetTrend` draws' — no such component.
+action: fix
+risk: None.
+state: open
+
+### CMT-24
+found_by: M67 U0
+kind: bad
+area: ui
+title: False: 'The user answers it in `PendingOpenBar`' — merged away
+location: src/state/documentStore.ts:94
+evidence: PendingOpenBar is named only here and in src/ui/Notices.tsx:27, which says 'There used to be four independent bars — `DiskConflictBar`, `PendingOpenBar`...'.
+action: fix
+risk: None.
+state: open
+
+### CMT-25
+found_by: M67 U0
+kind: bad
+area: ui
+title: False: '`ReadStatement`'s `editReading`' — neither exists
+location: src/ui/funds/ReadReport.tsx:275; src/ui/paychecks/ReadSlip.tsx:275
+evidence: 'the whole of what U11 stores for a fund report, and `ReadStatement`'s `editReading` with a third noun.' — no `ReadStatement` component or `editReading` in code.
+action: fix
+risk: None.
+state: open
+
+### CMT-26
+found_by: M67 U0
+kind: bad
+area: ui
+title: False: `applyThemeEarly` 'called from the HTML head'
+location: src/ui/theme/useTheme.ts:12
+evidence: '(see `applyThemeEarly`, called from the HTML head)' — no such function; `initTheme` (useTheme.ts:75) is called from src/main.tsx:7, and index.html mentions no theme.
+action: fix
+risk: None.
+state: open
+
+### CMT-27
+found_by: M67 U0
+kind: bad
+area: importer
+title: False: `restateStatement` 'is the same function' — it does not exist
+location: src/data/importer/fundReportTemplate.ts:250; src/data/importer/payslipTemplate.ts:264
+evidence: '(M16 U11 — `restateStatement` and `restateSlip` are this function for the other two documents)' — `restateSlip` and `restateReport` exist; `restateStatement` does not.
+action: fix
+risk: None.
+state: open
+
+### CMT-28
+found_by: M67 U0
+kind: bad
+area: domain
+title: False: points at docs/f17-mapping-templates.md, now docs/mapping-templates.md
+location: src/domain/model/templates.ts:4
+evidence: 'See docs/f17-mapping-templates.md and D-132' — the file is docs/mapping-templates.md.
+action: fix
+risk: None.
+state: open
+
+### CMT-29
+found_by: M67 U0
+kind: bad
+area: domain
+title: False: 387 pointers to docs/fNN notes that moved to docs/packs/ledger/
+location: src/domain (173), src/data (136), src/ui (49), importer (26), plugin (13), elsewhere (3); e.g. src/domain/debt.ts:4, src/domain/model/funds.ts:24
+evidence: 'docs/f08-debts.md and docs/04-data-model.md's Debts section' — docs/ has no f08; it is docs/packs/ledger/f08-debts.md. Same for f01-f18.
+action: fix
+risk: None; a mechanical rewrite (or drop the pointer: most only say 'see the spec').
+state: open
+
+### CMT-3
+found_by: M67 U0
+kind: bad
+area: plugin
+title: A changelog kept in a test comment
+location: src/plugin/server.test.ts:1000-1095 (88 comment lines)
+evidence: server.test.ts:1090-1092 '60k since M63 U1 (D-601): `export_format_rows`, a ... 61k since M66 U1 (D-660): `append`'; 38 'since M.. U..' entries in one file, 210 repo-wide. Every unit appends a line; nothing ever removes one.
+action: fix
+risk: None; git log holds the history of the budget constant.
+state: open
+
+### CMT-30
+found_by: M67 U0
+kind: bad
+area: plugin
+title: False: 'It is in `review.md` rather than fixed here' — review.md is gone
+location: src/plugin/tools/intake.ts:369
+evidence: "review.md went with the notes (scripts/docs-check.mjs:42, M40 U5, D-438); open review items are review_entry rows now. The comment points at a list that no longer exists for a known wrong (second sheet offers to supersede).\n\nAsked the maintainer: Is the second-sheet supersede issue a review_entry row today? If not, should it become one before the comment is cut? Ruled 2026-12-01 in the brief of M67 U12."
+action: maintainer
+risk: None for the comment; the known wrong itself may be unrecorded.
+state: open
+
+### CMT-31
+found_by: M67 U0
+kind: bad
+area: frame
+title: Dead `eslint-disable` directives: the repo runs no ESLint
+location: src/frame/main.tsx:472, :488; src/ui/CommandPalette.tsx:101 (+16)
+evidence: "19 '// eslint-disable-next-line react-hooks/exhaustive-deps' lines; eslint is in neither package.json nor package-lock.json and there is no eslint config.\n\nAsked the maintainer: Delete the eslint-disable lines, or does an editor setup outside the repo still read them? Ruled 2026-12-01 in the brief of M67 U4."
+action: maintainer
+risk: None if no editor relies on them.
+state: open
+
+### CMT-32
+found_by: M67 U0
+kind: bad
+area: scripts
+title: Script headers narrate the notes that were removed
+location: scripts/docs-check.mjs:13, :42, :54, :107
+evidence: docs-check.mjs:107 '`status.md`, and all of them named it.'; :54 '`07-roadmap.md` was ...' — history of files that no longer exist, in the script every session runs.
+action: fix
+risk: None.
+state: open
+
+### CMT-33
+found_by: M67 U0
+kind: bad
+area: demo
+title: Unit tags dense in the demo tour
+location: src/demo (178 milestone-tag lines over 1,290 comment lines)
+evidence: e.g. src/demo/tour/rows.test.ts:11 'The tours as the demo reads them (M33 U3): the committed `.format.md` files,'
+action: fix
+risk: None.
+state: open
+
+### CMT-34
+found_by: M67 U0
+kind: good
+area: importer
+title: A library quirk that fails silently
+location: src/data/importer/ocr.ts:91-95
+evidence: 'Tesseract's own `imageHeight` is not on the object in this version, and reading it off anyway yields `undefined` — which silently turns every word's y into a negative number'
+action: fix
+risk: Keep.
+state: kept
+outcome: An example of a comment that earns its place (a library quirk that fails silently); the rule keeps it.
+
+### CMT-35
+found_by: M67 U0
+kind: good
+area: core
+title: A type-system trap stated once
+location: src/core/bytes.ts:3-9; src/data/importer/fundReportTemplate.ts:334-337
+evidence: bytes.ts:4 'TypeScript 5.7 made `Uint8Array` generic over its buffer ... So the narrowing is a claim about where bytes come from, made once and said here rather than as a bare double cast at every call.'
+action: fix
+risk: Keep.
+state: kept
+outcome: An example of a comment that earns its place (a type trap stated once); the rule keeps it.
+
+### CMT-36
+found_by: M67 U0
+kind: good
+area: plugin
+title: A platform subtlety in one line
+location: src/plugin/tools/dispatch.ts:72-75; src/ui/EarlierCopies.tsx:219
+evidence: dispatch.ts:74 'Compared without case, since a Windows checkout is case-insensitive and `Catalog.ts` is `catalog.ts` there.'; EarlierCopies.tsx:219 'The ellipsis on the Bidi span, so a Hebrew label keeps its start'
+action: fix
+risk: Keep (drop only the unit tag).
+state: kept
+outcome: An example of a comment that earns its place (a platform subtlety in one line); the rule keeps it.
+
+### CMT-4
+found_by: M67 U0
+kind: bad
+area: ui
+title: Every prop and memo carries its unit tag
+location: src/ui (1,307 comment lines with an M.. U../F.. tag, 1,296 with a D- ref); e.g. src/ui/screens/FormatRows.tsx:457-466
+evidence: "FormatRows.tsx:460-462 '// How each column is filled in on the entry page (M26 U6).\\n chosen: entryInputs(db, declaration.name),\\n // The columns its header line takes beyond their type's (M35 U2, D-401).' — the comment restates the call it sits on and adds a tag git blame already has.\n\nAsked the maintainer: Drop M/U/F tags from code comments entirely (git blame and the unit rows have them), keeping a bare D- tag only where code obeys a non-obvious decision? Ruled 2026-12-01 in the brief of M67 U12."
+action: fix
+risk: None.
+state: open
+
+### CMT-5
+found_by: M67 U0
+kind: bad
+area: ui
+title: History narration: what a session found, what used to be
+location: src/ui/screens/FormatRows.tsx:452-454; src/ui/nav.ts:1-9; src/ui/Notices.tsx:27-30; src/ui/screens/Readers.tsx:40
+evidence: FormatRows.tsx:453 'The picker above has had this since U1 and the table never did, so a column of uuids was the one thing on this screen nobody could read (M22 U1).' nav.ts:4 'Until the sidebar, this lived in five places: a `Nav` in `App.tsx` and a sub-nav inside each of...'
+action: fix
+risk: None.
+state: open
+
+### CMT-6
+found_by: M67 U0
+kind: bad
+area: data
+title: History narration in repositories and tests
+location: src/data/repositories/goalDepositRepository.ts:373-392; src/data/storage/encoding.test.ts:299
+evidence: goalDepositRepository.ts:391 '`syncGoalFeeds` and `syncPayrollDeposits` stored after every write until then'; encoding.test.ts:299 '// M27 U3 found this missing from `CARRIED` since M26 U6'. 156 history-pattern lines in data, 47 in data tests.
+action: fix
+risk: Low; dropStoredFeeds' doc must still say why it runs on every open.
+state: open
+
+### CMT-7
+found_by: M67 U0
+kind: bad
+area: ui
+title: The same paragraph pasted into five files
+location: src/ui/funds/ReadReport.tsx:131-133, ReportReview.tsx:123-125, paychecks/PaycheckEditor.tsx:99-101 (+2)
+evidence: 'Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a constant when onboarding gained the same flow (D-166). "Back to the list" is a lie in a wizard step that has no list behind it.' — 3 lines x 5 copies. Also '`revision` is the dependency that matters: every write bumps it.' x9 (frame/routes.tsx:152, ui/CommandPalette.tsx:100, ui/RailFolder.tsx:111 ...). 28 such repeated lines, 117 occurrences.
+action: fix
+risk: None; say it once at the owner (FlowFrame), name the owner elsewhere.
+state: open
+
+### CMT-8
+found_by: M67 U0
+kind: bad
+area: domain
+title: Boilerplate preamble copied into every pure module
+location: src/domain/bankImport.ts:5, debt.ts:6, fixedExpenses.ts:6 (+4); src/domain/model/fixed.ts:6, funds.ts:11, savings.ts:7 (+1)
+evidence: 'Pure functions over plain values: no database, no clock, no React. Written and ...' x7 and 'React, no sql.js, no DOM, no database (docs/conventions.md).' x4 — a rule that already is a `rule` row and a boundary test.
+action: fix
+risk: None.
+state: open
+
+### CMT-9
+found_by: M67 U0
+kind: bad
+area: data
+title: Repository preambles repeat the layer's own rule
+location: src/data/repositories/debtRepository.ts:5, fundRepository.ts:9, savingsRepository.ts:6; columnRoleRepository.ts:15, formatRepository.ts:11, unitRepository.ts:13
+evidence: 'Owns its SQL and its row decoding, like every repository here.' x3; 'Decoding is defensive, as everywhere else here: a `.emd` is a real SQLite database the user can open in any tool, and a row that no longer makes sense' x3.
+action: fix
+risk: None.
+state: open
+
+### CODE-1
+found_by: M67 U0
+kind: dead
+area: ui
+title: CushionPanel is a whole component file nothing imports since Plan was rebuilt.
+location: src/ui/savings/CushionPanel.tsx
+evidence: knip (all entries, tests included) lists it as an unused file; `CushionPanel` appears nowhere else in src/. Its last consumer went in M64 U9 (20cc5c5, D-621).
+action: delete
+risk: None found: no route, test or tool reaches it.
+state: open
+
+### CODE-10
+found_by: M67 U0
+kind: dead
+area: css
+title: tokens.css still styles chart and card classes no component renders after the redesign.
+location: src/ui/theme/tokens.css:540 (.app-no-drag), :841-886 (.fc-card, .fc-card-link), :1480 (.fc-bar-unknown), :1492-1540 (.fc-pt, .fc-pt-dot, .fc-pt-ring, .fc-pt-on, .fc-pt-gap, .fc-pt-tick, .fc-pt-val), :1608-1655 (.fc-col, .fc-col-hit, .fc-col-on, .fc-col-sel, .fc-col-val, .fc-col-part; keep .fc-col-tick)
+evidence: None of these class names appears in any .ts/.tsx/.html outside docs/mockups, including as a template prefix. Their last users went in M64 U5, U8, U11 and U13 (adef2ef, 419d79d, 7335f58, 0e2f24b); .app-no-drag never had one. All 157 custom properties are used (the category tokens are built dynamically).
+action: delete
+risk: None in the app; docs/mockups HTML has its own copies.
+state: open
+
+### CODE-11
+found_by: M67 U0
+kind: dead
+area: fixtures
+title: card-statement-big.xlsx is a synthetic fixture nothing reads.
+location: fixtures/synthetic/card-statement-big.xlsx
+evidence: `git grep card-statement-big` matches nothing anywhere in the repository, and no folder-reading test or script reads the synthetic/ root wholesale. Every other fixture is read by name, by folder or by a script's pattern.
+action: delete
+risk: None found; it may have been a by-hand scale probe.
+state: open
+
+### CODE-12
+found_by: M67 U0
+kind: dead
+area: core
+title: About 630 exports and exported types are used only inside their own file.
+location: repo-wide; heaviest in src/domain/format/declaration.ts (the *_LANGUAGE constants), src/domain/format/view.ts, src/domain/format/document.ts (the *_PART constants and read/write helpers), src/domain/funds.ts, src/domain/savings.ts, src/data/repositories/*
+evidence: knip with every entry including tests: 317 value exports and 334 types unused outside their file, 23 of them unused even inside it (listed in the findings above). tsc's noUnusedLocals cannot see these because they are exported.
+action: fix
+risk: None if done mechanically (drop the `export` keyword); a knip step in CI would keep it from growing back.
+state: open
+
+### CODE-13
+found_by: M67 U0
+kind: retired
+area: scripts
+title: The one-time history-rewrite script and runbook outlived their purpose.
+location: scripts/rewrite-history.mjs, scripts/rewrite-history.md
+evidence: "Written for D-430's single history rewrite before going public (M43 U8). D-495 published the public repository as one orphan commit instead, and nothing in package.json, CI or another script runs it; only memory.emd rows mention it.\n\nAsked the maintainer: The repository went public as one fresh commit rather than a rewritten history. Do you still want the history-rewrite script kept, or can it go? Ruled 2026-12-01 in the brief of M67 U4."
+action: maintainer
+risk: Losing a tested recipe if another history rewrite is ever needed.
+state: open
+
+### CODE-14
+found_by: M67 U0
+kind: retired
+area: data
+title: The ledger's institution format still offers an investment-platform kind and seeds three brokers after investments left the ledger.
+location: src/data/packs/ledger/formats/institution.format.md:17, :95-105
+evidence: "D-308 removed investments and the price socket; the securities, trades and prices formats are in RETIRED_FORMATS (src/data/packs/ledger/pack.ts:262), but INVESTMENT_PLATFORM stays an institution kind with seeded rows. The only superseded decisions in memory.emd (D-001, D-002, D-005, D-012, D-101, D-102) and the one undone unit (M25 U4, by D-283) leave no other code behind: the local-model code serves live D-134 to D-136, and migrations and RETIRED_FORMATS are deliberate carry-forward (D-576).\n\nAsked the maintainer: Investments are gone from the ledger, but you can still mark an institution as an 'investment platform', and three are pre-filled. Keep that choice, or drop it? Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+risk: A person's document may already file a fund manager or a brokerage account under that kind; removing it touches their rows.
+state: kept
+outcome: Kept by the maintainer's ruling (decision 9): a person's document may use the investment-platform institution kind.
+
+### CODE-15
+found_by: M67 U0
+kind: bad
+area: ui
+title: Nineteen eslint-disable comments in a project that has no ESLint.
+location: src/ui/formats/ConnectionGraph.tsx:346, :394, :421; src/ui/formats/InputBlock.tsx:98, :104, :124; src/ui/RailFolder.tsx:112, :120; src/frame/main.tsx:472, :488; src/ui/CommandPalette.tsx:101; src/ui/formats/ConnectionPanel.tsx:1052; src/ui/formats/Dashboard.tsx:159; src/ui/formats/InputView.tsx:221; src/ui/formats/savedView.ts:51; src/ui/screens/Dashboard.tsx:35; src/ui/screens/Funds.tsx:97; src/ui/screens/ListDetail.tsx:136; src/data/repositories/labelingQueueRepository.ts:64
+evidence: No eslint package in package.json or node_modules/.bin, and no eslint config; 18 of them silence react-hooks/exhaustive-deps, which nothing checks.
+action: fix
+risk: None; where the deliberately partial dependency list matters, keep the reason as a plain comment.
+state: open
+
+### CODE-16
+found_by: M67 U0
+kind: bad
+area: deps
+title: OCR imports tesseract.js-core directly though only tesseract.js is a dependency.
+location: src/data/importer/ocr.ts:35
+evidence: knip reports tesseract.js-core as an unlisted dependency; it resolves only because tesseract.js pulls it in transitively. Every other listed dependency is used (@fontsource via tokens.css url(), @anthropic-ai/mcpb via a node_modules path in scripts/mcpb.mjs).
+action: fix
+risk: A tesseract.js update that changes or hoists its core differently breaks reading a scanned payslip.
+state: open
+
+### CODE-17
+found_by: M67 U0
+kind: bad
+area: ui
+title: A few unchecked type escapes in production code.
+location: src/data/storage/desktop.ts:39, src/data/storage/fileSystem.ts:51, src/ui/useWindowFrame.ts:44, src/ui/components/PanelForm.tsx:175, electron/windowsUpdater.ts:40
+evidence: 5 `as unknown as` outside tests (34 more in tests). No `as any`, @ts-ignore or @ts-expect-error anywhere. The window/navigator ones want a `declare global` augmentation; PanelForm's `inert: '' as unknown as boolean` is a React 18 workaround.
+action: fix
+risk: None at runtime; it is type safety only.
+state: open
+
+### CODE-18
+found_by: M67 U0
+kind: bad
+area: ui
+title: Three screens drop a failed promise with no notice.
+location: src/App.tsx:821 (recents), src/ui/Notices.tsx:496 (installing an update), src/ui/export/SavedExports.tsx:65 (saved exports' states)
+evidence: `.catch(() => undefined)` with no comment saying why. Of the 55 such catches and 18 comment-only catch blocks repo-wide, the rest are commented and deliberate (lock files, temp-file cleanup, optional stat). No empty catch blocks.
+action: fix
+risk: If they stay, a failed update install or export check fails silently.
+state: open
+
+### CODE-19
+found_by: M67 U0
+kind: bad
+area: scripts
+title: A handful of very slow tests and one timing-sensitive one slow the default `npm run test`.
+location: src/demo/year.test.ts:66 (beforeAll 300_000), src/data/scale.test.ts:180 (120_000), :277 (60_000); hosts/claude/hooks/commands.test.ts:297-448 (7 tests, 30_000-60_000, spawning node, one asserting CPU ms against a bare node); src/plugin/formatWatch.test.ts:239, src/plugin/subscriptions.test.ts:216, src/privacy.test.ts:81 (60_000)
+evidence: Per-test timeouts far above the 15_000 default in vite.config.ts. No .skip, .only or .todo anywhere; privacy.test.ts uses describe.skipIf(!DENYLIST) by design.
+action: fix
+risk: Moving them to a separate slow run means a local `npm run test` no longer runs them; CI should.
+state: open
+
+### CODE-2
+found_by: M67 U0
+kind: dead
+area: ui
+title: Home's old kit pieces in home/parts.tsx are exported and used by nothing, not even their own file.
+location: src/ui/home/parts.tsx:20 (Flow), :22 (FLOW_TEXT), :29 (FLOW_BG), :159 (Figure), :191 (Figures), :198 (Legend), :202 (Key), :212 (BlockHead)
+evidence: Every importer of home/parts.tsx takes only Pager, useFilePicker, useReadFiles, useReadPaychecks; Figure/Figures/Legend/Key/BlockHead have one occurrence each (the declaration), and Flow/FLOW_TEXT/FLOW_BG are used only by them. Orphaned by M64 U5/U11 (adef2ef, 7335f58).
+action: delete
+risk: None: no screen renders them.
+state: open
+
+### CODE-20
+found_by: M67 U0
+kind: dead
+area: scripts
+title: Untracked build output and a crash dump at the repo root, neither ignored.
+location: dist-hosted/, sh.exe.stackdump
+evidence: "Neither is in git or .gitignore; no script, config or doc in the repo names dist-hosted. The stackdump is a Git Bash crash from 2026-11-14.\n\nAsked the maintainer: There is a dist-hosted/ folder and a crash dump in the project folder that nothing builds or uses. OK to delete them, or add dist-hosted/ to .gitignore? Ruled 2026-12-01 in the brief of M67 U4."
+action: maintainer
+risk: dist-hosted may be another session's or a branch's hosted-endpoint build; deleting it loses only a build.
+state: open
+
+### CODE-3
+found_by: M67 U0
+kind: dead
+area: ui
+title: Wealth's old page scaffolding in wealth/parts.tsx is exported and used by nothing.
+location: src/ui/wealth/parts.tsx:12 (Screen), :17 (PageHead), :30 (Hero), :41 (HeroCell), :66 (Section), :164 (Need), :173 (NeedButton), :191 (TH), :193 (TH_R), :195 (TD), :197 (GTD), :198 (GTD_R)
+evidence: Importers take only Tag, Seg, AMOUNT_FIELD, Legend, LegendItem, Src, SWATCH, TagTone; each listed name occurs once (its declaration). Orphaned by M64 U10 (ec3961b, D-622).
+action: delete
+risk: None: `Screen` is named in src/parity.test.ts only as a word, not an import.
+state: open
+
+### CODE-4
+found_by: M67 U0
+kind: dead
+area: ui
+title: The SettlementPrompt and TransferPrompt components are unused; only their SettlementLine and TransferLine siblings are rendered.
+location: src/ui/import/SettlementPrompt.tsx:37, src/ui/import/TransferPrompt.tsx:26
+evidence: WaitingList.tsx imports SettlementLine and TransferLine only; the Prompt components have no other occurrence. Last consumer removed in M64 U12 (cff9e72, D-624).
+action: delete
+risk: None; src/i18n/words.test.ts lists the two files by path, which stays valid while the Line components remain.
+state: open
+
+### CODE-5
+found_by: M67 U0
+kind: retired
+area: ui
+title: English-only label maps left behind after their words moved into the en/he catalogue.
+location: src/ui/wealth/netWorthRows.ts:21 (GROUP_LABEL), src/ui/debts/labels.ts:11 (TRACK_KIND_LABEL), src/ui/savings/labels.ts:55 (SOURCE_LABEL)
+evidence: Each is exported and used nowhere, not even in its file; their callers switched to t(...) in M64 U10, F2 and F26 (ec3961b, e713d24, d004672) under the one-translation-layer decision D-583.
+action: delete
+risk: None; they are English strings no screen reads any more.
+state: open
+
+### CODE-6
+found_by: M67 U0
+kind: dead
+area: data
+title: holdsPaycheck still says Home's Taxes figure asks it, but Home no longer calls it.
+location: src/data/repositories/railRepository.ts:74
+evidence: Production code never imports it (knip without tests); only railRepository.test.ts does. Home's call went in M64 U5 (adef2ef).
+action: delete
+risk: Its test case goes with it.
+state: open
+
+### CODE-7
+found_by: M67 U0
+kind: dead
+area: domain
+title: Production functions kept alive only by their own unit tests.
+location: src/domain/format/view.ts:767 (entryNeeds), src/ui/formats/inputForm.ts:80 (lackingSentence), src/ui/formats/entryList.ts:88 (entryList), src/data/importer/sheetTable.ts:357 (countCellKinds), src/domain/paycheck.ts:311 (isIrregularCandidate), src/ui/useFullWindow.ts:40 (isWindowTaken), src/data/repositories/categoryRepository.ts:778 (countUncategorized), src/domain/starterPlan.ts:99 (unplacedHeadings), src/plugin/watch.ts:122 (watchedDocumentCount), src/ui/nav.ts:784 (isSectionTabs), src/domain/guide.ts:138 (forwardLabel), src/domain/debt.ts:620 (debtFixedExpenseOverlaps)
+evidence: knip run with tests removed from the entries reports each as unused, and each has no use inside its own file: the only callers are *.test.ts. entryNeeds and lackingSentence lost their callers in M55 U5 and M64 F9/F10; the rest since the public release.
+action: delete
+risk: The tests that cover only these functions go too; check each test is not the last guard of a behaviour that moved elsewhere (watchedDocumentCount and isWindowTaken may be deliberate test seams). Comments in src/ui/guide/stepWords.ts:51 and src/ui/categorize/PromotionPanel.tsx:152 name forwardLabel and debtFixedExpenseOverlaps and go stale with them.
+state: open
+
+### CODE-8
+found_by: M67 U0
+kind: dead
+area: ui
+title: A few more exports and types nothing uses, not even their own file.
+location: src/ui/useSidebar.ts:29 (isSidebarCollapsed), src/domain/format/view.ts:1614 (type AgendaPart), src/domain/format/view.ts:2145 (type ShownKind)
+evidence: One occurrence each across src, electron, hosts and scripts.
+action: delete
+risk: None.
+state: open
+
+### CODE-9
+found_by: M67 U0
+kind: dead
+area: ui
+title: Fifteen catalogue keys (in both en and he) that no screen or tool asks for.
+location: src/i18n/en/*.ts and src/i18n/he/*.ts: chrome.rail.commands, chrome.kit.share, formats.list.open, paychecks.entry.monthHintEmpty, paychecks.panel.compensationHow, paychecks.panel.taxesFor, plan.moreFor, plan.fixed.notRunning, plan.fixed.menuSub, plan.fixed.varies, plan.fixed.chargedLastMonth, plan.fixed.setAsideEachMonth, plan.fixed.startsAt, plan.fixed.endedAt
+evidence: Script over all 4,904 English leaf keys: none of these appears as a literal key, nor under any template-literal prefix (`area.x.${...}`), in non-test code under src, electron or hosts; plural .one/.other and shell.*/dates.* (built dynamically) excluded. Most are Plan and Paychecks words left by M64 U8/U9.
+action: delete
+risk: None if the check is right; catalogue.test.ts's missingWords would not notice either way.
+state: open
+
+### DUP-1
+found_by: M67 U0
+kind: duplicated
+area: ui
+title: The empty-state wrapper Centered is written again in 24 screens.
+location: src/ui/screens/{Agenda,ByMerchant,Categories,Connections,DebtDetail,Debts,DeclaredFormats,DeductionTypes,DepositCheck,FeeImpact,FormatLinkViews,FormatRows,FundDetail,Funds,Goals,Home,Overview,Paychecks,Plan,Readers,Rules,Transactions,Year}.tsx, src/ui/import/MapperScreen.tsx
+evidence: 24 local `function Centered`; hashing the bodies gives 7 variants, 11 byte-identical (`flex h-full items-center justify-center px-6 text-center text-ink-secondary` + `max-w-md` div); the rest differ only in <p> vs <div> and the max width.
+action: merge
+into: src/ui/components/Centered.tsx (one component, `as`/width prop)
+risk: Low in code; these are the screens M64's redesign rewrites on m64-redesign, so merging on main now makes conflicts there.
+state: open
+
+### DUP-10
+found_by: M67 U0
+kind: duplicated
+area: plugin
+title: Every write tool repeats the same run() skeleton and schema boilerplate.
+location: src/plugin/tools/*.ts (categorize, fixed, funds, paychecks, accountBalances, goalDeposits, holdingReadings, transactionHoldings, goalRhythm, savings, …)
+evidence: "`requireString(args,'path')` 89x; `args['commit'] === true` 51x (not via optionalBoolean); `commit: booleanProp(...)` 50x with 17 wordings; 88 hand-written `annotations` literals; a private `readBatch` in 6 tools and `readList` in goalRhythm each re-validating 'an array of objects'. jscpd: categorize.ts:510-523 = funds.ts:1587-1600 = paychecks.ts:942-955 = fixed.ts:654-665. Mutation<T> in plugin/write.ts already shares plan/describe/apply.\n\nAsked the maintainer: Should a write tool be built by one factory (definition + item reader + plan/describe/apply), or stay a hand-written object per tool? Ruled 2026-12-01 in the brief of M67 U8."
+action: merge
+into: src/plugin/tools/tool.ts: `commitArg(args)`, `COMMIT_PROP`, `readRecords(args, key, max)`, and a `batchWriteTool({definition, item, plan, describe, apply})` factory that writes run()
+risk: Low per tool, but touches ~40 files; the 17 commit wordings may be deliberate per tool.
+state: open
+
+### DUP-11
+found_by: M67 U0
+kind: duplicated
+area: data
+title: Repository row helpers (moneyCells, decodeAll, text) are copied file to file.
+location: moneyCells: src/data/repositories/{fundRepository.ts:855,paycheckRepository.ts:376,splitPlanRepository.ts:612}; decodeAll: {categoryRule,deductionType,documentTemplate,fixedExpense,importMapping,paycheck}Repository.ts; text(): fundRepository.ts:952, savingsRepository.ts:1951
+evidence: moneyCells 3x byte-identical; decodeAll 6x the same loop (decode each, drop undefined) differing only in type; text() 2x identical (13-line clone).
+action: merge
+into: src/data/repositories/json.ts (rename cells.ts): moneyCells, textOf, decodeEach(rows, decode)
+risk: None; within the 'repository owns its SQL' rule since only decoding helpers move.
+state: open
+
+### DUP-12
+found_by: M67 U0
+kind: duplicated
+area: data
+title: Two stringListOf readers disagree on damaged input, though M45 ruled one reader.
+location: src/data/repositories/json.ts:13 vs src/domain/format/stringList.ts:13
+evidence: "Repository one is lenient (drops non-strings, [] on bad JSON); engine one is strict (undefined on any damage). The M45 survey ruling: 'One reader each: stringListOf (src/domain/format/stringList.ts, strict, damaged input refused)'. 4 files still import the lenient one.\n\nAsked the maintainer: The ledger's settings still read lists leniently; should they follow the strict reader the M45 ruling named? Ruled 2026-12-01 in the brief of M67 U8."
+action: maintainer
+into: src/domain/format/stringList.ts, with callers choosing `?? []` explicitly
+risk: A ledger setting with one bad entry would read as missing instead of partially.
+state: open
+
+### DUP-13
+found_by: M67 U0
+kind: duplicated
+area: core
+title: Three FNV-1a hashes, each a different variant.
+location: src/core/id.ts:82, src/domain/format/reread.ts:190, electron/bridge.ts:996
+evidence: "core/id splits chars above U+00FF into two bytes; reread runs two seeds into a 64-bit hex; bridge is plain 32-bit over char codes. Same name, three outputs.\n\nAsked the maintainer: Keep three hashes but in one file with honest names, or leave them where they are? Ruled 2026-12-01 in the brief of M67 U8."
+action: maintainer
+into: src/core/hash.ts with the variants named for what they are (idHash, fingerprint64, folderHash)
+risk: High if unified: these values are persisted (ids, reread fingerprints, backup folder names); changing any orphans existing data. Only naming/colocating is safe.
+state: open
+
+### DUP-14
+found_by: M67 U0
+kind: duplicated
+area: electron
+title: The node:fs adapter for the backup sweep is written twice, once in the shell and once in the plugin.
+location: electron/documents.ts:288-297 and src/plugin/backup.ts:60-69
+evidence: 16-line exact clone `const backupFileSystem: BackupFileSystem = { readdir, lstat, stat, readFile, writeFile, rm, join, rootOf }`, both commented 'as the sweep in bridge.ts asks for them'. The plugin already imports bridge.ts.
+action: merge
+into: export it once beside bridge.ts (e.g. electron/nodeBackupFs.ts), imported by both
+risk: The plugin bundle must not pull Electron; the adapter is node-only so it is safe if kept out of bridge's Electron imports.
+state: open
+
+### DUP-15
+found_by: M67 U0
+kind: duplicated
+area: plugin
+title: shownPath (backslashes to slashes) is defined twice in the plugin's commands.
+location: src/plugin/exportCommand.ts:100, src/plugin/watchCommand.ts:83
+evidence: Identical 3-line bodies.
+action: merge
+into: src/plugin/paths.ts (or export the one in exportCommand.ts)
+risk: exportCommand.ts has uncommitted edits on conversation-gaps right now.
+state: open
+
+### DUP-16
+found_by: M67 U0
+kind: duplicated
+area: engine
+title: Figures print with 6 significant digits in one place and 12 in another, under the same name.
+location: src/domain/format/identity.ts:1531 (figureText, toPrecision 6), src/domain/format/rollup.ts:264 (figureText, toPrecision 12), src/domain/format/aggregate.ts:823 (six digits again); moneyText in aggregate.ts:818 (symbol) vs export.ts:89 (plain decimal)
+evidence: "Same names, different precision/format; the aggregate comment says 'six significant digits at most, the same as a verdict prints' while a rollup prints twelve.\n\nAsked the maintainer: Should a rollup print a real number like a verdict does (6 significant digits) or keep 12? Ruled 2026-12-01 in the brief of M67 U8."
+action: maintainer
+into: one figureText(value, digits) in src/domain/format/identity.ts; rename export.ts moneyText to decimalText
+risk: Changing rollup precision changes what a rollup answer prints.
+state: open
+
+### DUP-17
+found_by: M67 U0
+kind: duplicated
+area: core
+title: A basis-points-or-blank formatter is written twice.
+location: src/ui/funds/FundEditor.tsx:314 (percentText), src/data/export/csv.ts:134 (percent)
+evidence: Identical: `basisPoints === undefined ? '' : basisPointsText(basisPoints)`.
+action: merge
+into: src/core/percent.ts beside formatPercent
+risk: None.
+state: open
+
+### DUP-18
+found_by: M67 U0
+kind: duplicated
+area: core
+title: Bidi isolation inside a string is done by hand in four places.
+location: src/ui/formats/viewAnswers.ts:22 (isolated), src/ui/screens/ByMerchant.tsx:1574 (inline FSI/PDI), electron/recents.ts:69, src/ui/home/months.ts:104 (LRI)
+evidence: Three FSI…PDI wrappers and one LRI wrapper; only viewAnswers names it.
+action: merge
+into: src/core/text.ts `isolated(text)` and `isolatedLtr(text)` (core so electron can import it too)
+risk: None; same characters.
+state: open
+
+### DUP-19
+found_by: M67 U0
+kind: duplicated
+area: fixtures
+title: Tests build and reopen documents with private helpers; src/testing holds only a temp folder.
+location: src/testing/ (tempDir.ts, markedSite.ts); emptyDocument/newDocument in plugin/exportCommand.test.ts, plugin/fileCells.test.ts, plugin/tools/{everyRow,formats,setup,taxonomy,tools,trialSurface}.test.ts; `reopen` in 18 test files
+evidence: 9 private document makers; 18 private `reopen` with 3 bodies (openDatabase(await readFile), new Uint8Array(...), readFileSync); 77 test files write exportDatabase to a temp path by hand. jscpd test clones: 169 blocks / 2,199 lines, largest formats.test.ts self-clones 113 lines, server.test.ts 70, readingPlan.test vs formatIntakeRepository.test 63, categorize.test vs rules.test 51, holdingReadings.test vs transactionHoldings.test 44.
+action: merge
+into: src/testing/documents.ts: emptyDocumentFile(name?), ledgerDocumentFile(), reopen(path), callTool(tool, args)
+risk: Low; tests only. Do it suite by suite, not as one sweep.
+state: open
+
+### DUP-2
+found_by: M67 U0
+kind: duplicated
+area: ui
+title: Screens each write their own guarded-write closure: clear the problem, mutate, catch the refusal into state.
+location: src/ui/screens/{Accounts,Categories,Debts,DeductionTypes,FundDetail,Funds,Goals,Paychecks,Plan}.tsx, src/ui/funds/ReportIntake.tsx, src/ui/paychecks/PayslipIntake.tsx, src/ui/home/WaitingList.tsx, src/ui/import/SettlementPrompt.tsx
+evidence: `const write = (work) => { setProblem(undefined); try { mutate(...); return true } catch (error) { setProblem(error instanceof Error ? error.message : String(error)); return false } }` in 13 files (16 files set problem this way); jscpd finds the 12-17 line block across Accounts/Debts/GoalDetail/DeductionTypes/Funds/Plan/Overview/FundDetail.
+action: merge
+into: a hook useDocumentWrite() in src/ui/ (returns { write, problem, clearProblem })
+risk: Some closures also rescan settlements or pass `now`; the hook needs an after-write callback. Same M64 branch overlap as above.
+state: open
+
+### DUP-20
+found_by: M67 U0
+kind: duplicated
+area: engine
+title: English sentences live both in the engine and in the English catalogue, kept equal by tests.
+location: src/domain/format/connections.ts:828-894 (SAID_ENGLISH) = src/i18n/en/connections.ts:144-210; src/domain/format/view.ts:137 (SHOW_AS_LABEL) = src/i18n/en/formats.ts:657-685
+evidence: "67 and 29 identical lines. Deliberate: the engine may not import i18n; src/i18n/connectionsSaid.test.ts and view.test.ts fail on drift.\n\nAsked the maintainer: Keep the engine's English twins of catalogue sentences (guarded by tests), or have the engine speak keys only? Ruled 2026-12-01 in the brief of M67 U8."
+action: maintainer
+into: keep (test-guarded), or let the engine return keys only and the plugin read src/i18n/en
+risk: Moving the plugin to read the catalogue makes the plugin depend on i18n.
+state: open
+
+### DUP-21
+found_by: M67 U0
+kind: duplicated
+area: scripts
+title: The demo scripts copy their setup and money helpers from each other.
+location: scripts/demo-showcase.mjs vs scripts/demo-year.mjs; scripts/make-demo-poster.cjs vs scripts/make-demo-shots.cjs
+evidence: jscpd: 22+18+12+11 lines (demo-showcase/demo-year, including `money` and `monthsOf`), 13+12 lines (poster/shots browser setup).
+action: merge
+into: scripts/lib/demo.mjs and scripts/lib/shots.cjs
+risk: None in the product; scripts only.
+state: open
+
+### DUP-22
+found_by: M67 U0
+kind: duplicated
+area: plugin
+title: Several files repeat a block inside themselves.
+location: src/plugin/tools/goalRhythm.ts:102-117/201-216/306-320, src/plugin/tools/intake.ts:1871-1884/2062-2073, src/plugin/tools/wealth.ts:668-681/740-753, src/plugin/tools/savings.ts:110-121/138-149, src/domain/format/declaration.ts:1471-1491/1607-1619, src/domain/format/row.ts:475-494/539-552, src/ui/screens/DeductionTypes.tsx:413-427/652-666, src/ui/formats/MakeBlock.tsx:258-270/373-385, src/data/export/exportFiles.ts:50-61/69-80
+evidence: jscpd intra-file clones of 12-21 lines each (schema item blocks, unit-column building, readRow/updateRow preambles).
+action: merge
+into: a local helper in each file
+risk: Low; local refactors.
+state: open
+
+### DUP-23
+found_by: M67 U0
+kind: structure
+area: plugin
+title: plugin/tools/formats.ts is 4,996 lines holding 13 tools and the shared format resolver.
+location: src/plugin/tools/formats.ts (and formats.test.ts, 2,895 lines)
+evidence: Sections: resolve (263), formats (719), format_rows (996), the three writes (1233), record_format_rows (1476), update_format_rows (1914), delete_format_rows (2082), apply_rules (2287), declare_format + several (2326-3306, ~1,100 lines), format_rollup (3481), connect_formats (3810), extend_format (3877-4418, ~540), delete_format (4675), record_units (4925, a development-pack tool). 48 imports; 10 files import from it.
+action: split
+into: src/plugin/tools/formats/{resolve,read,rows,declare,connect,extend,deleteFormat}.ts plus an index re-export; record_units beside the development tools (dispatch.ts/landing.ts)
+risk: The file is being edited on conversation-gaps now (uncommitted); split only on a quiet main. An index keeps the 10 importers unchanged.
+state: open
+
+### DUP-24
+found_by: M67 U0
+kind: structure
+area: engine
+title: domain/format/view.ts is 2,368 lines and 163 exports of unrelated view shapes.
+location: src/domain/format/view.ts
+evidence: Column widths and graph coordinates (16-75), show-as ways (107-337), board and lanes (386-507), entry layout (507-913), roadmap/fold (913-1130), ready/stalled/closing/start (1130-1497, the development pack's start_here shapes), day/month words (1497-1614), agenda (1614-).
+action: split
+into: src/domain/format/view/{ways,board,entry,roadmap,ready,days,agenda}.ts with view.ts as index
+risk: Low with an index re-export; boundary test must still pass.
+state: open
+
+### DUP-25
+found_by: M67 U0
+kind: structure
+area: data
+title: Twenty runtime import cycles, seventeen of them among the ledger repositories.
+location: src/data/repositories/{splitPlan,savings,account,debt,planMonth,cushionBucket,goalDeposit,fund,holdingReading,accountBalance,salary,paycheck,fixedExpense,category}Repository.ts; src/data/repositories/{format,formatIntake,formatRule}Repository.ts; src/domain/format/{declaration,derived,ddl}.ts; src/ui/formats/{LinkViews,BoardView,EntryView}.tsx
+evidence: madge with type-only imports skipped: 20 cycles (57 counting types; the other 37 are i18n/he → catalogue and engine type imports, harmless). Hub: splitPlanRepository ↔ savingsRepository (savings imports unaimBuckets; splitPlan imports listDeposits), accountRepository/debtRepository/categoryRepository → splitPlanRepository (unaim/reaim buckets), planMonthRepository imports from five of them and cushionBucketRepository imports planMonth. Engine: ddl imports derivedSelectSql from derived, derived imports ddl and declaration.
+action: fix
+into: repositories: move bucket re-aiming (unaim/reaim) to a module that sits above account/debt/category/savings, and make planMonth a reader over them rather than imported by cushionBucket; engine: move derivedSelectSql into ddl.ts or a new derivedSql.ts
+risk: ES module cycles work until an import is used at load time; a reorder can then fail with undefined. Moving bucket logic touches ledger writes (M59).
+state: open
+
+### DUP-26
+found_by: M67 U0
+kind: structure
+area: data
+title: savingsRepository.ts is 1,961 lines with ten sections and 75 exports, and sits at the centre of the cycles.
+location: src/data/repositories/savingsRepository.ts
+evidence: Sections: holding places (108), an account's own row (130), a place's account (369), what a row's cash turned into (541), holdings (666), goals (849), deposits (1046), deposits a plan proposes (1241), reading across everything (1392), encoding (1766). 8 error classes defined here.
+action: split
+into: holdingPlaceRepository.ts, holdingRepository.ts, goalRepository.ts, depositRepository.ts, savingsReading.ts (the cross-reads), keeping savingsRepository.ts as re-exports
+risk: Ledger is M59's; do it as a unit there. Helps break the cycles above.
+state: open
+
+### DUP-27
+found_by: M67 U0
+kind: structure
+area: plugin
+title: plugin/tools/intake.ts (2,075 lines) holds four tools in one file.
+location: src/plugin/tools/intake.ts
+evidence: Sections: the file (172), the reading (394), read_onto_format (694), many files in one call (1388), supersede_reading (1716), readers (1890).
+action: split
+into: src/plugin/tools/intake/{reading,readOntoFormat,batch,supersede,readers}.ts
+risk: Low.
+state: open
+
+### DUP-28
+found_by: M67 U0
+kind: structure
+area: ui
+title: EntryView.tsx (2,612 lines) holds the entry view plus every input control.
+location: src/ui/formats/EntryView.tsx
+evidence: EntryView (237-813), Field (869-1156), ShowAsMenu, WorkedOut, Verdicts/VerdictChip/Concerns, FieldsList (1579-1786), Control (1786-2157, ~370 lines), LinkField, TimeField, FigureField, Slider, GrowingText, MarkdownField. It is also in the LinkViews → BoardView → EntryView cycle.
+action: split
+into: src/ui/formats/fields/{Control,LinkField,TimeField,FigureField,Slider,GrowingText,MarkdownField}.tsx and src/ui/formats/Verdicts.tsx
+risk: M64 redesign may already be reshaping this view on its branch.
+state: open
+
+### DUP-29
+found_by: M67 U0
+kind: structure
+area: ui
+title: FormatRows.tsx is one ~2,000-line component.
+location: src/ui/screens/FormatRows.tsx (2,428 lines; FormatRows spans 249-2259)
+evidence: "Three functions in the file; the screen's selection, filtering, bulk rules and panels are all in one function body.\n\nAsked the maintainer: Is FormatRows being redesigned under M64? If so this split belongs to that unit. Ruled 2026-12-01 in the brief of M67 U9."
+action: split
+into: hooks (useRowSelection, useFormatFilter) and panel components in src/ui/formats/
+risk: Highest-traffic screen; needs the screen probe after.
+state: open
+
+### DUP-3
+found_by: M67 U0
+kind: duplicated
+area: core
+title: The idiom that turns a caught value into a message is inlined 73 times.
+location: 57 files across src/ui, src/plugin, src/data, electron
+evidence: `error instanceof Error ? error.message : String(error)` (and `err`/`e` spellings) 73 occurrences in 57 non-test files; no shared helper exists.
+action: merge
+into: src/core/errorText.ts `messageOf(error: unknown): string` (core so electron and domain may reach it)
+risk: None beyond churn; purely mechanical.
+state: open
+
+### DUP-30
+found_by: M67 U0
+kind: structure
+area: domain
+title: The folders do not say which code is the engine and which is the ledger pack.
+location: src/domain/*.ts (42 files: debt, funds, savings, splitter, bankImport …) vs src/domain/format/; src/data/repositories/ (23 format* engine repositories beside ~43 ledger ones)
+evidence: "CLAUDE.md says the ledger is a pack and the engine must not touch it, but the boundary test covers only domain/format; ledger domain sits at domain/ root and ledger repositories share a folder with the engine's.\n\nAsked the maintainer: Move the ledger's domain and repositories under a ledger folder so the layout shows the pack boundary? Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+into: src/domain/ledger/ and src/data/repositories/ledger/ (or under src/data/packs/ledger/), with the boundary test extended to repositories
+risk: Large import churn (hundreds of paths); a pure move, best done in one commit on a quiet main.
+state: kept
+outcome: Deferred until the maintainer decides M65: moving the ledger's code under a ledger folder would conflict with that branch everywhere.
+
+### DUP-31
+found_by: M67 U0
+kind: structure
+area: electron
+title: electron/bridge.ts (1,318 lines) is the IPC contract and also the backup/copies logic the plugin uses.
+location: electron/bridge.ts; imported by src/plugin/backup.ts
+evidence: "Recents/folders (65-726), named copies (731-853), atomic write (912), earlier copies in Emerald's folder (923-1131), the folder sweep (1131-1318).\n\nAsked the maintainer: Split the copies logic out of bridge.ts, widening the 'src imports only bridge.ts' rule to two files? Ruled 2026-12-01 in the brief of M67 U9."
+action: maintainer
+into: electron/copies.ts (pure naming + sweep, shared with the plugin) and bridge.ts (the contract)
+risk: The rule 'src/ imports bridge.ts and nothing else' would need src/plugin to import copies.ts too.
+state: open
+
+### DUP-32
+found_by: M67 U0
+kind: structure
+area: ui
+title: Single-file folders and a crowded ui root.
+location: src/ui/split (labels.ts), src/ui/settings (SettingsPage.tsx), src/ui/categorize (PromotionPanel.tsx), src/demo/page/copy (en.ts), src/data/packs/exports/formats (one .format.md); src/ui/ root has 38 non-test files mixing hooks and components
+evidence: Folder counts above; ui root holds 20 use*.ts hooks beside Sidebar, Bidi, Notices, About, RailFolder.
+action: split
+into: fold singletons into their neighbours (ui/split → ui/plan, ui/settings → ui/screens); move ui/use*.ts into src/ui/hooks/
+risk: Low; import churn only.
+state: open
+
+### DUP-4
+found_by: M67 U0
+kind: duplicated
+area: ui
+title: Reading a fund report and reading a payslip are two copies of one read-then-review flow.
+location: src/ui/funds/ReadReport.tsx (466) vs src/ui/paychecks/ReadSlip.tsx (423); src/ui/funds/ReportReview.tsx (648) vs src/ui/paychecks/SlipReview.tsx (658); src/ui/funds/ReportIntake.tsx vs src/ui/paychecks/PayslipIntake.tsx
+evidence: "jscpd: 7 exact clones ReadReport/ReadSlip (22+22+18+14+14+13+13+12 lines: the state/reading.ts wiring, token counting, open-text and stage handling) and 5 ReportReview/SlipReview (27+22+22+16+16: the FlowFrame title by outcome.source stored/derived/chosen, the page viewer with a pointed line, Doubts). Both define their own `Doubts` component.\n\nAsked the maintainer: Fund reports and payslips are both ledger flows M59 is reworking: merge them into one reading frame now, or leave until M59 decides their shape? Ruled 2026-12-01 in the brief of M67 U7."
+action: merge
+into: src/ui/documents/ReadFlow.tsx (the read step) and src/ui/documents/ReviewFrame.tsx (title by source, page + pointed line, doubts), each flow passing only its figures table
+risk: Medium: two flows that the maintainer judges on real documents; a shared frame changes both at once. Ledger work is now M59's.
+state: open
+
+### DUP-5
+found_by: M67 U0
+kind: duplicated
+area: ui
+title: Small display blocks (Figure, Section, Row, Field, Tag, Verdict) are re-declared per screen.
+location: Figure in src/ui/formats/Dashboard.tsx, src/ui/home/parts.tsx, src/ui/screens/{DepositCheck,FeeImpact,FundDetail}.tsx; Section in Sidebar.tsx, FeeImpact, FundDetail, screens/Section.tsx, wealth/parts.tsx; Verdict in savings/Cushion.tsx, FundDetail, Paychecks; Field in 7 files beside src/ui/components/Field.tsx
+evidence: jscpd: DepositCheck.tsx:300-323 = FundDetail.tsx:944-967 (24 lines), FeeImpact.tsx:755-773 = FundDetail.tsx:939-957 (19), DepositCheck:313-329 = FeeImpact:773-789 (17), ByMerchant:1669-1681 = DepositCheck:317-329 = Plan:1389-1400. Field.tsx:26-38 = PanelForm.tsx:102-114.
+action: merge
+into: src/ui/wealth/parts.tsx already exports Section/Tag: move Figure and Verdict there (or ui/components/), and have the local Field variants use components/Field.tsx
+risk: Visual drift between screens is possibly intended per screen; M64's kit may already replace these.
+state: open
+
+### DUP-6
+found_by: M67 U0
+kind: duplicated
+area: ui
+title: Holding and place editors share their form scaffolding by copy.
+location: src/ui/savings/HoldingEditor.tsx:91-104,198-218 vs src/ui/savings/PlaceEditor.tsx:117-130,238-258; src/ui/debts/DebtEditor.tsx:185-196 vs src/ui/debts/PaymentEditor.tsx:133-144; src/ui/categories/AskAtButton.tsx:67-80 vs src/ui/components/ConfirmAtButton.tsx:58-69
+evidence: Exact clones of 21+14 lines (save/cancel footer and validation block), 12 lines, and 14 lines (the anchored confirm popover).
+action: merge
+into: src/ui/components/PanelForm.tsx footer for the editors; AskAtButton built on ConfirmAtButton
+risk: Low.
+state: open
+
+### DUP-7
+found_by: M67 U0
+kind: duplicated
+area: core
+title: Sentence lists ('a, b and c') are re-implemented although core has `listed`.
+location: src/core/text.ts:119 (listed); twins at src/domain/format/reread.ts:107, src/plugin/exportCommand.ts:112, src/plugin/tools/formats.ts:1526, src/plugin/tools/views.ts:801; UI: src/ui/formats/viewAnswers.ts:27 (joined) re-declared in src/ui/screens/FormatRows.tsx and Overview.tsx, plus inline `t(key,{rest,last})` in ConnectionPanel.tsx:1546, Cushion.tsx:134, Accounts.tsx:343, Categories.tsx:274, Packs.tsx:191, Plan.tsx:1405
+evidence: Four English copies of `slice(0,-1).join(', ') + ' and ' + last`; eight UI copies using five different catalogue keys for the same 'and' (views.and, plan.listed, settings.accounts.and, settings.packs.and, categories.usage.last). exportCommand.ts:104 `rowsOf` also re-implements `plural`.
+action: merge
+into: core/text.ts `listed` for English answers; viewAnswers.ts `joined(t, parts)` (moved to src/i18n/) with one catalogue key for the UI
+risk: Hebrew wording: the five keys might have different Hebrew conjunction forms; check he/*.ts before collapsing keys. exportCommand.ts is being edited on this branch now.
+state: open
+
+### DUP-8
+found_by: M67 U0
+kind: duplicated
+area: plugin
+title: Looking a format up by name, and the refusal when it is missing, is written five times.
+location: src/plugin/tools/formats.ts:265 (resolve), src/plugin/tools/views.ts:250, src/plugin/tools/dashboard.ts:161 and :271, src/data/export/formatExport.ts:67
+evidence: Each does `listFormats(db).find(one => one.name === name)` and returns 'This document has no format called X. It has A, B.' — three slightly different list renderings (plain, backticked, namesOf). Only formats.ts also checks unreadable formats and an unsettled table, so views/dashboard/export skip those checks.
+action: merge
+into: one resolver (formats.ts `resolve`, moved to src/plugin/formatLookup.ts), with a pure `formatNamed(declared, name)` in src/domain/format for data/export
+risk: views/dashboard would start refusing an unsettled table they currently serve — a behaviour change, arguably the fix.
+state: open
+
+### DUP-9
+found_by: M67 U0
+kind: duplicated
+area: plugin
+title: Finding a holding by id or by a unique name is copied between two tools, with near-twins for goals and places.
+location: src/plugin/tools/holdingReadings.ts:123 and src/plugin/tools/transactionHoldings.ts:84 (findHolding); src/plugin/tools/savings.ts:190,226 (resolvePlace, resolveHolding); src/plugin/tools/goalRhythm.ts:51 (findGoal)
+evidence: The two findHolding bodies are identical (17-line jscpd clone): by id, else case-insensitive unique name, else 'no holding called…'/'N holdings are called…'.
+action: merge
+into: src/plugin/tools/pick.ts `byIdOrName(items, wanted, { noun, listedBy })`
+risk: Low; refusal wording would be unified.
+state: open
+
+### ENV-1
+found_by: M67 U0
+kind: leftover
+area: git
+title: Worktree agent-a64b09ba32200dc7e left after its branch was merged
+location: .claude/worktrees/agent-a64b09ba32200dc7e (branch worktree-agent-a64b09ba32200dc7e)
+evidence: 805 MB on disk, of which its own node_modules (~740 MB) and a built dist-plugin; git status clean (0 changes); HEAD 8049efe 'M65 U2: the typed editor in the kit' 2026-11-30, an ancestor of m65-typed-input. The only entry in git worktree list besides the main checkout; .git/worktrees holds just this one.
+action: delete
+risk: Low: clean and merged into m65-typed-input. Remove with `git worktree remove` (no junction inside, node_modules is a real copy) only after m65-typed-input itself is safe on origin (it is: origin/m65-typed-input 2026-11-30).
+state: done
+outcome: Removed by the M66 driver on 2026-12-01 (the lock was stale; nothing uncommitted; node_modules was not a junction).
+
+### ENV-10
+found_by: M67 U0
+kind: leftover
+area: tooling
+title: docs/mockups: 28 folders of closed milestones' mockups, tracked and public
+location: docs/mockups/ (m27-u8 ... m64-u3)
+evidence: "1.5 MB, 55 tracked files, 28 folders; two launch.json configs serve m33-u4 and m33-u8. Most belong to milestones long closed (M27-M33).\n\nAsked the maintainer: Move mockups of closed milestones to the private archive, as decisions were (D-606 to D-646)? Ruled 2026-12-01 in the brief of M67 U3."
+action: maintainer
+risk: Low; they may be referenced from decision rows. Moving them to the private docs/archive/ is the alternative to deleting.
+state: open
+
+### ENV-11
+found_by: M67 U0
+kind: stale
+area: tooling
+title: .claude/launch.json carries 15 configurations, several for finished work
+location: .claude/launch.json
+evidence: 5 try-frame variants (frame-live, -roadmap, -check, -vscode, -noui on 4184-4188, from M41), demo-embed (docs/mockups/m33-u4) and page-mockup (docs/mockups/m33-u8) from M33; the live ones are dev, demo-tour, demo-tour-1..4, demo-static, frame-try.
+action: fix
+risk: Low.
+state: open
+
+### ENV-12
+found_by: M67 U0
+kind: slow
+area: ci
+title: The full suite: 376 s in CI, 923 s of test time, half of it in 26 files
+location: .github/workflows/test.yml (npx vitest run), vite.config.ts test block
+evidence: Run 45891828958 (2026-11-26): vitest 375 s wall (transform 19 s, import 120 s, tests 923 s), 399 files. Slowest: src/demo/year.test.ts 76.0 s (7 tests), src/plugin/tools/landing.test.ts 53.9 s, categorize.test.ts 26.8 s, plugin/tools/formats.test.ts 24.3 s, src/data/scale.test.ts 23.8 s, ingest.test.ts 22.0 s, data/storage/encoding.test.ts 21.9 s, packs/ledger/pack.test.ts 20.8 s, formatWatch.test.ts 17.4 s, plugin/server.test.ts 15.8 s. 26 files over 10 s = 484 s (52%). Whole Test workflow 6-10 min per push; build:demo another 137 s after it.
+action: fix
+risk: Medium: speeding plugin-tool tests (each opens documents through the real server) means a shared fixture document or fewer full round trips; year.test.ts likely builds the whole demo year.
+state: open
+
+### ENV-13
+found_by: M67 U0
+kind: slow
+area: tooling
+title: Typecheck: 35 s locally, run three times by build:plugin chains
+location: package.json (typecheck, build, build:plugin, build:electron)
+evidence: `tsc --noEmit` 34.7 s on this machine, 30 s in CI. build, build:plugin and build:electron each start with `tsc --noEmit`; `npm run desktop` and dist:win run it twice, build:demo runs build:plugin's. No incremental (tsBuildInfo) is set in tsconfig.json.
+action: fix
+risk: Low: `incremental: true` with a tsBuildInfoFile under node_modules/.cache would cut the repeats; or drop tsc from the build scripts and keep it in typecheck/CI.
+state: open
+
+### ENV-14
+found_by: M67 U0
+kind: slow
+area: ci
+title: Package workflow runs check-package 60 s on three Nodes, plus a fresh build each
+location: .github/workflows/package.yml
+evidence: 2.1-2.3 min per run; each matrix job builds the plugin (30-48 s) and runs check-package.mjs (60-61 s) — the build is identical across the three.
+action: fix
+risk: Low: build once in a job and pass dist-plugin as an artifact; wall time barely changes (parallel), minutes do.
+state: open
+
+### ENV-15
+found_by: M67 U0
+kind: slow
+area: hooks
+title: UserPromptSubmit inbox hook: ~2.1-2.5 s on every prompt
+location: .claude/settings.json UserPromptSubmit -> dist-plugin/hooks.mjs rows … inbox --once-per-session
+evidence: Timed 2.14 s and 2.55 s here: it opens the 3.0 MB text docs/memory.emd each prompt even when it only prints a one-line count. Prints 9,154 bytes on the first prompt now (the stale M62 inbox row). The user-level copy in ~/.claude/settings.json is correctly skipped here by its grep guard.
+action: fix
+risk: Low: cache by the document's mtime beside the .told file and skip the open when unchanged.
+state: open
+
+### ENV-16
+found_by: M67 U0
+kind: slow
+area: hooks
+title: SessionStart start_here prints 19 KB, about half of it not actionable
+location: .claude/settings.json SessionStart -> dist-plugin/hooks.mjs start-here (and start_here itself)
+evidence: "1.07 s, 19,072 bytes. By section: review_entry open 5,266 B (25 rows), Held 3,896 B (M32/M50/M57 units waiting on parked units), open_question 3,578 B (25 rows), column legend 2,853 B, Ready 1,845 B — of which 18 of ~19 'ready' units are in the parked 'Later' milestone or M64 F-leftovers, so the list never names the next M66 unit. 'milestone — state is open' says None while M66 is being driven.\n\nAsked the maintainer: Should start_here leave out units under the Later milestone (and Held chains of parked milestones), and show open questions and review entries as counts plus the newest five? Ruled 2026-12-01 in the brief of M67 U6."
+action: fix
+risk: Medium: start_here is the pack's view (views.md, pack.test.ts). Excluding units of a parked milestone from Ready and Held, and collapsing review_entry/open_question to counts plus the 5 newest, would cut it to ~6-8 KB per session.
+state: open
+
+### ENV-17
+found_by: M67 U0
+kind: slow
+area: tooling
+title: docs:check: 4.8 s, with 12 standing warnings
+location: scripts/docs-check.mjs
+evidence: 4.76 s wall. Warnings: 9 x 'M64 F40/F52/F53/F64/F65/F66/F67/F68/F79 is planned and has no files', 2 x 'D-584/D-628 affects a file this machine cannot read' (src/ui/funds/labels.ts, src/ui/rules/PickField.tsx), docs/04-data-model.md 636 lines over its 300 budget. They show on every run, so a new warning is easy to miss.
+action: fix
+risk: Low: give the M64 F-units files or drop them; fix the two decisions' affects paths; decide on the data-model budget.
+state: open
+
+### ENV-18
+found_by: M67 U0
+kind: gap
+area: skills
+title: No one-call landing for parallel worktree children
+location: .claude/skills/run-milestone/SKILL.md step 3.2
+evidence: The step is manual: `git merge --no-edit` each child in ref order, hand-resolve append-only conflicts in docs/09-decision-log.md (entries and index rows, in number order), resolve plugin version-pin conflicts by taking a side then `node scripts/pin-plugin.mjs --plugin`, docs:check, land_units with other_branch:true, push, `git worktree remove`. Branch deletion is not in it at all: 7 worktree-agent branches and one 805 MB worktree survive from M65.
+action: new
+risk: Medium: a script that merges, auto-resolves only the two known conflict shapes (stopping on anything else), runs docs:check, then removes worktree + branch once merged. land_units stays an MCP call.
+state: open
+
+### ENV-19
+found_by: M67 U0
+kind: gap
+area: scripts
+title: Keeping a changed pack on docs/memory.emd needs a hand-rolled stdio round trip
+location: .claude/settings.local.json (disabledMcpjsonServers: emerald); commit 5fe26ba 'the development pack kept again on memory.emd'
+evidence: The repo's own stdio server (.mcp.json `emerald`, the fresh dist-plugin) is disabled locally, so sessions talk to emerald-ledger, the desktop app's build, which lags a pack change made this session. Keeping the pack after a change to src/data/packs/development therefore means starting dist-plugin/server.mjs by hand and speaking JSON-RPC to it. Four scripts already embed their own stdio client (try-frame.mjs 6 jsonrpc sites, check-package.mjs, mcpb.mjs, make-demo-document.mjs). Memory note memory-emd-schema-lag covers the migration case the same way (open in the app once).
+action: new
+risk: Low: `scripts/mcp-call.mjs <tool> <json-args>` over dist-plugin/server.mjs (build:plugin first) would make 'keep_packs on docs/memory.emd' and any fresh-build tool call one command; the four scripts could share it.
+state: open
+
+### ENV-2
+found_by: M67 U0
+kind: leftover
+area: git
+title: Seven worktree-agent-* branches from the M65 drive, worktrees gone, branches kept
+location: refs/heads/worktree-agent-{a788a85e39693d048,a85a5e70e1b066e69,ae11ca787772618cc,aad9bf9de85aca9c1,a64b09ba32200dc7e,ae6df24e9dc2ccf4c,a5918b32ed829a6f4-m65u1}
+evidence: All dated 2026-11-30, each an ancestor of m65-typed-input (2-18 commits ahead of main only because m65-typed-input is). None pushed. The run-milestone skill's step 3.2 says remove each worktree after merge but says nothing about the branch, so every parallel unit leaves one.
+action: delete
+risk: Low once m65-typed-input is merged or kept: `git branch -d` would refuse them today because they are not in main/HEAD; `git branch -D` is safe because m65-typed-input contains them.
+state: done
+outcome: The seven helper branches deleted by the M66 driver on 2026-12-01; each was contained in m65-typed-input.
+
+### ENV-20
+found_by: M67 U0
+kind: gap
+area: hooks
+title: Hooks in a fresh worktree have no dist-plugin to run
+location: .claude/settings.json (node "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs"); run-milestone worktree prompt
+evidence: dist-plugin/ is ignored, so a new worktree under .claude/worktrees has none until it builds; the project hooks then fail and the user-level fallback is skipped by its grep guard (it greps the worktree's own settings.json, which names dist-plugin/). The worktree prompt only asks for build:plugin before probe:screens, yet it tells the child to propose its landing to 'the document path your hooks printed'.
+action: fix
+risk: Low: point the project hooks at the main checkout's built hooks.mjs when the worktree has none (or have the hook fall back), or tell children the document path explicitly.
+state: open
+
+### ENV-21
+found_by: M67 U0
+kind: stale
+area: skills
+title: closing-pass and run-milestone still say commit and push to main
+location: .claude/skills/closing-pass/SKILL.md lines 85-86, 202-204; .claude/skills/run-milestone/SKILL.md lines 67, 104, 130, 137, 179
+evidence: "'push to origin main (every commit is pushed to main, 2026-10-03)'; 'commits on main'; child prompt 'on main'. Since M57 milestones run on their own branch (m57-drive-connector, m64-redesign, m65-typed-input, now conversation-gaps), so each driver has to override the skill by hand in every prompt.\n\nAsked the maintainer: Is a branch per milestone now the rule? If so the skills should say so. Ruled 2026-12-01 in the brief of M67 U5."
+action: fix
+risk: Low: say 'the milestone's branch (main unless the maintainer put the milestone on one)'.
+state: open
+
+### ENV-22
+found_by: M67 U0
+kind: stale
+area: skills
+title: redesign-screen is M64's skill and M64 is closed
+location: .claude/skills/redesign-screen/SKILL.md (152 lines)
+evidence: "Description: 'Use … for every M64 unit that redesigns a screen'; M64 closed (main's last commit 2026-11-26 moved its decisions to the archive). Still useful while routes sit on the density budget's exempt list and M64 F-units remain planned.\n\nAsked the maintainer: Keep redesign-screen as the standing way to rebuild a screen (and drop 'M64' from its trigger), or retire it with M64? Ruled 2026-12-01 in the brief of M67 U5."
+action: maintainer
+risk: Low.
+state: open
+
+### ENV-23
+found_by: M67 U0
+kind: stale
+area: skills
+title: Repo skills duplicate the shipped ones
+location: .claude/skills/{declare-a-format,closing-pass,run-milestone,review-phase} vs hosts/claude/skills/
+evidence: declare-a-format is byte-identical in both (229 lines). closing-pass (209 vs 147 lines), run-milestone (209 vs 166) and review-phase (66 vs 67) exist in both with diverging text; nothing checks the repo copy against the shipped one, so a fix lands in one.
+action: fix
+risk: Low for declare-a-format (load the shipped one or a test that they match). The others differ on purpose (repo-specific steps) but share most of their procedure.
+state: open
+
+### ENV-24
+found_by: M67 U0
+kind: stale
+area: scripts
+title: rewrite-history.mjs and its runbook: a one-off that has run
+location: scripts/rewrite-history.mjs (24 KB), scripts/rewrite-history.md (4.3 KB)
+evidence: "M43 U8, last changed 2026-10-18; referenced only by itself and memory.emd. D-495 replaced history rewriting with a one-orphan-commit public repo, so it is not on any current path.\n\nAsked the maintainer: Delete rewrite-history.mjs/.md now that public is one orphan commit, or keep them as the record? Ruled 2026-12-01 in the brief of M67 U4."
+action: maintainer
+risk: Low; it is the record of how the public history was scrubbed.
+state: open
+
+### ENV-25
+found_by: M67 U0
+kind: stale
+area: scripts
+title: ask-cold.mjs: a one-time cold-read study
+location: scripts/ask-cold.mjs (16.6 KB)
+evidence: "M42 F7, last changed 2026-10-20; referenced from docs/conventions.md and docs/plugin.md, no npm script. Possibly still a tool to rerun before a publish.\n\nAsked the maintainer: Is ask-cold a check to rerun before releases (then an npm script), or done? Ruled 2026-12-01 in the brief of M67 U5."
+action: maintainer
+risk: Low.
+state: open
+
+### ENV-26
+found_by: M67 U0
+kind: gap
+area: tooling
+title: No permission allowlist; prompts depend on auto mode alone
+location: C:/Users/Kfir/.claude/settings.json (defaultMode auto), .claude/settings.local.json (only disabledMcpjsonServers)
+evidence: "No permissions.allow in project or local settings. The PreToolUse guard (scripts/guard-memory-emd.mjs) costs 75 ms per Bash/PowerShell call, fine. Recurring read-only calls (git log/status, npm run docs:check, npx vitest related, gh run list, format_rows/start_here on emerald-ledger) are candidates for an explicit allowlist (the fewer-permission-prompts skill does this).\n\nAsked the maintainer: Do sessions here still hit permission prompts under auto mode? If yes, run fewer-permission-prompts once. Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+risk: Low.
+state: kept
+outcome: No allowlist: the maintainer, 2026-12-01.
+
+### ENV-3
+found_by: M67 U0
+kind: leftover
+area: git
+title: m65-typed-input not merged into main (or into conversation-gaps)
+location: m65-typed-input, origin/m65-typed-input
+evidence: "19 commits ahead of main, last 2026-11-30 'M65 U7 landed'. conversation-gaps (M66) branched from main, not from it: is-ancestor m65-typed-input conversation-gaps = no.\n\nAsked the maintainer: Merge m65-typed-input into main now (memory m65-on-branch says main stays untouched until you merge), before M66 lands on top of a main without it? Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+risk: Two unmerged milestone branches touching src/plugin/ will conflict later (M66 edits src/plugin/tools/formats.ts; M65 U6 changed record_format_rows/declare_format).
+state: open
+outcome: Left open for the maintainer.
+
+### ENV-4
+found_by: M67 U0
+kind: leftover
+area: git
+title: M57 Drive-connector branch and its three unit branches, three weeks idle, units stalled in_progress
+location: m57-drive-connector (+ origin), claude/m57-u2-bd96e0, claude/m57-u3-8a1dca, claude/m57-u5-2f712e
+evidence: "Last commit 2026-11-09; m57-drive-connector is 15 ahead of main and contains all three claude/m57-* branches (3, 12, 3 ahead). start_here lists M57 U2, U3, U5 as Stalled (in_progress since 2026-11-10) and M57 U4/U6 as Held on them, although U4 'landed' on the branch.\n\nAsked the maintainer: Is M57 (the hosted Drive connector) parked? If so: mark M57 U2/U3/U5 back to planned or dropped so they stop showing as Stalled, and keep only m57-drive-connector on origin. Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: Deleting the three claude/m57-* branches is safe (contained in m57-drive-connector). The milestone branch and the stalled rows are a product decision.
+state: open
+
+### ENV-5
+found_by: M67 U0
+kind: leftover
+area: git
+title: M62 spike branch and a 13-day-old inbox row about it
+location: claude/m62-spike-5ceb51; docs/memory.emd inbox row 8515a9fc-1835-8593-95be-bfead630e4c1
+evidence: "1 commit ahead of main, 2026-11-18, merged nowhere. M62 U1 Stalled in_progress since 2026-11-18. The inbox row 'M62 U1 landed for review' (sent 2026-11-18) is still state=new, so the UserPromptSubmit hook prints it in full (9,154 bytes) on the first prompt of every session in this repo.\n\nAsked the maintainer: Land or drop M62 U1 (the spike), and mark its inbox row read so every session stops getting 9 KB of it? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: The inbox row costs ~9 KB of context per session until it is answered; deleting the branch loses the spike unless merged or kept.
+state: open
+
+### ENV-6
+found_by: M67 U0
+kind: leftover
+area: tooling
+title: dist-hosted/ untracked and not ignored
+location: F:/projects/emerald/dist-hosted/
+evidence: 8.0 MB (index.mjs 7.98 MB, THIRD_PARTY_NOTICES, LICENSE, package.json), all 2026-11-09 — M57 U4's HTTP endpoint build (commit 35a1172 on m57-drive-connector). Nothing on main or conversation-gaps refers to it, and .gitignore has no /dist-hosted line, so it shows in every `git status` as ?? and is one `git add -A` away from a commit to the public repo.
+action: delete
+risk: None for main; it is rebuilt by the M57 branch's build. If kept, add /dist-hosted to .gitignore on the M57 branch.
+state: open
+
+### ENV-7
+found_by: M67 U0
+kind: leftover
+area: tooling
+title: sh.exe.stackdump at the root
+location: F:/projects/emerald/sh.exe.stackdump
+evidence: 538 bytes, 2026-11-14, a Git Bash (msys) crash dump. Untracked, not ignored: shows in every git status.
+action: delete
+risk: None. Consider `*.stackdump` in .gitignore since Git Bash on this machine writes them into the cwd.
+state: open
+
+### ENV-8
+found_by: M67 U0
+kind: leftover
+area: tooling
+title: Old built outputs at the root
+location: release/, dist-mcpb/, dist-electron/, .frame-try/, .demo/new-ledger.emd
+evidence: release/emerald.mcpb 2.4 MB (2026-11-02, the v0.1.5-era desktop extension; current release is v0.5.0); dist-mcpb/ 7.9 MB (2026-11-02, its staging); dist-electron/ 1.7 MB (2026-10-18); .frame-try/m53-tasks.emd 756 KB (2026-10-22); .demo/new-ledger.emd 1.07 MB (2026-11-11, not rewritten since, unlike the other demo documents of 2026-11-30). All ignored. Total ~14 MB.
+action: delete
+risk: Low: each is regenerated by its build (build:mcpb, build:electron, frame:try, build:demo). Check new-ledger.emd is not made by a current script before deleting (no script names it).
+state: open
+
+### ENV-9
+found_by: M67 U0
+kind: leftover
+area: git
+title: History backups from the public rewrite, 454 MB outside the repo
+location: C:/Users/Kfir/.emerald/emerald-history.git (299 MB), emerald-pre-rewrite.git (155 MB), denylist.txt.before-2026-10-08, memory-personal-2026-10-18.emd (1.5 MB)
+evidence: "From M43 U8 / D-495 (2026-10-18). emerald-public (39 MB) and denylist.txt are live and must stay. The private record is F:/projects/financial-companion per memory, so these mirrors may be redundant.\n\nAsked the maintainer: Are emerald-history.git and emerald-pre-rewrite.git still needed now that F:/projects/financial-companion is the private record? They are 454 MB. Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+risk: High if deleted wrongly: they may be the only copy of pre-rewrite history. Never a session's call.
+state: kept
+outcome: Kept by the maintainer's ruling (decision 11) unless both history copies are known to be on the private remote.
+
+### MEM-1
+found_by: M67 U0
+kind: bloat
+area: memory
+title: Closed milestones' unit briefs and reports are 70% of the unit section
+location: unit, milestone in the 42 closed milestones (M19-M61, M64); columns brief, report (and files, paths)
+evidence: "memory.emd is 3,042,519 bytes: unit 1,252 KB, decision 819 KB, inbox 412 KB, review_entry 216 KB, term 100 KB, rule 81 KB, finding 74 KB, open_question 48 KB, milestone 37 KB. Unit bytes by column: brief 613 KB, report 302 KB, files 169 KB, title 39 KB. 447 units under closed milestones hold 1,098 KB, of which brief+report 826 KB and files+paths 180 KB. 335 of them landed before 2026-11-01 (brief+report 478 KB). Largest: M64 125 KB, M54 119, M52 69, M53 56, M28 56, M33 51, M55 45. No planned or in-progress unit sits under a closed milestone.\n\nAsked the maintainer: Archive a closed milestone's unit brief/report the way its decision prose goes (into the private docs/archive, gitignored), or into a second committed archive .emd so cloud sessions keep it? And at closure for every milestone from now on, or only those closed before a date? Ruled 2026-12-01 in the brief of M67 U2."
+action: archive
+risk: format_rows unit match:{milestone, state:built} would still give ref/title/landed/decision/commit, but the brief and report text (why a unit was shaped so, what it measured, what it left) would leave the committed document: cloud sessions and worktrees would lose it, and search_document stops finding it. Open questions and decisions cite unit reports by ref (e.g. M25 U3's measured figures for 'M22 U6 #4').
+state: open
+
+### MEM-10
+found_by: M67 U0
+kind: stale
+area: memory
+title: Inbox rows left triaged (or new/dropped) after what they became was built
+location: inbox: 'Close review entries a unit's report already proves...', 'Offer to close a milestone whose units are all built', 'Turn follow-ups written in a report into rows', 'Sessions should propose new formats...' (became M61 U1/U3/U5, built); 'arrange_views on a saved view replaces every setting...' (became_unit M52 F3, built); 'Make the payoff visible' (M61 U4, still planned under Later); 'A six-week usage report...' (became 'Later U-lean-start, U-one-server, U-hook-blocked', none of which exists as a unit); 'Text refs sort as text, so Q10 lists before Q2' (2026-10-23, no outcome); dropped 'A running plugin server writes schema 65...'; new 'M62 U1 landed for review' (2026-11-18)
+evidence: "8 triaged, 1 new, 1 dropped. Six of the triaged rows' work is built under closed milestones (M52, M61).\n\nAsked the maintainer: Mark the six built ones applied, and decide 'Text refs sort as text' (a Later unit?) and M62 U1's landing (M62 U1 has been in_progress since 2026-11-18)? Ruled 2026-12-01 in the brief of M67 U1."
+action: fix
+risk: None for the six built ones; the 'Text refs sort as text' report would be lost if dropped without a unit; the new M62 U1 landing is real pending work.
+state: open
+
+### MEM-11
+found_by: M67 U0
+kind: stale
+area: memory
+title: Later units that are overtaken or never-to-be
+location: unit: M64 F40, M41 U3, M33 U9, M42 U5, Later U-template
+evidence: "M64 F40 is conditional ('If a reversed shot is seen again'). M41 U3: 'PARKED IN LATER, 2026-10-08: the frame stays read-only'. M33 U9 publishes the page at getemerald.dev once M33 U4's deploy exists; M33 U4 is built (in M42) and the site has been live since 2026-10-18. M42 U5's ChatGPT stance ('takes only remote servers behind OAuth, which would mean a backend') is overtaken by D-560/M57's hosted endpoint. Later U-template was 'Parked until M49 (time) is built'; M49 closed 2026-10-14 and nobody returned to it.\n\nAsked the maintainer: Drop M64 F40 and M41 U3; mark M33 U9 built or drop it (was the kill criterion written?); rewrite M42 U5 after M57; keep or drop Later U-template? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: M42 U5 also carries the directory submissions, which may still be the maintainer's to do; M33 U9 carries the kill criterion, which may not be written anywhere else.
+state: open
+
+### MEM-12
+found_by: M67 U0
+kind: stale
+area: memory
+title: Stalled in-progress units and a milestone ready to close
+location: unit M57 U2, M57 U3, M57 U5 (in_progress since 2026-11-10), M62 U1 (since 2026-11-18); milestone M63
+evidence: "start_here: 'Stalled — in_progress, taken more than 1 day ago' and 'Ready to close: M63 ... nothing open on them'. M57 runs on a branch (m57-drive-connector) per the maintainer's notes.\n\nAsked the maintainer: Close M63? Are M57's three units still taken on their branch, or should they return to planned? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: None from cleanup; the claims block other sessions (claim_units refuses in_progress units).
+state: open
+
+### MEM-13
+found_by: M67 U0
+kind: stale
+area: memory
+title: M64 follow-up units and one M64 decision filed under Later, so they escaped M64's archive
+location: unit M64 F17, F18, F19, F29, F30, F32, F33, F38, F39, F43, F46, F47, F48, F49, F58, F59, F60 (built, milestone Later); decision D-632 (milestone Later, still written out in 09-decision-log.md); D-596 (Later U-input-widths)
+evidence: "20 built units sit under Later (17 are M64 F-units). D-632 is about the engine's views in the redesign but its milestone is Later, so archive-decisions.mjs left it in the log when M64 closed.\n\nAsked the maintainer: Move built M64 F-units and D-632 to M64 (closed) so they archive with it? Ruled 2026-12-01 in the brief of M67 U1."
+action: fix
+risk: None; re-homing them to M64 only changes which milestone they are listed under.
+state: open
+
+### MEM-14
+found_by: M67 U0
+kind: stale
+area: memory
+title: Rule and term rows naming code that is gone
+location: rule 'Hebrew needs bidi isolation' (why); term 'Add a paycheck' (code_word)
+evidence: Checked every live term's code_word against src/, electron/, scripts/, hosts/ and every path and #/route in live term and rule rows: the rule names src/ui/Bidi.ts, but the file is src/ui/Bidi.tsx; the term names IntakeBand and onAddByHand, neither of which appears anywhere in the code. All other paths and routes in live terms and rules resolve.
+action: fix
+risk: None.
+state: open
+
+### MEM-15
+found_by: M67 U0
+kind: stale
+area: memory
+title: No milestone is ever 'open': the one being built stays 'planned'
+location: milestone M66 (state planned, 2 units built, 1 in_progress); start_here's 'milestone — state is open: None'
+evidence: "Milestone states: 42 closed, 6 planned (M32, M57, M62, M63, M66, Later), 0 open. CLAUDE.md's table says start_here answers 'which milestones are open'; it always answers None.\n\nAsked the maintainer: Should claiming a milestone's first unit set it open, or should the open state go? Ruled 2026-12-01 in the brief of M67 U6."
+action: fix
+risk: None.
+state: open
+
+### MEM-16
+found_by: M67 U0
+kind: bloat
+area: docs
+title: The decision log's index repeats every decision row
+location: docs/09-decision-log.md, '## Index' (lines 34-559)
+evidence: "The file is 174 KB and 1,056 lines (docs:check: reading it whole costs ~43k tokens); the index table is ~525 lines, 132 KB: one line per core decision (ref, date, title, milestone), the same as format_rows decision columns:[ref, date, title, milestone]. The entries written out are only those of open milestones (D-560..D-562 M57, D-596 and D-632 Later, D-597/D-598 M62, D-601..D-605 M63, D-657..D-661 M66).\n\nAsked the maintainer: Replace the index with the query (or keep only open milestones' rows) now that every decision is a row? Ruled 2026-12-01 in the brief of M67 U3."
+action: maintainer
+risk: A reader without the MCP server (GitHub, a plain grep) loses the one-page list of decisions; archive-decisions.mjs and docs:check rewrite index rows and would need changing.
+state: open
+
+### MEM-17
+found_by: M67 U0
+kind: stale
+area: docs
+title: The ledger roadmap still says the ledger is parked
+location: docs/packs/ledger/roadmap.md (42 KB)
+evidence: "Line 9: 'Parked on 2026-09-16, and parked is not abandoned.' The ledger README (line 10, 22) says it was unparked by M59 (D-575), and CLAUDE.md says to take ledger work from M59's units; roadmap.md mentions neither D-575 nor M59. The rest is the M18-era cleanup checklist with open boxes (decision log '2,669 against 1,400', 'status.md is back under (200/200)') about files that are gone or archived.\n\nAsked the maintainer: Move roadmap.md to the private archive, leaving the README's summary? Ruled 2026-12-01 in the brief of M67 U3."
+action: archive
+risk: The account of what M0-M15 built, if nothing else carries it; README.md summarises it.
+state: open
+
+### MEM-18
+found_by: M67 U0
+kind: stale
+area: docs
+title: Notes still carry the investments feature removed in M28 (D-308)
+location: docs/packs/ledger/f18-investments.md (22 KB, whole note); docs/packs/ledger/04-data-model.md '## Investments' (lines 957-1145, ~190 lines) and the retired fund_account/fund_balance_snapshot/fund_deposit sections (lines 820-956, 'kept for the argument'); docs/plugin.md '## The twenty-first tool, and what adding one costs' (investments' tools, D-207); docs/packs/ledger/08-suggestions-and-open-questions.md lines 446-450 (the Investments screen)
+evidence: "Each says 'Removed' at its head and is kept as a record; the ledger data model note is 1,379 lines (docs:check: ~23k tokens to read whole).\n\nAsked the maintainer: Move the removed sections to the private archive, keeping one line that names the migrations? Ruled 2026-12-01 in the brief of M67 U3."
+action: archive
+risk: The record of migrations 025/030/048, which a document made before M28 still carries forward (the rule that old documents keep opening, D-576).
+state: open
+
+### MEM-19
+found_by: M67 U0
+kind: bloat
+area: docs
+title: plugin.md and engine.md carry their September argument in full
+location: docs/plugin.md (1,958 lines, 155 KB): 'Seven that are about no subject...' (lines 1188-1470), 'The twenty-first tool' (1471-1535), 'What the first real session cost, measured' (1536-1595), 'The tool that lied about itself' (1596-1619); docs/engine.md (737 lines): '## H. The engine, and what is still open (2026-09-07, revised 2026-09-15)' (lines 334-733, H1-H11) and '## The first unit' (built 2026-09-15)
+evidence: "docs:check: plugin.md costs ~38.5k tokens to read whole, engine.md ~12.6k. Engine H1-H11 were the questions before the engine was built; only H5 and H8 are still open (as open_question rows).\n\nAsked the maintainer: Archive engine.md's answered H questions and plugin.md's measurement history, leaving a paragraph each? Ruled 2026-12-01 in the brief of M67 U3."
+action: maintainer
+risk: The reasoning behind the tool surface's shape ('shaped tools only, never a general query') lives in those sections; sessions arguing with it would have to look in the archive.
+state: open
+
+### MEM-2
+found_by: M67 U0
+kind: bloat
+area: memory
+title: Applied inbox rows keep their whole body after the work became units and decisions
+location: inbox, state applied (85 rows); column body
+evidence: "inbox is 397 KB of rows, body 377 KB. 85 applied rows hold 379 KB (sent 2026-10-22 to 2026-12-01); 31 sent before 2026-11-17 hold 123 KB. Every applied row but one names what it became (became / became_unit / answered_by). Bodies are landing proposals and reports from other sessions, already copied into unit reports.\n\nAsked the maintainer: Archive applied inbox bodies after N days (14?), or delete the applied rows outright since the unit report is the record? Ruled 2026-12-01 in the brief of M67 U2."
+action: archive
+risk: A landing proposal's original wording (and the paths it carried in from another document, which CLAUDE.md memory says must be scrubbed before a push) would be gone from the repo copy.
+state: open
+
+### MEM-20
+found_by: M67 U0
+kind: bloat
+area: docs
+title: docs/04-data-model.md is twice its budget
+location: docs/04-data-model.md (636 lines, budget 300)
+evidence: docs:check warns: 'over its 300-line budget — the engine has few tables on purpose'. '## Formats — the engine, beside the app' alone is lines 81-613.
+action: fix
+risk: None if what moves is history (which schema added which column).
+state: open
+
+### MEM-21
+found_by: M67 U0
+kind: retired
+area: docs
+title: Notes nothing links to
+location: docs/page-recording.md (M33 U8, 0 links, not in code); docs/page-recording-claude.md (M56 U6, no note links; cited only in src/demo/page comments); docs/packs/ledger/onto-formats.md (M24 U1 survey at schema 37, 0 links); docs/mockups/m33-u2/tour-custom.md, m33-u7/tour-timesheet.md, m39-u1/motion.md, m55-u1/brief.md, m59-u1/brief.md (0 note links; named only by their unit rows)
+evidence: "Inbound links counted from every docs/ note, CLAUDE.md, README.md, .claude/ and hosts/. The recording notes are 'A proposal: the maintainer records it'.\n\nAsked the maintainer: Were the page recordings made (archive the scripts) or still to do? Archive onto-formats.md (its gaps became M24/M25 units)? Ruled 2026-12-01 in the brief of M67 U3."
+action: maintainer
+risk: The recording scripts, if the recordings are still to be made.
+state: open
+
+### MEM-22
+found_by: M67 U0
+kind: bloat
+area: docs
+title: Mockups of screens the redesign replaced
+location: docs/mockups/ (28 folders, 1.5 MB): m27-u8 .. m60-u2 (~1.25 MB) and m64-u3 (256 KB)
+evidence: "Each folder is named only by its unit row (1-2 refs; m33-u2 has 11 via the tours). M64 redesigned every screen, so the m27-m37 and m53 mockups show screens that are gone. The tracked repo carries them to every clone.\n\nAsked the maintainer: Move pre-M64 mockups to the private archive? Ruled 2026-12-01 in the brief of M67 U3."
+action: archive
+risk: A unit that 'ports the mockup's source' needs its mockup only until it is built; all these units are built. The tour scripts in m33-* are still used by docs/demo.md's tours (check before moving).
+state: open
+
+### MEM-23
+found_by: M67 U0
+kind: stale
+area: docs
+title: Decisions whose 'affects' names files that are gone
+location: decision D-584 (src/ui/funds/labels.ts), D-628 (src/ui/rules/PickField.tsx)
+evidence: docs:check warns that this machine cannot read either file; neither exists in the tree.
+action: fix
+risk: None.
+state: open
+
+### MEM-24
+found_by: M67 U0
+kind: stale
+area: docs
+title: Ten claims spot-checked
+location: docs/packs/ledger/roadmap.md, docs/packs/ledger/README.md, docs/09-decision-log.md, docs/plugin.md, docs/packs/ledger/04-data-model.md, CLAUDE.md, rule and term rows, docs/00-index.md
+evidence: False or drifted: (1) ledger roadmap.md 'Parked' (unparked by D-575); (2) CLAUDE.md/start_here 'which milestones are open' (none ever is); (3) rule names src/ui/Bidi.ts (is .tsx); (4) term code words IntakeBand/onAddByHand (gone); (5) D-584/D-628 affects (files gone). Still true: (6) ledger README 'unparked by M59'; (7) 09-decision-log 'a closed milestone's entries leave this file' (only Later/open ones remain; D-632 is an M64 decision filed Later); (8) plugin.md 'no network call since price fetch went (D-308)'; (9) ledger 04-data-model's Investments marked removed; (10) every relative .md link in docs/*.md and docs/packs/ledger resolves (the three 'file.md' hits are syntax examples).
+action: fix
+risk: None.
+state: open
+
+### MEM-25
+found_by: M67 U0
+kind: stale
+area: docs
+title: docs:check currently fails on another session's work
+location: docs/09-decision-log.md D-661; unit M64 F40, F52, F53, F64, F65, F66, F67, F68, F79
+evidence: Error: D-661 is in the log with no decision row (the conversation-gaps session is mid-unit; not cleanup). Warnings: nine planned Later units (all M64 F) have no files listed; their briefs name them.
+action: fix
+risk: None.
+state: kept
+outcome: No longer true: docs:check failed only while M66 U2 was between its work commit and its landing.
+
+### MEM-3
+found_by: M67 U0
+kind: bloat
+area: memory
+title: Settled review entries (accepted, fault, dropped) on closed milestones
+location: review_entry, state accepted (42), fault (155), dropped (8)
+evidence: "205 rows, 120 KB; 'breaks' 71 KB and 'should' 68 KB of the 216 KB section. Faults led to fixes already landed; accepted ones are verdicts.\n\nAsked the maintainer: Keep fault rows (the evidence base) and archive accepted/dropped, or archive all settled ones with their milestone? Ruled 2026-12-01 in the brief of M67 U2."
+action: archive
+risk: The record of what the maintainer judged wrong and why (fault rows' 'breaks') would leave the committed document; a later design question that re-opens one could not find the verdict.
+state: open
+
+### MEM-4
+found_by: M67 U0
+kind: retired
+area: memory
+title: The finding format's rows are all settled since M45
+location: finding (75 rows: 73 done, 2 kept)
+evidence: "68 KB; start_here reports it 'untouched longest', last changed 2026-10-22. M45 (Code clean-up pass) is closed. Every row is done or kept.\n\nAsked the maintainer: Archive the 73 done finding rows and reuse the finding format for this cleanup milestone's own findings? Ruled 2026-12-01 in the brief of M67 U2."
+action: archive
+risk: None for live work; the 2 'kept' rows record why something stayed (look them up before archiving). The format itself is worth keeping: this cleanup survey has the same shape (kind/area/action/risk) and could be written as finding rows.
+state: open
+
+### MEM-5
+found_by: M67 U0
+kind: bloat
+area: memory
+title: Pre-M19 decision rows duplicate the private archive's prose
+location: decision D-001..D-208 (169 rows); also 58 superseded/amended rows (73 KB)
+evidence: "169 rows, 203 KB; their long-form entries already live in docs/archive/decisions/*.md (private). CLAUDE.md promises the document holds 'every engine decision before it, D-001 to D-208'. Decision rows are the stated record for closed milestones (09-decision-log.md: 'its decision rows in docs/memory.emd are the record'), so they are not proposed for removal.\n\nAsked the maintainer: Leave decision rows alone (recommended), or trim the answer column of superseded ones only? Ruled 2026-12-01 in the brief of no unit (see outcome)."
+action: maintainer
+risk: Archiving them breaks CLAUDE.md's promise and format_rows decision search for the engine's founding rules (money as integer minor units, D-003).
+state: kept
+outcome: Kept by the maintainer's ruling (decision 1): decision rows stay in docs/memory.emd.
+
+### MEM-6
+found_by: M67 U0
+kind: stale
+area: memory
+title: Live decisions that a later decision supersedes or amends in prose, with no link and state still live
+location: decision: D-319 (superseded by D-321's supersedes link), D-287 (D-490 'Supersedes only D-287's subagent-only...'; D-534 amends), D-178 (opt-in price fetch; removed with investments by D-308), D-069, D-078, D-125, D-130, D-256, D-261, D-265, D-268, D-276, D-291, D-296, D-306, D-309, D-326, D-333, D-360, D-400, D-402, D-405 (reversed by D-506), D-408, D-440, D-450, D-455, D-472, D-490, D-491, D-497, D-500, D-506, D-519, D-521, D-587 (superseded in part by D-589), D-606, D-620 (replaced by D-630), D-622 (replaced by D-629); check D-220 ('the tool creates but never alters', since formats are edited by extend_format)
+evidence: "A scan of every decision's title+answer for 'amends/supersedes/reverses/replaces D-n' naming an earlier row whose state is live found 38 targets (D-081 and D-283 are false positives). Two carry an actual supersedes link to a live row: D-321->D-319 and D-490->D-287. The amends column only exists since D-658 (today), so these were written before it could be linked.\n\nAsked the maintainer: Backfill the amends links (each target then becomes amended) in one batch, and set D-319, D-178 superseded? Confirm D-220. Ruled 2026-12-01 in the brief of M67 U1."
+action: fix
+risk: A session asking match:{state:live} gets rules that are partly or wholly replaced (e.g. D-178 says a price may be fetched; nothing fetches since D-308).
+state: open
+
+### MEM-7
+found_by: M67 U0
+kind: stale
+area: memory
+title: Open questions left by M64, a closed milestone
+location: open_question M64 Q1..Q93 (42 rows open)
+evidence: "42 of the 70 open questions are M64's design questions (Undo on All rows, chevrons, Delete offered where it is refused...). M64 closed 2026-11-26. At least one is answered by a built unit: M64 Q51 by M64 F46 ('This answers M64 Q51'). M64 Q20 and Q75 are cited by built units as still open.\n\nAsked the maintainer: Triage M64's 42 questions in one pass: each becomes a Later unit, a decision, or is dropped? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: If dropped wholesale, real UI gaps (no Undo on All rows, Delete offered then refused) are forgotten; they belong as Later units or ui rule rows instead.
+state: open
+
+### MEM-8
+found_by: M67 U0
+kind: stale
+area: memory
+title: Old open questions answered or overtaken by built units and decisions
+location: open_question: M22 U3 #3 (model half answered by M27 U2's many-valued link; the 'second amender in prose' half by D-658's amends), M22 U6 #1 (part answered by M24 U5; overlaps 'Stable ids'), M22 U6 #4 (M25 U3 was briefed to measure it), M22 U3 #5 (M38 T1's evidence; D-246 text in git), M23 U2 #1 (carried by M26 U3), Engine server on its own (emerald-mcp ships as its own npm package, D-497), M22 market #1 (product-or-proof; the pitch D-531), H5 and H8 (from engine.md section H, 2026-09), M25 U1 #2 (cited by D-464 and M47 U7 as still open)
+evidence: "Rows citing them by ref: D-254, D-304, D-464, M24 U3, M24 U5, M25 U3, M26 U3, M27 U2, M27 U6, M38 T1, M47 U7. 28 of the 70 open questions are not M64's; 13 date from M22-M25 (September 2026).\n\nAsked the maintainer: Answer or drop these ten, citing the unit or decision that settled each? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: Closing one that is only partly answered hides the remaining half (M22 U3 #8's second-writer window is explicitly kept open by D-304).
+state: open
+
+### MEM-9
+found_by: M67 U0
+kind: stale
+area: memory
+title: Open review entries on closed milestones
+location: review_entry state open: M54 (51, units U1-U5), M64 (29), M34 (18), M19 (11), M59 (5), M38 (5), M37 (5), M52 (4), M60 (4), M42 (3), M56 (2), M51 (2), M47, M49, M53, M20 (1 each); 3 on Later units
+evidence: "143 of 146 open entries (88 KB) sit on closed milestones. start_here prints them every session as 'Still owed — 77 units built or dropped, with 146 rows still open'. M19's entries name '#/import', '#/funds' and 'migration 031 ... schema 31' (the document is at schema 66; neither route exists). M54's 51 review screens that M64 then redesigned; M54 U5 and M64 U11's name '#/year' (now #/insights/year). M34's 18 are the Notion trial's T1 findings from 2026-10-06.\n\nAsked the maintainer: Drop the ~91 on M19, M20, M34, M37, M38 and M54 as overtaken, and walk the M59/M60/M64 ones in a review phase? Ruled 2026-12-01 in the brief of M67 U1."
+action: maintainer
+risk: Dropping them loses the to-try list for M59/M60/M64 (ledger, Hebrew, redesign), which the maintainer may still want to walk; the M19-M38 and M54 ones describe screens that no longer exist.
+state: open
 
 ### S-001
 found_by: M45 U1
@@ -7617,6 +9244,12 @@ title: Small edits and quiet answers: what a long session spent going around the
 goal: Another project kept its memory in a development-pack document through a long session and reported where it went around Emerald (inbox 2026-12-01, kept without that project's names or content). Checked against the code: a change to part of a field means resending the whole field, so the session edited the text-stored document with a script, where nothing checks the write; every write and export repeats notices that say nothing new; a filter that misses says nothing about the near value; nothing says which rows changed since a point; amendments between decisions are prose. Its claim that Emerald has no variants was half wrong: one format with a kind column and `x is required only when kind is A` already holds them, and the session never found it (D-657). M66 closes those: a write that changes part of a field, quieter answers, near-miss hints, rows changed since a point, an amends link on decisions, and variants named, taught and written with their children in one call. Runs on the branch conversation-gaps, off main; main is untouched until the maintainer merges it. The form showing only a kind's fields waits on M65, which works on the same forms.
 state: planned
 position: 382
+
+### M67
+title: Cleanup and a coding pass: old notes archived, dead code gone, one implementation per job, objects where they belong, comments that earn their place
+goal: Five read-only surveys on 2026-12-01 (M67 U0) found 139 faults across the code, the project's notes and the working environment; each is a `finding` row with its evidence (`format_rows finding match:{found_by:"M67 U0"}`). The maintainer ruled on fifteen decisions the same day, taking every recommendation, with the comment pass made cheaper (D-668): stale rows settled and history moved to a committed archive document (D-664); old docs and replaced mockups gone and the decision log's index dropped (D-665); dead code deleted; a branch per milestone made the rule, with scripts for the hand work (D-666); sessions and pushes made faster; one implementation per job; the big files split and the import cycles broken; objects where a concept's data and operations travel together (D-667); comments that say what the code cannot; and an end-of-milestone pass so drift is caught each time (D-669). Runs on the branch m67-cleanup, cut from conversation-gaps after M66, so it builds on M66; main is untouched until the maintainer merges. Planned without the cheap units parked under Later, which become a milestone of their own after this one.
+state: planned
+position: 383
 
 <!-- emerald: open_question.format.md -->
 ---
@@ -20083,6 +21716,189 @@ commit: 2ef9ab2
 paths: "src/plugin/tools/formats.ts\n.claude/skills/declare-a-format/\nhosts/claude/skills/declare-a-format/\nsrc/plugin/tools/guide.ts"
 report: Variants named: `formats` with a format, and declare_format's dry run, print a table per enum that `x is required when kind is A` claims decide: each member with the columns it requires and, with `only`, the ones it leaves empty. The server's instructions (formats section, trimmed elsewhere to stay inside the 9.5k/8.5k budgets) and both declare-a-format skill copies (byte-identical) name variants with a neutral book/film example. record_format_rows takes `nest` ({format, as} or export's one string; order/columns refused): each row's children under `as`, the link back read off the graph with linksBack (refused when none, or two unsaid; `child.link` picks), a child giving its link back refused, one level, children counted toward the 200 ceiling. stageFamily (formatBatchRepository) stages the parents, then the children with the parents written and taken back so REFERENCES is asked; a dry run counts the parents' drawn ids as there (danglingLinks' new `elsewhere`). A failing child refuses the batch, naming the parent's row and the child's place. Apply is two insertRows inside mutatingCall's one transaction. Tests in variants.test.ts: both variant refusals through the tool, the formats table, a parent and three children in sqlite and text, a failing child refusing all, the ceiling, the link refusals. Engine tool-list budget raised 61k to 61.5k (nest, ~450 chars; record description trimmed first). Plugin version pinned (0.5.0+1). ask-cold gained a variants question; the cold engine-only answer proposed one format with `required only when` claims and said an order with its lines is written in one step. Not done: 'the guide' in the brief has no single file; read as the server instructions, the skill and formats. The form showing only a kind's fields waits on M65.
 
+### M67 U0
+milestone: M67
+scope: practice
+title: The survey: what is dead, written twice, stale, too long or slow, across the code, the notes and the working environment, as finding rows
+landed: 2026-12-01
+state: built
+files: the findings themselves
+report: Five read-only surveys run by the M66 driver on 2026-12-01 (dead and bad code; duplication, structure and OOP; comments; old information in the notes and docs; the working environment) wrote 139 findings, each with its location, evidence, a proposed action and its risk; the maintainer ruled on fifteen decisions the same day (every recommendation, decision 5 made cheaper) and three small questions (defaults). Code size measured: 343k lines in 1,151 files, 245k source and 98k tests; 52,141 comment lines in 752 source files, 11,801 of them file preambles, the heaviest 100 files 49%. No code changed.
+
+### M67 U1
+milestone: M67
+scope: practice
+title: Stale rows settled: closed milestones' open entries and questions, the changed decisions, the stalled units, Later's overtaken ones
+state: planned
+brief: "Maintainer's rulings, 2026-12-01 (decisions 2, 3, 4 of the survey): settle the stale rows in docs/memory.emd, in one session, writing through the tools only. Read the findings first: `format_rows finding match:{ref:[MEM-6, MEM-7, MEM-8, MEM-9, MEM-10, MEM-11, MEM-12, MEM-13, MEM-14, ENV-4, ENV-5]}`.\n\n(1) Drop the open review entries on closed milestones (143 of 146; MEM-9) and M64's open questions (MEM-7), state `dropped`, each with a one-line reason; answer or drop the ten old open questions MEM-8 names, citing the unit or decision that settled each. (2) The 38 live decisions later changed in prose (MEM-6): set `amends` on the later decision (D-658's column) and the earlier one `amended`; D-319 and D-287 were replaced whole, so `superseded` with `supersedes` set; D-178 superseded by D-308. Confirm D-220 against its row before changing it. (3) Refile the 17 built M64 F-units and D-632 from Later to M64 (MEM-13). (4) M57 is parked: its in-progress units (U2, U3, U5) back to `planned`, `taken_by` cleared; its branches stay. M62 U1 (the actions spike) lands from its inbox row as written (`land_units inbox:[{id, other_branch:true}]`; the row's subject starts \"M62 U1 landed for review\"), and the decisions it carries (D-599, D-600) get their log entries; then delete the local branch claude/m62-spike-5ceb51 (never to be merged, its report is the record). Mark the six built triaged inbox rows applied (MEM-10). (5) Drop the five overtaken Later units: M64 F40, M41 U3, M33 U9, M42 U5, Later U-template (MEM-11). (6) Fix the rule and term rows that name code that is gone (MEM-14: a rule cites src/ui/Bidi.ts, the file is Bidi.tsx; the term \"Add a paycheck\" names IntakeBand and onAddByHand).\n\nBefore committing, print one list of every row changed, by format, in the report so the maintainer can glance at it; do not stop to ask. Each finding taken: `update_format_rows finding` state `done` with an `outcome`. M63's closing stays the maintainer's. Nothing in src/ changes."
+files: docs/memory.emd
+paths: docs/memory.emd
+
+### M67 U10
+milestone: M67
+scope: engine
+title: Objects where a concept's data and operations travel together: a plugin Document, a Format, one object per column type
+decision: D-667
+state: planned
+brief: "D-667. The structure survey's assessment is the starting point (its candidates, with before-and-after sketches, are summarised here): the code has 45 classes, nearly all Error subclasses, and is already object-shaped (88 PluginTool objects, the Mutation<T> strategy, the stores).\n\nBuild three: (1) a plugin `Document`, opened once per call and passed to the tool instead of `path` threaded through every function, with `.format(name)` returning the resolver U8 made; (2) a `Format` wrapping a declaration, with `.column(name)` and the lookups now copied 131 times as `columns.find(...)`; (3) one object per column type, gathering the column-type switches now spread over 11 files (what a type parses, checks, prints and compiles to), so a new type is one object. Repositories stay named functions taking the Database first (the rule *A repository owns its SQL* holds). Reword the rule row *Plain functions* to say when an object is right and when a function is, with this unit's decision in `decided_by`; `src/domain/format/` still imports nothing from the ledger, React, sql.js or the DOM.\n\nMigrate callers fully, one concept per commit; no tool answer or screen changes. Full suite once at the end."
+files: "src/plugin/tools/tool.ts\nsrc/domain/format/declaration.ts\nsrc/domain/format/view.ts"
+blocks: ["M67 U9"]
+paths: "src/plugin/\nsrc/domain/format/"
+
+### M67 U11
+milestone: M67
+scope: practice
+title: Tests build and reopen documents through one shared helper
+state: planned
+brief: Maintainer's ruling, 2026-12-01 (decision 8). Finding DUP-19 (`format_rows finding match:{ref:DUP-19}`): 9 private empty-document makers, 18 private `reopen` helpers, and 77 test files writing a temporary .emd by hand; src/testing holds only a temp folder. Make `src/testing/documents.ts` (a document in either encoding, a format declared, rows written, reopened) and move the tests onto it, folder by folder. No test's meaning changes; the suite's count stays the same or says why. Measure the suite's time before and after. Finding taken: state `done` with an `outcome`.
+files: "src/testing/\nsrc/plugin/tools/formats.test.ts"
+blocks: ["M67 U10"]
+paths: "src/testing/\n**/*.test.ts"
+
+### M67 U12
+milestone: M67
+scope: practice
+title: Comments, the mechanical part: false names fixed, moved paths, milestone and unit tags, and a check that keeps them true
+decision: D-668
+state: planned
+brief: "D-668, step 1 of 2: what a script can do. Findings: `format_rows finding match:{ref:[CMT-3, CMT-4, CMT-15, CMT-16, CMT-17, CMT-18, CMT-19, CMT-20, CMT-21, CMT-22, CMT-23, CMT-24, CMT-25, CMT-26, CMT-27, CMT-28, CMT-29, CMT-30, CMT-32, CMT-33]}`.\n\n(1) A stale-name check in `npm run docs:check`: a backticked identifier or a path in a comment that names nothing in the code or the repo fails the check (the survey's finder found the false ones in a second; start from it, and tune it until the current tree passes only after the fixes). (2) Fix every false comment it finds (CMT-15 to CMT-28), and the 387 `docs/fNN` paths that moved to docs/packs/ledger/ (CMT-29). The comment naming the gone review.md (CMT-30): check whether the second-sheet supersede issue is a review_entry row; if not, write one, then fix the comment. (3) Milestone, unit and follow-up tags (`M54 U6`, `F12`) leave code comments; a bare `D-xxx` stays where code obeys a non-obvious decision (CMT-4, CMT-33). The test changelog in server.test.ts goes (CMT-3), and script headers stop narrating removed notes (CMT-32). (4) Write the rule row: *A comment says what the code cannot — why this and not the obvious way, a trap, a unit or a locale — in the fewest lines that hold it; never what a session did, what the code used to be, or an argument a decision row already makes*, with why, this unit's decision in `decided_by`, and the check in `enforced_by`; mark it `always` and run `npm run docs:check -- --write`.\n\nMechanical only: no judgment cuts here, so the diff reads quickly. Each finding taken: state `done` with an `outcome`."
+files: "scripts/docs-check.mjs\nsrc/plugin/server.test.ts"
+blocks: ["M67 U11"]
+paths: "src/\nelectron/\nscripts/\nscripts/docs-check.mjs"
+
+### M67 U13
+milestone: M67
+scope: engine
+title: Comments by judgment in the engine and the domain: the heaviest files and every long preamble
+state: planned
+brief: D-668, step 2, src/domain/ (engine and model). Findings: `format_rows finding match:{ref:[CMT-1, CMT-2, CMT-8, CMT-12]}`. Apply the comment rule U12 wrote to the 25 files of src/domain/ with the most comment lines (measure with a script first; declaration.ts, identity.ts, aggregate.ts, debt.ts, funds.ts and savings.ts lead) and to every file preamble there over 8 lines. Keep what the code cannot say: a trap, a unit or locale subtlety, a measured constant with its measurement in a line or two, an invariant. Cut history, a decision's argument (cite `D-xxx` instead) and what the code plainly does. Never change code. Report the comment lines before and after for the folder.
+files: "src/domain/format/declaration.ts\nsrc/domain/format/identity.ts\nsrc/domain/format/aggregate.ts\nsrc/domain/debt.ts\nsrc/domain/funds.ts\nsrc/domain/savings.ts"
+blocks: ["M67 U12"]
+paths: src/domain/
+
+### M67 U14
+milestone: M67
+scope: app
+title: Comments by judgment in the repositories and the importer
+state: planned
+brief: D-668, step 2, src/data/ (repositories, importer, packs and their tests). Findings: `format_rows finding match:{ref:[CMT-6, CMT-9, CMT-11, CMT-14]}`. Apply the comment rule U12 wrote to the 25 files of src/data/ with the most comment lines (measure first) and to every file preamble there over 8 lines, a test file's over 3. Keep the importer's measured thresholds as one line with the measurement (CMT-14). Never change code. Report the comment lines before and after.
+files: "src/data/repositories/\nsrc/data/importer/"
+blocks: ["M67 U12"]
+paths: src/data/
+
+### M67 U15
+milestone: M67
+scope: plugin
+title: Comments by judgment in the plugin, the shell and the scripts
+state: planned
+brief: D-668, step 2, src/plugin/, electron/ and scripts/. Findings: `format_rows finding match:{ref:[CMT-10, CMT-13]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first) and to every preamble over 8 lines, a test file's over 3. Keep Windows path and platform subtleties in a line (CMT-36 is the example). Tool descriptions and server instructions are not comments and do not change here. Never change code. Report the comment lines before and after.
+files: "src/plugin/tools/\nelectron/"
+blocks: ["M67 U12"]
+paths: "src/plugin/\nelectron/\nscripts/"
+
+### M67 U16
+milestone: M67
+scope: ui
+title: Comments by judgment in the screens and the demo
+state: planned
+brief: D-668, step 2, src/ui/, src/demo/ and src/frame/. Findings: `format_rows finding match:{ref:[CMT-5, CMT-7]}`. Apply the comment rule U12 wrote to the 25 files there with the most comment lines (measure first), to every preamble over 8 lines, and fold the paragraph pasted into five files (CMT-7) into the one place it belongs. Keep bidi and Hebrew subtleties in a line. Never change code. Report the comment lines before and after.
+files: "src/ui/formats/\nsrc/ui/screens/\nsrc/demo/tour/"
+blocks: ["M67 U12"]
+paths: "src/ui/\nsrc/demo/\nsrc/frame/"
+
+### M67 U17
+milestone: M67
+scope: practice
+title: The end-of-milestone pass: what a milestone changed, surveyed before the maintainer closes it
+decision: D-669
+state: planned
+brief: "D-669. The maintainer, 2026-12-01: drift is caught at the end of every milestone, not by a periodic survey, so it never again builds up to the 139 findings of M67 U0.\n\nWrite a skill, `milestone-pass`, that runs when a milestone's last unit has landed and before the maintainer closes it, scoped to what the milestone changed (`git diff` from the milestone branch's base, and `formats since:` on docs/memory.emd from the same commit, D-663). It surveys, read-only first, the five things M67 U0 surveyed, only within that diff: dead code the milestone left (an export nothing uses, a component no screen renders, a catalogue key nothing asks for, a CSS class nothing draws); a helper it wrote again that already exists; comments it added that break the comment rule; its own rows left stale (open review entries and questions it answered, inbox rows it applied, decisions it changed without `amends`); and what it left in the environment (worktrees, branches, root debris). The mechanical checks U12 and U9 added (stale names, import cycles) run as part of it.\n\nFindings become `finding` rows with `found_by` the pass's unit; the plain ones (a dead export, a false name, a stale row) are fixed in the same pass; anything that changes what a person or a tool can do is listed for the maintainer. It ends with the archive step U2 made. run-milestone calls it as its last step before saying the milestone is built, and conventions names it in the closing of a milestone. Aim: under 20 minutes for a milestone the size of M66. Its first run is on M67 itself, as the milestone's last step: the session that builds it runs it over M67's diff and reports what it found."
+files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL.md\ndocs/conventions.md\nscripts/docs-check.mjs"
+blocks: ["M67 U5","M67 U12"]
+paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run-milestone/SKILL.md\ndocs/conventions.md"
+
+### M67 U2
+milestone: M67
+scope: practice
+title: History moves to a committed archive document that start_here never reads
+decision: D-664
+state: planned
+brief: "D-664: about 1.2 MB of docs/memory.emd's 3 MB is history (MEM-1 to MEM-4). Make `docs/memory-archive.emd`, stored as text and committed beside it, keeping the development pack and this project's own formats, and move into it: the `brief` and `report` of units under closed milestones (MEM-1), the `body` of applied inbox rows (MEM-2), settled review entries on closed milestones, fault rows included (MEM-3), and the 73 done finding rows from M45 (MEM-4). Decision rows stay in docs/memory.emd (MEM-5, kept).\n\nHow, the session's to choose and say in its report, held to this: no link in docs/memory.emd breaks (a unit row whose brief moved keeps its row, ref, state, commit and decision; whether whole rows or only long columns move is the session's call), a session finds the moved text by the same ref (`format_rows unit match:{ref:\"M54 U3\"}` on the archive's path), `start_here` and the hooks never read the archive, and the move is repeatable when a milestone closes (a script, or a tool argument, and the closing of a milestone in conventions says to run it). CLAUDE.md and docs/conventions.md say where history is in one sentence each. `npm run docs:check` learns the archive exists (a decision row moved nowhere; any check that counts rows reads both where it must). Measure before and after: the file's size and `start_here`'s length. Both documents round-trip through the text encoding with no diff on a second save."
+files: "docs/memory.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs\nsrc/plugin/tools/startHere.ts"
+blocks: ["M67 U1"]
+paths: "docs/memory.emd\ndocs/memory-archive.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs"
+
+### M67 U3
+milestone: M67
+scope: practice
+title: Old docs: the investment notes and replaced mockups gone, the argument archived, the decision log's index dropped, drifted claims fixed
+decision: D-665
+state: planned
+brief: "Maintainer's rulings, 2026-12-01 (decision 10), and D-665. Findings: `format_rows finding match:{ref:[MEM-16, MEM-17, MEM-18, MEM-19, MEM-20, MEM-21, MEM-22, MEM-23, MEM-24, ENV-10]}`.\n\n(1) Delete the notes on investments, removed by D-308 (MEM-18: f18-investments.md, about 190 lines of the ledger's 04-data-model.md, a section of plugin.md), keeping one line that names the migrations. (2) engine.md's answered section H and plugin.md's measurement history (MEM-19) go to the archive document U2 made, or to a committed docs/history/ folder beside it if prose fits a folder better than rows; say which; each note keeps a paragraph. The ledger roadmap's \"Parked\" opening is false since D-575 (MEM-17): fix it or archive the roadmap the same way. (3) D-665: drop the decision log's index table (MEM-16); `npm run docs:check` reads the decision rows instead of the index, and still fails when a `## D-xxx` entry has no row. (4) Delete the mockups of screens the redesign replaced (MEM-22, ENV-10; git keeps them); keep any a live screen still ports from, and say which. (5) Bring docs/04-data-model.md inside its budget (MEM-20), fix the decisions whose `affects` names gone files (MEM-23) and the drifted claims (MEM-24). (6) The notes nothing links to (MEM-21): onto-formats.md goes to the archive; page-recording*.md stays as it is (the maintainer, 2026-12-01).\n\nEach finding taken: state `done` with an `outcome`."
+files: "docs/09-decision-log.md\nscripts/docs-check.mjs\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/README.md"
+blocks: ["M67 U2"]
+paths: "docs/09-decision-log.md\ndocs/engine.md\ndocs/plugin.md\ndocs/packs/ledger/\ndocs/mockups/\ndocs/04-data-model.md\nscripts/docs-check.mjs"
+
+### M67 U4
+milestone: M67
+scope: app
+title: Dead code gone: the redesign's leftovers, unused classes and words, test-only functions, the history script, root debris
+state: planned
+brief: "Maintainer's rulings, 2026-12-01 (decision 9): delete what the survey proved dead. Findings, each with its evidence and locations: `format_rows finding match:{ref:[CODE-1, CODE-2, CODE-3, CODE-4, CODE-5, CODE-6, CODE-7, CODE-8, CODE-9, CODE-10, CODE-11, CODE-12, CODE-13, CODE-15, CODE-16, CODE-17, CODE-18, CODE-20, CMT-31, ENV-6, ENV-7, ENV-8, ENV-11, ENV-24]}`.\n\nDelete: the M64 leftovers in the UI (CushionPanel, Home's and Wealth's unused parts, the unused prompts, the English label maps, CODE-1 to CODE-5, CODE-8), the functions only tests call and their tests' cases for them (CODE-6, CODE-7), the 15 unused catalogue keys in en and he (CODE-9), the unused CSS classes in tokens.css (CODE-10), the unused fixture (CODE-11), scripts/rewrite-history.mjs and its runbook (CODE-13, ENV-24), the 19 eslint-disable lines (CODE-15, CMT-31; there is no ESLint), the root's dist-hosted/ and sh.exe.stackdump with both added to .gitignore (CODE-20, ENV-6, ENV-7), old built outputs at the root (ENV-8), and launch.json's configurations for finished work (ENV-11). Fix: unexport what only its own file uses (CODE-12; a mechanical pass, no behaviour change), add tesseract.js-core to package.json or import through tesseract.js (CODE-16), the unchecked casts (CODE-17), and the three dropped promises, which must say a failure on the screen (CODE-18). Kept by ruling: the ledger's investment-platform institution kind and its seeded brokers (CODE-14, a person's document may use them) — mark it `kept`.\n\nRemoval that changes what a person or a tool can do is out of scope: stop and report it rather than delete. Full test suite once at the end. Each finding taken: state `done` with an `outcome`."
+files: "src/ui/home/parts.tsx\nsrc/ui/wealth/parts.tsx\nsrc/ui/theme/tokens.css\nsrc/importer/ocr.ts\npackage.json\n.gitignore"
+paths: "src/ui/savings/\nsrc/ui/home/\nsrc/ui/wealth/\nsrc/ui/theme/tokens.css\nsrc/i18n/\nsrc/data/\nsrc/domain/\nfixtures/synthetic/\nscripts/rewrite-history.mjs\nscripts/rewrite-history.md\n.gitignore\npackage.json\n.claude/launch.json"
+
+### M67 U5
+milestone: M67
+scope: practice
+title: A branch per milestone in the skills, and scripts for the hand work: landing a worktree child, calling a tool on the fresh build
+decision: D-666
+state: planned
+brief: "Maintainer's rulings, 2026-12-01 (decisions 12, 13, 15), and D-666. Findings: `format_rows finding match:{ref:[ENV-18, ENV-19, ENV-20, ENV-21, ENV-22, ENV-23, ENV-25]}`.\n\n(1) D-666: closing-pass and run-milestone say a milestone runs on its own branch, cut from main (or from the milestone it builds on), and lands there; no session pushes or touches main; the maintainer merges (ENV-21). A worktree child is given the main document's absolute path outright, never \"the path your hooks printed\" (ENV-20; a fresh worktree has no dist-plugin, so its hooks print nothing — make the hooks say so in one line instead of nothing). (2) `scripts/land-worktree.mjs <branch>…` (ENV-18): merges each child branch in order, resolves the two known conflict shapes (both sides appending decision-log entries, kept in number order; the plugin's version pin, then `node scripts/pin-plugin.mjs --plugin`), stops on any other conflict, runs docs:check, removes the worktree (refusing if node_modules inside it is a junction) and deletes the branch; run-milestone's step 3 uses it. (3) `scripts/mcp-call.mjs <tool> '<json args>' [--document <path>]` (ENV-19): one stdio round trip to dist-plugin/server.mjs that answers the server's own requests (roots/list) and prints the result; try-frame, check-package, mcpb and make-demo-document use it instead of their private clients; the pack-change steps in conventions say `node scripts/mcp-call.mjs keep_packs …`. (4) The repo's declare-a-format skill duplicates the shipped one (ENV-23): one source, and a check (a test or docs:check) that fails when the two drift. (5) redesign-screen stays as the way any screen is rebuilt, with M64 taken out of its trigger and text (ENV-22). (6) ask-cold becomes an npm script, named in conventions as the check before a release (ENV-25).\n\nEach finding taken: state `done` with an `outcome`."
+files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL.md\n.claude/skills/redesign-screen/SKILL.md\nscripts/try-frame.mjs\nscripts/check-package.mjs"
+blocks: ["M67 U4"]
+paths: ".claude/skills/\nhosts/claude/skills/\nscripts/land-worktree.mjs\nscripts/mcp-call.mjs\nscripts/try-frame.mjs\nscripts/check-package.mjs\nscripts/mcpb.mjs\nscripts/make-demo-document.mjs\nscripts/ask-cold.mjs\npackage.json"
+
+### M67 U6
+milestone: M67
+scope: practice
+title: Faster sessions and pushes: a shorter start, a prompt hook that skips an unchanged document, type checks once, the slowest tests
+state: planned
+brief: "Maintainer's ruling, 2026-12-01 (decision 14): all four. Findings with measurements: `format_rows finding match:{ref:[ENV-12, ENV-13, ENV-14, ENV-15, ENV-16, ENV-17, CODE-19, MEM-15]}`.\n\n(1) `start_here` (ENV-16, 19 KB today): units under Later and Held chains of parked milestones as one count line each; open questions and review entries as a count plus the newest five; the rest unchanged. The table in CLAUDE.md is generated from the pack's views and `pack.test.ts` prints the new one. (2) The UserPromptSubmit inbox hook (ENV-15, 2.1-2.5 s per prompt): skips opening the document when its modified time and size are what it saw last (a small cache file outside the repo). (3) Type checks once (ENV-13, 35 s each): incremental `tsc` with its build info cached, and the build scripts stop repeating a check the chain already ran; CI keeps one full check. (4) The slowest tests (ENV-12, CODE-19: src/demo/year.test.ts 76 s, landing.test.ts 54 s, 26 files over 10 s): made faster where the time is setup repeated per test; a CPU-timing assertion made robust; nothing skipped. Package workflow (ENV-14): build the plugin once and reuse it across the three Node versions. docs:check's standing warnings (ENV-17) either fixed or made quiet with a reason. (5) Claiming a milestone's first unit sets the milestone `open` (MEM-15), so the one being built says so; closing stays the maintainer's.\n\nMeasure each before and after and put the numbers in the report. Each finding taken: state `done` with an `outcome`."
+files: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\n.claude/settings.json\npackage.json\n.github/workflows/test.yml"
+blocks: ["M67 U5"]
+paths: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\nsrc/plugin/tools/claim.ts\nscripts/hooks/\ntsconfig.json\nvite.config.ts\nvitest.config.ts\n.github/workflows/\nsrc/demo/year.test.ts\nsrc/plugin/tools/landing.test.ts"
+
+### M67 U7
+milestone: M67
+scope: app
+title: One implementation per job in the screens: the empty state, the guarded write, the error text, the shared blocks, one reading flow
+state: planned
+brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings, with each twin's path and the proposed home: `format_rows finding match:{ref:[DUP-1, DUP-2, DUP-3, DUP-4, DUP-5, DUP-6, DUP-7, DUP-17, DUP-18]}`.\n\n`Centered` once, in src/ui/components/ (DUP-1, 24 screens, 7 variants: one component with the props the variants need); a `useDocumentWrite()` hook for the clear-mutate-catch closure (DUP-2, 13 files); `errorText(error)` in src/core/ for the 73 inlined idioms (DUP-3); fund-report and payslip reading as one read-then-review flow (DUP-4, about 250 cloned lines; the maintainer ruled merge); the per-screen display blocks once (DUP-5); the holding and place editors' form scaffolding once (DUP-6); `listed` from core for sentence lists, under one catalogue key per shape (DUP-7); one basis-points formatter (DUP-17); bidi isolation inside a string through one helper (DUP-18).\n\nNo screen changes how it looks or reads: check the routes touched with `npm run probe:screens` before and after, light, dark and Hebrew, and say any difference. Each finding taken: state `done` with an `outcome`."
+files: "src/ui/components/\nsrc/core/\nsrc/ui/documents/ReadReport.tsx\nsrc/ui/documents/ReadSlip.tsx"
+blocks: ["M67 U4"]
+paths: "src/ui/\nsrc/core/"
+
+### M67 U8
+milestone: M67
+scope: plugin
+title: One implementation per job in the plugin, the repositories and the scripts: one format resolver, a write-tool factory, shared row helpers
+state: planned
+brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings: `format_rows finding match:{ref:[DUP-8, DUP-9, DUP-10, DUP-11, DUP-12, DUP-13, DUP-14, DUP-15, DUP-16, DUP-20, DUP-21, DUP-22]}`.\n\nOne format resolver with its refusal (DUP-8: written five times, and three of them skip the unsettled-table check, which is a bug to fix with a test); finding a holding by id or unique name once (DUP-9); a write-tool factory, definition plus item reader plus plan, describe and apply, that the write tools are built with, along with `requireString`/`commit` helpers in tool.ts (DUP-10, 89 and 51 repeats); the repositories' row helpers once (DUP-11); the ledger's settings read lists with the strict reader M45 named, with a test on a damaged list (DUP-12); the three FNV hashes in one file with honest names, values unchanged since they are stored (DUP-13); the backup fs adapter once (DUP-14); shownPath once (DUP-15); a rollup prints a real number to 6 significant digits, as a verdict does (DUP-16, the maintainer, 2026-12-01); the demo scripts' shared setup and money helpers once (DUP-21); the in-file repeats (DUP-22). Kept by ruling: the engine's English twins of catalogue sentences, guarded by tests, since the plugin answers in English (DUP-20) — mark it `kept`.\n\nNo tool's answer changes except DUP-8's fix and DUP-16: the plugin's tests and the ask-cold check say so. Each finding taken: state `done` with an `outcome`."
+files: "src/plugin/tools/tool.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/data/repositories/"
+blocks: ["M67 U4"]
+paths: "src/plugin/\nsrc/data/repositories/\nsrc/core/\nelectron/bridge.ts\nscripts/demo/"
+
+### M67 U9
+milestone: M67
+scope: engine
+title: The big files split by job and the import cycles broken
+state: planned
+brief: "Maintainer's ruling, 2026-12-01 (decision 7). Findings: `format_rows finding match:{ref:[DUP-23, DUP-24, DUP-25, DUP-26, DUP-27, DUP-28, DUP-29, DUP-31, DUP-32]}`.\n\nSplit by job, moving code without changing it: plugin/tools/formats.ts (about 5,000 lines, 13 tools) into plugin/tools/formats/, a file per tool or per close family, the shared resolver its own file (DUP-23); domain/format/view.ts (163 exports, 7 jobs) by job (DUP-24); savingsRepository.ts by its sections (DUP-26); intake.ts's four tools (DUP-27); EntryView.tsx's input controls out of the view (DUP-28); FormatRows.tsx into its parts (DUP-29, M64 is closed so it belongs here); electron/bridge.ts's copies logic into its own file, the rule that src/ imports only bridge.ts widened to name that one file too (DUP-31, rule row and boundary test updated); single-file folders folded and the ui root tidied (DUP-32). Break the 20 runtime import cycles, 17 among the ledger repositories around splitPlan and savings (DUP-25), and add a check that fails on a new one (madge, or a script over the import graph). Not here: moving the ledger's code under a ledger folder (DUP-30), deferred until the maintainer decides M65, since the move would conflict with that branch everywhere.\n\nOne commit per file split, so a reviewer reads moves as moves. Full suite once at the end. Each finding taken: state `done` with an `outcome`."
+files: "src/plugin/tools/formats.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/savingsRepository.ts\nsrc/plugin/tools/intake.ts\nelectron/bridge.ts"
+blocks: ["M67 U7","M67 U8"]
+paths: "src/plugin/tools/formats.ts\nsrc/plugin/tools/intake.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/\nsrc/ui/formats/EntryView.tsx\nsrc/ui/screens/FormatRows.tsx\nelectron/bridge.ts\nsrc/ui/"
+
 <!-- emerald: views.md -->
 ---
 emerald: views
@@ -20236,7 +22052,7 @@ emerald: changed
 ---
 
 decision: 2026-12-01
-finding: 2026-10-22
+finding: 2026-12-01
 inbox: 2026-12-01
 milestone: 2026-12-01
 open_question: 2026-11-26
