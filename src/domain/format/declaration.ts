@@ -291,8 +291,9 @@ export const UNIQUE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
  * What a column stores.
  *
  * Eighteen, and each is a storage class plus the checks that follow from it
- * (`links` and `enums` are tables of their own, M27 U2 and M34 U5).
- * The list is closed: it is handed to a model as an enum the same way a
+ * (`links` and `enums` are tables of their own, M27 U2 and M34 U5); what
+ * each compiles to, takes, reads back as and exports is its object in
+ * `columnType.ts` (D-667). The list is closed: it is handed to a model as an enum the same way a
  * column-role vocabulary is (D-114, D-212), and a model asked to use an app's
  * vocabulary unaided invents members of it. **It moves only with the language
  * integer**, which is what it did at the tenth (M24 U6, D-257).

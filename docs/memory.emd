@@ -10085,10 +10085,11 @@ enforced_by: src/data/scale.test.ts
 state: live
 
 ### Plain functions
-statement: Domain logic is plain exported functions, not classes.
-why: Explicit inputs, no hidden state.
+statement: Data is plain readonly JSON with functions over it; an object is right only where one concept's data and its operations already travel together — the plugin's open `Document`, one object per column type (`COLUMN_TYPE`) — built at the edge from the plain form, never stored and never sent. Everything else, repositories included, is named functions.
+why: Explicit inputs, no hidden state: a declaration is written to the file, diffed in git and passed over the wire as it is, and a discriminated union checks a missing case at compile time. An object earns its place where the same arguments were threaded through every call (a path and its database) or the same switch was copied into every file (a column's type), and nowhere a class would only rename a function.
 kind: style
 scope: engine
+decided_by: ["D-667"]
 state: live
 
 ### Real documents find the bugs
@@ -18574,6 +18575,16 @@ title: FormatRows' component body split into hooks and panels
 state: planned
 brief: M67 U9 moved FormatRows.tsx's module helpers out (2,422 -> 2,088 lines) and left the component body, 1,877 lines of state, handlers and one 500-line return, whole: splitting it threads its state through props, a rewrite rather than a move. Extract the header and its view tabs, the foot's refusals and the side panels (shape, making, rule plan) as components, and the data/editing memos as hooks, with the screen probe (unit table, entry, entry/new; light, dark, Hebrew) identical before and after. DUP-29's remainder.
 files: "src/ui/screens/FormatRows.tsx\nsrc/ui/formats/sheetData.ts\nsrc/ui/formats/foot.ts"
+
+### M67 U19
+milestone: M67
+scope: engine
+title: A Format object over the declaration, with .column(name)
+decision: D-667
+state: planned
+brief: D-667's third object, left by M67 U10, which built the other two (the plugin `Document` in src/plugin/document.ts, the column types in src/domain/format/columnType.ts). A `Format` wrapping a `FormatDeclaration`: `.declaration` the plain JSON as stored and sent, `.column(name)` returning the column or one refusal sentence, and the other lookups callers repeat (its naming column, its links, a column by companion key). Measured at U10's close: `columns.find(` 141 times outside tests, 100 of them by name; 58 exported functions in src/domain/format/ take the declaration first. Built at the read edge: `listFormats` (formatRepository.ts) and `formatNamed` (named.ts), and the plugin's `Document.format(name)` hands back a `Format`. Migrate one layer per commit and every caller in it — the engine, then the repositories, the plugin, the UI — by script (the TS compiler API), never a half-migrated layer. The declaration stays the stored and wire form: nothing in a .emd changes, so old documents open as they did, and no tool answer or screen changes. `src/domain/format/` imports nothing from React, sql.js or the DOM; `src/importCycles.test.ts` fails on a new cycle, so `Format` sits below everything that takes it (beside declaration.ts). If the engine's 58 signatures outrun one session, take the lookups first (`.column` replacing the 100 by-name finds) and the signature change as its own unit.
+files: "src/domain/format/declaration.ts\nsrc/domain/format/named.ts\nsrc/data/repositories/formatRepository.ts\nsrc/plugin/formatLookup.ts\nsrc/domain/format/columnType.ts"
+paths: "src/domain/format/\nsrc/data/repositories/\nsrc/plugin/\nsrc/ui/formats/"
 
 ### M67 U2
 milestone: M67
