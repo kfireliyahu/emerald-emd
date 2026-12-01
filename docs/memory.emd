@@ -5587,6 +5587,55 @@ answer: A folder, docs/history/, committed: the archive document holds rows of t
 state: live
 affects: "docs/00-index.md\ndocs/engine.md\ndocs/plugin.md\nscripts/docs-check.mjs"
 
+### D-700
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: start_here lists the units of the milestone being built and counts the rest: a ready view's `folds <members>` makes each row of the linked format in those members one count line; the development pack folds units under a milestone still planned
+question: start_here listed 18 ready units under Later or parked milestones and their held chains; how does the next unit of the milestone being built stand out?
+answer: A ready view word `folds <members>` on a link to another format (shown on the line): start_here takes the ready and held rows under a row in those members out of the lists and says one line per row with its format_rows call. The unit ready view says `milestone: folds planned`, so only the open milestone's units are listed; the screen still lists all.
+state: live
+affects: "CLAUDE.md\ndocs/plugin.md"
+
+### D-701
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: Open questions and review entries carry opened_on, the day they were written, and start_here shows the newest five of each with the count; land_units writes it
+question: How does start_here show a count and the newest five open questions and review entries, when neither had a date?
+answer: An optional date column opened_on on both formats; their start views say `opened_on: latest 5` beside `state: is open`. land_units writes the landing day on review entries and follow-up questions where the pack has the column. Undated rows count as older. Owed rows still read every open row.
+state: live
+affects: CLAUDE.md
+
+### D-702
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: Claiming a unit opens its milestone while it is still planned, Later never; closing stays the maintainer's
+question: No milestone was ever open, so start_here's open milestones always said None. Should claiming open one, or should the state go?
+answer: claim_units sets each milestone of the claimed units that is still planned to open in the same write; Later is never opened; open or closed milestones are left alone. M67 was set open by hand as the first case; M66 is the maintainer's.
+state: live
+affects: "docs/plugin.md\nCLAUDE.md"
+
+### D-703
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: The inbox hook keeps what it matched with the document's modified time and size in the temp folder, and does not reopen an unchanged document for a session told everything
+question: The UserPromptSubmit inbox hook opened docs/memory.emd before every prompt to print nothing; how does it skip that?
+answer: rows --once-per-session stamps the document (mtime, size) before reading and keeps the matched rows' marks under that stamp in <tmp>/emerald-hooks/. An unchanged stamp whose marks the session was all told answers without opening; a session not yet told a row opens it.
+state: live
+
+### D-704
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: Type checks are incremental and a chain checks once: tsc keeps build info in node_modules/.cache, each build script is a check plus a bundle: script, and CI checks once per push
+question: tsc took 31-35 s and ran up to twice per local chain and five times per push in CI; how is it run once?
+answer: incremental with tsBuildInfoFile under node_modules/.cache/tsc. build:plugin, build:electron and build:demo are tsc then bundle:plugin, bundle:electron, bundle:demo; desktop, pack and dist:* run build then bundle:electron. CI: the test job checks; the demo job and the package workflow bundle, the plugin built once and shared across the three Nodes.
+state: live
+affects: "docs/02-architecture.md\ndocs/conventions.md"
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -6154,7 +6203,8 @@ location: src/demo/year.test.ts:66 (beforeAll 300_000), src/data/scale.test.ts:1
 evidence: Per-test timeouts far above the 15_000 default in vite.config.ts. No .skip, .only or .todo anywhere; privacy.test.ts uses describe.skipIf(!DENYLIST) by design.
 action: fix
 risk: Moving them to a separate slow run means a local `npm run test` no longer runs them; CI should.
-state: open
+state: done
+outcome: M67 U6 (06be42b): the hook CPU-timing test now holds its wall ceiling against its paired bare Node; the slow files as ENV-12; nothing skipped.
 
 ### CODE-2
 found_by: M67 U0
@@ -6694,7 +6744,8 @@ location: .github/workflows/test.yml (npx vitest run), vite.config.ts test block
 evidence: Run 45891828958 (2026-11-26): vitest 375 s wall (transform 19 s, import 120 s, tests 923 s), 399 files. Slowest: src/demo/year.test.ts 76.0 s (7 tests), src/plugin/tools/landing.test.ts 53.9 s, categorize.test.ts 26.8 s, plugin/tools/formats.test.ts 24.3 s, src/data/scale.test.ts 23.8 s, ingest.test.ts 22.0 s, data/storage/encoding.test.ts 21.9 s, packs/ledger/pack.test.ts 20.8 s, formatWatch.test.ts 17.4 s, plugin/server.test.ts 15.8 s. 26 files over 10 s = 484 s (52%). Whole Test workflow 6-10 min per push; build:demo another 137 s after it.
 action: fix
 risk: Medium: speeding plugin-tool tests (each opens documents through the real server) means a shared fixture document or fewer full round trips; year.test.ts likely builds the whole demo year.
-state: open
+state: done
+outcome: M67 U6 (06be42b): landing.test 39.5 -> 22.4 s (starting document built once), categorize.test 20.3 -> 10.2 s (sleeps gone); year.test unchanged, its time is one beforeAll building the year through the tools, not per-test setup. Full suite here 164 s, 403 files.
 
 ### ENV-13
 found_by: M67 U0
@@ -6705,7 +6756,8 @@ location: package.json (typecheck, build, build:plugin, build:electron)
 evidence: `tsc --noEmit` 34.7 s on this machine, 30 s in CI. build, build:plugin and build:electron each start with `tsc --noEmit`; `npm run desktop` and dist:win run it twice, build:demo runs build:plugin's. No incremental (tsBuildInfo) is set in tsconfig.json.
 action: fix
 risk: Low: `incremental: true` with a tsBuildInfoFile under node_modules/.cache would cut the repeats; or drop tsc from the build scripts and keep it in typecheck/CI.
-state: open
+state: done
+outcome: M67 U6 (06be42b, D-704): incremental tsc, 31.5 s -> 5.6 s warm; build scripts split into check + bundle:*, chains check once; CI checks once per push.
 
 ### ENV-14
 found_by: M67 U0
@@ -6716,7 +6768,8 @@ location: .github/workflows/package.yml
 evidence: 2.1-2.3 min per run; each matrix job builds the plugin (30-48 s) and runs check-package.mjs (60-61 s) — the build is identical across the three.
 action: fix
 risk: Low: build once in a job and pass dist-plugin as an artifact; wall time barely changes (parallel), minutes do.
-state: open
+state: done
+outcome: M67 U6 (06be42b, D-704): package.yml builds the plugin once (bundle:plugin) and hands dist-plugin to the three Node jobs as an artifact; they no longer npm ci.
 
 ### ENV-15
 found_by: M67 U0
@@ -6727,7 +6780,8 @@ location: .claude/settings.json UserPromptSubmit -> dist-plugin/hooks.mjs rows �
 evidence: Timed 2.14 s and 2.55 s here: it opens the 3.0 MB text docs/memory.emd each prompt even when it only prints a one-line count. Prints 9,154 bytes on the first prompt now (the stale M62 inbox row). The user-level copy in ~/.claude/settings.json is correctly skipped here by its grep guard.
 action: fix
 risk: Low: cache by the document's mtime beside the .told file and skip the open when unchanged.
-state: open
+state: done
+outcome: M67 U6 (06be42b, D-703): mtime+size cache in <tmp>/emerald-hooks; 0.85 s -> 0.27 s per prompt on an unchanged document.
 
 ### ENV-16
 found_by: M67 U0
@@ -6738,7 +6792,8 @@ location: .claude/settings.json SessionStart -> dist-plugin/hooks.mjs start-here
 evidence: "1.07 s, 19,072 bytes. By section: review_entry open 5,266 B (25 rows), Held 3,896 B (M32/M50/M57 units waiting on parked units), open_question 3,578 B (25 rows), column legend 2,853 B, Ready 1,845 B — of which 18 of ~19 'ready' units are in the parked 'Later' milestone or M64 F-leftovers, so the list never names the next M66 unit. 'milestone — state is open' says None while M66 is being driven.\n\nAsked the maintainer: Should start_here leave out units under the Later milestone (and Held chains of parked milestones), and show open questions and review entries as counts plus the newest five? Ruled 2026-12-01 in the brief of M67 U6."
 action: fix
 risk: Medium: start_here is the pack's view (views.md, pack.test.ts). Excluding units of a parked milestone from Ready and Held, and collapsing review_entry/open_question to counts plus the 5 newest, would cut it to ~6-8 KB per session.
-state: open
+state: done
+outcome: M67 U6 (06be42b, D-700, D-701): 14.9 KB -> 10.3 KB; units under a planned milestone one count line each, open questions and review entries newest five by opened_on plus the count.
 
 ### ENV-17
 found_by: M67 U0
@@ -6749,7 +6804,8 @@ location: scripts/docs-check.mjs
 evidence: 4.76 s wall. Warnings: 9 x 'M64 F40/F52/F53/F64/F65/F66/F67/F68/F79 is planned and has no files', 2 x 'D-584/D-628 affects a file this machine cannot read' (src/ui/funds/labels.ts, src/ui/rules/PickField.tsx), docs/04-data-model.md 636 lines over its 300 budget. They show on every run, so a new warning is easy to miss.
 action: fix
 risk: Low: give the M64 F-units files or drop them; fix the two decisions' affects paths; decide on the data-model budget.
-state: open
+state: done
+outcome: M67 U6 (06be42b): planned units under Later need no files; 9 warnings -> 1 (the applied inbox body archive:history moves at closure). The affects paths and data-model budget were already gone.
 
 ### ENV-18
 found_by: M67 U0
@@ -7036,7 +7092,8 @@ location: milestone M66 (state planned, 2 units built, 1 in_progress); start_her
 evidence: "Milestone states: 42 closed, 6 planned (M32, M57, M62, M63, M66, Later), 0 open. CLAUDE.md's table says start_here answers 'which milestones are open'; it always answers None.\n\nAsked the maintainer: Should claiming a milestone's first unit set it open, or should the open state go? Ruled 2026-12-01 in the brief of M67 U6."
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U6 (06be42b, D-702): claim_units opens a planned milestone (never Later); M67 set open; M66 left to the maintainer.
 
 ### MEM-16
 found_by: M67 U0
@@ -7156,7 +7213,7 @@ evidence: False or drifted: (1) ledger roadmap.md 'Parked' (unparked by D-575); 
 action: fix
 risk: None.
 state: done
-outcome: M67 U3 (109a535): (1) roadmap archived and parked claims fixed; (3) Bidi.tsx and (4) the term were already right; (5) affects fixed. Not fixed: (2) start_here's 'which milestones are open' asks a state no milestone row holds — it is src/data/packs/development/views.md, outside a docs unit.
+outcome: M67 U3 (109a535): (1) roadmap archived and parked claims fixed; (3) Bidi.tsx and (4) the term were already right; (5) affects fixed. (2) fixed by M67 U6 (D-702): a claim opens its milestone, so start_here's open milestones names the one being built.
 
 ### MEM-25
 found_by: M67 U0
@@ -18464,14 +18521,18 @@ report: "Commits: ec315e0 (routes.test: the filtered-sheet assertion scoped to t
 milestone: M67
 scope: practice
 title: Faster sessions and pushes: a shorter start, a prompt hook that skips an unchanged document, type checks once, the slowest tests
-state: in_progress
+landed: 2026-12-01
+decision: D-700
+state: built
 brief: "Maintainer's ruling, 2026-12-01 (decision 14): all four. Findings with measurements: `format_rows finding match:{ref:[ENV-12, ENV-13, ENV-14, ENV-15, ENV-16, ENV-17, CODE-19, MEM-15]}`.\n\n(1) `start_here` (ENV-16, 19 KB today): units under Later and Held chains of parked milestones as one count line each; open questions and review entries as a count plus the newest five; the rest unchanged. The table in CLAUDE.md is generated from the pack's views and `pack.test.ts` prints the new one. (2) The UserPromptSubmit inbox hook (ENV-15, 2.1-2.5 s per prompt): skips opening the document when its modified time and size are what it saw last (a small cache file outside the repo). (3) Type checks once (ENV-13, 35 s each): incremental `tsc` with its build info cached, and the build scripts stop repeating a check the chain already ran; CI keeps one full check. (4) The slowest tests (ENV-12, CODE-19: src/demo/year.test.ts 76 s, landing.test.ts 54 s, 26 files over 10 s): made faster where the time is setup repeated per test; a CPU-timing assertion made robust; nothing skipped. Package workflow (ENV-14): build the plugin once and reuse it across the three Node versions. docs:check's standing warnings (ENV-17) either fixed or made quiet with a reason. (5) Claiming a milestone's first unit sets the milestone `open` (MEM-15), so the one being built says so; closing stays the maintainer's.\n\nMeasure each before and after and put the numbers in the report. Each finding taken: state `done` with an `outcome`."
-files: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\n.claude/settings.json\npackage.json\n.github/workflows/test.yml"
+files: src/domain/format/view.ts, src/data/repositories/formatLinkViewRepository.ts, src/plugin/tools/startHere.ts, src/plugin/tools/landing.ts, src/data/packs/development/ (views.md, past.ts, milestone/open_question/review_entry formats, pack.test.ts), hosts/claude/hooks/seen.ts, hosts/claude/hooks/commands.ts, tsconfig.json, package.json, .github/workflows/test.yml, .github/workflows/package.yml, scripts/docs-check.mjs, tests: formatReady, landing, categorize, commands; docs: CLAUDE.md, plugin.md, 02-architecture.md, conventions.md, 09-decision-log.md
 blocks: ["M67 U5"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 06be42b
 paths: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\nsrc/plugin/tools/claim.ts\nscripts/hooks/\ntsconfig.json\nvite.config.ts\nvitest.config.ts\n.github/workflows/\nsrc/demo/year.test.ts\nsrc/plugin/tools/landing.test.ts"
+report: "M67 U6 built at 06be42b on m67-cleanup. Before -> after, measured on this machine:\n(1) start_here hook on docs/memory.emd: 14,941 B (19,072 at the survey) -> 10,250 B; Ready lists M67's units in full and Later (12 ready, 1 held), M32 (1, 8) and M57 (3, 2) one count line each via the new ready word folds <members> (D-700). Open questions 20 lines -> newest 5 + \"20 rows in all\" via a new opened_on date (D-701); 9 questions backfilled from their opened_by decision's date, the 3 open review entries from their unit's landed day; the other 11 questions have none. Time ~0.95 s unchanged.\n(2) Inbox hook per prompt: 0.84-0.88 s -> 0.26-0.27 s once cached (first run 1.3 s), cache in <tmp>/emerald-hooks keyed by mtime+size (D-703).\n(3) tsc --noEmit: 31.5 s -> 5.6 s warm, 6.8 s after a one-file change, ~32 s cold (incremental, D-704). desktop/pack/dist chains now check once (two before); CI checks once per push (was up to five: test, demo, three package jobs); package workflow builds the plugin once and hands it to Node 20.19/22/24 as an artifact, matrix jobs no longer npm ci.\n(4) Tests (isolated, in-test time): landing.test 39.5 -> 22.4 s (starting document built once per encoding); categorize.test 20.3 -> 10.2 s (7.7 s of second-long sleeps removed: backup stamps are ms with a suffix on collision). year.test unchanged: its ~40 s is one beforeAll building the year through the tools, not repeated per test; faster would mean changing scripts/demo-year.mjs, which the demo uses. Hook timing test: the wall ceiling is now relative to its paired bare Node. Nothing skipped. Full suite once: 403 files, 6,175 tests passed, 164 s wall (818 s test time); 18 files over 10 s locally.\n(5) claim_units opens a planned milestone, never Later (D-702); M67 set open; M66 left to the maintainer. start_here's \"milestone - state is open\" now names M67; CLAUDE.md table regenerated.\nENV-17: docs:check 9 warnings -> 1 (units under Later need no files; the remaining one is the applied inbox body that archive:history moves at closure); 0.5 s.\nFound along the way: owedData skipped any start view with latest, so adding latest to review_entry hid \"Still owed\"; it now reads every start view with is. A text document writes rows sorted by name, so row order cannot say which is newest (why D-701 is a column). check:cold run (claim_units description changed): 14 answers, flags are the standing finance/add-up/cloud phrasings, none about claims."
 
 ### M67 U7
 milestone: M67
