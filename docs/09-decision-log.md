@@ -547,6 +547,7 @@ written out here.
 | D-658 | 2026-12-01 | A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` | M66 |
 | D-660 | 2026-12-01 | An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage | M66 |
 | D-661 | 2026-12-01 | A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too | M66 |
+| D-662 | 2026-12-01 | A `match` or `where` that finds nothing names, for each column that alone excludes every row, up to five values it holds near the one asked — the same after spacing and punctuation, ending with it, or holding it as a whole word — and the call that finds them; never an edit distance | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1049,6 +1050,27 @@ function keeps the tool's and the command's answers from drifting apart.
 would never hear that its ids end with the call. Keeping the command line's line per file: a person
 at a terminal reads it once, but a build reads it on every run, and the current files say nothing
 the count does not.
+
+## D-662 · 2026-12-01 · A `match` or `where` that finds nothing names, for each column that alone excludes every row, up to five values it holds near the one asked — the same after spacing and punctuation, ending with it, or holding it as a whole word — and the call that finds them; never an edit distance <a id="d-662"></a>
+
+**Context.** M66 U3. `format_rows unit match:{ref:"U1"}` answered *No unit rows match* while
+`M32 U1` was a row, and the session concluded the row was missing. The answer was true and said
+nothing a model could act on; the value it had was a short form of one the document holds.
+
+**Decision.** `src/plugin/near.ts`. When `format_rows` finds no row and the format has some, each
+text, enum or link column of `match` held to one value **that alone finds no row** names up to five
+values it holds near the one asked, nearest first: the same once case, spacing, punctuation and
+symbols are gone (`D-657` for `D657`), ending with it, or holding it — both at a word's edge, so
+`U10` is never near `U1`. A link's value is the linked row's name. The line ends with the `match`
+that finds them, that column alone. `update_format_rows`' refusal for a `where` names them the same
+way, with the `where` that names the first, its other columns kept. **A match whose columns exclude
+everything only together names nothing**: each column found rows, so no value of one is wrong, and
+which to change is not the server's guess. A miss with nothing near, and any `search`, says what it
+said before. `delete_format_rows` takes ids only, so it has no `where` to answer.
+
+**Rejected.** An edit distance, or a prefix: `U10` and `U11` are near `U1` by either and are other
+rows — a guess that names an unrelated row is worse than the plain miss. Naming near values for
+every column of a several-column match: the column that excluded nothing is not the mistake.
 
 ## Related
 

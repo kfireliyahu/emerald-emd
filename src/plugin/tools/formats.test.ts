@@ -2893,3 +2893,92 @@ describe('several of a list in one column (M34 U5, D-398)', () => {
     db.close()
   })
 })
+
+describe('a match that finds nothing names the near values (M66 U3, D-662)', () => {
+  async function withMilestones(): Promise<string> {
+    const path = await emptyDocument()
+    for (const [format, columns] of [
+      ['milestone', [{ name: 'ref', type: 'text', required: true, unique: true }]],
+      [
+        'unit',
+        [
+          { name: 'ref', type: 'text', required: true, unique: true },
+          { name: 'state', type: 'enum', values: ['planned', 'built'] },
+          { name: 'milestone', type: 'link', target: 'milestone' },
+        ],
+      ],
+    ] as const) {
+      const declared = await declareFormatTool.run(
+        { path, format, title: format === 'unit' ? 'Unit' : 'Milestone', columns, nothing_must_hold: true, commit: true },
+        NO_CLIENT,
+      )
+      expect(declared).toContain('is declared')
+    }
+    await recordFormatRowsTool.run({ path, format: 'milestone', rows: [{ ref: 'M32' }, { ref: 'M45' }], commit: true }, NO_CLIENT)
+    await recordFormatRowsTool.run(
+      {
+        path,
+        format: 'unit',
+        rows: [
+          { ref: 'M32 U1', state: 'built', milestone: 'M32' },
+          { ref: 'M32 U10', state: 'planned', milestone: 'M32' },
+          { ref: 'M45 U1', state: 'planned', milestone: 'M45' },
+          { ref: 'D-657', state: 'built' },
+        ],
+        commit: true,
+      },
+      NO_CLIENT,
+    )
+    return path
+  }
+
+  it('names a value that ends with the one asked, and never one it is only part of', async () => {
+    const path = await withMilestones()
+    const answer = await formatRowsTool.run({ path, format: 'unit', match: { ref: 'U1' } }, NO_CLIENT)
+    expect(answer).toContain('No unit rows match.')
+    expect(answer).toContain('ref holds no U1, but holds M32 U1 and M45 U1: `match:{ref: ["M32 U1","M45 U1"]}` finds them.')
+    expect(answer).not.toContain('U10')
+    expect(answer.trim().split('\n').filter((line) => line.trim() !== '')).toHaveLength(2)
+  })
+
+  it('names a value that differs only in spacing or punctuation, and one that holds the value as a word', async () => {
+    const path = await withMilestones()
+    expect(await formatRowsTool.run({ path, format: 'unit', match: { ref: 'D657' } }, NO_CLIENT)).toContain(
+      'ref holds no D657, but holds D-657: `match:{ref: "D-657"}` finds it.',
+    )
+    expect(await formatRowsTool.run({ path, format: 'unit', match: { ref: 'M32' } }, NO_CLIENT)).toContain(
+      'ref holds no M32, but holds M32 U1 and M32 U10',
+    )
+  })
+
+  it('names a link column’s near value by the linked row’s name', async () => {
+    const path = await withMilestones()
+    const answer = await formatRowsTool.run({ path, format: 'unit', match: { milestone: 'm 32' } }, NO_CLIENT)
+    expect(answer).toContain('milestone holds no m 32, but holds M32: `match:{milestone: "M32"}` finds it.')
+  })
+
+  it('says what it said before when nothing is near, or when the columns only exclude everything together', async () => {
+    const path = await withMilestones()
+    const far = await formatRowsTool.run({ path, format: 'unit', match: { ref: 'Q9' } }, NO_CLIENT)
+    expect(far.trim()).toBe('No unit rows match.\n\nunit holds 4 rows; the filters are what excluded them.')
+    const together = await formatRowsTool.run({ path, format: 'unit', match: { ref: 'D-657', state: 'planned' } }, NO_CLIENT)
+    expect(together).not.toContain('holds no')
+    const searched = await formatRowsTool.run({ path, format: 'unit', search: 'U7' }, NO_CLIENT)
+    expect(searched).not.toContain('holds no')
+  })
+
+  it('names them under an edit’s `where` too', async () => {
+    const path = await withMilestones()
+    const refused = await updateFormatRowsTool.run(
+      { path, format: 'unit', edits: [{ where: { ref: 'U1' }, values: { state: 'built' } }], commit: true },
+      NO_CLIENT,
+    )
+    expect(refused).toContain('unit has no row where ref U1. ref holds no U1, but holds M32 U1 and M45 U1: `where:{ref: "M32 U1"}` names the first.')
+    const far = await updateFormatRowsTool.run(
+      { path, format: 'unit', edits: [{ where: { ref: 'Q9' }, values: { state: 'built' } }], commit: true },
+      NO_CLIENT,
+    )
+    expect(far).toContain('unit has no row where ref Q9.')
+    expect(far).not.toContain('holds no')
+  })
+})

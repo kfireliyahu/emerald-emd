@@ -225,6 +225,7 @@ import {
 } from './tool.ts'
 import { arrangementText } from './views.ts'
 import { firstTime } from '../once.ts'
+import { nearMatchText, nearValues, nearWhereText } from '../near.ts'
 
 /** One call. Beyond this the thing to reconsider is the batch, not the ceiling. */
 const BATCH_MAX = 200
@@ -1100,12 +1101,21 @@ export const formatRowsTool: PluginTool = {
           return `${plural(total, 'row')} of ${declaration.title} match, and \`offset: ${String(offset)}\` is past the last of them.`
         }
         if (rows.length === 0) {
+          const held = rowCountOf(document.db, declaration)
+          // A column that alone excludes everything names what it holds near
+          // the value asked (M66 U3, D-662) — never a guess across words.
+          const asked = args['match']
+          const near =
+            held === 0 || typeof asked !== 'object' || asked === null || Array.isArray(asked)
+              ? []
+              : nearValues(document.db, declaration, asked as Record<string, unknown>, listFormats(document.db))
           return paragraphs(
             `No ${declaration.title.toLowerCase()} rows match.`,
-            rowCountOf(document.db, declaration) === 0
+            held === 0
               ? `${declaration.name} has no rows at all yet — \`record_format_rows\` is what puts one in.`
-              : `${declaration.name} holds ${plural(rowCountOf(document.db, declaration), 'row')}; ` +
-                'the filters are what excluded them.',
+              : `${declaration.name} holds ${plural(held, 'row')}; ` +
+                'the filters are what excluded them.' +
+                (near.length === 0 ? '' : ` ${nearMatchText(near)}`),
           )
         }
 
@@ -1812,7 +1822,11 @@ function rowAddressed(
     const said = [...cells.value.keys()].map((name) => `${name} ${offeredText(where, name)}`).join(' and ')
     const rows = listRows(db, declaration, { match: cells.value, limit: 2 })
     const [row] = rows
-    if (row === undefined) return err(`${declaration.name} has no row where ${said}.`)
+    if (row === undefined) {
+      // What the column holds near the value asked (M66 U3, D-662).
+      const near = nearValues(db, declaration, where as Record<string, unknown>, listFormats(db))
+      return err(`${declaration.name} has no row where ${said}.${near.length === 0 ? '' : ` ${nearWhereText(near, where as Record<string, unknown>)}`}`)
+    }
     if (rows.length > 1) {
       return err(`More than one ${declaration.name} row has ${said}, so \`where\` must say more, or name a unique column.`)
     }
