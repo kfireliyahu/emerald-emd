@@ -192,6 +192,7 @@ import { readDocument, type OpenDocument } from '../document.ts'
 import type { Database } from 'sql.js'
 import { count, money, paragraphs, plural, section, table, verb } from '../format.ts'
 import { withFilesPlaced } from '@/domain/format/file.ts'
+import { changesPart, partValues, type Passage } from './partEdit.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import { matchCells, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { chosenColumns, filteredQuery, filterRefusalText } from '@/data/export/formatExport.ts'
@@ -1527,6 +1528,37 @@ interface Edit {
   readonly before: StoredRow
   /** Where it was in the batch, for a refusal found after the others (D-255). */
   readonly index: number
+  /** What its parts of a field changed, shown instead of the field twice (M66 U1, D-660). */
+  readonly passages: readonly Passage[]
+}
+
+/**
+ * Members of a list column, offered as `values` would take them, to what is
+ * stored — by the same steps a whole list takes, so a member `values` would
+ * refuse is refused here in the same words.
+ */
+function listMembers(
+  db: Database,
+  declaration: FormatDeclaration,
+  column: ColumnDeclaration,
+  members: unknown,
+  formats: ReturnType<typeof indexOf>,
+): Result<readonly string[], string> {
+  const offered = { [column.name]: members }
+  const byColumns = linksByColumns(db, declaration, offered, formats)
+  if (!byColumns.ok) return err(byColumns.error.reason)
+  const coerced = coerceEdit(declaration, byColumns.value, listUnits(db))
+  if (!coerced.ok) return err(coerced.error)
+  const [named = coerced.value] = linksByName(db, declaration, [coerced.value], formats)
+  const list = named[column.name]
+  return ok(Array.isArray(list) ? (list as readonly string[]) : [])
+}
+
+/** What an edit's row shows for one column: its passage when a part changed it, else the cell. */
+function changedText(edit: Edit, column: ColumnDeclaration, which: 'was' | 'is'): string {
+  const passages = edit.passages.filter((one) => one.column === column.name)
+  if (passages.length > 0) return passages.map((one) => one[which]).join(' · ')
+  return which === 'was' ? cellText(column, edit.before) : cellText(column, { id: edit.id, cells: edit.cells })
 }
 
 interface UpdatePlan {
@@ -1574,12 +1606,32 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           refusals.push({ index, reason: unmet })
           return
         }
-        const values = entry['values']
+        const values = entry['values'] ?? (changesPart(entry) ? {} : undefined)
         if (typeof values !== 'object' || values === null || Array.isArray(values)) {
-          refusals.push({ index, reason: '`values` must be an object of column name to value.' })
+          refusals.push({
+            index,
+            reason:
+              values === undefined
+                ? 'This edit names no `values`, and no part of a field to change with `append`, `replace`, `add` or `remove`.'
+                : '`values` must be an object of column name to value.',
+          })
           return
         }
-        const [placed = {}] = withFilesPlaced(declaration, [values as Record<string, unknown>], document.path)
+        // Part of a field (M66 U1, D-660): each part comes to its column's whole
+        // new value on the row as it stands, and from here is judged as `values` is.
+        const parts = partValues(declaration, before, entry, new Set(Object.keys(values)), {
+          resolve: (column, members) => listMembers(document.db, declaration, column, members, formats),
+          names: (column, members) => {
+            const row = { id, cells: { [column.name]: members } }
+            return cellText(column, row, linkLabels(document.db, [row], declaration, listed))
+          },
+        })
+        if (!parts.ok) {
+          refusals.push({ index, reason: parts.error })
+          return
+        }
+        const offeredValues = { ...(values as Record<string, unknown>), ...parts.value.values }
+        const [placed = {}] = withFilesPlaced(declaration, [offeredValues], document.path)
         const byColumns = linksByColumns(document.db, declaration, placed, formats)
         if (!byColumns.ok) {
           refusals.push({ index, reason: byColumns.error.reason })
@@ -1617,7 +1669,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           refusals.push({ index, reason: broken.join(' ') })
           return
         }
-        edits.push({ id, cells, before, index })
+        edits.push({ id, cells, before, index, passages: parts.value.passages })
       })
 
       for (const repeat of repeatedValues(
@@ -1648,14 +1700,12 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           plan.edits.flatMap((edit) =>
             declaration.columns
               .filter((column) => touches(column, edit.cells))
-              .map((column) => [
-                edit.id,
-                column.name,
-                cellText(column, edit.before),
-                cellText(column, { id: edit.id, cells: edit.cells }),
-              ]),
+              .map((column) => [edit.id, column.name, changedText(edit, column, 'was'), changedText(edit, column, 'is')]),
           ),
         ),
+        plan.edits.some((edit) => edit.passages.length > 0)
+          ? 'Where part of a field changes, only that passage is shown, with a little of the field either side.'
+          : undefined,
         'Columns not named above are left exactly as they are.',
       )
     },
@@ -1669,6 +1719,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
       // In an order the table takes (M48 U1): the batch was judged by where it ends.
       const written = updateInOrder(document.db, declaration, plan.edits)
       const changed = plan.edits.filter((_, at) => written[at] === true)
+      const passages = changed.flatMap((edit) => edit.passages.map((passage) => [edit.id, passage.column, passage.was, passage.is]))
       return paragraphs(
         `${plural(changed.length, 'row')} of ${declaration.title} changed.`,
         table(
@@ -1681,6 +1732,8 @@ export function updateMutation(name: string, offered: readonly Record<string, un
               .join(', '),
           ]),
         ),
+        // Part of a field (M66 U1): the passage it changed, never the field whole.
+        passages.length > 0 ? table(['Id', 'Column', 'Was', 'Is'], passages) : undefined,
       )
     },
   }
@@ -1861,11 +1914,13 @@ export const updateFormatRowsTool: PluginTool = {
       'document renews ids on every write), and the `values` to change. ' +
       '`expect` (`{state: "planned"}`) refuses the batch unless the row still holds that, so two ' +
       'sessions cannot both take one row. Every column not named is left ' +
-      'exactly as it was, which is the difference between this and the app: `#/formats/<name>` ' +
-      'shows a person every column and writes every column, and this corrects three of thirty ' +
-      'across a batch. A required column cannot be emptied. A `link` value may be the name of ' +
-      'the row it points at, or a unique column of it (`course: {notion_id: "a1b2"}`), as in `record_format_rows`. Writes on this call ' +
-      'and answers with the before-and-after; a refused batch writes nothing and says why. `commit: false` previews instead.',
+      'exactly as it was. A required column cannot be emptied. A `link` value may be the name of ' +
+      'the row it points at, or a unique column of it (`course: {notion_id: "a1b2"}`), as in `record_format_rows`. ' +
+      '**Change part of a long field without sending it whole.** `append` adds text to the end of a text column, after a new line. ' +
+      '`replace` swaps one passage, `{from, to}`, refused unless `from` occurs exactly once (or `count` times). ' +
+      '`add` and `remove` change members of a list column, refusing one already there or absent. ' +
+      'Writes on this call, checked like `values`, ' +
+      'and answers with the before-and-after — of a part, only the passage; a refused batch writes nothing and says why. `commit: false` previews instead.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1885,8 +1940,11 @@ export const updateFormatRowsTool: PluginTool = {
                 description: 'Column name to its new value. Columns left out do not change.',
                 additionalProperties: true,
               },
+              append: { type: 'object', description: 'Text column to text to add at its end.', additionalProperties: true },
+              replace: { type: 'object', description: 'Text column to `{from, to, count?}`, or a list of them.', additionalProperties: true },
+              add: { type: 'object', description: 'List column to members to put in.', additionalProperties: true },
+              remove: { type: 'object', description: 'List column to members to take out.', additionalProperties: true },
             },
-            required: ['values'],
             additionalProperties: false,
           },
         },
@@ -1895,7 +1953,8 @@ export const updateFormatRowsTool: PluginTool = {
       required: ['path', 'format', 'edits'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    // Not idempotent since M66 U1: the same `append` twice adds its text twice.
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   run: async (args) => {
     const path = requireString(args, 'path')

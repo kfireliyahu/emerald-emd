@@ -1089,8 +1089,10 @@ describe('the server makes zero network calls', () => {
       // `land_units`' units — two parameters, ~400 chars, its description
       // trimmed first. 60k since M63 U1 (D-601): `export_format_rows`, a
       // new tool — growth, ~1.2k chars, its `match` pointing at `format_rows`'
-      // rather than saying it again.
-      expect(engineSize).toBeLessThan(60_000)
+      // rather than saying it again. 61k since M66 U1 (D-660): `append`,
+      // `replace`, `add` and `remove` on each of `update_format_rows`' edits —
+      // four parameters, ~700 chars, its description trimmed first.
+      expect(engineSize).toBeLessThan(61_000)
     })
   })
 })

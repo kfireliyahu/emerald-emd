@@ -1283,6 +1283,13 @@ rather than three decisions.
 > edit names its row by `where: {ref: "M27 U6"}` instead of an id, and `expect: {state: "planned"}`
 > refuses the batch unless the row still holds that. Every plugin write holds `<document>.lock` from
 > read to rename, so two sessions claiming one unit cannot both get it.
+> **M66 U1 changes part of a field** (D-660): beside `values`, an edit takes `append` (text added
+> to the end of a text column, after one new line — none when the field is empty or already ends in
+> one), `replace` (`{from, to}`, refused unless `from` occurs exactly once, or `count` times, the
+> refusal saying how many), and `add` and `remove` for a list column (one already there, or absent,
+> refused). Each comes to the column's whole new value and is judged as `values` is; the answer shows
+> the changed passage with forty characters either side, never the field twice
+> (`src/plugin/tools/partEdit.ts`). The tool is no longer idempotent: one `append` twice adds twice.
 > **U6 added three types** (D-257): `decimal` takes a `scale` and a
 > figure as `"3.5"`, stored as a whole number and refused rather than rounded past its places;
 > `month` is `2026-09`; `instant` is written with its offset. `bp` and `%` are units.

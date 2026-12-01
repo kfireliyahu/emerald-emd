@@ -544,6 +544,7 @@ written out here.
 | D-645 | 2026-11-26 | Closing a goal that still holds money asks, at its Close, whether the money was spent: spent, `closeGoal` records the withdrawal of what it holds in each holding (a typed money-out row whose why is *spent on the goal*) and closes it in one write, undoable; not spent, it closes and the money stays held; a goal's panel takes money out beside money in; `close_goals` is the conversation's half | M64 |
 | D-646 | 2026-11-26 | A screen fills the window's width: no page frame, board, roadmap, table, form grid or chart is held narrow by a fixed cap; prose alone keeps its measure, and a chart is drawn at the width it is shown | M64 |
 | D-657 | 2026-12-01 | A variant is one format with a kind column and the columns each kind requires, already enforced; Emerald names and teaches it and writes a row's children in one call, and builds no new concept for it | M66 |
+| D-660 | 2026-12-01 | An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -967,6 +968,33 @@ M65, which works on the same forms.
 
 **Rejected.** A variant type in the declaration language: a second way to say what claims already
 say.
+
+## D-660 · 2026-12-01 · An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage <a id="d-660"></a>
+
+**Context.** M66 U1. `update_format_rows` replaced a whole value, so adding a sentence to a
+2,000-character field meant reading it and sending all of it back, and the answer printed the
+field whole before and after. Another project's session went around the tool and edited its
+text-stored document with a script, where nothing checks the write.
+
+**Decision.** Beside `values`, an edit takes `append`, `replace`, `add` and `remove`
+(`src/plugin/tools/partEdit.ts`). Each is worked out on the row as it stands into the column's
+whole new value, and from there takes exactly the path `values` takes — types, enum members,
+links, row constraints, `expect`, the batch whole or nothing. **An append joins with one new
+line**, and nothing when the field is empty or already ends in one: of a space and a new line it
+is the plainer, because it never runs two sentences into one word and Markdown reads a single new
+line as a space anyway; a paragraph break is the caller's `
+` at the start of its text. A
+`replace` matches exactly, case and spacing too, and counts occurrences left to right without
+overlap; it may be a list, applied in order. A column is changed one way per edit, except a
+list's `remove` with its `add`, and a text's `replace` then its `append`. The answer, dry run and
+write alike, shows the passage with forty characters either side and what was sent by its two ends
+past 160, and a list's change as what was added and removed with the count, so its size does not
+grow with the field. The tool's `idempotentHint` is now false.
+
+**Rejected.** A choice of joiner per call: one more thing to get wrong, for what a leading
+`
+` already says. A `replace` that takes the first of several matches: the refusal that says how
+many is the point. A screen half: a person edits part of a field in the app already (D-227).
 
 ## Related
 
