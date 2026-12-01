@@ -22094,10 +22094,13 @@ milestone: M67
 scope: practice
 title: History moves to a committed archive document that start_here never reads
 decision: D-664
-state: planned
+state: in_progress
 brief: "D-664: about 1.2 MB of docs/memory.emd's 3 MB is history (MEM-1 to MEM-4). Make `docs/memory-archive.emd`, stored as text and committed beside it, keeping the development pack and this project's own formats, and move into it: the `brief` and `report` of units under closed milestones (MEM-1), the `body` of applied inbox rows (MEM-2), settled review entries on closed milestones, fault rows included (MEM-3), and the 73 done finding rows from M45 (MEM-4). Decision rows stay in docs/memory.emd (MEM-5, kept).\n\nHow, the session's to choose and say in its report, held to this: no link in docs/memory.emd breaks (a unit row whose brief moved keeps its row, ref, state, commit and decision; whether whole rows or only long columns move is the session's call), a session finds the moved text by the same ref (`format_rows unit match:{ref:\"M54 U3\"}` on the archive's path), `start_here` and the hooks never read the archive, and the move is repeatable when a milestone closes (a script, or a tool argument, and the closing of a milestone in conventions says to run it). CLAUDE.md and docs/conventions.md say where history is in one sentence each. `npm run docs:check` learns the archive exists (a decision row moved nowhere; any check that counts rows reads both where it must). Measure before and after: the file's size and `start_here`'s length. Both documents round-trip through the text encoding with no diff on a second save."
 files: "docs/memory.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs\nsrc/plugin/tools/startHere.ts"
 blocks: ["M67 U1"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "docs/memory.emd\ndocs/memory-archive.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs"
 
 ### M67 U3
