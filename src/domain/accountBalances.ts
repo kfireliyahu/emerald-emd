@@ -1,8 +1,7 @@
 import { add, equals, subtract, type Money } from '@/core/money.ts'
 
 /**
- * An account's opening balance, and whether the books add up to the statement
- * (M28 U8, D-325).
+ * An account's opening balance, and whether the books add up to the statement (D-325).
  *
  * **Opening balance is a fact about the account on a date** — what it held
  * before the first statement began — and the document cannot read it off any

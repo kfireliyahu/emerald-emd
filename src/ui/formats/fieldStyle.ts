@@ -1,7 +1,7 @@
 /**
  * The class names and words an entry's fields share.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { type ShowAs } from '@/domain/format/view/ways.ts'
@@ -17,7 +17,7 @@ export const FIRST_PROBLEM = ' first-problem'
  * The look of a field on the page: **a hairline under it at rest**, the box
  * drawn when it is pointed at and the accent when it is typed in — the amount
  * input's treatment, so a filled entry still reads as text and an empty one
- * reads as a form (M64 F10, D-627; it was no edge at all until pointed at,
+ * reads as a form (D-627; it was no edge at all until pointed at,
  * D-294, and a new entry's fields could not be found).
  */
 export const SEAMLESS =
@@ -27,7 +27,7 @@ export const SEAMLESS =
 
 /**
  * A figure's field as wide as what is in it (or its placeholder), so the figure
- * sits by its name rather than at the far end of a wide box (M64 F10).
+ * sits by its name rather than at the far end of a wide box.
  */
 export const HUG = 'min-w-16 [field-sizing:content]'
 
@@ -51,7 +51,7 @@ export const TYPED: ReadonlySet<ShowAs> = new Set<ShowAs>([
 ])
 
 /**
- * The ways a figure keeps in the line under the title (M53 U3): a figure
+ * The ways a figure keeps in the line under the title: a figure
  * written as it is. A large figure, a bar, a ring and a slider claim the room
  * of the figures part.
  */

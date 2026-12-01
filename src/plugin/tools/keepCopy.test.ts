@@ -1,5 +1,5 @@
 /**
- * **A copy from before the import** — M34 U6, D-399.
+ * **A copy from before the import** — D-399.
  *
  * The done-test: a read of 300 rows leaves a named copy that survives the next
  * six writes, and the answer names its path. The rolling five could not do it
@@ -119,7 +119,7 @@ describe('a named copy before a large write (M34 U6)', () => {
   it('takes none for a read under the threshold, and none on a dry run', async () => {
     const { path, directory } = await tasks()
     // A document with rows already: into an empty one, the first rows take a
-    // copy whatever their number (M38 U5).
+    // copy whatever their number.
     await recordFormatRowsTool.run({ path, format: 'task', rows: [{ name: 'First' }], commit: true }, NO_CLIENT)
     const already = await namedCopies(path)
     expect(already).toHaveLength(1)

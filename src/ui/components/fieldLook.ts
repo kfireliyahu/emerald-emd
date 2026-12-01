@@ -10,7 +10,7 @@
  * the mappings screen), which is the point at which they had started to drift.
  *
  * Square, like a button and a menu: a field spends `--radius-control`
- * (`rounded-control`), never a radius of its own (M54 F1).
+ * (`rounded-control`), never a radius of its own.
  */
 export const FIELD =
   'h-8 rounded-control border border-hairline-strong bg-elevated px-3 outline-none ' +
@@ -19,7 +19,7 @@ export const FIELD =
 /**
  * A field you choose in: the same box with a chevron at its end (`.fc-select`,
  * tokens.css), so a `ChoiceMenu` at rest reads as a choice and not as a text
- * field waiting to be typed in (M64 F2).
+ * field waiting to be typed in.
  */
 export const SELECT = `${FIELD} fc-select cursor-pointer`
 
@@ -36,7 +36,7 @@ export const FIELD_MULTILINE =
  * A blank inside a sentence — the amount input's treatment: no box, a hairline
  * underline that turns accent on focus (docs/11). The focus line is drawn as an
  * inset shadow rather than a thicker border, so the text does not move a pixel
- * when it is focused (M29 F10).
+ * when it is focused.
  */
 export const BLANK =
   'inline-block h-6 min-w-[3ch] border-0 border-b border-hairline-strong bg-transparent px-0.5 align-baseline ' +

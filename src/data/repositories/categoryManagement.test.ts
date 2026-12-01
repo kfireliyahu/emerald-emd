@@ -26,7 +26,7 @@ import { createSplitBucket, listSplitBuckets } from './splitPlanRepository.ts'
 import { listTransactions } from './transactionRepository.ts'
 
 /**
- * The taxonomy operations of docs/f02, "Operations".
+ * The taxonomy operations of docs/packs/ledger/f02, "Operations".
  *
  * Against the real seed set rather than a handful of invented rows: the seed
  * set is what every user starts from, and its shape — two levels, system
@@ -205,7 +205,7 @@ describe('managing the taxonomy', () => {
         const targets = categoryDeleteTargets(db, 'cat:utilities')
         expect(targets.length).toBeGreaterThan(0)
         expect(targets.every((one) => one.kind === 'EXPENSE' || one.kind === 'DEBT_PAYMENT')).toBe(true)
-        // Its children go under the target, so it can be two levels down at most (M28 F29).
+        // Its children go under the target, so it can be two levels down at most.
         expect(targets.every((one) => one.depth <= 2 && !one.isSystem)).toBe(true)
         expect(targets.some((one) => one.id === 'cat:rent')).toBe(true)
         expect(targets.some((one) => one.id === 'cat:electricity')).toBe(false)

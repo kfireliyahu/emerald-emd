@@ -1,5 +1,5 @@
 /**
- * Funds and their readings — **a fund is a holding** (M36 U12, D-389): a
+ * Funds and their readings — **a fund is a holding** (D-389): a
  * `FundAccount` is a `holding` row whose `fund_type` is set, a
  * `FundBalanceSnapshot` one of its `holding_reading` rows, and a `FundDeposit` a
  * `reading_deposit` row of the reading that printed it. Before U12 they were
@@ -93,7 +93,7 @@ export interface NewFundAccount {
   readonly feeOnAccumulationBasisPoints?: number | undefined
   readonly feeOnDepositBasisPoints?: number | undefined
   readonly feeNegotiatedUntil?: LocalDate | undefined
-  /** A yearly return the provider agreed to, in basis points; kept apart from an assumed one (M28 U8, S6). */
+  /** A yearly return the provider agreed to, in basis points; kept apart from an assumed one (S6). */
   readonly agreedReturnBasisPoints?: number | undefined
   readonly beneficiaries?: string | undefined
   readonly notes?: string | undefined
@@ -309,7 +309,7 @@ export function findSnapshot(db: Database, id: string): FundBalanceSnapshot | un
 /**
  * The most recent reading of one fund, which is what "current balance" means —
  * **the one the holding's `reading` picks** (D-272, D-381), read rather than
- * sorted for again here (M36 U03): the engine's `latest` by `as_of`, and the
+ * sorted for again here: the engine's `latest` by `as_of`, and the
  * reading of that day. None when the fund has no reading.
  */
 export function latestSnapshot(db: Database, fundAccountId: string): FundBalanceSnapshot | undefined {
@@ -632,10 +632,10 @@ export function listFundsWithLatest(
 }
 
 /**
- * Which deduction types feed a fund — docs/f13's `linkedDeductionTypeIds`, asked
+ * Which deduction types feed a fund — docs/packs/ledger/f13's `linkedDeductionTypeIds`, asked
  * of the side that actually stores it.
  *
- * The field docs/f13 wanted on `FundAccount` is this query (D-066). Keeping it a
+ * The field docs/packs/ledger/f13 wanted on `FundAccount` is this query (D-066). Keeping it a
  * query rather than a column is what makes it impossible for the two directions
  * to disagree.
  */
@@ -703,7 +703,7 @@ export function fundDepositCheck(
 interface FundAnalysis {
   readonly fund: FundAccount
   readonly snapshots: readonly FundBalanceSnapshot[]
-  /** The cumulative verdict — docs/f13's one clear sentence. */
+  /** The cumulative verdict — docs/packs/ledger/f13's one clear sentence. */
   readonly reconciliation: DepositReconciliation
   /** The working behind it, one row per window. */
   readonly periods: readonly DepositPeriod[]
@@ -720,7 +720,7 @@ interface FundAnalysis {
   readonly deposits: readonly FundDeposit[]
   readonly returns: FundReturns
   readonly fee: EffectiveFee
-  /** Which payslip lines feed this fund. docs/f13's `linkedDeductionTypeIds`, as a query. */
+  /** Which payslip lines feed this fund. docs/packs/ledger/f13's `linkedDeductionTypeIds`, as a query. */
   readonly linkedTypes: readonly DeductionType[]
 }
 
@@ -817,7 +817,7 @@ export function fundDepositChecks(
 }
 
 /**
- * **The months each fund's own deposit tables say fell short** (M36 U12, D-389)
+ * **The months each fund's own deposit tables say fell short** (D-389)
  * — a payslip that put money in for a salary month whose rows show less, or show
  * none of a part it put in: an employer's deposit that never arrived. One load of
  * the payslips for every fund, as `fundDepositChecks` does.

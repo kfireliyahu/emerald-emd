@@ -1,5 +1,5 @@
 /**
- * **`format_problems`: what is wrong, on demand** — M34 U3, D-396.
+ * **`format_problems`: what is wrong, on demand** — D-396.
  *
  * The same look `read_onto_format` takes after every read, for whenever it is
  * asked; the screen's half is the band on the format's page. Both are

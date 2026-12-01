@@ -1,6 +1,6 @@
 /**
- * **The specimen page opens in the dev and demo builds, never the release**
- * (M64 U16, D-611). The gate is what `App.tsx` reads before it lazily imports
+ * **The specimen page opens in the dev and demo builds, never the release** (D-611).
+ * The gate is what `App.tsx` reads before it lazily imports
  * the page, so where it is false the route is absent and the chunk unbuilt.
  */
 

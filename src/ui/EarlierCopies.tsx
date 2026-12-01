@@ -14,7 +14,7 @@ import { openDialog, useModalDialog } from '@/ui/hooks/useModalDialog.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **File › Earlier copies of this document** (M45 U4, D-455).
+ * **File › Earlier copies of this document** (D-455).
  *
  * The copies an assistant's write takes first live in Emerald's own folder, not
  * beside the document — and D-098's reason for putting them beside it, *a backup
@@ -25,7 +25,7 @@ import { errorText } from '@/core/errorText.ts'
  * nothing reaches this there: the File menu is the shell's, and the palette
  * offers it only when the bridge has the call.
  *
- * **Named copies are listed among them** (M48 U4, D-470): the copy kept before
+ * **Named copies are listed among them** (D-470): the copy kept before
  * a large write, a first write or *Back up now* sits in the same folder, so the
  * list marks it with what it came before and Restore puts it back alike.
  *
@@ -34,7 +34,7 @@ import { errorText } from '@/core/errorText.ts'
  * the document is read again. Not while this window has unsaved work, which the
  * file does not hold and the reopen would throw away.
  *
- * **A modal that holds focus** (M54 F6), as About is: one of the two open at
+ * **A modal that holds focus**, as About is: one of the two open at
  * a time, Tab kept inside, focus given back on close (`useModalDialog`).
  */
 
@@ -148,7 +148,7 @@ function EarlierCopiesDialog() {
         onKeyDown={onKeyDown}
       >
         <div className="flex items-center gap-2.5 border-b border-hairline py-2 pe-2 ps-3.5">
-          {/* The heading in sentence case, so the file's name keeps its own (M54 F6). */}
+          {/* The heading in sentence case, so the file's name keeps its own. */}
           <h2 className="m-0 flex min-w-0 flex-1 gap-1 text-body font-medium">
             <span className="shrink-0">{t('chrome.earlierCopies.heading')}</span>
             <Bidi className="min-w-0 truncate">{documentName}</Bidi>
@@ -217,7 +217,7 @@ function EarlierCopiesDialog() {
                   <span className="flex min-w-0 flex-1 items-baseline gap-2">
                     <span className="font-mono tabular-nums">{moment(copy.at)}</span>
                     {copy.before !== undefined && (
-                      // The ellipsis on the Bidi span, so a Hebrew label keeps its start (M54 U6).
+                      // The ellipsis on the Bidi span, so a Hebrew label keeps its start.
                       <span className="flex min-w-0 gap-1 text-caption text-ink-secondary">
                         <span className="shrink-0">{copy.before === '' ? t('chrome.earlierCopies.named') : t('chrome.earlierCopies.namedBefore')}</span>
                         {copy.before !== '' && <Bidi className="min-w-0 truncate">{copy.before}</Bidi>}

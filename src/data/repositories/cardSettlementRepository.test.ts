@@ -153,7 +153,7 @@ describe('syncSettlementLinks', () => {
   })
 
   it('upgrades a match when the card statement arrives later', async () => {
-    // docs/f06: order of import must not matter. The bank statement came first,
+    // docs/packs/ledger/f06: order of import must not matter. The bank statement came first,
     // so nothing corroborated the amount and there was no period to name.
     const db = await seeded()
     syncSettlementLinks(db, [input({ matchConfidence: 'MEDIUM', billingPeriod: undefined })], 1)
@@ -189,7 +189,7 @@ describe('syncSettlementLinks', () => {
     const db = await seeded()
     syncSettlementLinks(db, [input({ decision: 'EXCLUDED' })], 1)
 
-    // The settlement's own column, and never the person's (M36 U04).
+    // The settlement's own column, and never the person's.
     expect(findTransactionById(db, 'row-1')).toMatchObject({ countedOnCard: true, isExcludedFromStats: false })
   })
 
@@ -256,7 +256,7 @@ describe('answering the prompt', () => {
   })
 
   it('keeps the link when the answer is to exclude, so the row stays drillable', async () => {
-    // docs/f06 is explicit: excluding must not hide the settlement from the
+    // docs/packs/ledger/f06 is explicit: excluding must not hide the settlement from the
     // bank's cash-flow view. The link is what keeps it reachable.
     const db = await seeded()
     syncSettlementLinks(db, [input()], 1)
@@ -274,7 +274,7 @@ describe('answering the prompt', () => {
     setSettlementDecision(db, id, 'EXCLUDED', 2)
     setSettlementDecision(db, id, 'KEPT', 3)
 
-    // Taking the settlement's answer back leaves the person's alone (M36 U04).
+    // Taking the settlement's answer back leaves the person's alone.
     expect(findTransactionById(db, 'row-1')).toMatchObject({ countedOnCard: false, isExcludedFromStats: true })
   })
 

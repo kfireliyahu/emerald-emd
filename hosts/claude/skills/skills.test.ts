@@ -5,25 +5,25 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * **The skills a stranger gets are this folder's** (M42 U6), and the plugin
+ * **The skills a stranger gets are this folder's**, and the plugin
  * M42 U4 builds ships them. A skill this repository uses as it is keeps a copy
  * in `.claude/skills/`, where Claude Code finds it while Emerald is developed —
  * and the copy is the same file, byte for byte, or one of them has drifted.
- * This folder is the source (M67 U5): `npm run docs:check` fails on the same
+ * This folder is the source: `npm run docs:check` fails on the same
  * drift at every closing pass, and `-- --write` copies the shipped file over.
  *
- * **The development pack's workflows are generic copies** (M42 U7, D-504):
+ * **The development pack's workflows are generic copies** (D-504):
  * run-milestone, closing-pass and review-phase for any project keeping the
  * pack, written from this repository's own, which stay in `.claude/skills/`
  * with its paths, its decision log and its npm scripts. So the generic ones
  * carry none of those: no decision or unit of this repository's cited, no note
  * of `docs/`, no script of `scripts/`, no `npm run`.
  *
- * **emerald-setup is the plugin's alone** (M42 F8): it tells a person whose
+ * **emerald-setup is the plugin's alone**: it tells a person whose
  * host started no plugin server how to add Emerald to the Claude app, which
  * this repository never needs, so it has no copy here and the same rule.
  *
- * **So are the four a newcomer reaches for** (M56 U4, U7): reading a file onto
+ * **So are the four a newcomer reaches for**: reading a file onto
  * a format and going through what looks wrong — the engine's pair — and
  * bringing a plan in and setting a project up — the development pack's. They
  * are written for a stranger and this repository develops with neither, so

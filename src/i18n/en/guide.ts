@@ -1,5 +1,5 @@
 /**
- * **The guide's words, in English** (M60 U5, D-590).
+ * **The guide's words, in English** (D-590).
  *
  * `steps` is the ledger's guide (`src/data/packs/ledger/guide.ts`) by step id:
  * that file stays English, since the plugin reads it too, and the screen asks

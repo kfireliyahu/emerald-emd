@@ -1,5 +1,5 @@
 /**
- * **The poster** (M33 U4, D-418): the custom tour at the end of its first
+ * **The poster** (D-418): the custom tour at the end of its first
  * scene, 1600 x 1000 — what a page embedding it shows before a visitor clicks,
  * and all a phone there sees. Drawn from the built demo, so it is the frame as
  * it is and not a picture of it:

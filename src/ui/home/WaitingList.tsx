@@ -37,7 +37,7 @@ import { today } from '@/ui/today.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * **What is waiting, and its answers** (M31 U1, D-367; M64 U5, D-616).
+ * **What is waiting, and its answers** (D-367, D-616).
  *
  * Home says each kind as one line of its waiting strip (`waitingLine`), below
  * the answer; its verb opens the kind's answers in the side panel
@@ -289,7 +289,7 @@ function Payments({ count }: { count: number }) {
   )
 }
 
-/** Each fund with no balance, and a button that opens that fund (M36 U10) — not the list of them. */
+/** Each fund with no balance, and a button that opens that fund — not the list of them. */
 function Funds({ count }: { count: number }) {
   const { db, revision } = useLedger()
   const navigate = useNavigate()
@@ -353,7 +353,7 @@ function Payslip({ item }: { item: AttentionItem }) {
   const dates = useDates()
   const month = item.period
   const slips = useFilePicker(useReadPaychecks())
-  // Its Add a paycheck is the band's above, the one Home has (M54 F13, M59 U6).
+  // Its Add a paycheck is the band's above, the one Home has.
   return (
     <Head
       title={t('home.waiting.payslip.title', {
@@ -361,7 +361,7 @@ function Payslip({ item }: { item: AttentionItem }) {
       })}
       why={t('home.waiting.payslip.why')}
     >
-      {/* Straight to Read paychecks, never through the statements' batch (M64 F16, D-636). */}
+      {/* Straight to Read paychecks, never through the statements' batch (D-636). */}
       <Button variant="secondary" size="sm" icon={READ_GLYPH.paychecks} onClick={slips.open}>
         {t('home.waiting.payslip.read')}
       </Button>

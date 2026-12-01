@@ -7,7 +7,7 @@ import { FIELD } from '@/ui/components/fieldLook.ts'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
 
 /**
- * **A column worked out from other columns** — M29 U3b, D-334.
+ * **A column worked out from other columns** — D-334.
  *
  * Declared from a column's header in the same panel as a stored one, and asked
  * three things: what it is called, what it works out, and why. The expression
@@ -15,7 +15,7 @@ import { FormulaField } from '@/ui/formats/FormulaField.tsx'
  * — money, a figure in a unit, a number — is said back once it reads, so a
  * person sees the type they made rather than picking one that could disagree.
  *
- * **The formula names its columns** (M29 F5, D-346): `FormulaField` offers
+ * **The formula names its columns** (D-346): `FormulaField` offers
  * them as they are typed and shows the ones it knows in `positive`.
  */
 export function DerivedQuestions({

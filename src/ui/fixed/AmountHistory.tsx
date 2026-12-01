@@ -7,10 +7,10 @@ const HEIGHT = 28
 const PADDING = 3
 
 /**
- * A candidate's month-by-month amounts, as bars — docs/f09's amount history
+ * A candidate's month-by-month amounts, as bars — docs/packs/ledger/f09's amount history
  * sparkline.
  *
- * Bars rather than the line `NetTrend` draws, and the difference is meaning
+ * Bars rather than a line, and the difference is meaning
  * rather than taste: net is a continuous quantity moving through time and the
  * line between two months is a real slope, while these are separate bills that
  * happen to be in order. A bimonthly bill has months with nothing in them, and

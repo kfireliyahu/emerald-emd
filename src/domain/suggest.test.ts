@@ -4,7 +4,7 @@
  *
  * What is being tested is mostly the *refusals*. A suggestion that fires too
  * readily is worse than none: it is the "silent inference the user didn't ask
- * for" docs/08 names as a risk, wearing the clothes of the user's own history.
+ * for" docs/packs/ledger/08 names as a risk, wearing the clothes of the user's own history.
  */
 
 import { describe, expect, it } from 'vitest'

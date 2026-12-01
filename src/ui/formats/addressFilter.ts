@@ -1,12 +1,12 @@
 /**
- * **A format's filter, held in its address** (M44 U6, U7):
+ * **A format's filter, held in its address**:
  * `#/formats/finding?action=author&state=open&search=bidi`. Every key but
  * `search` is a column held to a value, and `search` is the substring looked
  * for in every column as shown — `format_rows`' `match` and `search`, spelled
  * as an address so back, forward, a reload and a bookmark keep it, and so the
- * frame (M41) opens on exactly the rows `show_format` was asked for.
+ * frame opens on exactly the rows `show_format` was asked for.
  *
- * **Several values, and turned round** (M37 U3, D-476): `?state=planned,in_progress`
+ * **Several values, and turned round** (D-476): `?state=planned,in_progress`
  * is any of them — a repeated key says the same — and `?state!=planned` none
  * of them, `match:{state:{not:planned}}`. An empty value is the empty cell:
  * `?owner=` is empty, `?owner!=` is not, and `?state=planned,` is planned or
@@ -18,7 +18,7 @@
  * hands `listRows`. A column named `search` cannot be held through the
  * address; the key is the search's.
  *
- * **What a roadmap folds, and what a line draws** (M37 U5, D-478): a key
+ * **What a roadmap folds, and what a line draws** (D-478): a key
  * naming a format and its column, `?unit.state=planned`, holds the rows a
  * roadmap folds under each of its own rather than its own — `match:{"unit.state":
  * planned}` in a conversation — and `?columns:unit=title,state` is which of a
@@ -26,7 +26,7 @@
  * `:`, so neither is ever read as a column held. `addressFilter` reads the
  * format's own filter alone; `addressView` all of them.
  *
- * **What the table is sorted by** (M42 F14): `?order:date=descending` — the
+ * **What the table is sorted by**: `?order:date=descending` — the
  * column after `order:`, and which way. Held here rather than in the screen,
  * because the table and an entry are two routes and the screen is drawn afresh
  * between them: a Back, a delete, a reload and a bookmark keep it, and the
@@ -45,13 +45,13 @@ export const SEARCH_KEY = 'search'
 /** What follows a column's name when it is turned round: `state!=planned`. */
 const NOT = '!'
 
-/** The key a format's chosen columns ride under: `columns:unit=title,state` (M37 U5). */
+/** The key a format's chosen columns ride under: `columns:unit=title,state`. */
 export const COLUMNS_KEY = 'columns:'
 
-/** Between a folded format and its column, in a held key: `unit.state=planned` (M37 U5). */
+/** Between a folded format and its column, in a held key: `unit.state=planned`. */
 export const FOLD_MARK = '.'
 
-/** The key a table's sort rides under: `order:date=descending` (M42 F14). */
+/** The key a table's sort rides under: `order:date=descending`. */
 export const ORDER_KEY = 'order:'
 
 /** The key an input view's field width rides under: `width:merchant=320` (Later U-input-widths, D-596). */
@@ -212,7 +212,7 @@ export function addressView(query: string): ViewAddress {
 }
 
 /**
- * **One folded format's rows held, as a filter of its own** (M37 U5): the
+ * **One folded format's rows held, as a filter of its own**: the
  * `unit.…` keys with `unit.` let go — what `filterQuery` reads for that format.
  */
 export function foldFilter(folds: Readonly<Record<string, unknown>>, format: string): RowFilter {
@@ -238,7 +238,7 @@ export function withFold(
 }
 
 /**
- * **An address in one spelling** (M53 U5): read back and written again, its
+ * **An address in one spelling**: read back and written again, its
  * parts in name order — so `?state=open&due=today` and `?due=today&state=open`
  * are one view, and the FilterBand and the rail can tell when the address is a
  * saved view's.
@@ -260,7 +260,7 @@ export function holdsAnything(query: string): boolean {
 }
 
 /**
- * **An input view's address, read as what it asks** (M55 U2, D-533, D-536):
+ * **An input view's address, read as what it asks** (D-533, D-536):
  * its own format's chosen columns are the fields, in order, and its exact
  * values the defaults — `?columns:charge=merchant,amount&date=today` asks a
  * merchant and an amount and dates the row today. **A field's width is the

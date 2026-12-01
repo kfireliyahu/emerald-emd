@@ -1,5 +1,5 @@
 /**
- * **A formula while somebody is typing it** — M29 F5, D-346.
+ * **A formula while somebody is typing it** — D-346.
  *
  * Asked of the worked-out column's field: *"names of columns should be
  * autofilled and highlighted in green or linked."* The field is still a

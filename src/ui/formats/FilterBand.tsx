@@ -45,18 +45,18 @@ function wordsSaid(text: string): string {
 }
 
 /**
- * **The filter the address holds, and the way to change it** (M44 U6, U7).
+ * **The filter the address holds, and the way to change it**.
  * `set` writes a new one into the address — replacing the entry while a search
  * is typed, so Back is not a keystroke — and `clear` drops it. `address` is the
  * query as it stands, which a link to another view of the same format carries
  * so the filter follows the person from the table to the board.
  *
  * **What a roadmap's folds are held to and which columns a line draws ride
- * beside it** (M37 U5): `folds` and `columns`, each with its own setter, and a
+ * beside it**: `folds` and `columns`, each with its own setter, and a
  * change to any one keeps the other two — a filter changed on the roadmap
  * keeps the units' columns chosen.
  *
- * **And the table's sort** (M42 F14): `order`, absent for the format's default,
+ * **And the table's sort**: `order`, absent for the format's default,
  * and `setOrder`, which replaces the entry as a search does — Back is not a
  * click on a header. Every other change keeps it, so a filter cleared is the
  * same rows in the same order.
@@ -128,7 +128,7 @@ function refusalSaid(declaration: FormatDeclaration, refusal: FilterRefusal, t: 
 
 /**
  * **That the view is filtered, by what, how many of how many, and one way
- * out** (M44 U6). Drawn under a view's bar whenever its address holds a
+ * out**. Drawn under a view's bar whenever its address holds a
  * filter, on every view of a format — the frame's included, where a person
  * reading `show_format`'s answer sees why it is not the whole format. Every
  * value is a document's, so each goes through `Bidi`.
@@ -149,18 +149,18 @@ export function FilterBand({
   readonly total: number
   readonly refusal?: string | undefined
   readonly onClear: () => void
-  /** Drop one held column or the search, leaving the rest (M44 U7). */
+  /** Drop one held column or the search, leaving the rest. */
   readonly onChange?: ((next: RowFilter) => void) | undefined
-  /** The format filtered, so an enum's member is said as its words — `in progress` (M37 U3). */
+  /** The format filtered, so an enum's member is said as its words — `in progress`. */
   readonly declaration?: FormatDeclaration | undefined
   /**
-   * **Save this view** (M53 U5, D-520): offered while the address holds
+   * **Save this view** (D-520): offered while the address holds
    * anything — a sort alone too, which draws the band with every entry —
    * and *Saved as …* while it is a saved view. Absent where nothing is written.
    */
   readonly saving?: Saving | undefined
   /**
-   * **The way back to where the view was opened from** (M53 U7): `← Dashboard`
+   * **The way back to where the view was opened from**: `← Dashboard`
    * when a dashboard's block opened it, first in the band, which is drawn for
    * it even when nothing is filtered.
    */
@@ -239,7 +239,7 @@ export function FilterBand({
 }
 
 /**
- * **Save this view, with its name asked in place** (M53 U5): the button opens
+ * **Save this view, with its name asked in place**: the button opens
  * a field where it stood; Enter saves, Escape lets it go. A name the format's
  * views already have is offered as a replace, said on the button, so changing
  * a saved view is saving it again under its name.
@@ -326,7 +326,7 @@ function SaveView({ saving }: { readonly saving: Saving }) {
 }
 
 /**
- * **One held column, as the band says it** (M37 U3, D-476): `state: planned,
+ * **One held column, as the band says it** (D-476): `state: planned,
  * in progress` — any of them — and `state: anything but planned`, which an
  * empty cell passes; `owner: empty`. A window around today keeps its `is`:
  * `due is within 14 days` (D-472).
@@ -359,7 +359,7 @@ function HeldSaid({
 /**
  * What one column is held to, without its name — `planned, in progress`,
  * `anything but built`, `empty` — for the band and the list beside an entry,
- * so the two say a filter alike (M37 U3).
+ * so the two say a filter alike.
  */
 export function HeldValues({
   value,
@@ -372,8 +372,8 @@ export function HeldValues({
 }) {
   const t = useT()
   if (isClockWords(value)) return <span className={className}><Bidi>{String(value)}</Bidi></span>
-  // An amount held to a range says it in words: `10 to 50 ILS` (M37 U4), and
-  // money as the table writes it, `₪10.00 to ₪50.00` (M55 U7).
+  // An amount held to a range says it in words: `10 to 50 ILS`, and
+  // money as the table writes it, `₪10.00 to ₪50.00`.
   const range = typeof value === 'string' && (column?.type === 'money' || column?.type === 'quantity') ? parseFigureRange(value) : undefined
   if (range !== undefined) {
     const said = figureRangeSaying(range, column?.type === 'money' ? amountAsWritten : undefined)
@@ -416,7 +416,7 @@ function Drop({ label, onClick }: { readonly label: string; readonly onClick: ()
       type="button"
       aria-label={label}
       title={label}
-      // A 24px target in ink-secondary: it does what Clear does, to one value (D-531, M54 F3).
+      // A 24px target in ink-secondary: it does what Clear does, to one value (D-531).
       className="ms-1 inline-flex size-6 items-center justify-center align-middle text-ink-secondary hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       onClick={onClick}
     >
@@ -438,10 +438,10 @@ function filterableColumns(declaration: FormatDeclaration): readonly ColumnDecla
 const VALUES_DRAWN = 200
 
 /**
- * **Hold a column to some of its values, in place** (M44 U7; several since M37
+ * **Hold a column to some of its values, in place** (several since M37
  * U3, D-476): one field names the column — a menu of the format's columns, a
  * held one marked — and then the same place opens the column's menu, the one
- * its header opens on the table (M37 U4). Two doors to one filter: both write
+ * its header opens on the table. Two doors to one filter: both write
  * the address, and the band reads it.
  */
 export function ColumnFilter({
@@ -460,11 +460,11 @@ export function ColumnFilter({
   readonly declarations: readonly FormatDeclaration[]
   readonly filter: RowFilter
   readonly onChange: (next: RowFilter, replace?: boolean) => void
-  /** Whose rows it holds, when not the view's own — a roadmap's folded `units` (M37 U5). */
+  /** Whose rows it holds, when not the view's own — a roadmap's folded `units`. */
   readonly rows?: string | undefined
-  /** The columns it offers, when not every one — a chart's filter takes fewer (M53 F2). */
+  /** The columns it offers, when not every one — a chart's filter takes fewer. */
   readonly offered?: readonly ColumnDeclaration[] | undefined
-  /** The order being made, and its setter: the column's menu offers *Sort* as the table's header does (M53 F2). */
+  /** The order being made, and its setter: the column's menu offers *Sort* as the table's header does. */
   readonly order?: { readonly column: string; readonly descending: boolean } | undefined
   readonly onSort?: ((order: { readonly column: string; readonly descending: boolean }) => void) | undefined
 }) {
@@ -475,7 +475,7 @@ export function ColumnFilter({
   const held = filter.match ?? {}
   const columns = offered ?? filterableColumns(declaration)
   if (columns.length === 0) return null
-  // **Escape comes back here** (M54 F3, *Keyboard first*): the menu closed from
+  // **Escape comes back here** (*Keyboard first*): the menu closed from
   // inside it gives the keyboard back to the field that opened it, never the page.
   const closed = (): void => {
     const was = document.activeElement
@@ -485,16 +485,16 @@ export function ColumnFilter({
 
   return (
     <span ref={holder} className="relative inline-flex items-center">
-      {/* **It narrows as it is typed** (M54 F3, *Choices are ChoiceField*): a
+      {/* **It narrows as it is typed** (*Choices are ChoiceField*): a
           field that looks typeable is, and Enter picks the first column left.
-          **Not a second search box** (M64 F10, D-627): a funnel and no edge at
+          **Not a second search box** (D-627): a funnel and no edge at
           rest, so it reads as the filter it is beside the boxed search. */}
       <span className="pointer-events-none absolute start-2 z-10 inline-flex text-ink-secondary" aria-hidden>
         <ActionGlyph name="filter" size={14} />
       </span>
       <ChoiceField
         key="column"
-        // A fold's filter names whose rows it holds, so it is wide enough to say it (M64 F17, D-632).
+        // A fold's filter names whose rows it holds, so it is wide enough to say it (D-632).
         className={`${FIELD} ${rows === undefined ? 'w-32' : 'w-48'} border-transparent bg-transparent ps-7 hover:border-hairline-strong`}
         type="search"
         text={text}
@@ -549,12 +549,12 @@ function counted(count: number): string {
 }
 
 /**
- * **A column's menu** (M37 U4): every value the column holds, each with how
+ * **A column's menu**: every value the column holds, each with how
  * many rows hold it under the other filters — counted in SQL by `columnValues`,
  * the reading `format_rows`' `values` gives a conversation — with a search over
  * them, a tick per value, and *is* / *is not*. A date lists its words around
  * today above its ticks — `today`, `this week`, `before today`, each with the
- * rows it names now (M53 F6, D-528) — and choosing one writes the words, so a
+ * rows it names now (D-528) — and choosing one writes the words, so a
  * view saved from it is current tomorrow. An enum lists every member in
  * the order declared, a zero dimmed; a link its rows by name; money and a
  * quantity a range in one currency or unit; a column of passages the search
@@ -824,7 +824,7 @@ function ValuesBody({
 }
 
 /**
- * **An amount or a quantity, held to a range** (M37 U4): in one currency or
+ * **An amount or a quantity, held to a range**: in one currency or
  * unit — those the column holds, each with its rows and its least and most —
  * from one figure to another, either end left open. Written as `10..50 ILS`
  * when the field is left or Enter pressed; both ends cleared lets it go.
@@ -922,7 +922,7 @@ function RangeBody({
 }
 
 /**
- * **Words around today, one of them chosen** (M53 F6, D-528): a radio, since a
+ * **Words around today, one of them chosen** (D-528): a radio, since a
  * window is asked alone, that lets go when chosen again. Written exactly as a
  * conversation types it — `before today`, never a gloss.
  */

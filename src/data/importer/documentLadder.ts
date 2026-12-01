@@ -120,7 +120,7 @@ export interface LadderShape<Lines, Anchors extends TemplateAnchors, Reading> {
    * stricter than `verifies`, which may pass a reading nothing could check.
    *
    * Present only where that proof exists, and it is what lets a stored template
-   * whose labels drifted read a document anyway (rung 1b, M28 F1). A shape
+   * whose labels drifted read a document anyway (rung 1b). A shape
    * without it never takes that rung, because an `unchecked` reading by a
    * template the labels did not choose is a guess.
    */
@@ -167,7 +167,7 @@ export async function readByLadder<
   }
 
   // --- Rung 1b: the labels drifted, and the arithmetic still closes ----------
-  // **Found on OCR'd slips (M28 F1).** A page read off a picture carries a few
+  // **Found on OCR'd slips.** A page read off a picture carries a few
   // garbled labels, different ones every month — the dense lines of small print
   // are where they go wrong — and two months of one layout fell to 0.75 alike,
   // under `CLOSE_ENOUGH`, so the reader one taught was never even tried on the

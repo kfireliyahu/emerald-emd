@@ -9,17 +9,17 @@ import { PLUGIN_INSTRUCTIONS, SKILLS_FLAG } from '@/plugin/host.ts'
 import { pluginDigest } from './release.ts'
 
 /**
- * **The Claude plugin is this folder, served by the repository's marketplace**
- * (M42 U4, D-498, D-499). Nothing builds it: it pins the published
+ * **The Claude plugin is this folder, served by the repository's marketplace** (D-498, D-499).
+ * Nothing builds it: it pins the published
  * `emerald-mcp` and runs it through `npx` — the server and the hooks alike, but
  * for one hook of its own folder, which prints the setup skill where no plugin
- * server starts (M42 F8, D-508). So
+ * server starts (D-508). So
  * the one thing that can drift is the version, and it is written once, as the
  * manifest's `version`, which every pin must equal. It may trail the version
  * `npm run build:plugin` stamps on the package (the repository's own), never
  * lead it: the version is cut and pushed first, and `scripts/pin-plugin.mjs`
  * moves the pins once npm has it, because a pin pushed before its publish
- * starts nothing (M42 U3, D-500).
+ * starts nothing (D-500).
  */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const HERE = fileURLToPath(new URL('.', import.meta.url))
@@ -29,7 +29,7 @@ const plugin = json(join(HERE, '.claude-plugin', 'plugin.json'))
 const marketplace = json(join(ROOT, '.claude-plugin', 'marketplace.json'))
 const hooks = json(join(HERE, 'hooks', 'hooks.json'))
 const release = json(join(ROOT, 'hosts', 'claude-plugin-release.json'))
-/** What every npx hook starts behind (M56 U2, D-547). */
+/** What every npx hook starts behind (D-547). */
 const GATE = 'node "${CLAUDE_PLUGIN_ROOT}/hooks/unless-mod.mjs" '
 /** The package version every pin names: the manifest's version before any `+<n>`. */
 const pin = String(plugin.version).split('+')[0] ?? ''
@@ -79,7 +79,7 @@ describe('the plugin', () => {
     )
     expect(commands.length).toBeGreaterThan(0)
     const npx = commands.filter((command) => command.includes('npx '))
-    // Every npx hook starts through the gate, which exits where the hooks module answered (M56 U2, D-547).
+    // Every npx hook starts through the gate, which exits where the hooks module answered (D-547).
     expect(npx.length).toBeGreaterThan(0)
     for (const command of npx) {
       expect(command.startsWith(GATE), command).toBe(true)

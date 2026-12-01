@@ -292,7 +292,7 @@ describe('applyMapping over the fixture', () => {
   it('reports the trailing total row as an error instead of importing it', () => {
     // The fixture's total sits in the amount column, so it cannot be skipped by
     // absence. It has to fail loudly and let the other rows through — the data
-    // range in docs/f01 is the eventual fix, and it is the user's to set.
+    // range in docs/packs/ledger/f01 is the eventual fix, and it is the user's to set.
     const total = rows.find((row) => row.rowIndex === 16)
     expect(total?.outcome.kind).toBe('error')
     expect(summarize(rows).parsed).toBe(6)

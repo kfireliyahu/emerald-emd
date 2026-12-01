@@ -1,12 +1,12 @@
 /**
- * The window half of `scripts/check-tours.mjs` (M33 U3): opens the demo's
+ * The window half of `scripts/check-tours.mjs`: opens the demo's
  * frame (`tour.html`) with `?check` at each size, in a window nobody sees, waits
  * for what it publishes as `window.emeraldTourCheck`, and prints one JSON line
  * per tour and size. The first load names every tour; each other tour is a load
- * of its own. Then Emerald's page (M33 U8), the folder's `index.html`, is opened
+ * of its own. Then Emerald's page, the folder's `index.html`, is opened
  * once at the first size and must hear a step from each of the frames it embeds.
  *
- * **Nothing leaves the page** (M33 U4, D-418): every request any frame makes
+ * **Nothing leaves the page** (D-418): every request any frame makes
  * is seen here, and one for anything but the folder being served — or a
  * `data:` or `blob:` URL the page made itself — is refused and fails the check,
  * named, as a run of its own.

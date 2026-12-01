@@ -1,5 +1,5 @@
 /**
- * **The engine's views, in English** (M64 U14, D-626): the answer each view of a
+ * **The engine's views, in English** (D-626): the answer each view of a
  * format says first — the board, the list, the roadmap, the ready list — and
  * the agenda's, the dashboards' and the connections'; with what a move or a
  * removal says beside its Undo; and since M64 F18 (D-632) every other word
@@ -42,7 +42,7 @@ export const views = {
     dateYear: '{date} {year}',
   },
   /** `#/formats/:name/board`: where does each thing stand? */
-  /** *Columns*: which columns a view's lines or cards draw (M37 U5), in the views' strip. */
+  /** *Columns*: which columns a view's lines or cards draw, in the views' strip. */
   columns: {
     label: 'Columns',
     changed: 'Columns ·',

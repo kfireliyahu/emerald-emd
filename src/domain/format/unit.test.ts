@@ -173,7 +173,7 @@ describe('offering them', () => {
 })
 
 /**
- * The bridge (U4c, D-225).
+ * The bridge (D-225).
  *
  * Every case here is the same one sentence read from a different side: **the
  * engine does the arithmetic and the document supplies the fact.**

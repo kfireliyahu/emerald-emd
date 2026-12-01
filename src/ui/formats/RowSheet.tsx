@@ -47,7 +47,7 @@ interface JudgedRow {
   readonly row: StoredRow
   readonly verdicts: readonly RowVerdict[]
   readonly aggregates: readonly RowAggregate[]
-  /** Its worked-out columns, out of the format's view (M29 U3b, D-334). */
+  /** Its worked-out columns, out of the format's view (D-334). */
   readonly derived?: readonly RowDerived[]
 }
 
@@ -65,7 +65,7 @@ export interface FootRefusal {
 /** The empty rows at the foot, and what typing or pasting into them does. */
 interface Foot {
   readonly drafts: readonly RowDraft[]
-  /** Every cell the last write refused, each with its sentence (M55 U5, D-545). */
+  /** Every cell the last write refused, each with its sentence (D-545). */
   readonly refused: readonly (FootRefusal & { readonly reason: string })[]
   readonly onChange: (row: number, key: string, text: string) => void
   /** Focus left a row, or Enter was pressed in it. */
@@ -74,7 +74,7 @@ interface Foot {
 }
 
 /**
- * **A format's entries as a sheet** — M26 U2.
+ * **A format's entries as a sheet**.
  *
  * Every declared column across, each as wide as somebody dragged it (kept in
  * the document, D-289) or as its type suggests; the entries a click opens in
@@ -86,7 +86,7 @@ interface Foot {
  *
  * Every foot cell is a text field, with its choices under it where the column
  * has some — a link's names narrowed as they are typed, an enum's values and
- * yes/no as a menu (M26 U3, `ChoiceField`). One kind of cell is what lets a
+ * yes/no as a menu (`ChoiceField`). One kind of cell is what lets a
  * pasted block land on any of them.
  *
  * Keyboard movement over the stored entries is `useRowCursor`; a foot cell
@@ -129,28 +129,28 @@ export function RowSheet({
   onSort: (order: Order) => void
   /**
    * Absent where nothing is written — the frame's copy, a locked document —
-   * which draws the widths with no handle (M55 F1, D-558).
+   * which draws the widths with no handle (D-558).
    */
   onWidth: ((column: string, width: number | undefined) => void) | undefined
   onOpen: ((row: StoredRow) => void) | undefined
   /**
-   * Delete a row at once (M64 U13, D-625): nothing back when it went, the
+   * Delete a row at once (D-625): nothing back when it went, the
    * refusal when it may not — said at the row's own Delete.
    */
   onDelete: ((row: StoredRow) => DeleteRefusal | undefined) | undefined
   /** The row's Delete, named: `Delete Book Nook`. */
   deleteLabel?: ((row: StoredRow) => string) | undefined
-  /** Open a column's name, type and checks beside the sheet (M26 U3). */
+  /** Open a column's name, type and checks beside the sheet. */
   onShape: ((column: string) => void) | undefined
   /** The `+` after the last column: a new one, asked the same questions. */
   onAddColumn: (() => void) | undefined
   /**
    * A column dragged by its grip, or moved with the arrows while the grip has
-   * focus (M29 U2, D-332): it goes just before `before`, or last. Absent where
+   * focus (D-332): it goes just before `before`, or last. Absent where
    * the order is not this sheet's to change.
    */
   onMove?: ((column: string, before: string | undefined) => void) | undefined
-  /** Open a worked-out column's expression beside the sheet (M29 U3b, D-334). */
+  /** Open a worked-out column's expression beside the sheet (D-334). */
   onShapeDerived?: ((name: string) => void) | undefined
   /**
    * The one header the panel underneath is open on, and no other (M29 F4,
@@ -160,12 +160,12 @@ export function RowSheet({
   marked?: SheetMark | undefined
   /**
    * What a drawn column is while its name is being typed — a draft's key, by
-   * the name the sheet draws it under (M39 F1). Without it a column is its
+   * the name the sheet draws it under. Without it a column is its
    * name, which is right wherever a name changes only on a save.
    */
   columnKeys?: ReadonlyMap<string, string> | undefined
   /**
-   * **A column's values, from its header** (M37 U4): which columns the filter
+   * **A column's values, from its header**: which columns the filter
    * holds, so their funnel stays in sight, and the menu one opens — drawn
    * under the header, and closed by `close`.
    */
@@ -176,13 +176,13 @@ export function RowSheet({
       }
     | undefined
 }) {
-  // **A refused cell is outlined and named under it** (M55 U5, D-545): every
+  // **A refused cell is outlined and named under it** (D-545): every
   // cell at once, its sentence in a line beneath the row, in its own column.
   const t = useT()
   const saidId = useId()
   const why = (row: number, column: string): string | undefined =>
     foot?.refused.find((each) => each.row === row && each.column === column)?.reason
-  // Selecting rows for the conversation (M51 U7): only in a frame whose host
+  // Selecting rows for the conversation: only in a frame whose host
   // takes model context; Ctrl-click or `x` on the cursor's row.
   const conversation = useContext(Conversation)
   const selection = conversation.selection
@@ -192,7 +192,7 @@ export function RowSheet({
       if (row !== undefined) onOpen?.(row)
     },
     keys: {
-      // **Delete deletes the cursor's row** (M64 U13, D-625), as its own
+      // **Delete deletes the cursor's row** (D-625), as its own
       // Delete does — a refusal opens there, at the row.
       ...(onDelete === undefined
         ? {}
@@ -217,14 +217,14 @@ export function RowSheet({
   // write per drag rather than one per pixel, each of which would dirty the
   // document and bump every reader's revision.
   const [dragging, setDragging] = useState<{ column: string; width: number } | undefined>()
-  // **A blank row's link makes what is missing in place** (M55 U6, D-550):
+  // **A blank row's link makes what is missing in place** (D-550):
   // the form the target asks for, in a row of its own under the cell's.
   const maker = useContext(LinkMakerContext)
   const [making, setMaking] = useState<(Making & { readonly row: number; readonly across: number; readonly column: string }) | undefined>()
-  // The one column whose menu is open, from its header (M37 U4).
+  // The one column whose menu is open, from its header.
   const [menuOf, setMenuOf] = useState<string | undefined>()
   const widthOf = (column: ColumnDeclaration): number => widthNamed(column.name, defaultWidth(column))
-  // **A worked-out column sizes like any other** (M29 F5, D-346), kept by its
+  // **A worked-out column sizes like any other** (D-346), kept by its
   // name beside the stored ones — a derived name never repeats a column's.
   const widthNamed = (name: string, fallback: number): number =>
     dragging?.column === name ? dragging.width : (widths.get(name) ?? fallback)
@@ -237,7 +237,7 @@ export function RowSheet({
   const keyOf = (row: StoredRow): string => keys.get(row.id) ?? row.id
   const verdictChanges = useChanges(rows.map(({ row, verdicts }) => [keyOf(row), worstOf(verdicts)?.verdict.kind ?? ''] as const))
   const col = (key: string): Record<string, string> => ({ 'data-motion-col': key })
-  // **A keystroke changes no motion key** (M39 F1): a column being typed is
+  // **A keystroke changes no motion key**: a column being typed is
   // its draft's key, not its name, so the sheet's motion measures and plays
   // nothing until a column actually arrives, moves or goes.
   const colKey = (kind: 'c' | 'd', name: string): string => {
@@ -359,10 +359,10 @@ export function RowSheet({
                     />
                   )}
                 <span className="flex items-center">
-                {/* **A column moves by its grip** (M29 U2, D-332): dragged
+                {/* **A column moves by its grip** (D-332): dragged
                     with a pointer, or focused and moved with the arrows, as a
                     width is. Shown under a pointer or a focus, like Edit —
-                    and **taking no width until then** (M29 F6), so a narrow
+                    and **taking no width until then**, so a narrow
                     column gives its name the room. */}
                 {onMove !== undefined && (
                   <span className={`${UNTIL_HOVER} group-hover/head:-ms-2 focus-within:-ms-2`}>

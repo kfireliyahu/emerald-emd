@@ -1,7 +1,7 @@
 /**
  * The plain inputs the controls are made of: a time, a figure, a slider, growing text and Markdown.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -15,9 +15,9 @@ import { parseMarkdown } from '@/ui/formats/markdown.ts'
 import { SEAMLESS } from './fieldStyle.ts'
 
 /**
- * A time of day, **typed, plainly** (M29 U4, D-335): `9`, `9:30`, `21:00`,
+ * A time of day, **typed, plainly** (D-335): `9`, `9:30`, `21:00`,
  * `9pm` — and shown back as `09:30` once it is saved. A click opens the
- * platform's clock as well (M29 F2), which writes `HH:MM` into the field.
+ * platform's clock as well, which writes `HH:MM` into the field.
  */
 export function TimeField({
   label,
@@ -31,7 +31,7 @@ export function TimeField({
   value: string
   onChange: (text: string) => void
   /**
-   * **A date or a month is typed the same way** (M55 U5, D-545): as the table
+   * **A date or a month is typed the same way** (D-545): as the table
    * writes it, `2026-09-03` — a date as `today`, `yesterday` or `tomorrow`
    * too — never the platform's mm/dd/yyyy field; a click still opens its
    * calendar.
@@ -53,7 +53,7 @@ export function TimeField({
         onKeyDown={onKeyDown}
         style={typed.style}
         aria-label={label}
-        // The demo tour's anchor (M33 U7): `field-end`, as a text field's is.
+        // The demo tour's anchor: `field-end`, as a text field's is.
         data-tour={`field-${label}`}
         spellCheck={false}
         value={value}
@@ -74,7 +74,7 @@ export function TimeField({
 /**
  * A figure typed into its field — and for a percent, what it will be kept as
  * beside it while it is typed (`87` shows its `%`, `0.87` shows `→ 87%`), and
- * that once the field is left (M29 F3, D-344).
+ * that once the field is left (D-344).
  */
 export function FigureField({
   label,
@@ -203,7 +203,7 @@ export function GrowingText({
       rows={1}
       dir="auto"
       aria-label={label}
-      // The demo tour's anchor (M33 U6): `field-taken_by`, as a link's is.
+      // The demo tour's anchor: `field-taken_by`, as a link's is.
       data-tour={`field-${label}`}
       placeholder={placeholder}
       autoFocus={autoFocus}

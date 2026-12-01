@@ -97,7 +97,7 @@ const UPDATE_ANSWER_FILE = process.env['EMERALD_UPDATE_ANSWER']
 /**
  * A local feed laid out as a GitHub release is (`<feed>v<version>/latest.yml` and the installer),
  * downloaded from instead of GitHub — for verifying Windows' download in an unpackaged shell, and
- * honoured only there (M42 U9). With it set, the download's gate allows that feed and no GitHub host.
+ * honoured only there. With it set, the download's gate allows that feed and no GitHub host.
  */
 const UPDATE_FEED = process.env['EMERALD_UPDATE_FEED']
 
@@ -194,13 +194,13 @@ function guardSession(): void {
 }
 
 /**
- * Help's license and notices (M43 U7, D-452): a plain window over a file `dist/` already holds,
+ * Help's license and notices (D-452): a plain window over a file `dist/` already holds,
  * served by the same `app://` handler and behind the same session guard as everything else, so
  * reading them asks nothing of the network. One window per text; asking again brings it forward.
  */
 const textWindows = new Map<BundledText, BrowserWindow>()
 
-/** A page that crashes again this soon after its reload is not reloaded again (M54 F7). */
+/** A page that crashes again this soon after its reload is not reloaded again. */
 const CRASH_AGAIN_MS = 10_000
 
 /**
@@ -237,7 +237,7 @@ function openText(text: BundledText): void {
     // No preload: a page of text has no business with the bridge.
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   })
-  // **No menu of its own** (M54 F7): on Windows and Linux the menu is the window's, and the
+  // **No menu of its own**: on Windows and Linux the menu is the window's, and the
   // application menu here put New and Open… on keys that acted on the document's window behind
   // it. Copy and Select all are the page's own keys and need none. macOS's one menu bar is the
   // app's, and `fromMenu` brings the document's window forward before it acts.
@@ -251,7 +251,7 @@ function openText(text: BundledText): void {
 }
 
 /**
- * The theme the page last settled on (M54 F7). The preference lives in the page's localStorage,
+ * The theme the page last settled on. The preference lives in the page's localStorage,
  * which the shell cannot read, so the page says it on every change (`WINDOW_CHANNELS.theme`);
  * until it has, the system's.
  */
@@ -262,8 +262,8 @@ function currentTheme(): 'light' | 'dark' {
 }
 
 /**
- * **`settings.json`, the shell's per-machine settings** — the updates switch (M42 U8) and the
- * language (M60 U7, D-588) — read once and held here, so writing one keeps the other. Writes go one
+ * **`settings.json`, the shell's per-machine settings** — the updates switch and the
+ * language (D-588) — read once and held here, so writing one keeps the other. Writes go one
  * after another, so the file ends as the last one left it.
  */
 let settings: { text: string | undefined } | undefined
@@ -303,7 +303,7 @@ function saveSettings(patch: Readonly<Record<string, unknown>>): Promise<void> {
 }
 
 /**
- * **The language the shell writes in** (M60 U7, D-588): the page's word, kept in `settings.json`
+ * **The language the shell writes in** (D-588): the page's word, kept in `settings.json`
  * from the last time it said — so the menu is right from the first frame after a restart — and the
  * computer's until a page ever has. `app.getLocale()` is only right once the app is ready, which
  * everything that asks for words is after.
@@ -320,7 +320,7 @@ function words(): ShellWords {
 }
 
 /**
- * **Help's text in the app's theme and type** (M54 F7), not the plain-text viewer's mono on the
+ * **Help's text in the app's theme and type**, not the plain-text viewer's mono on the
  * system's scheme: the app's own stylesheet from `dist/`, so every colour and size is a token and
  * none is copied here, and the theme the page settled on as the page sets it, on `data-theme`.
  */
@@ -360,7 +360,7 @@ function openSource(): void {
 }
 
 /**
- * **Updates, if you turn them on** (M42 U8, D-502) — the one request this app makes, and only on
+ * **Updates, if you turn them on** (D-502) — the one request this app makes, and only on
  * the person's say: the setting, or a press of Help › Check for updates now.
  *
  * It asks from **a session of its own**, held in memory, which nothing the page loads runs in: the
@@ -425,7 +425,7 @@ function serveUpdates(): Updates {
 }
 
 /**
- * **Windows' download** (M42 U9, D-503): electron-updater (`windowsUpdater.ts`) in the session it
+ * **Windows' download** (D-503): electron-updater (`windowsUpdater.ts`) in the session it
  * names, held to `isAllowedDownloadRequest` — that one release's `latest.yml` and installer, only
  * while `Updates` says that version is downloading, which it does only with the setting on. The same
  * fixed language and user agent as the check, and electron-updater's staging-id header dropped.
@@ -503,7 +503,7 @@ function serveDocuments(updates: Updates): void {
 
   /**
    * Pushed by the renderer, because the shell cannot see inside the document: its name, whether
-   * there is unsaved work, and whether Guide me has a ledger to walk (M54 F7).
+   * there is unsaved work, and whether Guide me has a ledger to walk.
    */
   let held: ShellDocumentState = { unsaved: false, guide: false }
   const menuState = (): MenuState => ({ document: held.name !== undefined, guide: held.guide })
@@ -534,7 +534,7 @@ function serveDocuments(updates: Updates): void {
   /**
    * A command from the menu. On macOS the one menu bar is the app's, so a key pressed in a text
    * window reaches it too: the document's window comes forward first, rather than being acted on
-   * out of sight behind the license (M54 F7).
+   * out of sight behind the license.
    */
   function fromMenu(command: ShellCommand): void {
     const focused = BrowserWindow.getFocusedWindow()
@@ -551,7 +551,7 @@ function serveDocuments(updates: Updates): void {
           {
             send: fromMenu,
             clearRecents: () => void writeRecents([]),
-            // The page's About, not the native panel (M45 F3, D-457): it shows the folder of
+            // The page's About, not the native panel (D-457): it shows the folder of
             // earlier copies, with a button to open it, which the panel cannot hold.
             showAbout: () => fromMenu({ kind: 'about' }),
             openText,
@@ -566,7 +566,7 @@ function serveDocuments(updates: Updates): void {
   }
 
   /**
-   * **The page's language** (M60 U7, D-588), said on every change as the theme is: kept for the
+   * **The page's language** (D-588), said on every change as the theme is: kept for the
    * next start when it differs from what is kept, and the menu and Help's windows redrawn in it.
    */
   ipcMain.on(WINDOW_CHANNELS.language, (_event, value: unknown) => {
@@ -667,7 +667,7 @@ function serveDocuments(updates: Updates): void {
       throw missingRecent(error, file)
     }
     // Opened from the list, it rises to the top of it, as a document picked from
-    // Open… does: the list is most recent first (M54 F7).
+    // Open… does: the list is most recent first.
     noteOpened(file)
     return read
   })
@@ -682,13 +682,13 @@ function serveDocuments(updates: Updates): void {
 
   ipcMain.handle(DOCUMENT_CHANNELS.mark, (_event, path: unknown) => readDocumentMark(granted(path)))
 
-  // Emerald's own folder of earlier copies (M45 U4, D-455) — the one the plugin
+  // Emerald's own folder of earlier copies (D-455) — the one the plugin
   // copies into before a write, computed in plain Node the same way, local and
   // never Electron's roaming `userData`. Read per call, so the variable that
   // moves it moves it for both halves alike.
   const copiesRoot = (): string => backupsRoot(process.platform, process.env, homedir())
 
-  // A named copy of a document this window already holds (M25 U2), into its
+  // A named copy of a document this window already holds, into its
   // folder of earlier copies since M48 U4 (D-470). The page names neither the
   // folder nor the file: both come from the granted path.
   ipcMain.handle(DOCUMENT_CHANNELS.backup, async (_event, path: unknown, bytes: unknown, label: unknown) => {
@@ -719,7 +719,7 @@ function serveDocuments(updates: Updates): void {
     return restored.safetyCopy
   })
 
-  // Help › About (M45 F3, D-457): what the native panel said, and the folder of
+  // Help › About (D-457): what the native panel said, and the folder of
   // earlier copies — where, how large — with the one folder it may open.
   ipcMain.handle(APP_CHANNELS.about, async (): Promise<AboutFacts> => {
     const panel = aboutPanelOptions(app.getVersion())
@@ -748,7 +748,7 @@ function serveDocuments(updates: Updates): void {
     return watcher.watch(openDocument)
   })
 
-  // Saved exports (M63 U4, D-605): only the open document's, and every file held
+  // Saved exports (D-605): only the open document's, and every file held
   // to its folder here, in the main process — `exportFiles.ts` — never only in
   // the page that sent the names.
   const openExporting = (path: unknown): string => {
@@ -764,10 +764,10 @@ function serveDocuments(updates: Updates): void {
   )
 
   ipcMain.handle(DOCUMENT_CHANNELS.recents, () => recents)
-  // File › Open recent › Clear recent documents, from the palette (M46 U1): the same write the menu makes.
+  // File › Open recent › Clear recent documents, from the palette: the same write the menu makes.
   ipcMain.handle(DOCUMENT_CHANNELS.clearRecents, () => writeRecents([]))
 
-  // Help's License, Third-party notices and Source code, from the palette (M46 U1).
+  // Help's License, Third-party notices and Source code, from the palette.
   // The page names which text, and only one of the two; the address is never the page's.
   ipcMain.handle(APP_CHANNELS.openText, (_event, text: unknown) => {
     if (text !== 'license' && text !== 'notices') throw new Error('No such text.')
@@ -810,11 +810,11 @@ function serveDocuments(updates: Updates): void {
       if (!held.unsaved || isTextWindow(window)) return
       // A page that has gone holds nothing to save: what it had is the crash snapshot,
       // which the page offers back when it opens. Asking would send Save to nobody,
-      // and the window would stay open on it (M54 F7).
+      // and the window would stay open on it.
       if (window.webContents.isCrashed()) return
       event.preventDefault()
 
-      // **The question names the document, and says restart when it is one** (M54 F7):
+      // **The question names the document, and says restart when it is one**:
       // Install and restart closes the window through here too.
       const said = words().dialogs
       const name = isolated(held.name ?? said.thisDocument)
@@ -838,7 +838,7 @@ function serveDocuments(updates: Updates): void {
   }
 
   /**
-   * **Install and restart** (M42 U9): the window closes the ordinary way — the unsaved-work question
+   * **Install and restart**: the window closes the ordinary way — the unsaved-work question
    * included — and the installer runs only once the app is quitting because of it. Cancel cancels
    * it. The document open now is written down first, if it is one this run handed out, and opened
    * again when the installer starts Emerald after itself. The document itself is never touched.
@@ -897,7 +897,7 @@ function serveDocuments(updates: Updates): void {
   app.on('second-instance', (_event, argv) => openFromSystem(documentFromArguments(argv)))
 
   /**
-   * **A page that crashes reloads** (M54 F7, D-532), and opens on the notice that
+   * **A page that crashes reloads** (D-532), and opens on the notice that
    * offers back the unsaved work its crash snapshot kept — Restore, Discard, Not
    * now — rather than leaving a blank window that says nothing. A second crash
    * within `CRASH_AGAIN_MS` of that reload is not reloaded into a loop: it says
@@ -929,7 +929,7 @@ function serveDocuments(updates: Updates): void {
     // text window loading is not the page reloading (asked at the event: the
     // window is not in `textWindows` until its constructor has returned).
     //
-    // **Only a new document, never a move within one** (M54 F7): this was
+    // **Only a new document, never a move within one**: this was
     // `did-start-loading`, which Electron also fires for every `#/` route the
     // page goes to — so the first click in the rail stopped the File menu
     // reaching the page at all, and greyed it as though nothing were open.
@@ -947,7 +947,7 @@ function serveDocuments(updates: Updates): void {
 }
 
 /**
- * The local model runtime (M10): the one place in this process that opens a
+ * The local model runtime: the one place in this process that opens a
  * socket, and it opens it only when somebody asked.
  *
  * `guardSession` above cancels every request the *renderer* makes to anywhere
@@ -977,7 +977,7 @@ function serveRuntimes(): void {
 }
 
 /**
- * **A `file` cell's four questions** (M37 U6): pick a file, is it there, open
+ * **A `file` cell's four questions**: pick a file, is it there, open
  * it, show it in its folder. `linkedFiles.ts` is the gate — no program run, no
  * share reached, no address but a local app's — and nothing comes back to the
  * page but a path the person picked, a yes or no, or why not.
@@ -1019,7 +1019,7 @@ function serveWindow(): void {
   ipcMain.on(WINDOW_CHANNELS.theme, (event, value: unknown) => {
     if (value !== 'light' && value !== 'dark') return
     pageTheme = value
-    // Help's text windows follow the page's theme, not the system's (M54 F7).
+    // Help's text windows follow the page's theme, not the system's.
     for (const window of textWindows.values()) {
       if (window.isDestroyed()) continue
       window.setBackgroundColor(windowBackground(value))
@@ -1089,7 +1089,7 @@ function createWindow(): void {
     // The File menu exists now (D-128), and on Windows and Linux it lives
     // behind Alt: the accelerators and Open recent are there for whoever looks,
     // and the window keeps the clean edge the design language asks for. It stays
-    // hidden now that the palette has a button on every screen (M46 U1, D-458):
+    // hidden now that the palette has a button on every screen (D-458):
     // every item in the menu is a palette command too, so nothing is behind Alt only.
     autoHideMenuBar: true,
     // A packaged app takes its icon from the executable and the bundle; this is

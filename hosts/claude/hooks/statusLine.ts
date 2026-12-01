@@ -1,6 +1,6 @@
 /**
  * **The status line: the inbox and the unit at work, shown to the person and
- * not to the model** (M51 U6).
+ * not to the model**.
  *
  * A hook's stdout is the model's context; a status line's is a strip under the
  * prompt that a person reads and the model never sees. So what a person should

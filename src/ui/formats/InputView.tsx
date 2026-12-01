@@ -100,8 +100,7 @@ function refusalWords(refusal: string, t: Translate): string {
 }
 
 /**
- * **An input view** — M55 U3, D-533, D-535, U1's brief
- * (`docs/mockups/m55-u1/brief.md`): a form that stays open. It is where
+ * **An input view** (D-533, D-535): a form that stays open. It is where
  * entry/new opens — beside the format's list, at its own address — and it
  * asks its fields in one wrapping row, in its order, with what it sets but
  * does not ask named on the *Adds as* line. **Add writes through the same
@@ -499,7 +498,7 @@ export function InputView({
       <div className="@container min-h-0 flex-1 overflow-auto">
         <div>
           <div className="flex w-full min-w-0 flex-col gap-7 px-6 pt-7 pb-16">
-            {/* No label naming the format: the bar's way back already does (M64 F10, as U13 did on the entry). */}
+            {/* No label naming the format: the bar's way back already does (as U13 did on the entry). */}
             {view !== undefined &&
               form.lacking.map((column) => (
                 <p key={column.name} className="flex flex-wrap items-baseline gap-x-2 text-caption text-ink-secondary" role="note">
@@ -543,7 +542,7 @@ export function InputView({
                 drawn.map(field)
               )}
             </div>
-            {/* **Add under the fields** (M64 F10, D-627), where the eye already
+            {/* **Add under the fields** (D-627), where the eye already
                 is, and what it just added under Add. */}
             {(writable || addsAs !== null) && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -633,7 +632,7 @@ export function InputView({
 
       </div>
 
-      {/* **Fields is a form beside the page** (M64 F10, D-627, after D-617):
+      {/* **Fields is a form beside the page** (D-627, after D-617):
           what it asks, its defaults and its order, in the side panel, the
           fields it draws still in sight. */}
       {fieldsOpen && writable && (

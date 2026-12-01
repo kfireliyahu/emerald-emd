@@ -1,19 +1,19 @@
 /**
- * The licences of everything a build bundles, written beside what it built (M43 U6, D-449).
+ * The licences of everything a build bundles, written beside what it built (D-449).
  *
  * Emerald is AGPL-3.0-only, but the installers, the plugin and the demo also carry other
  * people's code: pdf.js, tesseract.js and SheetJS under Apache-2.0, sql.js, React and the MCP
  * SDK under MIT, the IBM Plex fonts under OFL-1.1. Each of those licences asks that its text and
  * notices travel with the copy, and electron-builder adds only Electron's and Chromium's. So
  * every build that ships something ends with this, and writes `THIRD_PARTY_NOTICES.txt` — and
- * Emerald's own `LICENSE`, as `LICENSE.txt` (M43 U7) — into each directory it is given:
+ * Emerald's own `LICENSE`, as `LICENSE.txt` — into each directory it is given:
  *
  *   node scripts/third-party-notices.mjs dist [dist-plugin ...]
  *
  * **What is listed is the production dependency tree**, what `npm ls --omit=dev` would print, read
  * from `package-lock.json` plus the files vendored outside npm. Not from `npm ls` itself: npm
  * redacts anything shaped like a UUID in what it prints, its old token format, so a clone under a
- * directory with one in its name read `***` for its own root and failed the build (M43 U9). That can name a package the bundler shook out entirely, which costs a
+ * directory with one in its name read `***` for its own root and failed the build. That can name a package the bundler shook out entirely, which costs a
  * few lines; leaving out one it kept would be the breach, so it errs the cheap way.
  *
  * **It fails rather than guesses**: a package that declares no licence stops the build, because
@@ -115,7 +115,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
     const target = resolve(root, dir)
     if (!existsSync(target)) throw new Error(`${dir} does not exist; build it first`)
     writeFileSync(join(target, 'THIRD_PARTY_NOTICES.txt'), text)
-    // Emerald's own licence travels with the copy as well (M43 U7): the desktop app's Help →
+    // Emerald's own licence travels with the copy as well: the desktop app's Help →
     // License opens it from here, and `.txt` is what the shell serves as text.
     copyFileSync(join(root, 'LICENSE'), join(target, 'LICENSE.txt'))
   }

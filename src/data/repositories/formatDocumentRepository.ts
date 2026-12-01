@@ -1,5 +1,5 @@
 /**
- * The serializer's two ends against a real document — M22 U4, D-244.
+ * The serializer's two ends against a real document — D-244.
  *
  * `domain/format/document.ts` is the whole of the format and none of the
  * storage, because `src/domain/` imports no sql.js. This is the half that reads
@@ -97,7 +97,7 @@ export function serializeDocument(db: Database): Result<readonly DocumentPart[],
     weekStart: chosenWeekStart(db),
     readings: listIntakeContent(db),
     readerNames: listReaderNames(db),
-    // The day each format last changed (M47 U5, D-462), as it is here.
+    // The day each format last changed (D-462), as it is here.
     changed: new Map([...changeMarks(db)].map(([name, at]) => [name, instantDay(at)])),
   })
 }
@@ -119,7 +119,7 @@ export function applyParts(
  * Write a parsed document into an empty one.
  *
  * The formats arrive in link order where there is one, and `readDocument` has
- * already checked every declaration against all the others (M29 F1, D-336). A
+ * already checked every declaration against all the others (D-336). A
  * format adopted before the one it points at or folds is not refused for it:
  * adopting checks a table against its own declaration, SQLite takes a
  * `REFERENCES` to a table that is about to exist, and the derived views are
@@ -166,7 +166,7 @@ export function applyDocument(
           db,
           format.declaration,
           format.rows.map((row) => ({ ...row.cells, ...row.links })),
-          // **Derived, not drawn** (M22 U6, D-247). The text holds no ids, so
+          // **Derived, not drawn** (D-247). The text holds no ids, so
           // this is where a text document's rows get theirs — and random ones
           // gave the same file a different identity on every open, which broke
           // the one flow that needs an id to outlive a call: a conversation
@@ -213,7 +213,7 @@ export function applyDocument(
         )
       }
       restoreReadings(db, document.readings, document.readerNames, (format, ref) => refs.get(format)?.get(refKey(ref)))
-      // **Last, because every write above moved every mark** (M47 U5, D-462):
+      // **Last, because every write above moved every mark** (D-462):
       // each format back to the day the text says, and one it gives none to
       // unmarked rather than dated by this read.
       restoreChangeMarks(db, marksOf(document.changed))
@@ -276,7 +276,7 @@ function resolveLinks(
 
   for (const [column, written] of Object.entries(row.links)) {
     const target = Format.of(declaration).column(column)?.target ?? ''
-    // A `links` column is several names, each resolved the same way (M27 U2, D-300).
+    // A `links` column is several names, each resolved the same way (D-300).
     const ids = (typeof written === 'string' ? [written] : written).map((label) => {
       const id = named.get(target)?.get(label)
       if (id === undefined) {

@@ -18,7 +18,7 @@
  *
  * ## Nothing here is stored
  *
- * There is no `ConnectionDeclaration`, no new table, nothing new in the
+ * There is no connection declaration type, no new table, nothing new in the
  * artefact and nothing new in `declare_format`. A link is a `link` column and
  * an aggregate is an `AggregateDeclaration`, exactly as they were — this module
  * **reads** the graph out of the declarations and **writes** the same two
@@ -99,7 +99,7 @@ export type Port =
   | { readonly kind: 'FIGURE'; readonly format: string; readonly figure: string }
   /** *belongs to one…* — a `link` column that does not exist yet: this is the many side. */
   | { readonly kind: 'NEW_LINK'; readonly format: string }
-  /** *has many…* — an aggregate that does not exist yet: this is the one side (M29 F10). */
+  /** *has many…* — an aggregate that does not exist yet: this is the one side. */
   | { readonly kind: 'NEW_FIGURE'; readonly format: string }
 
 export function samePort(one: Port, other: Port): boolean {
@@ -123,7 +123,7 @@ export interface GraphPort {
   readonly detail: string | undefined
   /** What the port is and what a drag from it does, in a sentence: its hover. */
   readonly says: string
-  /** `detail` and `says` as a screen says them (M64 F35): by key, with their parts. */
+  /** `detail` and `says` as a screen says them: by key, with their parts. */
   readonly said: { readonly says: Spoken; readonly detail: Spoken | undefined }
 }
 
@@ -167,7 +167,7 @@ export type Edge =
       readonly to: Port
       readonly format: string
       readonly figure: string
-      /** No column: every row of the format (M34 U4, D-397). */
+      /** No column: every row of the format (D-397). */
       readonly over: AggregateSource
       /** The source format, or its link column, is gone or points elsewhere. */
       readonly dangling: boolean
@@ -187,7 +187,7 @@ export type Proposal =
     }
   /**
    * An aggregate on `format`, folding the rows of `over.format` that name it —
-   * or, with no column, every row of it (M34 U4, D-397).
+   * or, with no column, every row of it (D-397).
    */
   | {
       readonly kind: 'FIGURE'
@@ -205,13 +205,13 @@ export type Proposal =
   | { readonly kind: 'LINK_AND_FIGURE'; readonly format: string; readonly from: string }
   /**
    * Nothing, and the reason names what to drag instead. `detail` is the quieter
-   * line under it, when the reason needs one (M29 F10).
+   * line under it, when the reason needs one.
    */
   | {
       readonly kind: 'NOTHING'
       readonly reason: string
       readonly detail?: string | undefined
-      /** `reason` and `detail` as a screen says them (M64 F35). */
+      /** `reason` and `detail` as a screen says them. */
       readonly said: Spoken
       readonly detailSaid?: Spoken | undefined
     }
@@ -246,7 +246,7 @@ export function graphOf(declarations: readonly FormatDeclaration[]): readonly Gr
         type: column.type,
         target: target !== undefined && declared.has(target) ? target : undefined,
         edges: through(port),
-        // A list link names several, and says so where its row is drawn (M54 F3).
+        // A list link names several, and says so where its row is drawn.
         ...(linked
           ? spoken(
               { key: 'connections.said.end', parts: { said: linkSpoken(format.title, column, title(target)) } },
@@ -331,7 +331,7 @@ const NEW_FIGURE_WORDS = 'has many…'
 
 /**
  * A format's title as a noun inside a sentence — *Work day* is *work day* in
- * "each work day belongs to one paycheck" (M29 F10). A word in capitals stays
+ * "each work day belongs to one paycheck". A word in capitals stays
  * as it is: an acronym lowered is a different word.
  */
 export function nounOf(title: string): string {
@@ -356,7 +356,7 @@ export function pluralOf(title: string): string {
   return `${noun}s`
 }
 
-/** `linkSaid` as a screen says it (M64 F35). */
+/** What a link column says, as a screen says it. */
 function linkSpoken(from: string, column: { readonly name: string; readonly type: ColumnType }, to: string): Spoken {
   const words = column.name.replace(/_/g, ' ')
   const parts = { ...named('many', from), ...named('one', to), column: words }
@@ -407,7 +407,7 @@ export function edgesOf(declarations: readonly FormatDeclaration[]): readonly Ed
       const source = index.get(aggregate.over.format)
       const over = aggregate.over.column
       // Every row of a format names no column, so the curve ends on the
-      // whole bubble (M34 U4, D-397).
+      // whole bubble (D-397).
       if (over === undefined) {
         edges.push({
           kind: 'FIGURE',
@@ -515,7 +515,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
     return { kind: 'LINK', from: from.format, to: to.format, column: undefined, retyping: false }
   }
 
-  // **Either end starts the one gesture** (M29 F9): *belongs to one…* on a
+  // **Either end starts the one gesture**: *belongs to one…* on a
   // work day dropped on *has many…* on its paycheck says both halves at
   // once — the link, and the total along it — exactly as the other way round.
   if (from.kind === 'NEW_LINK' && to.kind === 'NEW_FIGURE') {
@@ -603,7 +603,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
 
 /**
  * What the connection window's answers say so far — the ones the headline is
- * built from (M29 F10).
+ * built from.
  */
 export interface Answers {
   /** A date finds the row: the same month, or the same day. Nothing while it is picked. */
@@ -614,7 +614,7 @@ export interface Answers {
 
 /**
  * What a proposal would make true, in the sentence a person would say out loud
- * — *each work day belongs to one paycheck* (M29 F10, D-352).
+ * — *each work day belongs to one paycheck* (D-352).
  *
  * It is the window's headline and it is built from the answers, so it always
  * says what will be true rather than how it is stored: the found-by choice, the
@@ -631,7 +631,7 @@ export function headlineOf(
   return english(headlineSaid(proposal, declarations, answers))
 }
 
-/** `headlineOf` as a screen says it (M64 F35). */
+/** `headlineOf` as a screen says it. */
 export function headlineSaid(
   proposal: Proposal,
   declarations: readonly FormatDeclaration[],
@@ -685,7 +685,7 @@ export function edgeHeadline(edge: Edge, declarations: readonly FormatDeclaratio
   return english(edgeHeadlineSaid(edge, declarations))
 }
 
-/** `edgeHeadline` as a screen says it (M64 F35). */
+/** `edgeHeadline` as a screen says it. */
 export function edgeHeadlineSaid(edge: Edge, declarations: readonly FormatDeclaration[]): Spoken {
   const gone = edgeGone(edge, declarations)
   if (gone !== undefined) return { key: 'connections.said.end', parts: { said: gone } }
@@ -693,7 +693,7 @@ export function edgeHeadlineSaid(edge: Edge, declarations: readonly FormatDeclar
   const index = new Map(declarations.map((each) => [each.name, each]))
   if (edge.kind === 'LINK') {
     const column = Format.of(index.get(edge.format))?.column(edge.column)
-    // A link found by its date says how; any other says which column, and how many (M54 F3).
+    // A link found by its date says how; any other says which column, and how many.
     const said =
       column?.foundBy?.grain !== undefined || column === undefined
         ? belongs(title(edge.format), title(edge.target), column?.foundBy?.grain)
@@ -725,7 +725,7 @@ function edgeGone(edge: Edge, declarations: readonly FormatDeclaration[]): Spoke
 
 /**
  * A connection as the list beside the graph says it: the sentence, and the
- * quieter line under it naming where it lives (M29 F10). No code — the old list
+ * quieter line under it naming where it lives. No code — the old list
  * printed `work_day.paycheck → paycheck` under a heading that said *in words*.
  */
 export function edgeWords(
@@ -736,7 +736,7 @@ export function edgeWords(
   return { says: english(said.says), under: english(said.under) }
 }
 
-/** `edgeWords` as a screen says it (M64 F35). */
+/** `edgeWords` as a screen says it. */
 export function edgeSaid(edge: Edge, declarations: readonly FormatDeclaration[]): { readonly says: Spoken; readonly under: Spoken } {
   const title = titleIn(declarations)
   const under: Spoken =
@@ -810,7 +810,7 @@ function kindWord(kind: AggregateKind): KindWord {
 type KindWord = 'sum' | 'count' | 'average' | 'smallest' | 'largest' | 'latest' | 'earliest'
 
 /**
- * The sentences this file says, by name (M64 F35, as D-632's `Said`): each a
+ * The sentences this file says, by name (as D-632's `Said`): each a
  * key in `connections.said` of the catalogue, whose English is `SAID_ENGLISH`
  * below — the same words, so a conversation and a screen in English read one
  * sentence; `src/i18n/connectionsSaid.test.ts` fails when the two drift.
@@ -893,7 +893,7 @@ type SaidName = Exclude<keyof typeof SAID_ENGLISH, 'type'> | `type.${ColumnType}
 type ConnectionKey = `connections.said.${SaidName}` | `connections.total.kinds.${KindWord}` | 'connections.belongsTo'
 
 /**
- * **A sentence as a screen says it, with sentences inside it** (M64 F35): view.ts's
+ * **A sentence as a screen says it, with sentences inside it**: view.ts's
  * `Said`, whose parts may be said themselves — *Each {one} {adds}*, where
  * *adds* is a phrase of its own. A screen says it with `spoken(t, …)`.
  */
@@ -942,7 +942,7 @@ export function freeColumnName(format: FormatDeclaration | undefined, base: stri
 }
 
 /**
- * A name for a new total, suggested from what it adds up (M29 F10).
+ * A name for a new total, suggested from what it adds up.
  *
  * The window used to open a total with an empty name and a red *a total needs a
  * name* above it, which is a refusal of something nobody had typed yet. So a
@@ -986,12 +986,12 @@ function free(taken: ReadonlySet<string>, base: string): string {
 /**
  * The names an expression folded over a link may use — the source's own
  * figures and times, its worked-out columns, and one hop through each of *its*
- * links — each with what it is, for the formula field to offer (M29 F9).
+ * links — each with what it is, for the formula field to offer.
  *
  * Listed rather than left to be discovered, for the reason the identity box
  * lists its own: nobody would guess that `ingredient.kcal` is allowed on a
  * recipe line, and that hop is the entire point of the feature (D-224). **A
- * worked-out column is here too** (M29 F7, D-349): a work day's `earned` is
+ * worked-out column is here too** (D-349): a work day's `earned` is
  * what its row shows, so a paycheck's total of it is the sum of what they show
  * — and a list of stored numbers only was the hint that hid it.
  *
@@ -1022,7 +1022,7 @@ export function foldNames(
 /**
  * What a total of `expression` over the source's rows comes out as — money,
  * or a figure in the unit its rows agree on — or `undefined` while it does not
- * compile yet (M29 F9).
+ * compile yet.
  *
  * Asked by compiling the line as if it were one more worked-out column of the
  * source, which is the typing F7 already folds by (D-349): a total of money is
@@ -1075,7 +1075,7 @@ export function foldsOver(
 /* ------------------------------------------------- a connection, as a request */
 
 /**
- * A connection asked for in words rather than drawn — M24 U2, parity gap #11.
+ * A connection asked for in words rather than drawn — parity gap #11.
  *
  * The screen's drag ends in a `Proposal` and a dialog of fields; a conversation
  * has neither, and says the whole thing at once: *`recipe_line.recipe` names a
@@ -1184,7 +1184,7 @@ export function connect(
 
   const folded = (owner: FormatDeclaration): FormatDeclaration => ({
     ...owner,
-    // A filter needs the language that can say it (U8, D-260); a figure
+    // A filter needs the language that can say it (D-260); a figure
     // without one leaves the owner's language as it was.
     // A pick by an order needs language 11 (M25 E3, D-272).
     language: Math.max(

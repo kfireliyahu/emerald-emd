@@ -5,8 +5,7 @@ import { ENGINE_INSTRUCTIONS, SERVER_INSTRUCTIONS } from './instructions.ts'
 import { APP_TOOLS, ENGINE_TOOLS, LEDGER_TOOLS, listedDefinition } from './server.ts'
 
 /**
- * **Every tool says what it does to the machine, the way a directory checks it**
- * (M42 U1).
+ * **Every tool says what it does to the machine, the way a directory checks it**.
  *
  * A directory's review fails a tool without a title and the hints that say
  * whether it reads, removes or reaches past the machine. What the hints mean
@@ -76,7 +75,7 @@ describe('tool annotations', () => {
 })
 
 /**
- * **A stranger reads the tools, and cannot look up this project's notes** (M42 U1).
+ * **A stranger reads the tools, and cannot look up this project's notes**.
  * A decision number or a milestone in a description or in the instructions is a
  * reference nobody outside the repository can follow.
  */

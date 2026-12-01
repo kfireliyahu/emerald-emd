@@ -24,7 +24,7 @@ import { useT } from '@/i18n/current.ts'
 import type { MessageKey } from '@/i18n/catalogue.ts'
 
 /**
- * The document's currency and the way to choose it (M29 F3, D-344): asked on a
+ * The document's currency and the way to choose it (D-344): asked on a
  * money column, because that is where a currency first matters.
  */
 export interface DocumentCurrency {
@@ -33,7 +33,7 @@ export interface DocumentCurrency {
 }
 
 /**
- * **One column, asked as a sub-walk** — M20 T1, D-237.
+ * **One column, asked as a sub-walk** — D-237.
  *
  * The editor drew every column as a row of eight controls, and the
  * verdict on it was *"defining a column is heavy, and full of context not
@@ -79,20 +79,20 @@ export function ColumnQuestions({
   targets: readonly string[]
   problems: readonly DraftProblem[]
   refusals: readonly string[]
-  /** The document's units, offered beside a unit and explained beside a quantity (M26 U3). */
+  /** The document's units, offered beside a unit and explained beside a quantity. */
   units?: UnitTable | undefined
-  /** The document's currency, asked beside a money column (M29 F3, D-344). */
+  /** The document's currency, asked beside a money column (D-344). */
   currency?: DocumentCurrency | undefined
   onChange: (column: ColumnDraft) => void
   onChoose: (type: ColumnType) => void
   onRemove: () => void
   /**
-   * Make it a derived column instead (M29 U3b, D-334) — offered beside the
+   * Make it a derived column instead (D-334) — offered beside the
    * types on a column the format does not hold yet.
    */
   onDerive?: (() => void) | undefined
   /**
-   * Why it cannot be (M29 F4, D-345): the tile is still drawn, greyed with the
+   * Why it cannot be (D-345): the tile is still drawn, greyed with the
    * reason on it, rather than missing — nobody could work out why a
    * column already saved would not become one.
    */
@@ -100,7 +100,7 @@ export function ColumnQuestions({
 }) {
   const t = useT()
   const wrong = problems.length > 0 || refusals.length > 0
-  // The rest of the types, one step past the common ones (M55 U8, D-539).
+  // The rest of the types, one step past the common ones (D-539).
   const [more, setMore] = useState(false)
   const firstMore = useRef<HTMLButtonElement>(null)
   const focusMore = useRef(false)
@@ -130,7 +130,7 @@ export function ColumnQuestions({
       <span className="text-caption text-ink-secondary">{t(`formats.type.${each}.gloss`)}</span>
     </button>
   )
-  // A person's own formats first, then each pack's under its name (M33 F3).
+  // A person's own formats first, then each pack's under its name.
   const grouped = formatsByPack(targets, useKeptPacks(), (each) => each)
   const pointable = [
     ...grouped.own.map((each) => ({ value: each, label: each })),
@@ -384,8 +384,8 @@ export function ColumnQuestions({
 }
 
 /**
- * **What a quantity's unit is, said beside the column it means something for**
- * (M26 U3). The formats list had a panel of every unit the document knows, a
+ * **What a quantity's unit is, said beside the column it means something for**.
+ * The formats list had a panel of every unit the document knows, a
  * list with no column to be about (D-288 took it away). Here it answers the
  * question the type raises: each entry carries its own unit, and these are the
  * ones this document can convert between — inside a line, never across one.
@@ -412,7 +412,7 @@ function UnitsKnown({ units }: { units: UnitTable }) {
 }
 
 /**
- * **The document's currency, asked where it first matters** (M29 F3, D-344).
+ * **The document's currency, asked where it first matters** (D-344).
  * Each entry still says its own; this is what a new one starts in. Chosen the
  * first time a money column is made, and changed from any money column after.
  * It is the document's, never the machine's (D-115), and it is written the
@@ -452,7 +452,7 @@ function CurrencyQuestion({ currency }: { currency: DocumentCurrency }) {
   )
 }
 
-/** A type's surprise by its catalogue key, where `TYPE_WORDS` has one (M64 F37). */
+/** A type's surprise by its catalogue key, where `TYPE_WORDS` has one. */
 function typeCatchKey(type: ColumnType): MessageKey | undefined {
   return TYPE_WORDS[type].catch === undefined ? undefined : (`formats.type.${type}.catch` as MessageKey)
 }

@@ -1,5 +1,5 @@
 /**
- * **Settings' words, in English** (M60 U1; its screens M60 U5, D-590). The
+ * **Settings' words, in English** (its screens D-590). The
  * places' own names are the rail's. `assistants.tools` and `assistants.groups`
  * are the plugin's catalogue (`src/plugin/catalog.ts`) by tool name and group,
  * held to it by `src/ui/mcp/words.test.ts`; `packs.titles` and

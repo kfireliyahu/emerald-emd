@@ -29,7 +29,7 @@ import { CandidateCard } from '@/ui/fixed/CandidateCard.tsx'
 import type { CandidateChoice } from '@/ui/fixed/candidateChoice.ts'
 import { ROLE_LABEL, sourceText } from '@/ui/plan/planLook.ts'
 
-/** A choice on a row of data: text at rest, its box only under the pointer or the keyboard (M64 U9). */
+/** A choice on a row of data: text at rest, its box only under the pointer or the keyboard. */
 const QUIET_CHOICE =
   'h-8 cursor-pointer border border-transparent bg-transparent px-2 hover:border-hairline-strong focus-visible:border-accent'
 
@@ -47,7 +47,7 @@ function actualFor(expense: FixedExpense, actuals: Actuals): Money | undefined {
 }
 
 /**
- * **Bills, on Plan** (M28 U7, D-319; redesigned M64 U9, D-621): what each bill
+ * **Bills, on Plan** (D-319; redesigned D-621): what each bill
  * does to the plan, a row each — its name, what it comes to a month, what it
  * was charged in the month the plan is held against, and the one choice, out
  * of net, part of the split or ignored, changed in place on its line. The bill
@@ -213,7 +213,7 @@ function Last({ variance }: { readonly variance: Variance }) {
 }
 
 /**
- * **A bill's own actions, under its form** (M64 U9): that it ended, which keeps
+ * **A bill's own actions, under its form**: that it ended, which keeps
  * its history, and that it stops being tracked, which cannot be undone and so
  * asks first — right under the button that asked, naming the bill.
  */
@@ -289,7 +289,7 @@ export function EndedBills({
 }
 
 /**
- * **What looks like a bill, beside the page** (M64 U9): every charge that
+ * **What looks like a bill, beside the page**: every charge that
  * repeats and is not tracked, each with *Track it* and *Not a bill*, the
  * window it was found in, and the merchants already said not to be bills.
  */

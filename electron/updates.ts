@@ -1,5 +1,5 @@
 /**
- * **Updates, if you turn them on** (M42 U8, D-502): one setting, off by default, a check at start
+ * **Updates, if you turn them on** (D-502): one setting, off by default, a check at start
  * and once a day while it is on, and Help › Check for Updates Now, which works with it off.
  *
  * The rule it changes on the record (D-124 amended): the app makes no network call unless the
@@ -8,7 +8,7 @@
  * check. On macOS nothing is downloaded and nothing is installed: a newer version is a quiet notice
  * in the window, whose Download opens the release page in the person's own browser.
  *
- * **On Windows, with the setting on** (M42 U9), the same check hands a newer version to a
+ * **On Windows, with the setting on**, the same check hands a newer version to a
  * `Downloader` (`windowsUpdater.ts`, electron-updater underneath): it fetches that release's
  * installer in the background, checks it against the sha512 the release published, and the notice
  * says `<version> is ready` only then. Nothing is installed until Install and restart. With the
@@ -42,19 +42,19 @@ export const RELEASES_LATEST = `https://api.github.com/repos/${repositorySlug(SO
 
 /**
  * What Download opens in the person's browser: the newest release's page, a constant, never an
- * address the answer named. The installers there have no version in their names (M42 U9), so the
+ * address the answer named. The installers there have no version in their names, so the
  * page is always one click from the right file.
  */
 export const RELEASES_PAGE = `${SOURCE_URL}/releases/latest`
 
 /**
- * Where a release's files are (M42 U9, D-502): `<this>v<version>/latest.yml` and the installer it
+ * Where a release's files are (D-502): `<this>v<version>/latest.yml` and the installer it
  * names. The version is the one the check just read, so the download is of the release the check
  * found — never `releases/latest/download/`, which could be a newer one by the time it is asked.
  */
 export const RELEASE_DOWNLOADS = `${SOURCE_URL}/releases/download/`
 
-/** The Windows installer's one name, every release (electron-builder.yml, M42 U9). */
+/** The Windows installer's one name, every release (electron-builder.yml). */
 export const WINDOWS_INSTALLER = 'Emerald-Setup.exe'
 
 /** The folder electron-updater reads `latest.yml` from, for one version. */
@@ -116,7 +116,7 @@ export function settingsText(automatic: boolean): string {
 }
 
 /**
- * The document to open again after Install and restart (M42 U9): written just before the installer
+ * The document to open again after Install and restart: written just before the installer
  * runs, read and removed at the next start. Anything unreadable is nothing to reopen.
  */
 export function reopenText(path: string): string {
@@ -145,7 +145,7 @@ export function downloadFailure(error: unknown): string {
 }
 
 /**
- * **Windows' half** (M42 U9): what `windowsUpdater.ts` does with electron-updater, as the schedule
+ * **Windows' half**: what `windowsUpdater.ts` does with electron-updater, as the schedule
  * sees it. Present only where the app can install its own update — Windows, packaged.
  */
 export interface Downloader {
@@ -171,7 +171,7 @@ export interface UpdatesDeps {
   /** Every change, for the window. */
   publish(state: UpdateState): void
   now(): number
-  /** Windows, packaged (M42 U9). Absent, a newer version is only ever said. */
+  /** Windows, packaged. Absent, a newer version is only ever said. */
   readonly downloader?: Downloader | undefined
 }
 
@@ -200,7 +200,7 @@ export function createUpdates(deps: UpdatesDeps): Updates {
   let checking = false
   /** When the last scheduled or pressed check finished; `undefined` at start, so the first tick checks. */
   let lastChecked: number | undefined
-  /** The download in flight, by version (M42 U9); cleared when it ends or is cancelled. */
+  /** The download in flight, by version; cleared when it ends or is cancelled. */
   let fetching: string | undefined
   /** Downloaded and checked, waiting for the person. */
   let ready: string | undefined

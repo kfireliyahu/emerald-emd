@@ -5,7 +5,7 @@
  * had none of. Wrappers over `debtRepository`, judged by `validateDebt` and
  * `validatePayment`.
  *
- * **A debt has no stored balance** (docs/f08): a principal and a stream of
+ * **A debt has no stored balance** (docs/packs/ledger/f08): a principal and a stream of
  * payments, with outstanding derived. So there is nothing here that sets a
  * balance, and the only way one moves is a payment.
  *

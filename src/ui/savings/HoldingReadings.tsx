@@ -27,7 +27,7 @@ const FIELD = 'h-[30px] min-w-0 border border-hairline-strong bg-background px-2
 const SHOWN = 4
 
 /**
- * **What the holding is worth, by the statements that said so** (M30 U5, D-358):
+ * **What the holding is worth, by the statements that said so** (D-358):
  * its readings, newest first, each with what it proves about the rows — and the
  * screen half of `record_holding_readings`, a reading typed by hand. Nothing is
  * fetched; a reading is what a statement printed.
@@ -41,7 +41,7 @@ export function HoldingReadings({
   holdingId: string
   currency: CurrencyCode
   asOf: LocalDate
-  /** The form for a new reading is open from the start — where New figure lands (M36 U01). */
+  /** The form for a new reading is open from the start — where New figure lands. */
   startOpen?: boolean
 }) {
   const db = useDocumentStore((state) => state.db)
@@ -117,7 +117,7 @@ export function HoldingReadings({
           {readings.slice(0, SHOWN).map((reading) => {
             const checks = readingChecks(db, reading)
             return (
-              // Two lines (M64 F59): the day, the figure and Remove on the first, the
+              // Two lines: the day, the figure and Remove on the first, the
               // checks under them, so a reading fits the goal's column in either language.
               <li key={reading.id} className="flex flex-col gap-1 text-caption">
                 <span className="flex items-center gap-x-2.5">
@@ -217,7 +217,7 @@ export function HoldingReadings({
   )
 }
 
-/** Why a reading was refused, said from its code (M64 F48); a holding's name is the document's, isolated. */
+/** Why a reading was refused, said from its code; a holding's name is the document's, isolated. */
 function Refusal({ refusal, t }: { refusal: ReadingRefusal; t: Translate }) {
   switch (refusal.code) {
     case 'TWO_CURRENCIES':

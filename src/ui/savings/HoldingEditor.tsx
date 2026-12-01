@@ -17,7 +17,7 @@ import { EditorField } from '@/ui/savings/EditorField.tsx'
  * One holding: the cash in a current account, the פק"מ beside it, the index
  * fund at the broker.
  *
- * **Name, kind and an optional fee — the rest is worked out** (M36 U11). It used
+ * **Name, kind and an optional fee — the rest is worked out**. It used
  * to ask four things the document already knows:
  *
  * - **Reachable** follows from the kind and the term (`reachableOf`): a deposit
@@ -101,7 +101,7 @@ export function HoldingEditor({
             />
           </EditorField>
 
-          {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it (M64 F47). */}
+          {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it. */}
           <EditorField label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : HOLDING_KIND_HEBREW[draft.kind]}>
             <ValueChoice
               className={SELECT}

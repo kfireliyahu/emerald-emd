@@ -6,7 +6,7 @@
  * questions in `modelTasks.ts` are the ledger pack's: a payslip, a fund report,
  * a broker statement, a card statement's columns, each carrying a vocabulary
  * out of `domain/model/`. The engine has a question of its own now
- * (`format/proposal.ts`, M19 U2c), and `src/domain/format/` imports nothing
+ * (`format/proposal.ts`), and `src/domain/format/` imports nothing
  * from the pack — so the *shape* the two share had to sit where neither owns
  * it. Extracting it was the whole of the structural change U2c made.
  *

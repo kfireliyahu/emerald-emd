@@ -18,7 +18,7 @@ const NOW = 1_755_000_000_000
 const ils = (minor: number) => money(minor, 'ILS')
 
 /**
- * M30 F4: a goal whose money is a bank account's own Cash counts the confirmed
+ * a goal whose money is a bank account's own Cash counts the confirmed
  * transfers into that account — no category, no rule — once it is ticked.
  */
 describe('a goal kept in an account counts the transfers into it', () => {

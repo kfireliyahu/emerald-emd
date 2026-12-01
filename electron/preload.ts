@@ -101,7 +101,7 @@ const emeraldWindow: EmeraldWindow = Object.freeze({
 })
 
 /**
- * The local model runtime (M10), which the page may ask about and may not
+ * The local model runtime, which the page may ask about and may not
  * reach.
  *
  * One function, and it is a question rather than a subscription: the page's
@@ -129,16 +129,16 @@ const runtimes: EmeraldRuntimes = Object.freeze({
   },
 })
 
-/** Help › About (M45 F3, D-457): two questions, and the folder is the main process's to name; and Help's openers (M46 U1). */
+/** Help › About (D-457): two questions, and the folder is the main process's to name; and Help's openers. */
 const emeraldApp: EmeraldApp = Object.freeze({
   about: (): Promise<AboutFacts> => ipcRenderer.invoke(APP_CHANNELS.about),
   openBackupsFolder: (): Promise<void> => ipcRenderer.invoke(APP_CHANNELS.openBackupsFolder),
-  // Help's other three, for the palette (M46 U1): the main process opens them, the page names nothing.
+  // Help's other three, for the palette: the main process opens them, the page names nothing.
   openText: (text: 'license' | 'notices'): Promise<void> => ipcRenderer.invoke(APP_CHANNELS.openText, text),
   openSource: (): Promise<void> => ipcRenderer.invoke(APP_CHANNELS.openSource),
 })
 
-// A `file` cell's questions (M37 U6). `pathOf` is the one answered here: a
+// A `file` cell's questions. `pathOf` is the one answered here: a
 // dropped file's path is the preload's to read (`webUtils`), never the page's.
 const files: EmeraldFiles = Object.freeze({
   choose: (): Promise<string | undefined> => ipcRenderer.invoke(FILE_CHANNELS.choose),
@@ -154,7 +154,7 @@ const files: EmeraldFiles = Object.freeze({
   show: (path: string): Promise<string | undefined> => ipcRenderer.invoke(FILE_CHANNELS.show, path),
 })
 
-// Updates (M42 U8, D-502): the main process asks and decides; the page holds the switch and the notice.
+// Updates (D-502): the main process asks and decides; the page holds the switch and the notice.
 const updates: EmeraldUpdates = Object.freeze({
   state: (): Promise<UpdateState> => ipcRenderer.invoke(UPDATE_CHANNELS.state),
   setAutomatic: (on: boolean): Promise<UpdateState> => ipcRenderer.invoke(UPDATE_CHANNELS.setAutomatic, on),
@@ -171,7 +171,7 @@ const updates: EmeraldUpdates = Object.freeze({
   },
 })
 
-// Saved exports (M63 U4, D-605): the page sends the bytes it worked out; the main
+// Saved exports (D-605): the page sends the bytes it worked out; the main
 // process holds each file to the open document's folder and answers with a word.
 const exports: EmeraldExports = Object.freeze({
   check: (documentPath: string, files: readonly ExportFile[]): Promise<readonly ExportFileOutcome[]> =>

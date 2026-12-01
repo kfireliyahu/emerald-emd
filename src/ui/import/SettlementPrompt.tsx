@@ -6,7 +6,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
-/** One card's payment for one month, with Leave out and Keep — here and in Home's waiting list (M31 U1). */
+/** One card's payment for one month, with Leave out and Keep — here and in Home's waiting list. */
 export function SettlementLine({
   group,
   onDecide,

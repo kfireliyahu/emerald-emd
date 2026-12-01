@@ -1,5 +1,5 @@
 /**
- * **The rows changed since a point** (M66 U4, D-663): `formats since:`.
+ * **The rows changed since a point** (D-663): `formats since:`.
  *
  * To write a commit message or close a sitting, a session relied on its own
  * memory of what it had touched; a format said *when* it last changed (D-462)

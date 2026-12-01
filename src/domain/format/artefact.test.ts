@@ -300,7 +300,7 @@ describe('identities in a file', () => {
 })
 
 /**
- * **A quantity, a ratio, and the two older headers** (U4c, D-225).
+ * **A quantity, a ratio, and the two older headers** (D-225).
  *
  * The language integer's whole purpose is that a file written by an older build
  * reads as what it is. There are two of those now, and the writer emits only
@@ -314,7 +314,7 @@ describe('a file with a quantity and a ratio in it', () => {
     notes: 'A line is 150 g here and 200 ml there, which is why the unit is in the row.',
     columns: [
       // Pointing at itself, which was once the only link this reader would
-      // accept and is now merely one that needs no neighbour (U6, D-234).
+      // accept and is now merely one that needs no neighbour (D-234).
       column('made_from', 'link', { target: 'recipe_line' }),
       column('amount', 'quantity', { required: true, note: 'What the recipe says.' }),
       column('density', 'real', { unit: 'g', per: 'ml', note: 'What a millilitre of it weighs.' }),

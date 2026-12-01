@@ -15,7 +15,7 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A link to a row in another document** — M47 U4, D-461. Two projects side
+ * **A link to a row in another document** — D-461. Two projects side
  * by side, as the done-test has them: one document's inbox row is about a unit
  * in the other's, and reads what that unit holds now.
  */

@@ -1,5 +1,5 @@
 /**
- * **Today in questions, never in claims** — M49 U2, D-472's done-test, against
+ * **Today in questions, never in claims** — D-472's done-test, against
  * a synthetic assignments list with the clock pinned: *due within 14 days* is
  * the same rows from `format_rows`, from `show_format` and through the
  * screen's own reading; `days_left = due - today` is shown and sorted by; and

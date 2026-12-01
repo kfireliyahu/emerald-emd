@@ -1,7 +1,7 @@
 import type { MessageKey } from './catalogue.ts'
 
 /**
- * **A word that counts** — M60 U4 (D-589). A count is two words in the
+ * **A word that counts** (D-589). A count is two words in the
  * catalogue, `one` and `other`, beside each other: `rows: { one: '1 row',
  * other: '{count} rows' }`, and `rows: { one: 'שורה אחת', other: '{count} שורות' }`
  * in Hebrew. `t(countKey('transactions.rows', n), { count: n })` picks the one

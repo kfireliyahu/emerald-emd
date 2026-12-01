@@ -1,4 +1,4 @@
-// electron-builder's `afterPack` hook (M42 F4): an ad-hoc signature on the Mac app, before the
+// electron-builder's `afterPack` hook: an ad-hoc signature on the Mac app, before the
 // disk image is made.
 //
 // `mac.identity: null` makes electron-builder skip signing altogether, and packing renames

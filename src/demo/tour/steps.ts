@@ -1,8 +1,8 @@
 /**
- * **A tour is rows** (M33 U2, D-413): each names an anchor on the real app, one
+ * **A tour is rows** (D-413): each names an anchor on the real app, one
  * action a person would take there, and — on the row that starts a scene — the
  * caption that scene shows. They are rows of the declared `tour_step` format
- * (M33 U3, `rows.ts`), and the shape here is that format's columns.
+ * (`rows.ts`), and the shape here is that format's columns.
  *
  * Nothing in this file touches the DOM: it is the part of the runner a test
  * can hold in Node.
@@ -13,11 +13,11 @@ import type { TourDeclare } from './declare.ts'
 /** What a step does at its anchor (D-413). */
 export type TourAction = 'click' | 'type' | 'press' | 'wait' | 'say' | 'write'
 
-/** Who says a chat line (M33 F5). */
+/** Who says a chat line. */
 export type Speaker = 'person' | 'model'
 
 /**
- * **What a `write` step writes** (M33 F5): exactly what `record_format_rows`
+ * **What a `write` step writes**: exactly what `record_format_rows`
  * is handed — a format by name and its rows, links by name — run through the
  * same `stageRows` and `insertRows` the tool runs (`DemoHandle.record`).
  */
@@ -26,7 +26,7 @@ export type TourWrite =
       readonly format: string
       readonly rows: readonly Readonly<Record<string, unknown>>[]
     }
-  /** A format made, or added to, as `declare_format` and `extend_format` are handed one (M33 U7, `declare.ts`). */
+  /** A format made, or added to, as `declare_format` and `extend_format` are handed one (`declare.ts`). */
   | { readonly declare: TourDeclare }
 
 export interface TourStep {
@@ -57,13 +57,13 @@ export interface TourStep {
    * An anchor to outline: a box the eye should be on, drawn around once and
    * held through the rows after it that only talk (`say`, `wait`). A new
    * scene, or a row that acts without outlining, lets go of it, and a row that
-   * outlines another moves it there (2026-10-07; M33 F6). Apart from `anchor`, which is where the ring
+   * outlines another moves it there (2026-10-07). Apart from `anchor`, which is where the ring
    * points, and found after the row's action, so it can name what the action
    * brought on screen. `row:<text>` names the sheet row holding that text.
    */
   readonly highlight?: string
   /**
-   * A line of the tour's conversation (M33 F5), new on this row: written for
+   * A line of the tour's conversation, new on this row: written for
    * the tour, shown in the frame's own panel beside the app and never in it.
    */
   readonly chat?: string
@@ -79,7 +79,7 @@ export function chatUpTo(steps: readonly TourStep[], step: number): readonly { r
 /**
  * **A tour**: what the strip says it is, the document it plays over, and its
  * rows (2026-10-07) — a row of the declared `tour` format and the
- * `tour_step` rows that point at it (M33 U3).
+ * `tour_step` rows that point at it.
  */
 export interface Tour {
   /** What the frame is asked for: `custom`. */

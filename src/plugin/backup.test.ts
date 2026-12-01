@@ -1,5 +1,5 @@
 /**
- * The rolling copy's name is unique (M45 F2): named to the second, two batches
+ * The rolling copy's name is unique: named to the second, two batches
  * inside one second wrote one name and the later copy replaced the earlier —
  * seen live, two writes at 12:11:12 left one copy.
  */
@@ -31,7 +31,7 @@ describe('backupDocument', () => {
 })
 
 /**
- * **The folder cleans up after itself** (M45 F3, D-457): a gone document's
+ * **The folder cleans up after itself** (D-457): a gone document's
  * folder goes once its newest copy is past `ORPHANED_COPIES_DAYS`, and nothing
  * else does. Each test has its own root — never the real per-user folder — and
  * the clock is the `at` a copy is taken with.

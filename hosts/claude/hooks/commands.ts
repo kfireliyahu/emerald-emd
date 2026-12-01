@@ -1,7 +1,7 @@
 /**
- * **`start-here` and `rows`: what a hook prints** (M47 U1).
+ * **`start-here` and `rows`: what a hook prints**.
  *
- * `watch` (M44 U3) wakes a session that is running it, and one session
+ * `watch` wakes a session that is running it, and one session
  * showed what that is worth when nothing starts it: thirteen empty inbox polls
  * and fourteen Monitor calls at 360K context each, and the row still missed
  * twice. A Claude Code hook needs no session to remember anything — the host
@@ -24,11 +24,11 @@
  * to Claude Code a 2 from `UserPromptSubmit` blocks the prompt, and nothing here
  * is worth refusing a person's prompt over.
  *
- * **In a git worktree the folder means the main checkout's copy** (M51 U1), and
+ * **In a git worktree the folder means the main checkout's copy**, and
  * the heading says so, naming both files — a session that wrote to the path it
  * worked out from its own folder would be writing the copy nobody reads.
  *
- * **Told once per session** (M51 U6). `rows … --once-per-session` reads the
+ * **Told once per session**. `rows … --once-per-session` reads the
  * hook's input from stdin for the session's id, prints a row in full the first
  * time that session meets it, and after that a one-line count — once, and then
  * nothing until the rows change (`told.ts`). Without a session id it prints
@@ -65,7 +65,7 @@ import { keepSeen, seenRows, stampNow } from './seen.ts'
 import { recall, remember, rowMark, type SessionMemory } from './told.ts'
 
 /**
- * **What `start-here` opens with: this is text, and nothing was drawn** (M51 F2).
+ * **What `start-here` opens with: this is text, and nothing was drawn**.
  *
  * On 2026-10-18 a new session was asked to show what is ready, and it
  * answered with a markdown table retyped from this hook's text: no drawing
@@ -73,14 +73,14 @@ import { recall, remember, rowMark, type SessionMemory } from './told.ts'
  * did not say nothing was drawn. A hook's text is in context before the first
  * prompt, and a model asked to see something it already holds reaches for it.
  * So the first line says what the text is, and that a request to see calls the
- * tool anyway. Host-neutral, as the server is (M42 U6): which server a host
+ * tool anyway. Host-neutral, as the server is: which server a host
  * draws is the host's notes, not this line. A host may keep only the head of a
  * long hook's output — the Code tab keeps 2KB of a 16KB one — so it is first.
  *
- * **Worded for the model, never the person** (M51 F3, D-493), as `drawnLine` is:
+ * **Worded for the model, never the person** (D-493), as `drawnLine` is:
  * after F2 a session paraphrased all this to the person, server and all.
  *
- * **One line, and what to say of a view is the answer's** (M58 U1, D-572): it
+ * **One line, and what to say of a view is the answer's** (D-572): it
  * said here too which servers draw and what never to tell the person, which
  * the tool's own first line (`drawnLine`) says when it is called, and every
  * session paid for it at its start.
@@ -317,7 +317,7 @@ export async function runHook(args: HookArgs, output: HookOutput): Promise<numbe
       return 0
     }
 
-    // Once per session (M51 U6): a row in full the first time, then the count once, then nothing.
+    // Once per session: a row in full the first time, then the count once, then nothing.
     const memory = await recall(path, args.session)
     const told = new Set(memory.told)
     const marks = rows.map((row) => rowMark(row.key))

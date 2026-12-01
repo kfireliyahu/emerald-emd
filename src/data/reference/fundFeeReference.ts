@@ -14,11 +14,11 @@
  * domain knowing there was a table.
  *
  * **These numbers are stale the day the regulator moves**, which is why every
- * row carries `asOf` and `source` and why the screen shows both. docs/f13 is
+ * row carries `asOf` and `source` and why the screen shows both. docs/packs/ledger/f13 is
  * explicit that a stale cap presented as current would be worse than no
  * benchmark at all. The typical figures are what the large funds advertise
  * rather than a survey, and are only ever shown as a reference point — the app
- * does not rank funds and does not recommend switching (docs/f13's deliberate
+ * does not rank funds and does not recommend switching (docs/packs/ledger/f13's deliberate
  * limit).
  */
 

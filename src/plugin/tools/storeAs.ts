@@ -1,5 +1,5 @@
 /**
- * **`store_document_as`: text or SQLite bytes, from a conversation** — M47 U7.
+ * **`store_document_as`: text or SQLite bytes, from a conversation**.
  *
  * The per-file choice (D-246) had a screen and no tool: a session could say a
  * document was SQLite and could not make it text, and it was done in the

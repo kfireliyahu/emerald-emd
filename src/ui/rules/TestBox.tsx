@@ -36,7 +36,7 @@ export function TestBox({
   rules: readonly CategoryRule[]
   categoryPath: (categoryId: string) => string | undefined
   accounts: readonly Account[]
-  /** What the list's search had typed, so the box opens on it (M64 U11). */
+  /** What the list's search had typed, so the box opens on it. */
   merchant?: string
 }) {
   const t = useT()

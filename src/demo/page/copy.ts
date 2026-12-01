@@ -24,10 +24,10 @@ export interface Copy {
   readonly description: string
   readonly rail: {
     readonly roadmap: string
-    /** The skip link, the first stop: past the rail to the content (M54 F8). */
+    /** The skip link, the first stop: past the rail to the content. */
     readonly skip: string
     /**
-     * The theme button's three states (M54 F8, D-531): system, the default, then light and dark.
+     * The theme button's three states (D-531): system, the default, then light and dark.
      * `label` says the one it is on and the one a press moves to: `{now}` and `{next}`.
      */
     readonly theme: { readonly light: string; readonly dark: string; readonly system: string; readonly label: string }
@@ -39,7 +39,7 @@ export interface Copy {
   /** The rows of the roadmap, by section id. */
   readonly rows: Readonly<Record<string, string>>
   /**
-   * **The question a section answers** (M64 F71, D-643), drawn small above its heading, which
+   * **The question a section answers** (D-643), drawn small above its heading, which
    * is the answer: one question per section, by section id. A tour's question is its lead.
    */
   readonly asks: {
@@ -96,7 +96,7 @@ export interface Copy {
     readonly second: string
     readonly recording: string
   }
-  /** The recordings of the project inside Claude (M56 U6): a caption under each clip. */
+  /** The recordings of the project inside Claude: a caption under each clip. */
   readonly claude: {
     readonly label: string
     readonly lead: string
@@ -121,7 +121,7 @@ export interface Copy {
     readonly local: Section
   }
   readonly foot: {
-    /** Where to get Emerald (M42 F2): the section's heading, and `rows.download` names it in the rail. */
+    /** Where to get Emerald: the section's heading, and `rows.download` names it in the rail. */
     readonly heading: string
     readonly lead: string
     /** The ways in, each a card: its name is the link, its line says what it is for. */

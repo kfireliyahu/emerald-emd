@@ -22,7 +22,7 @@ import { FRAME_VIEWS } from './contract.ts'
 import { FRAME_ROUTES, FrameRoutes, NOT_IN_FRAME, START_PATH, firstPath } from './routes.tsx'
 
 /**
- * **No control in the frame leads nowhere** (2026-10-08; M41 U2).
+ * **No control in the frame leads nowhere** (2026-10-08).
  *
  * Two halves. The app's format routes are held to the frame's: a route the app
  * gains is drawn in the frame or named in `NOT_IN_FRAME` with the control that
@@ -93,7 +93,7 @@ function problemsOn(html: string): string[] {
   if (html.includes('This view is not drawn in the conversation')) found.push('the page the frame does not draw')
   // A field to type in, other than the sheet's search, would take an edit. A
   // read-only menu (`ChoiceField`, nothing typed) arranges the copy's view — a
-  // board's lanes — which `readOnly.ts` lets a frame do (M54 U1).
+  // board's lanes — which `readOnly.ts` lets a frame do.
   for (const [input] of html.matchAll(/<(input|textarea)\b[^>]*>/g)) {
     const menu = input.includes('readonly=""') && input.includes('role="combobox"')
     if (!input.includes('type="search"') && !menu) found.push(`a field: ${input.slice(0, 120)}`)

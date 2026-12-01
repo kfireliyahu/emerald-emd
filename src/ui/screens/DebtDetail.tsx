@@ -68,7 +68,7 @@ export function DebtDetail() {
 
   const { debt, balance, projection, payments } = detail
   const points = balanceOverTime(debt, payments)
-  // What the document works out about this debt, or nothing when it cannot (M36 U03).
+  // What the document works out about this debt, or nothing when it cannot.
   const known = balance.kind === 'KNOWN' ? balance : undefined
   const newest = [...payments].reverse()
   const basisNote = payoffBasisNote(projection, t)
@@ -229,7 +229,7 @@ function trackingSentence(tracking: AutoTracking, t: Translate): string {
 }
 
 /**
- * When it will be paid off, or why that cannot be said (from `debts/labels.ts`, M64 F26).
+ * When it will be paid off, or why that cannot be said (from `debts/labels.ts`).
  * Every "cannot say" is a sentence naming what is missing, never a dash: the domain models them
  * as separate variants so the screen can tell a debt with no schedule from one that is all interest.
  */

@@ -180,7 +180,7 @@ describe('what the frame draws', () => {
 
   it('is the call’s input, with the result stripped of its _meta, as VS Code hands it (M41 F3)', () => {
     expect(sheetOf({ path: 'F:/a.emd', format: 'book' }, text)).toEqual({ ok: true, format: 'book', view: 'sheet', path: 'F:/a.emd', filter: {}, columns: {}, from: 'input' })
-    // The rows asked for come with the input too (M44 U6), and the columns chosen (M37 U5).
+    // The rows asked for come with the input too, and the columns chosen.
     expect(sheetOf({ path: 'F:/a.emd', format: 'book', match: { shelf: 'read' }, search: 'du' }, text)).toMatchObject({
       filter: { match: { shelf: 'read' }, search: 'du' },
     })
@@ -190,10 +190,10 @@ describe('what the frame draws', () => {
     })
     // `start_here` names no format, and its view is the picture.
     expect(sheetOf({ path: 'F:/a.emd' }, text)).toMatchObject({ ok: true, format: '', view: 'start' })
-    // A saved view's name (M53 U5): kept for the frame to read from the document; the table's word is not one.
+    // A saved view's name: kept for the frame to read from the document; the table's word is not one.
     expect(sheetOf({ path: 'F:/a.emd', format: 'task', view: 'Due today' }, text)).toMatchObject({ view: 'sheet', saved: 'Due today' })
     expect(sheetOf({ path: 'F:/a.emd', format: 'task', view: 'table' }, text)).not.toHaveProperty('saved')
-    // A dashboard (M53 U7): a format's, and with no format the document's — never a saved view's name.
+    // A dashboard: a format's, and with no format the document's — never a saved view's name.
     expect(sheetOf({ path: 'F:/a.emd', format: 'task', view: 'dashboard' }, text)).toMatchObject({ format: 'task', view: 'dashboard' })
     expect(sheetOf({ path: 'F:/a.emd', format: 'task', view: 'dashboard' }, text)).not.toHaveProperty('saved')
     expect(sheetOf({ path: 'F:/a.emd', view: 'dashboard' }, text)).toMatchObject({ format: '', view: 'dashboard' })

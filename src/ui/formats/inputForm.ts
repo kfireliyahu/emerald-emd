@@ -1,6 +1,5 @@
 /**
- * **The input view's form, as words and lists** — M55 U3, D-533, D-535, U1's
- * brief (`docs/mockups/m55-u1/brief.md`). Pure: what the page draws from an
+ * **The input view's form, as words and lists** (D-533, D-535). Pure: what the page draws from an
  * input view's shape, and the small edits Fields makes to that shape.
  *
  * The form asks its fields in the view's order; a required column the view

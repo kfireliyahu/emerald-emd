@@ -65,7 +65,7 @@ export function rulesSetting(
 }
 
 /**
- * The links of `declaration` found by a date (M29 F8, D-350), each with the
+ * The links of `declaration` found by a date (D-350), each with the
  * rows of the format it points at — read once, for a batch.
  */
 export function findersFor(
@@ -211,7 +211,7 @@ export function applyRuleSet(
 
 /**
  * What filling `column`'s empty links by its `found by` would do, over every
- * row of `declaration` (M29 F11, D-353) — or the sentence saying why it cannot
+ * row of `declaration` (D-353) — or the sentence saying why it cannot
  * be asked. A link already set is not touched, by a person or by the rule.
  */
 export function planFoundLink(

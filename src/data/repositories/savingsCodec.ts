@@ -1,4 +1,4 @@
-/** The savings tables' rows decoded, the columns written back, and how a place names its account row. Split from savingsRepository.ts by section (M67 U9). */
+/** The savings tables' rows decoded, the columns written back, and how a place names its account row. Split from savingsRepository.ts by section. */
 
 import { money } from '@/core/money.ts'
 import { parseISODate, toISODate, type LocalDate } from '@/core/time.ts'
@@ -7,12 +7,12 @@ import { DEPOSIT_SOURCE_KINDS, HOLDING_KINDS, HOLDING_PLACE_KINDS, HOLDING_PROVE
 import { textOf as text } from './cells.ts'
 import type { NewSavingGoal } from './goalRepository.ts'
 
-// --- An account's own row (M36 U08) -------------------------------------------
+// --- An account's own row -------------------------------------------
 
 const ACCOUNT_WHERE = 'account:'
 
 /**
- * **Where an account's own cash is, when it is in no place** (M36 U08). A bank
+ * **Where an account's own cash is, when it is in no place**. A bank
  * account's own cash names its account and sits in no place, so the money map,
  * a goal's *Where is the money?* and every list that groups by place group it
  * under the account instead: a row that reads as a place — the account's name,
@@ -121,7 +121,7 @@ export function decodeHoldings(rows: readonly Record<string, unknown>[]): readon
 
     holdings.push({
       id: String(row['id']),
-      // An account's own cash in no place is in its account's own row (M36 U08).
+      // An account's own cash in no place is in its account's own row.
       holdingPlaceId:
         text(row['holding_place_id']) ?? (text(row['account']) === undefined ? '' : accountWhereId(String(row['account']))),
       name: String(row['name']),

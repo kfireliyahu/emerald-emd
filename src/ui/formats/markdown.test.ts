@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { parseInline, parseMarkdown } from './markdown.ts'
 
-/** A long text column read as markdown on the entry page (M26 U6, D-294). */
+/** A long text column read as markdown on the entry page (D-294). */
 
 describe('parseMarkdown', () => {
   it('reads headings, paragraphs, lists, quotes, code and rules', () => {

@@ -1,7 +1,7 @@
 /**
  * Payslips and their lines — `Paycheck` and `PaycheckLine` in
  * docs/04-data-model.md, the ledger pack's `paycheck` and `paycheck_line` since
- * M25 U7 (D-281).
+ * D-281:
  *
  * The math is `@/domain/paycheck.ts` and knows nothing about SQL; this is where
  * a slip gets identity, timestamps and a place to live. A paycheck is loaded
@@ -120,7 +120,7 @@ export function findPaycheck(db: Database, id: string): PaycheckWithLines | unde
 }
 
 /**
- * **A slip's figures, as the document works them out** (M36 U03): what the
+ * **A slip's figures, as the document works them out**: what the
  * lines do not account for and what they saved — the pack's `unexplained` and
  * `saved_employee` — and since M36 U04 what the employer paid, the tax, the
  * compensation and the tax rate; one query for every slip asked about.
@@ -203,7 +203,7 @@ function listPaycheckLines(
 /**
  * Slips already recorded for a salary month.
  *
- * The schema does not forbid a second one, because docs/f04 allows a 13th salary
+ * The schema does not forbid a second one, because docs/packs/ledger/f04 allows a 13th salary
  * in the same period as the regular slip (D-048). This is what entry asks so it
  * can say "you already have a June paycheck" and let the user decide, which is
  * the difference between a warning and an argument.
@@ -421,7 +421,7 @@ function decodeLine(row: Record<string, unknown>, currency: CurrencyCode): Paych
   }
 }
 
-/** Where "no pay that month" lives: one key, a month-to-true map (M31 U1). */
+/** Where "no pay that month" lives: one key, a month-to-true map. */
 const NO_PAY_MONTHS_KEY = 'paychecks.no_pay_months'
 
 /** The months somebody said had no pay, as `YYYY-MM`. */
@@ -433,7 +433,7 @@ export function readNoPayMonths(db: Database): ReadonlySet<string> {
 /**
  * Says a month had no pay, so no payslip is missing for it — or takes that
  * back. The only way to close "No payslip for September" without a slip, for
- * a month between jobs or on unpaid leave (M31 U1). Stored as an answer, never
+ * a month between jobs or on unpaid leave. Stored as an answer, never
  * as a slip: no figure anywhere moves.
  */
 export function setNoPayMonths(db: Database, months: readonly YearMonth[], noPay: boolean, now: number): void {

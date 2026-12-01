@@ -30,7 +30,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
- * What the management fee costs over a working life — docs/f13's fee-impact
+ * What the management fee costs over a working life — docs/packs/ledger/f13's fee-impact
  * screen, and the number the whole feature exists to make someone pick up the
  * phone about.
  *
@@ -66,7 +66,7 @@ export function FeeImpact({
   panel = false,
 }: {
   readonly embedded?: boolean
-  /** The fund it opens on (M64 U10): the one whose fee was clicked. */
+  /** The fund it opens on: the one whose fee was clicked. */
   readonly fundId?: string | undefined
   /** Inside the side panel: no padding of its own, and its columns by the panel's width, not the window's. */
   readonly panel?: boolean
@@ -218,7 +218,7 @@ function Illustration({
     grossReturnBasisPoints: assumptions.returns,
   })
 
-  // A rate the provider agreed in writing is drawn apart from the three assumed ones (M28 U8, S6):
+  // A rate the provider agreed in writing is drawn apart from the three assumed ones (S6):
   // it is a fact about this fund and they are guesses, so it gets its own block and no slider.
   const agreedBasisPoints = fund.agreedReturnBasisPoints
   const agreed =
@@ -628,7 +628,7 @@ function contributionHint(rate: ContributionRate | undefined, t: Translate, date
  * Room above the cap, and always above the fee actually recorded.
  *
  * A pre-2013 managers' insurance policy can charge more than today's ceiling
- * (docs/f13), and a slider whose maximum sits below its own value would clamp
+ * (docs/packs/ledger/f13), and a slider whose maximum sits below its own value would clamp
  * the fee the user entered — moving a figure they never touched.
  */
 function feeSliderMax(cap: number, recorded: number | undefined): number {

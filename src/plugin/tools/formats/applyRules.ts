@@ -1,4 +1,4 @@
-/** `apply_rules`: a format's rules run over its rows, and links found by a key. Split from tools/formats.ts (M67 U9). */
+/** `apply_rules`: a format's rules run over its rows, and links found by a key. Split from tools/formats.ts. */
 
 import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { applyFoundLink, applyRuleSet, findRuleSet, planFoundLink, planRuleSet, type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
@@ -77,7 +77,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
   }
 }
 
-// A found link, on the rows already there (M29 F11, D-353).
+// A found link, on the rows already there (D-353).
 
 interface FoundLinkPlan {
   readonly blocked: string | undefined

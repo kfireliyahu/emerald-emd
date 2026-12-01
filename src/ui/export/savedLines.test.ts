@@ -12,7 +12,7 @@ import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { exportFiles, owedFiles, savedLines } from './savedLines.ts'
 
 /**
- * **Settings › Export's saved exports** (M63 U4, D-605), on a made-up document:
+ * **Settings › Export's saved exports** (D-605), on a made-up document:
  * a format of books, and the exports pack's rows naming three files — one the
  * shell finds current, one stale, one missing — and a fourth naming a format
  * the document has not got.

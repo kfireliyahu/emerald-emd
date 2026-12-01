@@ -3,7 +3,7 @@
  *
  * The app holds the document in memory and overwrites the file wholesale on
  * save. Without this check, anything else that writes the same file — a second
- * tab, a sync client, the Claude plugin (docs/f14) — is silently undone by the
+ * tab, a sync client, the Claude plugin — is silently undone by the
  * next Save. D-092 answers that with "the app learns to reload rather than
  * clobber", and this is what it compares.
  *
@@ -80,7 +80,7 @@ export function copyFileName(name: string): string {
 }
 
 /**
- * True when the window should simply re-read the file (M27 U6): it changed,
+ * True when the window should simply re-read the file: it changed,
  * and nothing here is unsaved, so the disk holds everything the window does
  * and more. With unsaved work it is still the person's question.
  */

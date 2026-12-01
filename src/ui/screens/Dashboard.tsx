@@ -11,12 +11,12 @@ import { DashboardView } from '@/ui/formats/Dashboard.tsx'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * **The document's dashboard** — M53 U7, D-514, D-521, at `#/dashboard`: the
+ * **The document's dashboard** — D-514, D-521, at `#/dashboard`: the
  * rail's own place, right under the ledger's Home, and what `#/` opens in a
  * document with no ledger. Its blocks may read any format, and each says which
  * under its title.
  *
- * **The answer first** (M64 U14, D-626): *What do my numbers add up to?* is
+ * **The answer first** (D-626): *What do my numbers add up to?* is
  * answered by the blocks, so the sentence above them says how many there are
  * and which formats they read — or that there are none yet, with the *Add a
  * block* tile as its one action.

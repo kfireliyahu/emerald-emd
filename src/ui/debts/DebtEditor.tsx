@@ -17,7 +17,7 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
- * One thing that is owed — a `PanelForm` beside the debts (M64 F3, D-629): its
+ * One thing that is owed — a `PanelForm` beside the debts (D-629): its
  * name, its kind, what was borrowed and what is paid a month first, said back
  * as a count of payments; how its payments are found, and its dates and notes,
  * each one verb further.
@@ -311,7 +311,7 @@ const PROBLEM = {
 } as const satisfies Record<DebtProblem, string>
 
 /**
- * Both of these describe a document that is allowed. docs/f08 warns at save time
+ * Both of these describe a document that is allowed. docs/packs/ledger/f08 warns at save time
  * rather than refusing, and the app behaves correctly meanwhile: the row becomes
  * a question rather than two payments, and the obligation is left out of the
  * plan's total rather than subtracted twice.

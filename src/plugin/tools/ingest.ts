@@ -130,7 +130,7 @@ async function readSheet(
 
 /**
  * **Every card the file holds, each a sheet of its own** — the screen's
- * `sheetsFrom` (M59 U2, D-578): the sheet cut at a repeated header or a card
+ * `sheetsFrom` (D-578): the sheet cut at a repeated header or a card
  * line, or by a card column holding several, and — when the call did not name a
  * sheet — every other sheet of the file in the same layout. One card read once
  * is one sheet, and the import goes the way it always went.
@@ -475,7 +475,7 @@ function buildPlan(document: Document, args: Args, read: Plan['read']): Plan {
         ? undefined
         : newAccount.last4 !== undefined
           ? accounts.find((one) => one.last4 === newAccount.last4 && one.kind === newAccount.kind)
-          : // No number: the commit finds it by name, so the plan does too (M28 F11).
+          : // No number: the commit finds it by name, so the plan does too.
             peekAccountForImport(document.db, { boundAccountId: undefined, last4: undefined, fallbackName: newAccount.name })
   if (givenId !== undefined && account === undefined) {
     throw new ToolInputError(
@@ -663,7 +663,7 @@ function applyPlan(document: Document, plan: Plan): string {
   return paragraphs(
     `Imported **${count(result.imported)} transactions** from ${plan.read.fileName} into ` +
       `${plan.accountName}, \`account_id\` ${accountId}.`,
-    // A batch in a conversation is one call per file (M28 F15): the account the
+    // A batch in a conversation is one call per file: the account the
     // first file made is the one the next file of it names, in the same pass.
     plan.accountId === undefined
       ? 'The next file of this account — another month, or another export of it — passes that ' +
@@ -696,7 +696,7 @@ function applyPlan(document: Document, plan: Plan): string {
   )
 }
 
-// --- a file holding more than one card (M59 U2, D-578) -----------------------
+// --- a file holding more than one card (D-578) -----------------------
 
 /**
  * What a file of several cards, or of one card in several parts, comes to before

@@ -1,11 +1,11 @@
 /**
- * **Where a document's bytes live, behind one seam** (M57 U1, D-560).
+ * **Where a document's bytes live, behind one seam** (D-560).
  *
  * Every tool reaches its document by a `path`, and until this unit every one of
  * them reached the bytes by `node:fs` — `readFile` to open, a lock beside the
  * file and an atomic rename to save, a copy into Emerald's folder before a
  * write. That is one place a document can live. The Google Drive connector
- * (M57) is a second: the same tools, the bytes in the person's Drive, read at
+ * is a second: the same tools, the bytes in the person's Drive, read at
  * the start of a call and written back at the end. So the tools now reach the
  * bytes through a `DocumentStore`, and the file on this machine is the first
  * store, `localFileStore`, which does exactly what the plugin did before.
@@ -19,7 +19,7 @@
  *   (`write.ts`), never as a success and never as a crash;
  * - **exclusive**: run one read-change-write from read to write without another
  *   writer in between, if it has a way to. The local store takes the lock beside
- *   the file (M27 U6); a store with a conditional write needs none;
+ *   the file; a store with a conditional write needs none;
  * - **copies**, optionally: an earlier copy before a write, and one named for
  *   what it came before (D-098, D-399). The local store keeps them in Emerald's
  *   own folder (`backup.ts`); Drive's version history is its own (D-562), so a

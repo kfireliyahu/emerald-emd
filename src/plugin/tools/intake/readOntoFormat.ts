@@ -20,7 +20,7 @@
  *    it is bound to and six rows of the file all at once; the dry run prints the
  *    same three things as a table, with the header cell beside every binding.
  *    That is not decoration: a remembered reading follows a moved column by its
- *    header cell (M26 F1), and the sample beside the key is how a person sees
+ *    header cell, and the sample beside the key is how a person sees
  *    that it followed the right one.
  * 2. **A link the caller names has to be checked.** On the screen a fixed link
  *    is a select over rows that exist, so it cannot dangle. A tool takes an id
@@ -152,7 +152,7 @@ export const readOntoFormatTool: PluginTool = {
     if (args['files'] !== undefined && args['files'] !== null) {
       const batch: Mutation<Batch> = {
         refuses: batchRefuses,
-        // A read of many lines keeps a named copy first (M34 U6, D-399).
+        // A read of many lines keeps a named copy first (D-399).
         copyBefore: (plan) => ({
           what: asked.length === 1 ? `reading ${asked[0]?.loaded.fileName ?? ''}` : `reading ${asked.length} files`,
           rows: plan.plans.reduce((sum, each) => sum + lineCounts(each).typed, 0),

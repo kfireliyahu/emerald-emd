@@ -1,5 +1,5 @@
 /**
- * **A row in another document, in a cell** (M47 U4, D-461) — the row's name and
+ * **A row in another document, in a cell** (D-461) — the row's name and
  * the document it is in, drawn as a link that opens that document.
  *
  * The page cannot read another file to say what the row holds now: the shell

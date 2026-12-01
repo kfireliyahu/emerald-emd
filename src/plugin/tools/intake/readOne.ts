@@ -1,4 +1,4 @@
-/** Reading one file onto a format: the plan, its dry run, the audit and the write. Split from tools/intake.ts (M67 U9, DUP-27). */
+/** Reading one file onto a format: the plan, its dry run, the audit and the write. Split from tools/intake.ts (DUP-27). */
 
 import { auditWritten } from '@/data/intake/batchReading.ts'
 import { rehearse } from '@/data/db/database.ts'
@@ -33,7 +33,7 @@ export interface Plan extends Omit<ReadingPlan, 'blocked'> {
   readonly blocked: string | undefined
   readonly resolved: Resolved | undefined
   readonly existing: number
-  /** What the engine would see in the formats written, once they are (M34 U3, D-396). */
+  /** What the engine would see in the formats written, once they are (D-396). */
   readonly audits: readonly FormatAudit[]
   /** `remove_gone`: take away the rows of a source read again whose line is gone (D-408). */
   readonly removeGone: boolean
@@ -94,7 +94,7 @@ export function planOf(document: Document, name: string, loaded: Loaded, args: A
   const existing = rowCountOf(document.db, declaration)
   const plan = planReading(document.db, declaration, loaded.table, { name: loaded.fileName, hash: loaded.hash }, resolved.reading, formats)
   // What the engine would see once it is written: the write, rehearsed and
-  // taken back (M34 U3, D-396), so it is said before the commit.
+  // taken back (D-396), so it is said before the commit.
   const removeGone = removeGoneFrom(args)
   const file = { name: loaded.fileName, hash: loaded.hash, removeGone }
   const audits = planWrites(plan)
@@ -110,7 +110,7 @@ export function planOf(document: Document, name: string, loaded: Loaded, args: A
 }
 
 /**
- * **What is wrong, said without being asked** (M34 U3, D-396): what the engine
+ * **What is wrong, said without being asked** (D-396): what the engine
  * sees in each format a read wrote — a link left empty where the rest are
  * filled, rows alike in every column, an identity failed or unchecked.
  */
@@ -155,7 +155,7 @@ export function writesNothing(plan: Plan): boolean {
 const AGAIN_NAMED = 20
 
 /**
- * **A source read before, read again** (M38 U3, D-408): what this read changes,
+ * **A source read before, read again** (D-408): what this read changes,
  * adds and finds gone, each row named — the dry run's answer in place of
  * *what would be written*, since most of the file is already in.
  */
@@ -170,7 +170,7 @@ function againText(plan: Plan, again: PlannedRereading): string {
   const removing = plan.removeGone ? removable.size : 0
   const changes = planChanges(plan, plan.removeGone)
   // A file not read before whose lines a unique column finds in rows already
-  // there — last month's export, or typed by hand (M50 U3).
+  // there — last month's export, or typed by hand.
   const found = `${plural(again.elsewhere, 'line')} ${verb(again.elsewhere, 'names a row', 'name rows')} ${title} already holds ${keySentence(again.key)}`
   return paragraphs(
     section(
@@ -309,8 +309,8 @@ function mappingText(loaded: Loaded, plan: Plan): string {
 }
 
 /**
- * A folder's head line: how many notes, what was not a note, and the format
- * (M34 U7). Every file in the folder is accounted for — read as a row, or
+ * A folder's head line: how many notes, what was not a note, and the format.
+ * Every file in the folder is accounted for — read as a row, or
  * named here as skipped.
  */
 function notesHead(loaded: Loaded, declaration: FormatDeclaration, plan: Plan): string {
@@ -377,7 +377,7 @@ function problemRows(read: ReadResult, table?: ReadTable): string {
 }
 
 /**
- * The body links that named no row, by note (M38 U2) — left out of the rows
+ * The body links that named no row, by note — left out of the rows
  * and said here, since a link in prose is a mention and not a refusal.
  */
 export function unlinkedText(read: ReadResult, table?: ReadTable): string | undefined {
@@ -561,9 +561,9 @@ export function describePlan(loaded: Loaded, plan: Plan): string {
       'What would be written',
       `${plural(typed.length, 'row')}` +
         `${typed.length === 0 ? '. **Nothing types**, so there is nothing to write.' : '.'}` +
-        // Every line accounted for (M34 U3, D-396), so none is dropped quietly.
+        // Every line accounted for (D-396), so none is dropped quietly.
         (plan.lines === undefined ? '' : ` Every line of the file: ${tallySentence(plan.lines)}`) +
-        // Nothing to find a row by, said once and nothing guessed (M50 U3, D-224).
+        // Nothing to find a row by, said once and nothing guessed (D-224).
         (plan.unkeyed === undefined || typed.length === 0 ? '' : ` ${plan.unkeyed}`),
     ),
     staged.length === 0

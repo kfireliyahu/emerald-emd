@@ -1,5 +1,5 @@
 /**
- * **Rules' words, in English** (M60 U5, D-590) — Categories' Rules tab, its
+ * **Rules' words, in English** (D-590) — Categories' Rules tab, its
  * editor, test box and re-apply panel, and how a rule is described wherever it
  * is (`Why`). A rule's name and pattern are the document's and are not here.
  */

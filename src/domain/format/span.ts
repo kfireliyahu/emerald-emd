@@ -27,7 +27,7 @@
  * the same way. A span of a day or more is not something two times can hold;
  * it is two instants, or two dates.
  *
- * ## A date moves by whole days (M49 U1, D-471)
+ * ## A date moves by whole days (D-471)
  *
  * `last_reviewed + 7 days`, `start + 2 weeks`, `due - 3 days`: a date and a
  * whole number of days or weeks is a date. It is the one other thing a point

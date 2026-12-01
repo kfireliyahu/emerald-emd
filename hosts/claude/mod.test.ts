@@ -13,7 +13,7 @@ import { projectDocument as modRule, type ProjectDocument, type ProjectFiles } f
 import { pluginDigest } from './release.ts'
 
 /**
- * **The hooks module's parts a test can read without Claude Code** (M56 U1):
+ * **The hooks module's parts a test can read without Claude Code**:
  * its folder rule, held to the command hooks' own; what its pane keeps of an
  * answer; that it only ever reads; and that the release digest covers it. The
  * module itself is tested by `claude plugin test hosts/claude`, in
@@ -184,7 +184,7 @@ describe('the module', () => {
 
   it('asks the server only the read tools it names, since $.mcp.call asks the person nothing', () => {
     const calls = sources.flatMap(({ name, text }) => [...text.matchAll(/\$\.mcp\.call\(([^)]*)\)/g)].map((found) => `${name}: ${found[1]}`))
-    // One call in pane.tsx, whose tool is typed as one of READ_TOOLS, and one in inbox.ts (M56 U2), one of INBOX_READS.
+    // One call in pane.tsx, whose tool is typed as one of READ_TOOLS, and one in inbox.ts, one of INBOX_READS.
     expect(calls.sort()).toEqual(['inbox.ts: connected.server, tool, args', 'pane.tsx: connected.server, tool, args'])
     const pane = sources.find((source) => source.name === 'pane.tsx')?.text ?? ''
     expect(pane).toMatch(/tool: \(typeof READ_TOOLS\)\[number\]/)

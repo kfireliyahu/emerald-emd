@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * **One tool call on the fresh build** (M67 U5, ENV-19): `dist-plugin/server.mjs` started over
+ * **One tool call on the fresh build** (ENV-19): `dist-plugin/server.mjs` started over
  * stdio, one `tools/call`, its answer printed. The repository's own `emerald` server is off in most
  * sessions, and the one they talk to is the desktop app's build, which lags a change made this
  * session — so keeping a changed pack on `docs/memory.emd`, or trying a tool just built, is this.

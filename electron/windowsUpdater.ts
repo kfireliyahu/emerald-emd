@@ -1,5 +1,5 @@
 /**
- * **Windows' download and Install and restart** (M42 U9, D-503): electron-updater, electron-builder's
+ * **Windows' download and Install and restart** (D-503): electron-updater, electron-builder's
  * own, held to what `updates.ts` asks of a `Downloader` and nothing more.
  *
  * - **It never checks on its own.** M42 U8's check (the release API) decides there is a newer

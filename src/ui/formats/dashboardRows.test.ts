@@ -1,5 +1,5 @@
 /**
- * **A row or a board card in a dashboard block opens its entry** — M53 F5.
+ * **A row or a board card in a dashboard block opens its entry**.
  *
  * The dashboard is rendered as markup on a synthetic task format and read for
  * its links: a list's line, a table's row and a board's card each link to the

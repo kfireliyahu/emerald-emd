@@ -54,7 +54,7 @@ function sixMonths(): readonly MonthObservation[] {
 }
 
 describe('monthSummary', () => {
-  it('is docs/05 four definitions and nothing else', () => {
+  it('is docs/packs/ledger/05 four definitions and nothing else', () => {
     const summary = monthSummary(observation({ inflow: ils(1_000_00) }))
 
     expect(summary.income).toEqual(ils(15_000_00))
@@ -63,7 +63,7 @@ describe('monthSummary', () => {
   })
 
   /**
-   * docs/05: savings are shown separately, never as an expense. A month that
+   * docs/packs/ledger/05: savings are shown separately, never as an expense. A month that
    * put ₪2,000 aside did not spend it.
    */
   it('never subtracts what was saved from the balance', () => {
@@ -375,7 +375,7 @@ describe('categoryBreakdown', () => {
     expect(lines.every((line) => line.children.length === 0)).toBe(true)
   })
 
-  /** docs/f10: hiding it is how these apps quietly lie. */
+  /** docs/packs/ledger/f10: hiding it is how these apps quietly lie. */
   it('keeps uncategorized as a line, and inside the total the shares are of', () => {
     const lines = categoryBreakdown([groceries, restaurants, rent, unknown])
     const uncategorized = lines.find((line) => line.categoryId === undefined)
@@ -693,7 +693,7 @@ describe('fixed versus variable', () => {
     expect(split.fixedShareBasisPoints).toBe(6569)
     // Against the income the headline above it prints, not against take-home.
     expect(split.fixedShareOfIncomeBasisPoints).toBe(3599)
-    // docs/08 B1: fixed and cuttable are different axes.
+    // docs/packs/ledger/08 B1: fixed and cuttable are different axes.
     expect(split.discretionary).toEqual(ils(54_90))
   })
 
@@ -706,7 +706,7 @@ describe('fixed versus variable', () => {
       ILS,
     )
 
-    // docs/f09 calls subtracting this twice the most dangerous bug in the
+    // docs/packs/ledger/f09 calls subtracting this twice the most dangerous bug in the
     // feature. It is shown, with its declared share, and it is not in `fixed`.
     expect(split.fixed).toEqual(ils(0))
     expect(split.variable).toEqual(totals.expenses)

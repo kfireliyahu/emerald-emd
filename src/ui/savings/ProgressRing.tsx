@@ -1,5 +1,5 @@
 /**
- * How far along a goal is, as a ring — docs/f07's progress ring, hand-rolled in
+ * How far along a goal is, as a ring — docs/packs/ledger/f07's progress ring, hand-rolled in
  * SVG like every other chart here (docs/02).
  *
  * **A goal with no target has no ring**, and the caller renders its running

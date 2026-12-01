@@ -5,7 +5,7 @@ import { FIELD } from '@/ui/components/fieldLook.ts'
 import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
- * **Settings › Language** — M60 U1 (D-583, D-584). The language of the app's
+ * **Settings › Language** (D-583, D-584). The language of the app's
  * own words, on this machine.
  *
  * This computer's and not the document's — the opposite of Calendar beside it,
@@ -15,7 +15,7 @@ import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
  * is in. What a document holds is not translated, and the line under the row
  * says so.
  *
- * **The report** (M64 U12, D-624): the answer first — which language the app's
+ * **The report** (D-624): the answer first — which language the app's
  * words are in here — and the one choice under it.
  */
 export function Language() {

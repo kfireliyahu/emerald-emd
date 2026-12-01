@@ -6,7 +6,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { groupByPack, type FormatsByPack, type PackRail } from '@/ui/nav.ts'
 
 /**
- * Which packs are showing — the open document's (M25 U8).
+ * Which packs are showing — the open document's.
  *
  * **The ledger is at the front door again, and it is the document that says
  * so.** M20 U0 staged it behind one boolean in `localStorage` (D-227, D-228),
@@ -23,7 +23,7 @@ import { groupByPack, type FormatsByPack, type PackRail } from '@/ui/nav.ts'
  */
 
 /**
- * **Which packs a document keeps** (M27 U7) — every pack asked, each by its own
+ * **Which packs a document keeps** — every pack asked, each by its own
  * test (`data/packs/packs.ts`). `keepsLedger` is this question asked of one.
  */
 export function keptPacks(db: Database | undefined): ReadonlySet<string> {
@@ -49,7 +49,7 @@ export function useKeptPacks(): ReadonlySet<string> {
 }
 
 /**
- * **Whether the open document keeps a ledger** (M25 U2, D-266). A document that
+ * **Whether the open document keeps a ledger** (D-266). A document that
  * does not has no `fmt_account` for a ledger screen to read, so the rail, the
  * screens, the notices and onboarding ask this first.
  */
@@ -65,7 +65,7 @@ export function showingOf(kept: ReadonlySet<string>): Readonly<Record<string, bo
 /**
  * The kept packs, as the rail draws them: one that declares views is a section
  * of its own, built from the views and not from a branch naming the pack; one
- * that declares none has its formats under its name in `Formats` (M33 F3).
+ * that declares none has its formats under its name in `Formats`.
  */
 export function packRails(kept: ReadonlySet<string>): readonly PackRail[] {
   return PACKS.filter((pack) => kept.has(pack.id)).map((pack) => ({
@@ -77,7 +77,7 @@ export function packRails(kept: ReadonlySet<string>): readonly PackRail[] {
 }
 
 /**
- * **A person's own formats first, then each pack's under its name** — M33 F3.
+ * **A person's own formats first, then each pack's under its name**.
  *
  * 2026-10-07: *"i also want the formats indented inside if they
  * come from packs so user would be able to find his own easily"*. Every list of

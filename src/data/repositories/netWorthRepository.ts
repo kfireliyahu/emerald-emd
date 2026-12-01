@@ -15,15 +15,15 @@ import { listHoldingPlaces } from './holdingPlaceRepository.ts'
 import { listHoldings } from './holdingRepository.ts'
 
 /**
- * **The one net worth** (M36 U07) — what Overview, Home and the tools read, so no
+ * **The one net worth** — what Overview, Home and the tools read, so no
  * two of them can print different figures under the name. The arithmetic is the
  * domain's `netWorthOf`; this loads its parts, the declared ones as the document
  * declares them:
  *
- * - each holding's worth — its latest `reading` where it has one (M36 U05), its
+ * - each holding's worth — its latest `reading` where it has one, its
  *   deposits up to `asOf` otherwise;
  * - the funds among them — a fund is a holding (D-389), worth its latest reading;
- * - each debt's `outstanding` (M36 U03), unchecked when its payments are in two
+ * - each debt's `outstanding`, unchecked when its payments are in two
  *   currencies, and named rather than summed;
  * - and the bank accounts' last statements, which no declared total holds.
  *
@@ -44,7 +44,7 @@ export function netWorth(db: Database, asOf: LocalDate, currency: CurrencyCode):
       .filter((place) => place.accountId !== undefined && holdsThings.has(place.accountId))
       .map((place) => place.id),
   )
-  // **A bank account's own cash is inside its statement** (M30 F2, D-362), as the
+  // **A bank account's own cash is inside its statement** (D-362), as the
   // cushion's split reads it (D-360) — only while the account has a balance to be
   // inside. Without one it is counted nowhere else, and stays outside.
   const statements = accountBalances(db, currency).filter((one) => one.statementBalance !== undefined)

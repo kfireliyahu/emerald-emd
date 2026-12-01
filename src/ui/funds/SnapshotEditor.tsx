@@ -28,7 +28,7 @@ import { NoteField } from '@/ui/components/PanelForm.tsx'
  * fund's last reading as it is typed; everything else the report may print is
  * one verb further, *More from the report*, grown in place.
  *
- * **The rest keeps the report's order, not the schema's** (docs/f13): what came
+ * **The rest keeps the report's order, not the schema's** (docs/packs/ledger/f13): what came
  * in, was charged and was earned since the last reading, then the balance broken
  * into its components. Every amount there is optional, and empty means **the
  * report did not say** — not zero; the reconciliation and the fee panel both

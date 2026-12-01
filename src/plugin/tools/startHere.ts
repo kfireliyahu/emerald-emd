@@ -1,6 +1,5 @@
 /**
- * `start_here` — **the first call of a session, answered by the document**
- * (M27 U5, D-303).
+ * `start_here` — **the first call of a session, answered by the document** (D-303).
  *
  * `CLAUDE.md` kept a table of five questions a session asks first, each a
  * `format_rows` call somebody wrote down by hand. The questions belong to the
@@ -45,10 +44,10 @@ import { PATH_PROP, requireString, type PluginTool } from './tool.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * Where new work begins (M34 U1). A ledger's views answer only the ledger's
+ * Where new work begins. A ledger's views answer only the ledger's
  * questions, so a stranger with a list of books who called this first was
  * handed card settlements and nowhere to go. Said without measuring it against
- * money (M42 F5): a model read "work that is not money" as money coming first.
+ * money: a model read "work that is not money" as money coming first.
  */
 const BEGIN =
   'New work begins with `formats`, which says what this document holds; then ' +
@@ -59,7 +58,7 @@ const BEGIN =
 const UNTOUCHED_SHOWN = 3
 
 /**
- * **The formats nobody has touched longest** (M47 U5, D-462) — of the ones a
+ * **The formats nobody has touched longest** (D-462) — of the ones a
  * document declares beyond its packs', since a pack's formats are the ones
  * every session writes. site.emd's `copy_slot` went stale with thirty rows and
  * nothing said so; this line is what says so. Unmarked first: a text document
@@ -107,7 +106,7 @@ function lineText(line: ViewLine, labels: ReadonlyMap<string, string>, said: rea
 }
 
 /**
- * **What was taken and never landed** (M51 F4): a ready view's rows being
+ * **What was taken and never landed**: a ready view's rows being
  * worked — neither ready nor done — taken longer ago than its `stalls` says,
  * each with the day it was taken. A session interrupted mid-unit left one
  * `in_progress` with nothing to say so; this list is what says so.
@@ -136,7 +135,7 @@ function stalledText(
 const OWED_SHOWN = 10
 
 /**
- * **What a ready view's done rows still owe** (M61 U1): the rows they fold
+ * **What a ready view's done rows still owe**: the rows they fold
  * under that nothing holds open — a milestone whose units are all built — and
  * the done rows another format's open rows still point at, grouped by what
  * they fold under, newest first. Every one shown at once, however recently
@@ -159,7 +158,7 @@ function owedText(answer: StartAnswer): readonly (string | undefined)[] {
             const open = each.open === 0 ? 'nothing open on them' : `${plural(each.open, 'row')} still open on them`
             return `- ${lineText(each.line, answer.labels, state === undefined ? [] : [state])} · ${plural(each.rows, declaration.name)} · ${open}`
           }),
-          // The natural pause (M61 U5, D-594): one line, asked where closing is offered.
+          // The natural pause (D-594): one line, asked where closing is offered.
           `Before one closes, ask the person: is there a kind of thing these ${declaration.name}s kept writing as prose — ` +
             'in reports, briefs or notes — that should be a format of its own?',
         ].join('\n')
@@ -188,7 +187,7 @@ function owedText(answer: StartAnswer): readonly (string | undefined)[] {
 const DUE_WITHIN = 7
 
 /**
- * **What is due within 7 days, and what is overdue** (M49 U3, D-473) — asked
+ * **What is due within 7 days, and what is overdue** (D-473) — asked
  * of the agenda, and only of the formats whose views chose their agenda date:
  * a format's first date by default may be when a thing happened, and this
  * answer is read at the top of every session. Nothing when no format chose one.
@@ -218,7 +217,7 @@ function dueText(db: Parameters<typeof agendaData>[0], declared: Parameters<type
 }
 
 /**
- * A row elsewhere on a line, short and whole (M47 U4, D-461): the document's
+ * A row elsewhere on a line, short and whole (D-461): the document's
  * file name and what its row holds now — `site.emd: unit S1 U5 · built`. The
  * path is in `format_rows`; what a line is for is the state, which a cut
  * at `LINE_MAX` would have taken first.
@@ -257,7 +256,7 @@ export const startHereTool: PluginTool = {
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-    // **The first picture** (M41 U2): in a client that draws MCP Apps, the
+    // **The first picture**: in a client that draws MCP Apps, the
     // answer is drawn too — the roadmaps the ready rows fold under, the open
     // milestone unfolded, then what is ready — the app's own views of a copy.
     _meta: { ui: { resourceUri: SHEET_URI } },
@@ -270,7 +269,7 @@ export const startHereTool: PluginTool = {
       const picture = startPicture(document.db, listDeclarations(document.db))
       return picture.roadmaps.length + picture.ready.length > 0 ? 'yes' : ''
     })
-    // Whether it was drawn is said first (M51 F1, D-489), as `show_format` says it.
+    // Whether it was drawn is said first (D-489), as `show_format` says it.
     return drawn === 'yes' ? withView(`${drawnLine(context.client)}
 
 ${text}`, path, '', 'start') : { text, meta: {} }
@@ -280,7 +279,7 @@ ${text}`, path, '', 'start') : { text, meta: {} }
     return readDocument(path, async (document) => {
       const declared = listFormats(document.db)
       const answers = startHere(document.db, declared.map((each) => each.declaration), askedOn())
-      // **What a row elsewhere holds now** (M47 U4, D-461): an inbox row about
+      // **What a row elsewhere holds now** (D-461): an inbox row about
       // a unit in the sender's document is listed with that unit's state.
       const shown = answers.flatMap((answer) => [
         ...answer.lines,
@@ -291,7 +290,7 @@ ${text}`, path, '', 'start') : { text, meta: {} }
         shown.flatMap((line) => elsewhereValues(line.format, [line.row])),
         path,
       )
-      // What a row looks like, after the views (M47 U2, D-460): the first call
+      // What a row looks like, after the views (D-460): the first call
       // is then enough to write one.
       const shapes = compactDeclarations(declared.map((each) => each.declaration))
       const due = dueText(document.db, declared.map((each) => each.declaration))

@@ -1,5 +1,5 @@
 /**
- * **A format nobody reads says so** (M47 U5, D-462): `formats` prints when each
+ * **A format nobody reads says so** (D-462): `formats` prints when each
  * format last changed beside its row count, a write moves only its own, and
  * `start_here` names the formats beyond the packs' that were touched longest ago.
  */

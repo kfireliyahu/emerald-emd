@@ -46,7 +46,7 @@
  *
  * **Zero rows is not the same question.** A sum of nothing is zero and a count
  * of nothing is zero, and the figure says so. But **a claim over a sum that no
- * row points at is `unchecked`, not failed** (M33 F7, D-465): every paycheck
+ * row points at is `unchecked`, not failed** (D-465): every paycheck
  * month before a timesheet was kept would otherwise read *failed* against hours
  * nobody wrote down, and a verdict about rows that do not exist yet is not
  * one. Rows that point here and that a filter takes none of are a different
@@ -62,7 +62,7 @@
  * changed an hour ago is a lie in a file, and the only defence that has ever
  * worked here is not writing it down.
  *
- * ## Only the rows that match (M24 U8, D-260)
+ * ## Only the rows that match (D-260)
  *
  * A payslip's net is its gross less *the lines whose deduction type reduces
  * net* — not less every line, because an employer's pension contribution is on
@@ -80,7 +80,7 @@
  * a total that quietly left out the line with no type on it is the ₪0.00 payslip
  * again (D-138).
  *
- * ## Not, empty and one of (M36 U04, D-380)
+ * ## Not, empty and one of (D-380)
  *
  * Still one column per filter, and five ways to ask about it:
  *
@@ -166,7 +166,7 @@ export interface AggregateSource {
   readonly format: string
   /**
    * Its `link` column pointing back here — `recipe`. **Absent: every row of
-   * `format`** (M34 U4, D-397) — a degree's average over every course, which
+   * `format`** (D-397) — a degree's average over every course, which
    * no column of a course names because nobody keeps a degree row to name.
    */
   readonly column?: string | undefined
@@ -174,7 +174,7 @@ export interface AggregateSource {
 
 /**
  * Whether a total folds every row of its source rather than the rows that name
- * this one (M34 U4, D-397). Written `every course` — a word, never a missing
+ * this one (D-397). Written `every course` — a word, never a missing
  * column, so `course` with the column forgotten is still a refusal.
  */
 export function foldsEvery(over: AggregateSource): boolean {
@@ -190,8 +190,8 @@ export function sourceText(over: AggregateSource): string {
 const EVERY = 'every'
 
 /**
- * Which of those rows are folded (U8): a column of the source, or one hop
- * through its link, and what it has to be (M36 U04).
+ * Which of those rows are folded: a column of the source, or one hop
+ * through its link, and what it has to be.
  */
 export interface AggregateFilter {
   /** `kind`, or `deduction_type.reduces_net` — the same names an expression may use. */
@@ -208,7 +208,7 @@ export interface AggregateFilter {
   readonly oneOf?: readonly string[] | undefined
   /**
    * `due is within 14 days`, `due is before today` — a date's window around
-   * today (M49 U2, D-472), with `is` its words. A question's, never a claim's.
+   * today (D-472), with `is` its words. A question's, never a claim's.
    */
   readonly clock?: ClockWindow | undefined
 }
@@ -216,7 +216,7 @@ export interface AggregateFilter {
 /**
  * `is empty` — the word a filter uses for a cell that holds nothing: a rule's
  * condition it leaves to whoever can (D-273), and a total's or a rollup's
- * `holding is empty` (M36 U04).
+ * `holding is empty`.
  */
 export const EMPTY = 'empty'
 
@@ -284,7 +284,7 @@ export interface AggregateDeclaration {
   readonly unit: string | undefined
   /** Why this is worth computing, in the person's words. Prose, never parsed. */
   readonly note: string
-  /** Only the rows that match (U8). Absent folds every row that points here. */
+  /** Only the rows that match. Absent folds every row that points here. */
   readonly where?: AggregateFilter | undefined
   /**
    * The source's own column a `LATEST` or `EARLIEST` picks by — `as_of` (M25
@@ -336,7 +336,7 @@ const FILTER_EXAMPLES =
  * question may ask and a declared total or a rule set may not. The one spelling a filter has, in the artefact's `over`
  * cell, a rollup's and a rule set's sentence, and a tool's `where` alike.
  *
- * **A member may have spaces** (M48 U1): `one of` is split on its commas, so
+ * **A member may have spaces**: `one of` is split on its commas, so
  * `status is one of Planned, In progress` is two members, and a lone member
  * with a space is quoted — `status is "In progress"` — because unquoted, `kind
  * is TAX or HEALTH` would be read as one member nobody meant. A quoted member
@@ -363,7 +363,7 @@ export function parseFilter(text: string): AggregateFilter | { readonly problem:
   if ('not' in not) rest = rest.slice(3).trim()
   if (rest === '') return refuse('nothing follows `is`.')
 
-  // A date's window around today (M49 U2, D-472).
+  // A date's window around today (D-472).
   const clock = parseClockWords(rest)
   if (clock !== undefined) {
     if ('not' in not) return refuse('a window of days is not turned round with `not` — ask the other one: `before today`, `after today`.')
@@ -438,7 +438,7 @@ export function filterText(filter: AggregateFilter): string {
 
 /**
  * A rollup's or a rule set's `where`, cut into its filters at each ` and ` —
- * except one inside a quoted member (M48 U1), `kind is "Research and
+ * except one inside a quoted member, `kind is "Research and
  * development"`.
  */
 export function splitFilters(where: string): readonly string[] {
@@ -473,7 +473,7 @@ export type AggregateValue =
       readonly unit: string | undefined
       readonly rows: number
       /**
-       * **The currency, when what was folded is money** (M29 F7). A sum of
+       * **The currency, when what was folded is money**. A sum of
        * money is minor units *in something*, and the figure travels with what
        * it is in so an identity comparing it to a figure in another currency
        * refuses rather than proves (D-138). Absent for a figure that is not
@@ -486,7 +486,7 @@ export type AggregateValue =
        */
       readonly at?: string | number
       /**
-       * **Set on a sum that no row points at at all** (M33 F7, D-465). The
+       * **Set on a sum that no row points at at all** (D-465). The
        * figure is still zero; this is the sentence a claim naming it says
        * instead of a verdict, because there is nothing to prove yet.
        */
@@ -528,7 +528,7 @@ export function evaluateAggregate(
       continue
     }
     // `is empty` asks whether the cell holds anything, of any type; every
-    // other spelling asks which member it is (M36 U04).
+    // other spelling asks which member it is.
     const value = isEmptyTest(filter)
       ? row.filled?.has(filter.column) === true
         ? EMPTY
@@ -560,7 +560,7 @@ export function evaluateAggregate(
   const kind = declaration.kind
 
   const figures: number[] = []
-  // **One currency, or no total** (M29 F7). Minor units of shekels and of
+  // **One currency, or no total**. Minor units of shekels and of
   // dollars add up to a number, and it is the number of nothing — the sum that
   // would then prove against a figure in either (D-138).
   let currency: { readonly code: string; readonly index: number } | undefined
@@ -627,9 +627,9 @@ export function evaluateAggregate(
  * A row's inputs with its totals beside them, under their own names — the
  * figure, the currency a sum of money is in, the unit it was declared in. A
  * total that would not fold puts no key, so an identity naming it says
- * `unchecked` (U4b), and so does a sum nothing points at, with its own
+ * `unchecked`, and so does a sum nothing points at, with its own
  * sentence (D-465). One place, so the sheet, the entry page and a reading's
- * header all hand an identity the same total (M29 F7).
+ * header all hand an identity the same total.
  */
 export function inputsWithTotals(
   inputs: IdentityInputs,
@@ -801,7 +801,7 @@ export function aggregateSentence(
   return `${declaration.name}: ${figure} — the ${over}.`
 }
 
-/** A fold's figure alone — `21 h`, `₪1,234.56` — as the entry's grid prints it (M35 U2). */
+/** A fold's figure alone — `21 h`, `₪1,234.56` — as the entry's grid prints it. */
 export function aggregateFigure(value: Extract<AggregateValue, { kind: 'VALUE' }>): string {
   const unit = value.unit === undefined ? '' : ` ${value.unit}`
   return value.currency === undefined ? `${figureText(value.value)}${unit}` : moneyText(value.value, value.currency)
@@ -812,7 +812,7 @@ function rowCount(rows: number): string {
 }
 
 /**
- * A folded sum of money as an amount — `₪1,234.56`, never `123456` (M29 F7).
+ * A folded sum of money as an amount — `₪1,234.56`, never `123456`.
  * Whole minor units first, halves away from zero, as every money figure is
  * (D-333): an average of agorot can land between two of them.
  */

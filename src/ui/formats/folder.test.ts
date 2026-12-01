@@ -17,7 +17,7 @@ import { FOLDER_SIZE, folderOf } from './folder.ts'
 
 /**
  * **A format's folder in the rail is `format_rows order limit:12 search`** —
- * M37 U2 (D-475, D-227). A made-up shelf of three hundred books, named out of
+ * D-475, D-227: A made-up shelf of three hundred books, named out of
  * order, a few by an author the filter line looks for in another column.
  */
 

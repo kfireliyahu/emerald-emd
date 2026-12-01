@@ -7,7 +7,7 @@ const SNAPSHOT_INTERVAL_MS = 30_000
 
 /**
  * Which save a key press asks for: `Ctrl/Cmd+S` saves, and `Ctrl/Cmd+Shift+S`
- * is Save as…, as the File menu and the palette both show it (M54 U6, D-531) —
+ * is Save as…, as the File menu and the palette both show it (D-531) —
  * it used to save in place, because Shift was never looked at.
  */
 export function saveShortcut(event: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'key'>): 'save' | 'save-as' | undefined {
@@ -20,7 +20,7 @@ export function saveShortcut(event: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' | 
  * while there are unsaved changes, and a crash snapshot every 30 seconds.
  *
  * In a document-based app this is not polish — it *is* the data-integrity
- * story, which is why docs/13 refuses to let it be added later.
+ * story, which is why it is never something to add later.
  */
 export function useSaveShortcuts(): void {
   useEffect(() => {

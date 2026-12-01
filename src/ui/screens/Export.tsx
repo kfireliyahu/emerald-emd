@@ -17,14 +17,14 @@ import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Settings › Export** — M28 U5. A spreadsheet of what this document holds.
+ * **Settings › Export**. A spreadsheet of what this document holds.
  *
  * The months' CSV was a button above the month on Home; it was asked for
  * here, and a setting is where a person looks for *get my data out*. The
  * transactions' export is here too, of every row — Transactions keeps its own,
  * of whatever it is showing. Both are the same functions they always were.
  *
- * **The whole document is Save as…** (M54 F6, D-531): a button that does it,
+ * **The whole document is Save as…** (D-531): a button that does it,
  * with the keys that do it too — never a File menu a browser tab has not got.
  * One heading, as Packs has, and no eyebrow over it.
  *
@@ -34,7 +34,7 @@ import { today } from '@/ui/today.ts'
  * are written from here (`ui/export/SavedExports.tsx`). The rail offers the
  * place to a document keeping either pack.
  *
- * **The report** (M64 U12, D-624): the answer first — what can go out, and
+ * **The report** (D-624): the answer first — what can go out, and
  * how many rows of it — then one row a file, its button at the row's end.
  */
 export function Export() {

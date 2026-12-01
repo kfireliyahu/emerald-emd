@@ -1,7 +1,7 @@
 /**
  * The entry's fields as a list a person reorders, hides and shows.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /**
- * **A drag in progress** (M53 U2) — of a field by its label on the page, or of
+ * **A drag in progress** — of a field by its label on the page, or of
  * its row in the Fields list. One for the whole entry, so a row dragged in the
  * list and a label dragged on the page are the same move.
  */
@@ -27,7 +27,7 @@ export interface Drag {
   readonly end: () => void
 }
 
-/** What a field needs to be moved and hidden from the page (D-296, M53 U2). Never the title's. */
+/** What a field needs to be moved and hidden from the page (D-296). Never the title's. */
 export interface Mover {
   /** First or last of its part, where a step that way goes nowhere. */
   readonly first: boolean
@@ -58,8 +58,7 @@ export function EyeGlyph({ off = false }: { off?: boolean }) {
 }
 
 /**
- * **The Fields list** — M53 U2, U1's approved mockup
- * (`docs/mockups/m53-u1/tasks.html`). It replaced *Arrange this view*: every
+ * **The Fields list**. It replaced *Arrange this view*: every
  * column but the title, in this view's order and sectioned by the part of the
  * page it sits in, each a grip, its name, whether it is needed or holds a
  * value, an eye (Shown) and a *New entry* tick. A row is dragged within its

@@ -1,5 +1,5 @@
 /**
- * **U6 against the only real document the engine has** — M22 U6, D-246.
+ * **U6 against the only real document the engine has** — D-246.
  *
  * The claim is that a `.emd` may *be* text, so the test that means anything is
  * the real document going all the way round: `docs/memory.emd` — this

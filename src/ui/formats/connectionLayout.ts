@@ -3,7 +3,7 @@ import { samePort } from '@/domain/format/connections.ts'
 import type { GraphPlace } from '@/domain/format/view/kinds.ts'
 
 /**
- * Where the bubbles and their endpoints go — M20 U5 (D-233).
+ * Where the bubbles and their endpoints go (D-233).
  *
  * Separate from the screen because it is arithmetic, and separate from
  * `domain/format/connections.ts` because it is pixels: *if it is about

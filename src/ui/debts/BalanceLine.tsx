@@ -6,17 +6,17 @@ import { useT } from '@/i18n/current.ts'
 import { useWidth } from '@/ui/charts/useWidth.ts'
 
 const HEIGHT = 96
-/** Room for the line's width at its ends; the value and the dates are words outside the drawing (M64 F46). */
+/** Room for the line's width at its ends; the value and the dates are words outside the drawing. */
 const PADDING = { top: 4, bottom: 4, left: 2, right: 2 } as const
 
 /**
- * What was owed, over time — docs/f08's balance-over-time chart.
+ * What was owed, over time — docs/packs/ledger/f08's balance-over-time chart.
  *
  * **A step, not a slope**, and that is the whole design: a debt does not drift
  * downwards between payments, it sits still and then drops. A smooth line would
  * draw intermediate balances that were true on no day at all, and it would hide
  * the thing worth seeing — a payment that was mostly interest barely moves the
- * step, which is exactly what `principalOf` means and what a chart drawn from
+ * step, which is exactly what a payment's `principal_part` means and what a chart drawn from
  * the payment amounts would flatter away.
  *
  * One stroke, no gridlines, no axis, the figures printed beside it (docs/11).
@@ -24,7 +24,7 @@ const PADDING = { top: 4, bottom: 4, left: 2, right: 2 } as const
  * this come" is the question and a chart that started at the minimum would show
  * a debt 2% repaid as almost cleared.
  *
- * Drawn at the width it is shown (`useWidth`, M64 F70), so it grows with its
+ * Drawn at the width it is shown (`useWidth`), so it grows with its
  * column and the stroke stays 2px: a `viewBox` stretched to the container would
  * give the stroke two different weights depending on the window.
  */

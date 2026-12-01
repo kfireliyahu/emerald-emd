@@ -22,7 +22,7 @@ import { EmptyState } from '@/ui/components/WaitingList.tsx'
 import { WaitingAnswer } from '@/ui/home/WaitingList.tsx'
 import { UNCATEGORIZED_OPTION } from '@/ui/transactions/FilterBar.tsx'
 
-/** What Home's side panel holds: a flow's breakdown, a category's rows, or a kind's answers. The folded categories grow in place (M64 F13). */
+/** What Home's side panel holds: a flow's breakdown, a category's rows, or a kind's answers. The folded categories grow in place. */
 export type Panel =
   | { readonly kind: 'in' | 'out' | 'saved' | 'tax' }
   | { readonly kind: 'category'; readonly id: string }
@@ -32,7 +32,7 @@ export type Panel =
 export const WHERE_LIMIT = 6
 
 /**
- * **Home's detail, beside the month** (M64 U5, D-616): what moved off the page
+ * **Home's detail, beside the month** (D-616): what moved off the page
  * to sit one click behind what it explains. The panel keeps its kind while the
  * months page, so it always speaks of the month that is open.
  */
@@ -268,7 +268,7 @@ function Taxes({ tax, period }: { readonly tax: Money | undefined; readonly peri
     <>
       <HeadlineFigure label={t('home.flows.taxes')} value={tax} change={t('home.month.taxesWhat')} empty={t('home.month.noPaycheck')} />
       <p className="m-0">
-        {/* Onto the same month's paycheck with its taxes open beside it (M64 F2; U8 built the landing). */}
+        {/* Onto the same month's paycheck with its taxes open beside it (U8 built the landing). */}
         <button
           type="button"
           className="fc-text-action"

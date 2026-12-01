@@ -10,7 +10,7 @@ import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
  * The document being read, at the foot of the window, while you are somewhere
  * else (D-171).
  *
- * **It is the way back, and building it is what made leaving allowed.** docs/08
+ * **It is the way back, and building it is what made leaving allowed.** docs/packs/ledger/08
  * F5 says so in as many words: navigation was blocked during a read precisely
  * because there was nothing to return to, and letting somebody leave means
  * building the way back first. So this is not an indicator with a link bolted

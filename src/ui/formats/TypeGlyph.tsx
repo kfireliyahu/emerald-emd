@@ -1,7 +1,7 @@
 import type { ColumnType } from '@/domain/format/declaration.ts'
 
 /**
- * **One glyph per column type** — M20 U3, and three more in M24 U6.
+ * **One glyph per column type** — and three more in M24 U6.
  *
  * Hand-drawn, for the reason `NavGlyph` gives and `docs/11` gives about the
  * charts: an icon set is a package, a build step and a licence for nine paths.
@@ -116,7 +116,7 @@ const PATHS: Record<ColumnType, React.ReactNode> = {
       <path d="M8.4 6.9 9.6 8l-1.2 1.1" />
     </>
   ),
-  // A link leaving the page (M47 U4, D-461): the source, and an arrow out of
+  // A link leaving the page (D-461): the source, and an arrow out of
   // the corner of a sheet — the row is in another document.
   elsewhere: (
     <>
@@ -125,14 +125,14 @@ const PATHS: Record<ColumnType, React.ReactNode> = {
       <path d="M6.6 8h6M10.8 6.2 12.6 8l-1.8 1.8" />
     </>
   ),
-  // A sheet with its corner folded (M37 U6): a file, wherever it is.
+  // A sheet with its corner folded: a file, wherever it is.
   file: (
     <>
       <path d="M4 1.5h5.5L12.5 4.5V14.5H4z" />
       <path d="M9.5 1.5v3h3" />
     </>
   ),
-  // One thing pointing at several (M27 U2, D-300): the link's source, fanned.
+  // One thing pointing at several (D-300): the link's source, fanned.
   links: (
     <>
       <rect x="1.5" y="5.5" width="4.5" height="5" rx="1" />
@@ -182,7 +182,7 @@ const PATHS: Record<ColumnType, React.ReactNode> = {
       <path d="M8 5v3.2l2.2 1.3" />
     </>
   ),
-  // A wall clock — the hours marked, no date anywhere (M29 U4, D-335).
+  // A wall clock — the hours marked, no date anywhere (D-335).
   time: (
     <>
       <circle cx="8" cy="8" r="5.5" />

@@ -19,7 +19,7 @@
  * fields. A delete of a category nothing uses goes; one still in use needs
  * `move_to`, where its rows, rules, subcategories, budgets and the rest go
  * first, and with nowhere of its kind to move them it is refused by what still
- * uses it (M28 F18, D-340) — the screen's rule, judged by the same functions.
+ * uses it (D-340) — the screen's rule, judged by the same functions.
  */
 
 import { fromMajorUnits } from '@/core/money.ts'

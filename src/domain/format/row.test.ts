@@ -181,7 +181,7 @@ describe('money in a declared table', () => {
 })
 
 /**
- * **A quantity in a declared table** (U4c, D-225).
+ * **A quantity in a declared table** (D-225).
  *
  * The same shape as money one block up, and the same argument: a figure whose
  * unit lives somewhere other than beside it is a figure that will eventually be

@@ -1,13 +1,13 @@
 /**
  * Card settlement links — the bank row that pays a card statement, and the
  * answer the user gives about it once. Migration `015`, docs/04's
- * `CardSettlementLink`, docs/f06 and D-061.
+ * `CardSettlementLink`, docs/packs/ledger/f06 and D-061.
  *
  * Two rules live here and nowhere else:
  *
  * - **Excluding writes both rows.** docs/04's invariant is that an `EXCLUDED`
  *   link's bank transaction is `counted_on_card` — **the settlement's own
- *   column, never the person's `is_excluded_from_stats`** (M36 U04), so taking
+ *   column, never the person's `is_excluded_from_stats`**, so taking
  *   a settlement back cannot undo a row somebody left out by hand. It spans two
  *   tables, so nothing in SQL can hold it; `setSettlementDecision` is the one
  *   function that writes a decision, and it writes the column in the same
@@ -74,7 +74,7 @@ export function findSettlementForTransaction(
 /**
  * One card's charge for one period, with everything the prompt has to show.
  *
- * docs/f06's prompt is a list of *claims* — "Cal ···1234, ₪4,210.55, matches 63
+ * docs/packs/ledger/f06's prompt is a list of *claims* — "Cal ···1234, ₪4,210.55, matches 63
  * transactions totalling ₪4,210.55" — and a claim the user cannot check is worth
  * less than no claim at all. So the corroboration comes back with it: what the
  * bank charged, what that card's statement for the period came to, and how many
@@ -205,7 +205,7 @@ function statementTotalFor(
 /**
  * One settlement group's rows, ready to be written.
  *
- * A group is per card per month and may hold several bank rows (docs/f06's
+ * A group is per card per month and may hold several bank rows (docs/packs/ledger/f06's
  * split charge), so this is flattened by the caller — each bank row gets its own
  * link, all carrying the group's period and confidence, because the group is how
  * they were *decided* and the row is what carries the money.
@@ -264,7 +264,7 @@ export interface SyncResult {
 /**
  * Reconcile the stored links against a freshly derived reading of the ledger.
  *
- * This is what makes docs/f06's "order of import must not matter" true of the
+ * This is what makes docs/packs/ledger/f06's "order of import must not matter" true of the
  * stored half as well as the derived half. A settlement matched at `MEDIUM`
  * because no statement had been imported becomes `HIGH` with a billing period
  * the moment the card statement lands, and a row that was not a settlement at
@@ -366,7 +366,7 @@ export function syncSettlementLinks(
  * both in the same transaction as the link, which is docs/04's invariant held in
  * the one place it can be. The link survives either answer, so the settlement
  * stays visible in the bank's cash-flow view and still drills through to the
- * card statement — docs/f06 is explicit that excluding must not hide the row.
+ * card statement — docs/packs/ledger/f06 is explicit that excluding must not hide the row.
  *
  * `PENDING` is accepted and un-excludes: it is "put this back to unanswered",
  * which is what reversing a per-card setting has to be able to do.
@@ -406,7 +406,7 @@ export function decideAllForCard(
  * answer given elsewhere; the account screen's control *is* the answer for this
  * card, so changing it has to move what it claims to describe. Setting it to
  * `PENDING` puts the settlements back in the prompt and un-excludes them, which
- * is what makes docs/f06's "reversible from the account screen" true rather than
+ * is what makes docs/packs/ledger/f06's "reversible from the account screen" true rather than
  * a sentence about one column.
  */
 export function decideForCard(
@@ -455,7 +455,7 @@ function decode(row: Record<string, unknown>): SettlementLink {
   }
 }
 
-/** Where "count the charge as spending" lives: bank row ids, as a map to true (M31 U1). */
+/** Where "count the charge as spending" lives: bank row ids, as a map to true. */
 const COUNTED_CHARGES_KEY = 'settlements.counted_charges'
 
 /** The bank rows somebody said to count as spending although no card statement matches them. */
@@ -465,11 +465,11 @@ export function countedCardCharges(db: Database): ReadonlySet<string> {
 }
 
 /**
- * Answers docs/f06's loud case without its statement: a card charge in the bank
+ * Answers docs/packs/ledger/f06's loud case without its statement: a card charge in the bank
  * for a card this document has no statement of, counted as the spending it
  * stands for. The row already counts — nothing excluded it — so this stores the
  * answer and moves no figure; the question stops being asked about these rows.
- * A statement read later still makes them a settlement to answer (M31 U1).
+ * A statement read later still makes them a settlement to answer.
  * `counted: false` takes it back.
  */
 export function countCardCharges(

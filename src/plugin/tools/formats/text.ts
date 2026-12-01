@@ -1,4 +1,4 @@
-/** How a format is told in a tool's answer: its columns, units, variants, constraints, rule sets, rollups, derived columns and identities, as lines. Split from tools/formats.ts (M67 U9). */
+/** How a format is told in a tool's answer: its columns, units, variants, constraints, rule sets, rollups, derived columns and identities, as lines. Split from tools/formats.ts. */
 
 import { toleranceText } from '@/domain/format/identity.ts'
 import { companionKeyOf, type StoredValue } from '@/domain/format/row.ts'
@@ -50,7 +50,7 @@ export function columnRow(column: ColumnDeclaration): readonly string[] {
 }
 
 /**
- * What this document can convert between (M19 U4a, D-223).
+ * What this document can convert between (D-223).
  *
  * **On the list rather than on each format**, because it is a property of the
  * document and not of any one kind of thing, and because the reader who needs
@@ -83,11 +83,11 @@ export function unitsText(units: UnitTable, currency?: string | undefined, weekS
           'corrected the same way.',
       ].join('\n'),
     ),
-    // The document's currency, beside its units (M29 F3, D-344).
+    // The document's currency, beside its units (D-344).
     currency === undefined
       ? 'No currency is chosen for this document; `record_units` with `currency` sets one.'
       : `**Currency:** ${currency} — what a new amount on a screen starts in. A row still names its own.`,
-    // The day its weeks start on, beside it (M53 F6, D-528).
+    // The day its weeks start on, beside it (D-528).
     weekStart === undefined
       ? '**Weeks start on** monday, ISO’s, since none is chosen; `record_units` with `week_starts_on` sets another — what `this week` names.'
       : `**Weeks start on** ${weekStart} — what \`this week\` and \`last week\` name, here and on a screen.`,
@@ -95,7 +95,7 @@ export function unitsText(units: UnitTable, currency?: string | undefined, weekS
 }
 
 /**
- * **When a format last changed** (M47 U5, D-462): the day a row of it was last
+ * **When a format last changed** (D-462): the day a row of it was last
  * added, changed or removed, or its declaration changed. A text document
  * written before there were marks has none until its next write.
  */
@@ -187,7 +187,7 @@ export function compactColumn(column: ColumnDeclaration): string {
 }
 
 /**
- * The row constraints (M24 U7, D-259), each as the sentence `declare_format`
+ * The row constraints (D-259), each as the sentence `declare_format`
  * takes — so what a conversation reads back is what it would write. Nothing at
  * all for a format that has none.
  */
@@ -204,7 +204,7 @@ export function constraintsText(declaration: FormatDeclaration): string {
 }
 
 /**
- * **Variants, named** (M66 U6, D-657): a format whose `x is required when kind
+ * **Variants, named** (D-657): a format whose `x is required when kind
  * is A` claims make each member of an enum a kind of row with its own columns.
  * Per member, the columns it requires and — where a claim says `only` — the
  * ones it must leave empty, so a writer reads the shape of each kind rather

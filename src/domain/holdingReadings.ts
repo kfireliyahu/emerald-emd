@@ -1,5 +1,5 @@
 /**
- * **A dated reading of what a holding is worth** (M30 U5, D-358).
+ * **A dated reading of what a holding is worth** (D-358).
  *
  * A statement prints what a holding was worth on a day, and that figure is the
  * holding's worth — transcribed, never fetched (D-308). What went in is the
@@ -8,7 +8,7 @@
  *
  * The checks here are three answers and never a silent fourth (D-149): each
  * says `PROVED`, `FAILED` with both figures, or `UNCHECKED` with why, as a code
- * the screen and a conversation each say in their own words (M64 F38).
+ * the screen and a conversation each say in their own words.
  * None of them is a source of a figure — a price only checks a value.
  */
 
@@ -101,12 +101,12 @@ export function cashCheck(running: Money | undefined, value: Money): ReadingChec
   return running.minor === value.minor ? { kind: 'PROVED' } : { kind: 'FAILED', ours: running, printed: value }
 }
 
-// --- What a holding is worth (M30 F5) -----------------------------------------
+// --- What a holding is worth -----------------------------------------
 
 /**
  * What a holding with a reading is worth now, and what of it is growth —
  * `holdingWorths` in `holdingReadingRepository` works it out from the figures
- * the pack declares (M36 U05, D-381).
+ * the pack declares (D-381).
  */
 export interface HoldingWorth {
   readonly holdingId: string

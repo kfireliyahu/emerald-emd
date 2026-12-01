@@ -49,7 +49,7 @@ function Chevron({ up = false }: { up?: boolean }) {
 }
 
 /**
- * **Where is the money?** (M30 F3, the approved mockup's list) — the bank accounts,
+ * **Where is the money?** (the approved mockup's list) — the bank accounts,
  * then each place with holdings, then what is kept by hand, each by one name
  * with what it holds now; a holding another goal follows is shown and cannot be
  * picked. **+ New…** opens a small form in place for a place without statements,

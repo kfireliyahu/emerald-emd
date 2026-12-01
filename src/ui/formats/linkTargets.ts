@@ -31,7 +31,7 @@ const PAGE = 200
 const NATURAL = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
 /**
- * **What each `link` column of this format may point at** (M55 U6, D-550), in
+ * **What each `link` column of this format may point at** (D-550), in
  * the target's own order — the column its roadmap is ordered by, else its
  * name, with a name's numbers read as numbers — each called by its name and
  * titled by its entry's title where that is another column. It was every row
@@ -95,7 +95,7 @@ function titleColumn(db: Database, target: FormatDeclaration): ColumnDeclaration
 }
 
 /**
- * **A row a link field would make, from the name typed** (M55 U6, D-550): the
+ * **A row a link field would make, from the name typed** (D-550): the
  * target's new-row defaults (D-536) with the name in the column it is named
  * by, and the required columns still empty — which the inline form asks. A
  * target that asks nothing is made at once.

@@ -1,6 +1,6 @@
 /**
  * **A format's rows as an export's bytes, worked out on an open database**
- * (M63 U1, U2; moved here in M63 U4, D-605). The command line, the tool and the
+ * (moved here in D-605). The command line, the tool and the
  * desktop app's Settings › Export all work an export out here, so a file the app
  * calls current is the file `emerald-mcp export --check` calls current.
  *
@@ -383,7 +383,7 @@ export interface SavedExportText {
 }
 
 /**
- * **Every saved export a document lists, worked out** (M63 U3, U4): the rows of
+ * **Every saved export a document lists, worked out**: the rows of
  * the exports pack's `export` format, each turned into bytes as `exportRows`
  * turns one, a row that cannot be read keeping its sentence. Where the file
  * goes is the caller's: the command line and the shell each hold it to the

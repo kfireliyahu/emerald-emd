@@ -3,8 +3,8 @@ import { MAX_CATEGORY_DEPTH, placementProblem } from '@/domain/categoryTree.ts'
 
 /**
  * The categories a new one can go under: any with room below it in the three
- * levels (M28 F29, D-348), not built in, not archived. One list for the
- * categories screen, the picker's create form (M28 F17) and Plan's, so none of
+ * levels (D-348), not built in, not archived. One list for the
+ * categories screen, the picker's create form and Plan's, so none of
  * them offers a parent `createCategory` would refuse.
  */
 export function eligibleParents(categories: readonly Category[]): readonly Category[] {
@@ -14,7 +14,7 @@ export function eligibleParents(categories: readonly Category[]): readonly Categ
 }
 
 /**
- * Where an existing category can move (M28 F29): a live parent of its own kind,
+ * Where an existing category can move: a live parent of its own kind,
  * not itself or anything under it, with room for it and what it carries.
  */
 export function parentsFor(categories: readonly Category[], source: Category): readonly Category[] {
@@ -24,7 +24,7 @@ export function parentsFor(categories: readonly Category[], source: Category): r
 }
 
 /**
- * The parents that match what was typed in the new-category form (M28 F9).
+ * The parents that match what was typed in the new-category form.
  * Case-insensitive substring over the path, so `living` finds what is under
  * Living too; an empty search is every parent.
  */

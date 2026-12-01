@@ -44,7 +44,7 @@ export interface InsertableStagedRow {
 /** A rate's fixed-point scale — `exchange_rate` is a decimal of six places (D-257). */
 const RATE_SCALE = 1_000_000
 
-/** A whole staging in one write of the pack's table, as a statement's lines commit (M25 U3). */
+/** A whole staging in one write of the pack's table, as a statement's lines commit. */
 export function insertStagedRows(db: Database, rows: readonly InsertableStagedRow[], _now: number): void {
   if (rows.length === 0) return
   insertRows(db, declared(db, 'staged_row'), rows.map(cellsOf), rows.map((row) => row.id))
@@ -235,7 +235,7 @@ function toDraft(
 /**
  * Raw cells survive a mangled document the same way a mapping does: by
  * degrading, not throwing — to no cells, never to cells coerced out of
- * whatever was there (M45 F1).
+ * whatever was there.
  */
 function parseCells(value: unknown): readonly string[] {
   return stringListOf(value) ?? []

@@ -1,6 +1,6 @@
 /**
  * Bank-statement import — the shapes. `CardSettlementLink` in
- * docs/04-data-model.md, and docs/f06-bank-statement-import.md.
+ * docs/04-data-model.md, and docs/packs/ledger/f06-bank-statement-import.md.
  *
  * Plain TypeScript: no React, no sql.js, no DOM, no database
  * (docs/conventions.md). The arithmetic and the matching are
@@ -17,7 +17,7 @@
  * - **A settlement is a group, not a row.** One card charged twice in a month is
  *   two rows and one settlement, and comparing either row on its own against the
  *   card's monthly total would say they disagree when they add up exactly
- *   (docs/f06's split-charge case).
+ *   (docs/packs/ledger/f06's split-charge case).
  * - **The last-4 lives in `merchantRaw`.** `normalizeMerchant` strips a trailing
  *   run of digits as a branch number, so the four digits the whole mechanism
  *   turns on are gone from `merchantNormalized` by the time it is written. Every
@@ -28,7 +28,7 @@ import type { Money } from '@/core/money.ts'
 import type { LocalDate, YearMonth } from '@/core/time.ts'
 
 /**
- * What a bank row turned out to be — docs/f06 pipeline step 10.
+ * What a bank row turned out to be — docs/packs/ledger/f06 pipeline step 10.
  *
  * The first two are the ones that exist for a reason beyond reporting: a
  * `CARD_SETTLEMENT` double-counts a card statement and a `SALARY` double-counts
@@ -121,7 +121,7 @@ export interface ClassifiedBankRow {
  * One card's charge for one month — the rows, and what they were matched to.
  *
  * Grouped by card **and by the month the rows fall in**, which is what makes
- * both of docs/f06's awkward cases come out right: two charges in July are one
+ * both of docs/packs/ledger/f06's awkward cases come out right: two charges in July are one
  * group and are summed before comparing, and a July charge and an August charge
  * are two groups compared against two different statements.
  */
@@ -155,7 +155,7 @@ export interface SettlementGroup {
 /**
  * Four digits charged to a card this document does not have.
  *
- * docs/f06: this case matters more than a match. It means a month of card
+ * docs/packs/ledger/f06: this case matters more than a match. It means a month of card
  * spending is missing from the ledger and every statistic is quietly wrong, so
  * it is reported as its own thing rather than folded into `OTHER_OUTFLOW`.
  */

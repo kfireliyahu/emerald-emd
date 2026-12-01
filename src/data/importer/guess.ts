@@ -1,7 +1,7 @@
 /**
  * Guessing a mapping: which row is the header, and what each column means.
  *
- * Pipeline step 4 of docs/f01-card-statement-import.md. Everything here is a
+ * Pipeline step 4 of docs/packs/ledger/f01-card-statement-import.md. Everything here is a
  * hint. The user sees the result in the mapper, next to a live preview, and
  * corrects it — so being wrong is cheap and being silent is not (D-013).
  */

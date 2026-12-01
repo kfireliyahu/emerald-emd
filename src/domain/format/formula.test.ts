@@ -1,5 +1,5 @@
 /**
- * A formula while it is being typed (M29 F5, D-346): where its names are, what
+ * A formula while it is being typed (D-346): where its names are, what
  * the word under the cursor could become, and which names a draft offers.
  */
 

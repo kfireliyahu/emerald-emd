@@ -118,14 +118,14 @@ export function Transactions() {
   const mutate = useDocumentStore((state) => state.mutate)
   const t = useT()
   const dates = useDates()
-  // The empty state's one action (M59 U6): Read files, as Home's band does it.
+  // The empty state's one action: Read files, as Home's band does it.
   const picker = useFilePicker(useReadFiles())
 
   const location = useLocation()
   const [fields, setFields] = useState<FilterFields>(() => arrivedFilter(location.state))
   const [sort, setSort] = useState<TransactionSort>(DEFAULT_SORT)
   /**
-   * **What is open beside the page** (M64 U6, D-617, D-618): a row in full, the
+   * **What is open beside the page** (D-617, D-618): a row in full, the
    * form that makes a rule, or what is left out of the totals. One at a time —
    * opening another replaces it.
    */
@@ -161,12 +161,12 @@ export function Transactions() {
   const [offered, setOffered] = useState<
     { readonly offer: Offer; readonly merchantRaw: string } | undefined
   >()
-  // The rule just made here (M64 F15, D-634), what its "also file the rows
+  // The rule just made here (D-634), what its "also file the rows
   // already here" did when it was asked to, and the run that can take that back.
   const [applied, setApplied] = useState<
     { readonly ruleId: string; readonly runId: string; readonly count: number | undefined } | undefined
   >()
-  /** The row whose note is being typed, inline under it (M28 U6). */
+  /** The row whose note is being typed, inline under it. */
   const [noteFor, setNoteFor] = useState<string | undefined>()
   /** Whether the first-time hint about highlighting is still to be shown (S5). */
   const [hintShown, setHintShown] = useState(false)
@@ -219,10 +219,10 @@ export function Transactions() {
       rows: listTransactions(db, filter, 500, sort),
       summary: summarizeTransactions(db, filter),
       selected: selectedId === undefined ? undefined : findTransactionById(db, selectedId),
-      // What the selected row could have bought, and what that holds now (M30 U2).
+      // What the selected row could have bought, and what that holds now.
       rowHoldings: selectedId === undefined ? [] : holdingsForRow(db, selectedId),
       heldNow: heldNowOf(db, selectedId),
-      // The transfer the selected row is an end of, answered or not (M30 U3).
+      // The transfer the selected row is an end of, answered or not.
       transfer: selectedId === undefined ? undefined : transferPairFor(db, selectedId),
     }
   }, [db, revision, fields, selectedId, sort])
@@ -250,7 +250,7 @@ export function Transactions() {
   const cursor = useRowCursor(data?.rows.length ?? 0, {
     onActivate: (index) => setSelectedId(data?.rows[index]?.id),
     keys: {
-      // **X leaves the row out of the totals, or counts it again** (M28 U6), the
+      // **X leaves the row out of the totals, or counts it again**, the
       // menu's own shortcut; the tick moved to Space, where a checkbox has always
       // kept it.
       x: (index) => {
@@ -285,7 +285,7 @@ export function Transactions() {
     return <Centered>{t('transactions.screen.noDocument')}</Centered>
   }
 
-  // **With no rows, the page keeps its header** (M59 U6, D-582; M54 U5's
+  // **With no rows, the page keeps its header** (D-582; M54 U5's
   // row): h1 Transactions, and one sentence with one text action.
   if (data.total === 0) {
     return (
@@ -394,7 +394,7 @@ export function Transactions() {
   }
 
   /**
-   * **A rule from the whole editor, made here and kept here** (M64 F15, D-634):
+   * **A rule from the whole editor, made here and kept here** (D-634):
    * the provider's heading from a row, which needs its reach on screen before
    * it is saved (D-042). The person stays on Transactions; the note offers
    * *Open in Rules*.
@@ -426,7 +426,7 @@ export function Transactions() {
     setPanel({ kind: 'rule', ...suggestion })
   }
 
-  /** Take the rule back, and the rows it filed when it was made (M64 F15). */
+  /** Take the rule back, and the rows it filed when it was made. */
   const undoRule = (): void => {
     if (applied === undefined) return
     const { ruleId, runId } = applied
@@ -481,7 +481,7 @@ export function Transactions() {
 
 
   /**
-   * Leave rows out of every total, or count them again (M28 U6).
+   * Leave rows out of every total, or count them again.
    *
    * The same `setExcludedFromStats` the detail panel's checkbox calls, now one
    * gesture from the row: the menu, X, and the selection bar. A row left out
@@ -555,7 +555,7 @@ export function Transactions() {
   }
 
   /**
-   * What the menu offers — every action the row has, in one place (M28 U6): the
+   * What the menu offers — every action the row has, in one place: the
    * category, leaving it out of the totals, the card it pays, a note, the rules,
    * and the ways to look at it. Each is a call the screen already made from the
    * detail panel or the selection bar; the menu adds no write of its own.
@@ -568,7 +568,7 @@ export function Transactions() {
    */
   const menuItems = (entry: NonNullable<typeof menu>): readonly MenuItem[] => {
     const row = entry.row
-    // The editor opens here, in the panel, and the rule is made here (M64 F15, D-634).
+    // The editor opens here, in the panel, and the rule is made here (D-634).
     const toEditor = (draft: RuleDraft): void => {
       setPanel({ kind: 'ruleForm', draft })
     }
@@ -804,7 +804,7 @@ export function Transactions() {
   const went = money(primary?.outflowMinor ?? 0, cur)
   const came = money(primary?.inflowMinor ?? 0, cur)
 
-  // **What waits, one strip below the answer** (M64 U6, D-618): the bank rows
+  // **What waits, one strip below the answer** (D-618): the bank rows
   // that look like a card's bill. The rows with no category are By merchant's
   // whole job, the tab beside this one, and Home's first waiting line — the
   // inventory's repeat, so they are not said a third time here.
@@ -828,7 +828,7 @@ export function Transactions() {
   return (
     <div className="flex h-full">
       <div className="@container flex min-w-0 flex-1 flex-col">
-        {/* **The answer first, in words** (M64 U6, D-618, after Home's D-616):
+        {/* **The answer first, in words** (D-618, after Home's D-616):
             the month in one sentence, the line of what it counts under it,
             and what waits below that. The four tiles it replaced said the same
             figures in boxes; *left out of totals* is one click behind its words. */}
@@ -858,7 +858,7 @@ export function Transactions() {
                 </button>
               )}
             </div>
-            {/* **Rules and the export, behind More** (M59 U6, D-582): Rules is
+            {/* **Rules and the export, behind More** (D-582): Rules is
                 also a tab of Categories, and the export is Settings › Export. */}
             <PageMenu
               title={t('transactions.screen.title')}
@@ -896,7 +896,7 @@ export function Transactions() {
             />
           </p>
 
-          {/* **One line that keeps its place** (M64 U6, D-618): what the view
+          {/* **One line that keeps its place** (D-618): what the view
               counts, or — after a fix — the rule it suggests, or what a rule
               just filed and its Undo. It swaps its words and never pushes the
               rows down under the pointer. */}
@@ -998,8 +998,8 @@ export function Transactions() {
           ) : (
             <table className="w-full">
               <thead>
-                {/* **A selection's actions are the list's own header row**
-                    (M64 U6, D-618), as a mail client draws them: the headings
+                {/* **A selection's actions are the list's own header row** (D-618),
+                    as a mail client draws them: the headings
                     give way to what the ticked rows can do, in the same row,
                     and come back when the selection is let go. */}
                 <tr className="text-ink-secondary">
@@ -1054,7 +1054,7 @@ export function Transactions() {
                     </Th>
                   ) : (
                     <>
-                      {/* Two date columns, because docs/05 is emphatic that these
+                      {/* Two date columns, because docs/packs/ledger/05 is emphatic that these
                           are not interchangeable: every row of a card statement
                           is charged on one day, and the day you bought it is the
                           one you scan by. */}
@@ -1086,7 +1086,7 @@ export function Transactions() {
               <Flip
                 as="tbody"
                 // A row filed out of a filtered view, or a note opened under one:
-                // the rows below make or give back its room (M39, src/ui/motion/).
+                // the rows below make or give back its room (src/ui/motion/).
                 // A new sort is the list replaced, and snaps.
                 flipKey={`${data.rows.map((row) => row.id).join(',')}|${noteFor ?? ''}`}
                 resetKey={JSON.stringify(sort)}
@@ -1148,7 +1148,7 @@ export function Transactions() {
         />
       )}
 
-      {/* **Detail beside the page** (M64 U6, D-617, D-618): a row in full, the
+      {/* **Detail beside the page** (D-617, D-618): a row in full, the
           form that makes a rule from a fix, and what is left out of the
           totals — one panel, replaced rather than stacked. */}
       {panel?.kind === 'rule' && (
@@ -1232,7 +1232,7 @@ export function Transactions() {
           }
           // The broad one opens the whole editor, where the pattern, the
           // category and the conditions are all on screen before it is saved
-          // (D-042) — in this panel, so the person stays here (M64 F15, D-634).
+          // (D-042) — in this panel, so the person stays here (D-634).
           onCreateProviderRule={() =>
             setPanel({
               kind: 'ruleForm',
@@ -1302,7 +1302,7 @@ interface Columns {
   readonly span: number
 }
 
-/** Charged and Provider said are drawn only when a row on screen fills them (M64 U6, D-618). */
+/** Charged and Provider said are drawn only when a row on screen fills them (D-618). */
 function columnsShown(rows: readonly StoredTransaction[]): Columns {
   const charged = rows.some((row) => row.chargeDate !== undefined)
   const provider = rows.some((row) => row.providerCategory !== undefined)
@@ -1352,7 +1352,7 @@ function Row({
   onNoteCancel: () => void
 }) {
   const t = useT()
-  // Left out by the person, or by a card settlement's answer (M36 U04).
+  // Left out by the person, or by a card settlement's answer.
   const left = row.isExcludedFromStats || row.countedOnCard
   return (
     <>
@@ -1428,7 +1428,7 @@ function Row({
         </td>
         <td className="px-6 py-2 whitespace-nowrap">
           {/* A cap, so a long category ellipsizes (full name on hover) rather
-              than widening the column until the amount scrolls away (M28 F17). */}
+              than widening the column until the amount scrolls away. */}
           <div className="max-w-56">
             <CategoryPicker
               categories={categories}
@@ -1445,7 +1445,7 @@ function Row({
         )}
         <td className="px-6 py-2 text-end whitespace-nowrap">
           {/* Struck through and quiet, the way a row that is listed and not
-              counted should look (M28 U6). */}
+              counted should look. */}
           <span dir="ltr" className={left ? 'text-ink-secondary line-through decoration-ink-secondary' : ''}>
             <Amount value={row.amount} />
           </span>
@@ -1665,7 +1665,7 @@ function SortableTh({
  *
  * Two callers. Bulk categorize sends a merchant name so the ledger opens on the
  * rows a group is made of; the monthly summary sends a month and a category, so
- * that every figure on it can be tapped to see what it is made of — docs/f10's
+ * that every figure on it can be tapped to see what it is made of — docs/packs/ledger/f10's
  * first non-negotiable, which is that no aggregate is a dead end (D-088).
  *
  * Anything that is not the shape it claims is ignored and the ledger opens

@@ -1,5 +1,5 @@
 /**
- * **The figures the ledger declares, read rather than re-added** — M36 U03.
+ * **The figures the ledger declares, read rather than re-added**.
  *
  * The ledger's formats say what adds up — a debt's principal paid, a goal's
  * balance, a payslip's saving — as totals and worked-out columns, and the

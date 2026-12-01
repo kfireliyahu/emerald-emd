@@ -38,7 +38,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Paychecks** — the report (M64 U8, D-620; the direction D-614, the language
+ * **Paychecks** — the report (D-620; the direction D-614, the language
  * D-615, where things open D-617). One question: *what did my paycheck pay, and
  * where did it go?*
  *
@@ -53,7 +53,7 @@ import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite
  * own: each part of the flow its lines (taxes by deduction type, the funds and
  * where they pay into), the net where it went, a row of the table the slip in
  * full. The panel stays open while the months page. **Adding or editing a
- * paycheck by hand is a form in the same panel** (M64 F14, D-630, replacing
+ * paycheck by hand is a form in the same panel** (D-630, replacing
  * D-620's page of its own): the few fields first, whether it adds up said as
  * they are typed, the slip's lines only if wanted; saving closes it on the
  * screen, back to the panel it was opened from. A read slip is confirmed in the
@@ -73,7 +73,7 @@ export function Paychecks() {
   /**
    * The single slip's confirm surface, shown when a read is in the store and
    * asking to be shown (D-171) — the foot bar's *Check it over*, or a slip a
-   * batch opened alone (M28 U3).
+   * batch opened alone.
    */
   const held = useDocumentRead()
   const showReader = held?.kind === 'payslip' && held.open
@@ -120,9 +120,9 @@ export function Paychecks() {
 
   const entries = useMemo(() => (db === undefined ? [] : listPaychecksWithLines(db)), [db, revision])
   const types = useMemo(() => (db === undefined ? [] : listDeductionTypes(db)), [db, revision])
-  // Months somebody said had no pay are not missing a slip (M31 U1).
+  // Months somebody said had no pay are not missing a slip.
   const noPay = useMemo(() => (db === undefined ? new Set<string>() : readNoPayMonths(db)), [db, revision])
-  // **Add by hand, from Home's band** (M28 U5): it arrives asking for the form.
+  // **Add by hand, from Home's band**: it arrives asking for the form.
   useEffect(() => {
     if (landing?.add !== true) return
     setEditing({

@@ -1,6 +1,6 @@
 /**
  * The tools a declaration generates — what makes a format usable **the minute
- * it exists, with no screen at all** (M19 U2, D-210, D-217).
+ * it exists, with no screen at all** (D-210, D-217).
  *
  * ## What "generated from the declaration" turned out to mean
  *

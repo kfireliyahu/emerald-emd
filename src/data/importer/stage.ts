@@ -1,6 +1,6 @@
 /**
  * Staging an import: pipeline steps 10 and 12 of
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * Every row of the file — parsed, failed or skipped — is classified and written
  * to the staging area, and the session is left at `AWAITING_REVIEW`. Nothing
@@ -134,7 +134,7 @@ export function stageImport(db: Database, request: StageRequest, now: number): S
           transaction,
           naturalKey,
           // Derived from the charge date for now. The account's billing day and
-          // the statement preamble are the earlier attempts in docs/05, and
+          // the statement preamble are the earlier attempts in docs/packs/ledger/05, and
           // neither is collected yet.
           billingPeriod:
             transaction === undefined
@@ -147,7 +147,7 @@ export function stageImport(db: Database, request: StageRequest, now: number): S
     setSessionCounts(db, sessionId, { total: request.rows.length, newRows, duplicates, failed }, now)
     setPrintedTotal(db, sessionId, printedTotalOf(request), now)
     // Every row the file read, duplicates included: the days it covers are the
-    // file's, and an overlap dropped at commit takes none of them away (M28 F26).
+    // file's, and an overlap dropped at commit takes none of them away.
     const rows = spanOf(parsed.map((row) => row.outcome.transaction.transactionDate))
     const printed =
       request.table === undefined || request.headerRowIndex === undefined

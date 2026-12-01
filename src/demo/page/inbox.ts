@@ -2,11 +2,11 @@ import { EASING, MARK_MS, motionOn } from '@/ui/motion/motion.ts'
 import type { Copy } from './copy.ts'
 
 /**
- * **The inbox, playing itself** (M33 F11): three made-up projects, each its own
+ * **The inbox, playing itself**: three made-up projects, each its own
  * document, and a note crossing between them the way the development pack's
  * `inbox` carries one. A session in the first finds something the second must
  * know and writes it into the second's document; the second's next session
- * starts with it (M47 U1), triages it, and applies it as a unit of its own. Then
+ * starts with it, triages it, and applies it as a unit of its own. Then
  * the third writes to the first, so it reads as a web and not a pipe.
  *
  * A note travels as rows arrive in the app: it is put where it lands and slid

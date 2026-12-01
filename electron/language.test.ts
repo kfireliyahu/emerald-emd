@@ -10,7 +10,7 @@ import { keptLanguage, languageFrom, shellWords, withName, withSettings } from '
 import { buildMenuTemplate, NOTHING_OPEN } from './menu.ts'
 
 /**
- * The shell in the app's language (M60 U7, D-588): the words are bundled, the choice is the
+ * The shell in the app's language (D-588): the words are bundled, the choice is the
  * page's, kept per machine, and the computer's until a page has said one.
  */
 
@@ -76,7 +76,7 @@ describe('the shell’s language (M60 U7, D-588)', () => {
       const all = labels(template)
       expect(all.filter((label) => /[A-Za-z]/.test(label.replace('Emerald', ''))), platform).toEqual([])
       expect(all).toContain('&קובץ')
-      // `screen_hebrew` of the terms Save as and Guide me (M60 U2).
+      // `screen_hebrew` of the terms Save as and Guide me.
       expect(all).toContain('שמירה בשם…')
       expect(all).toContain('הדרכה')
     }

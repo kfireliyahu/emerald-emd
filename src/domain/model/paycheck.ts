@@ -1,6 +1,6 @@
 /**
  * A payslip, its lines, and the vocabulary a line names — docs/04-data-model.md
- * ("Income") and docs/f04-paycheck-tracking.md.
+ * ("Income") and docs/packs/ledger/f04-paycheck-tracking.md.
  *
  * Shapes only; the math is `@/domain/paycheck.ts`. Plain TypeScript: no React,
  * no sql.js, no DOM, no database (docs/conventions.md).
@@ -46,7 +46,7 @@ export const DEDUCTION_KINDS = [
 
 export type DeductionKind = (typeof DEDUCTION_KINDS)[number]
 
-/** The kinds the effective tax rate is the sum of (docs/05). */
+/** The kinds the effective tax rate is the sum of (docs/packs/ledger/05). */
 export const TAX_KINDS: readonly DeductionKind[] = ['TAX', 'SOCIAL_INSURANCE', 'HEALTH']
 
 export const PAYCHECK_SOURCE_KINDS = ['MANUAL', 'PDF_PARSED', 'AI_PARSED'] as const
@@ -136,7 +136,7 @@ export interface PaycheckWithLines {
   readonly paycheck: Paycheck
   readonly lines: readonly PaycheckLine[]
   /**
-   * **What the document works out about a stored slip** (M36 U03) — the
+   * **What the document works out about a stored slip** — the
    * figures the pack declares on `paycheck`, read by the repository. Absent on
    * a draft, which has no row to work them out on; a figure inside is
    * `undefined` when the engine would not give one (a line whose type the
@@ -145,19 +145,19 @@ export interface PaycheckWithLines {
   readonly figures?: PaycheckFigures | undefined
 }
 
-/** A stored slip's declared figures (M36 U03). */
+/** A stored slip's declared figures. */
 export interface PaycheckFigures {
   /** `unexplained`: `gross - deducted - net` — what the `net` identity fails by, signed. */
   readonly unexplained: Money | undefined
   /** `saved_employee`: the employee's side of the lines whose type counts as saving. */
   readonly savedEmployee: Money | undefined
-  /** `employer_paid`: the employer's side of every line that has one (M36 U04). */
+  /** `employer_paid`: the employer's side of every line that has one. */
   readonly employerPaid?: Money | undefined
-  /** `tax`: income tax, national insurance and health tax (M36 U04). */
+  /** `tax`: income tax, national insurance and health tax. */
   readonly tax?: Money | undefined
-  /** `compensation`: `gross + employer_paid` (M36 U04). */
+  /** `compensation`: `gross + employer_paid`. */
   readonly compensation?: Money | undefined
-  /** `tax_rate`: `tax / gross`, a share; undefined when gross is zero (M36 U04). */
+  /** `tax_rate`: `tax / gross`, a share; undefined when gross is zero. */
   readonly taxRate?: number | undefined
 }
 

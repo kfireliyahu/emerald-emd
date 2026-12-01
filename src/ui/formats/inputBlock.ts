@@ -1,13 +1,12 @@
 /**
- * **An input view on a dashboard** — M55 U4, D-533, D-535, U1's brief
- * (`docs/mockups/m55-u1/brief.md` §6, *On a dashboard*). Pure on the document:
+ * **An input view on a dashboard** (D-533, D-535). Pure on the document:
  * the sentence under a block's title, where its form starts, the row it adds
  * — judged and written as `record_format_rows` writes one, so no new write —
  * taking one back, and making a new input view with its block in one step.
  *
  * The page (`InputView.tsx`) judges its rows with the entry's own judge; a
  * block has no entry beside it, so it asks the batch the tool asks, which says
- * every refusal at once and at its column (M55 U5, D-545).
+ * every refusal at once and at its column (D-545).
  */
 
 import type { Database } from 'sql.js'
@@ -36,7 +35,7 @@ export interface BlockProblem {
   readonly reason: string
 }
 
-/** The sentences say their words with a `t` (M64 F36); left out, English — what a conversation reads. */
+/** The sentences say their words with a `t`; left out, English — what a conversation reads. */
 const english: Translate = (key, parts) => translate('en', key, parts)
 
 /** *Adds a card charge as account Visa · date today* — or *Adds a card charge* when it sets nothing. */
@@ -108,7 +107,7 @@ export function writeInput(db: Database, declaration: FormatDeclaration, row: St
   insertRows(db, declaration, [row.cells], [row.id])
 }
 
-/** Why a row just added cannot be taken back — another row names it (M27 U2, D-300) — or nothing. */
+/** Why a row just added cannot be taken back — another row names it (D-300) — or nothing. */
 export function undoRefusal(
   db: Database,
   declaration: FormatDeclaration,

@@ -10,7 +10,7 @@ import { pageIsRtl } from '@/ui/direction.ts'
 export interface Choice {
   readonly value: string
   readonly label: string
-  /** Drawn before the label in the list — a currency's sign (M29 F3, D-344). */
+  /** Drawn before the label in the list — a currency's sign (D-344). */
   readonly glyph?: string | undefined
   /** Drawn after the label, quieter — a currency's name. */
   readonly detail?: string | undefined
@@ -18,14 +18,14 @@ export interface Choice {
   readonly search?: string | undefined
   /**
    * The heading it is listed under, indented below it — the pack a format came
-   * from (M33 F3). Choices that share one are given together; one without is
+   * from. Choices that share one are given together; one without is
    * listed at the top.
    */
   readonly group?: string | undefined
 }
 
 /**
- * **A field with its choices under it** — M26 U3.
+ * **A field with its choices under it**.
  *
  * From a review of the sheet: *"menus for the cells are dark and don't look
  * that well … i think it should have a auto complete instead of a menu, unless
@@ -69,10 +69,10 @@ export function ChoiceField({
   filter: boolean
   onText: (text: string) => void
   onPick: (choice: Choice) => void
-  /** Open the list when the field is entered, not only when typed in — a link's rows (M55 U6). */
+  /** Open the list when the field is entered, not only when typed in — a link's rows. */
   openOnFocus?: boolean
   /**
-   * **A name no choice has, made in place** (M55 U6, D-550): what the choices
+   * **A name no choice has, made in place** (D-550): what the choices
    * are one of — `milestone` — and what makes one by the name typed. The list
    * then ends with *+ New "M9"*, under *No milestone is called "M9"* when
    * nothing else matches.
@@ -107,7 +107,7 @@ export function ChoiceField({
   useLayoutEffect(() => {
     if (!open || field.current === null) return
     const box = field.current.getBoundingClientRect()
-    // Its start edge under the field's: the right edge in right-to-left (M60 U5, D-590).
+    // Its start edge under the field's: the right edge in right-to-left (D-590).
     setPlace({ top: box.bottom, left: box.left, right: document.documentElement.clientWidth - box.right, width: box.width })
   }, [open])
 
@@ -294,7 +294,7 @@ export function ChoiceField({
 }
 
 /**
- * **A menu nothing is typed into** — what a platform `<select>` was (M54 U3).
+ * **A menu nothing is typed into** — what a platform `<select>` was.
  * Drawn as wide as its longest choice, as the `<select>` sized itself to its
  * longest option, so a short one does not leave a long field behind it.
  */
@@ -328,7 +328,7 @@ export function ChoiceMenu({
 export const MENU_MOST = 8
 
 /**
- * **A choice over a stored value** (M64 F6, made the kit's by F23, D-630) —
+ * **A choice over a stored value** (made the kit's by F23, D-630) —
  * what the rule editor, the test box, re-applying, New category, a paycheck's
  * deduction and a form's *+ New…* choose with, where they drew the platform's
  * select.

@@ -1,5 +1,5 @@
 /**
- * **A pack's seeded rows** (M24 U12, D-264), against real SQLite.
+ * **A pack's seeded rows** (D-264), against real SQLite.
  *
  * The ledger's category tree in miniature: a format named by a unique column,
  * linking to itself for a parent, seeded from the same `.format.md` text a
@@ -213,7 +213,7 @@ describe('a pack seeds its rows (M24 U12, D-264)', () => {
     insertRows(db, CATEGORY, [{ name: 'Mine' }])
     const parts = serializeDocument(db)
     if (!parts.ok) throw new Error(parts.error)
-    // The day it last changed (M47 U5, D-462), and no seeds.
+    // The day it last changed (D-462), and no seeds.
     expect(parts.value.map((part) => part.name)).toEqual(['category.format.md', 'changed.md'])
     db.close()
   })

@@ -13,7 +13,7 @@ import { Format } from '@/domain/format/format.ts'
 import { countRows, insertRows, listRows, tableRefusals } from './formatRowRepository.ts'
 
 /**
- * The batch both halves write through (M26 U2) — a paste on the sheet and
+ * The batch both halves write through — a paste on the sheet and
  * `record_format_rows` — and the search that now reads every column.
  */
 
@@ -161,7 +161,7 @@ describe('a search reads every column as it is shown', () => {
 })
 
 /**
- * **Add never does nothing** (M29 F2, D-343). A real timesheet declared
+ * **Add never does nothing** (D-343). A real timesheet declared
  * `start_hour` and `end_hour` as times over a table still checking them as
  * dates: every check the engine runs passed, SQLite refused the write, and the
  * exception went nowhere — *"i populated a full page and pressed add and

@@ -1,5 +1,5 @@
 /**
- * A salary comes in once, and the slip and the deposit agree (M28 F5, D-317).
+ * A salary comes in once, and the slip and the deposit agree (D-317).
  *
  * A real case, synthesised: April's slip is paid on 5 May, May's on 8
  * June, and the deposit that arrived on 3 May was filed under Salary with the

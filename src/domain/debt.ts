@@ -1,7 +1,7 @@
 /**
  * Debt math — outstanding balances, payoff projections, the four discovery
  * mechanisms, and the one total the splitter is allowed to subtract.
- * docs/f08-debts.md and docs/04-data-model.md's Debts section.
+ * docs/packs/ledger/f08-debts.md and docs/04-data-model.md's Debts section.
  *
  * Pure functions over plain values: no database, no clock, no React. Written and
  * tested before a screen or a table exists, exactly as M2 opened with the rules
@@ -12,7 +12,7 @@
  *
  * - **An outstanding balance is never handed in, only computed.** No function in
  *   this file takes one as a parameter; every one that reports a balance derives
- *   it from the principal and the payments it was given. docs/f08 inverts the
+ *   it from the principal and the payments it was given. docs/packs/ledger/f08 inverts the
  *   feature on exactly this point, and the way to keep the inversion is to leave
  *   no signature a stale balance could travel through — the shape
  *   `fixedExpenseBasis` (D-053), `bankSpendingBasis` (D-060), `periodReturn`
@@ -23,12 +23,12 @@
  *   is the one subtraction nobody checks. The pack declares the split —
  *   `debt_payment.principal_part` — and the document works it out, so there is
  *   no stored `principalPortion` for it to disagree with (D-083), and the
- *   balance is the document's totals, read (M36 U03).
+ *   balance is the document's totals, read.
  * - **Nothing discovered can be discovered twice.** A `DiscoveredPayment` has no
  *   id and cannot be constructed without a `sourceRefId`, and `paymentSourceKey`
  *   is the one definition of "the same payment" that the review queue, the
  *   repository's upsert and migration `020`'s unique index will all read.
- *   docs/f08 calls idempotency the whole game here.
+ *   docs/packs/ledger/f08 calls idempotency the whole game here.
  * - **A row that two debts both claim is not a payment.** It comes back as an
  *   ambiguity for the user to resolve, not as two unconfirmed payments against
  *   two balances. Marking a wrong number is not the same as not producing it.
@@ -88,14 +88,14 @@ export function sortPayments(payments: readonly DebtPayment[]): readonly DebtPay
  * What a payment nobody has saved yet will take off what is owed — the pack's
  * `principal_part` (`amount - interest`) for a draft, which has no row for the
  * document to work it out on. A stored payment carries the document's own
- * figure in `principalPart`; this is only ever a draft's (M36 U03).
+ * figure in `principalPart`; this is only ever a draft's.
  */
 export function draftPrincipalPart(amount: Money, interest: Money): Money | undefined {
   return interest.currency === amount.currency ? subtract(amount, interest) : undefined
 }
 
 /**
- * **What the document works out about one debt** (M36 U03) — the totals and
+ * **What the document works out about one debt** — the totals and
  * worked-out columns the pack declares on `debt`, read by the repository. The
  * sums that used to be here re-added the payments in TypeScript; these are the
  * engine's, so a payment in another currency makes them unchecked rather than
@@ -124,7 +124,7 @@ export interface DebtFigures {
  *
  * The unconfirmed share is reported beside the total rather than withheld from
  * it: the money has left the account whether or not the user has agreed the app
- * read the row correctly, and docs/f08 asks for it to be **marked**, not
+ * read the row correctly, and docs/packs/ledger/f08 asks for it to be **marked**, not
  * excluded. A balance that jumps when a queue is cleared is a balance nobody
  * trusts.
  *
@@ -149,7 +149,7 @@ export type DebtBalance =
       readonly unconfirmedCount: number
       /** Paid ÷ principal, capped at 100%. Undefined when the principal is zero. */
       readonly progressBasisPoints: number | undefined
-      /** docs/f08's "overpaid by X", which offers to close the debt. */
+      /** docs/packs/ledger/f08's "overpaid by X", which offers to close the debt. */
       readonly overpaidBy: Money | undefined
       readonly isSettled: boolean
     }
@@ -166,7 +166,7 @@ export const MIXED_CURRENCY_REASON =
   'A payment here is in another currency than the debt, or its interest in another than the payment, and ' +
   'nothing in this document knows a rate between them — so what is owed is not one figure.'
 
-/** A debt's balance from what the document works out about it (M36 U03). */
+/** A debt's balance from what the document works out about it. */
 export function debtBalance(debt: Debt, figures: DebtFigures): DebtBalance {
   const principal = debt.principalAmount
   const currency = principal.currency
@@ -201,7 +201,7 @@ export interface BalancePoint {
 }
 
 /**
- * What was owed, over time — docs/f08's balance-over-time chart.
+ * What was owed, over time — docs/packs/ledger/f08's balance-over-time chart.
  *
  * A step function rather than a series of samples, and that is the honest shape:
  * a debt does not drift downwards between payments, it sits still and then drops.
@@ -251,7 +251,7 @@ function progressOf(share: number | undefined): number | undefined {
 
 // --- When it will be paid off -----------------------------------------------
 
-/** docs/f08's window: the average monthly payment over the last three. */
+/** docs/packs/ledger/f08's window: the average monthly payment over the last three. */
 const RECENT_PAYMENT_MONTHS = 3
 
 /** Fifty years. Past it, a projection is arithmetic rather than information. */
@@ -285,7 +285,7 @@ export function lastPaymentMonth(
 }
 
 /**
- * The month the last of `payments` monthly payments lands in (M64 F58, D-640) —
+ * The month the last of `payments` monthly payments lands in (D-640) —
  * the one month the debt's detail ("Clear by") and the Debts list ("Paid off")
  * both print. They counted it apart and were a month apart.
  *
@@ -403,7 +403,7 @@ function parseMonthKey(key: string): YearMonth {
 }
 
 /**
- * docs/f08's projected payoff: outstanding ÷ the monthly repayment rate.
+ * docs/packs/ledger/f08's projected payoff: outstanding ÷ the monthly repayment rate.
  *
  * `from` is the month to count forward from — passed in rather than read off a
  * clock, so a projection is a function of the document and rescans identically
@@ -501,7 +501,7 @@ export function selfDiscoveringDebts(
  *   entered. This is D-053's rule exactly, arriving at a second feature, and it
  *   is found the same way — by asking where the money already went.
  * - A **card installment** is charged to the card, and the card statement is
- *   already in the spending total. docs/f08 declines to model the monthly card
+ *   already in the spending total. docs/packs/ledger/f08 declines to model the monthly card
  *   charge as a rolling debt for precisely this reason; a promoted installment
  *   purchase is the same money reaching the same place by a different door.
  * - A **standing order the user has also recorded as a fixed expense** is
@@ -686,7 +686,7 @@ function sourceKindOf(provenance: PaymentProvenance): PaymentSourceKind {
  * **No id, and `sourceRefId` is not optional.** It is derived from the ledger
  * and the payslips every time anything asks, the shape `PayrollSavingDeposit`
  * (D-075) and `ExpectedContribution` (D-066) both take — and the required ref is
- * what makes docs/f08's uniqueness invariant unbreakable rather than merely
+ * what makes docs/packs/ledger/f08's uniqueness invariant unbreakable rather than merely
  * observed: there is no way to construct a discovered payment that cannot be
  * matched against one already recorded.
  */
@@ -703,7 +703,7 @@ export interface DiscoveredPayment {
 /**
  * One row that more than one debt claims.
  *
- * docs/f08 sends these to review with a debt picker, and the important half is
+ * docs/packs/ledger/f08 sends these to review with a debt picker, and the important half is
  * what is **not** produced: two unconfirmed payments against two balances. Both
  * would be marked, both would be wrong, and the sum of the two would be double
  * the money that moved. An answer the user has not given yet is better modelled
@@ -753,7 +753,7 @@ export function payrollPaymentRef(paycheckId: string, debtId: string): string {
 }
 
 /**
- * The key a payment is unique per — docs/f08's invariant, written once so the
+ * The key a payment is unique per — docs/packs/ledger/f08's invariant, written once so the
  * review queue, the repository's upsert and migration `020`'s index cannot
  * disagree about what "the same payment" means.
  *
@@ -890,7 +890,7 @@ function tracks(debt: Debt, observation: PaymentObservation): boolean {
  * **Not one per line**, which is a correctness requirement rather than a
  * tidiness one: `updatePaycheck` deletes a slip's lines and writes them again,
  * so a payment keyed on a `PaycheckLine.id` would be orphaned and recreated by
- * every correction — the exact duplication docs/f08's invariant forbids,
+ * every correction — the exact duplication docs/packs/ledger/f08's invariant forbids,
  * produced by the mechanism meant to prevent it. D-075 found this writing the
  * savings repository against the same relationship, and it is the same fix.
  *
@@ -1030,7 +1030,7 @@ const DISCOVERED_SOURCE_KINDS: ReadonlySet<PaymentSourceKind> = new Set([
 /**
  * Payments whose source is gone from the document.
  *
- * docs/f08: surfaced, never silently deleted — "nothing is auto-deleted"
+ * docs/packs/ledger/f08: surfaced, never silently deleted — "nothing is auto-deleted"
  * (docs/conventions.md), and a payment quietly removed because a transaction was
  * would move a balance with no record of why.
  *
@@ -1056,7 +1056,7 @@ export function orphanedPayments(
 
 /**
  * What pointing one debt's tracking at a merchant would do — the labeling
- * queue's second promotion (docs/f06), decided here rather than on the screen.
+ * queue's second promotion (docs/packs/ledger/f06), decided here rather than on the screen.
  *
  * The promotion writes no payment. It points a debt at the name and lets
  * discovery find every charge, past and future, which is the only shape that
@@ -1064,7 +1064,7 @@ export function orphanedPayments(
  * question the screen has to answer is not "which debt" but **"what happens to
  * this debt if I say yes"**, and every answer below is a sentence it prints.
  *
- * `REFUSED` for a split purchase is the same refusal docs/f08 already makes by
+ * `REFUSED` for a split purchase is the same refusal docs/packs/ledger/f08 already makes by
  * name in the plugin, arriving from the other side: a `CARD_INSTALLMENT_GROUP`
  * debt's payments are its slices, and replacing that tracking would stop the
  * remaining slices being discovered and orphan the ones already found. A debt
@@ -1117,17 +1117,17 @@ export function debtsClaiming(
 
 // --- Card installments ------------------------------------------------------
 
-/** docs/f08's default: a purchase split more ways than this is worth offering as a debt. */
+/** docs/packs/ledger/f08's default: a purchase split more ways than this is worth offering as a debt. */
 export const DEFAULT_INSTALLMENT_PROMOTION_THRESHOLD = 3
 
 /**
  * A purchase the user could promote to a debt, and everything the offer needs.
  *
- * docs/f08 calls this the case most apps get wrong: twelve slices' worth of
+ * docs/packs/ledger/f08 calls this the case most apps get wrong: twelve slices' worth of
  * money is owed the moment the purchase is made, and only one slice appears in
  * each statement. The candidate is **derived and never stored** — regenerated
  * from the ledger every time anything asks, the shape `FixedExpenseCandidate`
- * takes and for the same reason (docs/f09).
+ * takes and for the same reason (docs/packs/ledger/f09).
  */
 export interface InstallmentDebtCandidate {
   readonly groupKey: string
@@ -1187,7 +1187,7 @@ export function installmentDebtCandidates(
 /**
  * What is still owed on card installments across every group, promoted or not.
  *
- * docs/f08 shows this as one figure on the debts screen "because that money is
+ * docs/packs/ledger/f08 shows this as one figure on the debts screen "because that money is
  * committed regardless". **Future slices only**: the ones already charged have
  * left the account and are in the spending totals, and adding them here would
  * report the same money as both spent and owed — the mistake this milestone's
@@ -1452,7 +1452,7 @@ export function validateDebt(debt: Debt): readonly DebtProblem[] {
 }
 
 export type DebtWarning =
-  /** Two debts watching one pattern: docs/f08 warns at save time rather than refusing. */
+  /** Two debts watching one pattern: docs/packs/ledger/f08 warns at save time rather than refusing. */
   | 'TRACKING_SHARED_WITH_ANOTHER_DEBT'
   /** The overlap docs/04 asks M6 to compute rather than ask the user to maintain. */
   | 'TRACKING_SHARED_WITH_FIXED_EXPENSE'
@@ -1499,7 +1499,7 @@ function sameRef(a: string | undefined, b: string, kind: Debt['tracking']['kind'
 
 export type PaymentProblem =
   | 'UNKNOWN_DEBT'
-  /** docs/f08: blocked, and the screen offers to reopen the debt. */
+  /** docs/packs/ledger/f08: blocked, and the screen offers to reopen the debt. */
   | 'CLOSED_DEBT'
   | 'ZERO_AMOUNT'
   | 'NEGATIVE_AMOUNT'
@@ -1515,7 +1515,7 @@ interface PaymentContext {
 /**
  * What makes a payment unenterable.
  *
- * **Separate from `paymentWarnings` on purpose**, on the line docs/f08's
+ * **Separate from `paymentWarnings` on purpose**, on the line docs/packs/ledger/f08's
  * edge-case table draws: a payment into a closed debt is *blocked*, and one
  * larger than the balance is *allowed* — overpayment is a real thing that
  * happens, and refusing it would make the app argue with a bank transfer that

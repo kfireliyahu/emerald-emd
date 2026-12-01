@@ -7,7 +7,7 @@ export type MarkTone = 'negative' | 'positive' | 'neutral'
 
 /**
  * **A claim whose verdict changed is marked once** — M39's motion (3), the
- * mockup (U1), on everywhere since U2.
+ * mockup, on everywhere since U2.
  *
  * `times` is `useChanges`' count for the claim — keyed by what the row or the
  * claim is called, so a text document's renewed ids (D-247) never replay it,

@@ -20,7 +20,7 @@ import { documentFile, saveDocument } from '../testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * The key the server wrote into the page it serves (M41 F3, D-447), read as a
+ * The key the server wrote into the page it serves (D-447), read as a
  * host reads the page: with `resources/read`.
  */
 async function pageKeyOf(client: Client): Promise<string> {
@@ -31,7 +31,7 @@ async function pageKeyOf(client: Client): Promise<string> {
   return key
 }
 
-/** `frame_copy`'s answer, from `structuredContent` (M41 F3). */
+/** `frame_copy`'s answer, from `structuredContent`. */
 function copyOf(result: Awaited<ReturnType<Client['callTool']>>): { stamp: string; name?: string; uri?: string; bytes?: string } | undefined {
   return result.structuredContent as { stamp: string; bytes?: string } | undefined
 }
@@ -298,7 +298,7 @@ describe('the MCP server', () => {
 
     // `edit_categories` is the third kind: a merge moves every row and rule of a
     // category and removes it, and a delete removes one, so a hint saying
-    // otherwise would be this surface lying to the client (M28 U6, D-315).
+    // otherwise would be this surface lying to the client (D-315).
     // So are `set_plan` (it deletes a plan) and `edit_fixed_expenses` (it stops
     // tracking one, and what every plan said about it), for the same reason (D-319).
     const DESTRUCTIVE = [
@@ -308,9 +308,9 @@ describe('the MCP server', () => {
       'edit_categories',
       'set_plan',
       'edit_fixed_expenses',
-      // Removes a deduction type (M36 F2).
+      // Removes a deduction type.
       'set_deduction_types',
-      // Each can take away what a person kept (M42 U1): a column, a claim or a
+      // Each can take away what a person kept: a column, a claim or a
       // rule from a format; a saved reader; the rows a file read again no
       // longer has, with `remove_gone`.
       'extend_format',
@@ -423,9 +423,9 @@ describe('the MCP server', () => {
 })
 
 /**
- * **A format's rows, drawn in the conversation** (M41 U1): an MCP App. The
+ * **A format's rows, drawn in the conversation**: an MCP App. The
  * tool names a page the server serves, and its result names the document the
- * page fetches (M41 F2) — while its text names every row the view shows, and
+ * page fetches — while its text names every row the view shows, and
  * nothing longer, because that is all any model reads.
  */
 describe('show_format, the one tool with a page (M41 U1)', () => {
@@ -441,7 +441,7 @@ describe('show_format, the one tool with a page (M41 U1)', () => {
     const page = read.contents[0] as { mimeType?: string; text?: string }
     expect(page.mimeType).toBe(APP_MIME)
     expect(page.text?.toLowerCase().startsWith('<!doctype html>')).toBe(true)
-    // The key, written into the page as served (M41 F3), and the same on every read.
+    // The key, written into the page as served, and the same on every read.
     expect(page.text).toMatch(new RegExp(`<meta name="${KEY_META}" content="[A-Za-z0-9_-]{43}" />`))
     expect(await pageKeyOf(client)).toBe(await pageKeyOf(client))
     await expect(client.readResource({ uri: 'ui://emerald/other.html' })).rejects.toThrow(SHEET_URI)
@@ -466,7 +466,7 @@ describe('show_format, the one tool with a page (M41 U1)', () => {
       `${drawnLine(TEST_DRAWS)}\n\n` +
         'book as its sheet — 2 rows.\n\n- Dune\n- Emma\n\nEvery column of these rows is one call away: `format_rows book`.',
     )
-    // **Which document — never the file, and never the proof** (M41 F3).
+    // **Which document — never the file, and never the proof**.
     const carried = (sheet._meta as Record<string, { name: string; format: string; view: string; path: string }>)[SHEET_META]
     expect(carried).toEqual({ name: 'sheet.emd', format: 'book', view: 'sheet', path, uri: pathToFileURL(path).href })
     expect(JSON.stringify(sheet).length).toBeLessThan(1000)
@@ -531,7 +531,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     expect(quiet._meta).toEqual(drawn._meta)
     expect((quiet._meta as Record<string, unknown>)[SHEET_META]).toBeDefined()
     expect(JSON.stringify(quiet).length).toBeLessThan(1500)
-    // Only the first line differs: what each client said it draws (M51 F1, D-489).
+    // Only the first line differs: what each client said it draws (D-489).
     const [quietLine, ...quietRest] = textOf(quiet).split('\n\n')
     const [drawnFirst, ...drawnRest] = textOf(drawn).split('\n\n')
     expect(quietRest).toEqual(drawnRest)
@@ -703,7 +703,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     expect(textOf(under)).toContain('Filtered by milestone = M2: 2 of 3 rows.')
     expect(textOf(under)).toContain('- M2 U1 · planned\n- M2 U2 · planned')
 
-    // **A unit has no roadmap; its milestone's lane is one** (M47 U7): drawn as
+    // **A unit has no roadmap; its milestone's lane is one**: drawn as
     // the milestone roadmap at M2, the units named under it.
     const lane = await client.callTool({
       name: 'show_format',
@@ -722,7 +722,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     expect(scoped.isError).toBe(true)
     expect(textOf(scoped)).toContain('`show_format milestone view:roadmap match:{ref:…}`')
 
-    // **Which columns a unit's line draws, and which units fold** (M37 U5):
+    // **Which columns a unit's line draws, and which units fold**:
     // the address's `columns:unit` and `unit.state`, as a conversation asks them.
     const chosen = await client.callTool({
       name: 'show_format',
@@ -852,11 +852,11 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
       // And that the answer, not the model, knows whether it was drawn (M51 F1,
       // D-489): its first line is the model's, and says how to speak of it —
       // never to the person about drawing, never retyping a view, and on which
-      // server to call it instead (M51 F3, D-493). Said there, in `drawnLine`,
-      // and no longer here as well (M58 U1, D-572).
+      // server to call it instead (D-493). Said there, in `drawnLine`,
+      // and no longer here as well (D-572).
       expect(head).toMatch(/follow the first line of the answer: that line is for\s+you, never the person/)
       expect(head).not.toMatch(/Never tell the\s+person about drawing/)
-      // And that a hook's text drew nothing, so a request to see still calls the tool (M51 F2).
+      // And that a hook's text drew nothing, so a request to see still calls the tool.
       expect(head).toMatch(/Call it even when a hook already\s+printed the same answer as text/)
     }
   })
@@ -864,7 +864,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
 
 describe('the server makes zero network calls', () => {
   it('handshakes, lists and calls a tool without opening a socket', async () => {
-    // docs/f14 trap 5, and the same standard F11 sets for the app. Everything
+    // The same standard the app keeps. Everything
     // Node can use to reach the network funnels through one of these three:
     // `fetch` (undici), an outbound TCP connect (which is what http, https and
     // tls all end up calling), and a DNS lookup. Trapping them and running the
@@ -887,7 +887,7 @@ describe('the server makes zero network calls', () => {
     const client = await connected()
     await client.listTools()
     const result = await client.callTool({ name: 'document_info', arguments: { path } })
-    // Git is a local process (M66 U4, D-663): asking for the last commit opens no socket.
+    // Git is a local process (D-663): asking for the last commit opens no socket.
     const since = await client.callTool({ name: 'formats', arguments: { path, since: 'commit' } })
     await client.close()
     expect(textOf(since)).toMatch(/no last commit to compare with|nothing to compare with|never committed|Since the last commit/)
@@ -954,7 +954,7 @@ describe('the server makes zero network calls', () => {
     })
 
     it('still answers a ledger tool that a caller names anyway', async () => {
-      // **The filter is on what you are offered and nowhere else** (M22 U0):
+      // **The filter is on what you are offered and nowhere else**:
       // the mode offers less; it never makes a capability vanish, and a mode
       // that broke an old conversation's replay would be a different decision
       // than the one that was made.
@@ -1003,99 +1003,16 @@ describe('the server makes zero network calls', () => {
       const engineSize = JSON.stringify((await engine.listTools()).tools).length
       await Promise.all([full.close(), engine.close()])
 
-      // A third until M28 U1 (D-308) took the five investment tools out of
-      // the full set: the full set shrank, and the engine's did not grow.
       expect(engineSize).toBeLessThan(fullSize * 0.4)
-      // 30k until M27 U5 (D-303), when `start_here` joined the engine's tools
-      // and took it to ~30.4k: a new tool is growth, a description swelling is
-      // drift, and the budget is for catching the second. 31.5k since M29 U3
-      // (D-333): a fourteenth type is growth too — its words are in the
-      // briefing every declaration reads, ~250 chars. 32k since M29 U3b
-      // (D-334): `derived` on declare and extend, ~240 chars of new language.
-      // 32.5k since M29 U4 (D-335): a fifteenth type, `time`, and spans in
-      // `derived`'s words, ~150 chars. 33k since M29 F8 (D-350): `found_by` on
-      // `connect_formats`, a new parameter, ~170 chars. 34k since M34 U1 (D-394):
-      // what a stranger is told — that a list answers nothing_must_hold and still
-      // gets every refusal, what an enum value and a list of links are written
-      // as, where start_here sends work that is not money — ~550 chars. 34.5k
-      // since M34 U2 (D-395): `files` on `read_onto_format` and `formats` on
-      // `declare_format`, two new parameters, ~200 chars. 35k since M34 U3
-      // (D-396): `format_problems`, a new tool — growth, ~380 chars. 35.5k
-      // since M34 U4 (D-397): `aggregates` on `extend_format` and `every` on a
-      // total, ~150 chars. 36k since M34 U5 (D-398): a sixteenth type, `enums`,
-      // in the briefing, and `separators` on `read_onto_format` — ~350 chars.
-      // 37k since M34 U6 (D-399): `keep_copy`, a new tool — growth, ~600 chars.
-      // 38.5k since M35 U4 (D-403): `arrange_views`, a new tool with a list of
-      // settings over three views — growth, ~1.2k chars, most of it schema.
-      // 40.5k since M38 U7 (D-405): `create_document` joins the engine's tools
-      // with `packs`, and `keep_packs` is new — growth, ~1.75k chars. 41k
-      // since M38 U3 (D-408): `remove_gone` on `read_onto_format`, and a read
-      // again in its description — a new parameter, ~250 chars. 41.5k since
-      // M38 U4 (D-410): `items` and `under` on `read_onto_format`, two new
-      // parameters, ~300 chars with the line that says what they do.
-      // 41k again since M38 U5: `nothing_must_hold` left `declare_format`, and the
-      // words it took paid for `offset` and a link named by columns. 42k since
-      // M41 U1: `show_format`, a new tool with a page — growth, ~900 chars.
-      // 42.5k since M41 U2 (D-432): `view` on `show_format`, and `start_here`
-      // names the page — a new parameter and a `_meta`, ~200 chars.
-      // 44k since M42 U1: every title said again as `annotations.title` and an
-      // `idempotentHint` on every write, which a directory's review asks for —
-      // ~1.15k chars, and growth rather than drift. 44.5k since M41 F2 (D-446):
-      // `frame_copy` is listed to every client, this one too — a tool, ~500 chars.
-      // 45k since M44 U6: `match` and `search` on `show_format`, two
-      // parameters `format_rows` already had — ~300 chars, and growth.
-      // 47.5k since M47 U3: `claim_units` and `land_units`, the development
-      // pack's claim and closing pass as a call each — two tools, ~2.3k chars.
-      // 48k since M47 U4: `elsewhere`, a seventeenth type, in every list of
-      // types a tool's schema carries — ~200 chars, and growth.
-      // 49k since M47 U6: `search_document`, a new tool — growth, ~750 chars.
-      // 50k since M47 U7: `store_document_as`, a new tool — growth, ~550 chars.
-      // 50.5k since M48 U3 (D-469): `setting` on `arrange_views`, so a roadmap,
-      // a ready list and a start-here question are set from a conversation — a
-      // new parameter, ~300 chars, and growth. 51k since M49 U3 (D-473):
-      // `view: agenda` on `show_format`, which then takes no `format`, and an
-      // agenda's words in `arrange_views`' `setting` — a new view, ~110 chars.
-      // 51.5k since M37 U5 (D-478): `columns` on `show_format`, which columns
-      // a format's lines draw, and `unit.state` in a roadmap's `match` — a new
-      // parameter, ~190 chars, and growth. 52k since M51 U2 (D-484): `branch`
-      // on `claim_units`, `branch`, `commit` and `other_branch` on each of
-      // `land_units`' units — four parameters, ~450 chars, and growth.
-      // 52.5k since M51 U3 (D-485): `inbox` on `land_units`, a child's landing
-      // proposals by id, and the line that says how a child writes one — a
-      // parameter, ~550 chars, and growth. 53.5k since M51 U4 (D-486):
-      // `dispatch_plan`, a new read-only tool — growth, ~800 chars. 54k
-      // since M51 F4 (D-501): `take_over` on `claim_units`, `same_commit` and
-      // `report` on each of `land_units`' units — three parameters, ~400 chars.
-      // 55k since M42 F5: the head says what Emerald reads and what a pack is,
-      // and a paragraph names what else a document does — ~1k chars of prose
-      // that stops a model taking Emerald for a finance app. 56k since M53 U5
-      // (D-520): `view: saved` on `arrange_views` — eight parameters a saved
-      // view takes — and `view` on `format_rows`, ~700 chars, trimmed first.
-      // 56.5k since M53 U7 (D-521): `view: dashboard` on `arrange_views` and
-      // `show_format`, and `add` and `remove` for its blocks — ~400 chars,
-      // trimmed first. 57k since M53 F6 (D-528): `week_starts_on` on
-      // `record_units` and the new date words in `match` — ~200 chars, trimmed
-      // first. 57.5k since M55 U2 (D-536): an input view on `arrange_views` —
-      // `fields`, `defaults` and `default` — and `view` on `record_format_rows`,
-      // four parameters, ~550 chars, trimmed first. 58k since M60 U6 (D-587):
-      // `language` on `create_document` and `keep_packs`, the names a new
-      // ledger is seeded in — ~280 chars, trimmed first. 58.5k since M61 U2-U3
-      // (D-592, D-593): `accept_entries` and `follow_ups` on each of
-      // `land_units`' units — two parameters, ~400 chars, its description
-      // trimmed first. 60k since M63 U1 (D-601): `export_format_rows`, a
-      // new tool — growth, ~1.2k chars, its `match` pointing at `format_rows`'
-      // rather than saying it again. 61k since M66 U1 (D-660): `append`,
-      // `replace`, `add` and `remove` on each of `update_format_rows`' edits —
-      // four parameters, ~700 chars, its description trimmed first. 61.5k since
-      // M66 U6 (D-657): `nest` on `record_format_rows`, a row's children in
-      // the same call — one parameter, ~450 chars, its description trimmed first.
+      // A new tool or parameter is growth, and raises the budget in the commit
+      // that adds it; a description swelling is drift, and is what it catches.
       expect(engineSize).toBeLessThan(61_500)
     })
   })
 })
 
 /**
- * **The texts a stranger reads are the onboarding** (M34 U1). A trial run by
+ * **The texts a stranger reads are the onboarding**. A trial run by
  * somebody who had never seen the repo found six places where the surface
  * misled a model; this pins the six so none of them comes back, and pins the
  * sentence that replaced each one.
@@ -1143,7 +1060,7 @@ describe('what the plugin says it does (M34 U1)', () => {
         'knows nothing about money',
         'a complete personal-finance application that a new',
         'Formats come first',
-        // M42 F6: checks taught as *the* reason, so notes with no figures had none.
+        // checks taught as *the* reason, so notes with no figures had none.
         'the reason to keep this here',
         'a model reads and checks',
       ]) {
@@ -1151,7 +1068,7 @@ describe('what the plugin says it does (M34 U1)', () => {
       }
       const head = instructions.slice(0, 2000)
       expect(head, `engine-only: ${String(engineOnly)}`).toMatch(/\*\*folder of\s+Markdown notes\*\*/)
-      // What a model gains comes first, before anything about checks (M42 F6).
+      // What a model gains comes first, before anything about checks.
       expect(head).toContain('**asks instead of reading**')
       expect(head.indexOf('asks instead of reading')).toBeLessThan(head.indexOf('checked'))
       expect(head).toMatch(/read\s+where\s+it\s+is\s+and\s+never\s+changed/)
@@ -1209,10 +1126,10 @@ describe('what the plugin says it does (M34 U1)', () => {
       expect(instructions).toContain('## Where to start')
       expect(instructions).toContain('**Begin from the document.**')
       // The conversation the skill held, said where every model can read it:
-      // its opening here, the rest in declare_format's dry run (M58 U1, D-572).
+      // its opening here, the rest in declare_format's dry run (D-572).
       expect(instructions).toContain('ask what **one row** is')
       expect(DECLARE_ASK).toContain('**whether any of the figures relate**')
-      // Rows write on the first call (M58 U3, D-573); every other write keeps
+      // Rows write on the first call (D-573); every other write keeps
       // its dry run, and one yes is one dry run.
       expect(instructions).toContain('**Rows write on the first call.**')
       expect(instructions).toContain('A yes covers the dry run it answered and nothing after it.')
@@ -1255,8 +1172,8 @@ describe('what the plugin says it does (M34 U1)', () => {
 /**
  * **M44 U4**: the frame's own tool. Visible to the app and never to the model,
  * and a check costs a stamp — the copy rides only when the file moved. **M41
- * F2**: listed to every client, and refused without the key the page carries
- * (M41 F3), so a model in a host that ignores visibility cannot pull a copy.
+ * F2**: listed to every client, and refused without the key the page carries,
+ * so a model in a host that ignores visibility cannot pull a copy.
  */
 describe('frame_copy, the frame’s own call (M44 U4)', () => {
   it('is listed to every client, as visible to the app alone (M41 F2)', async () => {
@@ -1415,10 +1332,10 @@ describe('started by the plugin, --skills: what its skills say is a line here (M
       expect(full, skill).not.toContain(`\`${skill}\``)
     }
     // Measured 2026-11-03: 14,677 characters and 12,310; cut to what a session
-    // needs before its first call on 2026-11-10 (M58 U1, D-572): 9,222 and
+    // needs before its first call on 2026-11-10 (D-572): 9,222 and
     // 8,275 (docs/plugin.md). A paragraph growing back past the budget is the
     // drift this catches.
-    // Proposing a format is a named step of the job (M61 U5, D-594), in both.
+    // Proposing a format is a named step of the job (D-594), in both.
     expect(full).toContain('keeps turning up as prose in it')
     expect(short).toContain('keeps recurring as prose in it')
     expect(short.length).toBeLessThan(full.length)
@@ -1451,7 +1368,7 @@ describe('started by the plugin, --skills: what its skills say is a line here (M
 })
 
 /**
- * **Less text before the first call** (M58 U1, D-572). A six-week usage report
+ * **Less text before the first call** (D-572). A six-week usage report
  * found hosts cutting the instructions off, and every session paying for prose
  * it needed at one call, if ever. What moved went to the answer that needs it.
  */

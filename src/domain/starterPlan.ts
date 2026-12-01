@@ -1,5 +1,5 @@
 /**
- * **50/30/20, onto the person's own categories** (M31 U3).
+ * **50/30/20, onto the person's own categories**.
  *
  * The starter used to make three buckets called Needs, Wants and Saving that
  * pointed at nothing — and a budget is a bucket that points at a category
@@ -13,7 +13,7 @@
  * or wants; the screen asks once, for all of them together, and an answer of
  * *not in the plan* leaves it out.
  *
- * **And it shows every placement before it makes anything** (M59 U4, D-580): a
+ * **And it shows every placement before it makes anything** (D-580): a
  * person who saw only the finished plan could not tell why Transport was a need
  * or why Health got nothing. `starterProposal` is every heading with its share,
  * its part and why; an answer changes any heading the starter placed by itself
@@ -58,7 +58,7 @@ export interface StarterHeading {
 }
 
 interface StarterBucket {
-  /** The share it was made for: the heading it is under on Plan (M31 U4). */
+  /** The share it was made for: the heading it is under on Plan. */
   readonly share: StarterShare
   readonly name: string
   /** The category it points at; undefined for a share no heading answered to. */
@@ -97,7 +97,7 @@ export function starterPlacement(
 
 /**
  * The starter's buckets, in the shares' order and each share's headings the
- * biggest first, ties in the person's order (M31 U4). **Each share adds up to its whole** — 5000, 3000 and 2000
+ * biggest first, ties in the person's order. **Each share adds up to its whole** — 5000, 3000 and 2000
  * basis points — divided by what went out under its headings, or evenly when
  * none of them has spent anything yet. A heading that spent nothing beside one
  * that did gets no bucket: a bucket of nothing is no budget. A share no heading
@@ -124,7 +124,7 @@ export function starterBuckets(
       const heading = chosen[index]
       if (heading !== undefined && points > 0) made.push({ share, name: heading.name, categoryId: heading.id, basisPoints: points })
     })
-    // The biggest first inside a share, once, here: after this the order is the plan's (M31 U4).
+    // The biggest first inside a share, once, here: after this the order is the plan's.
     buckets.push(...made.sort((a, b) => b.basisPoints - a.basisPoints))
   }
   return buckets
@@ -162,7 +162,7 @@ export interface StarterProposal {
 }
 
 /**
- * **The starter before it is made** (M59 U4, D-580): every heading, its share, its part and why —
+ * **The starter before it is made** (D-580): every heading, its share, its part and why —
  * the same arithmetic `starterBuckets` writes, so what the screen and a conversation show is what
  * Make plan makes.
  */

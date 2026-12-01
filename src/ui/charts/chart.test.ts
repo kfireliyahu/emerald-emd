@@ -35,7 +35,7 @@ describe('what a person reads', () => {
   it('says a point in full', () => {
     expect(pointText(money(123_450, 'ILS'), ILS)).toBe('₪1,234.50')
     expect(pointText(12, { unit: 'rows' })).toBe('12 rows')
-    // A count in the format's word, one and many (M54 F3), and bare on a bar or a tick.
+    // A count in the format's word, one and many, and bare on a bar or a tick.
     const units = { count: { one: 'unit', many: 'units' } }
     expect(pointText(1, units)).toBe('1 unit')
     expect(pointText(2, units)).toBe('2 units')
@@ -178,7 +178,7 @@ describe('Chart', () => {
  * `src/ui/charts/` imports from the pack — only the layer below both, the
  * theme's own palette names, and the bidi isolation every name needs.
  */
-// The kit (M64 U4) adds the catalogue's words and the reading order; M64 F11 (D-633) the kit's
+// The kit adds the catalogue's words and the reading order; M64 F11 (D-633) the kit's
 // own motion, which ranked bars grow in with. Still nothing of the ledger.
 const ALLOWED = new Set(['react', '@/core/money.ts', '@/domain/categoryColors.ts', '@/ui/Bidi.tsx', '@/i18n/current.ts', '@/ui/direction.ts', '@/ui/motion/Reveal.tsx'])
 

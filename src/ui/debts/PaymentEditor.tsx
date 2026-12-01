@@ -22,7 +22,7 @@ import { NoteField } from '@/ui/components/PanelForm.tsx'
  * while the interest is typed rather than offering a second box: two boxes with
  * an arithmetic relation between them are two things to keep in step.
  *
- * **An overpayment is a warning, never a refusal.** docs/f08 draws the line
+ * **An overpayment is a warning, never a refusal.** docs/packs/ledger/f08 draws the line
  * there: a payment into a closed debt is blocked because the debt is not taking
  * any, and one larger than the balance is allowed because it happens and the
  * transfer has already cleared. `validatePayment` and `paymentWarnings` split

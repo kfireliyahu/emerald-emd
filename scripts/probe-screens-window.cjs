@@ -19,7 +19,7 @@ const BASE = process.env.PROBE_BASE ?? ''
 const URL_TO_OPEN = process.env.PROBE_URL ?? ''
 const OPTIONS = process.env.PROBE_OPTIONS ?? '{}'
 const [WIDTH, HEIGHT] = (process.env.PROBE_SIZE ?? '1280x800').split('x').map(Number)
-/** Where `--shots` puts its pictures, and what each file's name starts with (M64 U2). */
+/** Where `--shots` puts its pictures, and what each file's name starts with. */
 const SHOTS = process.env.PROBE_SHOTS ?? ''
 const PREFIX = process.env.PROBE_PREFIX ?? 'screen'
 /** A picture is never taller than this, however long the screen. */
@@ -61,7 +61,7 @@ async function run() {
     process.stdout.write(`${JSON.stringify({ results, refused, shots: [] })}\n`)
     return
   }
-  // **A picture of every route and theme** (M64 U2, D-612): each one measured on
+  // **A picture of every route and theme** (D-612): each one measured on
   // its own and left on screen (`stay`), the window stretched to the screen's
   // whole length, captured, and put back to its size before the next.
   const options = JSON.parse(OPTIONS)
@@ -84,7 +84,7 @@ async function run() {
         window.setContentSize(WIDTH, height)
         await still(window)
         // A stretched page has twice painted its Hebrew with the letters in
-        // reverse order (M64 F33) — never at the window's own height, and never
+        // reverse order — never at the window's own height, and never
         // in the browser, where the language is set before anything is drawn.
         // The probe switches the language on a page already drawn in English,
         // so after the stretch every line is laid out afresh before the picture.
@@ -114,7 +114,7 @@ function slug(route) {
 }
 
 /**
- * Every line of text laid out afresh (M64 F33): the fonts loaded, the
+ * Every line of text laid out afresh: the fonts loaded, the
  * document's direction turned over and back with a layout between, so no line
  * keeps an ordering worked out before the language changed or the window grew.
  */

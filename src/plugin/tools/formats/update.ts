@@ -1,4 +1,4 @@
-/** `update_format_rows`: edits to rows a call addresses by key or by match. Split from tools/formats.ts (M67 U9). */
+/** `update_format_rows`: edits to rows a call addresses by key or by match. Split from tools/formats.ts. */
 
 import { brokenConstraints, coerceEdit, selfLinks, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
 import { type ColumnDeclaration, type FormatDeclaration, moneyColumnNames } from '@/domain/format/declaration.ts'
@@ -31,7 +31,7 @@ interface Edit {
   readonly before: StoredRow
   /** Where it was in the batch, for a refusal found after the others (D-255). */
   readonly index: number
-  /** What its parts of a field changed, shown instead of the field twice (M66 U1, D-660). */
+  /** What its parts of a field changed, shown instead of the field twice (D-660). */
   readonly passages: readonly Passage[]
 }
 
@@ -100,7 +100,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
         }
         const before = found.value
         const id = before.id
-        // **A conditional write** (M27 U6): the edit lands only on the row as
+        // **A conditional write**: the edit lands only on the row as
         // the caller last saw it. Checked here, inside the plan that runs again
         // in the write transaction under the document's lock, so of two
         // sessions claiming one unit the second is refused rather than both
@@ -121,7 +121,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           })
           return
         }
-        // Part of a field (M66 U1, D-660): each part comes to its column's whole
+        // Part of a field (D-660): each part comes to its column's whole
         // new value on the row as it stands, and from here is judged as `values` is.
         const parts = partValues(declaration, before, entry, new Set(Object.keys(values)), {
           resolve: (column, members) => listMembers(document.db, declaration, column, members, formats),
@@ -220,7 +220,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
       const declaration = plan.declaration
       if (declaration === undefined) return 'No format resolved.'
 
-      // In an order the table takes (M48 U1): the batch was judged by where it ends.
+      // In an order the table takes: the batch was judged by where it ends.
       const written = updateInOrder(document.db, declaration, plan.edits)
       const changed = plan.edits.filter((_, at) => written[at] === true)
       const passages = changed.flatMap((edit) => edit.passages.map((passage) => [edit.id, passage.column, passage.was, passage.is]))
@@ -236,7 +236,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
               .join(', '),
           ]),
         ),
-        // Part of a field (M66 U1): the passage it changed, never the field whole.
+        // Part of a field: the passage it changed, never the field whole.
         passages.length > 0 ? table(['Id', 'Column', 'Was', 'Is'], passages) : undefined,
       )
     },
@@ -244,7 +244,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
 }
 
 /**
- * **Several edits, written in an order the table takes** (M48 U1). A batch is
+ * **Several edits, written in an order the table takes**. A batch is
  * judged by where it ends (`repeatedValues`), but the table's unique indexes
  * judge each `UPDATE` as it lands: moving `Current` from one semester to the
  * next refuses if the new one is set before the old one is cleared. So an edit
@@ -287,7 +287,7 @@ function updateInOrder(
 
 /**
  * The one row an edit means: by `id`, or by `where` — column values that name
- * exactly one row (M27 U6). **`where` is how a session addresses a row it read
+ * exactly one row. **`where` is how a session addresses a row it read
  * in an earlier call**: a document stored as text gives every row a new id on
  * every write (D-247), so `M27 U6` is a name that survives somebody else's
  * write between the two calls and an id is not.
@@ -310,7 +310,7 @@ function rowAddressed(
     const rows = listRows(db, declaration, { match: cells.value, limit: 2 })
     const [row] = rows
     if (row === undefined) {
-      // What the column holds near the value asked (M66 U3, D-662).
+      // What the column holds near the value asked (D-662).
       const near = nearValues(db, declaration, where as Record<string, unknown>, listFormats(db))
       return err(`${declaration.name} has no row where ${said}.${near.length === 0 ? '' : ` ${nearWhereText(near, where as Record<string, unknown>)}`}`)
     }
@@ -347,7 +347,7 @@ function namedCells(
   }
   const cells = matchCells(db, declaration, raw as Record<string, unknown>, listDeclarations(db))
   if (!cells.ok) return err(filterRefusalText(field, declaration, cells.error))
-  // One row is named by one value a column holds; several, or `not`, is a filter's (M37 U3).
+  // One row is named by one value a column holds; several, or `not`, is a filter's.
   const one = new Map<string, StoredValue>()
   for (const [name, value] of cells.value) {
     if (isHeldTo(value)) return err(`\`${field}\` names one value per column, and ${name} is given several or a \`not\`.`)

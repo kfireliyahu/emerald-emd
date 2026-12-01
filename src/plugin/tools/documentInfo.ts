@@ -72,7 +72,7 @@ export async function documentInfo(path: string): Promise<string> {
     const counts = countDocument(document)
     const ledger = documentHasLedger(document.db)
     const accounts = ledger ? listAccounts(document.db, { includeArchived: true }) : []
-    // A person's own formats. The ledger's are its tables (M25), and listing
+    // A person's own formats. The ledger's are its tables, and listing
     // thirty-four of them here would bury the one somebody declared.
     const pack = ledger ? ledgerFormatNames() : new Set<string>()
     const formats = listFormats(document.db).filter((format) => !pack.has(format.name))
@@ -82,7 +82,7 @@ export async function documentInfo(path: string): Promise<string> {
       `Schema version ${document.schemaVersion}, matching this plugin build ` +
         `(plugin ${PLUGIN_VERSION}, understands schema ${SCHEMA_VERSION}). Ready to serve.`,
       '',
-      // **Formats first** (M38 U5): what this document declares is what a
+      // **Formats first**: what this document declares is what a
       // conversation came to work on, and a stranger's first answer used to be
       // three counts about money. A format is declared per document, so this
       // is the only place a conversation learns `ingredient` is a thing here

@@ -1,6 +1,6 @@
 /**
- * Moves finished work's text out of `docs/memory.emd` into `docs/memory-archive.emd`
- * (M67 U2, D-664) — run it when a milestone closes, in the same commit as
+ * Moves finished work's text out of `docs/memory.emd` into `docs/memory-archive.emd` (D-664)
+ * — run it when a milestone closes, in the same commit as
  * `node scripts/archive-decisions.mjs`.
  *
  *   npm run archive:history            # move it

@@ -1,7 +1,7 @@
 /**
- * Long-term funds — the shapes. docs/f13-pension-and-hishtalmut.md.
+ * Long-term funds — the shapes. docs/packs/ledger/f13-pension-and-hishtalmut.md.
  *
- * **A fund is a holding** (M36 U12, D-389): a `FundAccount` is the view of a
+ * **A fund is a holding** (D-389): a `FundAccount` is the view of a
  * `holding` row whose `fund_type` is set, a `FundBalanceSnapshot` of one of its
  * `holding_reading` rows, and a `FundDeposit` of a `reading_deposit` row. The
  * names stayed because every figure below was built on them; the storage is one
@@ -21,7 +21,7 @@
  *   multiplied against a balance is a float in the money path, which is what
  *   D-003 exists to prevent and what D-056 already decided for allocation
  *   percentages.
- * - **There is no `linkedDeductionTypeIds`.** docs/f13 lists one, but the fact it
+ * - **There is no `linkedDeductionTypeIds`.** docs/packs/ledger/f13 lists one, but the fact it
  *   names is already stored the other way round, on `DeductionType.linkedFundId`
  *   (`deduction_type.linked_holding`, D-389). A second name for one fact is the
  *   shape D-037 removed from `CategoryRule`.
@@ -90,7 +90,7 @@ export interface FundAccount {
   readonly fees: FundFees
   /** Fee agreements expire and silently revert to the default. */
   readonly feeNegotiatedUntil: LocalDate | undefined
-  /** A yearly return the provider agreed to, in basis points. Not an assumption: it is shown apart from one (M28 U8, S6). */
+  /** A yearly return the provider agreed to, in basis points. Not an assumption: it is shown apart from one (S6). */
   readonly agreedReturnBasisPoints?: number | undefined
   readonly beneficiaries: string | undefined
   readonly notes: string | undefined
@@ -186,11 +186,11 @@ export interface FundDeposit {
  *
  * **Derived, never stored** — no id, no created-at, nothing to keep in sync. It
  * is recomputed from `PaycheckLine` × `DeductionType.linkedFundId` every
- * time anything asks, which is what docs/f13 means by "derived, not entered".
+ * time anything asks, which is what docs/packs/ledger/f13 means by "derived, not entered".
  *
  * Three components rather than one number because they are three different
  * kinds of money: the employee's own, the employer's, and severance, whose tax
- * and withdrawal rules differ enough that merging it misleads (docs/f13's open
+ * and withdrawal rules differ enough that merging it misleads (docs/packs/ledger/f13's open
  * question, answered in D-066).
  */
 export interface ExpectedContribution {
@@ -230,7 +230,7 @@ export interface ExpectedContribution {
  * knowing there was a disagreement.
  *
  * `asOf` and `source` are not metadata. A stale cap presented as current would
- * be worse than no benchmark at all (docs/f13), so the date it was true on
+ * be worse than no benchmark at all (docs/packs/ledger/f13), so the date it was true on
  * travels with the number and the screen shows it.
  */
 export interface FeeReference {

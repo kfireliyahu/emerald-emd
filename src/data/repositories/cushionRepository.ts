@@ -16,7 +16,7 @@ import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 import { setBucketInCushion } from './splitPlanRepository.ts'
 
 /**
- * **The cushion is what is left in the bank** (M30 U7, D-360).
+ * **The cushion is what is left in the bank** (D-360).
  *
  * It was the Emergency goal (D-324): a goal whose target was n months of fixed
  * expenses and whose deposits were the cushion. The point (2026-10-04): someone
@@ -24,12 +24,12 @@ import { setBucketInCushion } from './splitPlanRepository.ts'
  * so what is in the bank has to be split across those. Now:
  *
  * - **Every bank account and cash counts until the person unticks it** — `in_cushion`
- *   on the account, where only a `0` leaves one out (M31 U5, D-371).
- * - **Their latest statements are what is in the bank** (D-325, M28 F24).
+ *   on the account, where only a `0` leaves one out (D-371).
+ * - **Their latest statements are what is in the bank** (D-325).
  * - **Each goal saved in one of them holds its part**: its deposits into that
  *   account's own cash holding (D-354).
  * - **The cushion is what is left**, against a target of n months of fixed
- *   expenses and the Plan buckets ticked beside them (D-328, M28 F10).
+ *   expenses and the Plan buckets ticked beside them (D-328).
  *
  * The months are the document's, a ledger setting, and no goal holds them.
  * Setting them makes no goal: an Emergency goal a document already has is an
@@ -67,7 +67,7 @@ export function setCushionMonths(db: Database, months: number, now: number): voi
 }
 
 /**
- * Tick or untick Plan's buckets as counted in the cushion (M28 F10). Every id must be a bucket the
+ * Tick or untick Plan's buckets as counted in the cushion. Every id must be a bucket the
  * document holds; nothing is written unless all of them are.
  */
 export function setCushionBuckets(
@@ -118,7 +118,7 @@ export interface CushionReading {
   readonly months: number | undefined
   /** The target in money; undefined until there are months and fixed expenses to multiply. */
   readonly target: Money | undefined
-  /** Plan's buckets this month, and which of them the months count beside the fixed expenses (M28 F10). */
+  /** Plan's buckets this month, and which of them the months count beside the fixed expenses. */
   readonly buckets: readonly CushionBucket[]
   /** Every account that could count, ticked or not. */
   readonly accounts: readonly CushionAccount[]
@@ -136,7 +136,7 @@ export function cushionReading(db: Database, asOf: LocalDate, currency: Currency
   const target =
     basisPoints === undefined || monthly === undefined ? undefined : money(applyBasisPoints(monthly.minor, basisPoints), currency)
 
-  // Counted unless unticked (M31 U5, D-371): only a written 0 leaves an account out.
+  // Counted unless unticked (D-371): only a written 0 leaves an account out.
   const unticked = new Set(
     query(db, 'SELECT id FROM fmt_account WHERE in_cushion = 0').map((row) => String(row['id'])),
   )

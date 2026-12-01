@@ -1,10 +1,10 @@
-/** How a column may be shown — the show-as ways a type offers, their labels and hints, and what a worked-out column prints as. Split from format/view.ts by job (M67 U9). */
+/** How a column may be shown — the show-as ways a type offers, their labels and hints, and what a worked-out column prints as. Split from format/view.ts by job. */
 
 import type { CompiledDerived } from '../derived.ts'
 import { columnsNamedBy } from '../identity.ts'
 
 /**
- * **How one column is shown on the entry** — M35 U3, D-402, the approved
+ * **How one column is shown on the entry** — D-402, the approved
  * mockup's "Show as, per column type" (`docs/mockups/m35/entry.html`).
  *
  * Each type has a set of ways, **the first its default** and what the sheet's
@@ -99,7 +99,7 @@ const SHOW_AS_HINT: Readonly<Partial<Record<ShowAs, string>>> = {
 }
 
 /**
- * **A sentence as a screen says it** (M64 F20, D-632): the catalogue's key and
+ * **A sentence as a screen says it** (D-632): the catalogue's key and
  * the parts it is filled with. The engine names the words and the screen says
  * them with `t(said.key, said.parts)`; a conversation keeps its English. The
  * key is a literal the catalogue holds — typed here as a string, so the engine
@@ -169,7 +169,7 @@ export function waysFor(column: InputColumn): readonly ShowAs[] {
       return ['clock']
     case 'enum':
       return ['chip', 'menu', 'buttons', 'steps']
-    // Several of a list, as chips (M34 U5, D-398): each a word of the list,
+    // Several of a list, as chips (D-398): each a word of the list,
     // taken out by its ×, one more found from what is left.
     case 'enums':
       return ['chips']
@@ -177,7 +177,7 @@ export function waysFor(column: InputColumn): readonly ShowAs[] {
       return ['tick', 'word', 'buttons']
     case 'link':
       return ['name', 'card']
-    // The members as chips, each found the way a link is (M27 U2, D-300).
+    // The members as chips, each found the way a link is (D-300).
     case 'links':
       return ['chips', 'list', 'cards']
     default:

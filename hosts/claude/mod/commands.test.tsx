@@ -1,5 +1,5 @@
 /**
- * `/claim` and `/land` under `claude plugin test hosts/claude` (M56 U3): each
+ * `/claim` and `/land` under `claude plugin test hosts/claude`: each
  * answers the person in a line, leaves the model the one call to make, and asks
  * for a turn — and the module itself calls no tool.
  *

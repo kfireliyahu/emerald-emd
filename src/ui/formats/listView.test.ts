@@ -1,5 +1,5 @@
 /**
- * **The list** — M53 U4, D-519: its settings, its groups, its tick and quick
+ * **The list** — D-519: its settings, its groups, its tick and quick
  * add, on the synthetic task format of U1's mockup — and the same list set by
  * `arrange_views`, drawn by `show_format view:list`, and added to as
  * `record_format_rows` adds (parity, D-227).
@@ -135,7 +135,7 @@ describe('a list’s groups and dues (M53 U4)', () => {
     const byState = listGroups(listOf(TASK, new Map([['state', 'group done done']])), rows, valueOf, TODAY)
     expect(byState.map((each) => each.name)).toEqual(['inbox', 'next', 'doing', 'waiting', 'done'])
     expect(byState.at(-1)).toMatchObject({ ticked: true, implies: { state: 'done' } })
-    // A date nobody said is the due is only before today (M54 F2, D-532).
+    // A date nobody said is the due is only before today (D-532).
     const byDate = listGroups(listOf(TASK, new Map([['due', 'group']])), rows, valueOf, TODAY)
     expect(byDate[0]?.name).toBe('Before today')
     const byDue = listGroups(listOf(TASK, new Map([['due', 'group due']])), rows, valueOf, TODAY)
@@ -170,7 +170,7 @@ describe('a list’s groups and dues (M53 U4)', () => {
 
   it('says a due as the mockup does', () => {
     expect(dueText('2026-10-22', TODAY, false)).toEqual({ text: 'today', late: false })
-    // The screen's words by key (M64 F37), the same spans.
+    // The screen's words by key, the same spans.
     expect(dueSaid('2026-10-22', TODAY, false)).toEqual({ said: { key: 'views.due.today' }, late: false })
     expect(dueSaid('2026-10-19', TODAY, false)).toEqual({ said: { key: 'views.due.late', parts: { count: 3 } }, late: true })
     expect(dueSaid('2026-10-24', TODAY, false)).toEqual({ said: { key: 'views.due.soon', parts: { count: 2 } }, late: false })
@@ -265,7 +265,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
       { kind: 'chips', column: 'tags', members: ['call'] },
       { kind: 'date', column: 'due', text: '21 Oct', said: { key: 'views.due.date' }, late: false, long: '2026-10-21' },
     ])
-    // Nobody said which date is the due: yesterday is only its day (M54 F2, D-532); the project is left off the line.
+    // Nobody said which date is the due: yesterday is only its day (D-532); the project is left off the line.
     expect(listOrder(picture).at(-1)?.title).toBe('Pick paint colour')
     db.close()
 
@@ -310,7 +310,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
     // Under a 'due today' filter, the day too.
     const today = quickAdd(task, picture.shape, shed?.implies ?? {}, { match: { due: 'today' } }, TODAY, picture.names)
     expect(today.placeholder).toBe('Add a task · inbox, due today, Garden shed')
-    // The same words for a screen to say (M64 F37): the document's values as written, the date by key.
+    // The same words for a screen to say: the document's values as written, the date by key.
     expect(today.words).toEqual([
       { kind: 'value', text: 'inbox' },
       { kind: 'date', column: 'due', said: { key: 'views.due.today' }, long: TODAY },

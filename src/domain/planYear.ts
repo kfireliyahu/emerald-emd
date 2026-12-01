@@ -1,5 +1,5 @@
 /**
- * **The plan over a year** — M64 F12 (D-631).
+ * **The plan over a year** (D-631).
  *
  * The maintainer, 2026-11-26: *"if i had a monthly bucket id like to see how much total in the
  * year went to the bucket out of planned."* So a bucket's year is the sum of its months: what each

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * **A Settings page, as the report** (M64 U12, D-624): every page under
+ * **A Settings page, as the report** (D-624): every page under
  * Settings — and Assistants beside them — answers its one question first, in
  * words, before anything is set (*The answer comes first, in words*). The
  * name is the `h1`, the answer one sentence at the lede step under it, and

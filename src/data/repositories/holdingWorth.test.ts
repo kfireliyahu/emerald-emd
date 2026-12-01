@@ -73,7 +73,7 @@ async function setUp() {
 }
 
 /**
- * M30 F5: a holding with readings is worth its latest reading, and its growth is
+ * a holding with readings is worth its latest reading, and its growth is
  * the reading less what went in — whether or not a goal follows it. Before, a
  * holding was Σ its goal deposits, so a position no goal followed showed 0.
  */

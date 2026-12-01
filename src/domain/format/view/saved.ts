@@ -1,9 +1,9 @@
-/** A saved view: its kind, its name and the address it keeps. Split from format/view.ts by job (M67 U9). */
+/** A saved view: its kind, its name and the address it keeps. Split from format/view.ts by job. */
 
 import { DASHBOARD_VIEW } from './dashboard.ts'
 
 /**
- * **A saved view** — M53 U5, D-514, D-520.
+ * **A saved view** — D-514, D-520.
  *
  * A format's filter, order, columns and kind under a name: what a view's
  * address already holds (`?due=today&state!=done&order:due=ascending`), and
@@ -21,7 +21,7 @@ import { DASHBOARD_VIEW } from './dashboard.ts'
  * `addressFilter.ts`'s, and what a filter means is `filterQuery`'s: this file
  * only keeps the words.
  *
- * Named per format: `task` / `Due today` is what a dashboard (M53 U7) points at.
+ * Named per format: `task` / `Due today` is what a dashboard points at.
  */
 export const SAVED_KINDS = ['table', 'board', 'list', 'roadmap', 'ready', 'input'] as const
 
@@ -34,7 +34,7 @@ export interface SavedView {
   /** The address's query as the address spells it — `?due=today` — or empty for every row. */
   readonly address: string
   /**
-   * **The format's default input view** (M55 U2, D-533, D-536): the one Add,
+   * **The format's default input view** (D-533, D-536): the one Add,
    * the list's + and quick add open, and whose defaults every new row starts
    * from. At most one per format (066's partial unique index), and only an
    * input view. Absent is not the default.

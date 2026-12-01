@@ -1,9 +1,9 @@
-/** A board: its columns, and the lanes a link or a member splits it into. Split from format/view.ts by job (M67 U9). */
+/** A board: its columns, and the lanes a link or a member splits it into. Split from format/view.ts by job. */
 
 import { nameColumnOf } from './links.ts'
 
 /**
- * **A board** — M27 U3, D-301.
+ * **A board** — D-301.
  *
  * One format's rows as cards in lanes, one lane per member of an enum column.
  * A kind of view like the entry page, kept the same way: per format, a setting

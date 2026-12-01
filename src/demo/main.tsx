@@ -19,7 +19,7 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The demo's entry** (M33 U1, D-413): the app's own screens, hash-routed,
+ * **The demo's entry** (D-413): the app's own screens, hash-routed,
  * over one document opened on start through the store's own `openBytes` — the
  * same engine, the same reconciler and the same refusals as the app, with no
  * file behind it.
@@ -30,14 +30,14 @@ import { Format } from '@/domain/format/format.ts'
  * here reaches `electron/` — and so no model runtime, which only the shell can
  * reach (D-134).
  *
- * **It lives in somebody else's page** (M33 U4): a cross-origin iframe, where
+ * **It lives in somebody else's page**: a cross-origin iframe, where
  * reading `localStorage` can throw. Every read the app makes is guarded, and
  * nothing the demo needs is stored — the document is these bytes, every time.
  */
 
 /**
  * Beside the page, written by `scripts/make-demo-document.mjs` at build time:
- * one document per tour, named by the frame as `?document=custom.emd` (M33 U2),
+ * one document per tour, named by the frame as `?document=custom.emd`,
  * and the ledger's `demo.emd` when nothing is named — U1's page, unchanged.
  * Only a plain name beside the page is taken, never a path or an address.
  */
@@ -87,7 +87,7 @@ let fetched: Uint8Array | undefined
 const ready = openDemoDocument()
 
 /**
- * **The frame's handle on this page** (M33 U2): the tour reopens the bytes to
+ * **The frame's handle on this page**: the tour reopens the bytes to
  * start over, and hears every write so it can tell a visitor that going back to
  * Watch throws theirs away.
  */
@@ -100,7 +100,7 @@ const handle: DemoHandle = {
     // **Through the router, never by writing the hash**: a hash written by hand
     // comes back as a location with the router's `default` key — the very one
     // it started on — so a redirect from the root that was still loading looked
-    // already done, and the demo stayed on a blank root (M33 U2).
+    // already done, and the demo stayed on a blank root.
     goHome?.()
     // A turn for the router to render Home before the document under it changes.
     await new Promise((resolve) => setTimeout(resolve, 0))

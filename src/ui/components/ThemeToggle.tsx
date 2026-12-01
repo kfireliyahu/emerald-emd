@@ -23,7 +23,7 @@ export function ThemeToggle() {
   const index = Math.max(0, OPTIONS.findIndex((option) => option.value === preference))
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
 
-  // **One tab stop, moved by the arrows** (the APG radio group, M54 F5): the
+  // **One tab stop, moved by the arrows** (the APG radio group): the
   // chosen option is the stop, and an arrow chooses the next one and takes focus
   // to it, wrapping at either end.
   const onKeyDown = (event: React.KeyboardEvent): void => {
@@ -44,7 +44,7 @@ export function ThemeToggle() {
       onKeyDown={onKeyDown}
       className="relative inline-flex items-center rounded-control border border-hairline bg-surface"
     >
-      {/* The knob: the chosen option's plane, square, with no shadow (M54 F5).
+      {/* The knob: the chosen option's plane, square, with no shadow.
           It slides by its own width, so it always lands on a button. */}
       <span
         aria-hidden
@@ -83,7 +83,7 @@ export function ThemeToggle() {
  * A compact single-button variant for tight chrome: click to cycle
  * light → dark → system, with the current state shown and announced. It is an
  * icon action (`fc-icon-action`): square, `ink-secondary` at rest, and its hover
- * a `hairline` plane, which shows on the rail's `surface` (M54 F5).
+ * a `hairline` plane, which shows on the rail's `surface`.
  */
 export function ThemeCycleButton() {
   const t = useT()

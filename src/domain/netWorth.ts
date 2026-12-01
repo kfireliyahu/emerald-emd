@@ -1,5 +1,5 @@
 /**
- * Net worth — **one figure, one meaning** (M36 U07).
+ * Net worth — **one figure, one meaning**.
  *
  * Pure functions over plain values, like everything else in `domain/`. Before
  * U07 the app computed this four ways — Home's from the deposits with no
@@ -13,12 +13,12 @@
  *
  * - **In the bank** — the bank accounts' last statements (D-325), plus liquid
  *   money held outside them, less what is only set aside, which is still inside
- *   a statement (M28 F10). A bank account's own cash is inside its statement
- *   while it has one, and counted there and nowhere else (M30 F2).
+ *   a statement. A bank account's own cash is inside its statement
+ *   while it has one, and counted there and nowhere else.
  * - **Held** — liquid money at an account with holdings: reachable, and not
- *   in the bank (M30 F1).
+ *   in the bank.
  * - **Locked** — every holding that is not liquid and not inside a statement: a
- *   fixed deposit, a lock-up at a broker (M30 F6).
+ *   fixed deposit, a lock-up at a broker.
  * - **In funds** — each pension and study fund: **a fund is a holding** (M36
  *   U12, D-389), worth its latest reading like any other, and counted here
  *   rather than in Locked. Before U12 its balance came in beside the holdings,
@@ -26,7 +26,7 @@
  * - **Owed** — each debt's declared `outstanding`, never below zero.
  *
  * A holding is worth its latest reading where it has one and its deposits
- * otherwise (D-186, M36 U05 ruling 1); a debt the document cannot give one
+ * otherwise (D-186 ruling 1); a debt the document cannot give one
  * figure for is **named, not summed** (D-349) — `gaps`.
  *
  * **Negative is a real answer.** Someone six months into a mortgage is worth
@@ -113,9 +113,9 @@ export function netWorthOf(input: NetWorthInput): NetWorth {
   const elsewhere = total((row) => row.isLiquid && !isFund(row) && !input.held.has(row.holdingId) && counted(row))
   const locked = total((row) => !row.isLiquid && !isFund(row) && counted(row))
   const funds = total(isFund)
-  // Set aside is still inside a statement, so it is not outside it (M28 F10) —
+  // Set aside is still inside a statement, so it is not outside it —
   // while there is a statement balance for it to be inside. Without one it is
-  // counted nowhere else, and stays, as a bank account's own cash does (M30 F2).
+  // counted nowhere else, and stays, as a bank account's own cash does.
   const inside = input.hasStatements ? Math.max(0, input.setAside.minor) : 0
   const outside = Math.max(0, elsewhere - inside)
   const inBank = input.statements.minor + outside

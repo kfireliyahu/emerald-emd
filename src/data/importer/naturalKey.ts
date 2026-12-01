@@ -1,7 +1,7 @@
 /**
  * The dedupe key. Importing the same statement twice must produce the same
- * ledger as importing it once — docs/05 lists that as an invariant worth
- * testing, and docs/13 lists it as a thing you cannot skip.
+ * ledger as importing it once — docs/packs/ledger/05 lists that as an invariant worth
+ * testing.
  *
  * Composed per docs/04-data-model.md: transaction date, absolute amount,
  * normalized merchant, installment sequence, and a collision counter.

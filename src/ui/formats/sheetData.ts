@@ -1,4 +1,4 @@
-/** What the format's sheet opens on: the rollup a link asked for, the page sizes, a board's rows, the order rows are sorted in, and the shape being changed beside it. Moved out of screens/FormatRows.tsx (M67 U9, DUP-29); what the sheet reads, and the shape judged, since M67 U18. */
+/** What the format's sheet opens on: the rollup a link asked for, the page sizes, a board's rows, the order rows are sorted in, and the shape being changed beside it. Moved out of screens/FormatRows.tsx (DUP-29); what the sheet reads, and the shape judged, since M67 U18. */
 
 import { countRows, linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts'
 import {
@@ -44,7 +44,7 @@ import type { RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import type { Database } from 'sql.js'
 import { type ShapeFocus } from '@/ui/formats/ShapePanel.tsx'
 
-/** The rollup a dashboard's block asked its format's page to open on (M53 U7), or nothing. */
+/** The rollup a dashboard's block asked its format's page to open on, or nothing. */
 export function rollupAsked(state: unknown): string | undefined {
   if (typeof state !== 'object' || state === null) return undefined
   const rollup = (state as { readonly rollup?: unknown }).rollup
@@ -69,7 +69,7 @@ export function clockNow(): string {
 export const PAGE = 200
 
 /**
- * How many rows a board draws (M27 U3). Higher than the sheet's cap: a board
+ * How many rows a board draws. Higher than the sheet's cap: a board
  * folds no aggregate per row, and a lane cut short is a lane that lies about
  * what is in it — so it says so above the lanes rather than quietly.
  */
@@ -114,7 +114,7 @@ function defaultOrder(declaration: FormatDeclaration): Order | undefined {
 
 /**
  * **The order the table is in: the address's, when it names a column the
- * format has** (M42 F14) — stored or worked out — and the default otherwise:
+ * format has** — stored or worked out — and the default otherwise:
  * a bookmark kept from before a column was renamed sorts by the name, not by id.
  */
 export function sortOf(declaration: FormatDeclaration, order: Order | undefined): Order | undefined {
@@ -125,7 +125,7 @@ export function sortOf(declaration: FormatDeclaration, order: Order | undefined)
 
 /**
  * What the formats screen hands this one when a declaration it read in names a
- * format the document already has (M29 U1): the declaration, to open as a
+ * format the document already has: the declaration, to open as a
  * change. Location state, so nothing about it lives in the document.
  */
 export interface ImportedShape {
@@ -143,7 +143,7 @@ export interface Shaping {
  * **What the format's screen reads** — the rows, their verdicts and totals, the
  * links' labels, the entry page's settings, a board or a list when it is the
  * view, and what the claims and the audit say. The body of the screen's one
- * `useMemo`, keyed there on the document's `revision` (M67 U18, D-725): a
+ * `useMemo`, keyed there on the document's `revision` (D-725): a
  * plain function, not a hook, so the screen still reads its data where it says.
  */
 export function sheetDataOf(
@@ -167,7 +167,7 @@ export function sheetDataOf(
     ...(sort === undefined ? {} : { order: sort.column, descending: sort.descending }),
   }
   const total = countRows(db, declaration, query)
-  // The whole format, whatever the filter holds — a range too (M54 F2): the band's *3 of 5*.
+  // The whole format, whatever the filter holds — a range too: the band's *3 of 5*.
   const entries = countRows(db, declaration, {})
   const rows = listRows(db, declaration, { ...query, limit: PAGE })
   // The worked-out columns of the rows shown, out of the format's view (D-334).
@@ -179,12 +179,12 @@ export function sheetDataOf(
     declarations,
     formats,
     units,
-    // What a new amount starts in when no entry above says (M29 F3, D-344).
+    // What a new amount starts in when no entry above says (D-344).
     currency: documentCurrency(db),
     total,
     entries,
     refusal,
-    // Every row the filter holds, uncapped: what the entry's list reads (M37 U2b).
+    // Every row the filter holds, uncapped: what the entry's list reads.
     query,
     rows: rows.map((row) => ({
       row,
@@ -197,17 +197,17 @@ export function sheetDataOf(
     links: linkChoices(db, declaration, formats),
     // **What the rows this page's links point at are called.** The picker
     // above has had this since U1 and the table never did, so a column of
-    // uuids was the one thing on this screen nobody could read (M22 U1).
+    // uuids was the one thing on this screen nobody could read.
     labels: linkLabels(db, rows, declaration, declarations),
     widths: columnWidths(db, declaration.name),
-    // What this format is read from (M26 U5): its readers live on it, not in
+    // What this format is read from: its readers live on it, not in
     // settings.
     readers: listReaders(db, declaration.name),
-    // How each column is filled in on the entry page (M26 U6).
+    // How each column is filled in on the entry page.
     chosen: entryInputs(db, declaration.name),
-    // The columns its header line takes beyond their type's (M35 U2, D-401).
+    // The columns its header line takes beyond their type's (D-401).
     headers: entryHeaders(db, declaration.name),
-    // What its entry hides, and what a new entry asks for (M53 U2, D-517).
+    // What its entry hides, and what a new entry asks for (D-517).
     hidden: entryHidden(db, declaration.name),
     asked: entryAsked(db, declaration.name),
     // **A text reads as markdown** unless somebody chose (D-401): any value
@@ -230,29 +230,29 @@ export function sheetDataOf(
     // in, over the page of rows (D-402).
     largest: measures.largest,
     oneUnit: measures.oneUnit,
-    // Where each column comes on it, if somebody moved one (M26 F2, D-296).
+    // Where each column comes on it, if somebody moved one (D-296).
     places: entryPlaces(db, declaration.name),
-    // The board, when it is the view (M27 U3, D-301): every row up to its
+    // The board, when it is the view (D-301): every row up to its
     // own cap rather than the sheet's, since a lane is read whole.
     board: board ? boardData(db, declaration, declarations, query) : undefined,
-    // The list, when it is the view (M53 U4, D-519): every row the filter
+    // The list, when it is the view (D-519): every row the filter
     // holds, uncapped, as the list beside an entry reads them.
     list: list
       ? listPicture(db, declaration, declarations, query, viewSettings(db, declaration.name, 'list'), toISODate(today()))
       : undefined,
-    // Whether the tab strip offers a roadmap (M27 U4, D-302): a number to
+    // Whether the tab strip offers a roadmap (D-302): a number to
     // run in, and another format naming this one.
     hasRoadmap:
       roadmapOf(declaration, declarations, (format) => viewSettings(db, format, 'roadmap')) !== undefined,
-    // And a ready view (M27 U5, D-303), when the format declares one.
+    // And a ready view (D-303), when the format declares one.
     hasReady: readyOf(declaration, viewSettings(db, declaration.name, 'ready')) !== undefined,
     // What the identities say across every entry, for the band that names
-    // them (M29 U1) — the same tally the list of formats draws.
+    // them — the same tally the list of formats draws.
     proof:
       declaration.identities.length === 0
         ? undefined
         : joinedTally(db, declaration, formats, units),
-    // What the engine can see is wrong without being asked (M34 U3, D-396).
+    // What the engine can see is wrong without being asked (D-396).
     audit: auditFormat(db, declaration, formats, units),
   }
 }
@@ -263,7 +263,7 @@ export type SheetData = Extract<ReturnType<typeof sheetDataOf>, { readonly decla
 /**
  * **The changed shape, judged on every keystroke** as a new format's is, and
  * the plan asked for only once it is a declaration the document would accept.
- * The body of the screen's `useMemo` (M67 U18).
+ * The body of the screen's `useMemo`.
  */
 export function shapedOf(
   db: Database,

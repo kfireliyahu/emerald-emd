@@ -7,7 +7,7 @@ import { applyFinds, foundByText, parseFoundBy, planFinds, type Finder, type Fou
 import { Format } from './format.ts'
 
 /**
- * A link found by a date (M29 F8, D-350): the sentence, the declaration's
+ * A link found by a date (D-350): the sentence, the declaration's
  * checks, and the rule on a write — synthetic days and slips, never real ones.
  */
 

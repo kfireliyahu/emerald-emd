@@ -3,7 +3,7 @@ import type { Database } from 'sql.js'
 import { syncDiscoveredPayments } from './debtRepository.ts'
 
 /**
- * **What a written payslip sets off** (M36 U01): the payments its lines make
+ * **What a written payslip sets off**: the payments its lines make
  * on the debts they repay — an idempotent upsert, so a slip with nothing linked
  * costs a query and changes nothing, and a corrected or deleted slip moves its
  * payment rather than adding a second one.

@@ -1,6 +1,5 @@
 /**
- * **The frame wears the host's colours and type, and keeps Emerald's meaning**
- * (M41 F1, D-445).
+ * **The frame wears the host's colours and type, and keeps Emerald's meaning** (D-445).
  *
  * A host that draws MCP Apps hands the view its look in `hostContext` — at
  * `ui/initialize` and again in `ui/notifications/host-context-changed`, which
@@ -19,7 +18,7 @@
  * host's accent, ring or status colours never replace them. Every token the
  * host leaves out keeps Emerald's value for the theme the host named (or the
  * system's, when it names none). The page under all of it is the host's in
- * every case (M41 F4): `frame.css` paints none.
+ * every case: `frame.css` paints none.
  */
 
 /** The context fields this frame reads, as MCP Apps (2026-01-26) names them. */
@@ -294,7 +293,7 @@ export function describeApplied(applied: Applied): string {
 }
 
 /**
- * **What the host handed in `hostContext`, said in its log** (M41 F4), so a
+ * **What the host handed in `hostContext`, said in its log**, so a
  * host this machine cannot open is measured by the person who can: the theme,
  * every style variable's name, the colour each one Emerald reads resolves to
  * on this page, whether fonts came, and how many `--vscode-*` variables VS

@@ -26,21 +26,21 @@ import {
 import { rowAt } from './rail.ts'
 
 /**
- * **Emerald's page** (M33 U8, D-459): `demo-page.html`, which the demo build
+ * **Emerald's page** (D-459): `demo-page.html`, which the demo build
  * writes as `dist-demo/index.html` — the root of the folder Pages serves and
  * getemerald.dev points at. The four tours are the frame beside it,
- * `tour.html`, embedded by its own contract (M33 U4: `?tour=` and
+ * `tour.html`, embedded by its own contract (`?tour=` and
  * `?autoplay=1`, no referrer, an empty allow list), and nothing on this page
  * explains the engine: the frames' captions do the talking.
  *
- * The page is laid out as a report (M64 F71, D-643, after the app's D-614 and
+ * The page is laid out as a report (D-643, after the app's D-614 and
  * D-615): an index of words down the start side, the section you are reading
  * marked in it; the answer to "what is it" first, at the display step; then one
  * sheet a section, its question small, its answer as the heading, what backs it
  * beside them and the evidence (a tour, the screens, a diagram) across the whole
  * width beneath. Below 960 px the index is a bar across the top.
  *
- * **The words are `copy/<language>.ts`** (M33 F9): the markup names keys, and
+ * **The words are `copy/<language>.ts`**: the markup names keys, and
  * `fill` puts the words in, in the language `pickLanguage` chose.
  *
  * Nothing leaves the page but the frames' requests to the folder it is served
@@ -86,7 +86,7 @@ if (languages && LANGUAGES.length > 1) {
   }
 }
 
-// The theme: three states, as the app's (M54 F8, D-531, rule *The theme is applied
+// The theme: three states, as the app's (D-531, rule *The theme is applied
 // before first paint*) — system, the default, then light and dark, a press moving
 // to the next and keeping it under the key the app keeps its own (`fc-theme`), so
 // a press can always come back to following the machine. The icon is the state it
@@ -147,9 +147,9 @@ if (gem) {
 const claim = document.getElementById('claim')
 if (claim) mountClaim(claim, copy.engine.claim)
 
-// The inbox across projects, playing itself (M33 F11), and its
+// The inbox across projects, playing itself, and its
 // recording beside it once there is one: never a file the page does not have.
-// The ledger's screens as a reel (M33 F12).
+// The ledger's screens as a reel.
 const shots = document.getElementById('shots')
 if (shots) mountReel(shots, copy.shots)
 
@@ -162,7 +162,7 @@ if (recording && DEVELOPMENT_RECORDING !== '') {
   video.height = 1080
 }
 
-// The project inside Claude (M56 U6): a clip's figure only once its file is
+// The project inside Claude: a clip's figure only once its file is
 // named, and the slot only once one is.
 const insideClaude = document.getElementById('inside-claude')
 if (insideClaude) {
@@ -178,7 +178,7 @@ if (insideClaude) {
 // app with a tour running in it, and four of them share this page's process,
 // so a frame is loaded when it comes within half a window of the view and let
 // go when it leaves it. Loaded is not playing: the frame holds its first step
-// until it is seen and pauses while it is not (M42 F1, D-496, `seen.ts`), so a
+// until it is seen and pauses while it is not (D-496, `seen.ts`), so a
 // tour scrolled down to starts at its beginning, one scrolled past a little
 // goes on where it stopped, and one let go starts again, as it would at the loop.
 const frames = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-tour]')]
@@ -207,7 +207,7 @@ const nearby = new IntersectionObserver(
   { rootMargin: '50% 0px 50% 0px' },
 )
 // A frame away from the view is empty, and an empty frame is no stop for Tab
-// nor anything a screen reader finds (M54 F8): the markup starts each one so.
+// nor anything a screen reader finds: the markup starts each one so.
 function reach(frame: HTMLIFrameElement, loaded: boolean): void {
   frame.tabIndex = loaded ? 0 : -1
   if (loaded) frame.removeAttribute('aria-hidden')
@@ -228,7 +228,7 @@ window.addEventListener('message', (event) => {
   publish()
 })
 
-// The index: one row per section, named by the copy, in words (M64 F71, D-643), as the
+// The index: one row per section, named by the copy, in words (D-643), as the
 // app's rail is since D-615, which lists places in words and marks the one you are on in
 // semibold ink with a 6px accent square at the row's end. Below 960 px the rail is a bar
 // whose middle names the section you are in and opens the same list in place.
@@ -355,7 +355,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-installe
   if (shown) shown.textContent = file
 }
 
-// The page's one primary at the ways in (M54 F8, D-531): the desktop app's download
+// The page's one primary at the ways in (D-531): the desktop app's download
 // for the machine reading the page, filled; the other ways stay equal cards. What
 // the browser says it runs on is all it asks, and nothing leaves the page. A Mac is
 // taken for Apple silicon, which every Mac since 2020 is; the Intel card stays beside

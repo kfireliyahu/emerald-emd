@@ -21,7 +21,7 @@ import type { Translate } from '@/i18n/current.ts'
 import { summableColumns } from './dashboard.ts'
 import { Format } from '@/domain/format/format.ts'
 
-/** The refusals say their words with a `t` (M64 F36); left out, English — what a conversation reads. */
+/** The refusals say their words with a `t`; left out, English — what a conversation reads. */
 const english: Translate = (key, parts) => translate('en', key, parts)
 
 /**
@@ -87,7 +87,7 @@ export function viewBlock(made: ViewMade): DashboardBlock {
 export function makeView(db: Database, blocks: readonly DashboardBlock[], made: ViewMade, place = true): void {
   inTransaction(db, () => {
     saveView(db, { format: made.format, name: made.name, kind: made.kind, address: made.address })
-    // Made from a format's + (M55 U3), it is saved and placed nowhere.
+    // Made from a format's +, it is saved and placed nowhere.
     if (place) setDashboardBlocks(db, made.dashboard, [...blocks, viewBlock(made)])
   })
 }

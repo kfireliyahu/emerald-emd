@@ -1,7 +1,7 @@
 import { COLUMN_TYPES, type ColumnType } from './declaration.ts'
 
 /**
- * **What each of the types is, in words a person can read** — M20 U3.
+ * **What each of the types is, in words a person can read**.
  *
  * The bar for this unit was *something to help the user feel like he
  * knows what he's doing*, and a `<select>` reading `text integer real date
@@ -32,7 +32,7 @@ import { COLUMN_TYPES, type ColumnType } from './declaration.ts'
  */
 interface TypeWords {
   /**
-   * What a screen calls the type (M55 U8, D-539) — the maintainer's pick of
+   * What a screen calls the type (D-539) — the maintainer's pick of
    * three drafts. Shown, never stored: the declaration keeps the word.
    */
   readonly shown: string

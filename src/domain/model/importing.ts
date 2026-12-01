@@ -182,7 +182,7 @@ export interface DraftTransaction {
   readonly sourceRowRef: string
   /**
    * The holding the row's cash turns into inside its account, and how much of
-   * it in millionths (M30 U2) — carried to the transaction as written.
+   * it in millionths — carried to the transaction as written.
    */
   readonly holdingId?: string | undefined
   readonly quantityMicro?: number | undefined
@@ -202,7 +202,7 @@ export interface RowError {
  * `DUPLICATE_SIMILAR` and `UPDATED` are declared but not yet produced: both
  * need a second, amount-free key to match on, and docs/04 puts the amount
  * *inside* the natural key, so an amended row currently reads as new. The
- * tension is recorded in docs/08. They are in the type because the review
+ * tension is recorded in docs/packs/ledger/08. They are in the type because the review
  * screen's status filter and the schema's CHECK both have to know the full set
  * before the classifier does.
  */

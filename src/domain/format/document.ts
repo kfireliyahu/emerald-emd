@@ -129,27 +129,27 @@ export interface FormatContent {
 export interface DocumentContent {
   readonly units: UnitTable
   readonly formats: readonly FormatContent[]
-  /** Which rows are a pack's, and which a person removed (M24 U12, D-264). */
+  /** Which rows are a pack's, and which a person removed (D-264). */
   readonly seeds?: readonly SeedRecord[]
-  /** How wide a person made a sheet's columns (M26 U2, D-289). */
+  /** How wide a person made a sheet's columns (D-289). */
   readonly widths?: readonly ColumnWidth[]
-  /** Where a person moved the bubbles on the connections canvas (M26 U4, D-291). */
+  /** Where a person moved the bubbles on the connections canvas (D-291). */
   readonly places?: readonly GraphPlace[]
-  /** What each view keeps per column — how an entry shows each (M26 U6, D-294; D-402). */
+  /** What each view keeps per column — how an entry shows each (D-294, D-402). */
   readonly views?: readonly ViewSetting[]
-  /** A format's filter, order, columns and kind under a name (M53 U5, D-514, D-520). */
+  /** A format's filter, order, columns and kind under a name (D-514, D-520). */
   readonly saved?: readonly SavedView[]
-  /** Each dashboard's blocks, in order — a format's and the document's (M53 U7, D-521). */
+  /** Each dashboard's blocks, in order — a format's and the document's (D-521). */
   readonly dashboards?: readonly DashboardBlock[]
-  /** The currency a new money figure is in until a row says otherwise (M29 F3, D-344). */
+  /** The currency a new money figure is in until a row says otherwise (D-344). */
   readonly currency?: string | undefined
-  /** The day a week starts on, `sunday`, when the document chose one (M53 F6, D-528). */
+  /** The day a week starts on, `sunday`, when the document chose one (D-528). */
   readonly weekStart?: string | undefined
-  /** What was read in, and which rows each read wrote (M38 U3, D-408). */
+  /** What was read in, and which rows each read wrote (D-408). */
   readonly readings?: readonly IntakeContent[]
-  /** The names a person gave readers (M26 F1). */
+  /** The names a person gave readers. */
   readonly readerNames?: readonly ReaderNameRecord[]
-  /** The day each format last changed, `YYYY-MM-DD`, for those that carry a mark (M47 U5, D-462). */
+  /** The day each format last changed, `YYYY-MM-DD`, for those that carry a mark (D-462). */
   readonly changed?: ReadonlyMap<string, string>
 }
 
@@ -256,7 +256,7 @@ export interface ParsedRow {
   readonly cells: Readonly<Record<string, StoredValue>>
   /**
    * Link column name → the *name* of the row it points at, or for a `links`
-   * column the names of every row it lists, in order (M27 U2, D-300).
+   * column the names of every row it lists, in order (D-300).
    */
   readonly links: Readonly<Record<string, string | readonly string[]>>
 }
@@ -279,7 +279,7 @@ export interface ParsedDocument {
   readonly weekStart: string | undefined
   readonly readings: readonly ReadingRecord[]
   readonly readerNames: readonly ReaderNameRecord[]
-  /** Format name to the day it last changed (M47 U5, D-462); a format the text gives none is absent. */
+  /** Format name to the day it last changed (D-462); a format the text gives none is absent. */
   readonly changed: ReadonlyMap<string, string>
 }
 
@@ -301,12 +301,12 @@ const GRAPH_PART = 'graph.md'
 /** What the document's own settings are called, when it has one — its currency (D-344) and week start (D-528). */
 const SETTINGS_PART = 'settings.md'
 
-/** What the record of what was read in is called, when anything was (M38 U3, D-408). */
+/** What the record of what was read in is called, when anything was (D-408). */
 const READINGS_PART = 'readings.md'
 
 /**
  * What the record of when each format last changed is called, when any carries
- * a mark (M47 U5, D-462). Its own part rather than a line in each format's, so
+ * a mark (D-462). Its own part rather than a line in each format's, so
  * a build that predates it reads the document and only loses the dates.
  */
 export const CHANGED_PART = 'changed.md'
@@ -382,9 +382,9 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
       Format.of(declaration)?.column(each.column) ??
       (worked && each.view === 'entry' ? { type: 'percent' as const } : undefined)
     if (column === undefined) return []
-    // A board's words are kept as they are (M27 U3, D-301): one that names a
+    // A board's words are kept as they are (D-301): one that names a
     // column no longer an enum falls back when it is drawn, as an input does.
-    // So are a roadmap's and a page's (M27 U4, D-302) — and they must not fall
+    // So are a roadmap's and a page's (D-302) — and they must not fall
     // through to the entry's reading, where `line` is an input and `order` is
     // nothing, which once dropped every word but `line` on a save.
     if (each.view !== 'entry') return isViewSetting(each.view, each.setting) ? [each] : []
@@ -421,7 +421,7 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
     parts.push({ name: SETTINGS_PART, text: writeSettings({ currency: content.currency, weekStart: content.weekStart }) })
   }
 
-  // **What was read in** (M38 U3, D-408) — once the text could not carry it, a
+  // **What was read in** (D-408) — once the text could not carry it, a
   // read into a text document could not be saved at all. Each row a reading
   // wrote by its name and place, since the text holds no ids; a row deleted
   // since has no line, and is no row of the reading.
@@ -446,7 +446,7 @@ export function writeDocument(content: DocumentContent): Result<readonly Documen
     parts.push({ name: READINGS_PART, text: writeReadings(records, content.readerNames ?? []) })
   }
 
-  // **When each format last changed** (M47 U5, D-462) — a day, not an instant,
+  // **When each format last changed** (D-462) — a day, not an instant,
   // so two writes to one format on one day are one line's diff, and only the
   // formats this document still declares.
   const marked = [...(content.changed ?? [])].filter(([name]) =>
@@ -501,7 +501,7 @@ export function parsedRowRefs(format: Format, rows: readonly ParsedRow[]): reado
 /**
  * Text back into a document's declared half, or one sentence saying why not.
  *
- * **Every declaration is parsed before any is checked** (M29 F1, D-336). A
+ * **Every declaration is parsed before any is checked** (D-336). A
  * link is checked against the format it points at and an aggregate against the
  * format it folds, and the two point opposite ways: `shift.person` names
  * `person` while `person.total_hours` folds `shift`. A reader that checked
@@ -881,7 +881,7 @@ function writeRow(
     const cell = row.cells[column.name]
     if (cell === null || cell === undefined) continue
 
-    // **Several names, as a JSON list** (M27 U2, D-300): `blocks: ["M27 U1",
+    // **Several names, as a JSON list** (D-300): `blocks: ["M27 U1",
     // "M27 U3"]`. A list rather than names split on a comma, because a name
     // may hold a comma and the text has to give back exactly what it was
     // given. An empty list is no line, as an empty link is.
@@ -903,7 +903,7 @@ function writeRow(
       body.push(`${column.name}: ${JSON.stringify(names)}`)
       continue
     }
-    // **Several of a list, as a JSON list of its members** (M34 U5, D-398):
+    // **Several of a list, as a JSON list of its members** (D-398):
     // `tags: ["vegan", "quick"]`, written the way a `links` list is and for its
     // reason — a member may hold a comma. An empty list is no line.
     if (column.type === 'enums') {
@@ -937,7 +937,7 @@ function writeRow(
       continue
     }
 
-    // The figure, not the integer it is stored as (M24 U6, D-257): the text is
+    // The figure, not the integer it is stored as (D-257): the text is
     // read back through the same coercion a tool uses, which takes a figure.
     if (column.type === 'decimal' && typeof cell === 'number') {
       body.push(`${column.name}: ${formatDecimal(cell, column.scale ?? 0)}`)
@@ -1286,12 +1286,12 @@ function readSeeds(text: string): Result<readonly SeedRecord[], string> {
  * that view keeps per column (D-294) — `### recipe entry` and `method: markdown`
  * — all in name order. A format name has no space in it, so the word after one
  * is the view's. Then each saved view as a block of its own under `### recipe
- * saved` — its `name`, `kind` and `address` (M53 U5, D-520) — in name order.
- * Then each dashboard's blocks in its order (M53 U7, D-521), the document's
+ * saved` — its `name`, `kind` and `address` (D-520) — in name order.
+ * Then each dashboard's blocks in its order (D-521), the document's
  * first under `### Document dashboard` — a capital no format's name has — and
  * each format's under `### recipe dashboard`: `kind`, `name`, the `format` it
  * reads on the document's, a headline total's `sum` and `address`, and the
- * block's `width` and `height` when it was given a size (M53 F4, D-527).
+ * block's `width` and `height` when it was given a size (D-527).
  */
 export function writeWidths(
   widths: readonly ColumnWidth[],
@@ -1329,7 +1329,7 @@ export function writeWidths(
         `name: ${writeScalar(each.name)}`,
         `kind: ${each.kind}`,
         ...(each.address === '' ? [] : [`address: ${writeScalar(each.address)}`]),
-        // The format's default input view (M55 U2, D-536); every other view says nothing.
+        // The format's default input view (D-536); every other view says nothing.
         ...(each.isDefault === true ? ['default: true'] : []),
       ]),
     ...[...dashboards]
@@ -1443,7 +1443,7 @@ export function readViews(
 /**
  * One `### format dashboard` block back into a dashboard's block (M53 U7,
  * D-521): a `kind` and a `name`, the `format` it reads on the document's, a
- * headline total's `sum` and `address`, and its `width` and `height` (M53 F4).
+ * headline total's `sum` and `address`, and its `width` and `height`.
  */
 function readBlock(dashboard: string | undefined, cells: ReadonlyMap<string, string>, line: number): Result<DashboardBlock, string> {
   const at = `Line ${String(line)}: a block on ${dashboard ?? 'the document'}’s dashboard`
@@ -1497,7 +1497,7 @@ function readSaved(format: string, cells: ReadonlyMap<string, string>, line: num
   if (refusal !== undefined) return err(`${at}: ${refusal}`)
   const kind = cells.get('kind') ?? ''
   if (!isSavedKind(kind)) return err(`${at} opens as ${SAVED_KINDS.join(', ')}, and ${kind === '' ? 'it names none' : kind} is not one.`)
-  // The format's default input view (M55 U2, D-536): `default: true`, on an input view alone.
+  // The format's default input view (D-536): `default: true`, on an input view alone.
   const mark = cells.get('default')
   if (mark !== undefined && mark !== 'true' && mark !== 'false') return err(`${at}: default is true or false, and ${mark} is neither.`)
   if (mark === 'true' && kind !== 'input') return err(`${at}: only an input view is a format’s default.`)
@@ -1505,7 +1505,7 @@ function readSaved(format: string, cells: ReadonlyMap<string, string>, line: num
 }
 
 /**
- * What was read in (M38 U3, D-408): one block per reading — headed by the file,
+ * What was read in (D-408): one block per reading — headed by the file,
  * in the order format, file, moment — with its mapping and the rows it wrote,
  * then one block per name a person gave a reader. The mapping and the rows are
  * JSON on one line each: bookkeeping a person rarely reads, kept exact.
@@ -1735,7 +1735,7 @@ export function readSettings(text: string): Result<DocumentSettings, string> {
   return ok({ ...(currency === undefined ? {} : { currency }), ...(weekStart === undefined ? {} : { weekStart }) })
 }
 
-/** When each format last changed (M47 U5, D-462): one `name: YYYY-MM-DD` line per format, in name order. */
+/** When each format last changed (D-462): one `name: YYYY-MM-DD` line per format, in name order. */
 function writeChanged(changed: ReadonlyMap<string, string>): string {
   const lines = [...changed].sort(([a], [b]) => compareText(a, b)).map(([name, day]) => `${name}: ${day}`)
   return ['---', 'emerald: changed', '---', '', ...lines, ''].join('\n')

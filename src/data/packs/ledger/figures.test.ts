@@ -27,7 +27,7 @@ import { installLedgerPack } from './pack.ts'
 import { createLedgerDatabase } from './testing.ts'
 
 /**
- * **The ledger reads the figures it declares** (M36 U03) — pinned before and
+ * **The ledger reads the figures it declares** — pinned before and
  * after. Every figure here is what the ledger's own TypeScript sums said on this
  * synthetic document before they were deleted; the declared totals and worked-out
  * columns that replaced them must say the same, to the agora.
@@ -169,7 +169,7 @@ describe('a payslip’s figures', () => {
     const types = listDeductionTypes(db)
     expect(reconciliationDelta(entry, types)).toEqual(ils(65_000))
     expect(payrollSavings(entry, types)).toEqual({ employee: ils(85_000), employer: ils(140_000), total: ils(225_000) })
-    // M36 U04: the employer's side and the tax, now that a total can say
+    // the employer's side and the tax, now that a total can say
     // `is not empty` and `is one of` — read, and the same as the sums.
     expect(entry.figures).toMatchObject({ employerPaid: ils(140_000), tax: ils(150_000), compensation: ils(1_140_000) })
     expect(entry.figures?.taxRate).toBeCloseTo(0.15, 12)

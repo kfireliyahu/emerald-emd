@@ -28,7 +28,7 @@ const MAX_BAR = 24
 const NAME_GAP = 13
 
 /**
- * **The general chart** (M53 U6, D-516): labels along the bottom, one or more
+ * **The general chart** (D-516): labels along the bottom, one or more
  * series of figures, bars or a line — hand-rolled SVG in the theme's tokens,
  * so it is right in the light and the dark alike.
  *
@@ -36,7 +36,7 @@ const NAME_GAP = 13
  * and no gridlines; a line 1.5pt with no fill and no marker but the column
  * under the pointer; drawn once on first appearance and never again.
  *
- * **Every bar carries its figure** (M54 F3, *Charts are ink, labelled
+ * **Every bar carries its figure** (*Charts are ink, labelled
  * directly*): across its top when it fits, stood on its end when the bar is
  * too narrow for that, and where not even that fits the figures are said in
  * text beneath. **Several series are named where they are drawn** — a line's
@@ -103,7 +103,7 @@ export function Chart({
   const gap = bar > 4 ? 1 : 0
   const barX = (index: number, which: number): number => center(index) - (bar * count) / 2 + which * bar
 
-  // **Every bar's figure** (M54 F3): across its top when every one fits that
+  // **Every bar's figure**: across its top when every one fits that
   // way, stood on its end when the bars are too narrow for that but wide enough
   // for a line of type; otherwise none, and the figures are said beneath.
   const barTexts = drawn.map((row) => row.map((value) => (value === undefined ? undefined : shortText(value, axis))))
@@ -160,9 +160,9 @@ export function Chart({
     row[index] !== undefined && row[index - 1] === undefined && row[index + 1] === undefined
 
   return (
-    // Time runs left to right in either language (M60 U3, D-586).
+    // Time runs left to right in either language (D-586).
     <figure className="m-0" dir="ltr">
-      {/* **A tooltip and the keyboard on every chart** (M64 U4, D-614): the
+      {/* **A tooltip and the keyboard on every chart** (D-614): the
           chart is one stop, ← → move the readout along its labels as the
           pointer does, Escape clears it. */}
       <div
@@ -345,7 +345,7 @@ export function Chart({
         </ul>
       )}
 
-      {/* **Its figures, in text** (M54 F3, *Every chart has its numbers*): a
+      {/* **Its figures, in text** (*Every chart has its numbers*): a
           series a row, named beside its dot, the months across — visible
           whenever the picture does not say every figure, and a screen
           reader's always. */}

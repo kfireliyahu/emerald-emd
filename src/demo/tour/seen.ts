@@ -1,5 +1,5 @@
 /**
- * **Whether the frame is seen** (M42 F1, D-496): a third of it in the view
+ * **Whether the frame is seen** (D-496): a third of it in the view
  * of the page it is embedded in, and that page's tab showing. An
  * `IntersectionObserver` with no root measures against the top page's
  * viewport even from inside a frame on another origin, so the frame knows it

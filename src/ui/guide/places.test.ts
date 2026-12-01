@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { PACKS } from '@/data/packs/packs.ts'
 
 /**
- * **A place is a named anchor, and this keeps it honest** (M28 U9, S4).
+ * **A place is a named anchor, and this keeps it honest** (S4).
  *
  * Each screen marks the places a guide points at — `data-guide="plan.split"`,
  * or a section's `guide` prop — and every step a pack declares must name one

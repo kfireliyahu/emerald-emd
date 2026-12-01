@@ -115,7 +115,7 @@ import { FormatRowsPanel } from '../formats/FormatRowsPanel.tsx'
 import { useUndoKey } from '@/ui/hooks/useUndoKey.ts'
 
 /**
- * **A format's rows, on the format's own screen** — M20 U1
+ * **A format's rows, on the format's own screen**
  * ([D-227](../../../docs/09-decision-log.md)).
  *
  * This is the hole D-227 named, filled. M19 built an engine that could declare a
@@ -164,7 +164,7 @@ import { useUndoKey } from '@/ui/hooks/useUndoKey.ts'
  * There is no declaration panel and no separate edit. A column's header opens
  * its name, type and checks beside the sheet (in the side panel since M64 U13); the `+` after the last header adds
  * one; the band under the toolbar, *What has to add up*, opens the identities
- * (M29 U1, D-331 — it was a small `=` icon). Each is `ShapePanel`, which says what
+ * (D-331 — it was a small `=` icon). Each is `ShapePanel`, which says what
  * saving would do to the entries already here before anything is written, and
  * saves through the same `adoptFormat` a new format and the tools use — with a
  * rename passed as one, so a column keeps its values under its new name.
@@ -191,28 +191,28 @@ export function FormatRows({
   const revision = useDocumentStore((state) => state.revision)
   const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
-  // Drawn where nothing is written — the MCP App's frame (M41 U2) — or not.
+  // Drawn where nothing is written — the MCP App's frame — or not.
   const readOnly = useContext(ReadOnly)
 
   // What has been typed on an entry page and not written, by the entry it is for.
   const [typed, setTyped] = useState<{ readonly key: string; readonly draft: RowDraft } | undefined>()
-  // **The filter is the address's** (M44 U6, U7): `?state=open&search=bidi`,
+  // **The filter is the address's**: `?state=open&search=bidi`,
   // so back, a reload and a bookmark keep it, and the frame opens on it.
-  // The sort rides there too (M42 F14): the table and an entry are two routes,
+  // The sort rides there too: the table and an entry are two routes,
   // and this screen is drawn afresh between them.
   const { filter, address, set: setFilter, clear: clearFilter, columns, setColumns, order, setOrder } = useAddressFilter()
   const search = filter.search ?? ''
   const filtered = isFiltered(filter)
-  // What the address holds, saved under a name from the FilterBand (M53 U5, D-520).
+  // What the address holds, saved under a name from the FilterBand (D-520).
   const saving = useSaving(name, board ? 'board' : list ? 'list' : 'table')
-  // The format's saved views, each a tab; the one the address is, current (M54 F2).
+  // The format's saved views, each a tab; the one the address is, current.
   const saved = useSavedViews(name)
   const savedHere = dashboard || input || entry !== undefined ? undefined : saving?.current
   // The rows, or one of the format's rollups by name (M25 E2, D-271).
-  // A dashboard's rollup block opens its format on that rollup (M53 U7).
+  // A dashboard's rollup block opens its format on that rollup.
   const opening = useLocation().state as unknown
   const [view, setView] = useState<string | undefined>(() => rollupAsked(opening))
-  // **A row deleted at once, with its Undo** (M64 U13, D-625): kept beyond this
+  // **A row deleted at once, with its Undo** (D-625): kept beyond this
   // route, since deleting the last entry a filter holds goes back to the table.
   const t = useT()
   const dates = useDates()
@@ -221,27 +221,27 @@ export function FormatRows({
   const takeDeleted = useJustDeleted((state) => state.take)
   // A rule set's dry run, shown before it writes (M25 E4, D-273).
   const [applying, setApplying] = useState<RuleSetPlan | undefined>(undefined)
-  // What is typed or pasted at the foot and not written yet (M26 U2).
+  // What is typed or pasted at the foot and not written yet.
   const [foot, setFoot] = useState<FootState>(EMPTY_FOOT)
   // The drafts a write last took. Enter writes a row and moves down, and the
   // move is a blur that asks again from the same render — so the second ask
   // sees the very array the first one wrote, and is not a second insert.
   const spent = useRef<readonly RowDraft[] | undefined>(undefined)
 
-  // The format's shape, being changed beside the sheet (M26 U3), or nothing.
+  // The format's shape, being changed beside the sheet, or nothing.
   const [shaping, setShaping] = useState<Shaping | undefined>(undefined)
-  // What the last card moved on the board was refused with (M27 U3) — or the
-  // last tick, or row added in place, on the list (M53 U4).
+  // What the last card moved on the board was refused with — or the
+  // last tick, or row added in place, on the list.
   const [moveRefusal, setMoveRefusal] = useState<string | undefined>(undefined)
   // A write the checks passed and the document still refused — said on the
-  // page that asked for it, never swallowed (M29 F2, D-343).
+  // page that asked for it, never swallowed (D-343).
   const [failure, setFailure] = useState<string | undefined>(undefined)
-  // **A field left with a value the format refused** (M35 U2, D-401): which
+  // **A field left with a value the format refused** (D-401): which
   // field, and the sentence — said there, and nothing written.
   const [refused, setRefused] = useState<readonly { readonly column: string; readonly text: string }[] | undefined>()
   // When this entry was last written from here, as the bar says it.
   const [written, setWritten] = useState<string | undefined>(undefined)
-  // A view or a chart being made from the format's + (M55 U3, D-535), saved without a block.
+  // A view or a chart being made from the format's + (D-535), saved without a block.
   const [making, setMaking] = useState<ViewMaking | ChartMaking | undefined>(undefined)
   useEffect(() => {
     setRefused(undefined)
@@ -264,14 +264,14 @@ export function FormatRows({
    * back does not open it a second time.
    */
   const location = useLocation()
-  // **Which view an entry was opened from** (M53 U5, carried from U3): its
+  // **Which view an entry was opened from** (carried from U3): its
   // back link names that view and goes to it — `← List` from the list — and
   // every step between entries keeps it. Absent is the table. A dashboard's
-  // row opens its entry with `← Dashboard` (M53 F5); a view opened from a
+  // row opens its entry with `← Dashboard`; a view opened from a
   // dashboard keeps that for its own band, and hands it to no entry.
   const came = entryCame(location.state)
   const along = came === undefined || (came.from === 'dashboard' && entry === undefined) ? {} : { state: came }
-  // **A view opened from a dashboard's block** (M53 U7): its band says
+  // **A view opened from a dashboard's block**: its band says
   // `← Dashboard` and goes back there; a rollup's block opens its tab.
   const fromDashboard = dashboardBack(location.state)
   useEffect(() => {
@@ -288,7 +288,7 @@ export function FormatRows({
 
 
   /**
-   * **Undo puts the row back as it was** (M64 U13, D-625): its id and every
+   * **Undo puts the row back as it was** (D-625): its id and every
    * cell, written by the same `insertRows` a row is added by — so what linked
    * to it before links to it again. On its entry's page, the entry comes back.
    */
@@ -320,7 +320,7 @@ export function FormatRows({
   )
 
   /**
-   * **The entry the route names** (M26 U6), as a draft (`entryEditingOf`): an
+   * **The entry the route names**, as a draft (`entryEditingOf`): an
    * id this format has no row for is `MISSING`, and the page goes back to the sheet.
    */
   const editing = useMemo(
@@ -341,14 +341,14 @@ export function FormatRows({
   )
 
   /**
-   * **The entry's list** (M37 U2b, D-475 2B): every row the pager walks — the
+   * **The entry's list** (D-475 2B): every row the pager walks — the
    * address's filter in the Table's order, uncapped — as the list draws them.
    * Read once per change of the rows, not of the entry: paging reads nothing.
    */
   const onEntry = entry !== undefined && entry !== NEW_ENTRY
   const listHidden = useEntryListHidden()
-  // A new entry keeps the list beside it too (M53 U3), with its draft as a row.
-  // **It is the list view, narrow** (M53 U4, D-519): the same groups and ticks.
+  // A new entry keeps the list beside it too, with its draft as a row.
+  // **It is the list view, narrow** (D-519): the same groups and ticks.
   const pictured = useMemo(() => {
     if ((entry === undefined && !input) || db === undefined || data === undefined || data.declaration === undefined) return undefined
     return listPicture(
@@ -408,12 +408,12 @@ export function FormatRows({
   const declaration = data.declaration
   // A pack's format is read here and written only through the pack (M25 E5,
   // D-269): no add, no edit, no remove, and the sentence saying where instead.
-  // A copy nothing is saved from is locked the same way (M41 U2), and says
+  // A copy nothing is saved from is locked the same way, and says
   // so once, at the top of the frame, rather than here.
-  // Said to a person: where, never which tool (M54 F2).
+  // Said to a person: where, never which tool.
   const locked = rowWriteRefusalOnScreen(Format.of(declaration)) ?? readOnly
   /**
-   * **Delete deletes, at once** (M64 U13, D-625, after D-617): the row is read
+   * **Delete deletes, at once** (D-625, after D-617): the row is read
    * whole first, so its Undo can put it back, and the note says its name. A row
    * another entry links to is refused, as `delete_format_rows` refuses it (D-300),
    * and the refusal opens at the button that asked, naming what links to it.
@@ -445,20 +445,20 @@ export function FormatRows({
     )
 
   // **Add opens the format's default input view** where there is one — Add,
-  // the list's + and quick add alike — and entry/new where there is none (M55 U3, D-533).
+  // the list's + and quick add alike — and entry/new where there is none (D-533).
   const defaultInput = saved.find((each) => each.kind === INPUT_KIND && each.isDefault === true)
   const addPath =
     (defaultInput === undefined ? entryPath(declaration.name, NEW_ENTRY) : inputPath(declaration.name, defaultInput.name)) + address
-  // **Quick add asks its fields** in its order (M55 U4, D-535); without one, the title alone.
+  // **Quick add asks its fields** in its order (D-535); without one, the title alone.
   const quickAsked = defaultInput === undefined ? [] : inputShapeOf(defaultInput.address, declaration.name).fields
-  // **A link field makes what is missing in place** (M55 U6, D-550).
+  // **A link field makes what is missing in place** (D-550).
   const targetOf = (name: string): FormatDeclaration | undefined => data.declarations.find((each) => each.name === name)
   const linkMaker: LinkMaker | undefined =
     locked !== undefined ? undefined : linkMakerOf(db, data.declarations, data.units, mutate)
   // A view named by a rollup the format no longer declares falls back to the rows.
   const shownRollup =
     !board && !dashboard && (declaration.rollups ?? []).some((each) => each.name === view) ? view : undefined
-  // Every format with an enum has a board (M27 U3, D-301).
+  // Every format with an enum has a board (D-301).
   const enums = declaration.columns.filter((each) => each.type === 'enum')
   const hasBoard = enums.length > 0
 
@@ -468,7 +468,7 @@ export function FormatRows({
   }
 
   /**
-   * **A card moved to another lane** (M27 U3): one column of one row changed,
+   * **A card moved to another lane**: one column of one row changed,
    * judged by what `update_format_rows` judges it by — the rules, the links,
    * the row's constraints and its unique columns, on the row as it would
    * stand — and written by the same `updateRow`.
@@ -498,7 +498,7 @@ export function FormatRows({
   }
 
   /**
-   * **A tick on the list** (M53 U4, D-519): the column that ticks a row set to
+   * **A tick on the list** (D-519): the column that ticks a row set to
    * what `tickValue` says — a move, as a card's is, through the same checks.
    */
   const tickLine = (picture: ListPicture, line: ListLine, value: string): void => {
@@ -508,7 +508,7 @@ export function FormatRows({
   }
 
   /**
-   * **A row added in place** (M53 U4, D-519): the title typed, the group's
+   * **A row added in place** (D-519): the title typed, the group's
    * value, the filter's exact values and a required enum's first member — the
    * batch `record_format_rows` writes, whole or not at all. A required column
    * nothing fills opens entry/new with what it has, rather than refusing.
@@ -533,7 +533,7 @@ export function FormatRows({
       quickAsked,
     )
     const named = picture.shape.name
-    // With the view's fields (M55 U4), each typed value into its column; else the title.
+    // With the view's fields, each typed value into its column; else the title.
     const draft = values !== undefined ? { ...asked.draft, ...values } : named === undefined ? asked.draft : { ...asked.draft, [named.name]: title }
     const missing =
       values === undefined
@@ -582,7 +582,7 @@ export function FormatRows({
     )
 
   /**
-   * **Quick add's fields** (M55 U4, D-535): the default input view's asked
+   * **Quick add's fields** (D-535): the default input view's asked
    * fields, each starting at its default — or the group's value, which wins.
    */
   const quickFields =
@@ -596,17 +596,17 @@ export function FormatRows({
 
   // An entry the format has no row for — deleted, or a stale bookmark. A delete
   // lands here too: the router moves the address in a transition, so the
-  // document's write is drawn first, on the entry's own address (M42 F12) —
+  // document's write is drawn first, on the entry's own address —
   // the table it goes to keeps the filter the entry was opened from.
   if (editing === 'MISSING') {
     // Deleted from here just now: the delete is already on its way to the next
-    // entry, and this draw must not send it to the table first (M64 U13, D-625).
+    // entry, and this draw must not send it to the table first (D-625).
     if (undoHere !== undefined && undoHere.row.id === entry) return null
     return <Navigate to={tablePath(declaration.name, address)} replace />
   }
 
   /**
-   * **An input view's form** (M55 U3, D-535): where entry/new opens, beside
+   * **An input view's form** (D-535): where entry/new opens, beside
    * the list, and it stays open after Add. Its rows are judged by the entry's
    * own `judgeEntry` and written by the same `insertRows` entry/new writes by;
    * with no name it is a new one being made, saved through `saveView` after
@@ -683,7 +683,7 @@ export function FormatRows({
           }}
           lineOf={lineOf}
           undo={(id) => {
-            // Refused while another row names it, as a delete is (M27 U2, D-300).
+            // Refused while another row names it, as a delete is (D-300).
             const linking = rowsLinkingTo(db, declaration, [id], data.declarations.map((each) => Format.of(each)))
             const count = linking.reduce((sum, each) => sum + [...each.counts.values()].reduce((a, b) => a + b, 0), 0)
             if (count > 0) return keptSentence(count, t)
@@ -766,7 +766,7 @@ export function FormatRows({
       navigate(entryBack(came, declaration.name, address).path)
     }
     /**
-     * **A field left, or a pick made** (M35 U2, D-401): the draft judged as
+     * **A field left, or a pick made** (D-401): the draft judged as
      * it stands, and — for a row that exists — the columns it changed written
      * by the same `updateRow` the sheet and the tools use. Refused, it stays
      * typed with the sentence under the field, and nothing is written. A new
@@ -786,7 +786,7 @@ export function FormatRows({
       if (verdict.problem !== undefined || cells === undefined) {
         setTyped({ key, draft })
         // Each at its own field, and one about the row at the field that was
-        // left (M55 U5, D-545).
+        // left (D-545).
         const said = verdict.problems.length > 0 ? verdict.problems : [{ column: undefined, reason: t('formats.rows.nothingFilled') }]
         setRefused(said.map((each) => ({ column: each.column ?? column, text: each.reason })))
         return
@@ -918,7 +918,7 @@ export function FormatRows({
         }
         onBack={back}
         backLabel={entryBack(came, declaration.name, address).label ?? declaration.title}
-        // **Deleted at once, and the next entry opens** (M64 U13, D-625): as a
+        // **Deleted at once, and the next entry opens** (D-625): as a
         // mail client opens the next message — the one after it in the list the
         // entry was opened from (its filter and order), else the one before,
         // else back where it came from; *Deleted · Undo* stays in this bar.
@@ -943,7 +943,7 @@ export function FormatRows({
         onAdd={() => {
           const cells = 'cells' in judged ? judged.cells : undefined
           if (cells === undefined || locked !== undefined) return
-          // **Every Add writes or says why** (M29 F2): a write that throws
+          // **Every Add writes or says why**: a write that throws
           // after every check passed stays on the page with its sentence.
           let added: string | undefined
           try {
@@ -956,7 +956,7 @@ export function FormatRows({
           }
           setFailure(undefined)
           setTyped(undefined)
-          // **A line a read refused goes back to that read** (M55 U9, D-540),
+          // **A line a read refused goes back to that read** (D-540),
           // which marks it added by hand.
           if (came?.from === 'read') {
             navigate(readPath(came.read), { state: { added: { file: came.file, line: came.line } } })
@@ -971,7 +971,7 @@ export function FormatRows({
     )
     if (pictured === undefined) return view
     // The draft's row in the list: its title as typed, or "A new task" until it
-    // has one — in the group it will land in (M53 U4).
+    // has one — in the group it will land in.
     const titled = listColumns(declaration, data).title
     const grouped = pictured.shape.group
     const drafted =
@@ -1010,7 +1010,7 @@ export function FormatRows({
     )
   }
 
-  // **The foot** (M26 U2): the rows typed or pasted and not yet written, and
+  // **The foot**: the rows typed or pasted and not yet written, and
   // what a cell typed, a row left and a block pasted write (`footOf`).
   const { shown: shownFoot, typeAt, leave, paste } = footOf({
     db,
@@ -1035,9 +1035,9 @@ export function FormatRows({
     setShaping({ ...pick(base), origin })
   }
 
-  // The claims' band is drawn once there is a claim to list (M64 U13).
+  // The claims' band is drawn once there is a claim to list.
   const hasClaims = declaration.identities.some((each) => each.expression.trim() !== '')
-  // **The answer, in words** (M64 U13, D-625).
+  // **The answer, in words** (D-625).
   const answer = sheetAnswer(t, db, data, { dashboard, board, list, filtered })
 
   return (
@@ -1095,7 +1095,7 @@ export function FormatRows({
       />
       )}
 
-      {/* **What has to add up is a place, not an icon** (M29 U1, D-331): the
+      {/* **What has to add up is a place, not an icon** (D-331): the
           `=` in the toolbar was found *"small and not intuitive"*. */}
       {!dashboard && hasClaims && (
       <AddsUpPlace
@@ -1170,7 +1170,7 @@ export function FormatRows({
       ) : (
         <LinkMakerContext.Provider value={linkMaker}>
         <RowSheet
-          // In the order being saved, while it is (M29 U2, D-332).
+          // In the order being saved, while it is (D-332).
           declaration={
             shaping === undefined ? declaration : inDraftOrder(declaration, shaping.draft, shaping.origin)
           }
@@ -1192,7 +1192,7 @@ export function FormatRows({
                 }
           }
           onSort={setOrder}
-          // Each header opens its column's values (M37 U4) — the toolbar's
+          // Each header opens its column's values — the toolbar's
           // filter by another door, writing the same address.
           columnMenu={
             shaping !== undefined
@@ -1216,11 +1216,11 @@ export function FormatRows({
                 }
           }
           // One width per column, kept for the format and drawn by every
-          // table of it (M55 F1, D-558); the frame's copy draws them unhandled.
+          // table of it (D-558); the frame's copy draws them unhandled.
           onWidth={readOnly !== undefined ? undefined : (column, width) =>
             mutate((database) => setColumnWidth(database, declaration.name, column, width))
           }
-          // Every row opens as its entry (M26 U6) — a pack's too, to be read.
+          // Every row opens as its entry — a pack's too, to be read.
           onOpen={(row) => navigate(entryPath(declaration.name, row.id) + address)}
           onDelete={locked === undefined ? (row) => deleteNow(row.id) : undefined}
           deleteLabel={(row) => t('formats.deleted.label', { name: rowName(declaration, row) })}
@@ -1237,7 +1237,7 @@ export function FormatRows({
               },
             }))
           }
-          // A header moved (M29 U2, D-332) is a change to the shape like any
+          // A header moved (D-332) is a change to the shape like any
           // other, saved from the panel: open on the order when it was shut, and
           // left on what it was open on otherwise, so the arrows keep the grip.
           onMove={readOnly !== undefined ? undefined : (column, before) => {

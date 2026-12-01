@@ -1,7 +1,7 @@
 /**
  * The two reading vocabularies, as data rather than as `const` arrays.
  *
- * **What moved and what did not** (D-212, M19 U1). The lists themselves are
+ * **What moved and what did not** (D-212). The lists themselves are
  * unchanged and still declared where they were — `COLUMN_ROLES` in
  * `./importing.ts`, `DEPOSIT_COLUMN_ROLES` in `./templates.ts`. What is new is
  * that they are a **seed** rather than the whole vocabulary: a document carries
@@ -24,7 +24,7 @@
  *   figure is kept. It exists so a model has a right answer for a column no
  *   seeded role names, rather than the nearest one that does — the mistake
  *   D-208 was about. It still beats `ignore`, because the column keeps its
- *   name for when a format declares a column to hold it (M19 U5).
+ *   name for when a format declares a column to hold it.
  *
  * **That is why the guards below exist rather than a widened union.** A stored
  * mapping holds a `ColumnRoleId`, which is a string; a reader asks
@@ -45,7 +45,7 @@ import { DEPOSIT_COLUMN_ROLES, type DepositColumnRole } from './templates.ts'
  * and says nothing about the other. A broker statement's holdings and trades
  * were two more, until investments left the ledger (D-283); `column_role` no
  * longer declares them either, and a document still holding such a row is its
- * owner's to fix (M45 F1).
+ * owner's to fix.
  */
 export const ROLE_VOCABULARIES = ['STATEMENT', 'DEPOSIT'] as const
 

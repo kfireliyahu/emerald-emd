@@ -76,7 +76,7 @@ function allocation(
   }
 }
 
-/** 50/30/20 — docs/f05's own suggested starting template. */
+/** 50/30/20 — docs/packs/ledger/f05's own suggested starting template. */
 function fiftyThirtyTwenty() {
   const buckets = [bucket('needs', 10), bucket('wants', 20), bucket('saving', 30)]
   const allocations = [
@@ -132,7 +132,7 @@ describe('splitPlan', () => {
   })
 
   it('applies percentages to the splittable amount, not to what the fixed amounts left', () => {
-    // The deliberate choice in docs/05 step 4: ₪5,000 of rent as a fixed amount
+    // The deliberate choice in docs/packs/ledger/05 step 4: ₪5,000 of rent as a fixed amount
     // must not make the 50% bucket mean 50% of what is left.
     const buckets = [bucket('rent', 10), bucket('needs', 20)]
     const allocations = [
@@ -375,7 +375,7 @@ describe('resolveBasis', () => {
   })
 
   it('reports a missing paycheck rather than quietly splitting zero', () => {
-    // docs/f05: with no paycheck the basis falls back to a typed amount *with a
+    // docs/packs/ledger/f05: with no paycheck the basis falls back to a typed amount *with a
     // prompt*. A plan built on a zero nobody typed is worse than an empty screen.
     for (const kind of ['LAST_PAYCHECK', 'AVERAGE_LAST_N', 'SPECIFIC_PAYCHECK'] as const) {
       const result = resolveBasis(plan({ basisKind: kind }), [])
@@ -855,7 +855,7 @@ describe('planVersusActual', () => {
       NET,
       none,
     )
-    // Undefined rather than infinity or zero: docs/f10's zero-versus-unknown
+    // Undefined rather than infinity or zero: docs/packs/ledger/f10's zero-versus-unknown
     // rule, one screen along (D-087).
     expect(
       planVersusActual(nothingPlanned, period, new Map([['b0', spend(150_000)]]), ILS).lines[0]
@@ -1086,7 +1086,7 @@ describe('splitAllocation', () => {
 })
 
 /**
- * A divider between two neighbours (M28 U7, D-319): what one gains the other
+ * A divider between two neighbours (D-319): what one gains the other
  * gives, in the unit each is written in, and the pair never changes.
  */
 describe('a divider trading between neighbours', () => {

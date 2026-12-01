@@ -1,5 +1,5 @@
 /**
- * **Today in questions, never in claims** — M49 U2, D-472: the filter's
+ * **Today in questions, never in claims** — D-472: the filter's
  * windows around today, worked out against a day handed in; `days_left = due
  * - today` as a question's computed column, kept out of the stored view; and a
  * claim, a total and a rule set that read the clock, each refused saying why.

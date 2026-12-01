@@ -1,5 +1,5 @@
 /**
- * **A date moved by whole days** — M49 U1, D-471, against a synthetic review
+ * **A date moved by whole days** — D-471, against a synthetic review
  * list. `next_review = last_reviewed + 7 days` is shown, sorted and filtered
  * by the computed date, from a conversation and in the view's SQL alike; a
  * claim moving a date is proved, failed and unchecked; an empty date leaves

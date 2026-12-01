@@ -68,13 +68,13 @@ export interface Intake {
   readonly readAt: number
   readonly rowCount: number
   readonly reading: Reading
-  /** The header row this file wrote (M24 U10), while it still has one. */
+  /** The header row this file wrote, while it still has one. */
   readonly headerRowId?: string | undefined
-  /** The header in the file's own order (M26 F1); absent for an older reading. */
+  /** The header in the file's own order; absent for an older reading. */
   readonly headerCells?: readonly string[] | undefined
-  /** Its reader was forgotten (M26 F1): it is no longer offered, and its rows stay. */
+  /** Its reader was forgotten: it is no longer offered, and its rows stay. */
   readonly forgotten?: boolean | undefined
-  /** What a read of a source read before did to its rows (M38 U3, D-408). */
+  /** What a read of a source read before did to its rows (D-408). */
   readonly again?: RereadCounts | undefined
 }
 
@@ -101,11 +101,11 @@ export interface IntakeRequest {
   readonly fileName: string
   readonly fileHash: string
   readonly signature: string
-  /** The header in the file's own order, `readingHeaderCells` (M26 F1). */
+  /** The header in the file's own order, `readingHeaderCells`. */
   readonly headerCells?: readonly string[] | undefined
   readonly rows: readonly Readonly<Record<string, StoredValue>>[]
   /**
-   * Per row, the line of the file it was read from (M38 U4) — what a link to a
+   * Per row, the line of the file it was read from — what a link to a
    * row of this same read stands in for (`pendingRowId`) until the row's id is
    * drawn here. Absent, no row links to another of its read.
    */
@@ -119,7 +119,7 @@ export interface IntakeRequest {
     readonly cells: Readonly<Record<string, StoredValue>>
   }
   /**
-   * Per row, the key of its line in the source (M38 U3, D-408) — a note's file
+   * Per row, the key of its line in the source (D-408) — a note's file
    * name, or the value of the unique column that keys the read — so a later
    * read of the same source finds the row again.
    */
@@ -160,13 +160,13 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
 
   return inTransaction(db, () => {
     // **The header first**, because every line points at it: a statement is one
-    // row the lines belong to, and its id is only known once it exists (U10).
+    // row the lines belong to, and its id is only known once it exists.
     const headerRowId =
       header === undefined || request.header === undefined
         ? undefined
         : insertRows(db, request.header.declaration, [request.header.cells])[0]
     const again = request.again
-    // **Each row's id, drawn before any is written** (M38 U4): the row it is,
+    // **Each row's id, drawn before any is written**: the row it is,
     // read again, or a new one — so a link to a row of this same read, held as
     // the line it is read from, is set to that row's id before the write.
     const rowIds = request.rows.map((_, at) => again?.matched[at] ?? newId())
@@ -198,7 +198,7 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
       rows,
       fresh.map(({ at }) => rowIds[at] ?? newId()),
     )
-    // What this reading fills, and no column it never maps (M50 U3).
+    // What this reading fills, and no column it never maps.
     const filled = filledKeys(linked, readingFills(Format.of(request.declaration), request.reading))
     const written = new Map<number, string>()
     fresh.forEach(({ at }, k) => {
@@ -239,7 +239,7 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
     )
 
     for (const column of request.reading.columns) {
-      // A separator is kept with its column (M34 U5, D-398), so a reader read
+      // A separator is kept with its column (D-398), so a reader read
       // again splits a cell the way it did the first time.
       db.run(
         `INSERT INTO format_intake_column (intake_id, key_name, source_index, fixed_value, separator)
@@ -402,7 +402,7 @@ function priorRecord(
 }
 
 /**
- * Every row a source wrote before, by the key of its line (M38 U3, D-408) — the
+ * Every row a source wrote before, by the key of its line (D-408) — the
  * readings of this format from a file of this name, newest first. A source is
  * its name, not its bytes: a corrected export has a new hash and is the same
  * source. A row without a key was read before keys existed and is not here.
@@ -423,8 +423,8 @@ export function sourceRecords(db: Database, format: string, fileName: string): r
 
 /**
  * Each row's latest record, whichever file read it, by the key of its line —
- * for rows a read finds by a unique column rather than by its own source
- * (M50 U3). A row no reading wrote has none, and nothing marks it as written.
+ * for rows a read finds by a unique column rather than by its own source.
+ * A row no reading wrote has none, and nothing marks it as written.
  */
 export function rowRecords(db: Database, format: string, rowIds: readonly string[]): ReadonlyMap<string, string | undefined> {
   const out = new Map<string, string | undefined>()
@@ -435,7 +435,7 @@ export function rowRecords(db: Database, format: string, rowIds: readonly string
   return out
 }
 
-/** The formats a file of this name was read onto, each once (M38 U4). */
+/** The formats a file of this name was read onto, each once. */
 export function formatsReadFrom(db: Database, fileName: string): readonly string[] {
   return query(db, `SELECT DISTINCT format_name FROM format_intake WHERE file_name = ? ORDER BY format_name`, [fileName]).map(
     (row) => String(row['format_name']),
@@ -512,7 +512,7 @@ export function supersedeIntake(
   declaration: FormatDeclaration,
   /**
    * The document's formats, for a reading that wrote a header row into another
-   * one (M24 U10). Without it such a reading is refused whole rather than half
+   * one. Without it such a reading is refused whole rather than half
    * taken back — the lines gone and their statement left standing.
    */
   formats: ReadonlyMap<string, Format> = new Map(),
@@ -628,7 +628,7 @@ function headerOf(db: Database, intakeId: string, format: string, link: string):
 /* ------------------------------------------------------------------- readers */
 
 /**
- * The readers this format has (M26 U5): every accepted reading, grouped by the
+ * The readers this format has: every accepted reading, grouped by the
  * header it was made for, newest first. `readersOf` is the grouping; this is
  * only where the readings come from.
  */
@@ -653,7 +653,7 @@ export function listReaders(db: Database, format: string): readonly Reader[] {
 }
 
 /**
- * Give a reader a name (M26 F1), or take the one it has back — an empty name is
+ * Give a reader a name, or take the one it has back — an empty name is
  * the file it last read again. Kept by the header it was made for, so a reading
  * accepted later for the same layout keeps the name.
  */
@@ -671,7 +671,7 @@ export function renameReader(db: Database, format: string, signature: string, na
 }
 
 /**
- * Forget a reader (M26 F1): its readings stop being offered to a file, and its
+ * Forget a reader: its readings stop being offered to a file, and its
  * name goes. **Nothing it wrote goes** — the rows stay, and so does the record of
  * which rows they are, so `supersedeIntake` can still take them back. Reading a
  * file of that layout again makes a new reader.
@@ -697,7 +697,7 @@ export function forgetReader(db: Database, format: string, signature: string): n
 /* ------------------------------------------------------------------- as text */
 
 /**
- * Every reading the document holds, as the text writes them (M38 U3, D-408):
+ * Every reading the document holds, as the text writes them (D-408):
  * each with its mapping and the rows it wrote, by id — `writeDocument` turns
  * the ids into the names the text uses.
  */

@@ -1,5 +1,5 @@
 /**
- * **The day a row counts on, written once** (D-607, M64 U1).
+ * **The day a row counts on, written once** (D-607).
  *
  * Every figure that says what a month came to — Home, Year, the comparisons,
  * the category breakdown, the ledger's month totals, `month_summary` and

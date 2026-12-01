@@ -16,7 +16,7 @@ import { readCandidateChoice, type CandidateChoice } from '@/ui/fixed/candidateC
 import { CADENCE_LABEL } from '@/ui/fixed/labels.ts'
 
 /**
- * One detected candidate, with the evidence that produced it — docs/f09's
+ * One detected candidate, with the evidence that produced it — docs/packs/ledger/f09's
  * candidate review.
  *
  * **The working is on the card.** Occurrences, the month-by-month amounts, the

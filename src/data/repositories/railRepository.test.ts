@@ -41,7 +41,7 @@ function charge(db: Db, accountId: string, id: string, month: number): void {
 }
 
 /**
- * **A new ledger document holds back what it has nothing in** — M59 U6 (D-582,
+ * **A new ledger document holds back what it has nothing in** (D-582,
  * the picks D-577 settled), and each place comes back with its first row.
  */
 describe('the places a ledger document holds back', () => {

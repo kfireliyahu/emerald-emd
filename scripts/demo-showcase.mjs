@@ -1,5 +1,5 @@
 /**
- * **The document the ledger's pictures are taken from** (M33 F12): a made-up
+ * **The document the ledger's pictures are taken from**: a made-up
  * year in `.demo/showcase.emd`, from `fixtures/synthetic/demo/showcase.json`,
  * written through the plugin's own tools as every demo document is.
  *
@@ -52,7 +52,7 @@ function charges(source, random, index, year, month) {
   for (const bill of source.bills) {
     if (bill.every !== undefined && index % bill.every !== 0) continue
     const minor = bill.fixed !== undefined ? cents(bill.fixed) : cents(between(bill.amount))
-    // A bill keeps its day, which is how the detector tells it from a shop (M37 F2);
+    // A bill keeps its day, which is how the detector tells it from a shop;
     // the draw is still taken, so every other figure stays the one it was.
     const drawn = dayFor(bill.name)
     rows.push({ d: bill.day ?? drawn, name: bill.name, minor })

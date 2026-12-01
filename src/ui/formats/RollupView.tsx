@@ -31,12 +31,12 @@ import { Format } from '@/domain/format/format.ts'
  * *unchecked* with the reason on hover, as an aggregate's cell does — and only
  * that group: every other month is still the whole of itself.
  *
- * **Above the table, its chart** (M53 U6, D-516): bars by month — or a line —
+ * **Above the table, its chart** (D-516): bars by month — or a line —
  * one series per linked row when the rollup groups by a link, drawn by the
  * general chart. The table stays whole beneath it: every figure the chart draws
  * is a cell there, and what it cannot draw is said under it.
  *
- * **Deleted on its own tab** (M53 F3), as in the rail: asked once, and a
+ * **Deleted on its own tab**, as in the rail: asked once, and a
  * dashboard's chart of it goes with it. The format then opens on its table.
  */
 export function RollupView({
@@ -67,7 +67,7 @@ export function RollupView({
             names: result.labels,
             by: result.rollup.by !== undefined,
             name: rollupWords(result.rollup.name),
-            // A count in the format's own word: `1 unit`, `2 units` (M54 F3).
+            // A count in the format's own word: `1 unit`, `2 units`.
             count: result.rollup.kind === 'COUNT' ? { one: nounOf(declaration.title), many: pluralOf(declaration.title) } : undefined,
           }),
     [result, declaration.title],
@@ -76,7 +76,7 @@ export function RollupView({
 
   const moneyOf = (minor: number, currency: string): string => formatMoney(money(minor, currency))
   const by = result.rollup.by
-  // In words, as the rail and the tab say it (M55 U7): the name stays the declaration's.
+  // In words, as the rail and the tab say it: the name stays the declaration's.
   const said = rollupWords(result.rollup.name)
   const sentence = rollupSentence(result.rollup, declaration)
 

@@ -1,6 +1,6 @@
 /**
  * What the ledger's document says about each step of its guide, and where the
- * guide stopped (M28 U9, D-330).
+ * guide stopped (D-330).
  *
  * **The checks are onboarding's checklist, become the steps' done-tests**
  * (choice a, B): "is there any transaction, any paycheck, any plan" are exactly
@@ -135,7 +135,7 @@ export function monthSpan(first: YearMonth | undefined, last: YearMonth | undefi
 }
 
 /**
- * **A category is yours once the pack no longer holds it** (M28 F13). A starter
+ * **A category is yours once the pack no longer holds it**. A starter
  * row is recorded `SEEDED` in `format_seed` until somebody edits it — a rename,
  * a colour, archiving — and the edit releases the record (D-264); a category a
  * person made never had one. So the rows without a `SEEDED` record are exactly
@@ -158,7 +158,7 @@ function categoriesCheck(db: Database) {
 }
 
 /**
- * **Done when By merchant says nothing is left** (M28 F16) — the screen's own
+ * **Done when By merchant says nothing is left** — the screen's own
  * queue, so a skipped shop counts as decided here exactly as it does there. The
  * step used to count every uncategorized row, and a person who skipped one shop
  * and filed the rest saw *Everything is filed* beside an unticked step.

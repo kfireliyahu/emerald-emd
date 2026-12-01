@@ -1,5 +1,5 @@
 /**
- * **Money moved to something you own is not spent** (M28 U2, D-309).
+ * **Money moved to something you own is not spent** (D-309).
  *
  * A transfer to a broker, categorised under the savings group, used to count as
  * "went out" on the month: "saved" counted only deposits against a goal or a
@@ -47,7 +47,7 @@ import { spentOn } from './monthBasis.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A category on the Money moved tab is moved, not spent** (M28 F4, D-316).
+ * **A category on the Money moved tab is moved, not spent** (D-316).
  *
  * The Categories screen's *Money moved* tab is every category whose kind is
  * is TRANSFER or SAVING. **DEBT_PAYMENT is not on it** (F6, amends D-316): part
@@ -97,13 +97,13 @@ function movedTransactionsSql(db: Database): string | undefined {
 }
 
 /**
- * **A row that names a holding stayed in its account** (M30 U2): it is cash
+ * **A row that names a holding stayed in its account**: it is cash
  * turning into that holding — a buy, or a sale back into cash — so it counts
  * in neither came in, went out nor moved, whatever its category or a declared
  * link says. The money left the person's spending when it reached the account
- * (a transfer, M30 U3), and counting the buy again would count it twice.
+ * (a transfer), and counting the buy again would count it twice.
  *
- * **And so is every row of an account with holdings** (M30 U5, D-358;
+ * **And so is every row of an account with holdings** (D-358;
  * U3's paired end, D-356, was the first of them). Its cash and what it buys
  * are the account's own: a transfer's end arriving there is the same money the
  * ordinary end already counts as moved, and interest, a bonus or a fee rebate
@@ -140,7 +140,7 @@ export function movedCondition(db: Database, alias = ''): string {
 }
 
 /**
- * **What only code can say is moved** (M36 U04): a row a person's own format
+ * **What only code can say is moved**: a row a person's own format
  * links (D-309), and both ends of an answered transfer (D-356). Each is a row
  * pointing *at* the transaction, which a filter does not read — so these stay
  * code beside the declared `spending` rule, and nothing else does.
@@ -153,7 +153,7 @@ export function pointedAtCondition(db: Database, alias = ''): string {
 }
 
 /**
- * **A row left out of every total** (M36 U04): by the person
+ * **A row left out of every total**: by the person
  * (`is_excluded_from_stats`, theirs alone now) or by a card settlement's answer
  * (`counted_on_card`). What a total that is not *spending* — a category's own,
  * what moved, a filter's sum — reads, since those count moved and held rows on
@@ -171,7 +171,7 @@ export function countsCondition(alias = ''): string {
 
 /**
  * **The ledger's one rule for what counts as spent, read from where it is
- * declared** (M36 U04): `transaction.spending`'s filters as a condition on the
+ * declared**: `transaction.spending`'s filters as a condition on the
  * alias given — not left out by the person or a settlement, not held, not
  * Money moved by its category. Its `direction` is left to the query, which
  * reads both ways when it asks about income too.

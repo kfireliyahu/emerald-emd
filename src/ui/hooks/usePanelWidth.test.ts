@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clampWidth, draggedWidth, keyedWidth, PANEL_BIG_STEP, PANEL_STEP, panelWidth, panelWidthStyle, setPanelWidth } from './usePanelWidth.ts'
 
 /**
- * **A side panel's width is the reader's to drag** (M64 F69, D-644): the edge
+ * **A side panel's width is the reader's to drag** (D-644): the edge
  * widens toward the page, mirrored in Hebrew; the arrows move it the way they
  * point; it stays between the floor and the ceiling; and the width is a
  * preference of the machine, remembered, and forgotten by a double-click.

@@ -1,5 +1,5 @@
 /**
- * **Today in questions, never in claims** — M49 U2, D-472.
+ * **Today in questions, never in claims** — D-472.
  *
  * A planner's *what is due in the next fortnight?* and *what is
  * overdue?* are questions about today, and so is *days left*. A question may
@@ -117,7 +117,7 @@ export function looksLikeClock(text: string): boolean {
 }
 
 /**
- * **The words a date's filter menu offers** (M53 F6, D-528), in the order it
+ * **The words a date's filter menu offers** (D-528), in the order it
  * lists them, written exactly as a conversation types them — the band says
  * them back the same, and a view saved from the menu keeps them.
  */

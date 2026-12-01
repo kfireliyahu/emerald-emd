@@ -1,5 +1,5 @@
 /**
- * **Reading the same source again** — M38 U3, D-408.
+ * **Reading the same source again** — D-408.
  *
  * The done-test: a synthetic folder of notes read, then one note edited, one
  * added and one removed, and read again — which changes exactly one row, adds

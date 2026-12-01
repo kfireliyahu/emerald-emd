@@ -7,7 +7,7 @@ import { acceptsFigureText, figureFromText, figureText } from './ReadField.tsx'
 const ILS = 'ILS'
 
 /**
- * The three rules a field a reader's figure lives in has to keep (M16 U10).
+ * The three rules a field a reader's figure lives in has to keep.
  *
  * There is no error state on the confirm surface and no accept the surface
  * blocks, which only works if a field cannot come to hold something no parser

@@ -1,5 +1,5 @@
 /**
- * **A total over every row of a format** — M34 U4, D-397: written `every
+ * **A total over every row of a format** — D-397: written `every
  * course`, a word rather than a column left out; one hop still a parse rule;
  * a language of its own; and on the graph a curve to the whole bubble.
  */

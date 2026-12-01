@@ -51,7 +51,7 @@ interface ProjectionAssumptions {
  * year's net return (gross minus the balance fee) is applied to the opening
  * balance plus **half** the contribution — the same mid-period assumption
  * `periodReturn` makes, so the projection and the measurement do not disagree
- * about what a year of deposits earns (docs/05).
+ * about what a year of deposits earns (docs/packs/ledger/05).
  *
  * A negative net return is arithmetic, not an error: a 2% gross return against
  * a 3% fee loses money every year, and that is precisely the case a fee

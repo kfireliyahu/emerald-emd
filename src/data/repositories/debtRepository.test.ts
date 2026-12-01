@@ -416,7 +416,7 @@ describe('the labeling queue’s promotion', () => {
       { tracking: { kind: 'MERCHANT_PATTERN', pattern: 'בנק הפועלים הלוואה' } },
       NOW,
     )
-    // The edit itself looks through the ledger (M28 F10); a second pass finds nothing new.
+    // The edit itself looks through the ledger; a second pass finds nothing new.
     expect(listPayments(db, debt.id)).toHaveLength(3)
     expect(syncDiscoveredPayments(db, NOW).created).toBe(0)
     // Unconfirmed, because a row the app matched is an answer the app produced.
@@ -430,7 +430,7 @@ describe('the labeling queue’s promotion', () => {
     updateDebt(db, debtId, { tracking: { kind: 'MERCHANT_PATTERN', pattern: 'משהו אחר' } }, NOW)
     syncDiscoveredPayments(db, NOW)
 
-    // docs/f08: narrowing a pattern is a change of mind about future rows, not a
+    // docs/packs/ledger/f08: narrowing a pattern is a change of mind about future rows, not a
     // claim that the past payments never happened. The debts screen reports them
     // as orphaned; nothing here deletes them.
     expect(listPayments(db, debtId)).toHaveLength(3)

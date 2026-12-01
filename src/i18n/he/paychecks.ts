@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Paychecks' words, with Deduction types, in Hebrew** (M64 U8, D-620): the glossary's words, as Home's and Plan's say them. */
+/** **Paychecks' words, with Deduction types, in Hebrew** (D-620): the glossary's words, as Home's and Plan's say them. */
 export const paychecks: Translation<'paychecks'> = {
   month: {
     noDocument: 'פותחים מסמך, או יוצרים אחד, כדי לרשום תלוש שכר.',
@@ -46,7 +46,7 @@ export const paychecks: Translation<'paychecks'> = {
     missing: { one: 'אין תלוש לחודש אחד', other: 'אין תלוש ל־{count} חודשים' },
     missingWhy: 'חודש בלי תלוש, בין התלושים שיש.',
   },
-  /** תלוש שמוקלד ידנית, או תלוש מיובא שמאשרים: קודם השדות המעטים, שורות התלוש רק אם רוצים (M64 F14, D-630). */
+  /** תלוש שמוקלד ידנית, או תלוש מיובא שמאשרים: קודם השדות המעטים, שורות התלוש רק אם רוצים (D-630). */
   entry: {
     newTitle: 'תלוש שכר חדש',
     editTitle: 'עריכת תלוש שכר',
@@ -189,7 +189,7 @@ export const paychecks: Translation<'paychecks'> = {
       TARGET_MISSING: 'מה שזה נועד לו כבר לא במסמך',
     },
   },
-  /** M64 F43: באיזו תבנית ייבוא נקרא. */
+  /** באיזו תבנית ייבוא נקרא. */
   formatPicker: {
     readWith: 'נקרא עם {choice}',
     noReader: 'בלי תבנית ייבוא',

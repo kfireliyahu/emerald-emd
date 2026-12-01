@@ -182,7 +182,7 @@ export async function openEncoded(bytes: Uint8Array): Promise<OpenedEncoded> {
  * file's own number and the plugin's gate can refuse it with the sentence that
  * explains the fix.
  *
- * **An older one is the version and nothing else** (M36 U02, D-378): an empty
+ * **An older one is the version and nothing else** (D-378): an empty
  * document at that schema, which is all the gate reads before refusing it. The
  * text is read only into this build's own schema, so no code that reads a
  * document ever meets an engine table older than itself — and carries no probe
@@ -333,14 +333,14 @@ const CARRIED: ReadonlySet<string> = new Set([
   // part has carried them since M26 U6, and this list did not say so until M27
   // U3 — so a text document with an input chosen could not be saved as text.
   'format_view_column',
-  // A format's saved views (M53 U5, D-520), in the same part.
+  // A format's saved views (D-520), in the same part.
   'format_saved_view',
-  // A dashboard's blocks (M53 U7, D-521), in the same part.
+  // A dashboard's blocks (D-521), in the same part.
   'format_dashboard_block',
   'measurement_unit',
-  // The document's currency (M29 F3, D-344), in the settings part.
+  // The document's currency (D-344), in the settings part.
   'document_setting',
-  // What was read in, and which rows each read wrote (M38 U3, D-408) — the
+  // What was read in, and which rows each read wrote (D-408) — the
   // readings part. Before it, a read into a text document could not be saved.
   'format_intake',
   'format_intake_column',

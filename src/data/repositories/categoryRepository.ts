@@ -17,7 +17,7 @@ export type CategoryKind = 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'SAVING' | 'DEBT_
 export type CategorySource = 'MANUAL' | 'RULE' | 'AI' | 'INHERITED' | 'NONE'
 
 /**
- * Migration 002's id for it, which the conversion keeps (M25 U2, D-268): a
+ * Migration 002's id for it, which the conversion keeps (D-268): a
  * converted row keeps the id every transaction already names it by.
  */
 export const UNCATEGORIZED_ID = 'cat:uncategorized'
@@ -26,7 +26,7 @@ export interface Category {
   readonly id: string
   readonly name: string
   readonly parentId: string | undefined
-  /** 1 at the top level, 3 at the deepest (M28 F29, D-348). */
+  /** 1 at the top level, 3 at the deepest (D-348). */
   readonly depth: number
   readonly kind: CategoryKind
   readonly isSystem: boolean
@@ -82,7 +82,7 @@ export function listCategories(
     else list.push(row)
   }
 
-  // **The tree in the user's own order** (M28 F29, D-348): a top-level
+  // **The tree in the user's own order** (D-348): a top-level
   // category, then what is under it, depth first — the order every picker, the
   // Categories screen and Plan's headings read.
   const ordered: Category[] = []
@@ -132,7 +132,7 @@ export function listCategories(
  * hashed slot for anything it does not recognize, which is also what makes an
  * older document written by a future palette harmless.
  *
- * `undefined` clears, in the same shape as `setMonthlyTarget`: no colour is not
+ * `undefined` clears: no colour is not
  * a colour, and the hashed slot is what "no colour" looks like on a chart.
  *
  * The two travel together because they are one decision on one popover — a
@@ -229,7 +229,7 @@ export function setCategoryFromAssistant(
   )
 }
 
-// --- Managing the taxonomy (docs/f02, "Operations") -------------------------
+// --- Managing the taxonomy (docs/packs/ledger/f02, "Operations") -------------------------
 
 export interface NewCategory {
   readonly name: string
@@ -241,7 +241,7 @@ export interface NewCategory {
  * Create a category, placed last among its siblings.
  *
  * Last rather than alphabetical: the sort order is the user's, used identically
- * in every picker and chart legend (docs/f02), and quietly re-sorting the list
+ * in every picker and chart legend (docs/packs/ledger/f02), and quietly re-sorting the list
  * under them when they add one is not a thing a list should do.
  *
  * **A subcategory inherits its parent's kind**, and does so here rather than
@@ -252,8 +252,8 @@ export interface NewCategory {
  * find as the institution rules (D-097): a rule enforced by one caller is a
  * rule until a second caller exists.
  *
- * **Handed what `deleteCategory` took, it makes that category again, whole**
- * (M64 F5, D-628): its id, its place among its siblings, its colour and icon,
+ * **Handed what `deleteCategory` took, it makes that category again, whole** (D-628):
+ * its id, its place among its siblings, its colour and icon,
  * the built-in rules that went with it, and what named it — the Undo of a
  * delete, which is a create of what was there rather than a write of its own.
  */
@@ -347,12 +347,12 @@ function treeOf(db: Database): readonly { readonly id: string; readonly parentId
 }
 
 /**
- * **The tree is three levels at most** (M28 F29, D-348) — it was two, with
+ * **The tree is three levels at most** (D-348) — it was two, with
  * groups above it, until the groups became the top level. A category may not
  * go under itself or anything below it, and not so deep that it or what it
  * carries passes the third level. The old table held the two-level cap with
  * four triggers (migrations 002 and 005); a row constraint sees one row and
- * this compares several (D-259), so it is the pack's code (M25 U2), and every
+ * this compares several (D-259), so it is the pack's code, and every
  * write of a parent comes through here.
  *
  * And **a system category takes no children**: Uncategorized and Internal
@@ -371,7 +371,7 @@ function refuseDepth(db: Database, id: string | undefined, parentId: string): vo
  * Move a category under a different parent, or to the top level with `undefined`.
  *
  * The three-level cap is checked here (`refuseDepth`), and **a parent and its
- * children share a kind** (M28 F29): moving an INCOME category under an EXPENSE
+ * children share a kind**: moving an INCOME category under an EXPENSE
  * one would roll it up into a parent that means the opposite, so it is refused
  * rather than silently re-kinded. What it carries comes with it.
  */
@@ -408,7 +408,7 @@ export interface CategoryUsage {
   readonly subcategories: number
   readonly isSystem: boolean
   /**
-   * A person's rules that assign it (M25 U2). A rule is a row that links here
+   * A person's rules that assign it. A rule is a row that links here
    * now and cannot point at nothing, so these stand in the way of a delete the
    * way transactions do; the built-in ones go with the category.
    */
@@ -419,7 +419,7 @@ export interface CategoryUsage {
   readonly fixedExpenses: number
   /** Debts whose payments are tracked by it. */
   readonly debts: number
-  /** Saving goals whose deposits are its rows (M28 U8). */
+  /** Saving goals whose deposits are its rows. */
   readonly goals: number
 }
 
@@ -454,7 +454,7 @@ export function categoryUsage(db: Database, id: string): CategoryUsage {
 }
 
 /**
- * **In use** is anything a delete would lose (M28 F18, D-340): a row filed
+ * **In use** is anything a delete would lose (D-340): a row filed
  * there, a person's rule, a subcategory, a budget, a fixed expense, a debt's
  * tracking or a goal's deposits. What is history or in progress — corrections,
  * a re-apply's undo, a review not yet filed, the built-in rules — is not: it is
@@ -521,7 +521,7 @@ export function categoryDeleteTargets(db: Database, id: string): readonly Catego
 
 /**
  * Whether `intoId` can take `fromId`'s subcategories when a merge or a delete
- * moves them (M28 F29): each goes under it with what it carries, inside the
+ * moves them: each goes under it with what it carries, inside the
  * three levels.
  */
 function takesChildrenOf(
@@ -545,7 +545,7 @@ export class CategoryInUseError extends Error {
 }
 
 /**
- * Delete a category (M28 F18, D-340).
+ * Delete a category (D-340).
  *
  * **Nothing uses it: it goes.** **Something does** (`isCategoryInUse`): it is
  * refused unless `moveTo` names where all of it goes — its rows, rules,
@@ -617,7 +617,7 @@ export function deleteCategory(
 /**
  * What deleting a category nothing used took away — the category and the
  * built-in rules that went with it; `createCategory` given it puts them back
- * whole (M64 F5, D-628). A delete that moved what used the category has none:
+ * whole (D-628). A delete that moved what used the category has none:
  * the move is not undone.
  */
 export interface DeletedCategory {
@@ -627,7 +627,7 @@ export interface DeletedCategory {
 
 /**
  * What still names a category nothing is filed in, taken off it before it
- * goes (M25 U3, D-275) — a link names a row that is there.
+ * goes (D-275) — a link names a row that is there.
  *
  * A correction *to* it teaches nothing now, so it goes; one *from* it keeps
  * what the person chose and forgets where the row was. A re-apply that would
@@ -723,7 +723,7 @@ function moveEverything(db: Database, fromId: string, intoId: string): void {
   const rules = declared(db, 'category_rule')
   // Subcategories come along rather than being orphaned, with what they
   // carry, which the cap allows when the target has room for them within the
-  // three levels (M28 F29) — and never under one of their own.
+  // three levels — and never under one of their own.
   const children = query(db, 'SELECT id FROM fmt_category WHERE parent = ?', [fromId])
   if (children.length > 0) {
     const tree = treeOf(db)
@@ -785,7 +785,7 @@ interface CategoryTotal {
 
 /**
  * Spend per category for a period, uncategorized included as its own visible
- * row. docs/08 is emphatic about that: a hidden backlog is an abandoned
+ * row. docs/packs/ledger/08 is emphatic about that: a hidden backlog is an abandoned
  * backlog, and hidden uncategorized spending is how these apps lose trust.
  */
 export function categoryTotals(db: Database, period: string): readonly CategoryTotal[] {
@@ -824,7 +824,7 @@ export interface CategoryActivity {
 }
 
 /**
- * How much each category is actually being used — the badge docs/f02 asked for
+ * How much each category is actually being used — the badge docs/packs/ledger/f02 asked for
  * in M1 and nothing ever drew.
  *
  * **It is the figure that makes a taxonomy editable.** Forty-six rows all look
@@ -893,7 +893,7 @@ export function categoryActivity(
 
 /**
  * The categories a person files into most — the six By merchant offers on its
- * number keys (M28 U6, S1).
+ * number keys (S1).
  *
  * **By what is in them, not by what was filed lately**: a category earns the key
  * by holding the most rows, which is the one answer that needs no history of
@@ -918,7 +918,7 @@ export function usualCategories(db: Database, limit: number): readonly string[] 
 /**
  * Spend per category over `span` consecutive months ending at `end`
  * (`YYYY-MM`), oldest first — the line beside a category and the twelve bars in
- * its panel (M28 U6).
+ * its panel.
  *
  * One query for the whole taxonomy: forty-six reads per render is the other way
  * to do it. **One currency**, the document's, because a line adding shekels to

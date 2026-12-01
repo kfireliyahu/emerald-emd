@@ -8,7 +8,7 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { RuleEditor } from '@/ui/rules/RuleEditor.tsx'
 
 /**
- * **A rule made where it was asked for** (M64 F15, D-634) — the maintainer,
+ * **A rule made where it was asked for** (D-634) — the maintainer,
  * 2026-11-26: *"when creating a rule can we stay at the screen where we wanted
  * to create it? e.g im at transactions creating a rule for a transaction. i
  * dont wanna go to rules."*

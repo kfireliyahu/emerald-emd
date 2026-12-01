@@ -39,7 +39,7 @@ import {
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **New view and New chart, in Add a block** — M53 F2, D-525. Each is made in
+ * **New view and New chart, in Add a block** — D-525. Each is made in
  * the panel and placed in one step: *New view* saves a list, a table or a board
  * of the filter, order and columns given here — with the format tab's own
  * pieces, `ColumnFilter` (whose column menu sorts too) and `ColumnsChoice` — and
@@ -90,7 +90,7 @@ export function newChart(format: FormatDeclaration): ChartMaking {
   }
 }
 
-/** An input view being made in the panel (M55 U4): what it asks and sets, its name, and whether Add opens it. */
+/** An input view being made in the panel: what it asks and sets, its name, and whether Add opens it. */
 export interface InputMaking {
   readonly what: 'input'
   readonly format: string
@@ -130,7 +130,7 @@ function Field({ label, children }: { readonly label: string; readonly children:
 }
 
 function Heading({ children }: { readonly children: ReactNode }) {
-  // A popover's heading is a label a reader needs: ink-secondary (D-531, M54 F3).
+  // A popover's heading is a label a reader needs: ink-secondary (D-531).
   return <div className="px-3 pt-2 pb-1 text-label text-ink-secondary uppercase">{children}</div>
 }
 
@@ -248,7 +248,7 @@ function choosableOf(db: Database, declaration: FormatDeclaration, kind: MadeKin
 /**
  * **New view**: of which format, as a list, a table or a board, holding which
  * rows in which order, drawing which columns, and its name — saved and placed
- * by *Add* (one word for the act in the menu, M55 U7).
+ * by *Add* (one word for the act in the menu).
  */
 export function ViewForm({
   db,
@@ -273,7 +273,7 @@ export function ViewForm({
   readonly making: ViewMaking
   readonly onMaking: (next: ViewMaking | undefined) => void
   readonly onPlace: Placing
-  /** False from a format's + (M55 U3): saved, and placed on no dashboard. */
+  /** False from a format's +: saved, and placed on no dashboard. */
   readonly place?: boolean
 }) {
   const t = useT()
@@ -364,7 +364,7 @@ export function ViewForm({
 /**
  * **New chart**: a count or a sum, by month of which date, per which link,
  * under which filter, and its name — declared as a rollup of its format and
- * placed by *Add* (one word for the act in the menu, M55 U7).
+ * placed by *Add* (one word for the act in the menu).
  */
 export function ChartForm({
   db,
@@ -387,7 +387,7 @@ export function ChartForm({
   readonly making: ChartMaking
   readonly onMaking: (next: ChartMaking | undefined) => void
   readonly onPlace: Placing
-  /** False from a format's + (M55 U3): declared, and placed on no dashboard. */
+  /** False from a format's +: declared, and placed on no dashboard. */
   readonly place?: boolean
 }) {
   const t = useT()
@@ -415,7 +415,7 @@ export function ChartForm({
     const refused = !judged.ok ? judged.error : onPlace((database) => makeChart(database, blocks, judged.value, place), judged.value.block)
     if (refused !== undefined) onMaking({ ...making, refused })
   }
-  // A refusal is said once, where it is mended (M55 U7): a missing month at
+  // A refusal is said once, where it is mended: a missing month at
   // *By month of*, after an attempt; the preview's own refusal not again under the buttons.
   const unsaid = periodUnsaid(t)
   const periodNotSaid = making.refused === unsaid
@@ -515,7 +515,7 @@ export function ChartForm({
 }
 
 /**
- * **New input view, in Add a block** (M55 U4, D-535): of which format, what
+ * **New input view, in Add a block** (D-535): of which format, what
  * it asks and sets — U3's *Fields*, with *Ask* and *Default*, inline — its
  * name, and whether Add opens it; saved and placed by *Add* in one step,
  * refused by what `arrange_views` refuses.

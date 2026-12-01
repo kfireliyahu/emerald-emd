@@ -282,7 +282,7 @@ export function recordMappingUse(db: Database, id: string, now: number, accountI
     instantOf(now),
     id,
   ])
-  // **A reader learns its account on first use** (M28 F11), when that account
+  // **A reader learns its account on first use**, when that account
   // has no number of its own. A bank file states none, so without the binding
   // the next export of this layout finds its account by the reader's *name* —
   // and a reader named after one month's file name makes a new bank account

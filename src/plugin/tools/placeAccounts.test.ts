@@ -78,7 +78,7 @@ describe('set_place_accounts (M30 U1)', () => {
   it('shows the place and cash a bank account was made with, and nothing for the broker that has none yet', async () => {
     const path = await fixture()
     const read = await savingsTool.run({ path }, NO_CLIENT)
-    // M30 F2: a bank account has its place and its own cash from the moment it is made.
+    // a bank account has its place and its own cash from the moment it is made.
     expect(read).toContain('Places and their accounts')
     expect(read).toMatch(/\| Checking \| Checking \| BANK \| Cash \|/)
     expect(read).not.toMatch(/\| Broker \|/)

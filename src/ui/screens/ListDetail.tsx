@@ -53,14 +53,14 @@ import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/use
 const LISTS = ['/wealth/funds', '/wealth/goals', '/wealth/debts'] as const
 
 /**
- * **The screen an address is on** (M39 U3): a list's own path for its detail
+ * **The screen an address is on**: a list's own path for its detail
  * (`/wealth/funds/3` is the funds screen with its pane open), and the address
  * itself for everything else. The routed views are keyed by it, so opening or
  * closing a pane is the pane arriving or going — never the screen remounting
  * and fading in again under the reader.
  */
 export function screenOf(pathname: string): string {
-  // **An entry is a pane beside its format's list** (M37 U2b): paging from one
+  // **An entry is a pane beside its format's list**: paging from one
   // entry to the next is the entry arriving, never the list remounting under
   // the reader with its scroll and its search box's focus lost.
   const entry = /^(\/formats\/[^/]+\/entry)\/[^/]+$/.exec(pathname)
@@ -81,7 +81,7 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
   const location = useLocation()
 
   /**
-   * **Putting the pane away goes back to the list's own entry** (M31 U9). It
+   * **Putting the pane away goes back to the list's own entry**. It
    * used to navigate *to* the list, which pushed a second list entry after the
    * pane's — so Back, pressed to leave the screen, opened the pane again. Now
    * it steps back to the entry the list was on, and the history reads list,
@@ -104,7 +104,7 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
   const showing = detail !== null
 
   /**
-   * **The pane makes its room** (M39 U3): beside the list, opening, its width
+   * **The pane makes its room**: beside the list, opening, its width
    * grows from nothing and the list narrows as it does rather than at once —
    * motion (2), the layout reshaping. Closing is `closing.ts`'s (`data-motion-close`):
    * the pane fades out of its room while the list takes the width back. The
@@ -113,7 +113,7 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
    */
   const pane = useRef<HTMLElement>(null)
   const beside = !overlay && !taken
-  // **The pane's width is the reader's** (M64 F69, D-644): its inner edge drags,
+  // **The pane's width is the reader's** (D-644): its inner edge drags,
   // and the width is kept for every list's pane across restarts.
   const width = usePanelWidth('pane')
   const was = useRef(showing)
@@ -148,7 +148,7 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
     [list],
   )
 
-  // An overlay is dismissed with Escape, as the mockup's drawer is (M28 U8).
+  // An overlay is dismissed with Escape, as the mockup's drawer is.
   const open = overlay && showing
   useEffect(() => {
     if (!open) return
@@ -164,7 +164,7 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
       {!taken && <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>}
 
       {open && !taken && (
-        // A scrim under the drawer, so what is behind it reads as behind (M28 F10: the drawer was
+        // A scrim under the drawer, so what is behind it reads as behind (the drawer was
         // see-through, `bg-bg` being no token at all). A click on it puts the drawer away.
         <div
           aria-hidden
@@ -220,8 +220,8 @@ export function useClosePane(): () => void {
  * back-link, and a `Funds /` breadcrumb beside a Close button. A back-link is
  * what you write when the list is somewhere else; the list is *beside* this
  * now, so the only thing the control does is shut the pane, and all three say
- * so the same way. It steps back to the list's entry rather than adding one
- * (M31 U9), so the browser's own Back leaves the screen afterwards.
+ * so the same way. It steps back to the list's entry rather than adding one,
+ * so the browser's own Back leaves the screen afterwards.
  */
 export function ClosePane() {
   const close = useClosePane()

@@ -2,7 +2,7 @@
 // `globalSetup`). It gives the run a temp folder of its own — TMP, TEMP and
 // TMPDIR point into it, and the workers inherit that — and on the way out it
 // fails the run if anything is still in it, then removes it. That is the proof
-// that the suite leaves nothing behind (M28 F19), and since the folder is the
+// that the suite leaves nothing behind, and since the folder is the
 // run's own, another process writing to the system temp cannot trip it.
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

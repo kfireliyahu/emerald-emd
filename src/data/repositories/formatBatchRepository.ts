@@ -1,5 +1,5 @@
 /**
- * **A batch of new rows, judged whole before any of it is written** — M26 U2.
+ * **A batch of new rows, judged whole before any of it is written**.
  *
  * `record_format_rows` has done this since M19 U2, inside the plugin. A paste
  * on a format's sheet is the same thing — a block of rows, typed and checked
@@ -74,7 +74,7 @@ export function stageRows(
   declaration: FormatDeclaration,
   offered: readonly Readonly<Record<string, unknown>>[],
   listed: readonly Format[] = listFormats(db),
-  /** Rows of other formats written first in the same call, which a link may name (M66 U6). */
+  /** Rows of other formats written first in the same call, which a link may name. */
   elsewhere: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): RowBatch {
   const format = Format.of(declaration)
@@ -86,7 +86,7 @@ export function stageRows(
   const typed: { index: number; cells: Cells }[] = []
 
   offered.forEach((given, index) => {
-    // A link named by columns of its row (M38 U5), resolved before it is typed.
+    // A link named by columns of its row, resolved before it is typed.
     const byColumns = linksByColumns(db, declaration, given, formats)
     if (!byColumns.ok) {
       refusals.push({ index, column: byColumns.error.column, reason: byColumns.error.reason })
@@ -95,7 +95,7 @@ export function stageRows(
     const row = byColumns.value
     const coerced = coerceRow(format, row, units)
     if (coerced.ok) typed.push({ index, cells: coerced.value })
-    // **Every cell it refuses, at once** (M55 U5, D-545): a row with an empty
+    // **Every cell it refuses, at once** (D-545): a row with an empty
     // date and "abc" for an amount is two refusals, never one and then another.
     else for (const problem of coerceProblems(format, row, units)) refusals.push({ index, ...problem })
   })
@@ -133,7 +133,7 @@ export function stageRows(
     }
     const id = ids[at] ?? newId()
     // A batch can name its own rows by name (D-256), and so a row can name
-    // itself — refused here as an edit is (M27 U5, D-303).
+    // itself — refused here as an edit is (D-303).
     const self = selfLinks(declaration, id, cells)
     if (self.length > 0) {
       const column = declaration.columns.find((one) => selfLinks(declaration, id, { [one.name]: cells[one.name] ?? null }).length > 0)
@@ -161,7 +161,7 @@ export function stageRows(
     })
   }
 
-  // **And the table's own word, last** (M29 F2, D-343): a batch every check
+  // **And the table's own word, last** (D-343): a batch every check
   // above accepted is written and taken back, so a write that would throw is a
   // refusal with a row and a column rather than an exception after the fact.
   if (refusals.length === 0) {
@@ -212,7 +212,7 @@ interface FamilyBatch {
 }
 
 /**
- * **Rows and their children, judged whole** (M66 U6, D-657) — what
+ * **Rows and their children, judged whole** (D-657) — what
  * `export_format_rows`' `nest` folds out (D-603), taken back in. The parents
  * are staged first; each child row is given its parent's drawn id in its link
  * back and staged as any batch is, a link to a parent not yet written counting

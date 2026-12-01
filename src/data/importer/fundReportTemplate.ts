@@ -247,8 +247,8 @@ function readResolvedReport(
  * A reading's three equations, worked out again from the figures it now holds.
  *
  * **The reader is a proposer, so its verdict cannot be a fact it stated once**
- * (M16 U11 — `restateStatement` and `restateSlip` are this function for the
- * other two documents). Every figure on the confirm surface is a field, and a
+ * (`restateSlip` is this function for a
+ * payslip). Every figure on the confirm surface is a field, and a
  * report is the document where that matters most: F17 calls its verifier the
  * weakest of the three, the common case prints none of the terms any equation
  * needs, and the figure the whole feature exists for — the management fee — is

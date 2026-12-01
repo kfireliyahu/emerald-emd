@@ -97,7 +97,7 @@ export const BASE_UNITS: Readonly<Record<Dimension, string>> = {
   TIME: 's',
   ENERGY: 'kJ',
   COUNT: 'each',
-  // A part of a whole (M24 U6, D-257). The percent is the base because it is
+  // A part of a whole (D-257). The percent is the base because it is
   // what a fee schedule prints; a basis point is a hundredth of one.
   RATIO: '%',
 }
@@ -234,7 +234,7 @@ export const SEEDED_UNITS: UnitTable = [
   // Count. One and only one, and the reason is in `DIMENSIONS` above.
   seeded('COUNT', 'each', 1),
 
-  // Ratio (M24 U6, D-257): a fee in basis points is a unit rather than a
+  // Ratio (D-257): a fee in basis points is a unit rather than a
   // spelling in a column's name. **Nothing converts a ratio into money** — a
   // dimension converts only inside itself, and a money column has no unit
   // (D-223). Per mille is not here because `‰` is not a symbol this table
@@ -293,7 +293,7 @@ export function conversionBetween(units: UnitTable, from: string, to: string): C
 }
 
 /**
- * A figure and what it is in — what a `quantity` column holds (U4c, D-225).
+ * A figure and what it is in — what a `quantity` column holds (D-225).
  *
  * Two cells in the table and one value here, exactly as `money` is, and for a
  * reason with the same shape: a number whose unit lives somewhere other than
@@ -307,7 +307,7 @@ export interface Quantity {
 
 /**
  * The fact that crosses a dimension, as a person declared it: **one `per` is
- * `amount` of `unit`** (U4c, D-225).
+ * `amount` of `unit`** (D-225).
  *
  * `{ amount: 0.94, unit: 'g', per: 'ml' }` is a density — one millilitre is
  * 0.94 grams. `{ amount: 60, unit: 'g', per: 'each' }` is what one egg weighs.
@@ -331,7 +331,7 @@ export function dimensionOf(units: UnitTable, symbol: string): Dimension | undef
 
 /**
  * A conversion that may cross a dimension, given the declared fact that crosses
- * it (U4c, D-225).
+ * it (D-225).
  *
  * **The bridge is used only when it is needed.** `150 g in g` and `2 kg in g`
  * are arithmetic and take the ordinary path with the ratio untouched — which is

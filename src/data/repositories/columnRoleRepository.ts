@@ -6,8 +6,8 @@
  * real table whose rows the user creates. Correctness never came from a
  * vocabulary being fixed, only from its being real.
  *
- * **The roles this build ships are the code's, and only an added one is a row**
- * (M25 U8). Migration 031 seeded them as rows, but a shipped role's meaning is
+ * **The roles this build ships are the code's, and only an added one is a row**.
+ * Migration 031 seeded them as rows, but a shipped role's meaning is
  * compiled in — a reader switches on it — and nothing may add, remove or
  * reorder one without a build. So a vocabulary is `SEEDED_ROLES` in their
  * order, then what this document added, by the `position` each was given.

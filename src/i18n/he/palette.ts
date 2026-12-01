@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **The command palette's words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2). */
+/** **The command palette's words, in Hebrew** (D-590), from the glossary. */
 export const palette: Translation<'palette'> = {
   dialog: 'חיפוש ופקודות',
   placeholderNoDocument: 'מעבר למסך, או פעולה…',

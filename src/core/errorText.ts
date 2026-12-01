@@ -1,5 +1,5 @@
 /**
- * **What a caught value says, as one line of text** (M67 U7).
+ * **What a caught value says, as one line of text**.
  *
  * A `catch` holds `unknown`: an `Error` is said by its message, anything else
  * — a string thrown by hand, a rejection with a code in it — by `String`. The

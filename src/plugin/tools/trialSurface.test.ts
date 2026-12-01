@@ -19,7 +19,7 @@ import { backupFolderFor } from '../backup.ts'
 import { SERVER_INSTRUCTIONS } from '../instructions.ts'
 
 /**
- * **The tool surface the trials tripped on** (M38 U5). M34 T1 was a stranger
+ * **The tool surface the trials tripped on**. M34 T1 was a stranger
  * driving the plugin over a recipe book; each test here is one place it
  * stumbled, asserted as what the surface does now.
  */
@@ -205,7 +205,7 @@ describe('M38 U5 — the tool surface the trials tripped on', () => {
 
   it('(5) keeps a named copy before the first rows go into a document that has none', async () => {
     const { path, folder } = await kitchen()
-    // In the document's folder of earlier copies, never beside it (M48 U4, D-470).
+    // In the document's folder of earlier copies, never beside it (D-470).
     const copies = async (): Promise<string[]> =>
       (await readdir(backupFolderFor(path)).catch(() => [])).filter((name) => isNamedCopyOf('kitchen.emd', name))
     // Declaring formats writes no rows, so no named copy yet.

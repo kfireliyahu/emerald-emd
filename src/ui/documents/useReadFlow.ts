@@ -110,7 +110,7 @@ export function useReadFlow<Reading, Done extends Read<Reading>, Template extend
   const [text, setText] = useState(() => currentValue()?.text ?? '')
   const [name, setName] = useState(() => currentValue()?.outcome?.stored?.name ?? '')
   /**
-   * Which reading the confirm surface's fields were initialised from (M16 U11).
+   * Which reading the confirm surface's fields were initialised from.
    *
    * Every figure there is a field holding its own text, so `2.` and `-` survive
    * being half-typed (`ReadField.tsx`). Nothing resyncs that text from above,
@@ -196,8 +196,7 @@ export function useReadFlow<Reading, Done extends Read<Reading>, Template extend
   }
 
   /**
-   * A figure typed over on the confirm surface — `ReadStatement`'s
-   * `editReading` with another noun.
+   * A figure typed over on the confirm surface.
    *
    * **The edit goes into the reading, not beside it** (D-205): an overlay would
    * mean two versions of every figure with one of them reaching the accept,

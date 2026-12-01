@@ -1,5 +1,5 @@
 /**
- * **Whether a `file` cell's file is there** (M37 U6) — what `format_rows` prints
+ * **Whether a `file` cell's file is there** — what `format_rows` prints
  * beside a path whose file has gone: `scans/a.pdf · missing`.
  *
  * Looked for on every read, each path once, and never on a write: a file that

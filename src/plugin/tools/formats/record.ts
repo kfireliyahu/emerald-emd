@@ -1,4 +1,4 @@
-/** `record_format_rows` and what the three writes share: a batch, a refusal, and a row's children written in the same call. Split from tools/formats.ts (M67 U9). */
+/** `record_format_rows` and what the three writes share: a batch, a refusal, and a row's children written in the same call. Split from tools/formats.ts. */
 
 import { savedViewNamed } from '../saved.ts'
 import { INPUT_KIND, inputDraft } from '@/domain/format/inputView.ts'
@@ -90,9 +90,9 @@ interface RecordPlan {
    */
   readonly shown: readonly Readonly<Record<string, StoredValue>>[]
   readonly refusals: readonly Refused[]
-  /** With `view` (M55 U2, D-536): the input view's name, and per row the columns its defaults filled. */
+  /** With `view` (D-536): the input view's name, and per row the columns its defaults filled. */
   readonly through?: { readonly view: string; readonly filled: readonly (readonly string[])[] }
-  /** With `nest` (M66 U6, D-657): each child format's rows, written after the rows they belong to. */
+  /** With `nest` (D-657): each child format's rows, written after the rows they belong to. */
   readonly children: readonly ChildPlan[]
 }
 
@@ -108,7 +108,7 @@ interface ChildPlan {
 }
 
 /**
- * **A child format written with its parents** (M66 U6, D-657): `export_format_rows`'
+ * **A child format written with its parents** (D-657): `export_format_rows`'
  * `nest` (D-603) taken back in — the child as `child` or `child.link`, the key
  * each row holds its children under, and those children by the row they came in.
  */
@@ -147,7 +147,7 @@ function writtenNestOf(given: unknown): { readonly format: string; readonly as: 
 }
 
 /**
- * **Each row's children taken out of it** (M66 U6), under its nest's key, and
+ * **Each row's children taken out of it**, under its nest's key, and
  * the batch's ceiling counting them: a call is as long as everything it writes.
  */
 function familiesOf(
@@ -238,7 +238,7 @@ function childrenOf(
 }
 
 /**
- * **Rows written through an input view** (M55 U2, D-533, D-536): each row's
+ * **Rows written through an input view** (D-533, D-536): each row's
  * left-out fields filled from the view's defaults, a date's word worked out on
  * `day` — and the columns each row took, for the dry run to say. A field a row
  * names, even empty, is the row's. Refused for a view that is not an input view.
@@ -299,7 +299,7 @@ export function recordMutation(
   nests: readonly WrittenNest[] = [],
 ): Mutation<RecordPlan> {
   return {
-    // A batch of many rows keeps a named copy first (M34 U6, D-399).
+    // A batch of many rows keeps a named copy first (D-399).
     copyBefore: (plan) => {
       const rows = plan.cells.length + plan.children.reduce((sum, child) => sum + child.cells.length, 0)
       return { what: `adding ${String(rows)} rows to ${name}`, rows }
@@ -322,7 +322,7 @@ export function recordMutation(
       const resolved = resolveWritable(document, name)
       if ('refusal' in resolved) return blocked(resolved.refusal)
 
-      // Through an input view (M55 U2, D-536): its defaults fill what each row leaves out.
+      // Through an input view (D-536): its defaults fill what each row leaves out.
       let offered = given
       let through: RecordPlan['through']
       if (viewName !== undefined) {
@@ -331,13 +331,13 @@ export function recordMutation(
         offered = laid.value.rows
         through = { view: viewName, filled: laid.value.filled }
       }
-      // The plan is the sheet's too (M26 U2): a paste is this batch, judged
+      // The plan is the sheet's too: a paste is this batch, judged
       // by the same function, so a screen and a conversation cannot disagree
       // about what a batch of rows may hold (D-227).
-      // A file under the document's folder is kept beside it (M37 U6).
+      // A file under the document's folder is kept beside it.
       const families = childrenOf(document, resolved.format.declaration, nests)
       if (!families.ok) return blocked(families.error)
-      // **A row and its children, judged whole** (M66 U6, D-657): a child that
+      // **A row and its children, judged whole** (D-657): a child that
       // fails refuses its parent, and the batch, like any other refusal.
       const family = stageFamily(
         document.db,
@@ -436,7 +436,7 @@ export function recordMutation(
             (written[at] ?? []).map((id, index) => [`#${String(index + 1)}`, `#${String((child.parents[index] ?? 0) + 1)}`, id]),
           ),
         ),
-        // **And a text document's are already stale** (M22 U6, D-247). Its
+        // **And a text document's are already stale** (D-247). Its
         // rows have no ids in the file: the ids above are the ones this write
         // used, and reopening derives fresh ones from what each row now says
         // (D-245 is why — the text names a row and never numbers it). Saying so
@@ -445,7 +445,7 @@ export function recordMutation(
         // own mistake. A link no longer needs one (D-256): it may name its row
         // by a unique naming column, which a text document does keep.
         //
-        // **Said once per document and encoding in a run** (M66 U2, D-661): it
+        // **Said once per document and encoding in a run** (D-661): it
         // explains the document, not this write, and a long session read it on
         // every one. A document stored the other way since is told again.
         !firstTime(`ids:${document.encoding}`, document.path)

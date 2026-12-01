@@ -1,7 +1,7 @@
 import { currencySymbol, formatMoney, minorUnitDigits, type Money } from '@/core/money.ts'
 
 /**
- * **The data display kit** (M64 U4, D-615): one display per shape of data the
+ * **The data display kit** (D-615): one display per shape of data the
  * inventory found (docs/redesign/screens.md), hand-drawn SVG and HTML in the
  * theme's tokens, no chart library (D-608). A screen picks a display by the
  * shape of what it shows, never by what looks busy enough: `DISPLAYS` says

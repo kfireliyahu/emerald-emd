@@ -12,7 +12,7 @@ import { rollupName } from './madeInPlace.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A chart is renamed and deleted where it is listed** — M53 F3, amending
+ * **A chart is renamed and deleted where it is listed** — amending
  * D-521. A chart is a rollup in its format's declaration; the rail lists a
  * format's rollups under it beside its saved views, and its tab on the format
  * deletes it too.
@@ -21,7 +21,7 @@ import { Format } from '@/domain/format/format.ts'
  * adopted by `adoptFormat` — the format's own edit, and `extend_format rename`
  * and `remove` in a conversation. `adoptFormat` takes a dashboard's chart
  * blocks along: renamed with the rollup, deleted with it, as a deleted saved
- * view's blocks are (M53 U7).
+ * view's blocks are.
  */
 
 /** A rollup's change, judged and ready to adopt. */

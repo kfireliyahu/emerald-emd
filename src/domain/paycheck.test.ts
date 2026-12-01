@@ -221,7 +221,7 @@ describe('rates', () => {
   it('measures the savings rate against total compensation, deposits included', () => {
     // ₪7,708.33 saved against ₪30,583.33 of total compensation.
     expect(savingsRateBasisPoints(realisticSlip(), TYPES)).toBe(2520)
-    // Plus ₪1,000 put aside by hand that month, which is F07's half of docs/05's definition.
+    // Plus ₪1,000 put aside by hand that month, which is F07's half of docs/packs/ledger/05's definition.
     expect(savingsRateBasisPoints(realisticSlip(), TYPES, money(100_000, ILS))).toBe(2847)
   })
 })

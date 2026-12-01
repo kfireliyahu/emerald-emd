@@ -1,5 +1,5 @@
 /**
- * **Categories' words, in English** (M60 U5, D-590) — the screen, its panel and
+ * **Categories' words, in English** (D-590) — the screen, its panel and
  * menus, the colour and parent pickers beside it, and the shared category
  * picker every row's category is chosen with (`picker`). A category's own name
  * is the document's and is not here.

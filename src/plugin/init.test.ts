@@ -10,7 +10,7 @@ import { NO_CLIENT } from './tools/tool.ts'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **`npx emerald-mcp init`** (M50 U1): a repository set up to keep its
+ * **`npx emerald-mcp init`**: a repository set up to keep its
  * planning in a document, by one command — and the second run changes nothing.
  */
 

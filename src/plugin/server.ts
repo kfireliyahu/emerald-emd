@@ -10,7 +10,7 @@
  * The server itself makes **zero network calls**, and `server.test.ts` proves
  * it rather than asserting it. The only thing that leaves this machine is
  * whatever Claude puts in the conversation — which is a different privacy
- * contract from the in-app AI route, and deliberately so (docs/f14 trap 3).
+ * contract from the in-app AI route, and deliberately so.
  */
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
@@ -23,7 +23,7 @@ import {
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js'
 // The frame's page, built by `vite build --mode frame` and compiled in as a
-// string by the `fc:frame-embedded` plugin (M41 U1), so this stays one file.
+// string by the `fc:frame-embedded` plugin, so this stays one file.
 import FRAME_PAGE from 'virtual:emerald-frame'
 
 import { APP_MIME, SHEET_URI, UI_EXTENSION } from '@/frame/contract.ts'
@@ -170,7 +170,7 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   fixedExpenseCandidatesTool,
   trackFixedExpensesTool,
   dismissFixedExpenseCandidatesTool,
-  // The Plan screen (M28 U7, D-319): fixed expenses and the split on one page,
+  // The Plan screen (D-319): fixed expenses and the split on one page,
   // and every write on it. A list and a dry run each, like the rest.
   plansTool,
   planMonthTool,
@@ -184,7 +184,7 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   // fund's own report put side by side, and neither side was reachable.
   paychecksTool,
   recordPaychecksTool,
-  // What each deduction type counts as and pays into — how a fund finds its payslip lines (M36 F1).
+  // What each deduction type counts as and pays into — how a fund finds its payslip lines.
   setDeductionTypesTool,
   fundsTool,
   recordFundReadingsTool,
@@ -195,14 +195,14 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   createSavingGoalsTool,
   recordDepositsTool,
   setPlaceAccountsTool,
-  // What a statement says a holding is worth on a day (M30 U5).
+  // What a statement says a holding is worth on a day.
   recordHoldingReadingsTool,
-  // Where a goal finds its bank deposits, and the cushion (M28 U8, D-324).
+  // Where a goal finds its bank deposits, and the cushion (D-324).
   setGoalDepositCategoriesTool,
   setCushionTool,
-  // Pausing, the set-aside check and the suggested split (M28 U8, S7, S5, S3).
+  // Pausing, the set-aside check and the suggested split (S7, S5, S3).
   pauseGoalsTool,
-  // Closing a goal, and whether its money was spent (M64 F72, D-645).
+  // Closing a goal, and whether its money was spent (D-645).
   closeGoalsTool,
   settleSetAsideTool,
   suggestGoalAmountsTool,
@@ -222,17 +222,17 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   // of its own (D-095 — a question no tool answers is a new shaped tool).
   createCategoryTool,
   // The other half of the taxonomy, and what the Transactions and Categories
-  // screens do beyond filing (M28 U6, D-315): each is a list and a dry run, and
+  // screens do beyond filing (D-315): each is a list and a dry run, and
   // each closed a screen-only write on parity's ratchet.
   editCategoriesTool,
   setExcludedFromTotalsTool,
   setTransactionNotesTool,
-  // What a row's cash turned into inside its account (M30 U2).
+  // What a row's cash turned into inside its account.
   setTransactionHoldingsTool,
-  // The two ends of a transfer between the person's own accounts (M30 U3).
+  // The two ends of a transfer between the person's own accounts.
   transfersTool,
   answerTransfersTool,
-  // The two answers Home's waiting list added (M31 U1): a card charge with no
+  // The two answers Home's waiting list added: a card charge with no
   // statement, counted as spending, and a month with no pay.
   countCardChargesTool,
   setNoPayMonthsTool,
@@ -250,19 +250,19 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   statementPreviewTool,
   importStatementTool,
   // A statement of an account with holdings, which the conversation reads
-  // itself: rows and readings in one batch, keyed by the balance after each row (M30 U6).
+  // itself: rows and readings in one batch, keyed by the balance after each row.
   recordHoldingsStatementTool,
 ]
 
 /**
  * The engine's own tools — the surface over whatever *this document* declares.
  *
- * **Separate from the list above because `--engine-only` omits that one**
- * (M22 U0). The two halves were always conceptually apart; until the measuring
+ * **Separate from the list above because `--engine-only` omits that one**.
+ * The two halves were always conceptually apart; until the measuring
  * they were apart in a comment only.
  */
 export const ENGINE_TOOLS: readonly PluginTool[] = [
-  // The engine (M19 U2, D-217). Everything above is a capability somebody wrote
+  // The engine (D-217). Everything above is a capability somebody wrote
   // by hand; these five are the surface over whatever *this document* declares,
   // and they are the first tools here that know nothing about money. Their
   // vocabulary comes from the document rather than from this build, which is
@@ -281,7 +281,7 @@ export const ENGINE_TOOLS: readonly PluginTool[] = [
   // on a screen a conversation can do too, so these two stay — and the "Not
   // here" section below is now a list of edits whose *tool* has not been built,
   // rather than a principle. **`src/parity.test.ts` is the audit that says
-  // which** (U6, D-234): six of the engine's capabilities have one half, and
+  // which** (D-234): six of the engine's capabilities have one half, and
   // each carries the assertion that keeps it honest until somebody builds it.
   formatsTool,
   declareFormatTool,
@@ -296,13 +296,13 @@ export const ENGINE_TOOLS: readonly PluginTool[] = [
   // M63 U1 (D-601): the same rows, to a JSON file a build reads — the
   // command line's `export`, inside the document's folder only.
   exportFormatRowsTool,
-  // M41 U1: the same answer, and in a client that draws MCP Apps the app's own
+  // the same answer, and in a client that draws MCP Apps the app's own
   // sheet of it in the conversation — the one tool here with a page.
   showFormatTool,
   // M34 U3 (D-396): what the engine can see is wrong, asked for — the same
   // look a read takes unasked, and the band on the format's page.
   formatProblemsTool,
-  // M47 U6: every row that holds a term, across the whole document, in one
+  // every row that holds a term, across the whole document, in one
   // call where `format_rows`' search is one a format — and, given a denylist,
   // the scan before a document is shared.
   searchDocumentTool,
@@ -328,7 +328,7 @@ export const ENGINE_TOOLS: readonly PluginTool[] = [
   // way to add one. Without it the claim that every conversion reads *what the
   // document knows* would be true and useless — which is D-208 exactly.
   recordUnitsTool,
-  // Intake's two halves (M20 U7, D-235), and they are the last capability the
+  // Intake's two halves (D-235), and they are the last capability the
   // parity audit found with a screen and no tool. `read_onto_format` is the
   // general form of the two above it: `import_statement` reads onto the pack's
   // transactions table and can never read onto a declared one, so a document
@@ -344,7 +344,7 @@ export const ENGINE_TOOLS: readonly PluginTool[] = [
   // M34 U6 (D-399): a named copy, whenever asked — the one a read or a large
   // batch keeps by itself, for anything else somebody may want to undo.
   keepCopyTool,
-  // M47 U7: the per-file choice of text or SQLite bytes (D-246), the app's
+  // the per-file choice of text or SQLite bytes (D-246), the app's
   // Save as text — a screen with no tool until then.
   storeDocumentAsTool,
   // M35 U4 (D-403): how a format is shown — Show as, the header line, the
@@ -361,18 +361,18 @@ export const ENGINE_TOOLS: readonly PluginTool[] = [
 ]
 
 /**
- * **The frame's own tools** (M44 U4, D-442): `_meta.ui.visibility: ["app"]`, so
+ * **The frame's own tools** (D-442): `_meta.ui.visibility: ["app"]`, so
  * a host that draws MCP Apps keeps them out of the model's list and lets only
- * this server's frame call them. **Listed to every client** (M41 F2, D-446): a
+ * this server's frame call them. **Listed to every client** (D-446): a
  * host that draws without advertising MCP Apps the way M41 U2 read it refuses
  * a page's call to a tool it was never listed, and a client that knows no
  * visibility hands a model a tool that refuses it without the key the page
- * carries (M41 F3, D-447).
+ * carries (D-447).
  */
 export const APP_TOOLS: readonly PluginTool[] = [frameCopyTool]
 
 /**
- * A tool as `tools/list` hands it out: its title said twice (M42 U1).
+ * A tool as `tools/list` hands it out: its title said twice.
  *
  * The spec reads a display name from `title` first and `annotations.title`
  * second, and a directory's review asks for the annotation; a client written
@@ -397,7 +397,7 @@ const TOOLS: readonly PluginTool[] = [...ENGINE_TOOLS, ...LEDGER_TOOLS, ...APP_T
  */
 export interface ServerOptions {
   /**
-   * Offer the engine's tools and not the ledger's (M22 U0).
+   * Offer the engine's tools and not the ledger's.
    *
    * **Measured 2026-09-20: `tools/list` is 46 tools and ~23,900 tokens, of
    * which ~19,250 are the ledger's 38** — in a session's context on every turn,
@@ -406,7 +406,7 @@ export interface ServerOptions {
    */
   readonly engineOnly?: boolean
   /**
-   * The client reads the Claude plugin's skills (M56 U5, D-552): `--skills`,
+   * The client reads the Claude plugin's skills (D-552): `--skills`,
    * which the plugin's manifest passes and no other launch does. Each how-to a
    * skill carries is then one line naming it, and every other client keeps
    * the full text. Like `engineOnly`, a server argument: a host's skills are
@@ -414,13 +414,13 @@ export interface ServerOptions {
    */
   readonly skills?: boolean
   /**
-   * Where a line about the connection goes (M41 F2): `main.ts` writes it to
+   * Where a line about the connection goes: `main.ts` writes it to
    * stderr, which a host shows in its server log — VS Code under Output → MCP.
    * Said once per client, on `initialized`: who it is and what it advertised.
    */
   readonly log?: (line: string) => void
   /**
-   * Where every tool's document lives (M57 U1, D-560): the file at the path the
+   * Where every tool's document lives (D-560): the file at the path the
    * tool is given unless this says otherwise. The local server never says; the
    * Google Drive connector gives each call the person's Drive.
    */
@@ -428,7 +428,7 @@ export interface ServerOptions {
 }
 
 export function createServer(options: ServerOptions = {}): Server {
-  // The engine's first in both modes (M42 F5): a list that opened on 57 finance
+  // The engine's first in both modes: a list that opened on 57 finance
   // tools taught a model that Emerald is a finance app with formats beside it.
   const offered = options.engineOnly === true ? ENGINE_TOOLS : [...ENGINE_TOOLS, ...LEDGER_TOOLS]
   const server = new Server(
@@ -440,14 +440,14 @@ export function createServer(options: ServerOptions = {}): Server {
     // description and paying for it in every one of them.
     {
       // `resources` serves one page, the frame `show_format` and `start_here`
-      // name (M41 U1, U2), and **a document is a resource you can subscribe
-      // to** (M44 U2, D-440): `subscriptions.ts`.
+      // name, and **a document is a resource you can subscribe
+      // to** (D-440): `subscriptions.ts`.
       capabilities: { tools: {}, resources: { subscribe: true } },
       instructions: (options.engineOnly === true ? engineInstructions : serverInstructions)(options.skills === true),
     },
   )
 
-  // **The filter is on what you are offered and nowhere else** (M22 U0):
+  // **The filter is on what you are offered and nowhere else**:
   // `tools/list` offers the engine's, and a caller that names a ledger tool
   // anyway still gets an answer rather than "unknown tool". It cuts what a
   // session holds in context; it never makes a capability vanish.
@@ -455,7 +455,7 @@ export function createServer(options: ServerOptions = {}): Server {
     tools: [...offered, ...APP_TOOLS].map((tool) => listedDefinition(tool.definition)),
   }))
 
-  // **What a client advertised, said where a person can read it** (M41 F2):
+  // **What a client advertised, said where a person can read it**:
   // VS Code's chat drew a page with no document because the copy then went
   // only to a client advertising MCP Apps in the form this server read, and
   // nothing said what that client had advertised instead.
@@ -464,12 +464,12 @@ export function createServer(options: ServerOptions = {}): Server {
     server.oninitialized = () => log(clientLine(server.getClientVersion(), server.getClientCapabilities()))
   }
 
-  // **One listed resource, and it is a page** (M41 U1): the frame a client
+  // **One listed resource, and it is a page**: the frame a client
   // that draws MCP Apps reads when a tool names it. Served from memory; it
   // holds no document — the drawn page fetches that with `frame_copy` — and
   // carries this process's key, which is how `frame_copy` knows the page from
-  // a model (M41 F3, D-447). A document is subscribed to, never listed or read
-  // here (M44 U2).
+  // a model (D-447). A document is subscribed to, never listed or read
+  // here.
   server.setRequestHandler(ListResourcesRequestSchema, () => ({
     resources: [{ uri: SHEET_URI, name: 'sheet', title: 'A format’s table', mimeType: APP_MIME }],
   }))
@@ -480,14 +480,14 @@ export function createServer(options: ServerOptions = {}): Server {
           'a document is subscribed to by its file:// URI and read with the tools.',
       )
     }
-    // Borderless (M41 F1): the frame wears the host's surface, so a host's own
+    // Borderless: the frame wears the host's surface, so a host's own
     // card around it would draw a box inside the conversation.
     return {
       contents: [{ uri: SHEET_URI, mimeType: APP_MIME, text: servedPage(FRAME_PAGE), _meta: { ui: { prefersBorder: false } } }],
     }
   })
 
-  // A subscription to a document (M44 U2): the one thing this server holds
+  // A subscription to a document: the one thing this server holds
   // between calls, and it holds nothing of the document.
   addSubscriptions(server)
 
@@ -504,7 +504,7 @@ export function createServer(options: ServerOptions = {}): Server {
       const args = request.params.arguments ?? {}
       const context = contextFor(server, options.engineOnly === true)
       // The tool runs with this server's store, if it was given one: every open
-      // and write inside it reaches the document there (M57 U1).
+      // and write inside it reaches the document there.
       const store = options.store
       const run = <T,>(work: () => Promise<T>): Promise<T> =>
         store === undefined ? work() : withDocumentStore(store, work)
@@ -549,7 +549,7 @@ export function createServer(options: ServerOptions = {}): Server {
 function contextFor(server: Server, engineOnly: boolean): ToolContext {
   const capabilities = server.getClientCapabilities()
   const name = server.getClientVersion()?.name
-  // **Who asked, for the line a drawing tool opens with** (M51 F1, D-489).
+  // **Who asked, for the line a drawing tool opens with** (D-489).
   const client =
     name === undefined
       ? {}
@@ -577,9 +577,9 @@ function contextFor(server: Server, engineOnly: boolean): ToolContext {
 
 /**
  * Whether a client's `io.modelcontextprotocol/ui` entry says it draws this
- * server's pages (M41 U2): present, and listing `text/html;profile=mcp-app`
- * among its media types or listing none. No copy of the document turns on it
- * (M41 F2, D-446); the line a drawing tool's answer opens with does (M51 F1,
+ * server's pages: present, and listing `text/html;profile=mcp-app`
+ * among its media types or listing none. No copy of the document turns on it (D-446);
+ * the line a drawing tool's answer opens with does (M51 F1,
  * D-489), because a model cannot see the person's screen and must not guess.
  */
 function drawsMcpApps(extension: unknown): boolean {

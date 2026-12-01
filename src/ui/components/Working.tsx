@@ -3,7 +3,7 @@ import { useId, type CSSProperties } from 'react'
 import { CORE, FACETS, GLINTS } from '@/ui/gem.ts'
 
 /**
- * **The one progress indicator** (M28 U4): the mark, cut into its facets,
+ * **The one progress indicator**: the mark, cut into its facets,
  * flying in and assembling, holding, and coming apart again for as long as
  * something is in progress — reading, writing, opening, saving.
  *

@@ -29,7 +29,7 @@ export function PreviewStrip({
   total: Money
   missingRoles: readonly ColumnRole[]
   firstError: ParsedRow | undefined
-  /** The rows skipped from this read (M55 U9, D-540). */
+  /** The rows skipped from this read (D-540). */
   leftOut?: readonly ParsedRow[]
   /** Skip a row that did not read from this read, or take it back. */
   onSkip?: ((rowIndex: number, skip: boolean) => void) | undefined

@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Transactions' words, with its pane and menus, in Hebrew** (M60 U4, D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **Transactions' words, with its pane and menus, in Hebrew** (D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const transactions: Translation<'transactions'> = {
   screen: {
     noDocument: 'יש לפתוח מסמך, או ליצור מסמך חדש, כדי לראות מה יש בו.',

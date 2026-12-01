@@ -196,7 +196,7 @@ export function ReadReport({
     return (
       <ReportReview
         // Remounted when the reading is *replaced* rather than edited, which is
-        // how every field refills its text (M16 U11).
+        // how every field refills its text.
         key={flow.generation}
         outcome={outcome}
         review={review}

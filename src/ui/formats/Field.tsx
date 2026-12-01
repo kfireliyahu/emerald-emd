@@ -1,7 +1,7 @@
 /**
- * **One field of an entry, and the control its type gets** — text, figure, date, choice, tick or link — with its show-as menu, what a worked-out column says, and the form that makes a linked row in place (M55 U6, D-550). One file because they draw one another: a field draws its control, a link control opens the form, and the form draws fields.
+ * **One field of an entry, and the control its type gets** — text, figure, date, choice, tick or link — with its show-as menu, what a worked-out column says, and the form that makes a linked row in place (D-550). One file because they draw one another: a field draws its control, a link control opens the form, and the form draws fields.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -39,7 +39,7 @@ import { HUG, NO_LABELS, NO_LINKED, PRESSED_OPEN, SEAMLESS, TYPED } from './fiel
 import { bounds, FigureField, GrowingText, MarkdownField, Slider, TimeField } from './inputs.tsx'
 
 /**
- * **What makes a row a link field names and no row has** (M55 U6, D-550) —
+ * **What makes a row a link field names and no row has** (D-550) —
  * the screen's, given to every link field under it: the target's one-word
  * name, the row a typed name would make and what it still asks, and the
  * write, which is `record_format_rows`'s batch. Missing where nothing may be
@@ -64,9 +64,9 @@ export interface Making {
 }
 
 /**
- * **A link field's own small form, under it** (M55 U6, D-550): the name
+ * **A link field's own small form, under it** (D-550): the name
  * typed, and the target's required columns nothing fills — each the entry's
- * own field, with its refusal said at it (M55 U5). Add makes the row and
+ * own field, with its refusal said at it. Add makes the row and
  * links it; Esc, or Cancel, leaves the link field as typed.
  */
 export function NewLinkForm({
@@ -160,7 +160,7 @@ export function NewLinkForm({
  * **One column on the entry**: its name over its value — or beside it, in the
  * header line — a hairline under it at rest and the box when pointed at (D-294, D-627). The glyph
  * beside the name, on hover, is how the column is shown (M35 U2's pick: on the
- * field, not in Arrange; M35 U3, D-402: Show as).
+ * field, not in Arrange; D-402: Show as).
  */
 export function Field({
   column,
@@ -214,16 +214,16 @@ export function Field({
   mover: Mover | undefined
   /** A hidden field drawn because "N hidden" was pressed: dimmed, and tagged so. */
   dimmed: boolean
-  /** Focus its control when drawn: the first field a link's inline form asks (M55 U6). */
+  /** Focus its control when drawn: the first field a link's inline form asks. */
   autoFocus?: boolean
-  /** Whether a focused field says how it writes — an input view's do not: Add writes them all (M55 U3). */
+  /** Whether a focused field says how it writes — an input view's do not: Add writes them all. */
   hint?: boolean
   onChange: (key: string, text: string) => void
   onPick: (key: string, text: string) => void
-  /** Focus came into the field: it stays drawn until it is left (M53 U3). */
+  /** Focus came into the field: it stays drawn until it is left. */
   onFocus: () => void
   onLeave: () => void
-  /** Enter in a new entry's title: Add (M53 U3). */
+  /** Enter in a new entry's title: Add. */
   onSubmit: (() => void) | undefined
   onRevert: () => void
   onChoose: (way: ShowAs) => void
@@ -231,7 +231,7 @@ export function Field({
 }) {
   const t = useT()
   const [focused, setFocused] = useState(false)
-  // **A refused field is outlined and named there** (M55 U5, D-545): every
+  // **A refused field is outlined and named there** (D-545): every
   // control in it is `aria-invalid` and described by the sentence under it —
   // set here once for whichever control the column's type draws.
   const box = useRef<HTMLElement>(null)
@@ -254,7 +254,7 @@ export function Field({
     if (autoFocus) box.current?.querySelector<HTMLElement>('input, textarea')?.focus()
     // Once, as the field is drawn.
   }, [])
-  // The label as words (M53 U3): `done_on` reads "done on", `estimate_h` "estimate".
+  // The label as words: `done_on` reads "done on", `estimate_h` "estimate".
   const label = entryLabel(column)
   const empty = (draft[column.name] ?? '').trim() === '' || draft[column.name] === '[]'
   const [menu, setMenu] = useState(false)
@@ -271,7 +271,7 @@ export function Field({
     />
   )
   const drag = mover?.drag
-  // **A shown field is dragged by its label** (M53 U2), within its part; the
+  // **A shown field is dragged by its label**, within its part; the
   // value under it stays typable, since only the label drags.
   const grabbed = (label: ReactNode) =>
     drag === undefined ? (
@@ -334,7 +334,7 @@ export function Field({
           return
         }
         // Enter writes the field, as its hint says, and does not wait for the
-        // blur to: a page without focus — the demo's frame — gets none (M33 U6).
+        // blur to: a page without focus — the demo's frame — gets none.
         // The blur that follows sets the same field leaving in the same batch.
         if (!readOnly) onLeave()
         const active = document.activeElement
@@ -415,7 +415,7 @@ export function Field({
 
 /**
  * **A field's ⋯** — how a column is shown, picked on the field (M35 U2's pick
- * 3; M35 U3, D-402), and since M53 U2 where Move up, Move down and Hide are
+ * 3; D-402), and since M53 U2 where Move up, Move down and Hide are
  * too. How it is shown is kept per format beside the declaration, so it holds
  * for every entry; it never reaches the sheet's cells or the board's cards
  * (pick 4). A worked-out column's has Show as alone.
@@ -645,7 +645,7 @@ export function Folded({ each, marked }: { each: RowAggregate; marked: boolean }
 }
 
 /**
- * **The control a column's way deserves, where it sits** (M35 U3, D-402).
+ * **The control a column's way deserves, where it sits** (D-402).
  * Editing follows from the way: a figure is typed where it stands; a bar, a
  * ring, a quantity in one unit and a relative day are drawn until pressed, and
  * then are their field; a slider drags; a chip or a menu opens the members;
@@ -743,7 +743,7 @@ function Control({
     return <MarkdownField value={value} readOnly={readOnly} label={column.name} onChange={set} />
   }
 
-  // **A file is opened from where it stands** (M37 U6), read-only or not.
+  // **A file is opened from where it stands**, read-only or not.
   if (column.type === 'file') {
     if (readOnly) return value === '' ? shown() : <FileLink value={value} />
     return (
@@ -776,7 +776,7 @@ function Control({
               onChange={(event) => set(event.target.value)}
               placeholder="12.90"
             />
-            {/* Searched and picked, with each one's sign (M29 F3, D-344). */}
+            {/* Searched and picked, with each one's sign (D-344). */}
             <CurrencyField
               className={`${SEAMLESS} w-24`}
               value={draft[currencyKeyOf(column)] ?? ''}
@@ -812,7 +812,7 @@ function Control({
           </span>
         )
       case 'time':
-        // **Typed, plainly** (M29 U4, D-335): `9`, `9:30`, `21:00`, `9pm` —
+        // **Typed, plainly** (D-335): `9`, `9:30`, `21:00`, `9pm` —
         // and shown back as `09:30` once it is saved.
         return (
           <span onKeyDown={enter}>
@@ -821,9 +821,9 @@ function Control({
         )
       case 'date':
       case 'month':
-        // **Typed as the table writes it** (M55 U5, D-545): `2026-09-03`, or a
+        // **Typed as the table writes it** (D-545): `2026-09-03`, or a
         // date as `today`, `yesterday`, `tomorrow` — and the whole field still
-        // opens the calendar on a click (M29 F2), empty or filled.
+        // opens the calendar on a click, empty or filled.
         return (
           <TimeField
             kind={column.type}
@@ -928,7 +928,7 @@ function Control({
     case 'slider':
       return <Slider column={column} value={value} onChange={set} />
     case 'menu':
-      /* **A handful of words is a menu** (M26 U3) — drawn by the app, not
+      /* **A handful of words is a menu** — drawn by the app, not
          the platform's dark one. Nothing is typed into it. */
       return (
         <ChoiceField
@@ -979,8 +979,8 @@ function Control({
         />
       )
     case 'chips':
-      // **Several rows, each by its name** (M27 U2, D-300) — or several of a
-      // list, each a word of it (M34 U5, D-398). Each name opens its row.
+      // **Several rows, each by its name** (D-300) — or several of a
+      // list, each a word of it (D-398). Each name opens its row.
       return (
         <MembersField
           value={value}
@@ -1025,8 +1025,8 @@ function Control({
 
 /**
  * **A row of another format, by its name** — which opens that row in this same
- * view — and a pencil beside it to name another (M35 U2). Shown as a card, the
- * name sits on the row's card with its state and line (M35 U3, D-402). A row to
+ * view — and a pencil beside it to name another. Shown as a card, the
+ * name sits on the row's card with its state and line (D-402). A row to
  * point at is typed and narrowed, not scrolled for: the format it names may
  * have two hundred. What is shown is the row's name; what is kept is its id.
  */
@@ -1065,7 +1065,7 @@ function LinkField({
     setChanging(false)
     onPick(exact.length === 1 && exact[0] !== undefined ? exact[0].id : said)
   }
-  // **What is missing, made in place** (M55 U6, D-550): a target that asks for
+  // **What is missing, made in place** (D-550): a target that asks for
   // nothing but its name is made at once; else its form opens under the field.
   const linkIt = (id: string): void => {
     setMaking(undefined)
@@ -1092,7 +1092,7 @@ function LinkField({
           },
         }
   // A value no row is called stays a field holding what was typed, with its
-  // sentence under it — never a link to a row that is not there (M55 U5).
+  // sentence under it — never a link to a row that is not there.
   const resolved = choices.some((each) => each.id === value) || named(value) !== value
   if (value !== '' && !changing && target !== undefined && resolved) {
     const pencil = (
@@ -1156,7 +1156,7 @@ function LinkField({
       onBlur={() => {
         // Into the form making it: the name stays typed until that is done.
         if (making !== undefined) return
-        // **Leaving keeps what was typed, as Enter does** (M55 U5, D-545): a
+        // **Leaving keeps what was typed, as Enter does** (D-545): a
         // name typed and left is the draft's, so Add names it — "No milestone
         // is called M9" — rather than calling the field empty.
         if (typed === undefined) setChanging(false)

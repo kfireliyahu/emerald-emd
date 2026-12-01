@@ -55,7 +55,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The formats this document declares** — M19 U1 (D-216), rebuilt by U2a
+ * **The formats this document declares** (D-216), rebuilt by U2a
  * (D-219).
  *
  * ## What changed, and what deliberately did not
@@ -84,11 +84,11 @@ import { Format } from '@/domain/format/format.ts'
  * **All three ways in land in the one editor rather than in the document** —
  * the same sheet, band and panel a format that exists is changed in, with the
  * draft filled in as far as the door got it, and Create underneath. The walk
- * (T1, D-237) and the blank sheet (M23 U2, D-248) were two more ways to author
+ * (T1, D-237) and the blank sheet (D-248) were two more ways to author
  * one, and one was asked for. A declaration naming a format the document
  * already has opens *that* format's editor, with the change waiting under it.
  *
- * **A format that exists is changed on its own sheet** (M26 U3) — a column's
+ * **A format that exists is changed on its own sheet** — a column's
  * header, the `+` after the last one, what has to add up — and only removed
  * here. This screen creates, and it never alters.
  *
@@ -101,28 +101,28 @@ export function DeclaredFormats() {
 
   const [mode, setMode] = useState<Mode>({ kind: 'LIST' })
   const navigate = useNavigate()
-  // What a waiting line opens beside the list (M64 U13, D-625).
+  // What a waiting line opens beside the list (D-625).
   const [panel, setPanel] = useState<{ readonly kind: 'PENDING' | 'UNREADABLE' | 'ORPHANS' } | undefined>(undefined)
   const t = useT()
-  // Which packs the document keeps — whose each format is (M33 F3).
+  // Which packs the document keeps — whose each format is.
   const kept = useKeptPacks()
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
     const formats = listDeclarations(db)
-    // **The document's units, not the build's** (U4a, D-223). A conversion is
+    // **The document's units, not the build's** (D-223). A conversion is
     // resolved against what this file knows, so a person who corrected `tbsp`
     // to 20 ml sees their own answer here rather than this build's opinion.
     const units = listUnits(db)
     const index = indexOf(formats.map((each) => Format.of(each)))
     const marks = changeMarks(db)
     return {
-      // What a new amount starts in (M29 F3, D-344).
+      // What a new amount starts in (D-344).
       currency: documentCurrency(db),
       formats: formats.map((format) => ({
         format,
         rows: observe(db, format)?.rowCount ?? 0,
-        // When a row of it was last added, changed or removed (M47 U5, D-462).
+        // When a row of it was last added, changed or removed (D-462).
         changed: marks.get(format.name),
         // **Recomputed here rather than stored with the rows** (D-222): a
         // verdict is a fact about the declaration as it is now, and a stored
@@ -134,7 +134,7 @@ export function DeclaredFormats() {
             : joinedTally(db, format, index, units),
       })),
       names: formats.map((format) => format.name),
-      // **The declarations and not only the names** (U4b, D-224): a link picks
+      // **The declarations and not only the names** (D-224): a link picks
       // a format, an aggregate folds one, and which of another format's columns
       // points back here is a question only its declaration can answer.
       declared: formats,
@@ -207,8 +207,7 @@ export function DeclaredFormats() {
   }
 
   /**
-   * **The three ways in are the screen while you are choosing between them**
-   * (M20 U2).
+   * **The three ways in are the screen while you are choosing between them**.
    *
    * They were panels that opened *above* the list, which left a person looking
    * at a chooser and a table of formats at once and no clue which one they were
@@ -269,13 +268,13 @@ export function DeclaredFormats() {
 
   const grouped = formatsByPack(data.formats, kept, (each) => each.format.name)
 
-  // **The answer, in words** (M64 U13, D-625): how many kinds of things, how
+  // **The answer, in words** (D-625): how many kinds of things, how
   // many rows, and whether their claims hold — a row counted once at its worst.
   const rows = data.formats.reduce((sum, each) => sum + each.rows, 0)
   const failed = data.formats.reduce((sum, each) => sum + (each.proof?.failed ?? 0), 0)
   const proved = data.formats.reduce((sum, each) => sum + (each.proof?.proved ?? 0), 0)
 
-  // **What waits on the person, one strip below the answer** (M64 U13): a
+  // **What waits on the person, one strip below the answer**: a
   // change the app will not make on its own, a format this build cannot read,
   // a table nothing declares — each a sentence and a verb, the detail beside.
   const waiting: Waiting[] = [
@@ -307,22 +306,22 @@ export function DeclaredFormats() {
   ]
 
   /**
-   * **One format, one row of the table** (M64 U13, D-625): its title opens it,
+   * **One format, one row of the table** (D-625): its title opens it,
    * and so does the whole row; its figures are columns, right-aligned. Read a
    * file and Delete are the row's only other actions — Edit was the same place
    * the title opens, and went. Delete cannot be undone (its table goes), so it
    * asks at its own button, naming the format and what goes with it.
    */
-  // A column empty on every row is not drawn (M64 U13): no claims anywhere, no marks anywhere.
+  // A column empty on every row is not drawn: no claims anywhere, no marks anywhere.
   const anyChanged = data.formats.some((each) => each.changed !== undefined)
   const anyClaims = data.formats.some((each) => each.proof !== undefined)
   const line = ({ format, rows: held, changed, proof }: Listed): React.ReactNode => {
     const referrers = formatsPointingAt(db, format.name).map(
-      // By their titles, as a person knows them — never their names (M54 F2).
+      // By their titles, as a person knows them — never their names.
       (name) => data.formats.find((each) => each.format.name === name)?.format.title ?? name,
     )
     return (
-      // The demo's tour outlines a format the model just made by this (M54 F12): `formats-card-timesheet_day`.
+      // The demo's tour outlines a format the model just made by this: `formats-card-timesheet_day`.
       <tr
         key={format.name}
         data-tour={`formats-card-${format.name}`}
@@ -330,7 +329,7 @@ export function DeclaredFormats() {
         onClick={() => navigate(formatPath(format.name))}
       >
         <td className="py-2 pe-4 align-baseline">
-          {/* A title can be Hebrew, and its table's name is machinery, never shown (M54 F2). */}
+          {/* A title can be Hebrew, and its table's name is machinery, never shown. */}
           <Link
             to={formatPath(format.name)}
             className="font-medium text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
@@ -416,9 +415,9 @@ export function DeclaredFormats() {
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 flex-col gap-1.5 px-6 pt-5 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          {/* The screen names itself with a heading (M54 F2). */}
+          {/* The screen names itself with a heading. */}
           <h1 className="m-0 text-title leading-tight font-medium">{t('formats.list.title')}</h1>
-          {/* **One way in rather than three** (M20 U2), withheld while the list is
+          {/* **One way in rather than three**, withheld while the list is
               empty, because the three doors are already on the screen under it. */}
           {data.formats.length > 0 && (
             <Button variant="primary" icon="add" data-tour="new-format" onClick={() => setMode({ kind: 'DOORS' })}>
@@ -446,7 +445,7 @@ export function DeclaredFormats() {
 
       <div className="min-h-0 flex-1 overflow-auto px-6 pb-6">
         {data.formats.length === 0 ? (
-          /* **The empty state is the choice itself** (M20 U2), not a paragraph
+          /* **The empty state is the choice itself**, not a paragraph
              describing three buttons in a toolbar. A person opening a new
              document lands here, and what they need is somewhere to press. */
           <FormatDoors
@@ -455,8 +454,8 @@ export function DeclaredFormats() {
             onEmpty={() => setMode({ kind: 'NEW', shape: openingShape(newDraft()) })}
           />
         ) : (
-          /* **A table of the kinds of things** (M64 U13, D-625): their own first,
-             then each pack's under its name (M33 F3), so a person's two formats
+          /* **A table of the kinds of things** (D-625): their own first,
+             then each pack's under its name, so a person's two formats
              are not found by reading past the ledger's twenty. */
           <table className="w-full border-collapse text-body" data-block>
             {head}
@@ -476,7 +475,7 @@ export function DeclaredFormats() {
       </div>
     </div>
 
-      {/* **The detail beside the page** (M64 U13): what a waiting line is about. */}
+      {/* **The detail beside the page**: what a waiting line is about. */}
       {panel?.kind === 'PENDING' && (
         <SidePanel title={t('formats.waiting.pendingPanel')} onClose={() => setPanel(undefined)}>
           <p className="mb-4 text-body text-ink-secondary">{t('formats.waiting.pendingSay')}</p>
@@ -516,7 +515,7 @@ export function DeclaredFormats() {
  *
  * **The tally over every row of the format**, which is the question this list
  * answers and the row screen does not: `#/formats/<name>` draws a verdict per
- * row, and this is whether the format as a whole adds up (M20 U1, D-229).
+ * row, and this is whether the format as a whole adds up (D-229).
  *
  * `positive` reports what the app found and `negative` reports what it found
  * wrong; neither is `accent`, which marks only what you can act on (D-125).
@@ -526,7 +525,7 @@ export function DeclaredFormats() {
  */
 function ProofChip({ format, proof }: { format: FormatDeclaration; proof: Tally | undefined }) {
   const t = useT()
-  // No claims, nothing said: the column's head names what would be here (M64 U13).
+  // No claims, nothing said: the column's head names what would be here.
   if (proof === undefined) return null
   const claims = format.identities.length
   if (proof.proved + proof.failed + proof.unchecked === 0) {
@@ -576,14 +575,14 @@ interface Listed {
 
 type Mode =
   | { readonly kind: 'LIST' }
-  /** The three ways a format begins, in the middle of the screen (M20 U2). */
+  /** The three ways a format begins, in the middle of the screen. */
   | { readonly kind: 'DOORS' }
   | { readonly kind: 'IMPORT' }
-  /** A local model working the columns out from an example (U2c, D-221). */
+  /** A local model working the columns out from an example (D-221). */
   | { readonly kind: 'EXAMPLE' }
   /**
-   * Making one, in the editor a format is changed in (M29 U1, D-331) — it
-   * replaced the walk (T1, D-237) and the blank sheet (M23 U2, D-248).
+   * Making one, in the editor a format is changed in (D-331) — it
+   * replaced the walk (T1, D-237) and the blank sheet (D-248).
    */
   | { readonly kind: 'NEW'; readonly shape: Shape }
 
@@ -614,9 +613,9 @@ function ImportPanel({
   const [text, setText] = useState('')
   // Judged against the document's units, so a declaration converting into
   // something this file has never heard of is refused here rather than opening
-  // into a form whose every identity would come back `unchecked` (U4a, D-223).
+  // into a form whose every identity would come back `unchecked` (D-223).
   //
-  // **And against the document's other formats** (U6, D-234). Without them a
+  // **And against the document's other formats** (D-234). Without them a
   // `link` was refused here in every case — it is checked against the format it
   // points at, and the reader was handed none — so a declaration a conversation
   // can write could not come back through this door. The audit's first finding
@@ -629,7 +628,7 @@ function ImportPanel({
   return (
     <section className="mb-6 rounded-lg border border-hairline-strong bg-elevated p-4">
       {/* The door’s own words, so arriving here reads as having gone where
-          you meant to (M20 U2). */}
+          you meant to. */}
       <h2 className="mb-1 font-medium">{t('formats.declare.importTitle')}</h2>
       <p className="mb-2 max-w-prose text-caption text-ink-secondary">
         <Phrase
@@ -705,7 +704,7 @@ function PlanView({ plan }: { plan: ReconcilePlan }) {
           {refusal.detail}
         </p>
       ))}
-      {/* A constraint taken down and put back around a rebuild is held throughout (M48 U1). */}
+      {/* A constraint taken down and put back around a rebuild is held throughout. */}
       {plan.steps.filter((step) => !('kept' in step && step.kept === true)).map((step, index) => (
         <p key={`${step.kind}-${step.column ?? index}`} className="text-caption text-ink-secondary">
           <Phrase

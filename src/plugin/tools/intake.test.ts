@@ -9,8 +9,7 @@
  * file wrote and keeps the mapping.
  *
  * The second is the **engine's reader against an `.xlsx` that was never near
- * it** — which U5 shipped without, and said so in `review.md`: *"no `.xlsx` has
- * been through it at all"*. `typed-cells.xlsx` is the pack's own synthetic card
+ * it** — which the reader once shipped without. `typed-cells.xlsx` is the pack's own synthetic card
  * statement, and it is the harder document of the two on purpose: two lines of
  * preamble and a note above a header on line 9, Hebrew headers, SheetJS date
  * cells beside a date written as text, `₪ 1,184.20`, a trailing-minus refund, a
@@ -272,7 +271,7 @@ describe('read_onto_format', () => {
       NO_CLIENT,
     )
     // Two shops may share a name, so a cell naming one is a guess: refused out
-    // loud, with what would make it a name (M24 U9, D-261).
+    // loud, with what would make it a name (D-261).
     expect(answer).toContain('This reading will not run')
     expect(answer).toContain('name — which is not unique')
     expect(answer).toContain('Nothing was read')

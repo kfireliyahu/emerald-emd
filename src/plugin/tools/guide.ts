@@ -1,5 +1,5 @@
 /**
- * **`guide_status`** — the guide's list, from a conversation (M28 U9, S7, D-330).
+ * **`guide_status`** — the guide's list, from a conversation (S7, D-330).
  *
  * The app's *Guide me* moves a person between screens, which a conversation has
  * no use for; what it can use is the same list and what is done, so a model can

@@ -12,7 +12,7 @@ import type { StatementBatchState } from '@/state/statementBatch.ts'
 import { readWaitingLayouts } from './statementIntake.ts'
 
 /**
- * **A reader drawn for one file reads the files waiting behind it** — M28 F15.
+ * **A reader drawn for one file reads the files waiting behind it**.
  * Two months of one bank added together both wait on the mapper; once the
  * first is mapped, the second is read by its reader and goes where it goes.
  */

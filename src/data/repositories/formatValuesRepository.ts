@@ -1,5 +1,5 @@
 /**
- * **The values a column holds, each with how many rows hold it** (M37 U4) —
+ * **The values a column holds, each with how many rows hold it** —
  * what a table's header menu lists and `format_rows`' `values` answers, one
  * reading for both, so a count on screen and a count in a conversation cannot
  * differ.
@@ -11,7 +11,7 @@
  * enum's member, `yes`/`no`, a link's row by the name `matchCells` resolves —
  * so ticking one names exactly the rows its count promised.
  *
- * **A date's words around today come first** (M53 F6, D-528): `today`, `this
+ * **A date's words around today come first** (D-528): `today`, `this
  * week`, `before today`… each with the rows it names now, counted from the same
  * values — so a view saved from the menu keeps the words and is current
  * tomorrow, where a ticked date would not be.

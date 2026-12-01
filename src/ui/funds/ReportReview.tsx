@@ -34,7 +34,7 @@ import { ReviewFrame } from '@/ui/documents/ReviewFrame.tsx'
  * save button, so "nothing is written without a human action" is kept by there
  * being no other way through.
  *
- * **And every figure on it is a field** (M16 U11, D-205). This is the document
+ * **And every figure on it is a field** (D-205). This is the document
  * that most needed it: a report whose proof is `unchecked` had a surface that
  * said so and gave a person nothing to do about it but read the same page
  * through the same template again. Now the fee that was not read is a blank
@@ -90,7 +90,7 @@ export function ReportReview({
   source?: DocumentSource | undefined
   onName: (name: string) => void
   /**
-   * A figure typed over — the reading as it now stands, restated (M16 U11).
+   * A figure typed over — the reading as it now stands, restated.
    *
    * The edit goes into the reading rather than beside it, for D-205's reason:
    * an overlay would be two versions of every figure with one of them reaching
@@ -318,7 +318,7 @@ function Proof({
     <div className="rounded-lg border border-hairline bg-surface px-4 py-3">
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <Bidi className="font-medium">{fundName}</Bidi>
-        {/* **The two dates, always drawn** (M16 U11). The as-of date is what
+        {/* **The two dates, always drawn**. The as-of date is what
             the reading is filed under and the period start is what D-152's
             double-count doubt is about; a report whose date did not read used
             to say nothing here at all. */}
@@ -397,7 +397,7 @@ function withDate(
 
 /**
  * Every figure read, with whether an equation runs through it — and each of them
- * a field (M16 U11).
+ * a field.
  *
  * **The eight the reading has slots for are drawn whether or not the report
  * printed them**, which is the change that matters here. A management fee that

@@ -14,7 +14,7 @@ import { WINDOWS_INSTALLER } from './updates.ts'
 import { createWindowsDownloader, QuietNsisUpdater } from './windowsUpdater.ts'
 
 /**
- * Windows' download (M42 U9) through the real electron-updater, against a stubbed feed: a local
+ * Windows' download through the real electron-updater, against a stubbed feed: a local
  * server laid out as GitHub lays out a release — `/v<version>/latest.yml` and the installer it names.
  * Only the transport is swapped (Node's `http` for Electron's `net`, which needs the app); the
  * check, the feed, the download, the sha512 and the cache are electron-updater's own.
@@ -118,7 +118,7 @@ function updater(name: string) {
 }
 
 describe('the Windows download, through electron-updater, against a stubbed feed', () => {
-  // **It runs as Windows wherever it runs** (M51 F6): electron-updater names the feed's file by the
+  // **It runs as Windows wherever it runs**: electron-updater names the feed's file by the
   // platform at the moment it asks — `latest.yml` on Windows, `latest-linux.yml` on the Linux CI runs
   // on — and this is the Windows download, so the platform it reads is Windows for these tests alone.
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!

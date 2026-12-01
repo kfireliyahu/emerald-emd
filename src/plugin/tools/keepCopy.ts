@@ -1,5 +1,5 @@
 /**
- * **`keep_copy`: a copy from before, whenever it is asked** — M34 U6, D-399.
+ * **`keep_copy`: a copy from before, whenever it is asked** — D-399.
  *
  * A read or a batch of `NAMED_COPY_ROWS` rows or more keeps one by itself; this
  * is the same copy for anything else — a reshaping by hand, an afternoon of

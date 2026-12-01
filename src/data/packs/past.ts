@@ -1,6 +1,6 @@
 /**
  * **What a pack declared before, so keeping it again can tell its value from a
- * person's** — M51 U9 (D-491).
+ * person's** (D-491).
  *
  * Keeping a pack the document keeps already adds the columns it grew (D-405)
  * and follows the ones it renamed (D-443). Until this unit it left the rest of
@@ -45,7 +45,7 @@ export interface PackPast {
   readonly notes: Readonly<Record<string, readonly string[]>>
   /**
    * `format.column` to the fingerprints of every note the pack declared for that
-   * column (M52 F4): a column's note is told from a person's the way a format's
+   * column: a column's note is told from a person's the way a format's
    * is. A column renamed (D-443) is listed under the name the pack uses now.
    */
   readonly columns: Readonly<Record<string, readonly string[]>>
@@ -96,7 +96,7 @@ export function notesWereThePacks(past: PackPast, format: string, held: string):
   return past.notes[format]?.includes(fingerprint(held)) === true
 }
 
-/** Whether a document's note for `format.column` is a note some build of the pack declared there (M52 F4). */
+/** Whether a document's note for `format.column` is a note some build of the pack declared there. */
 export function columnNoteWasThePacks(past: PackPast, format: string, column: string, held: string): boolean {
   return past.columns[`${format}.${column}`]?.includes(fingerprint(held)) === true
 }

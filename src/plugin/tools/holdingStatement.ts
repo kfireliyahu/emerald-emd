@@ -1,6 +1,6 @@
 /**
  * `record_holdings_statement` — a statement of an account with holdings,
- * read by the conversation and written in one batch (M30 U6).
+ * read by the conversation and written in one batch.
  *
  * There is no app reader for a broker's PDF, and that is a decision,
  * not a gap waiting for one (2026-10-04): it was built before D-308 and cost

@@ -7,7 +7,7 @@ import type { CategoryPalette } from '@/ui/charts/categoryPalette.ts'
 import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /**
- * A category's colour and icon — the editor docs/f02 has been promising since
+ * A category's colour and icon — the editor docs/packs/ledger/f02 has been promising since
  * migration 002 put the two columns there.
  *
  * **One popover for both**, because they are one decision: how this category
@@ -23,7 +23,7 @@ import { useDismiss } from '@/ui/components/useDismiss.ts'
  * — so "auto" keeps the guarantee that a category is the same colour in January
  * and in June, and its swatch shows the slot it landed on rather than a blank.
  *
- * **And the grid says who else is already wearing each hue** (M13). Eight hues
+ * **And the grid says who else is already wearing each hue**. Eight hues
  * cannot make forty-six categories distinct, so the honest thing is not to
  * pretend: a swatch a sibling already wears is marked and names them, and a
  * level with more categories than hues says so under the grid. `resolvePalette`
@@ -62,7 +62,7 @@ export function AppearancePicker({
 
   // Close on a press anywhere else, like the category picker it sits beside: a
   // popover left open behind the next row the user clicks is maddening in a
-  // forty-row list. Escape closes it too, from anywhere (M45 F1).
+  // forty-row list. Escape closes it too, from anywhere.
   const t = useT()
   const dismissKey = useDismiss(open, containerRef, () => setOpen(false))
 
@@ -222,7 +222,7 @@ function IconField({
 }
 
 /**
- * Somewhere to start. Sixteen, chosen against docs/f02's seed set — a house, a
+ * Somewhere to start. Sixteen, chosen against docs/packs/ledger/f02's seed set — a house, a
  * bulb, a trolley — rather than a general emoji picker, which belongs to the
  * operating system and would be a screen of its own here.
  */

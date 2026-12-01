@@ -40,7 +40,7 @@ const PATHS: Record<Glyph, React.ReactNode> = {
       <path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5h-3v-4H6v4H3a.5.5 0 0 1-.5-.5Z" />
     </>
   ),
-  // A dashboard (M53 U7): blocks in a grid, two small and one wide — the
+  // A dashboard: blocks in a grid, two small and one wide — the
   // headline totals and a view under them.
   dashboard: (
     <>
@@ -103,7 +103,7 @@ const PATHS: Record<Glyph, React.ReactNode> = {
     </>
   ),
   // A box with its lid tied: a pack is a set of formats that came together,
-  // and the rail draws one section per pack a document keeps (M27 U7).
+  // and the rail draws one section per pack a document keeps.
   pack: (
     <>
       <path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3Z" />

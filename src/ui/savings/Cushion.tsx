@@ -32,11 +32,11 @@ const OVER =
 const SEG = 'flex h-full items-center overflow-hidden px-1.5 text-[11px] whitespace-nowrap [&+div]:border-s [&+div]:border-background'
 
 /**
- * **The whole cushion, on Plan** (M36 U10): what no goal has taken in the
+ * **The whole cushion, on Plan**: what no goal has taken in the
  * accounts it lives in, its target in months of bills and Plan's buckets, which
  * accounts count, and whether it is above it. It was one line under Net worth
- * with the ticks in the table (M36 U08) and a second line on Plan with the months
- * (M31 U5); each goal's part is still a bar inside its account on Net worth.
+ * with the ticks in the table and a second line on Plan with the months;
+ * each goal's part is still a bar inside its account on Net worth.
  */
 export function CushionLine({ cushion, write }: { cushion: CushionReading; write: Write }) {
   const t = useT()
@@ -128,7 +128,7 @@ export function CushionLine({ cushion, write }: { cushion: CushionReading; write
   )
 }
 
-/** What the months are of: bills, and Plan's buckets ticked beside them (M28 F10). */
+/** What the months are of: bills, and Plan's buckets ticked beside them. */
 function monthsOf(t: Translate, cushion: CushionReading): string {
   const of = [t('plan.cushion.bills'), ...cushion.buckets.filter((bucket) => bucket.included).map((bucket) => bucket.name)]
   return joinedMaqaf(t, of)
@@ -149,7 +149,7 @@ function AboveVerdict({ above }: { above: Money }) {
 }
 
 /**
- * **The cushion, under a bank account it lives in** (M36 F3, D-393), read-only:
+ * **The cushion, under a bank account it lives in** (D-393), read-only:
  * the account's own Cash, not for any goal is its part, and this says the whole
  * once — the same `CushionReading` Plan draws, its total, the other accounts it
  * lives in, its target and the verdict — with the way to Plan, where it is set.
@@ -213,8 +213,8 @@ function Verdict({ tag, action, children }: { tag: ReactNode; action?: ReactNode
 }
 
 /**
- * Which bank accounts the cushion lives in, ticked in place (M36 U10): the Net
- * worth table's first column until then (M36 U08). An account with no statement can be
+ * Which bank accounts the cushion lives in, ticked in place: the Net
+ * worth table's first column until then. An account with no statement can be
  * left out but not put in — the cushion is what a statement says.
  */
 function LivesIn({ cushion, write }: { cushion: CushionReading; write: Write }) {
@@ -248,7 +248,7 @@ function LivesIn({ cushion, write }: { cushion: CushionReading; write: Write }) 
   )
 }
 
-/** The months, as buttons: Overview's card and Plan's line both set them in place (M31 U5). */
+/** The months, as buttons: Overview's card and Plan's line both set them in place. */
 function MonthChoice({ months, write }: { months: number | undefined; write: Write }) {
   const t = useT()
   const choices =
@@ -276,7 +276,7 @@ function MonthChoice({ months, write }: { months: number | undefined; write: Wri
   )
 }
 
-/** Plan's buckets the months count beside the bills (M28 F10), ticked in place. */
+/** Plan's buckets the months count beside the bills, ticked in place. */
 function CountFromPlan({ cushion, write }: { cushion: CushionReading; write: Write }) {
   const t = useT()
   if (cushion.buckets.length === 0) return null
@@ -304,7 +304,7 @@ function CountFromPlan({ cushion, write }: { cushion: CushionReading; write: Wri
 
 /**
  * No bills yet, so no amount: the charges that look like bills, tracked here with
- * the card Home and Plan already answer them with (M31 U5, D-367).
+ * the card Home and Plan already answer them with (D-367).
  */
 function BillsHere({ write }: { write: Write }) {
   const t = useT()
@@ -341,7 +341,7 @@ function BillsHere({ write }: { write: Write }) {
 
 
 /**
- * **The bar over one account's statement** (M36 U08, a change to the
+ * **The bar over one account's statement** (a change to the
  * mockup): each goal's part, then Cash, not for any goal — BankSplit's bar (M30
  * U7), drawn for the account an opened row is. When the goals hold more than the
  * statement it is drawn against what they hold, the overflow marked past the
@@ -354,7 +354,7 @@ export function StatementBar({
 }: {
   statement: StatementPlace
   currency: CurrencyCode
-  /** The cushion lives in this account (M36 F3): its cash is the cushion's part. */
+  /** The cushion lives in this account: its cash is the cushion's part. */
   cushion?: boolean
 }) {
   const t = useT()

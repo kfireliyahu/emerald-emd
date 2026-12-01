@@ -2,7 +2,7 @@ import { translate, type Fill, type MessageKey } from './catalogue.ts'
 import { currentLanguage } from './current.ts'
 
 /**
- * **A word outside a render** — M60 U5 (D-590). A helper that builds a label
+ * **A word outside a render** (D-590). A helper that builds a label
  * for a screen (`labels.ts`, a command's title) asks for it in the language
  * now; a component asks `useT()`, which draws again when the language changes.
  * The language changes only on Settings › Language, so a label built here is
@@ -13,7 +13,7 @@ export function tNow(key: MessageKey, parts?: Fill): string {
 }
 
 /**
- * **A category path's arrows point the way its words run** (M60 U5, D-590).
+ * **A category path's arrows point the way its words run** (D-590).
  * The repositories join a path with ` → ` (`Living → Groceries`); drawn
  * right-to-left — a Hebrew name, in its own `Bidi` span — that arrow points
  * back at the parent, so a path whose first strong letter is Hebrew turns it

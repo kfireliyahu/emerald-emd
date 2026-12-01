@@ -67,8 +67,8 @@ function filtersOn(fields: FilterFields): number {
 }
 
 /**
- * The filter bar of docs/06: search in sight, and the rest behind **Filter**
- * (M59 U6, D-582) — account, category, the amount range and Clear, each a
+ * The filter bar of docs/packs/ledger/06: search in sight, and the rest behind **Filter** (D-582)
+ * — account, category, the amount range and Clear, each a
  * `ChoiceField` or a field, never the platform's `<select>`. It was a row of
  * quiet controls on the grounds that a filter you have to open is one you stop
  * using; for someone who has not read a statement yet it was five controls

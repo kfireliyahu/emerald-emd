@@ -1,5 +1,5 @@
 /**
- * **A search across the whole document** — M47 U6.
+ * **A search across the whole document**.
  *
  * `format_rows`' `search` is per format, so covering a document was one call a
  * format: committing a project's memory meant six of them, and in the end a
@@ -91,7 +91,7 @@ export function searchDocument(
   formats: readonly FormatDeclaration[],
   /**
    * `rows` reads the declared rows and nothing beyond them — the palette's
-   * search (M37 U2c), which lands on an entry and has nowhere to land a cell
+   * search, which lands on an entry and has nowhere to land a cell
    * of the file's own tables. The rows it finds are the same rows.
    */
   only: 'everything' | 'rows' = 'everything',

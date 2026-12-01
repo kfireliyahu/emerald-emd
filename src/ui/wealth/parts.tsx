@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 /**
  * The pieces Wealth's four pages share, ported from the approved mockup
- * (`docs/mockups/m28-u8/wealth.html`, M28 F10) rather than reinterpreted: the page
+ * rather than reinterpreted: the page
  * header, the hero line, a section head, the time switch, the bordered chips, the
  * table cells and the small line under a figure. Each class string is the mockup's
  * CSS rule in tokens; the comment beside it names the rule.
@@ -51,7 +51,7 @@ export function Seg<T extends string | number>({
 
 export type TagTone = 'plain' | 'good' | 'bad' | 'warn' | 'derived' | 'setAside' | 'already' | 'dash'
 
-/** The dot each tone draws; the words stay `ink-secondary` but for a problem (*A chip is text and a dot*, M64 F46). */
+/** The dot each tone draws; the words stay `ink-secondary` but for a problem (*A chip is text and a dot*). */
 const TAG_DOT: Readonly<Record<TagTone, string>> = {
   plain: 'bg-ink-tertiary',
   good: 'bg-positive',
@@ -77,7 +77,7 @@ export function Tag({ tone = 'plain', children }: { tone?: TagTone; children: Re
 
 /**
  * A labelled figure on a fund's pages — the label in small capitals above it and
- * a hint under it (M67 U7: Deposit check, Fee impact and a fund's page each
+ * a hint under it (Deposit check, Fee impact and a fund's page each
  * wrote it). `stretch` lets its lines run the column's width, as Fee impact's do.
  */
 export function Figure({

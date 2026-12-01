@@ -1,5 +1,5 @@
 /**
- * **The density budget, read and judged** (M64 U4, D-615). `probe:screens
+ * **The density budget, read and judged** (D-615). `probe:screens
  * --budget docs/redesign/budget.json` measures each route (D-612) against its
  * limits; this module reads the file and says which breaches fail the run.
  *

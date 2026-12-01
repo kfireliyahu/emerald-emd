@@ -1,4 +1,4 @@
-/** A list: its setting, its ticks, what is due and the groups it falls into. Split from format/view.ts by job (M67 U9). */
+/** A list: its setting, its ticks, what is due and the groups it falls into. Split from format/view.ts by job. */
 
 import { formatDayMonth, parseISODate } from '@/core/time.ts'
 import type { BoardColumn } from './board.ts'
@@ -8,8 +8,7 @@ import { isMemberOf } from './ready.ts'
 import type { Said } from './ways.ts'
 
 /**
- * **The list** — M53 U4, D-519, from U1's approved mockup
- * (`docs/mockups/m53-u1/tasks.html`).
+ * **The list** (D-519).
  *
  * Any format's rows as one line each: a tick, the name, and the line's
  * columns — grouped by one column, its ticked rows folded at each group's
@@ -24,13 +23,13 @@ import type { Said } from './ways.ts'
  *   the first list of members, the first link and the first date (*tags,
  *   project, due*), a date always last because it is read right-aligned.
  * - `due` — on a date: the date a row is due by, one column's. **Nobody
- *   choosing gives no due** (M54 F2, D-532): only this column's dates say
+ *   choosing gives no due** (D-532): only this column's dates say
  *   *late*, order the rows within a group, and name a date group's *Late*;
  *   every other date on the line is only its day. A card charge's date is when
  *   it happened, and the list took the first date for a due until F2.
  * - `done <members>` — last, as the agenda's: what ticks a row, an enum's
  *   members or `done true` on a boolean. **Nobody choosing gives no tick**
- *   (M53 F1, D-524, amending D-519's guess of the first enum's last member):
+ *   (D-524, amending D-519's guess of the first enum's last member):
  *   a list ticks only where a person, a conversation or a pack's `views.md`
  *   said what done is, and is plain lines everywhere else.
  *
@@ -40,7 +39,7 @@ import type { Said } from './ways.ts'
 export interface ListSetting {
   readonly group: boolean
   readonly line: boolean
-  /** The date a row is due by — one column's (M54 F2, D-532). */
+  /** The date a row is due by — one column's (D-532). */
   readonly due?: boolean | undefined
   readonly done?: readonly string[] | undefined
 }
@@ -178,7 +177,7 @@ function memberWords(column: BoardColumn, member: string): string {
 }
 
 /**
- * **What a tick says it sets** — M53 F1, D-524: the list's header (*Ticking
+ * **What a tick says it sets** — D-524: the list's header (*Ticking
  * marks state done*), and a circle's hover and accessible name — *Mark done*
  * on an open row, *Undo: back to open* on a ticked one, naming the member an
  * untick writes (`tickValue`, from what the row held when it is known).
@@ -199,7 +198,7 @@ export function tickWords(
 type TickKey = `formats.tick.${'header' | 'headerYes' | 'headerNo' | 'mark' | 'markYes' | 'markNo' | 'undo' | 'undoYes' | 'undoNo'}`
 
 /**
- * `tickWords` as a screen says it (M64 F20): the same three sentences, by key —
+ * `tickWords` as a screen says it: the same three sentences, by key —
  * a boolean's *yes* and *no* are the catalogue's words, an enum's member the
  * document's, in `{on}`.
  */
@@ -273,7 +272,7 @@ export function dueText(
 export type DueKey = `views.due.${'today' | 'tomorrow' | 'yesterday' | 'late' | 'soon' | 'date' | 'dateYear'}`
 
 /**
- * **A due as a screen says it** (M64 F18, D-632; M64 F37): `dueText`'s words
+ * **A due as a screen says it** (D-632): `dueText`'s words
  * by key, with the count — the screen fills the weekday, the date and the year
  * from the day in its own words. `dueText` keeps the English a conversation
  * reads; the list's date cell carries both.
@@ -348,7 +347,7 @@ export function listGroups<C extends BoardColumn, R>(
     return value === undefined || value === '' ? undefined : value
   }
   if (column.type === 'date') {
-    // *Late* only of the date a row is due by; any other date's past is only before today (M54 F2, D-532).
+    // *Late* only of the date a row is due by; any other date's past is only before today (D-532).
     const due = shape.due === column
     const groups: ListGroup<R>[] = DATE_GROUPS.map((each) => {
       const day = each.days === undefined ? undefined : dayAfter(today, each.days)

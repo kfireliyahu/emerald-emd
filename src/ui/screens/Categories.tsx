@@ -91,7 +91,7 @@ interface Undoable {
 }
 
 /**
- * **Categories** — the report (M64 U11, D-623; the direction D-614, the
+ * **Categories** — the report (D-623; the direction D-614, the
  * language D-615). One question: *what kinds of spending do I have, and what
  * is in each?*
  *
@@ -113,7 +113,7 @@ interface Undoable {
  * too). The row's menu (right-click, ⋯, Shift+F10) holds the rest.
  *
  * **Unchanged**: a system category cannot be renamed, moved or deleted, a
- * delete moves what uses a category first (M28 F18, D-340), and the refusals
+ * delete moves what uses a category first (D-340), and the refusals
  * read the same.
  */
 export function Categories() {
@@ -276,7 +276,7 @@ export function Categories() {
   }
 
   /**
-   * **Delete, the chosen way** (M28 F18, D-340; D-617): nothing uses it, it
+   * **Delete, the chosen way** (D-340, D-617): nothing uses it, it
    * goes at once, with Undo; something does, and the panel asks at its Delete
    * where all of it moves; nowhere of its kind to move it, and it is refused by
    * what still uses it.
@@ -286,7 +286,7 @@ export function Categories() {
     if (category.isSystem) return
     const usage = categoryUsage(db, category.id)
     if (!isCategoryInUse(usage)) {
-      // What the delete took, so Undo puts it back whole (M64 F5, D-628): its
+      // What the delete took, so Undo puts it back whole (D-628): its
       // id, its place among its siblings, its colour and the built-in rules that went with it.
       const taken: { deleted?: DeletedCategory | undefined } = {}
       write((database, now) => {
@@ -329,7 +329,7 @@ export function Categories() {
     })
   }
 
-  // What a new category can go under: anything with room below it, three levels deep (M28 F29).
+  // What a new category can go under: anything with room below it, three levels deep.
   const parents = eligibleParents(all)
   const liveOwn = all.filter((category) => !category.isArchived && !category.isSystem)
   const crowded = unused.length >= 5 && unused.length * 2 >= liveOwn.length
@@ -500,7 +500,7 @@ export function Categories() {
           {rowFor(head, 'head', total, top, toggle, section.contextOnly)}
         </ul>
         {(rows.length > 0 || done?.group === head.id) && (
-          // A category made, merged, archived or moved under another (M39).
+          // A category made, merged, archived or moved under another.
           <Flip
             as="ul"
             className="m-0 list-none p-0"
@@ -1144,7 +1144,7 @@ function CategoryPanel({
 }
 
 /**
- * A category's soft monthly target — docs/f02's advisory figure, and the column
+ * A category's soft monthly target — docs/packs/ledger/f02's advisory figure, and the column
  * that has existed since migration 002 with nothing to edit it.
  *
  * **Advisory means advisory**: no alert, no blocking, no effect on what a

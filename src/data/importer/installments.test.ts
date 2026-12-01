@@ -1,7 +1,7 @@
 /**
  * The row shape neither real export happened to contain: an installment slice,
  * and a purchase in another currency, sitting in the same "original amount"
- * column. See D-035 and docs/f01-card-statement-import.md.
+ * column. See D-035 and docs/packs/ledger/f01-card-statement-import.md.
  */
 
 import type { ColumnRoleId } from '@/domain/model/columnRoles.ts'

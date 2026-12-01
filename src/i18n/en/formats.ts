@@ -1,5 +1,5 @@
 /**
- * **The engine's formats, in English** (M64 U13, D-625; M64 F9, D-627): the
+ * **The engine's formats, in English** (D-625, D-627): the
  * formats list, a format's table and its sheet, the filter band, a row's entry
  * and its list, an input view, the shape panel and what looks wrong — every
  * word of theirs. The source `../he/formats.ts` translates.
@@ -100,7 +100,7 @@ export const formats = {
     keptWhy: 'Re-link or clear them first; nothing is removed on your behalf.',
     close: 'Close',
   },
-  /** M64 F9: rows. */
+  /** rows. */
   rows: {
     noDocument: 'Open a document to see what it holds.',
     notAdded: 'Not added: {reason}',
@@ -139,7 +139,7 @@ export const formats = {
       '{set} over {rows} of {target}: {changes} would be set, {unmatched} no rule matches, and {kept} somebody else set, which stay as they are.',
     applyTies: '{ties} two rules tie on, naming different rows — left as they are until one of the rules comes first.',
   },
-  /** M64 F9: declare. */
+  /** declare. */
   declare: {
     noDocument: 'Open a document to see the formats it declares.',
     newTitle: 'A new format',
@@ -171,7 +171,7 @@ export const formats = {
       dropCheck: 'No longer held to: {what}',
     },
   },
-  /** M64 F9: shape. */
+  /** shape. */
   shape: {
     underived: 'Only a column not saved yet can be. Press + for a new one.',
     derivedGoes: 'The computed column goes; no entry changes.',
@@ -226,7 +226,7 @@ export const formats = {
         'The entries are called by their {now} from now on, not their {was}: {now} is the first text column, and that is what a link to one shows.',
     },
   },
-  /** M64 F9: audit. */
+  /** audit. */
   audit: {
     title: 'What looks wrong',
     linkGap: {
@@ -243,7 +243,7 @@ export const formats = {
     },
     more: { one: 'and 1 more', other: 'and {count} more' },
   },
-  /** M64 F9: filter. */
+  /** filter. */
   filter: {
     noColumn: '{title} has no column {name}, so this filter holds nothing back.',
     refused: '{reason} This filter holds nothing back.',
@@ -300,7 +300,7 @@ export const formats = {
     toOf: '{name} to',
     withNone: { one: '{count} with none.', other: '{count} with none.' },
   },
-  /** M64 F9: entry. */
+  /** entry. */
   entry: {
     newOne: 'New {one}',
     newTitle: 'A new {one}',
@@ -371,7 +371,7 @@ export const formats = {
     orMore: '{bound} or more',
     orLess: '{bound} or less',
   },
-  /** M64 F9: input. */
+  /** input. */
   input: {
     showList: 'Show the list',
     hideList: 'Hide the list',
@@ -404,10 +404,10 @@ export const formats = {
     notSaved: 'Not saved: {why}',
     notSavedNeeded: { one: '{names} needs asking or a default.', other: '{names} need asking or a default.' },
     notSavedWrong: '{names}: put the default right at its row.',
-    /** M64 F20: an Undo refused because other rows name the row just added. */
+    /** an Undo refused because other rows name the row just added. */
     kept: { one: 'Kept: {count} row links to it.', other: 'Kept: {count} rows link to it.' },
   },
-  /** M64 F9: sheet. */
+  /** sheet. */
   sheet: {
     move: 'Move {name}',
     moveHint: 'Move {name} — drag it, or press ← → while it has focus',
@@ -431,7 +431,7 @@ export const formats = {
     unchecked: 'unchecked',
     proved: 'proved',
   },
-  /** M64 F9: entryList. */
+  /** entryList. */
   entryList: {
     /** `{one}` is the format's one with its article ("a card charge"); `{title}` is its title, for a language with none. */
     add: 'Add {one}',
@@ -445,7 +445,7 @@ export const formats = {
     nothingHolds: 'Nothing in this format holds it.',
     toPage: '{keys} to page',
   },
-  /** M64 F20: a new format, before it has a table (`NewFormat`), and what Create waits on. */
+  /** a new format, before it has a table (`NewFormat`), and what Create waits on. */
   make: {
     title: 'A new format',
     notYet: 'New — not in the document yet',
@@ -465,7 +465,7 @@ export const formats = {
     waitColumn: 'a column',
   },
   /**
-   * M64 F37: what a screen calls each type, what it holds and what surprises
+   * what a screen calls each type, what it holds and what surprises
    * somebody who picked it — `TYPE_WORDS` in the screen's language; the
    * declaration keeps its own word.
    */
@@ -550,7 +550,7 @@ export const formats = {
     COUNT: 'count',
     RATIO: 'ratio',
   },
-  /** M64 F20: one column, asked (`ColumnQuestions`). `{type}` is the declaration's word for it. */
+  /** one column, asked (`ColumnQuestions`). `{type}` is the declaration's word for it. */
   column: {
     storedAs: 'Stored as {type}',
     name: 'Name',
@@ -583,9 +583,9 @@ export const formats = {
     currencyChange: 'The document’s: what a new amount starts in. Changing it moves no amount already kept.',
     currencyLabel: 'The document’s currency',
   },
-  /** M64 F20: a file's columns pointed at a format's keys (`IntakePanel`). */
+  /** a file's columns pointed at a format's keys (`IntakePanel`). */
   intake: {
-    /** Reading files onto a format (M64 U15): the screen's title, its pickers and its empty sentence. */
+    /** Reading files onto a format: the screen's title, its pickers and its empty sentence. */
     readOnto: 'Read onto {title}',
     chooseFiles: 'Choose files',
     addFiles: 'Add files',
@@ -612,7 +612,7 @@ export const formats = {
     aUnit: 'A unit',
     notSet: 'Not set',
   },
-  /** M64 F43: a format's claims, column by column and written out (`WorkedOut.tsx`). */
+  /** a format's claims, column by column and written out (`WorkedOut.tsx`). */
   workedOut: {
     subject: 'one of these',
     title: 'Claims',
@@ -651,7 +651,7 @@ export const formats = {
     no: 'No',
     yes: 'Yes',
   },
-  /** M64 F20: Show as's ways (`showAsKey`, `showAsHintKey` in the engine's view.ts). */
+  /** Show as's ways (`showAsKey`, `showAsHintKey` in the engine's view.ts). */
   showAs: {
     label: {
       line: 'Line',
@@ -693,7 +693,7 @@ export const formats = {
       card: 'its state and line',
     },
   },
-  /** M64 F20: an amount held to a range (`figureRangeSaying`). The `In` ones end with what it is in. */
+  /** an amount held to a range (`figureRangeSaying`). The `In` ones end with what it is in. */
   range: {
     between: '{from} to {to}',
     betweenIn: '{from} to {to} {unit}',
@@ -702,7 +702,7 @@ export const formats = {
     atMost: 'at most {to}',
     atMostIn: 'at most {to} {unit}',
   },
-  /** M64 F20: what a tick says it sets (`tickSaid`). `{column}` is the column's name; `{on}` an enum's member. */
+  /** what a tick says it sets (`tickSaid`). `{column}` is the column's name; `{on}` an enum's member. */
   tick: {
     header: 'Ticking marks {column} {on}',
     headerYes: 'Ticking marks {column} yes',
@@ -714,7 +714,7 @@ export const formats = {
     undoYes: 'Undo: back to {column} yes',
     undoNo: 'Undo: back to {column} no',
   },
-  /** M64 F20: a yes-or-no cell as the table prints it (`cellText`). */
+  /** a yes-or-no cell as the table prints it (`cellText`). */
   cell: {
     yes: 'yes',
     no: 'no',

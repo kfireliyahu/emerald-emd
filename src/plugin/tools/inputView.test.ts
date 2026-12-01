@@ -1,5 +1,5 @@
 /**
- * **Input views** — M55 U2, D-533, D-536.
+ * **Input views** — D-533, D-536.
  *
  * The done-test: on a synthetic card-charge format, a conversation saves
  * *Card charge* asking merchant and amount, with date today and account Visa,

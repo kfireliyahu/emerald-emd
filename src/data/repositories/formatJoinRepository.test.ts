@@ -276,7 +276,7 @@ function never(): never {
 }
 
 /**
- * **The recipe in the units a recipe is written in** (U4c, D-225).
+ * **The recipe in the units a recipe is written in** (D-225).
  *
  * The same three formats, with the line's amount as a `quantity` and the
  * density on the ingredient. This is the whole of what U4a, U4b and U4c were

@@ -6,7 +6,7 @@ import { pathArrows, tNow } from '@/i18n/words.ts'
 import { MATCH_KIND_LABEL } from '@/ui/fixed/labels.ts'
 
 /**
- * What the Plan screen calls things (M28 U7, D-319).
+ * What the Plan screen calls things (D-319).
  *
  * Here rather than generated from the identifiers, for the reason every label
  * file in this app is: `SPLIT` reads as "Part of the split", which is the

@@ -1,5 +1,5 @@
 /**
- * **A column held to several values, or turned round** (M37 U3, D-476): one
+ * **A column held to several values, or turned round** (D-476): one
  * reading, `filterQuery`, compiled to one `IN` — any of a list, none of it with
  * an empty cell let through (D-380), the empty cell as `null` alone or among
  * several — over a text column, an enum, a list column and a link by its name.

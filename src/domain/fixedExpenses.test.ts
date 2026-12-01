@@ -207,7 +207,7 @@ describe('detectFixedExpenses', () => {
 
   it('does not invent a yearly cadence it cannot have seen', () => {
     // An annual premium inside a twelve-month window is one charge, and one
-    // charge is indistinguishable from a one-off. docs/f09's third user story —
+    // charge is indistinguishable from a one-off. docs/packs/ledger/f09's third user story —
     // "I add a fixed expense the app couldn't see" — is that case, by hand.
     const premium = [charge('ביטוח דירה', localDate(2026, 2, 11), 120_000)]
     expect(detect(premium, 12)).toEqual([])
@@ -570,7 +570,7 @@ describe('fixedExpenseBasis', () => {
   })
 
   /**
-   * docs/f09: "subtracting a payroll deduction from net twice makes every plan
+   * docs/packs/ledger/f09: "subtracting a payroll deduction from net twice makes every plan
    * wrong. It deserves an explicit test."
    *
    * This is it, and it is a real one rather than a notional one — M3 built the

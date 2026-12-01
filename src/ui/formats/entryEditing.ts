@@ -1,7 +1,7 @@
 /**
  * **The entry the route names, and the draft judged** — the bodies of the
  * format screen's two entry memos, moved out of screens/FormatRows.tsx as plain
- * functions (M67 U18, D-725): the screen keeps its `useMemo`s, keyed on the
+ * functions (D-725): the screen keeps its `useMemo`s, keyed on the
  * document's `revision`, and calls these from them.
  */
 
@@ -44,7 +44,7 @@ export interface Typed {
 }
 
 /**
- * **The entry the route names** (M26 U6), as a draft: what was typed on its
+ * **The entry the route names**, as a draft: what was typed on its
  * page if anything was, and otherwise the stored row — or, for `new`, a blank
  * one carrying the last entry's currency and unit, as the foot does. An id
  * this format has no row for is `MISSING`, and the page goes back to the sheet.
@@ -64,7 +64,7 @@ export function entryEditingOf(
     return {
       key,
       existing: undefined,
-      // **A required enum starts at its first member** (M53 U3, D-518): a
+      // **A required enum starts at its first member** (D-518): a
       // default the view applies, drawn in its field, never a value a model makes.
       draft:
         typed?.key === key
@@ -73,7 +73,7 @@ export function entryEditingOf(
               ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency),
               // D-536's one defaults rule: the default input view's, the address's, a first member.
               ...newRowDefaults(db, declaration, filter, toISODate(today())),
-              // **A line a read refused starts as what it held** (M55 U9, D-540).
+              // **A line a read refused starts as what it held** (D-540).
               ...(came?.from === 'read' ? came.prefill : {}),
             },
       stored: undefined,
@@ -119,14 +119,14 @@ export function judgeDraft(
   draft: RowDraft,
   fresh?: RowDraft,
 ) {
-  // An input view's row (M55 U3) is a new one, judged against where its own form starts.
+  // An input view's row is a new one, judged against where its own form starts.
   const current = fresh === undefined && editing !== undefined && editing !== 'MISSING' ? editing : undefined
   if (fresh === undefined && current === undefined) return undefined
   const existing = current?.existing
   const aggregates = current?.aggregates ?? []
   const declaration = data.declaration
   const day = toISODate(today())
-  // **Every problem at once, each at its field** (M55 U5, D-545): what a new
+  // **Every problem at once, each at its field** (D-545): what a new
   // entry still needs, every value refused, every link that names no row —
   // never the first, then the next once it is put right.
   const problems: EntryProblem[] = []
@@ -136,7 +136,7 @@ export function judgeDraft(
     problems.push({ column, reason: atItsField(spoken(reason, declaration) ?? reason, column) })
   }
   const none = { verdicts: [] as readonly RowVerdict[] }
-  // A new entry says what it needs (M53 U3, D-518) — "A task needs a title."
+  // A new entry says what it needs (D-518) — "A task needs a title."
   // for every required column that holds nothing, said once Add is pressed.
   if (existing === undefined) {
     const needs = entryNeedsEach(declaration.title, entryOrder(declaration.columns, data.places), (column) => {
@@ -180,7 +180,7 @@ export function judgeDraft(
   for (const column of declaration.columns.filter((each) => isLinkType(each.type))) {
     const one = { [column.name]: coerced.value[column.name] ?? null }
     for (const reason of danglingLinks(db, declaration, one, data.formats)) say(column.name, reason)
-    // A row may not name itself (M27 U5, D-303) — only an edit has an id to.
+    // A row may not name itself (D-303) — only an edit has an id to.
     if (existing !== undefined) {
       for (const reason of selfLinks(declaration, existing, one)) say(column.name, reason)
     }
@@ -190,7 +190,7 @@ export function judgeDraft(
   for (const each of repeatedValues(db, declaration, [coerced.value], [existing])) say(each.column, each.message)
   // A row constraint (D-259) the form has no control for until M26.
   for (const reason of brokenConstraints(Format.of(declaration), coerced.value)) say(undefined, reason)
-  // **And the table's own word** (M29 F2, D-343): the row written and taken
+  // **And the table's own word** (D-343): the row written and taken
   // back, so what SQLite would refuse is a sentence here before Add, rather
   // than an exception after it.
   if (problems.length === 0) {
@@ -206,7 +206,7 @@ export function judgeDraft(
   // The draft's own figures, one hop through its links, and **its totals** —
   // which fold other rows and not this one, so the stored row's are the
   // draft's too. Without them an identity naming a total said `unchecked`
-  // here while the sheet beside it said `proved` (M29 F7).
+  // here while the sheet beside it said `proved`.
   const [hopped] = inputsFor(db, declaration, [staged], data.formats)
   const inputs = inputsWithTotals(hopped ?? identityInputsOf(Format.of(declaration), staged), aggregates)
   return {

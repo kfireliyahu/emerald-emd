@@ -24,7 +24,7 @@ import { Working } from '@/ui/components/Working.tsx'
  * This retires D-154's inset highlight and hover shadow: a split tile carries
  * its depth in the tile, and a shadow under it would be a second answer.
  *
- * **`sm` is the chrome row's button** (M64 F2, D-630): 32px high, its label on
+ * **`sm` is the chrome row's button** (D-630): 32px high, its label on
  * the body step like `md`'s, so a screen's small buttons cost it no type size
  * of their own (it was 13px, off the ramp). It forwards its ref, so a
  * confirmation can anchor to it and a panel can hand focus back to it.

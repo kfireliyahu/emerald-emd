@@ -1,5 +1,5 @@
 /**
- * **A pack's seeded rows** — M24 U12, D-264.
+ * **A pack's seeded rows** — D-264.
  *
  * A pack is more than declarations. The ledger ships a category tree, its
  * deduction types, the institutions and its built-in rules, and M25 moves all of
@@ -92,7 +92,7 @@ export function seedRows(
   formats: FormatIndex,
   /**
    * The id a new seed is written under, where the pack has one to keep — a
-   * built-in rule keeps the id transactions already name it by (M25 U2).
+   * built-in rule keeps the id transactions already name it by.
    */
   idOf?: (key: string) => string | undefined,
 ): Result<Seeding, string> {

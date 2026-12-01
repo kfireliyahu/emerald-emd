@@ -16,12 +16,12 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 
 /**
  * Every way a savings balance can change, as one form with six modes — a
- * `PanelForm` beside the goals (M64 F3, D-629): the kind, the amount, the goal
+ * `PanelForm` beside the goals (D-629): the kind, the amount, the goal
  * and where the money is first, what the kind means said under them, and the
  * date and a note only if wanted (a withdrawal asks why up front).
  *
  * **The sign is a mode, not a minus the user types.** A withdrawal is stored as
- * a negative deposit, which is what keeps a balance a single sum (docs/f07), but
+ * a negative deposit, which is what keeps a balance a single sum (docs/packs/ledger/f07), but
  * asking someone to express "I took ₪2,000 out" by typing a minus in front of an
  * amount is how a deposit gets recorded as a withdrawal at two in the morning.
  * The payslip form made the same call about its two amount columns (D-048).
@@ -30,7 +30,7 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
  * negative: without the note there is nothing on the row to distinguish a
  * withdrawal from a correction.
  *
- * **Taking out more than the balance is allowed, and says so.** docs/f07 is
+ * **Taking out more than the balance is allowed, and says so.** docs/packs/ledger/f07 is
  * explicit: the user's records may simply be incomplete, and an app that argues
  * with something that already happened is worse than one that notes it.
  *
@@ -95,7 +95,7 @@ export function DepositEditor({
     const place = places.find((one) => one.id === holding.holdingPlaceId)
     return place === undefined ? holding.name : `${place.name} · ${holding.name}`
   }
-  // A holding is a place holding one thing, as the goal form's *+ New…* makes it (M31 U6).
+  // A holding is a place holding one thing, as the goal form's *+ New…* makes it.
   const newHolding = (done: (id: string | undefined) => void): ReactNode => (
     <NewByName
       noun={t('wealth.movementForm.holdingNoun')}

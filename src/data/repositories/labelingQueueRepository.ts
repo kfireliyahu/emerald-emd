@@ -1,6 +1,6 @@
 /**
  * The labeling queue's one piece of state: the counterparties the user chose not
- * to name. docs/f06 ("The labeling queue") and D-065.
+ * to name. docs/packs/ledger/f06 ("The labeling queue") and D-065.
  *
  * Everything else the queue needs already exists. Grouping by counterparty, one
  * decision covering every past and future occurrence, and the rule offered
@@ -55,7 +55,7 @@ export function skipMerchant(db: Database, merchantNormalized: string, now: numb
 /**
  * Put a skipped name back in the queue.
  *
- * docs/f06: skipping is a decision, not a deletion. Nothing is lost by it and
+ * docs/packs/ledger/f06: skipping is a decision, not a deletion. Nothing is lost by it and
  * the way back is one click, which is what makes "skip" cheap enough to be the
  * honest answer to "I do not know what this is".
  */
@@ -65,7 +65,7 @@ export function unskipMerchant(db: Database, merchantNormalized: string, now: nu
   writeSetting(db, SKIP_KEY, JSON.stringify({ merchants }), now)
 }
 
-/** Skip every name currently in the queue — docs/f06's "skippable in one action". */
+/** Skip every name currently in the queue — docs/packs/ledger/f06's "skippable in one action". */
 export function skipAll(db: Database, merchants: readonly string[], now: number): number {
   const stored = Object.fromEntries(readSkipped(db))
   let added = 0
@@ -79,7 +79,7 @@ export function skipAll(db: Database, merchants: readonly string[], now: number)
 }
 
 /**
- * **By merchant's queue, as one reading** (M28 F16): every merchant with
+ * **By merchant's queue, as one reading**: every merchant with
  * uncategorized rows in the scope, split into the ones still waiting and the
  * ones the user skipped. The screen lists `waiting` and says *nothing left*
  * when it is empty; the guide's step is done on exactly that, so the two read

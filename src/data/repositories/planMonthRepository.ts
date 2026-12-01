@@ -1,6 +1,6 @@
 /**
  * **One plan, one month, worked out** — what the Plan screen draws and what
- * `plan_month` answers (M28 U7, D-319), so the two cannot disagree about a
+ * `plan_month` answers (D-319), so the two cannot disagree about a
  * figure.
  *
  * It is a read. The splitter's arithmetic is `@/domain/splitter.ts` and the
@@ -197,7 +197,7 @@ export interface PlanYearReading {
 }
 
 /**
- * **The plan over a year** (M64 F12, D-631): each month from January through the last month that
+ * **The plan over a year** (D-631): each month from January through the last month that
  * is over — as of `asOf`, and never past December — worked out on the plan that month is on and
  * measured the way one month is (`planAgainstActual`, on Home's month basis, D-607), then summed
  * bucket by bucket by `planYear`. What the Plan screen's Year view draws and what `plan_month`
@@ -224,7 +224,7 @@ export function planYearAgainstActual(db: Database, year: number, asOf: LocalDat
 
 /**
  * **Take buckets out of a plan, and give each one's share to the bucket on its
- * right** (M28 F8, D-322), in that bucket's own unit; past the last bucket the
+ * right** (D-322), in that bucket's own unit; past the last bucket the
  * share is the money not given a job. A bucket no other plan uses is deleted
  * with it, since there is nothing left that could use it; one another plan
  * still allocates to stays, as a bucket always did. One transaction.
@@ -302,7 +302,7 @@ export function planMonth(
   const expenses = listFixedExpenses(db)
   const roles = listRoles(db, plan.id)
   const parts = fixedPlanParts(expenses, roles, input.month, currency)
-  // No payslip, so the salary that came in (M31 U3) — read only then, because the scan is the dear part.
+  // No payslip, so the salary that came in — read only then, because the scan is the dear part.
   const paychecks = listPaychecks(db)
   const basis = resolveBasis(plan, paychecks, paychecks.length === 0 ? salaryLanded(db, currency) : [])
   const result = computeSplit(plan, buckets, allocations, basis.amount, {
@@ -421,7 +421,7 @@ export function planMonth(
  * D-190). The stamp is written even when nothing else is: it is what makes this the plan in use
  * for the month, which is where a category's budget is read from (D-327).
  *
- * **A goal real money already feeds takes no planned deposit** (M28 F27, D-341): `applyPlan` keeps it
+ * **A goal real money already feeds takes no planned deposit** (D-341): `applyPlan` keeps it
  * out of `changes`, and this refuses it again for a caller that passes one anyway, so the guarantee
  * is the write's and not the screen's.
  */
@@ -463,7 +463,7 @@ export function applySuggestions(
         )
       }
     }
-    // Recording for a month gives the month this plan (M31 U4), as the stamp did.
+    // Recording for a month gives the month this plan, as the stamp did.
     setPlanMonths(db, planId, [month], [])
   })
 }

@@ -1,6 +1,6 @@
 /**
  * Debts and the payments they come down by — `Debt` and `DebtPayment` in
- * docs/04-data-model.md, migration 020, docs/f08-debts.md.
+ * docs/04-data-model.md, migration 020, docs/packs/ledger/f08-debts.md.
  *
  * Owns its SQL and its row decoding, like every repository here. What it does
  * **not** own is any arithmetic: every balance, every projection, the obligation
@@ -11,7 +11,7 @@
  *
  * - **No query here sums a balance.** There is no `SELECT SUM(amount_minor)` in
  *   this file, for the reason there is none in `savingsRepository` (D-074): a
- *   total computed in SQL would be a second answer to the question docs/f08
+ *   total computed in SQL would be a second answer to the question docs/packs/ledger/f08
  *   inverts the whole feature to keep honest, and the two would disagree the
  *   first time either changed. Rows go to the domain; the domain adds them up.
  * - **Discovery is one pass, not four.** `syncDiscoveredPayments` calls
@@ -26,7 +26,7 @@
  *   edited slip must move the figure rather than leave a second row behind, and
  *   an unlinked type must take its payments with it. A payment discovered from a
  *   transaction was found **once** and then stands on its own: its source row is
- *   immutable, and if the source disappears docs/f08 asks for it to be surfaced
+ *   immutable, and if the source disappears docs/packs/ledger/f08 asks for it to be surfaced
  *   as orphaned rather than deleted.
  * - **A dismissal is remembered, or the next scan asks again.** "This charge is
  *   not a payment on that loan" is an answer, and an answer the app forgets is
@@ -168,7 +168,7 @@ export function createDebt(db: Database, input: NewDebt, _now: number): Debt {
 
   const created = findDebt(db, id)
   if (created === undefined) throw new Error('debt did not survive insert')
-  // A debt made after its payments were imported finds them now, not at the next import (M28 F10).
+  // A debt made after its payments were imported finds them now, not at the next import.
   if (created.tracking.kind !== 'NONE') syncDiscoveredPayments(db, _now)
   return created
 }
@@ -178,7 +178,7 @@ export function createDebt(db: Database, input: NewDebt, _now: number): Debt {
  * `undefined` are cleared — the edit's own key presence decides, so clearing an
  * expected end date is expressible.
  *
- * **The tracking pair moves together or not at all.** `trackingColumns` writes
+ * **The tracking pair moves together or not at all.** `debtColumns` writes
  * both columns from the one union, so there is no edit that can leave
  * `CATEGORY` beside a merchant pattern the user typed under the previous kind —
  * the state migration 020's CHECK refuses, refused one layer earlier and with a
@@ -211,14 +211,14 @@ export function updateDebt(db: Database, id: string, edit: DebtEdit, _now: numbe
       note,
     }),
   )
-  // A new way of finding payments looks through what is already imported (M28 F10).
+  // A new way of finding payments looks through what is already imported.
   if (edit.tracking !== undefined && edit.tracking.kind !== 'NONE') syncDiscoveredPayments(db, _now)
 }
 
 /**
  * Close a debt, or reopen it.
  *
- * Closing keeps every payment: docs/f08 moves closed debts to a collapsed
+ * Closing keeps every payment: docs/packs/ledger/f08 moves closed debts to a collapsed
  * section with their history intact, and a closed debt is skipped by discovery
  * rather than emptied — so reopening one finds the payments still there and the
  * next scan picks up whatever was charged meanwhile.
@@ -293,7 +293,7 @@ type PaymentEdit = Partial<Omit<NewPayment, 'debtId'>> & { readonly debtId?: str
  */
 /**
  * The stored payment and the part of it that came off what is owed, which the
- * pack declares (`principal_part`, M36 U03) and the document works out.
+ * pack declares (`principal_part`) and the document works out.
  */
 function paymentSelect(db: Database): string {
   return `SELECT p.id AS id, debt AS debt_id, date, amount_currency AS currency, amount_minor,
@@ -321,7 +321,7 @@ function findPayment(db: Database, id: string): DebtPayment | undefined {
  * Record a payment.
  *
  * Confirmed by default, because the path into this function is a person typing
- * a figure. Discovery goes through `insertPayment` with `isConfirmed: false` —
+ * a figure. Discovery goes through `insertPayments` with `isConfirmed: false` —
  * the review queue exists for answers the app produced, not for the user's own.
  */
 export function addPayment(db: Database, input: NewPayment, _now: number): DebtPayment {
@@ -879,7 +879,7 @@ export function resolveAmbiguity(
  * this debt: the same charge can still be found for another debt, and the same
  * debt can still be found in another row.
  *
- * docs/f08 asks for the dismissal to offer to tighten the pattern too. That is
+ * docs/packs/ledger/f08 asks for the dismissal to offer to tighten the pattern too. That is
  * the screen's sentence; what it needs from here is `findDebt` and
  * `updateDebt`, which it already has.
  */
@@ -935,7 +935,7 @@ function ambiguityKey(sourceRefId: string): string {
 
 // --- Reading across everything ----------------------------------------------
 
-/** The totals and worked-out columns the pack declares on `debt` (M36 U03). */
+/** The totals and worked-out columns the pack declares on `debt`. */
 const DEBT_FIGURES = [
   'principal_paid',
   'total_paid',
@@ -947,7 +947,7 @@ const DEBT_FIGURES = [
 ] as const
 
 /**
- * **What each debt has come down to, as the document works it out** (M36 U03)
+ * **What each debt has come down to, as the document works it out**
  * — its declared totals and worked-out columns in one query, never the payments
  * re-added here. A payment in another currency makes a debt's balance
  * `UNCHECKED` rather than a smaller figure (D-349).
@@ -993,7 +993,7 @@ interface DebtsSummary extends DebtsOverview {
   readonly rows: readonly DebtRow[]
   /**
    * What is still to be charged on card installments across every group,
-   * promoted to a debt or not — docs/f08 shows it on this screen "because that
+   * promoted to a debt or not — docs/packs/ledger/f08 shows it on this screen "because that
    * money is committed regardless". **Future slices only**: the ones already
    * charged are in the spending totals, and counting them here would report the
    * same money as both spent and owed.
@@ -1062,7 +1062,7 @@ function installmentCommitment(db: Database, currency: CurrencyCode): Money {
  * What the app is willing to offer, and what it has been told not to.
  *
  * One `app_setting`, the way dismissals are: none of this is about a row that
- * exists. A threshold and a switch are the two controls docs/f08 asks for —
+ * exists. A threshold and a switch are the two controls docs/packs/ledger/f08 asks for —
  * "the user can decline, and can set the threshold or disable the prompt" — and
  * the declines sit beside them because they are the same kind of fact.
  */
@@ -1165,7 +1165,7 @@ export function clearInstallmentDecline(db: Database, groupKey: string, now: num
  * The split purchases worth offering as debts.
  *
  * Derived from the ledger every time, never stored — the shape every candidate
- * in this app takes (docs/f09's fixed-expense candidates, D-053). What is
+ * in this app takes (docs/packs/ledger/f09's fixed-expense candidates, D-053). What is
  * stored is only the **answers**: a group already promoted is found by looking
  * for a debt that tracks it, and a group declined is in the setting above.
  *
@@ -1197,7 +1197,7 @@ export function installmentCandidates(
  * Turn one split purchase into a debt, with the slices already charged recorded
  * against it.
  *
- * docs/f08 calls this the case most apps get wrong: twelve slices' worth of
+ * docs/packs/ledger/f08 calls this the case most apps get wrong: twelve slices' worth of
  * money is owed the moment the purchase is made, and only one slice appears in
  * each statement. The principal is the whole purchase — the total the file
  * printed when it printed one, and slice × count when it did not, which is what

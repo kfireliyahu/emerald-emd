@@ -3,7 +3,7 @@ import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
  * **Closing a window, panel or dialog is a short fade** — M39's motion (4),
- * app-wide, in one place (U3).
+ * app-wide, in one place.
  *
  * What pops in fades out: an element that opened with `fc-pop-enter` — every
  * popover, menu, dialog, drawer and panel the app has — or that says

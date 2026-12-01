@@ -1,4 +1,4 @@
-/** `declare_format`: one format or several in one call (M34 U2, D-395). Split from tools/formats.ts (M67 U9). */
+/** `declare_format`: one format or several in one call (D-395). Split from tools/formats.ts. */
 
 import { type FormatDeclaration, isLinkType, tableNameFor } from '@/domain/format/declaration.ts'
 import { typeBriefing, wordsForTypes } from '@/domain/format/vocabulary.ts'
@@ -57,7 +57,7 @@ function declareMutation(args: DeclareArgs): Mutation<DeclarePlan> {
   }
 }
 
-// --- several formats in one call (M34 U2, D-395) ---------------------------
+// --- several formats in one call (D-395) ---------------------------
 
 interface DeclareManyPlan {
   /** Each declaration's plan, in the order given. */
@@ -122,7 +122,7 @@ function describeMany(plan: DeclareManyPlan): string {
 }
 
 /**
- * **Several new formats in one call** (M34 U2): each judged against what the
+ * **Several new formats in one call**: each judged against what the
  * document declares and the rest of the set, so a link between two of them is
  * not refused for pointing at a format that does not exist yet; declared in the
  * order their links need; **all of them or none**.
@@ -244,7 +244,7 @@ export const declareFormatTool: PluginTool = {
             // Generated from the same rows the editor draws its tiles from, so the
             // day a tenth type is added a model is told about it by the edit that
             // adds it. The hand-written list this replaced named seven of nine and
-            // had never mentioned `link` at all (M20 U3).
+            // had never mentioned `link` at all.
             `${typeBriefing()} ` +
             'A `link` or `links` also takes a `target` — the format it points at. A ratio is a number ' +
             'with both a `unit` and a `per`.',
@@ -341,7 +341,7 @@ export const declareFormatTool: PluginTool = {
 }
 
 /**
- * **What to ask before the yes on a new format** (M58 U1, D-572). The server's
+ * **What to ask before the yes on a new format** (D-572). The server's
  * instructions said this to every session on every turn, before any call; it
  * is needed once, when a table is proposed, and the dry run is where the
  * proposal is shown. Added to a dry run only — a refusal or a write is left

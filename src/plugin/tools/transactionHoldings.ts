@@ -1,6 +1,6 @@
 /**
  * `set_transaction_holdings` — the conversation half of a row naming what its
- * cash turned into (M30 U2).
+ * cash turned into.
  *
  * A transaction may name a holding and a quantity: a buy (cash out, quantity
  * positive) or a sale (cash in, quantity negative) inside one account. Such a

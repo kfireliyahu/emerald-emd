@@ -1,4 +1,4 @@
-/** **Chrome's words, in English** (M60 U5, D-590): the notices, the title bar's document row and the app's dialogs. */
+/** **Chrome's words, in English** (D-590): the notices, the title bar's document row and the app's dialogs. */
 export const chrome = {
   notices: {
     unreadable: '{name} could not be read where it was — it may have been moved, renamed, or deleted. {reason}',
@@ -192,7 +192,7 @@ export const chrome = {
     newName: 'New {noun} name',
     newOf: 'A new {noun}',
     kindOf: 'What kind of {noun}',
-    // A format's count on the rail, said after its number to a screen reader (M54 F5).
+    // A format's count on the rail, said after its number to a screen reader.
     entries: { one: 'entry', other: 'entries' },
     name: 'Name',
     create: 'Create',
@@ -220,7 +220,7 @@ export const chrome = {
       dismiss: 'Dismiss',
     },
   },
-  /** The data display kit's own words (M64 U4, D-615): only what a display adds to the caller's. */
+  /** The data display kit's own words (D-615): only what a display adds to the caller's. */
   kit: {
     close: 'Close',
     closeTitle: 'Close (Esc)',

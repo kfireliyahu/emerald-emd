@@ -103,7 +103,7 @@ describe('a category budget is its Plan bucket', () => {
 })
 
 /**
- * The done-test (M31 U3): statements and no payslip, and *Start with 50/30/20*
+ * The done-test: statements and no payslip, and *Start with 50/30/20*
  * gives a working budget in one step — the buckets on the categories the money
  * went to, the take-home pay the salary that came in.
  */

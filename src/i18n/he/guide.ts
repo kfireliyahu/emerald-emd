@@ -1,7 +1,7 @@
 import type { Translation } from '../catalogue.ts'
 
 /**
- * **The guide's words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2).
+ * **The guide's words, in Hebrew** (D-590), from the glossary.
  * A step's `test` and `until` finish a sentence after *כש*, so each starts as a
  * clause would. A step's `done` is a fixed sentence: the document's own one
  * (`guideRepository.ts`) is English, figures and all.

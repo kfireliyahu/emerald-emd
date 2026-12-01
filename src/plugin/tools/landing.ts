@@ -1,5 +1,5 @@
 /**
- * **Landing a unit is one call** — M47 U3 (D-460).
+ * **Landing a unit is one call** (D-460).
  *
  * A week on three documents counted the writes: 302 of 346 carried one row,
  * each a turn at full context, and most of them were the closing pass — the
@@ -14,14 +14,14 @@
  *   steps run in order inside one transaction, and the whole landing applies
  *   or none of it does.
  *
- * **Where a unit was worked, in git's words** — M51 U2 (D-484). A claim may
+ * **Where a unit was worked, in git's words** (D-484). A claim may
  * name the `branch` it is taken on and a landing the `commit` that carries
  * the work, so the memory says who is where without depending on any host's
  * session API. A landing that names its branch is refused when the unit was
  * claimed on another, unless it says `other_branch: true`: a manager landing a
  * child's unit from the wrong checkout is the mistake this catches.
  *
- * **A child proposes, its manager lands** — M51 U3 (D-485). A session run for
+ * **A child proposes, its manager lands** (D-485). A session run for
  * a manager lands nothing itself: it writes one `inbox` row, `state: new`,
  * whose `refs` name its unit and whose `body` holds one fenced `json` block in
  * the shape of one of `units` here (no `close_milestone`, the maintainer's word;
@@ -33,7 +33,7 @@
  * content (D-247): a proposal is never edited after it is written.
  *
  * **A stalled claim is taken over, and a landing names its commit and
- * carries its report** — M51 F4. A session interrupted mid-unit left its unit
+ * carries its report**. A session interrupted mid-unit left its unit
  * `in_progress`, and `claim_units` could not take it, so a driver hand-edited
  * `taken_by`: `take_over` names whose claim this replaces, is refused unless
  * the unit is `in_progress` under that taker, resets `started` and keeps the
@@ -112,13 +112,13 @@ interface Landing {
   readonly sameCommit: boolean
   /** The closing report of the session that built it. */
   readonly report: string | undefined
-  /** Its open review entries the report proves, each by the start of its `do` (M61 U2). */
+  /** Its open review entries the report proves, each by the start of its `do`. */
   readonly acceptEntries: readonly string[]
-  /** What it leaves owed, each a row of its kind (M61 U3) — or nothing, when the landing does not say. */
+  /** What it leaves owed, each a row of its kind — or nothing, when the landing does not say. */
   readonly followUps: readonly FollowUp[] | undefined
 }
 
-/** The kinds of row a follow-up becomes (M61 U3, the maintainer, 2026-11-15). */
+/** The kinds of row a follow-up becomes (the maintainer, 2026-11-15). */
 const FOLLOW_UP_KINDS = ['unit', 'question', 'review'] as const
 
 /** One piece of work a landing leaves owed: its kind and the row's own columns. */
@@ -241,10 +241,10 @@ const LANDING_KEYS = new Set([
 ])
 
 /**
- * What a child may propose (M51 U3): a landing without `close_milestone`, which
+ * What a child may propose: a landing without `close_milestone`, which
  * is the maintainer's word and never a session's, without `other_branch`, which
  * is the manager's to say when it lands the proposal, and without
- * `accept_entries` (M61 U2): whether a report proves an entry is the driver's
+ * `accept_entries`: whether a report proves an entry is the driver's
  * to judge, or the maintainer's (the maintainer, 2026-11-15).
  */
 const PROPOSAL_KEYS: ReadonlySet<string> = new Set(
@@ -303,7 +303,7 @@ function landingsOf(args: Args): readonly Landing[] {
   return landings
 }
 
-// --- a child's proposal, as an inbox row (M51 U3) ----------------------------------
+// --- a child's proposal, as an inbox row ----------------------------------
 
 /** An inbox row to land, by id, and whether the manager lands it off the claim's branch. */
 interface ProposalRef {
@@ -456,7 +456,7 @@ interface StepsPlan {
   /** A refusal before any step: a unit that is not there, or already landed. */
   readonly blocked: string | undefined
   readonly steps: readonly Step[]
-  /** What follows the diff when nothing refused: the review entries still open beside the report (M61 U2). */
+  /** What follows the diff when nothing refused: the review entries still open beside the report. */
   readonly after: string | undefined
   /** Each step's diff, in order, up to and including one that refused. */
   readonly said: readonly { readonly heading: string; readonly text: string }[]
@@ -647,7 +647,7 @@ function landingSteps(
       },
     })
     for (const entry of landing.reviewEntries) entries.push({ unit: ref, state: 'open', ...entryDay, ...entry })
-    // The entries already open on it (M61 U2): those its report proves accepted
+    // The entries already open on it: those its report proves accepted
     // here, the rest listed beside the report after the diff.
     const open = reviews === undefined ? [] : openEntries(document, reviews, row.id)
     const taken = new Set<string>()
@@ -670,7 +670,7 @@ function landingSteps(
     }
     const left = open.filter((each) => !taken.has(each.id))
     if (left.length > 0) stillOpen.push(stillOpenText(ref, left, landing.report ?? textCell(row, 'report')))
-    // What it leaves owed (M61 U3): each follow-up a row of its kind, with the rest of the landing.
+    // What it leaves owed: each follow-up a row of its kind, with the rest of the landing.
     for (const owed of landing.followUps ?? []) {
       if (owed.kind === 'unit') {
         owedUnits.push({ milestone: later === undefined ? milestone : 'Later', scope, state: 'planned', ...owed.columns })
@@ -741,7 +741,7 @@ function landingSteps(
 }
 
 /**
- * **A decision that amends others marks them** (M66 U5, D-658): each one a new
+ * **A decision that amends others marks them** (D-658): each one a new
  * decision names in `amends` goes from `live` to `amended`, the step after the
  * decisions are written, so the diff says so. One already `amended` or
  * `superseded` is left as it is, and a name no row has is left to the decision
@@ -798,7 +798,7 @@ const ENTRIES_SHOWN = 10
 const REPORT_SHOWN = 1500
 
 /**
- * **A unit's open review entries beside its report** (M61 U2), after the
+ * **A unit's open review entries beside its report**, after the
  * diff: what each says should happen, and the report that may already prove
  * it. Side by side, and nothing picked: the session or the maintainer judges
  * which the report proves (the maintainer, 2026-11-15), and accepts those by
@@ -830,7 +830,7 @@ function stillOpenText(ref: string, open: readonly OpenEntry[], report: string |
 }
 
 /**
- * Words a report uses for work it leaves owed (M61 U3): leftovers *to remove*,
+ * Words a report uses for work it leaves owed: leftovers *to remove*,
  * a fix *not yet* made, *polish in M3*. A line holding one is quoted back when
  * the landing gives no `follow_ups`; nothing is refused for it.
  */
@@ -963,7 +963,7 @@ export const landUnitsTool: PluginTool = {
 // --- claim_units ------------------------------------------------------------------
 
 /**
- * **A take-over** (M51 F4): each unit `in_progress` under the taker named, to
+ * **A take-over**: each unit `in_progress` under the taker named, to
  * the new one with `started` reset, the one it replaced added to
  * `taken_over_from` with the day they took it. Refused whole, by unit, when one
  * is not there, not `in_progress`, or held by someone else — and each edit
@@ -1022,7 +1022,7 @@ function takeOverSteps(
 }
 
 /**
- * **A claim opens its milestone** (M67 U6, D-702): the units taken, `planned` to
+ * **A claim opens its milestone** (D-702): the units taken, `planned` to
  * `in_progress`, and then each milestone they are under that is still
  * `planned` goes `open` — so the one being built says so, and `start_here`'s
  * open milestones name it. Later is never opened: a unit there is taken by

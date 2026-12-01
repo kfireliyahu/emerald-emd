@@ -31,14 +31,14 @@ export function AddsUp({
   others: readonly FormatDeclaration[]
   problems: readonly DraftProblem[]
   onChange: (draft: FormatDraft) => void
-  /** Add a computed column instead (M29 F5, D-346). */
+  /** Add a computed column instead (D-346). */
   onAddDerived?: (() => void) | undefined
 }) {
   /**
    * The columns an identity can be *about*, and every number one may name.
    *
    * One hop through each link and this format's own aggregates go in the
-   * second list (U4b, D-224): neither is a column of this format, and nobody
+   * second list (D-224): neither is a column of this format, and nobody
    * would guess `ingredient.kcal` was allowed.
    */
   const answerable = [
@@ -85,7 +85,7 @@ export function AddsUp({
         onChange={onChange}
       />
 
-      {/* **Computed, a heading of its own** (M33 U3a): the columns whose value
+      {/* **Computed, a heading of its own**: the columns whose value
           is worked out — a value, read-only, never failing, blank where an
           entry cannot answer — apart from the claims, which give a verdict. A
           claim naming one names a column already on the sheet. */}
@@ -120,7 +120,7 @@ export function AddsUp({
       )}
 
       {draft.aggregates.length === 0 && (
-        /* **Where a total is made, said where one is missed** (M29 F9). One
+        /* **Where a total is made, said where one is missed**. One
            was looked for here; it is a fact about two formats and is
            made where both are on the screen. */
         <p className="max-w-prose text-caption text-ink-tertiary" data-totals-pointer>
@@ -135,7 +135,7 @@ export function AddsUp({
       )}
 
       {draft.aggregates.length > 0 && (
-        /* **Shown here and authored on the graph** (M20 U5, D-233). A fold is a
+        /* **Shown here and authored on the graph** (D-233). A fold is a
            fact about *two* formats and this walk can see one — but an edit
            surface that shows part of what it writes is D-138's ninth instance,
            so every one of them is listed. */
@@ -148,7 +148,7 @@ export function AddsUp({
                 <span className="text-ink-secondary">
                   — the {each.kind === 'COUNT' ? 'count' : word(each.kind)}
                   {each.expression === '' ? '' : ` of ${each.expression}`} over{' '}
-                  {/* Every row of it, chosen on Connections (M34 U4, D-397). */}
+                  {/* Every row of it, chosen on Connections (D-397). */}
                   {each.overColumn === ''
                     ? `every ${titleOf(each.overFormat)} row`
                     : `the ${titleOf(each.overFormat)} rows whose ${each.overColumn} names it`}

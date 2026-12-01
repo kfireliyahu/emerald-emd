@@ -8,7 +8,7 @@
  * views of one period, and anything that assembled them from separate reads is
  * something whose figures can disagree with each other. A plugin computing its
  * own totals would be a third place the definition of "an expense" lives, which
- * docs/f10 warns about by name.
+ * docs/packs/ledger/f10 warns about by name.
  *
  * The cumulative curve is deliberately not rendered. It is a shape, it is forty
  * numbers, and a conversation gets nothing from it that the totals and the
@@ -88,7 +88,7 @@ function salaryLines(lines: readonly IncomeLine[]): string | undefined {
 const times = (n: number, noun: string): string => `${count(n)} ${n === 1 ? noun : `${noun}s`}`
 
 /**
- * What the month's saved is made of (M30 F1, D-607): what moved and the goal
+ * What the month's saved is made of (D-607): what moved and the goal
  * deposits, less what came from earlier savings; then the slips' saving lines,
  * which sit beside saved and are never in it.
  */

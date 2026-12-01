@@ -15,7 +15,7 @@ import { chooseType, creationOf, inDraftOrder, openingShape, sheetMark, type Sha
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * M26 F3: *"whenever i try to pick a different type for the column it goes
+ * *"whenever i try to pick a different type for the column it goes
  * back to text"*. The tile changed the draft and then the focus, and the
  * second change was built from the draft before the first.
  */
@@ -99,7 +99,7 @@ describe('creationOf', () => {
   })
 })
 
-/** M29 U2, D-332: the sheet draws the stored columns in the order being saved. */
+/** D-332: the sheet draws the stored columns in the order being saved. */
 describe('inDraftOrder', () => {
   const book: FormatDeclaration = {
     language: DECLARATION_LANGUAGE,
@@ -134,7 +134,7 @@ describe('inDraftOrder', () => {
 })
 
 /**
- * M29 F4, D-345: *"only highlight the selected column that is being added so
+ * D-345: *"only highlight the selected column that is being added so
  * he knows the dialog at the bottom is of a column."* One header, or none.
  */
 describe('sheetMark', () => {

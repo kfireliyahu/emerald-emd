@@ -325,7 +325,7 @@ describe('an account’s own place goes with it (M30 F5)', () => {
 })
 
 /**
- * M30 F6: Overview's net worth left out a locked holding that is not a fund — a
+ * Overview's net worth left out a locked holding that is not a fund — a
  * fixed deposit — while Home's net worth and the savings tool counted it.
  */
 describe('net worth counts a locked holding that is not a fund', () => {

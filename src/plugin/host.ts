@@ -1,5 +1,5 @@
 /**
- * **What a host's own code may use of the server** (M42 U6).
+ * **What a host's own code may use of the server**.
  *
  * The MCP server is host-neutral: any client that runs a local server gets the
  * same tools, and MCP Apps (the frame) is an open extension, so it stays here.

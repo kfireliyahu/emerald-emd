@@ -76,7 +76,7 @@ describe('the command palette filter', () => {
   })
 
   /**
-   * With entries under them (M37 U2c), only a match that crosses at most one
+   * With entries under them, only a match that crosses at most one
    * gap is kept: Save is still first for "save", and a command found by walking
    * its whole label is no longer noise above the entries.
    */
@@ -91,7 +91,7 @@ describe('the command palette filter', () => {
 })
 
 /**
- * **The demo has no Document group and no recents** (M33 U1, D-413): a visitor
+ * **The demo has no Document group and no recents** (D-413): a visitor
  * has no file to make, open or save, so the palette offers none of it — and the
  * app's own build is unchanged, which is the other half of the same test.
  */

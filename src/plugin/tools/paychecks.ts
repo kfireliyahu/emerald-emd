@@ -25,7 +25,7 @@
  * other tool that touches rows. Editing a slip, deleting one and confirming a
  * bonus month are still app-only, and each refusal here names the screen
  * rather than leaving the caller to guess; a deduction type the slip needs is
- * `set_deduction_types`' to make (M36 F2).
+ * `set_deduction_types`' to make.
  */
 
 import { fromMajorUnits, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -117,7 +117,7 @@ const AVERAGE_MONTHS = 12
  * deposit into a fund — the thing a fund's report is checked against — because
  * its type points at the fund. A document where nobody made that link has every
  * fund answering "no payslip data" forever, so the column is printed, and
- * `set_deduction_types` sets it (M36 F1). *Counts as* is in the screen's words,
+ * `set_deduction_types` sets it. *Counts as* is in the screen's words,
  * marked when somebody set it by hand rather than leaving the kind's guess.
  */
 function vocabulary(document: Document): string {
@@ -166,7 +166,7 @@ function paysInto(
  * The delta as a finding rather than a signed number.
  *
  * Zero, positive and negative are three different things to tell the user and
- * the sign alone says none of them (docs/f04's entry flow, step 4). Negative in
+ * the sign alone says none of them (docs/packs/ledger/f04's entry flow, step 4). Negative in
  * particular has one overwhelmingly likely cause — an employer share typed into
  * the employee column — and naming it is the difference between a number and a
  * diagnosis.
@@ -293,7 +293,7 @@ function renderPaychecks(document: Document, args: Args): string {
   const newest = paychecks[0]?.period
   const oldest = paychecks[paychecks.length - 1]?.period
   const average = averageNet(paychecks, AVERAGE_MONTHS)
-  // A month somebody said had no pay is not a gap (M31 U1, `set_no_pay_months`).
+  // A month somebody said had no pay is not a gap (`set_no_pay_months`).
   const noPay = readNoPayMonths(document.db)
   const gaps =
     newest === undefined || oldest === undefined
@@ -588,7 +588,7 @@ const PROBLEM_TEXT: Readonly<Record<PaycheckProblem, string>> = {
  * up, so the preview says exactly what the entry screen's strip would say for
  * the same numbers. A non-zero delta is deliberately **not** a refusal: it is
  * information, and blocking on it would be the app arguing with the slip
- * (docs/f04).
+ * (docs/packs/ledger/f04).
  */
 function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const currency = documentCurrency(document.db)
@@ -829,7 +829,7 @@ function applyPlan(document: Document, plan: Plan): string {
     ])
   }
 
-  // What a slip sets off, as on a screen (M36 U01): the deposits its saving lines
+  // What a slip sets off, as on a screen: the deposits its saving lines
   // owe a goal and the payments its lines make on a debt. Inside the same write.
   if (done.length > 0) syncPayroll(document.db, now)
 

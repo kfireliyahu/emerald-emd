@@ -47,13 +47,13 @@ import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * The cards and bank accounts a document knows about — docs/06's Accounts
+ * The cards and bank accounts a document knows about — docs/packs/ledger/06's Accounts
  * section, and where the records onboarding created live afterwards.
  *
  * The last 4 digits are the working part of this screen rather than a label. They
  * are what matches a statement file to the right card (D-033) and a bank's
  * monthly card charge to the card that ran it up (D-014), so "last-4 entered
- * wrong" in docs/f12 has to be a correction anyone can make here.
+ * wrong" in docs/packs/ledger/f12 has to be a correction anyone can make here.
  *
  * **Merge is the operation this screen exists for.** A document written before
  * D-033 holds one card as two accounts, because identity came from the statement's
@@ -61,7 +61,7 @@ import { joined } from '@/i18n/joined.ts'
  * way also breaks idempotence — the unique index is `(account_id, natural_key)` —
  * so until this existed the only repair was starting a new document.
  *
- * **The report** (M64 U12, D-624): the answer first — how many cards and
+ * **The report** (D-624): the answer first — how many cards and
  * accounts, in words — then a card with no number as one line of what waits,
  * and the accounts read as rows, never a row of fields. A row's one value a
  * person changes often — what its card payment does in the bank — is changed
@@ -250,7 +250,7 @@ export function Accounts() {
 
       {groups.length > 0 && (
         // One table, so the counts and the cards' answers line up down every
-        // group; each group a body headed by its name (M64 U12).
+        // group; each group a body headed by its name.
         <table className="w-full border-collapse">
           {/* Only a card's answer needs its column named: a name and a count say what they are. */}
           <thead>
@@ -267,7 +267,7 @@ export function Accounts() {
             </tr>
           </thead>
           {groups.map((group) => (
-            // An account added, merged away or moved to another kind (M39).
+            // An account added, merged away or moved to another kind.
             <Flip key={group.kind} as="tbody" flipKey={group.members.map((account) => account.id).join(',')}>
               <tr>
                 <th colSpan={3} scope="rowgroup" className="px-0 pt-6 pb-2 text-start text-heading font-medium">
@@ -322,7 +322,7 @@ const INSTITUTION_KIND: Readonly<Record<AccountKind, InstitutionKind | undefined
   HOLDINGS: 'INVESTMENT_PLATFORM',
 }
 
-/** A choice at rest is its word, a field only on hover and focus (as Plan's bills, M64 U9). */
+/** A choice at rest is its word, a field only on hover and focus (as Plan's bills). */
 const QUIET_CHOICE =
   'h-8 cursor-pointer border border-transparent bg-transparent px-2 hover:border-hairline-strong focus-visible:border-accent'
 

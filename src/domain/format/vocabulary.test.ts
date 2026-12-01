@@ -4,7 +4,7 @@ import { COLUMN_TYPES } from './declaration.ts'
 import { TYPE_WORDS, typeBriefing, wordsForTypes } from './vocabulary.ts'
 
 /**
- * **A tenth type has to arrive with its words** — M20 U3.
+ * **A tenth type has to arrive with its words**.
  *
  * The hand-written enumeration this replaced named seven of the nine types and
  * had never heard of `link`, which is the whole failure mode: a vocabulary kept

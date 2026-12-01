@@ -7,7 +7,7 @@ import type { StoredRow } from '@/domain/format/row.ts'
 import { nameColumnOf } from '@/domain/format/view/links.ts'
 
 /**
- * **A format's folder in the rail** — M37 U2 (D-475, 1C).
+ * **A format's folder in the rail** (D-475, 1C).
  *
  * A query, not the whole table: the first twelve rows in the format's own order
  * (the column a row is named by, which is what the Table and `format_rows` sort

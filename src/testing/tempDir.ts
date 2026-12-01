@@ -1,4 +1,4 @@
-// The one way a test makes a folder on disk (M28 F19). Every folder made here
+// The one way a test makes a folder on disk. Every folder made here
 // is removed when its test file finishes — `setup.ts` registers the `afterAll`
 // — so a test never has to remember to clean up, and `tempDir.test.ts` fails
 // if a test file reaches for `mkdtemp` itself. Before this existed the suite
@@ -27,7 +27,7 @@ export function tempDirSync(prefix: string): string {
 
 /**
  * A unique folder's path, removed with the rest, that is **not made** until
- * something writes into it (M51 F6). A file whose every test is skipped runs no
+ * something writes into it. A file whose every test is skipped runs no
  * `afterAll`, so a folder made for it up front outlived it: the privacy test,
  * skipped wherever its denylist is missing, left one on the first CI run.
  */

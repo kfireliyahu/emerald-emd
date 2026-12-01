@@ -11,7 +11,7 @@ import { SHOW_AS_LABEL, waysFor, type ShowAs } from '@/domain/format/view/ways.t
 import { instantText, relativeInstant, Shown, type ShownColumn, type ShownProps } from './EntryValue.tsx'
 
 /**
- * **The entry draws each way as the approved mockup does** — M35 U3, D-402.
+ * **The entry draws each way as the approved mockup does** — D-402.
  *
  * The mockup's own script is the reference: its `shown()`, `waysFor()` and the
  * catalog's examples are read out of `docs/mockups/m35/entry.html` and run, and

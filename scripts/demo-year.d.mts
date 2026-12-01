@@ -1,4 +1,4 @@
-/** The types of `demo-year.mjs`, for the test that builds the year in-process (M64 U16). */
+/** The types of `demo-year.mjs`, for the test that builds the year in-process. */
 
 export interface YearDay {
   readonly year: number

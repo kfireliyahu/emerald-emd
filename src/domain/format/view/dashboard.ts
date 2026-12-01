@@ -1,7 +1,7 @@
-/** A dashboard: its blocks, their sizes and their order. Split from format/view.ts by job (M67 U9). */
+/** A dashboard: its blocks, their sizes and their order. Split from format/view.ts by job. */
 
 /**
- * **A dashboard** — M53 U7, D-514, D-521.
+ * **A dashboard** — D-514, D-521.
  *
  * An ordered set of blocks and nothing else: a saved view drawn compact in its
  * kind, a rollup's chart, or a headline total — a count of a format's rows, or
@@ -33,14 +33,14 @@ export interface DashboardBlock {
   readonly sum?: string | undefined
   /** A headline total's filter as the address spells it (`?state!=done`), or empty for every row. */
   readonly address: string
-  /** Its width in the grid's columns (M53 F4, D-527); absent is `defaultBlockWidth`. */
+  /** Its width in the grid's columns (D-527); absent is `defaultBlockWidth`. */
   readonly width?: number | undefined
   /** Its height in the grid's rows; absent is its content's. */
   readonly height?: number | undefined
 }
 
 /**
- * **A block's size** — M53 F4, D-527. Dragged by its edge and snapped to the
+ * **A block's size** — D-527. Dragged by its edge and snapped to the
  * grid: a width in its four columns, a height in rows of `BLOCK_ROW` pixels
  * with `BLOCK_GAP` between two, so blocks of one size line up. A block given
  * none keeps what it had before there were sizes — a headline total one

@@ -1,5 +1,5 @@
 /**
- * **A dashboard makes the view or chart it needs in place** — M53 F2, D-525.
+ * **A dashboard makes the view or chart it needs in place** — D-525.
  *
  * The done-test on the synthetic task format: *Due today* and *Done by month*
  * made from the dashboard's *Add a block*, each in one step — a saved view and
@@ -215,7 +215,7 @@ describe('New chart asks once and reads in words (M55 U7)', () => {
     expect(rollupSentence(plan.value.rollup, TASK)).toBe('Sum of estimate by month of due, where state is done')
     makeChart(db, [], plan.value)
     expect(blockWhat(db, plan.value.block, listDeclarations(db), true)).toBe('Task · Sum of estimate by month of due, where state is done')
-    // The screen says it in the language now (M64 F36); the column and the rule are the document's.
+    // The screen says it in the language now; the column and the rule are the document's.
     const hebrew: Translate = (key, parts) => translate('he', key, parts)
     expect(rollupSentence(plan.value.rollup, TASK, hebrew)).toBe('סכום של estimate לפי החודש של due, כאשר state is done')
     expect(filterWords({ match: { state: { not: ['done'] } }, search: 'shed' }, hebrew)).toBe('state אינו done, חיפוש ״shed״')

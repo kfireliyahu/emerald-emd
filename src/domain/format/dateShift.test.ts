@@ -1,5 +1,5 @@
 /**
- * **A date moved by whole days** — M49 U1, D-471: the grammar's `7 days` and
+ * **A date moved by whole days** — D-471: the grammar's `7 days` and
  * `2 weeks`, a date and a count of days as a date, either end of a span moved,
  * and every refusal said in words.
  */

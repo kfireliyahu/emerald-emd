@@ -372,7 +372,7 @@ function createTargets(
     const place = resolution.place
     // A place an earlier entry of this same call announced as new is known by its
     // placeholder id; written as it stood, the holding pointed at a place that never
-    // existed and its money showed as "a holding this document no longer has" (M28 F10).
+    // existed and its money showed as "a holding this document no longer has".
     const placeId =
       place.kind === 'EXISTING'
         ? place.place.id.startsWith(PENDING)
@@ -517,7 +517,7 @@ function readGoals(args: Args): readonly RequestedGoal[] {
     const name = optionalString(record, 'name')
     if (name === undefined) throw new ToolInputError(`${where} needs a \`name\`.`)
 
-    // The goal form asks no kind (M36 U11), so a goal without one is EARMARKED, as the form makes it.
+    // The goal form asks no kind, so a goal without one is EARMARKED, as the form makes it.
     const rawKind = optionalString(record, 'kind')?.toUpperCase() ?? 'EARMARKED'
     if (!SAVING_GOAL_KINDS.includes(rawKind as SavingGoalKind)) {
       throw new ToolInputError(`${where}.kind must be one of ${SAVING_GOAL_KINDS.join(', ')}.`)
@@ -600,7 +600,7 @@ function planGoals(document: Document, batch: readonly RequestedGoal[]): readonl
     if (requested.fromTransfers && (holding?.kind !== 'EXISTING' || holding.holding.id.startsWith(PENDING))) {
       return refusedGoal(requested, '`from_transfers` needs a bank account’s own Cash in `default_holding`')
     }
-    // The same judgement the goal form shows (M30 F3): money typed into a holding its
+    // The same judgement the goal form shows: money typed into a holding its
     // rows feed, or a holding another goal already follows, is refused here as there.
     if (holding?.kind === 'EXISTING' && !holding.holding.id.startsWith(PENDING)) {
       const why = goalAnswerProblem(document.db, {
@@ -739,7 +739,7 @@ export const createSavingGoalsTool: PluginTool = {
             entry.holding === undefined ? undefined : holdingIdOf(entry.holding, made)
           const input = entry.input
           const already = entry.requested.alreadyThereMajor
-          // One write per goal, the form's (M30 F3): the goal, the money already there, and
+          // One write per goal, the form's: the goal, the money already there, and
           // its rows followed when the holding is bought by them.
           const goal = saveGoalAnswer(
             document.db,

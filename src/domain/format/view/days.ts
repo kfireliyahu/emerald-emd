@@ -1,4 +1,4 @@
-/** Days and months in words: today, tomorrow, in three days, last month. Split from format/view.ts by job (M67 U9). */
+/** Days and months in words: today, tomorrow, in three days, last month. Split from format/view.ts by job. */
 
 import { formatDayMonth, formatMonthShort, parseISODate, parseYearMonth } from '@/core/time.ts'
 import type { Said } from './ways.ts'
@@ -81,7 +81,7 @@ type WhenKey = `views.when.${
   | 'yearsAgo'}`
 
 /**
- * `relativeDay` as a screen says it (M64 F18, D-632): the same spans, by key,
+ * `relativeDay` as a screen says it (D-632): the same spans, by key,
  * with the count in `{count}`. `relativeDay` keeps the English a conversation reads.
  */
 export function relativeDaySaid(date: string, today: string): Said<WhenKey> | undefined {

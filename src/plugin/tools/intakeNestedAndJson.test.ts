@@ -1,5 +1,5 @@
 /**
- * **Nested note folders, embeds left out, and rows from a .json file** — M48 U2.
+ * **Nested note folders, embeds left out, and rows from a .json file**.
  *
  * The done-test, against synthetic material written here: a folder of course
  * notes two levels deep, with a hidden settings folder, an attachments folder

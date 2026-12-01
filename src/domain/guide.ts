@@ -1,5 +1,5 @@
 /**
- * **Guide me** — a walk through the real screens, one place at a time (M28 U9, D-330).
+ * **Guide me** — a walk through the real screens, one place at a time (D-330).
  *
  * The engine's half: a pack hands it a list of steps and what its document
  * says about each, and these functions decide which step comes next, which are
@@ -54,7 +54,7 @@ export type GuideChecks = Readonly<Record<string, GuideCheck>>
  * guide*; `lineAway` is Home's line, dismissed — kept in the document, so it
  * holds on every machine that opens it.
  *
- * There is no `offered` any more (M59 U5, D-581): a new document is never asked
+ * There is no `offered` any more (D-581): a new document is never asked
  * on its own, so there is nothing to remember having asked. A document that
  * stored one still decodes — the key is ignored.
  */

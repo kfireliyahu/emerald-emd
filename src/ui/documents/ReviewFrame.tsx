@@ -15,7 +15,7 @@ export interface Pointing {
 }
 
 /**
- * **The confirm surface of a document flow** (M67 U7): what read it, said
+ * **The confirm surface of a document flow**: what read it, said
  * first; the page beside the figures, off until asked for, with the line being
  * pointed at marked on it (D-168); naming a format nothing stored yet; and
  * Accept and Discard pinned under it all. A fund report and a payslip each drew

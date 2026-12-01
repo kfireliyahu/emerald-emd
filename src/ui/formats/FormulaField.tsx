@@ -10,7 +10,7 @@ import {
 import { BLANK, FIELD } from '@/ui/components/fieldLook.ts'
 
 /**
- * **A formula field that knows the format's columns** — M29 F5, D-346.
+ * **A formula field that knows the format's columns** — D-346.
  *
  * Asked: *"when typing the works out new column formula, names of columns
  * should be autofilled and highlighted in green or linked."* So the line is
@@ -42,14 +42,14 @@ export function FormulaField({
   /** Every name the line may use. */
   names: readonly FormulaName[]
   label: string
-  /** The demo tour's anchor (M33 U2). */
+  /** The demo tour's anchor. */
   tour?: string | undefined
   placeholder?: string | undefined
   autoFocus?: boolean | undefined
   className?: string | undefined
   /**
    * `blank` sits inside a sentence — no box, a hairline underline — and is as
-   * wide as what is in it (M29 F10: the connection window's total).
+   * wide as what is in it (the connection window's total).
    */
   look?: 'field' | 'blank' | undefined
   onChange: (value: string) => void

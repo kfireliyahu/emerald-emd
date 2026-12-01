@@ -1,5 +1,5 @@
 /**
- * **Month names and how a date is written, in English** (M60 U1, D-583):
+ * **Month names and how a date is written, in English** (D-583):
  * Gregorian only, Western digits. `../dates.ts` formats with these; the
  * patterns say where the parts go, since a language orders them its own way.
  */

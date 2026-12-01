@@ -42,7 +42,7 @@ export function FormatRowsHeader({
   readonly db: Database
   readonly declaration: FormatDeclaration
   readonly data: SheetData
-  /** Drawn where nothing is written — the MCP App's frame (M41 U2) — or not. */
+  /** Drawn where nothing is written — the MCP App's frame — or not. */
   readonly readOnly: string | undefined
   /** Why no row of it can be written here, or nothing. */
   readonly locked: string | undefined
@@ -56,7 +56,7 @@ export function FormatRowsHeader({
   readonly addPath: string
   readonly answer: string
   readonly deletedNote: ReactNode | undefined
-  /** With no claim yet, the band that lists them is one action here (M64 U13). */
+  /** With no claim yet, the band that lists them is one action here. */
   readonly onAddClaim: (() => void) | undefined
 }) {
   const t = useT()
@@ -82,7 +82,7 @@ export function FormatRowsHeader({
   return (
     <header className="flex shrink-0 flex-col gap-1.5 px-6 pt-5 pb-3">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      {/* **The screen names itself with a heading** (M54 F2, WCAG 2.4.6), as
+      {/* **The screen names itself with a heading** (WCAG 2.4.6), as
           Roadmap and Ready to start do; its table's name is machinery, never
           a person's (Words name the rule). */}
       <h1 className="m-0 text-title leading-tight font-medium">
@@ -114,7 +114,7 @@ export function FormatRowsHeader({
           />
         )}
         {searching && (
-        // **The search is the box with the glass** (M64 F10, D-627), as the
+        // **The search is the box with the glass** (D-627), as the
         // entry list's is; the filter beside it is not boxed.
         <label className={`${FIELD} flex w-48 items-center gap-2 px-2 text-ink-secondary focus-within:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-accent`}>
         <ActionGlyph name="search" size={14} />

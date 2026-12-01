@@ -5,7 +5,7 @@ import { pageIsRtl } from '@/ui/direction.ts'
 import { clampWidth, draggedWidth, keyedWidth, setPanelWidth, usePanelWidth, type PanelBounds, type PanelKind } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
- * **The handle on a side panel's inner edge** (M64 F69, D-644): drag it with the
+ * **The handle on a side panel's inner edge** (D-644): drag it with the
  * mouse, or focus it and move it with ← and → (a separator that says its
  * width), and a double-click puts the panel back to its default width. It sits
  * on the panel's inline start, so in Hebrew the mirrored edge is the one that

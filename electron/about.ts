@@ -1,5 +1,5 @@
 /**
- * What a person who downloaded an installer is owed by the app itself (M43 U7, D-452): which
+ * What a person who downloaded an installer is owed by the app itself (D-452): which
  * version this is, that it is free software with no warranty, where its source is, the licence
  * and the notices of everything it bundles — and that it computes rather than advises.
  *
@@ -72,7 +72,7 @@ const LICENSE_LINE = 'Free software under the GNU AGPL-3.0-only, with no warrant
 /**
  * The body of the About, the same on every platform. The native panel points at the Help menu for
  * the license and the notices; the page's About (`'page'`) leaves that line out, because it has a
- * button for each and Help sits behind Alt on Windows (M54 F6, D-458).
+ * button for each and Help sits behind Alt on Windows (D-458).
  */
 export function aboutCredits(version: string, source: string = SOURCE_URL, where: 'panel' | 'page' = 'panel'): string {
   return [

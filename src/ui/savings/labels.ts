@@ -56,7 +56,7 @@ const DEFAULT_TRANSFER_NOTE = 'Moved between holdings'
 
 /**
  * Only today's wording: the one migration 024 left on older transfers is no
- * longer recognized, since there is no old-file handling (M45 F1).
+ * longer recognized, since there is no old-file handling.
  */
 export function isDefaultTransferNote(deposit: SavingDeposit): boolean {
   return (

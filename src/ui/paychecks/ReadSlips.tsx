@@ -53,7 +53,7 @@ import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A stack of payslips, read in one go** — M28 U3, `#/paychecks/read`; the
+ * **A stack of payslips, read in one go** — `#/paychecks/read`; the
  * report since M64 U7 (D-619): the answer first — how many slips, how many
  * ready to write, how many wait — then the slips as one list whose header row
  * holds Write, the screen's one primary. A drop anywhere on the screen reads
@@ -75,7 +75,7 @@ import { errorText } from '@/core/errorText.ts'
  * figure typed over, another reader chosen) is **opened alone**, in the single
  * slip's confirm surface, which is unchanged.
  *
- * **The batch is the store's, not this screen's** (M28 F1): leaving the screen
+ * **The batch is the store's, not this screen's**: leaving the screen
  * mid-batch keeps every slip read and the reading going, the foot bar says so
  * and offers the way back and a Stop, and coming back finds it where it was.
  */
@@ -324,7 +324,7 @@ export function ReadSlips() {
         )
       })
       // Written: the batch is done, and Paychecks opens on the newest slip it
-      // made, with the rows it wrote flashing once (M28 U4).
+      // made, with the rows it wrote flashing once.
       const periods = accepted.flatMap(({ plan }) => (plan.draft === undefined ? [] : [plan.draft.period]))
       const newest = [...periods].sort(compareYearMonths).at(-1)
       change(() => ({ ...EMPTY_VIEW, owner: db }))

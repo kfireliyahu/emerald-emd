@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Read files' and the import screen's words, in Hebrew** (M60 U4, D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **Read files' and the import screen's words, in Hebrew** (D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const reading: Translation<'reading'> = {
   roles: {
     date: 'תאריך',

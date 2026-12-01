@@ -15,7 +15,7 @@ interface FlowPart {
 }
 
 /**
- * **A month's flow** (M64 U4, D-615): one whole and where it went — what came
+ * **A month's flow** (D-615): one whole and where it went — what came
  * in, divided into what was spent and put aside, and what is left over (or a
  * payslip: gross into deductions and net). The whole is a quiet rule; under it
  * one bar of the parts at the same scale, left over in ink at its end, 2px of
@@ -37,7 +37,7 @@ export function MonthFlow({
   readonly left: string
   readonly empty: string
   /**
-   * Each figure opens what it is made of, when given (M64 U8): a part by its
+   * Each figure opens what it is made of, when given: a part by its
    * key, the whole as `whole` and the difference as `left` — a payslip's taxes
    * open their lines, its net where the net went. Without it nothing opens.
    */

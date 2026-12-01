@@ -7,11 +7,8 @@
  * integer of hundredths of a percent, and the one float lives in `formatPercent`
  * at the moment a string is produced.
  *
- * docs/03 has listed this file as arriving with M4 since the structure was
- * written. It does, and it arrives holding what was already there rather than
- * anything new: `ratioBasisPoints` moved out of `domain/paycheck.ts` (its second
- * caller is fixed-expense variance, which is not paycheck math) and
- * `formatPercent` absorbed the private `percent` on the paycheck detail screen.
+ * `ratioBasisPoints` is here rather than in `domain/paycheck.ts` because its
+ * second caller is fixed-expense variance, which is not paycheck math.
  */
 
 import type { Money } from './money.ts'
@@ -88,7 +85,7 @@ export function applyBasisPoints(minor: number, basisPoints: number): number {
 
 /**
  * Split `total` into parts proportional to `weights`, so the parts sum to the
- * total **exactly** — the largest-remainder method of docs/05.
+ * total **exactly** — the largest-remainder method of docs/packs/ledger/05.
  *
  * Plain integers rather than `Money`, because both callers are integer
  * quantities of different kinds: minor units when the splitter divides a
@@ -97,7 +94,7 @@ export function applyBasisPoints(minor: number, basisPoints: number): number {
  *
  * Each part starts at its floor share; the agorot that floor threw away are
  * handed out one at a time to the largest remainders, and **ties go to the
- * earlier weight**, so the same plan always splits the same way (docs/05: ties
+ * earlier weight**, so the same plan always splits the same way (docs/packs/ledger/05: ties
  * break by bucket sort order).
  *
  * Two edge cases, both real:
@@ -106,7 +103,7 @@ export function applyBasisPoints(minor: number, basisPoints: number): number {
  *   all at 0% still has to put the money somewhere, and evenly is the only
  *   answer that does not privilege whichever bucket happens to be first.
  * - **A negative total** is split by magnitude and negated. The splittable
- *   amount goes negative when fixed expenses exceed the basis, which docs/f05
+ *   amount goes negative when fixed expenses exceed the basis, which docs/packs/ledger/f05
  *   says to show rather than clamp — so the arithmetic downstream of it has to
  *   keep working rather than throw.
  */
@@ -116,7 +113,7 @@ export function distribute(total: number, weights: readonly number[]): readonly 
 
 /**
  * The same split, with one part designated to absorb every agora the floor
- * division threw away instead of spreading them by remainder — docs/05's buffer
+ * division threw away instead of spreading them by remainder — docs/packs/ledger/05's buffer
  * bucket.
  *
  * The buffer takes what is left after the others take their floors, which is
@@ -185,7 +182,7 @@ function split(
  * Basis points as a percentage figure, without its sign: `1250` is `12.5`,
  * `1700` is `17`, `35` is `0.35`.
  *
- * **Every basis-point display goes through this** (M45 F1, S-073): the
+ * **Every basis-point display goes through this** (S-073): the
  * screens' `formatPercent`, the monthly-summary CSV, and the fund editor's and
  * the Plan's percent inputs. They were four, and printed one rate four ways —
  * `12.50`, `12.5`, `12.5%` and `12.50%`. Up to `digits` decimals (two, which is
@@ -202,7 +199,7 @@ export function basisPointsText(basisPoints: number, digits = 2): string {
 
 /**
  * Basis points as a percentage's digits, or nothing when there are none: what a
- * form's field starts from and what an export's cell holds (M67 U7, where the
+ * form's field starts from and what an export's cell holds (where the
  * fund editor and the CSV export each wrote it). `basisPointsText` with a
  * blank for none.
  */

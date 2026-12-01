@@ -1,8 +1,8 @@
 /**
  * **Which rows of a format are asked for — one reading of a filter, for every
- * reader** (M44 U6). `format_rows` took `match` and `search` since M19;
+ * reader**. `format_rows` took `match` and `search` since M19;
  * `show_format` takes them since M44 U6, and the app's format screen holds
- * them in its address (M44 U7). All three turn what was asked into a
+ * them in its address. All three turn what was asked into a
  * `RowQuery` here and hand it to `listRows` and `countRows`, so a conversation
  * and a screen cannot disagree about which rows a filter names: there is no
  * second filter, and nothing re-filters a full list after it is read.
@@ -61,7 +61,7 @@ function isNotForm(value: unknown): value is { readonly not: unknown } {
 }
 
 /**
- * **A held value as the values it may be** (M37 U3, D-476): one, a list, or
+ * **A held value as the values it may be** (D-476): one, a list, or
  * either inside `{not: …}`. Anything else is one value, which the column then
  * refuses or takes.
  */
@@ -89,7 +89,7 @@ export type FilterRefusal =
 /**
  * A `match`, checked against the declaration and turned into the cells it
  * compares — with every link named the way a person names it resolved to the
- * row id it is stored as (M27 U2). **A link is matched by its target's name as
+ * row id it is stored as. **A link is matched by its target's name as
  * well as by its id**: in a document stored as text an id is regenerated on
  * every write, so `match:{milestone:M20}` was the only spelling that could
  * survive one. The resolution is `linksByName`'s — an id, else the target's
@@ -122,9 +122,9 @@ export function matchCells(
     held.set(column.name, { values, not: holding.not, one: !holding.not && values.length === 1 })
   }
 
-  // **A link is read by name, each value of it** (M27 U2; several since M37
+  // **A link is read by name, each value of it** (several since M37
   // U3): one row per value asked, beside every other column's first, so a name
-  // resolved within its parent (M48 U1) still has the parent to read.
+  // resolved within its parent still has the parent to read.
   const linked = declaration.columns.filter((one) => isLinkType(one.type) && held.has(one.name))
   if (linked.length > 0) {
     const base = Object.fromEntries([...held].map(([name, each]) => [name, each.values.find((value) => value !== null) ?? null]))
@@ -196,7 +196,7 @@ export function filterQuery(
   const windows = new Map<string, DateRange>()
   const ranges = new Map<string, FigureRange>()
   for (const [name, value] of Object.entries(filter.match ?? {})) {
-    // An amount is held to a range in what it is in (M37 U4): `10..50 ILS`.
+    // An amount is held to a range in what it is in: `10..50 ILS`.
     const figured = declaration.columns.find((one) => one.name === name && (one.type === 'money' || one.type === 'quantity'))
     const words = figured !== undefined && typeof value === 'string' ? parseFigureRange(value) : undefined
     if (figured !== undefined && words !== undefined) {
@@ -246,7 +246,7 @@ export function filterQuery(
 }
 
 /**
- * A range's ends in what the column stores (M37 U4): minor units of the
+ * A range's ends in what the column stores: minor units of the
  * currency named, which refuses a figure finer than the currency has rather
  * than rounding it, or a quantity's figure as it is.
  */
@@ -294,7 +294,7 @@ function dateColumn(
 /**
  * One held value as a line says it — `state = open`, and a window around
  * today with the filter's own `is`: `due is within 14 days` (D-472). Several,
- * or turned round, in a declared filter's words (D-380, M37 U3): `state is one
+ * or turned round, in a declared filter's words (D-380): `state is one
  * of planned, in_progress`, `state is not planned`, `owner is not empty`.
  */
 export function heldText(name: string, value: unknown): string {

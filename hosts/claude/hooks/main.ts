@@ -1,5 +1,5 @@
 /**
- * **What a Claude Code hook runs** (M47 U1, moved here by M42 U6). `npm run
+ * **What a Claude Code hook runs** (moved here by M42 U6). `npm run
  * build:plugin` bundles this to `dist-plugin/hooks.mjs`, beside `server.mjs`:
  *
  *     node dist-plugin/hooks.mjs start-here <document.emd | folder>
@@ -10,7 +10,7 @@
  * Claude's alone: MCP has no hooks, so another client never runs one, and the
  * server stays what every client gets. Stdout here is a session's context, and
  * a problem exits 1, never 2 (`commands.ts`). `status` is the status line's slow
- * half (M51 U6), started by `status-line.mjs`.
+ * half, started by `status-line.mjs`.
  */
 
 import { readFileSync } from 'node:fs'
@@ -42,7 +42,7 @@ if (!isHookCommand(argv[0])) {
     process.stderr.write(`${args.error}\n`)
     process.exitCode = 1
   } else {
-    // `--once-per-session` (M51 U6): the session's id is in the hook's input on stdin.
+    // `--once-per-session`: the session's id is in the hook's input on stdin.
     const session = args.value.once === true && process.stdin.isTTY !== true ? sessionOf(readStdin()) : undefined
     process.exitCode = await runHook(session === undefined ? args.value : { ...args.value, session }, {
       line: (text) => process.stdout.write(`${text}\n`),

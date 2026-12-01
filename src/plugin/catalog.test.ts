@@ -5,7 +5,7 @@ import { ENGINE_TOOLS, LEDGER_TOOLS, SERVER_NAME } from './server.ts'
 import type { PluginTool } from './tools/tool.ts'
 
 /**
- * **The MCP screen cannot drift from the server** (M26 U7, D-295).
+ * **The MCP screen cannot drift from the server** (D-295).
  *
  * The screen reads `catalog.ts` because it may not import the server; this is
  * what makes that a reading of the server's own definitions rather than a

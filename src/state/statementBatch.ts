@@ -27,7 +27,7 @@ export type BatchFile =
       readonly workbook: SheetWorkbook
       readonly fileHash: string
     }
-  /** A payslip, which Paychecks reads (M28 U3) — handed there, not read here. */
+  /** A payslip, which Paychecks reads — handed there, not read here. */
   | { readonly kind: 'payslip'; readonly id: string; readonly fileName: string; readonly file: File }
   | { readonly kind: 'failed'; readonly id: string; readonly fileName: string; readonly message: string }
 
@@ -94,7 +94,7 @@ export function writesSheet(state: StatementBatchState, id: string, verdict: She
 }
 
 /**
- * The batch with these files taken out before anything is written (M28 F12):
+ * The batch with these files taken out before anything is written:
  * a person's tick, a *Write anyway* and a trip to the mapper go with the file,
  * so nothing of it is left to be written or mapped. A file still reading is
  * taken out too, and the read that finishes later finds no row to land on.
@@ -116,7 +116,7 @@ export function withoutFiles(state: StatementBatchState, ids: ReadonlySet<string
 }
 
 /**
- * **What the bottom bar says about a batch left behind** (M28 F14), or nothing
+ * **What the bottom bar says about a batch left behind**, or nothing
  * when there is nothing to keep: the batch is another document's, it is empty,
  * or the mapper — the batch's own next step — has the window.
  *

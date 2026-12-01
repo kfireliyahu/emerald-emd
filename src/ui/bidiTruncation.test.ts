@@ -4,7 +4,7 @@ import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * A truncated name from a document keeps its start (M28 F17, F20).
+ * A truncated name from a document keeps its start (F20).
  *
  * The ellipsis has to be on the element that carries `dir="auto"` — the `Bidi`
  * span — and not on a box around it: an LTR box that truncates clips its right
@@ -26,7 +26,7 @@ const TRUNCATING_WRAPPER =
 
 /**
  * The ledger's, parked: the plan's buckets and months. A category's parent and a
- * bucket's pointer were mended when their words moved into a sentence (M60 U5, D-590).
+ * bucket's pointer were mended when their words moved into a sentence (D-590).
  */
 const PARKED = {
   'plan/MonthRow.tsx': 1,

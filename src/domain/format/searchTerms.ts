@@ -1,5 +1,5 @@
 /**
- * **What a search across a whole document looks for** — M47 U6.
+ * **What a search across a whole document looks for**.
  *
  * Two kinds of term, and they differ on purpose:
  *

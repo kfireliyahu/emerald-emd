@@ -1,5 +1,5 @@
 /**
- * Order of import must not matter — docs/f06's edge case, tested as the property
+ * Order of import must not matter — docs/packs/ledger/f06's edge case, tested as the property
  * it is rather than as the one direction that is easy to arrange.
  *
  * The two orders are run against two fresh documents and the resulting links
@@ -180,7 +180,7 @@ describe('rescanning after a commit', () => {
     rescanSettlements(db, 10)
 
     expect(findSettlementForTransaction(db, 'bank-settlement')?.userDecision).toBe('EXCLUDED')
-    // The settlement's own column, never the person's flag (M36 U04).
+    // The settlement's own column, never the person's flag.
     expect(findTransactionById(db, 'bank-settlement')?.countedOnCard).toBe(true)
     expect(waitingIn(db, 'card_settlement_link')).toBe(0)
   })

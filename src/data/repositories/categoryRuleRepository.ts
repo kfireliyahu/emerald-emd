@@ -183,7 +183,7 @@ export function deleteRule(db: Database, id: string, _now: number): DeletedRule 
   })
 }
 
-/** What `deleteRule` took away; `createRule` given it puts the rule back whole (M64 F5, D-628). */
+/** What `deleteRule` took away; `createRule` given it puts the rule back whole (D-628). */
 export interface DeletedRule {
   readonly deleted: TakenRows
 }

@@ -84,7 +84,7 @@ describe('a place names an account', () => {
   it('moves to another account only by naming none first, and may then take over the cash the first one had', async () => {
     const { db, broker, bank, place } = await setUp()
     const cash = setPlaceAccount(db, place.id, broker.id, NOW).cashHolding
-    // M30 F2: re-pointing in one step would take the place and its cash from the broker without a word.
+    // re-pointing in one step would take the place and its cash from the broker without a word.
     expect(() => setPlaceAccount(db, place.id, bank.id, NOW, { cashHoldingId: cash?.id })).toThrow(
       /Broker place names Broker\. Set it to name no account first/,
     )

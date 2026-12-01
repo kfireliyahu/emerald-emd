@@ -1,7 +1,7 @@
 /**
  * A cell as the words a person reads — a link's choice, a list's members, a menu's labels — shared by the entry, the board and the sheet.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { formatMoney } from '@/core/money.ts'
@@ -12,7 +12,7 @@ import { translate } from '@/i18n/catalogue.ts'
 import type { LinkChoice } from '@/ui/formats/linkTargets.ts'
 import { type Choice } from '@/ui/components/ChoiceField.tsx'
 
-/** A link's row as a choice: by its name, with its title beside it (M55 U6). */
+/** A link's row as a choice: by its name, with its title beside it. */
 export function linkChoice(each: LinkChoice): Choice {
   return { value: each.id, label: each.label, detail: each.title, search: each.title }
 }
@@ -35,7 +35,7 @@ export function cellText(value: ReadValue, t: Translate = (key, parts) => transl
   if (typeof value === 'boolean') return t(value ? 'formats.cell.yes' : 'formats.cell.no')
   if (typeof value === 'number') return String(value)
   if (typeof value === 'string') return value
-  // A list's ids; a surface that has the names prints those instead (M27 U2).
+  // A list's ids; a surface that has the names prints those instead.
   if (isList(value)) return value.join(', ')
   if ('minor' in value) return formatMoney(value)
   return `${String(value.amount)} ${value.unit}`

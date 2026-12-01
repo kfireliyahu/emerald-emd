@@ -25,7 +25,7 @@ import { RELEASE_DOWNLOADS, RELEASES_LATEST, releaseFeed, WINDOWS_INSTALLER } fr
  * `devOrigin` is the Vite dev server, and only in the dev loop: the shell is
  * started by `scripts/dev-desktop.mjs`, which is the only thing that sets it.
  * A packaged app passes `undefined` and cannot reach any origin over HTTP at
- * all — including `localhost`, which the local model runtime (M10) will have
+ * all — including `localhost`, which the local model runtime will have
  * to open here deliberately and narrowly when it arrives.
  */
 export function isAllowedRequest(url: string, devOrigin?: string | undefined): boolean {
@@ -49,7 +49,7 @@ export function isAllowedRequest(url: string, devOrigin?: string | undefined): b
 }
 
 /**
- * **The update session's whole list** (M42 U8, D-502): `RELEASES_LATEST`, exactly — no other
+ * **The update session's whole list** (D-502): `RELEASES_LATEST`, exactly — no other
  * path on that host, no query, no redirect to another — and only while `open`, which `main.ts`
  * takes from `Updates.gateOpen()`: true while a check is asking, and a check asks only when the
  * setting is on or somebody pressed Check for Updates Now.
@@ -69,7 +69,7 @@ export const RELEASE_ASSET_HOSTS: readonly string[] = ['release-assets.githubuse
 const RELEASE_FILE = new RegExp(`^(latest\\.yml(\\?noCache=[0-9a-v]+)?|${WINDOWS_INSTALLER.replace(/[.]/g, '\\.')})$`)
 
 /**
- * **The download's whole list** (M42 U9, D-502), for electron-updater's own session
+ * **The download's whole list** (D-502), for electron-updater's own session
  * (`electron-updater`, which nothing the page loads runs in either): while `downloading` names a
  * version — the setting is on and that version's download is in flight — exactly
  * `<releases>/download/v<that version>/latest.yml` and `…/Emerald-Setup.exe`, and the hosts GitHub

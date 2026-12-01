@@ -3,25 +3,15 @@
  *
  * `docs/` is the specification and it is versioned with the code, which means it
  * drifts the way code does — except nothing compiles it, so nothing complains.
- * Five separate sessions were asked to "clean up the docs" before this file
- * existed; every one of them found the same four shapes of rot:
+ * This is what can be checked by a script: a decision entry with no row, a link
+ * to a note that is not there, a closed milestone's history left in the live
+ * document, a rule enforced by a file that is gone, CLAUDE.md's rules block
+ * against the rows, the session hooks, the shipped skills, and a comment in the
+ * code naming what is not there (`scripts/lib/stale-names.mjs`).
  *
- *   1. A finished unit still carrying its full reasoning in the roadmap, when
- *      the roadmap's own rule is milestones only, a unit being its row (D-286).
- *      Retired with the roadmap itself (D-438): a milestone is a row too, and
- *      the note is in archive/.
- *   2. `status.md` accreting blockquotes under whatever list item was nearest,
- *      each one a second copy of a decision entry. Retired with the file
- *      itself (D-434): where the build is is `start_here` over the rows now.
- *   3. A claim that quietly became false — "the installer has never been run",
- *      "next is the desktop shell" — left standing in a file nobody reopened.
- *   4. A decision entry with no row in the index, which makes it unfindable by
- *      the one method conventions.md tells a session to use. The index is the
- *      `decision` rows now (D-665), and an entry with no row still fails.
- *
- * The fourth is still checked here, and so are the rows that replaced the rest.
- * The third is not, and no script will ever catch it — which is why the convention that
- * points at this file also asks for one grep.
+ * What it cannot check is a claim that quietly became false — "the installer
+ * has never been run", "next is the desktop shell" — which is why the
+ * convention that points at this file also asks for one grep.
  *
  * **Errors fail; budgets only warn.** A budget is a tripwire for "this file is
  * turning back into a narrative", not a rule about length. Being over one is a
@@ -33,15 +23,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { closedEntriesInLog } from './archive-decisions.mjs'
+import { staleCommentNames } from './lib/stale-names.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const docs = path.join(root, 'docs')
 
 /**
  * Set just above where each file sat when this script was written, so a budget
- * bites on the next drift rather than on the day it was introduced. The roadmap's
- * and review.md's went with the notes (M40 U5, D-438): milestones are rows, and
- * both files are in archive/.
+ * bites on the next drift rather than on the day it was introduced.
  */
 const BUDGETS = [
   ['docs/09-decision-log.md', 800, 'a milestone may have closed — its entries move out of the log'],
@@ -53,9 +42,8 @@ const BUDGETS = [
 /**
  * A session pays for a note twice: once to read it, and again on every turn it
  * then sits in context. Measured over 67 sessions, whole-file reads of the four
- * largest notes were the biggest single line in the bill — `07-roadmap.md` was
- * read end to end 28 times and `09-decision-log.md` 26, against a rule in
- * CLAUDE.md that says to grep them instead.
+ * largest notes were the biggest single line in the bill — the decision log was
+ * read end to end 26 times, against a rule in CLAUDE.md that says to grep it.
  *
  * Nothing here fails or even warns. It prints what a whole read costs, at the
  * seam where the roadmap line is being condensed anyway, because the cost was
@@ -105,8 +93,7 @@ const lines = (file) => read(file).split(/\r?\n/)
 /**
  * The files outside `docs/` that send a session somewhere: the one every session
  * reads, the README, the two a design tool reads (D-529), and the skills. A link
- * from one of them to a retired note sends a session nowhere — D-434 retired
- * `status.md`, and all of them named it.
+ * from one of them to a retired note sends a session nowhere.
  */
 function orientationFiles() {
   const skills = path.join(root, '.claude', 'skills')
@@ -150,7 +137,7 @@ function checkDecisionEntries() {
 
 /**
  * A link to a decision's anchor — `09-decision-log.md#d-307`, an archive file's,
- * or `#d-307` inside either — whose entry is not in that file (M43 U5). A
+ * or `#d-307` inside either — whose entry is not in that file. A
  * renderer scrolls nowhere and says nothing, which is how 118 links went on
  * pointing at the log after their entries had moved to the archive.
  */
@@ -175,7 +162,7 @@ function checkDecisionAnchors(files) {
 }
 
 /**
- * The log holds the open milestones' entries and nothing else (M43 U5). Moving
+ * The log holds the open milestones' entries and nothing else. Moving
  * a closed milestone's entries out was a step remembered by hand, and by
  * 2026-10-08 thirteen closures had skipped it. Which milestone an entry is, and
  * whether it is closed, are the `decision` and `milestone` rows.
@@ -190,14 +177,13 @@ function checkClosedMilestonesArchived() {
 }
 
 /**
- * A decision written out in the log with no row in `docs/memory.emd` (M22 U5).
+ * A decision written out in the log with no row in `docs/memory.emd`.
  * The rule "write the row as well as the entry" lasted four hours: the session
  * that wrote it recorded four decisions to markdown and not one row, because
  * the markdown was the easier path. This is where forgetting gets caught.
  *
- * The document does not hold the whole back-catalogue until M22 U2, so the rule
- * starts at the lowest decision it does hold and moves down as U2 migrates —
- * nothing here needs editing when it does. A document stored as SQLite bytes
+ * The document does not hold the whole back-catalogue, so the rule starts at
+ * the lowest decision it does hold. A document stored as SQLite bytes
  * cannot be read by a script, and that is a choice (D-246), so it is a note.
  */
 function checkDecisionRows() {
@@ -222,13 +208,11 @@ function checkDecisionRows() {
 }
 
 /**
- * A unit row that says less than the roadmap used to (D-286). Since the row is
- * the only record of a finished unit, a `built` one with no `landed` is a unit
- * nobody can date, and a `planned` one with no `files` (the brief's `Files:`
- * line until M27 U1) sends the
- * session that builds it back to grep for what the session that planned it
- * already knew. A built unit with no decision is allowed: M22 U2 closed short
- * and decided nothing.
+ * A unit row too thin to be the record (D-286). Since the row is the only
+ * record of a finished unit, a `built` one with no `landed` is a unit nobody
+ * can date, and a `planned` one with no `files` sends the session that builds
+ * it back to grep for what the session that planned it already knew. A built
+ * unit with no decision is allowed: a unit can close short and decide nothing.
  */
 function checkUnitRows() {
   const file = 'docs/memory.emd'
@@ -242,7 +226,7 @@ function checkUnitRows() {
       errors.push(`${ref} is built and has no landed date in ${file} — the row is the record of a finished unit (D-286)`)
     }
     // A unit under Later is taken by nobody until it is moved into a real milestone, which is when its
-    // files are listed: warning on it every run hid the warnings that mean something (M67 U6, ENV-17).
+    // files are listed: warning on it every run hid the warnings that mean something (ENV-17).
     const parked = /^milestone: Later\s*$/m.test(block)
     if (state === 'planned' && !parked && !/^files: \S/m.test(block)) {
       warnings.push(`${ref} is planned and has no files — list what a session should open first (D-286, M27 U1)`)
@@ -287,7 +271,7 @@ function memoryRows(format, file = 'docs/memory.emd') {
 
 /**
  * History left in `docs/memory.emd` that `npm run archive:history` moves to
- * `docs/memory-archive.emd` (M67 U2, D-664): a closed milestone's unit texts, its
+ * `docs/memory-archive.emd` (D-664): a closed milestone's unit texts, its
  * settled review entries and its done findings fail, like a closed milestone's
  * log entries do, because a closure is the one moment they become history. An
  * applied inbox row's body only warns — the driver applies inbox rows at every
@@ -360,7 +344,7 @@ const RULES_OPEN = '<!-- rules: the rule rows marked always, rendered by `npm ru
 const RULES_CLOSE = '<!-- /rules -->'
 
 /**
- * The `rule` format (M40 U2, D-435): one place per rule. Three things only a
+ * The `rule` format (D-435): one place per rule. Three things only a
  * script can keep true, because the engine cannot say them:
  *
  * - **A live rule's `enforced_by` names files that exist** — the half of the
@@ -417,7 +401,7 @@ function checkRuleRows() {
 }
 
 /**
- * The `term` format (M40 U3, D-436): one name per thing. A term's `named_by` is
+ * The `term` format (D-436): one name per thing. A term's `named_by` is
  * one link, and a computed column could read `named_by.state` through it — but
  * a computed column does arithmetic only and `state` is an enum, so a live term
  * whose naming decision was superseded is a warning here: the name may have
@@ -435,7 +419,7 @@ function checkTermRows() {
 }
 
 /**
- * **The hooks that put the build and the inbox in a session's context** (M47 U1).
+ * **The hooks that put the build and the inbox in a session's context**.
  * A session that has to remember to look missed the row twice in one evening
  * and polled thirteen times for nothing; the hooks remember instead. So their
  * lines are kept here, the way the rows are: a settings edit that drops one
@@ -472,7 +456,7 @@ function checkSessionHooks() {
 }
 
 /**
- * **A skill this repository uses as it ships has one source** (M67 U5, ENV-23):
+ * **A skill this repository uses as it ships has one source** (ENV-23):
  * `hosts/claude/skills/`, which the plugin ships. Claude Code finds this
  * repository's own skills under `.claude/skills/` alone, so the copy there is
  * the same file, byte for byte; `--write` copies the shipped one over it. A fix
@@ -493,6 +477,19 @@ function checkShippedSkills() {
     }
     errors.push(`${copy} is not ${source}, its source — make the change there, then npm run docs:check -- --write copies it`)
   }
+}
+
+/**
+ * **A comment that names what is not there** (D-668): a backticked identifier
+ * nothing spells, or a path or a file name that is not in the repository. What
+ * it reads and what it accepts is `scripts/lib/stale-names.mjs`'s header; the
+ * fix is the comment, or, for a true name nothing here can spell, its `ALLOWED`.
+ */
+function checkCommentNames() {
+  const stale = staleCommentNames(root)
+  const said = { path: 'no such path is in the repository', file: 'no tracked file has that name', identifier: 'no code or note spells it' }
+  for (const each of stale.slice(0, 20)) errors.push(`${each.at}: a comment names \`${each.name}\`, and ${said[each.kind]}`)
+  if (stale.length > 20) errors.push(`${stale.length - 20} more comments name what is not there — node scripts/lib/stale-names.mjs lists them all`)
 }
 
 // ── Warnings ────────────────────────────────────────────────────────────────
@@ -582,6 +579,7 @@ checkRuleRows()
 checkTermRows()
 checkSessionHooks()
 checkShippedSkills()
+checkCommentNames()
 checkBudgets()
 checkHeadingMap(files)
 reportReadCost(files)

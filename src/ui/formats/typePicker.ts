@@ -1,7 +1,7 @@
 import type { ColumnType } from '@/domain/format/declaration.ts'
 
 /**
- * **The type picker's two steps** — M55 U8, D-539.
+ * **The type picker's two steps** — D-539.
  *
  * It drew every type at once — eighteen and *computed*, in the engine's words
  * (`integer`, `real`, `enum`, `enums`, `instant`). Now the common ones come
@@ -25,7 +25,7 @@ export const MORE_TYPES: readonly { readonly group: TypeGroup; readonly heading:
   { group: 'outside', heading: 'Outside this document', types: ['file', 'elsewhere'] },
 ]
 
-/** A heading's catalogue word (`formats.typeGroup.*`, M64 F37); `heading` stays the English. */
+/** A heading's catalogue word (`formats.typeGroup.*`); `heading` stays the English. */
 type TypeGroup = 'numbers' | 'dates' | 'several' | 'outside'
 
 /** Whether a type is on the short list — a rare one opens the picker on the rest. */

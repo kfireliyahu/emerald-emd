@@ -25,7 +25,7 @@ import { savingsSummary } from './savingsRepository.ts'
 import { createSplitBucket, listSplitBuckets, reorderSplitBuckets, updateSplitPlan, type NewAllocation } from './splitPlanRepository.ts'
 
 /**
- * Goals as the deciding view reads them (M28 U8): each open goal with what Plan
+ * Goals as the deciding view reads them: each open goal with what Plan
  * puts toward it, where plain addition leaves it, and whether that is on time.
  *
  * **A read, and it owns no table.** The monthly amount is Plan's bucket
@@ -45,7 +45,7 @@ export interface GoalRow {
   readonly pausedUntil: YearMonth | undefined
   /** What the bank moved into it over the last three full months (S2). */
   readonly moved: Money
-  /** `moved` against what Plan asked for over the months the goal was taking money (U9). */
+  /** `moved` against what Plan asked for over the months the goal was taking money. */
   readonly versusPlan: VersusPlan
   /** Set-aside amounts nobody has said are still there for 90 days (S5). */
   readonly stale: readonly SetAsideHeld[]
@@ -147,7 +147,7 @@ export function goalsPlan(
 
 /**
  * Plan's *Everything else*: what no bucket was given, plus what a *what's left* bucket of nothing
- * takes (M28 F10). A plan that ends in such a bucket gives every agora a job, and before F10 the
+ * takes. A plan that ends in such a bucket gives every agora a job, and before F10 the
  * Goals page read that as nothing left, whatever the bucket held.
  */
 function everythingElse(plan: { readonly result: { readonly balance: Money; readonly allocations: readonly ComputedAllocation[] } }): number {
@@ -244,7 +244,7 @@ export function setBucketMonthly(
   const next = remainder === -1 ? [...kept, added] : [...kept.slice(0, remainder), added, ...kept.slice(remainder)]
   updateSplitPlan(db, plan.plan.id, { allocations: next }, now)
   // The list is drawn in the buckets' own order, so the new one is placed before *What's left*
-  // there too; appended, it sat after it on Plan (M28 F10).
+  // there too; appended, it sat after it on Plan.
   const rest = kept[remainder]
   if (rest !== undefined && edit.existingBucketId === undefined) {
     const order = listSplitBuckets(db).map((bucket) => bucket.id).filter((id) => id !== bucketId)

@@ -19,7 +19,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
  * sentence, and from the row menu or the detail panel when somebody asks for
  * one. By merchant's tick writes the same rule without asking.
  *
- * **A form in the side panel** (M64 U6, D-617, D-618): a rule has several
+ * **A form in the side panel** (D-617, D-618): a rule has several
  * fields, so it opens beside the rows, never above them where it pushed the row
  * that prompted it down. The panel's Close is the way out; nothing is written
  * until Make the rule.

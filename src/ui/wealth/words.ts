@@ -114,7 +114,7 @@ export function useWealthWords(): WealthWords {
   )
 }
 
-/** Why a holding's check could not run, in the language on screen — the domain hands back a code (M64 F38). */
+/** Why a holding's check could not run, in the language on screen — the domain hands back a code. */
 export function uncheckedSaid(why: Unchecked, t: Translate): string {
   switch (why.code) {
     case 'OTHER_CURRENCY_ROWS':

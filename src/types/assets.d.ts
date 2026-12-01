@@ -17,7 +17,7 @@ declare module '*?bytes' {
   export default bytes
 }
 
-/** The MCP App's page, compiled in by the `fc:frame-embedded` plugin in vite.config.ts (M41 U1). */
+/** The MCP App's page, compiled in by the `fc:frame-embedded` plugin in vite.config.ts. */
 declare module 'virtual:emerald-frame' {
   const page: string
   export default page

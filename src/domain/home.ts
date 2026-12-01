@@ -26,20 +26,20 @@ import type { YearMonth } from '@/core/time.ts'
 export type AttentionKind =
   /**
    * Card charges found in a bank statement that nobody has said yes or no to.
-   * Until they are answered the month is counted twice (docs/f06, A3, D-160).
+   * Until they are answered the month is counted twice (docs/packs/ledger/f06, A3, D-160).
    */
   | 'PENDING_SETTLEMENTS'
   /** Two rows that look like one transfer between the person's own accounts (D-356). */
   | 'PENDING_TRANSFERS'
-  /** A card charge in the bank for a card with no statement: its spending is missing (docs/f06). */
+  /** A card charge in the bank for a card with no statement: its spending is missing (docs/packs/ledger/f06). */
   | 'UNMATCHED_CHARGES'
-  /** An account with no statement for the newest month the document holds (M28 U5). */
+  /** An account with no statement for the newest month the document holds. */
   | 'MISSING_STATEMENT'
   /** Rows with no category. Everything downstream is wrong until these are filed. */
   | 'UNCATEGORIZED'
-  /** Payments the app found and nobody has agreed with yet (docs/f08). */
+  /** Payments the app found and nobody has agreed with yet (docs/packs/ledger/f08). */
   | 'UNCONFIRMED_PAYMENTS'
-  /** Charges that look like a commitment, waiting to be confirmed or dismissed (docs/f09). */
+  /** Charges that look like a commitment, waiting to be confirmed or dismissed (docs/packs/ledger/f09). */
   | 'FIXED_EXPENSE_CANDIDATES'
   /** A month with payslips before it and none in it. */
   | 'MISSING_PAYSLIP'
@@ -108,7 +108,7 @@ export function attention(input: AttentionInput): readonly AttentionItem[] {
     if (count > 0) items.push({ kind, count, to, period })
   }
 
-  // First, everything that makes a *total* wrong rather than a breakdown (M31 U1):
+  // First, everything that makes a *total* wrong rather than a breakdown:
   // 1. Undecided settlements — the month counted twice, so wrong by double.
   add('PENDING_SETTLEMENTS', input.pendingSettlements, '/settings/accounts')
   // 2. A transfer between two accounts, counted as money in and money out.
@@ -151,7 +151,7 @@ function changesTotals(kind: AttentionKind): boolean {
   return kind === 'PENDING_SETTLEMENTS' || kind === 'PENDING_TRANSFERS' || kind === 'UNMATCHED_CHARGES' || kind === 'MISSING_STATEMENT'
 }
 
-/** What the notice bar says: every answer waiting, and how many change a total (M31 U1). */
+/** What the notice bar says: every answer waiting, and how many change a total. */
 export function waitingCounts(items: readonly AttentionItem[]): { readonly all: number; readonly totals: number } {
   let all = 0
   let totals = 0

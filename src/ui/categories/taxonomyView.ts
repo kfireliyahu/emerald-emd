@@ -3,7 +3,7 @@ import type { Category } from '@/data/repositories/categoryRepository.ts'
 /**
  * The shape the categories screen draws: **the top of the tree as headings**,
  * each holding the categories under it, each holding its own children — three
- * levels (M28 F29, D-348). The headings were groups until the groups became
+ * levels (D-348). The headings were groups until the groups became
  * top-level categories; a heading is a category now, picked, renamed and
  * budgeted like any other.
  *

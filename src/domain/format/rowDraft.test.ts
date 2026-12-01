@@ -7,7 +7,7 @@ import { blankDraft, draftOfOffered, draftOfRow, isEmpty, offeredOf, withField }
 import { Format } from './format.ts'
 
 /**
- * A row in a form, out of the table and back into it — M20 U1.
+ * A row in a form, out of the table and back into it.
  *
  * The property worth holding still is the **round trip**: what the form shows
  * for a stored row, coerced again, has to be the row it started from. A screen
@@ -157,7 +157,7 @@ describe('a stored row, shown and written back', () => {
 /**
  * The carry has a sharp edge and this is it.
  *
- * `coerceMoney` and `coerceQuantity` both refuse *one half given, the other
+ * A money column and a quantity column both refuse *one half given, the other
  * blank* — correctly, because a caller who wrote a currency and no amount made
  * a mistake. A currency the **form** carried forward is not something anybody
  * wrote, and left in it would turn an optional money column into a required

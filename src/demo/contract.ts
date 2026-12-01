@@ -1,7 +1,7 @@
 import type { TourDeclare } from './tour/declare.ts'
 
 /**
- * **What the demo's app page offers the frame around it** (M33 U2).
+ * **What the demo's app page offers the frame around it**.
  *
  * The frame (`demo-frame.html`, `src/demo/tour/`) holds the app in an iframe
  * of the same origin: the app sees a viewport of its own, so a list that
@@ -20,14 +20,14 @@ export interface DemoHandle {
   /** Called after every write to the open document; returns the unsubscribe. */
   onWrite(listener: () => void): () => void
   /**
-   * **A tour's `write`** (M33 F5): rows into a declared format, judged and
+   * **A tour's `write`**: rows into a declared format, judged and
    * written as `record_format_rows` writes them — `stageRows`, then
    * `insertRows`, inside the store's `mutate` so the open screen redraws as
    * after any write. Throws the engine's refusal, and writes nothing then.
    */
   record(format: string, rows: readonly Readonly<Record<string, unknown>>[]): void
   /**
-   * **A tour's declaring `write`** (M33 U7): a format made, or added to, judged
+   * **A tour's declaring `write`**: a format made, or added to, judged
    * as the screens judge one — its own rules, a pack's lock, the reconciler's
    * plan — and written by `adoptFormat`. Throws the refusal, and writes nothing then.
    */

@@ -17,7 +17,7 @@ import { holdingQuantity } from './transactionHoldingRepository.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A dated reading of what a holding is worth** (M30 U5, D-358): the
+ * **A dated reading of what a holding is worth** (D-358): the
  * `holding_reading` format's repository, modelled on a fund's readings
  * (`fundRepository`'s snapshots) — one a holding a day, transcribed from a
  * statement, never fetched (D-308).
@@ -55,8 +55,8 @@ export interface NewHoldingReading {
 }
 
 /**
- * **Why a reading cannot be kept — a code and its parts, never a sentence**
- * (M64 F48). The screen says it from the catalogue (`wealth.holdingReadings.refused`),
+ * **Why a reading cannot be kept — a code and its parts, never a sentence**.
+ * The screen says it from the catalogue (`wealth.holdingReadings.refused`),
  * a conversation in English (`readingRefusalText`), and a caller decides on the
  * code, never on the words: a `CLASH` is the one a person answers with Replace.
  */
@@ -74,7 +74,7 @@ export type ReadingRefusal =
   /** The day already has a reading with other figures; `held` is what it says. */
   | { readonly code: 'CLASH'; readonly day: string; readonly held: Money }
 
-/** A refusal in the conversation's English — the plugin's and an importer's words (M64 F48). */
+/** A refusal in the conversation's English — the plugin's and an importer's words. */
 export function readingRefusalText(refusal: ReadingRefusal): string {
   switch (refusal.code) {
     case 'NO_HOLDING':
@@ -250,7 +250,7 @@ export function deleteHoldingReading(db: Database, id: string, _now: number): vo
   deleteRows(db, declared(db, 'holding_reading'), [id], allDeclared(db).map((each) => each))
 }
 
-// --- What a holding is worth (M30 F5; M36 U05) -------------------------------
+// --- What a holding is worth -------------------------------
 
 /** The source kinds a person types: money put in by hand, and a gain or loss they said (D-381). */
 const TYPED_SINCE = "('MANUAL', 'FROM_PLAN', 'OPENING_BALANCE', 'GROWTH')"
@@ -259,8 +259,8 @@ const TYPED_SINCE = "('MANUAL', 'FROM_PLAN', 'OPENING_BALANCE', 'GROWTH')"
 const LATEST_DAY = 'SELECT holding, MAX(as_of) AS as_of FROM fmt_holding_reading GROUP BY holding'
 
 /**
- * **What each holding with a reading is worth now, and what of it is growth**
- * (M30 F5; M36 U05, D-381). The pack declares the two figures that are folds:
+ * **What each holding with a reading is worth now, and what of it is growth** (D-381).
+ * The pack declares the two figures that are folds:
  * `reading`, the latest reading's value, and `put_in`, what the holding's rows
  * bought less what they sold and what a person put in by hand. **What moved
  * after the reading's day is the one part that stays code** — a buy or a sale
@@ -421,8 +421,8 @@ export function runningBalance(db: Database, accountId: string, on: string, curr
 }
 
 /**
- * **quantity × price against the value printed — the pack's `price` identity**
- * (M36 U03), judged on the reading's own row: `value = quantity * price * 100`
+ * **quantity × price against the value printed — the pack's `price` identity**,
+ * judged on the reading's own row: `value = quantity * price * 100`
  * within a tenth of a percent. A check only: the value is the figure, and the
  * price is what catches a value or a price copied in the wrong unit (one broker
  * prints price in agorot, a factor of a hundred).

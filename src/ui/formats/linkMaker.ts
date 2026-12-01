@@ -1,7 +1,7 @@
 /**
- * **A link field makes what is missing in place** (M55 U6, D-550): the row
+ * **A link field makes what is missing in place** (D-550): the row
  * checked and written as `record_format_rows` writes it, so no new write.
- * Moved out of screens/FormatRows.tsx (M67 U18).
+ * Moved out of screens/FormatRows.tsx.
  */
 
 import type { Database } from 'sql.js'
@@ -39,7 +39,7 @@ export function linkMakerOf(
     },
     make: (made) => {
       const staged = stageLinked(db, made, toISODate(today()), declarations)
-      // Said as a screen says it, at its field (M55 U5).
+      // Said as a screen says it, at its field.
       if ('refusals' in staged) {
         return {
           refusals: staged.refusals.map((each) => ({

@@ -25,7 +25,7 @@ import { errorText } from '@/core/errorText.ts'
 /**
  * Everything the app has to say, in one place and in one order (D-130).
  *
- * There used to be four independent bars — `DiskConflictBar`, `PendingOpenBar`,
+ * There used to be four independent bars — the disk conflict, the pending open,
  * the error strip and the resume banner — each added where it was needed, each
  * rendering its own bordered row, and each pushing the content down by another
  * 40px. Nothing had ever decided what happens when three of them are true at
@@ -40,20 +40,20 @@ import { errorText } from '@/core/errorText.ts'
  * 2. **The document waiting to open**, because something outside the app is
  *    blocked on the answer — a double-click that appears to have done nothing.
  *    A new document asked for over unsaved work waits in the same rank and
- *    asks the same three things (M38 F1). **Unsaved work found at launch**
- *    leads this rank (M54 F6, D-532): Restore, Discard, or Not now, which keeps
+ *    asks the same three things. **Unsaved work found at launch**
+ *    leads this rank (D-532): Restore, Discard, or Not now, which keeps
  *    it to ask again next time — never a Cancel that throws it away.
  * 3. **The error**, because it reports something that already failed. It is
- *    the past; the two above are the present. It is said as an alert (M54 F6).
- * 3½. **The copy kept before a large read** (M34 U6, D-399), because where it
+ *    the past; the two above are the present. It is said as an alert.
+ * 3½. **The copy kept before a large read** (D-399), because where it
  *    is has to be said once, and in a browser it is gone with the page unless
  *    it is downloaded — a present-tense question, but about a file rather than
  *    about what is in the document.
- * 4. **What waits for an answer** (M31 U1, D-367): the card settlements that
+ * 4. **What waits for an answer** (D-367): the card settlements that
  *    count the month twice (D-160), the transfers, and everything else Home's
  *    list holds, as one count. Below the three above because they are about the
  *    document as a file and this is about what is in it.
- * 5. **A newer Emerald** (M42 U8, D-502), last, because it is about the app
+ * 5. **A newer Emerald** (D-502), last, because it is about the app
  *    and not about anything open in it — and quiet: no dialog, nothing that
  *    takes focus, gone on Later until the next start or the next day's check.
  *
@@ -78,9 +78,9 @@ interface Notice {
   readonly id: string
   readonly body: ReactNode
   readonly actions: readonly NoticeAction[]
-  /** Work still running: the one progress indicator where the dot is (M54 F6). */
+  /** Work still running: the one progress indicator where the dot is. */
   readonly working?: boolean
-  /** Something failed: said as an alert, not politely (M54 F6). */
+  /** Something failed: said as an alert, not politely. */
   readonly alert?: boolean
 }
 
@@ -89,7 +89,7 @@ export function Notices({
 }: {
   /**
    * False during onboarding and while the mapper has the window: onboarding is
-   * a flow with its own way out (docs/06). The name is older than the notice it
+   * a flow with its own way out (docs/packs/ledger/06). The name is older than the notice it
    * gated — an import walked away from mid-review — which went with the review
    * screen in M28 U5 (D-313): nothing is staged before Write any more.
    */
@@ -102,7 +102,7 @@ export function Notices({
   const failure = useErrorNotice()
   const kept = useKeptCopyNotice()
   // It reads the ledger's tables, which a document that keeps none has not
-  // got (M25 U2).
+  // got.
   const keepsLedger = useKeepsLedger()
   const waiting = useWaitingNotice(offerResume && keepsLedger)
   const update = useUpdateNotice()
@@ -257,7 +257,7 @@ function useDiskConflictNotice(): Notice | undefined {
 }
 
 /**
- * **Where the copy from before is** (M34 U6, D-399). In the shell it is a file
+ * **Where the copy from before is** (D-399). In the shell it is a file
  * among the document's earlier copies already (D-470), so the notice says its
  * name and opens the list; in a browser it is held in this page, and
  * downloading it is the one way it is kept.
@@ -272,7 +272,7 @@ function useKeptCopyNotice(): Notice | undefined {
   if (kept === undefined) return undefined
 
   // *Back up now* keeps a copy of the document as it is now; a large read keeps
-  // one from before it (M54 F6): the sentence names which.
+  // one from before it: the sentence names which.
   const copy =
     kept.what === 'now' ? (
       <Phrase text={t('chrome.notices.copyNow')} parts={{ name: <Bidi>{documentName}</Bidi> }} />
@@ -366,7 +366,7 @@ function usePendingOpenNotice(): Notice | undefined {
 }
 
 /**
- * "untitled-2026-10.emd has unsaved changes." (M38 F1, U3) — New or Open…
+ * "untitled-2026-10.emd has unsaved changes." — New or Open…
  * asked for over unsaved work, held rather than obeyed, and answered like a
  * document waiting to open: save first, discard, or stay.
  */
@@ -417,11 +417,11 @@ function usePendingReplaceNotice(): Notice | undefined {
 }
 
 /**
- * **A newer Emerald, or the answer to Check for updates now** (M42 U8, D-502). The shell asks and
+ * **A newer Emerald, or the answer to Check for updates now** (D-502). The shell asks and
  * decides; this only says it. Download opens the release page in the browser, and Later hides it
  * until the next start or the next day's check. A scheduled check that finds nothing says nothing.
  *
- * **On Windows with the setting on** (M42 U9, D-503) the shell downloads it first, and this says
+ * **On Windows with the setting on** (D-503) the shell downloads it first, and this says
  * `<version> is ready` with **Install and restart**, which closes the window the ordinary way —
  * the unsaved-work question included — and opens Emerald again on the document open now.
  */
@@ -529,7 +529,7 @@ function useUpdateNotice(): Notice | undefined {
 }
 
 /**
- * **A cause a person can act on, never the raw one** (M54 F6): Chromium's
+ * **A cause a person can act on, never the raw one**: Chromium's
  * `net::ERR_…` and electron-updater's `HttpError` say where it broke for a
  * developer. Offline is the one a person can fix; the rest is GitHub's.
  */
@@ -563,7 +563,7 @@ function useErrorNotice(): Notice | undefined {
 }
 
 /**
- * "17 answers wait on Home, and 5 of them change this month's totals." (M31 U1, D-367)
+ * "17 answers wait on Home, and 5 of them change this month's totals." (D-367)
  *
  * Two notices once — the card settlements (D-160) and the transfers (D-356) —
  * each a count pointing at the queue on the accounts screen, and nothing about
@@ -576,7 +576,7 @@ function useErrorNotice(): Notice | undefined {
  * next time the document is opened — a permanently dismissible prompt for the
  * thing that doubles the month is how it got missed in the first place.
  *
- * **Only for what changes the month's totals** (M64 U12, D-624). It was every
+ * **Only for what changes the month's totals** (D-624). It was every
  * answer Home waits on, on every screen but Home — thirteen on the synthetic
  * year, a bar over Settings saying a shop had no category. Home's own list
  * (D-616) says those a strip below its answer; this bar stays for the answers
@@ -593,7 +593,7 @@ function useWaitingNotice(offer: boolean): Notice | undefined {
   const [dismissed, setDismissed] = useState(false)
 
   // Not read at all when not offered, or on Home: a document that keeps no
-  // ledger has no tables for it to read (M25 U2), and Home reads it itself.
+  // ledger has no tables for it to read, and Home reads it itself.
   const counts = useMemo(
     () => (db === undefined || !offer || onHome ? undefined : waitingCounts(waitingItems(db, today(), documentCurrency(db)))),
     [db, revision, offer, onHome],
@@ -610,8 +610,8 @@ function useWaitingNotice(offer: boolean): Notice | undefined {
       />
     ),
     actions: [
-      // It goes to the list, where each is answered: the button says so (M54 F6).
-      // **Never filled** (M64 F2, D-630): it points away from the screen under
+      // It goes to the list, where each is answered: the button says so.
+      // **Never filled** (D-630): it points away from the screen under
       // it, which keeps its own one primary (*One primary action per screen*).
       { label: t('chrome.notices.actions.openHome'), onClick: () => navigate('/') },
       { label: t('chrome.notices.actions.notNow'), onClick: () => setDismissed(true), quiet: true },
@@ -620,7 +620,7 @@ function useWaitingNotice(offer: boolean): Notice | undefined {
 }
 
 /**
- * **Unsaved work found at launch** (M54 F6, D-532), offered once the window is
+ * **Unsaved work found at launch** (D-532), offered once the window is
  * up. It was `window.confirm`, whose Cancel cleared the snapshot, so the exit
  * that looks safe threw the work away. Now a notice naming the document:
  * **Restore** opens it; **Discard** clears it; **Not now** hides the notice and

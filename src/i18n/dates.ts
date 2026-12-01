@@ -4,7 +4,7 @@ import { translate, translateList } from './catalogue.ts'
 import type { Language } from './language.ts'
 
 /**
- * **A month as a person reads it, in their language** — M60 U1 (D-583, D-584).
+ * **A month as a person reads it, in their language** (D-583, D-584).
  *
  * The same four shapes as `src/core/time.ts` (D-172) — *July 2026*, *July*,
  * *Jul 2026*, *Jul* — and *3 Oct*, with the names and the order of the parts

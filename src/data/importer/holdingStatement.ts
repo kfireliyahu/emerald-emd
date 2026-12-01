@@ -1,5 +1,5 @@
 /**
- * **A statement of an account with holdings, read by a conversation** (M30 U6).
+ * **A statement of an account with holdings, read by a conversation**.
  *
  * There is no app reader for a broker's PDF on purpose: one was built before
  * D-308, and it cost too much and read too little (2026-10-04). A

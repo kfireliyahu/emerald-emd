@@ -18,8 +18,8 @@ import { labelFor, useRoleLabels } from '@/ui/import/roleLabel.ts'
 const ROWS_SHOWN = 8
 
 /**
- * **A statement that does not add up, beside Read files** — M64 U7, D-619.
- * It was a page of its own (`#/read/<id>`, M28 U5) and is the row's detail now,
+ * **A statement that does not add up, beside Read files** — D-619.
+ * It was a page of its own (`#/read/<id>`) and is the row's detail now,
  * in the `SidePanel`, so the batch stays where it was (D-617: *reading more
  * about something on the screen opens beside the page*).
  *

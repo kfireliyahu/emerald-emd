@@ -347,7 +347,7 @@ describe('links, which are written as names', () => {
     if (!written.ok) throw new Error(written.error)
 
     // Reverse the parts so `line` comes before the format it points at: every
-    // declaration is checked against all of them (M29 F1, D-336), and what
+    // declaration is checked against all of them (D-336), and what
     // comes back is in link order whatever order the parts were in.
     const read = readDocument([...written.value].reverse())
     if (!read.ok) throw new Error(read.error)

@@ -151,7 +151,7 @@ describe('monthObservations', () => {
     expect(may?.transactionCount).toBe(0)
   })
 
-  /** docs/f10: zero and unknown are different. */
+  /** docs/packs/ledger/f10: zero and unknown are different. */
   it('leaves a month with nothing in it out entirely rather than reporting zeroes', async () => {
     const db = await withAccount()
     insertTransaction(db, row({ id: 'april', transactionDate: localDate(2026, 4, 5) }), NOW)
@@ -322,7 +322,7 @@ describe('categoryObservations', () => {
     expect(restaurants?.parentId).toBe(foodId)
   })
 
-  /** docs/f10 is emphatic: hiding it is how these apps quietly lie. */
+  /** docs/packs/ledger/f10 is emphatic: hiding it is how these apps quietly lie. */
   it('includes uncategorized as its own row', async () => {
     const { db } = await withCategories()
 
@@ -434,7 +434,7 @@ describe('monthlyReport', () => {
    * cannot tell "spent nothing" from "no data" — both reach it as an empty list
    * of days — and a month absent from the document was drawing a flat line along
    * zero for thirty days, which is the zero-versus-unknown mistake in the one
-   * chart docs/f10 calls the most useful in the app. Only the caller knows which
+   * chart docs/packs/ledger/f10 calls the most useful in the app. Only the caller knows which
    * it is, so the report withholds the elapsed days from a month it has no
    * summary for.
    */
@@ -819,7 +819,7 @@ describe('fixedMatches and the split', () => {
 })
 
 /**
- * **Money moved to something you own is not spent** (M28 U2, D-309). A synthetic
+ * **Money moved to something you own is not spent** (D-309). A synthetic
  * format the person declared links the ledger's transactions — never a
  * real document, and never the savings group as a rule: the broker
  * transfer below is categorised however anybody likes and still is not spent.
@@ -942,7 +942,7 @@ Several transfers into one thing.
 })
 
 /**
- * **A category on the Money moved tab is moved, not spent** (M28 F4, D-316).
+ * **A category on the Money moved tab is moved, not spent** (D-316).
  * The tab is every kind but EXPENSE and INCOME, and the totals read the same list.
  */
 describe('a Money moved category is moved (M28 F4, D-316)', () => {
@@ -1153,7 +1153,7 @@ describe('where saved came from (M30 F1)', () => {
   })
 })
 
-/** M30 F1: a bank row that pays a card was still one of Home's biggest charges. */
+/** a bank row that pays a card was still one of Home's biggest charges. */
 describe('largestCharges (M30 F1)', () => {
   it('lists only rows went out counts: not one that pays a card, nor money moved, nor a buy where things are held', async () => {
     const db = await withAccount()
@@ -1175,7 +1175,7 @@ describe('largestCharges (M30 F1)', () => {
 })
 
 /**
- * **The month as a person reads it** (M64 U1, D-607): a card purchase in the
+ * **The month as a person reads it** (D-607): a card purchase in the
  * month it was bought, a month partial until the card statement covering it is
  * read, an installment one payment a month, and saved what was put aside from
  * the month's own money. Synthetic rows only (D-608).

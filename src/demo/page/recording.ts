@@ -1,5 +1,5 @@
 /**
- * **A recording on the page** (M33 F11, M56 U6): a file served beside the page,
+ * **A recording on the page**: a file served beside the page,
  * put at the head of its figure and the figure shown. Muted, looped, with its
  * controls; round and round while it is on screen, as the reel goes. Under
  * reduced motion it is still: nothing plays until the controls start it, and a

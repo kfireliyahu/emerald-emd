@@ -171,7 +171,7 @@ export function Connections() {
   }
 
   /**
-   * What filling a found link's empty cells would do (M29 F11, D-353) — none on
+   * What filling a found link's empty cells would do (D-353) — none on
    * a pack's format, whose rows the pack writes (D-269), and none when the
    * link is not found by a date.
    */
@@ -185,7 +185,7 @@ export function Connections() {
   return (
     <div className="flex h-full">
     <div className="fc-view-enter flex min-w-0 flex-1 flex-col">
-      {/* **The answer first** (M64 U14, D-626): how many formats and how many
+      {/* **The answer first** (D-626): how many formats and how many
           connections between them, at the lede step under the title; how to
           make one is a caption, and the find and the pack folds sit at the end
           of the title's row. */}
@@ -262,7 +262,7 @@ export function Connections() {
         <aside className="w-72 shrink-0 overflow-auto border-s border-hairline px-4 py-3">
           <h2 className="mb-2 text-caption text-ink-secondary">{t('connections.screen.inWords')}</h2>
           {data.edges.length === 0 ? (
-            // *An empty state is one sentence* in ink-secondary and one text action (M54 F3).
+            // *An empty state is one sentence* in ink-secondary and one text action.
             <p className="text-caption text-ink-secondary">
               {t('connections.screen.noneYet')}{' '}
               {data.declarations[0] !== undefined && (
@@ -294,7 +294,7 @@ export function Connections() {
                     <span className={edge.dangling ? 'text-negative' : 'text-ink'}>
                       <Bidi>{spoken(t, said.says)}</Bidi>
                     </span>
-                    {/* Which column it is, on the row's hover (M64 U14): the sentence already names it. */}
+                    {/* Which column it is, on the row's hover: the sentence already names it. */}
                   </button>
                 </li>
                 )
@@ -359,7 +359,7 @@ export function Connections() {
   )
 }
 
-/** *6 formats, and 5 connections between them.* — the screen's answer (M64 U14, D-626). */
+/** *6 formats, and 5 connections between them.* — the screen's answer (D-626). */
 function connectionsAnswer(t: Translate, formats: number, edges: number): string {
   const counted = t(countKey('views.connections.formats', formats), { count: formats })
   return edges === 0
@@ -377,7 +377,7 @@ interface Opened {
 
 /**
  * The link a save just set to match by date, when rows already there have it
- * empty — the window reopens on it to offer them (M29 F11). Nothing otherwise.
+ * empty — the window reopens on it to offer them. Nothing otherwise.
  */
 function offerFor(
   drafts: readonly FormatDraft[],
@@ -444,7 +444,7 @@ function keyFor(open: Opened): string {
 }
 
 /**
- * **Find a format by name** (M29 F9). A pack is one bubble until it is opened
+ * **Find a format by name**. A pack is one bubble until it is opened
  * (D-269), and a paycheck was looked for on a canvas where it was one
  * of 34 inside `ledger`. Typing finds it whether it is folded or not: the pack
  * opens and the view goes to it.

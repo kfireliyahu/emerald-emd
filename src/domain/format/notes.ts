@@ -1,5 +1,5 @@
 /**
- * **A folder of Markdown notes, as a table** — M34 U7.
+ * **A folder of Markdown notes, as a table**.
  *
  * A notes vault, a wiki, an export: a folder of `.md` files, each one a thing
  * and its frontmatter the thing's fields. Nothing read them, so a folder like
@@ -16,23 +16,23 @@
  * `body links` when any note has one, then `body`:
  *
  * - **`title`** is the frontmatter's `title`, else the note's file name without
- *   `.md`. **Never its first heading** (M38 U1): two recipes both headed
+ *   `.md`. **Never its first heading**: two recipes both headed
  *   `# For 1 serving` were two rows of one name, and a heading is the body's;
  * - **`file`** is the file name, so a row can always be found again — its path
  *   under the folder read, when the read went into the folders inside it;
- * - **`folder`**, only when a note sits in such a folder (M48 U2), is that
+ * - **`folder`**, only when a note sits in such a folder, is that
  *   folder's path under the one read: `Year 1` at depth one;
  * - **`inline tags`** are the `#tags` written in the body, a list like a
  *   frontmatter one — what the mapping does with them is the mapping's;
- * - **`body links`** are the notes the body links to (M38 U2), each read as a
+ * - **`body links`** are the notes the body links to, each read as a
  *   frontmatter link is — the title of the note it names — a list again, and
  *   **prose** (`ReadTable.prose`): a member that names no row is left out of
  *   the row and named in the read's report, never a refusal of the note. A
  *   link to a file that is not a note — `![[Pasted image.png]]` — is no link
- *   at all, and is counted rather than named (M48 U2);
+ *   at all, and is counted rather than named;
  * - **`body`** is everything under the frontmatter, whole.
  *
- * **A hidden file is not a note** (M38 U1): a name starting with `.` — the `._`
+ * **A hidden file is not a note**: a name starting with `.` — the `._`
  * copy a disk leaves beside every file it touched, binary and not Markdown —
  * is skipped and named as not read, like a file with no extension.
  *
@@ -61,14 +61,14 @@
  * the exact unique name of its row and refuses the line otherwise (D-261) — a
  * link is never matched loosely here either. Only a value that is wholly a link
  * (or a list of them) is rewritten; a link inside a sentence is text — and is
- * also one of the note's `body links` when it sits in the body (M38 U2).
+ * also one of the note's `body links` when it sits in the body.
  */
 
 import type { ItemPart, ReadCell, ReadTable } from './reading.ts'
 
 /**
  * A note as a file: its name with `.md` and its text. A note read from a
- * folder inside the one read (M48 U2) carries its path under it —
+ * folder inside the one read carries its path under it —
  * `Year 1/Algebra.md` — and its `folder` is that path's folder.
  */
 export interface Note {
@@ -81,7 +81,7 @@ type NoteValue = string | readonly string[]
 
 export interface ParsedNote {
   readonly file: string
-  /** The folder it sits in under the one read, `Year 1/Semester A` — empty for a note directly in it (M48 U2). */
+  /** The folder it sits in under the one read, `Year 1/Semester A` — empty for a note directly in it. */
   readonly folder: string
   /** The file name without `.md`. */
   readonly stem: string
@@ -92,7 +92,7 @@ export interface ParsedNote {
   readonly tags: readonly string[]
   /**
    * The notes the body links to, by the name each link writes (`linkedNote`),
-   * each once, in the order they first appear (M38 U2). An embed is a link.
+   * each once, in the order they first appear. An embed is a link.
    */
   readonly links: readonly string[]
   readonly body: string
@@ -104,10 +104,10 @@ export const NOTE_LIST_SEPARATOR = ';'
 /** The header cell the body's `#tags` are read into. */
 export const INLINE_TAGS_HEADER = 'inline tags'
 
-/** The header cell the body's links are read into (M38 U2). */
+/** The header cell the body's links are read into. */
 export const BODY_LINKS_HEADER = 'body links'
 
-/** The header cell a note's folder under the one read is read into (M48 U2). */
+/** The header cell a note's folder under the one read is read into. */
 export const FOLDER_HEADER = 'folder'
 
 /** Whether a file is hidden: its name, any folder left off, starts with a dot. */
@@ -127,7 +127,7 @@ function noteStem(file: string): string {
 }
 
 /**
- * Whether a link's target names **a file that is not a note** (M48 U2): an
+ * Whether a link's target names **a file that is not a note**: an
  * extension other than `.md` — `Pasted image 2026.png`, `syllabus.pdf`. An
  * embedded image is not a link to a note, and naming one as a link that named
  * no row was a report's worth of noise per folder. A note whose own name looks
@@ -154,7 +154,7 @@ export function parseNote(note: Note): ParsedNote {
 }
 
 /**
- * The notes a body links to (M38 U2): every `[[name]]`, `![[name#section]]`
+ * The notes a body links to: every `[[name]]`, `![[name#section]]`
  * and `[text](file.md)` in it, read by `linkedNote` — so an embedded section
  * links to its note, and a web address or an image is no note. Nothing inside
  * a fenced code block or an inline code span is a link. Each name once, in the
@@ -427,7 +427,7 @@ export function notesTable(notes: readonly ParsedNote[], index: NoteIndex = note
   // so a folder with none reads exactly as it did.
   const tagged = notes.some((note) => note.tags.length > 0)
   const linking = notes.some((note) => linkedTitles(note, index).length > 0)
-  // A folder column only when a note sits in a folder inside the one read (M48 U2).
+  // A folder column only when a note sits in a folder inside the one read.
   const nested = notes.some((note) => note.folder !== '')
   const header = [
     'title',
@@ -474,7 +474,7 @@ export function notesTable(notes: readonly ParsedNote[], index: NoteIndex = note
  * The titles a note's body links to, each resolved as a frontmatter link is —
  * a note among those read by its title, any other by the name written — once
  * each. A link to the note itself is no connection, and is left out; so is
- * one to a file that is not a note and is not among those read (M48 U2).
+ * one to a file that is not a note and is not among those read.
  */
 function linkedTitles(note: ParsedNote, index: NoteIndex): readonly string[] {
   const titles: string[] = []
@@ -490,7 +490,7 @@ function linkedTitles(note: ParsedNote, index: NoteIndex): readonly string[] {
 
 /**
  * How many links of the notes' bodies name a file that is not a note — an
- * embedded image, a PDF — and were left out (M48 U2): counted once for the
+ * embedded image, a PDF — and were left out: counted once for the
  * read, never listed, since a pasted screenshot is not a missing row.
  */
 export function fileLinkCount(notes: readonly ParsedNote[], index: NoteIndex = noteIndex(notes)): number {
@@ -515,7 +515,7 @@ export function notesDigestText(notes: readonly Note[]): string {
 
 /**
  * **A note's list items, or the rows of a table in its body, as rows of a table
- * of their own** — M38 U4.
+ * of their own**.
  *
  * One note is one row, so a recipe's ingredient lines and a board's cards were
  * typed by hand. This turns what a note's body *lists* into a second table, one

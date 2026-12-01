@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { currentGuideOpen } from './guideState.ts'
 
 /**
- * **Guide me never opens by itself** (M59 U5, D-575, D-581). A second person's
+ * **Guide me never opens by itself** (D-575, D-581). A second person's
  * first ledger document opened with the guide's dialog over Home, unasked. It
  * opens from a press only: Help › Guide me, the palette, the rail's compass and
  * Home's Getting started line — so those are the only places that may ask, and

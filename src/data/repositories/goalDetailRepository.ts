@@ -1,4 +1,4 @@
-/** What a goal holds and has put in, its figures and its parts, and what closing or deleting it refuses. Split from savingsRepository.ts by section (M67 U9). */
+/** What a goal holds and has put in, its figures and its parts, and what closing or deleting it refuses. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -27,7 +27,7 @@ export interface GoalHeld {
 }
 
 /**
- * **What a goal still holds, holding by holding** (M64 F72, D-645): the net of
+ * **What a goal still holds, holding by holding** (D-645): the net of
  * every movement into each — typed and fed alike — keeping only what is above
  * zero, one line per holding and currency. What *I spent it* takes out.
  */
@@ -63,7 +63,7 @@ export interface GoalClose {
 }
 
 /**
- * **Close a goal, and say whether its money was spent** (M64 F72, D-645) — one
+ * **Close a goal, and say whether its money was spent** (D-645) — one
  * write. Asked by the maintainer of a goal saved in the bank, reached and spent:
  * a closed goal's deposits still count in the bank's split (`goalParts`), so the
  * cushion stayed short by money that was gone. Spent, it records the withdrawal
@@ -112,7 +112,7 @@ export class GoalHasDepositsError extends Error {
 }
 
 /**
- * Remove a goal, refusing while it has deposits — docs/f07's edge case, whose
+ * Remove a goal, refusing while it has deposits — docs/packs/ledger/f07's edge case, whose
  * two alternatives the message names.
  *
  * A goal with no deposits takes its deduction-type links with it, for the reason
@@ -158,7 +158,7 @@ export function goalParts(db: Database, currency: CurrencyCode): readonly GoalPa
   return [...sums.values()]
 }
 
-/** The totals and worked-out columns the pack declares on `saving_goal` (M36 U03). */
+/** The totals and worked-out columns the pack declares on `saving_goal`. */
 const GOAL_FIGURES = ['balance', 'opening', 'growth', 'liquid', 'put_in', 'progress'] as const
 
 /** A goal with no row to read: nothing worked out. */
@@ -172,11 +172,11 @@ const NO_GOAL_FIGURES: GoalFigures = {
 }
 
 /**
- * **What the document works out about each goal** (M36 U03) — its declared
+ * **What the document works out about each goal** — its declared
  * totals in one query, by goal id. A total of no deposits is zero in `currency`.
  *
- * **The declaration totals what a person typed; the feeds are added here**
- * (M36 U05, D-381). What a goal's feed brings is worked out on read and never
+ * **The declaration totals what a person typed; the feeds are added here** (D-381).
+ * What a goal's feed brings is worked out on read and never
  * stored, so the declared `balance` cannot see it: a goal with fed deposits has
  * them added to its balance, growth and liquid — in one currency, or no figure,
  * as the declared sum refuses two — and its put-in and progress worked out
@@ -289,7 +289,7 @@ export function holdingPutIn(db: Database, holdingId: string, currency: Currency
   }
 }
 
-/** What a goal fed by its holding is worth, and what went in — the goal views' two figures (M30 U5). */
+/** What a goal fed by its holding is worth, and what went in — the goal views' two figures. */
 interface GoalWorth {
   /** The day of the holding's latest reading. */
   readonly asOf: string
@@ -300,7 +300,7 @@ interface GoalWorth {
 }
 
 /**
- * **A goal fed by its holding is worth its latest reading** (M30 U5, D-358), with
+ * **A goal fed by its holding is worth its latest reading** (D-358), with
  * what went in beside it — a goal can go down, and that is true. Both are sums of
  * the goal's own deposits, the growth a reading derived among them, so this never
  * disagrees with the balance `goalProgress` reports. `undefined` for a goal not fed
@@ -311,7 +311,7 @@ export function goalWorth(db: Database, goalId: string, currency: CurrencyCode):
   if (holdingId === undefined) return undefined
   const reading = [...listHoldingReadings(db, holdingId)].reverse().find((one) => one.value.currency === currency)
   if (reading === undefined) return undefined
-  // The goal's own declared figures (M36 U03): `balance` and `put_in`, as the
+  // The goal's own declared figures: `balance` and `put_in`, as the
   // document works them out — not a second sum here. Deposits in another
   // currency than the reading leave no one figure to show.
   const figures = goalFigures(db, currency, goalId).get(goalId)

@@ -37,7 +37,7 @@ import { agendaAnswer } from '@/ui/formats/viewAnswers.ts'
 import { isolated } from '@/core/text.ts'
 
 /**
- * **The roadmap** — M27 U4, D-302; drawn as a timeline since M27 U8, D-306.
+ * **The roadmap** — D-302; drawn as a timeline since D-306.
  *
  * One format's rows in the order of a number column, each a dot on one
  * vertical line, with the rows that name it folded beneath. Drawn the same for
@@ -53,16 +53,16 @@ import { isolated } from '@/core/text.ts'
  * the rest start open. A click on the dot or the chevron folds any of them.
  *
  * It keeps nothing: every line comes from `roadmapData`, read again on every
- * revision, so a write from anywhere is on the next render (M27 U6) — and the
+ * revision, so a write from anywhere is on the next render — and the
  * row it changed is the one that pulses (`useChanges`), keyed by what the row
  * is called, because a text document renews its ids on every write.
  *
- * **Which number it runs in is the screen's to choose too** (M48 U3): given
+ * **Which number it runs in is the screen's to choose too**: given
  * `orders` — the format's number columns — and more than one of them, *In the
  * order of* is a menu, as a board's *Lanes by* is, writing what
  * `arrange_views` writes.
  *
- * **And which columns the rows under each row draw** (M37 U5, D-478):
+ * **And which columns the rows under each row draw** (D-478):
  * `columns`, per folded format, from the address — a unit by its title and
  * state alone. Given `onColumns`, *Columns* chooses them.
  */
@@ -80,9 +80,9 @@ export function RoadmapView({
   onOrder?: (column: string) => void
   columns?: ColumnChoice
   onColumns?: (next: ColumnChoice) => void
-  /** Its own heading — false under a format's tab strip, which already names it (M54 F3, *a screen names itself once*). */
+  /** Its own heading — false under a format's tab strip, which already names it (*a screen names itself once*). */
   titled?: boolean
-  /** The filters for what it folds, first in its strip of controls (M64 F17). */
+  /** The filters for what it folds, first in its strip of controls. */
   filters?: ReactNode
 }) {
   const t = useT()
@@ -112,7 +112,7 @@ export function RoadmapView({
   const setAll = (open: boolean) =>
     setToggled(new Set(data.rows.filter(({ line }) => startsOpen(line) !== open).map((_, index) => keys[index] ?? '')))
 
-  // **The controls are one strip under the tabs** (M64 F17, D-632), the board's
+  // **The controls are one strip under the tabs** (D-632), the board's
   // classes: what it folds held to some rows, the order, the columns, Fold all.
   const controls = (
     <>
@@ -160,7 +160,7 @@ export function RoadmapView({
         {titled && (
         <header className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-6">
           <div className="flex flex-col gap-2">
-            {/* Under a format's tab strip the order is the frame's caption (M64 U14). */}
+            {/* Under a format's tab strip the order is the frame's caption. */}
             {titled && (
               <div className="fc-label">
                 <Phrase
@@ -170,7 +170,7 @@ export function RoadmapView({
               </div>
             )}
             {titled && <h1 className="text-title">{t('formats.rows.tabs.roadmap')}</h1>}
-            {/* Under a format's tab strip the counts are the screen's answer, said above it (M64 U14, D-626). */}
+            {/* Under a format's tab strip the counts are the screen's answer, said above it (D-626). */}
             {titled && <Counts data={data} />}
           </div>
           <div className="flex flex-wrap items-center gap-3">{controls}</div>
@@ -187,7 +187,7 @@ export function RoadmapView({
               const lines = folds.flatMap((each) => each.lines)
               const { lead, rest } = splitLines(line, labels, t)
               return (
-                // The demo tour's anchor (M33 F5): `roadmap-M4`, a row and what is folded under it.
+                // The demo tour's anchor: `roadmap-M4`, a row and what is folded under it.
                 <li key={key} className="fc-tl" data-tour={`roadmap-${nameText(line)}`}>
                   <div
                     className="fc-tl-rail"
@@ -196,7 +196,7 @@ export function RoadmapView({
                   >
                     {/* The dot folds too, for the pointer; the chevron beside the
                         name is the one stop for the keyboard and a reader, so a
-                        row is not the same action twice (M64 F17, D-632). */}
+                        row is not the same action twice (D-632). */}
                     <button
                       type="button"
                       tabIndex={-1}
@@ -288,7 +288,7 @@ function Counts({ data }: { data: RoadmapData }) {
     const lines = under.flatMap((each) => each.lines)
     if (lines.length === 0) continue
     const done = lines.filter((line) => toneOf(stateText(line)) === 'done').length
-    // A fold held to some of its rows says so (M37 U5): the count is of those.
+    // A fold held to some of its rows says so: the count is of those.
     const total = under.reduce((sum, each) => sum + each.total, 0)
     parts.push(
       <span key={`${fold.format.name}.${fold.through.name}`}>
@@ -364,7 +364,7 @@ function FoldGroups({
  * One row as a line of a list: a dot in its tone, its name as a link to its
  * page, its first line column as its title with the rest beneath it, then its
  * links and its state. The roadmap's folds and the ready view both draw these.
- * `chosen` is which columns it draws (M37 U5); the name and the dot stay.
+ * `chosen` is which columns it draws; the name and the dot stay.
  */
 function RowLine({
   line,
@@ -380,9 +380,9 @@ function RowLine({
   change?: Change | undefined
   after?: ReactNode
   chosen?: readonly string[] | undefined
-  /** Whether its group already says its state (M64 F19): under *Ready to start*, planned. */
+  /** Whether its group already says its state: under *Ready to start*, planned. */
   grouped?: boolean
-  /** What the row's end offers beside its state (M51 U7: *Start this unit*). */
+  /** What the row's end offers beside its state (*Start this unit*). */
   act?: ReactNode
 }) {
   const t = useT()
@@ -391,15 +391,15 @@ function RowLine({
   const state = stateText(line)
   const tone = toneOf(state)
   const drawn = chosenLines(line.format, line.shape, chosen, grouped)
-  // A link its name already says (M2 in M2 U3) is left out unless chosen (M64 F19).
+  // A link its name already says (M2 in M2 U3) is left out unless chosen.
   const { lead, rest } = splitLines(line, labels, t, drawn.lines, chosen === undefined)
   return (
     <li
-      // The demo tour's anchor (M33 U6): `line-M2 U3`, a unit on the roadmap.
+      // The demo tour's anchor: `line-M2 U3`, a unit on the roadmap.
       data-tour={`line-${nameText(line)}`}
       aria-selected={selected}
       className={`-ms-3 grid grid-cols-[18px_auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-hairline px-3 py-2 ${selected === true ? 'bg-accent-soft' : ''} ${changeClass('fc-changed', change)}`}
-      // Ctrl-click selects the row for the conversation (M51 U7), before the
+      // Ctrl-click selects the row for the conversation, before the
       // name's link would open it.
       onClickCapture={(event) => {
         if (!selects(event, conversation)) return
@@ -480,14 +480,14 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 /**
- * **What is ready** — M27 U5, D-303.
+ * **What is ready** — D-303.
  *
  * The rows in a ready member that wait on nothing still open, and under them
  * the ones that are held, each with what holds it. Held is drawn rather than
  * left out: a row missing from *ready* with no reason given is the quiet kind
  * of wrong. Read on every revision, like the roadmap.
  *
- * Which columns its lines draw is `columns` (M37 U5), as on the roadmap; given
+ * Which columns its lines draw is `columns`, as on the roadmap; given
  * `choosing`, *Columns* chooses them.
  */
 export function ReadyView({
@@ -499,7 +499,7 @@ export function ReadyView({
   data: ReadyData
   columns?: ColumnChoice
   choosing?: { readonly format: FormatDeclaration; readonly onChange: (next: ColumnChoice) => void }
-  /** Its own heading — false under a format's tab strip, which already names it (M54 F3). */
+  /** Its own heading — false under a format's tab strip, which already names it. */
   titled?: boolean
 }) {
   const t = useT()
@@ -508,7 +508,7 @@ export function ReadyView({
   const named = choosing?.format.name ?? (data.ready[0] ?? data.held[0]?.line)?.format.name
   const own = named === undefined ? undefined : columns[named]
   // Every row here is in a ready member: with one, the state chip says what
-  // the heading already does (M64 F19, D-632).
+  // the heading already does (D-632).
   const grouped = shape.members.ready.length === 1
   const choice =
     choosing === undefined ? undefined : (
@@ -516,7 +516,7 @@ export function ReadyView({
     )
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Its one control in the views' strip, as the board's and the roadmap's (M64 F17). */}
+      {/* Its one control in the views' strip, as the board's and the roadmap's. */}
       {!titled && choice !== undefined && (
         <div className={VIEW_STRIP}>
           <span className="ms-auto">{choice}</span>
@@ -531,7 +531,7 @@ export function ReadyView({
             {choice}
           </div>
           {/* What *ready* means, the words that name the rule. Under a format's
-              tab strip it is the answer's own hover, said above (M64 U14). */}
+              tab strip it is the answer's own hover, said above. */}
           <p className="text-ink-secondary">
             <Phrase
               text={t('views.ready.rule')}
@@ -560,12 +560,12 @@ export function ReadyView({
                     labels={labels}
                     chosen={own}
                     grouped={grouped}
-                    // Where the frame's host takes a message (M51 U7): one line
+                    // Where the frame's host takes a message: one line
                     // naming the row and its brief, sent as the person.
                     act={
                       start === undefined ? undefined : (
                         <Button variant="secondary" size="sm" onClick={() => start(line.format, line.row)}>
-                          {/* One run of text, as the frame's host reads it (M51 U7): the title filled in, not set apart. */}
+                          {/* One run of text, as the frame's host reads it: the title filled in, not set apart. */}
                           {t('views.ready.start', { format: line.format.title.toLowerCase() })}
                         </Button>
                       )
@@ -628,7 +628,7 @@ function orJoined(t: Translate, words: readonly string[]): string {
 }
 
 /**
- * **The agenda** — M49 U3, D-473: every dated format's rows on one list of
+ * **The agenda** — D-473: every dated format's rows on one list of
  * days, today first, and above today what a format says it still owes.
  *
  * A list grouped by day rather than a week's grid: a day with nothing on it is
@@ -653,7 +653,7 @@ export function AgendaView({
   window?: string | undefined
   /** Let the window go, so every day ahead is drawn. */
   onAll?: () => void
-  /** The screen's own controls, at the end of the title's row (M64 U14). */
+  /** The screen's own controls, at the end of the title's row. */
   action?: ReactNode
   /** What a filter holds back, under the answer. */
   band?: ReactNode
@@ -662,14 +662,14 @@ export function AgendaView({
   const dates = useDates()
   const { labels } = data
   const empty = data.overdue.length === 0 && data.days.length === 0
-  // **The words name the window** (M54 F3, *Words name the rule*): the subtitle and the empty line alike.
+  // **The words name the window** (*Words name the rule*): the subtitle and the empty line alike.
   const ahead = aheadWords(t, window, false)
   const many = data.formats.length > 3
   const choosable = onDate !== undefined && data.formats.some(({ declaration }) => declaration.columns.filter((column) => column.type === 'date').length > 1)
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex w-full flex-col gap-8 px-6 pt-5 pb-24">
-        {/* **The answer first** (M64 U14, D-626): what is late and what is
+        {/* **The answer first** (D-626): what is late and what is
             coming, in one sentence at the lede step under the title; the day
             and which dates put each format here, a caption under it. */}
         <header className="flex flex-col gap-1.5 border-b border-hairline pb-3">
@@ -703,7 +703,7 @@ export function AgendaView({
               />
           </p>
           )}
-          {/* **Which date puts a format here, folded away** (M54 F3): thirteen
+          {/* **Which date puts a format here, folded away**: thirteen
               fields in a sentence pushed the agenda off its own screen. */}
           {(many || choosable) && (
             <details className="text-caption text-ink-secondary">
@@ -728,7 +728,7 @@ export function AgendaView({
           )}
         </header>
         {band}
-        {/* *An empty state is one sentence* and one text action (M54 F3): the
+        {/* *An empty state is one sentence* and one text action: the
             sentence is the answer above, so here only its action. */}
         {empty && (
           <p className="text-ink-secondary">
@@ -821,7 +821,7 @@ function DateChoice({
   const dates = declaration.columns.filter((column) => column.type === 'date')
   const said = entryLabel(chosen)
   if (onDate === undefined || dates.length < 2) return <span className="text-ink">{said}</span>
-  // As wide as its longest choice, so no date's name is cut (M54 F3).
+  // As wide as its longest choice, so no date's name is cut.
   const widest = Math.max(...dates.map((each) => entryLabel(each).length))
   return (
     <ChoiceField
@@ -900,12 +900,12 @@ function AgendaRow({ line, labels, today }: { line: AgendaLine; labels: Readonly
 
 /**
  * **What names this row**, in the right-hand column of its entry — M35 U2,
- * D-401; it was the page's (M27 U4, D-302).
+ * D-401; it was the page's (D-302).
  *
  * Every link column, in any format, that names this one gets a section headed
  * by its format and column. **Where nothing does, it is still answered, once**:
  * the empty ones are named together on one line under *Nothing yet from*
- * (M33 U2) rather than each as a heading over the word *Nothing* — a card line
+ * rather than each as a heading over the word *Nothing* — a card line
  * with six of the ledger's own links empty was six headings saying so, above
  * the one that held something. An empty answer is still an answer; it is just
  * not a section. Each row is a dot in its
@@ -953,7 +953,7 @@ export function NamedBy({
           data-tour={`links-here-${group.format.name}-${group.column.name}`}
         >
           <h3 className="fc-label pb-2">
-            {/* A column by its words — *became unit*, never `became_unit` (M54 F3). */}
+            {/* A column by its words — *became unit*, never `became_unit`. */}
             <Bidi>{group.format.title}</Bidi> · <Bidi>{entryLabel(group.column)}</Bidi>
           </h3>
           {group.lines.map((each) => {
@@ -997,12 +997,12 @@ export function NamedBy({
   )
 }
 
-/** A row's name as a link to its entry — the one view of a row (M35 U2, D-401). */
+/** A row's name as a link to its entry — the one view of a row (D-401). */
 function NameLink({ line, className }: { line: ViewLine; className: string }) {
   return (
     <Link
       to={entryPath(line.format.name, line.row.id)}
-      // The demo tour's anchor (M33 U6): `name-M2 U2`, the line's own link.
+      // The demo tour's anchor: `name-M2 U2`, the line's own link.
       data-tour={`name-${nameText(line)}`}
       className={`${className} underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
       onClick={(event) => event.stopPropagation()}
@@ -1027,7 +1027,7 @@ function splitLines(
   labels: ReadonlyMap<string, string>,
   t: Translate,
   columns: readonly ColumnDeclaration[] = line.shape.lines,
-  /** Leave out a link whose words the row's name already says (M64 F19, D-632). */
+  /** Leave out a link whose words the row's name already says (D-632). */
   unsaid = false,
 ): { lead: ReactNode; rest: Rest } {
   const name = nameText(line)
@@ -1068,7 +1068,7 @@ function splitLines(
 /**
  * **A row a link names, as words** — its name, its state, and the first line
  * of text its entry draws under the title — for a link shown as a card, and
- * several shown as a list or as cards (M35 U3, D-402).
+ * several shown as a list or as cards (D-402).
  */
 export interface LinkedRow {
   readonly name: string

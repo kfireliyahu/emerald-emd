@@ -1,4 +1,4 @@
-/** `delete_format_rows`: removing rows, dry-run until `commit: true` (D-573). Split from tools/formats.ts (M67 U9). */
+/** `delete_format_rows`: removing rows, dry-run until `commit: true` (D-573). Split from tools/formats.ts. */
 
 import { type StoredRow } from '@/domain/format/row.ts'
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -21,7 +21,7 @@ interface RemovePlan {
   readonly rows: readonly StoredRow[]
   readonly refusals: readonly Refused[]
   /**
-   * The units the document held when this was planned (U4a, D-223).
+   * The units the document held when this was planned (D-223).
    *
    * Carried on the plan rather than read again in `describe`, which has no
    * document: a preview that judged a row against a different unit table from
@@ -59,7 +59,7 @@ function removeMutation(name: string, ids: readonly string[]): Mutation<RemovePl
         else rows.push(row)
       })
 
-      // Refused, not cascaded, while anything links to them (M24 U11, D-263) —
+      // Refused, not cascaded, while anything links to them (D-263) —
       // the same check `deleteRows` makes, asked first so the dry run says it.
       const linking = rowsLinkingTo(
         document.db,

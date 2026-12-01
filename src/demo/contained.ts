@@ -1,7 +1,7 @@
 import { bringIntoView } from './tour/runner.ts'
 
 /**
- * **The app inside a frame never moves the page around it** (M33 U3, found on
+ * **The app inside a frame never moves the page around it** (found on
  * the host page). A browser answers `focus()` and
  * `scrollIntoView()` by scrolling every ancestor until the element shows — the
  * embedding page included — so a tour playing in one frame dragged the page to

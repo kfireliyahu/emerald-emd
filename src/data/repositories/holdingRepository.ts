@@ -1,4 +1,4 @@
-/** Holdings: what is held at a place, kept, confirmed, archived and removed. Split from savingsRepository.ts by section (M67 U9). */
+/** Holdings: what is held at a place, kept, confirmed, archived and removed. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { toISODate, type LocalDate } from '@/core/time.ts'
@@ -46,7 +46,7 @@ export const HOLDING_SELECT = `SELECT id, holding_place AS holding_place_id, nam
 /**
  * Reachable first, then locked, then by name — the map's two sections.
  *
- * **The funds are left out unless asked for** (M36 U12, D-389): a fund is a
+ * **The funds are left out unless asked for** (D-389): a fund is a
  * holding, but its page, its fees and its deposit check are the Funds screen's,
  * so a list of the places' holdings never offers one. A total asks for them —
  * `includeFunds` — and counts each once, as its row.
@@ -64,7 +64,7 @@ export function listHoldings(
   if (options?.includeArchived !== true) clauses.push('is_archived = 0')
   if (options?.includeFunds !== true) clauses.push('fund_type IS NULL')
   if (options?.placeId !== undefined) {
-    // An account's own row holds its own cash, which is in no place (M36 U08).
+    // An account's own row holds its own cash, which is in no place.
     const accountId = accountOfWhere(options.placeId)
     clauses.push(accountId === undefined ? 'holding_place = ?' : 'holding_place IS NULL AND account = ?')
     params.push(accountId ?? options.placeId)

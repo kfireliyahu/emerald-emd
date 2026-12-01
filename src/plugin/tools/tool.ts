@@ -21,7 +21,7 @@ export interface PluginTool {
   run(args: Args, context: ToolContext): Promise<string>
   /**
    * The answer with what travels beside the text, for the one tool that has
-   * any (M41 U1): `_meta` on the result, which a client hands to an MCP App's
+   * any: `_meta` on the result, which a client hands to an MCP App's
    * frame and keeps out of the model's context. When present the server calls
    * this instead of `run`, and `run` stays the text alone.
    */
@@ -32,7 +32,7 @@ export interface PluginTool {
 export interface ToolAnswer {
   readonly text: string
   readonly meta: Record<string, unknown>
-  /** Only `frame_copy`'s (M41 F3): a host may drop `_meta` on the way to a view. */
+  /** Only `frame_copy`'s: a host may drop `_meta` on the way to a view. */
   readonly structured?: Record<string, unknown>
 }
 
@@ -142,7 +142,7 @@ export function booleanProp(description: string): Record<string, unknown> {
 export const PATH_PROP = stringProp('Absolute path to a .emd file on this machine.')
 
 /**
- * The `commit` of a write that applies on its first call (M58 U3, D-573): recording,
+ * The `commit` of a write that applies on its first call (D-573): recording,
  * updating, claiming and landing rows. It is judged exactly as before — a wrong value is
  * refused with its reason and nothing is written — and only an explicit `commit: false`
  * previews. Every other write (deleting rows or a format, changing a format's columns, the
@@ -156,7 +156,7 @@ export function commitArg(args: Args): boolean {
 }
 
 /**
- * A batch argument as its records (M67 U8, DUP-10): a non-empty list, at most
+ * A batch argument as its records (DUP-10): a non-empty list, at most
  * `max` long, of objects. Each tool still reads its own fields; what it says when
  * the list is missing is its own (`empty`), since that sentence teaches the shape.
  */
@@ -222,13 +222,13 @@ export type ElicitOutcome =
 export interface ToolContext {
   readonly elicit?: (form: ElicitForm) => Promise<ElicitOutcome>
   /**
-   * The server was started `--engine-only` (M22 U0). A server argument, never
+   * The server was started `--engine-only`. A server argument, never
    * document state (D-217); `create_document` reads it for which packs a new
-   * document starts with when it is not told (M38 U7, D-405).
+   * document starts with when it is not told (D-405).
    */
   readonly engineOnly?: boolean
   /**
-   * The client that connected, as it said at `initialize` (M51 F1, D-489): its
+   * The client that connected, as it said at `initialize` (D-489): its
    * name, and whether it advertised `io.modelcontextprotocol/ui` for this
    * server's pages. Absent with no client behind the call. `drawnLine` turns it
    * into the sentence a drawing tool's answer opens with.

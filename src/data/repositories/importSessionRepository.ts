@@ -138,7 +138,7 @@ function toBalanceCheck(row: Record<string, unknown>): BalanceCheck | undefined 
 }
 
 /**
- * The days the file covers, recorded once at stage time (M28 F26): the span of
+ * The days the file covers, recorded once at stage time: the span of
  * every row it read and the period it printed, when it printed one that holds.
  *
  * Its committed rows are not the same thing. A statement overlapping one read
@@ -185,7 +185,7 @@ export function findSession(db: Database, sessionId: string): ImportSession | un
 
 /**
  * The statement this exact file was committed as to this account, if it was —
- * a file with no sheets, which is what a statement a conversation read is (M30 U6).
+ * a file with no sheets, which is what a statement a conversation read is.
  */
 export function findCommittedFile(db: Database, accountId: string, fileHash: string): ImportSession | undefined {
   return query(db, `${SELECT} WHERE s.account = ? AND s.file_hash = ? AND s.sheet_name IS NULL AND s.status = 'COMMITTED'`, [

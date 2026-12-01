@@ -75,7 +75,7 @@ async function seeded() {
 describe('pausing a goal (S7)', () => {
   it('skips the months, gives the amount back to what is left, and starts again on 0', async () => {
     const { db, holiday } = await seeded()
-    // Everything else is the what's-left bucket (M28 F10): 10,000 less the holiday's 1,000.
+    // Everything else is the what's-left bucket: 10,000 less the holiday's 1,000.
     expect(goalsPlan(db, asOf, 'ILS').left?.minor).toBe(900_000)
 
     expect(pauseGoal(db, holiday.id, 1, asOf)).toEqual({ year: 2026, month: 11 })

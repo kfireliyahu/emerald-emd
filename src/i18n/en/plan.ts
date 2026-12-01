@@ -1,5 +1,5 @@
 /**
- * **Plan's words, in English** (M60 U5, D-590) — the screen, its bucket table and
+ * **Plan's words, in English** (D-590) — the screen, its bucket table and
  * bar, the 50 / 30 / 20 proposal, and the bills (`src/ui/fixed/`).
  */
 export const plan = {

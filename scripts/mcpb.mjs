@@ -1,5 +1,5 @@
 /**
- * The server as a Claude desktop extension, `release/emerald.mcpb` (M42 F9, D-509): the file a
+ * The server as a Claude desktop extension, `release/emerald.mcpb` (D-509): the file a
  * person double-clicks to add Emerald to the Claude desktop app, with no Node to install and no
  * configuration file to edit.
  *

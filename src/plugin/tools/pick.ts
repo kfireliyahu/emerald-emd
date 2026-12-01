@@ -1,5 +1,5 @@
 /**
- * **One of a list, by its id or by a name only it carries** (M67 U8, DUP-9).
+ * **One of a list, by its id or by a name only it carries** (DUP-9).
  *
  * Two of one name is a question, not a guess: the answer is then a sentence
  * asking for the id, as it is when nothing carries the name. Names compare

@@ -10,7 +10,7 @@ import { lineShapeOf } from './view/links.ts'
 import { oneUnitOf } from './view/ready.ts'
 
 /**
- * **Show as, per column type** — M35 U3, D-402. The set each type is offered
+ * **Show as, per column type** — D-402. The set each type is offered
  * is the approved mockup's (`docs/mockups/m35/entry.html`, its `WAYS`), the
  * first the default; a word no longer offered draws as the default.
  */
@@ -164,8 +164,8 @@ describe('the words a way draws with', () => {
 })
 
 /**
- * **A row is called by its first text column, or else its first date or month**
- * (M33 F7): a timesheet's day has no text, and was named by its id in the
+ * **A row is called by its first text column, or else its first date or month**:
+ * a timesheet's day has no text, and was named by its id in the
  * paycheck's *Links here*.
  */
 describe('the column a row is called by', () => {

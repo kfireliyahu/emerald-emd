@@ -1,12 +1,12 @@
 /**
  * A bank statement, end to end: the two-column amount convention, the value
  * date, the running balance, and the card settlement sitting in the middle of
- * it. docs/f06-bank-statement-import.md.
+ * it. docs/packs/ledger/f06-bank-statement-import.md.
  *
  * The fixture is synthetic and will stay that way until a real Israeli bank
  * export exists to check it against — the same distinction M1 drew about an
  * installment row and M3 about a payslip. What it is built to is the column
- * layout docs/f06 names, and the arithmetic in it is real: the running balance
+ * layout docs/packs/ledger/f06 names, and the arithmetic in it is real: the running balance
  * chains from ₪10,000 to ₪12,017.55 and the check has to agree.
  */
 
@@ -142,7 +142,7 @@ describe('the running balance', () => {
   })
 
   it('does not put the balance on the transaction', () => {
-    // docs/f06: imported for verification, not stored per transaction. It lives
+    // docs/packs/ledger/f06: imported for verification, not stored per transaction. It lives
     // beside the draft and stops there.
     expect(Object.keys(rows[0] ?? {})).not.toContain('balance')
   })

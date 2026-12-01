@@ -96,13 +96,13 @@ describe('start-here', () => {
     const first = out.split('\n')[0] ?? ''
     expect(first).toContain('A hook printed this as text, and nothing was drawn')
     expect(first).toContain('to show any of it, call `start_here` or `show_format`')
-    // For the model, never relayed to the person (M51 F3, D-493).
+    // For the model, never relayed to the person (D-493).
     expect(first.startsWith(FOR_THE_MODEL)).toBe(true)
     expect(first).toContain('follow the first line of its answer')
-    // One line (M58 U1, D-572): what never to tell the person, and where to call
+    // One line (D-572): what never to tell the person, and where to call
     // the tool instead, is the tool's own first line (`drawnLine`), not this.
     expect(first.length).toBeLessThan(260)
-    // Host-neutral, as the server is (M42 U6): no host and no server named.
+    // Host-neutral, as the server is: no host and no server named.
     expect(first).not.toMatch(/Claude|emerald-ledger|Code tab/)
   })
 
@@ -303,13 +303,13 @@ describe('the status line (M51 U6)', () => {
       return { wall: performance.now() - started, cpu: Number(/cpu ([\d.]+)/.exec(err)?.[1] ?? NaN), out }
     }
     // Wall time under the full suite measured the other workers as much as the line: best-of-ten
-    // against a bare Node still failed twice on 2026-10-18 and passed alone (M51 F5). So the gate is
+    // against a bare Node still failed twice on 2026-10-18 and passed alone. So the gate is
     // the CPU the line's own process spends, which a busy machine delays but barely inflates, judged
     // pair by pair against a Node that loads nothing, run in the same moment. Alone it is ~100 ms
     // against ~60; loading the server's bundle instead would add ~290 ms of parsing to it, so a pair
     // passes under 200 ms, or within 150 ms of its bare Node. Wall time keeps a ceiling of its own, a
     // second past its bare Node's in the same pair, for a line that waits rather than works — measured
-    // against the pair, as the CPU is, since a loaded runner slows a bare Node's start too (M67 U6).
+    // against the pair, as the CPU is, since a loaded runner slows a bare Node's start too.
     const pairs: { line: { wall: number; cpu: number }; bare: number; bareWall: number }[] = []
     const holds = ({ line, bare }: (typeof pairs)[number]): boolean => line.cpu < 200 || line.cpu < bare + 150
     for (let run = 0; run < 10 && !pairs.some(holds); run += 1) {
@@ -447,10 +447,10 @@ describe('the hook set', () => {
   it("is the same in this repo's settings and in the set the plugin ships", async () => {
     const repo = JSON.parse(await readFile(join('.claude', 'settings.json'), 'utf8'))
     const shipped = JSON.parse(await readFile(join('hosts', 'claude', 'hooks', 'hooks.json'), 'utf8'))
-    // Here the built bundle runs through scripts/run-hook.mjs, which says so when a fresh worktree has none (M67 U5).
+    // Here the built bundle runs through scripts/run-hook.mjs, which says so when a fresh worktree has none.
     const here = commandsOf(repo, '$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs" "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs')
-    // The plugin runs the same bundle from the published package, pinned (M42 U4, D-499), plus
-    // one of its own this repository never needs: the setup steps where no plugin server starts (M42 F8).
+    // The plugin runs the same bundle from the published package, pinned (D-499), plus
+    // one of its own this repository never needs: the setup steps where no plugin server starts.
     const fromThePackage = commandsOf(shipped, /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/unless-mod\.mjs" npx -y --prefer-offline -p emerald-mcp@[\d.]+ emerald-hooks/, 'node "<server>"')
     fromThePackage['SessionStart'] = (fromThePackage['SessionStart'] ?? []).filter((command) => !command.includes('${CLAUDE_PLUGIN_ROOT}/hooks/no-server.mjs'))
     expect(here).toEqual(fromThePackage)

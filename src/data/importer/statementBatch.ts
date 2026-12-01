@@ -25,7 +25,7 @@ import { computeHeaderSignature, matchSavedMapping } from './signature.ts'
 import { stageImport } from './stage.ts'
 
 /**
- * **Statements read in a batch, and written with one Write** — M28 U5.
+ * **Statements read in a batch, and written with one Write**.
  *
  * From a review of the screen that followed every statement: *"the screen after
  * adding a sheet of accept all new is redundant and adds too much friction."*
@@ -75,10 +75,10 @@ export interface StatementSheet {
   readonly account: AccountRequest
   /** Row index → column index → what the cell says, typed by a person. */
   readonly corrections: ReadonlyMap<number, ReadonlyMap<number, string>>
-  /** Rows a person skipped from this read, by index (M55 U9, D-540) — never the reader's. */
+  /** Rows a person skipped from this read, by index (D-540) — never the reader's. */
   readonly skipped?: ReadonlySet<number> | undefined
   /**
-   * **One card of a section whose card column holds several** (M59 U2, D-578):
+   * **One card of a section whose card column holds several** (D-578):
    * only the rows of `only` are this sheet's, and `rest` takes the rows with no
    * card and the rows that did not read, so each is counted once.
    */
@@ -89,7 +89,7 @@ export interface StatementSheet {
  * What reading a workbook came to: sheets a stored reader knows, or a new layout.
  * `rest` is every other sheet of it that holds transactions in a layout no
  * reader knows yet — never dropped, because a second card is often a second
- * sheet (M59 U2, D-578).
+ * sheet (D-578).
  */
 type WorkbookRead =
   | { readonly kind: 'sheets'; readonly sheets: readonly StatementSheet[]; readonly rest: readonly SheetTable[] }
@@ -101,7 +101,7 @@ type WorkbookRead =
  * A close match is a new layout here — columns moved is a real question about
  * the file, and the mapper is where it is asked, with the moved columns marked.
  * A sheet nothing fits while another sheet of the same file is read waits in
- * `rest` when it holds transactions (M59 U2, D-578) — a second card is often a
+ * `rest` when it holds transactions (D-578) — a second card is often a
  * second sheet — and is left alone when it does not: a summary sheet beside the
  * transactions is common and is not data. Each sheet read is cut into its
  * cards (`sheetsFrom`).
@@ -151,8 +151,7 @@ export function holdsTransactions(table: SheetTable): boolean {
 
 /**
  * The other sheets of a workbook in the layout one sheet was just read with,
- * each with the mapping fitted to it — a card per sheet is a sheet per card
- * (M59 U2, D-578).
+ * each with the mapping fitted to it — a card per sheet is a sheet per card (D-578).
  */
 export function sameLayoutSheets(
   workbook: SheetWorkbook,
@@ -168,7 +167,7 @@ export function sameLayoutSheets(
 }
 
 /**
- * **Every card a sheet holds, each a sheet of its own** — M59 U2, D-578.
+ * **Every card a sheet holds, each a sheet of its own** — D-578.
  *
  * Cut at a repeated header or a card line (`statementSections`), and a section
  * whose mapped card column holds more than one card cut again by it. Each card
@@ -257,7 +256,7 @@ export function sheetFrom(input: {
   readonly boundAccountId: string | undefined
   readonly kind?: AccountKind | undefined
   readonly skipped?: ReadonlySet<number> | undefined
-  /** The number a section of a sheet states on its card line (M59 U2), ahead of the file's. */
+  /** The number a section of a sheet states on its card line, ahead of the file's. */
   readonly statedLast4?: string | undefined
 }): StatementSheet {
   const rows = leaveOut(applyMapping(input.table, input.mapping), input.skipped)
@@ -328,7 +327,7 @@ export function accountNameFor(last4: string | undefined, mappingName: string, f
 }
 
 /**
- * **The name in the document's language** (M60 U4, D-589): `Card 1234` in a
+ * **The name in the document's language** (D-589): `Card 1234` in a
  * ledger made in English, `כרטיס 1234` in one made in Hebrew (D-587's
  * `ledgerLanguageOf`). Only the name the app made changes — a mapping's name or
  * a file's is the person's word and stays as it was.
@@ -404,7 +403,7 @@ export function correct(sheet: StatementSheet, rowIndex: number, column: number,
  *
  * - `ok` — its checks agree, or it prints nothing to check against: ticked.
  * - `same` — every row is already in the document: nothing to write.
- * - `elsewhere` — rows of it are already in **another** account (M28 F11): the
+ * - `elsewhere` — rows of it are already in **another** account: the
  *   same bank read by a second reader, about to become a second account. It
  *   waits for *Into that account* or *Keep apart*, and is never written quietly.
  * - `gap` — the printed total or the running balance disagrees with the rows,
@@ -431,7 +430,7 @@ export interface SheetVerdict {
   readonly accountName: string
   /**
    * The file earlier in the batch that makes the new account this sheet goes to
-   * as well (M28 F15) — one account, made once, by whichever is written first.
+   * as well — one account, made once, by whichever is written first.
    */
   readonly madeBy: string | undefined
   /** The other account holding most of its rows, when one holds enough to say so. */
@@ -439,7 +438,7 @@ export interface SheetVerdict {
 }
 
 /**
- * **Where the batch has sent rows so far** — M28 F15.
+ * **Where the batch has sent rows so far**.
  *
  * Four exports were added at once, and the accounts the first two were
  * about to make were nowhere for the next two: not in the mapper's *Into*, and
@@ -616,7 +615,7 @@ function judged(
 
 /**
  * **A batch judged in its order, each sheet against the ones before it** —
- * M28 F15. `writes` is a person's say on a sheet given its verdict (ticked,
+ * `writes` is a person's say on a sheet given its verdict (ticked,
  * forced); only a sheet that will be written sends rows anywhere. What comes
  * back is every verdict and where the batch sends rows — which is also what
  * the mapper offers a file still on its way in.
@@ -676,7 +675,7 @@ export function overlapElsewhere(
 /**
  * The sheet sent to the account that already holds its rows — *Into Everyday Bank*.
  * An account the batch is about to make is joined by taking its request, so
- * both resolve to the one account whichever is written first (M28 F15).
+ * both resolve to the one account whichever is written first.
  */
 export function pointAt(
   sheet: StatementSheet,

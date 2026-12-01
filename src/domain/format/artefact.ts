@@ -1,6 +1,6 @@
 /**
  * The artefact: **a format declaration as something a model can emit and a
- * person can read and diff** (D-215, M19 U1 clause (a)).
+ * person can read and diff** (D-215 clause (a)).
  *
  * ## Why this half exists at all
  *
@@ -92,7 +92,7 @@ const TABLE_HEADER = [
 ] as const
 
 /**
- * The columns table with `unique` beside `required` (M24 U4, D-255) — the two
+ * The columns table with `unique` beside `required` (D-255) — the two
  * are the constraints a column carries on its own.
  *
  * **Written only by a declaration with a unique column in it**, and the current
@@ -115,7 +115,7 @@ const TABLE_HEADER_V5 = [
 ] as const
 
 /**
- * The columns table with a `scale` beside `per` (M24 U6, D-257) — the places a
+ * The columns table with a `scale` beside `per` (D-257) — the places a
  * `decimal` keeps, and empty for every other type.
  *
  * **Written only by a declaration with a decimal in it**, for `TABLE_HEADER_V5`'s
@@ -143,7 +143,7 @@ const TABLE_HEADER_V6 = [
  *
  * `per` sits beside `unit` in the current header because the two are one fact —
  * *this column is `g` per `ml`* — and a reader who found them at opposite ends
- * of a row would have to be told they belong together (U4c, D-225).
+ * of a row would have to be told they belong together (D-225).
  */
 const TABLE_HEADER_V3 = [
   'column',
@@ -160,7 +160,7 @@ const TABLE_HEADER_V3 = [
 /**
  * The columns table as language 1 and 2 wrote it, before a link existed.
  *
- * **Read and never written** (U4b, D-224), and now one of two that are. Every
+ * **Read and never written** (D-224), and now one of two that are. Every
  * `.format.md` written before it is eight cells wide, and a reader that refused
  * them would make the language integer a lie: a declaration in an *older*
  * language is exactly the case a build is supposed to handle, and the only one
@@ -176,7 +176,7 @@ const FOUND_BY_SEPARATOR = ', found by '
 type TableShape = 'V2' | 'V3' | 'V4' | 'V5' | 'V6'
 
 /**
- * The identities table (U3, D-222), read the same way and for the same reason.
+ * The identities table (D-222), read the same way and for the same reason.
  *
  * A second table rather than more columns on the first: an identity is not a
  * column, and a file where the two shared a row would be unreadable by the
@@ -195,7 +195,7 @@ const IDENTITY_HEADER = ['claim', 'holds', 'tolerance', 'note'] as const
 const IDENTITY_HEADER_BEFORE = ['identity', 'holds', 'tolerance', 'note'] as const
 
 /**
- * The aggregates table (U4b, D-224) — a third table, for the same reason there
+ * The aggregates table (D-224) — a third table, for the same reason there
  * is a second.
  *
  * An aggregate is not a column and not an identity: it is a figure worked out
@@ -204,7 +204,7 @@ const IDENTITY_HEADER_BEFORE = ['identity', 'holds', 'tolerance', 'note'] as con
  * `recipe` is this row* — and splitting it across two cells would let a person
  * edit half of it.
  *
- * **A filter is part of that fact too** (M24 U8, D-260), so it goes in the same
+ * **A filter is part of that fact too** (D-260), so it goes in the same
  * cell: `paycheck_line.paycheck where deduction_type.reduces_net is true`. A
  * seventh cell would have made every file written before it a file of the wrong
  * width, and *which rows* is one answer, not two.
@@ -212,7 +212,7 @@ const IDENTITY_HEADER_BEFORE = ['identity', 'holds', 'tolerance', 'note'] as con
 const AGGREGATE_HEADER = ['aggregate', 'of', 'over', 'works out', 'unit', 'note'] as const
 
 /**
- * The constraints table (M24 U7, D-259) — a fourth, and the smallest: the rule
+ * The constraints table (D-259) — a fourth, and the smallest: the rule
  * as its one sentence, and why. **Written only by a format that has one**, for
  * the reason the `unique` cell is: a text document is this file per format, and
  * an empty table would be a diff on every one of them.
@@ -234,7 +234,7 @@ const ROLLUP_HEADER = ['rollup', 'works out', 'note'] as const
 const RULE_SET_HEADER = ['rule set', 'sets', 'note'] as const
 
 /**
- * The derived columns table (M29 U3b, D-334) — a seventh: a name, the
+ * The derived columns table (D-334) — a seventh: a name, the
  * expression exactly as typed, and why. Written only by a format that has one.
  */
 const DERIVED_HEADER = ['derived', 'works out', 'note'] as const
@@ -645,7 +645,7 @@ interface ParsedTable {
  * something else entirely and a by-name reader would accept it silently.
  */
 /**
- * Every table in the file, each matched to the header it is (U4b, D-224).
+ * Every table in the file, each matched to the header it is (D-224).
  *
  * **All of them at once rather than one search per table**, which is what three
  * tables cost. U3's version scanned forward for a named header and refused the
@@ -702,7 +702,7 @@ function findTables(
       const parsed = splitRow(line)
       // **A blank line ends the table**, which is what every markdown renderer
       // already does and what this reader only started doing when there were
-      // two tables to tell apart (U3): the identities table sits below the
+      // two tables to tell apart: the identities table sits below the
       // columns table with a blank line between them, and a reader that skipped
       // blanks swallowed its header as a four-cell column.
       if (parsed === undefined) break
@@ -831,7 +831,7 @@ function readColumn(
 }
 
 /**
- * One aggregate row (U4b).
+ * One aggregate row.
  *
  * `over` is split here rather than in the declaration, so `recipe_line` with no
  * dot is a sentence about a missing column rather than a source whose column is
@@ -865,7 +865,7 @@ function readAggregate(
   const [picked = '', ...filtered] = over.split(' where ')
   const [source = '', ...ordered] = picked.split(' by ')
   const by = ordered.length === 0 ? undefined : ordered.join(' by ').trim()
-  // `every course` — every row of the format, in a word (M34 U4, D-397).
+  // `every course` — every row of the format, in a word (D-397).
   const every = EVERY_SOURCE.exec(source.trim())
   const parts = every === null ? source.split('.') : [every[1] ?? '']
   if (

@@ -1,6 +1,6 @@
 /**
  * Debts — the shapes. `Debt` and `DebtPayment` in docs/04-data-model.md, and
- * docs/f08-debts.md.
+ * docs/packs/ledger/f08-debts.md.
  *
  * Shapes only; the arithmetic is `@/domain/debt.ts`. Plain TypeScript: no React,
  * no sql.js, no DOM, no database (docs/conventions.md).
@@ -10,7 +10,7 @@
  *
  * - **A debt has no balance.** There is no `outstanding` field here and there
  *   will not be one. It is `principalAmount` − Σ the principal of its payments,
- *   and docs/f08 opens by inverting the whole feature on that point: the
+ *   and docs/packs/ledger/f08 opens by inverting the whole feature on that point: the
  *   question is not how a balance gets updated, it is how payments get
  *   discovered. The shape `SavingGoal` already takes for the same reason.
  * - **A tracking kind never travels without the thing it points at.**
@@ -47,7 +47,7 @@ export const DEBT_KINDS = [
 export type DebtKind = (typeof DEBT_KINDS)[number]
 
 /**
- * docs/f08 lists five, and `PAYROLL_DEDUCTION` is **not** among these four.
+ * docs/packs/ledger/f08 lists five, and `PAYROLL_DEDUCTION` is **not** among these four.
  *
  * That fact already has a home: `deduction_type.linked_debt_id`, on the model
  * since migration `012` and described there as "a payroll-deducted loan reduces
@@ -95,7 +95,7 @@ export type AutoTracking =
  * What is owed.
  *
  * `interestRatePct` is deliberately absent. docs/04 lists it as informational in
- * v1 and docs/f08 says there is no amortization engine, so a rate here would be
+ * v1 and docs/packs/ledger/f08 says there is no amortization engine, so a rate here would be
  * a number the domain never reads and a screen would be tempted to compute with.
  * It returns with the amortization schedule generator, where it does something.
  */
@@ -156,7 +156,7 @@ export type PaymentSourceKind = (typeof PAYMENT_SOURCE_KINDS)[number]
  *
  * **`isConfirmed` is not a filter.** A discovered payment starts unconfirmed and
  * still counts towards the balance, because the money has left the account
- * whether or not the user has agreed the app read it correctly — docs/f08 asks
+ * whether or not the user has agreed the app read it correctly — docs/packs/ledger/f08 asks
  * for it to be *marked*, not withheld. `debtBalance` reports the unconfirmed
  * share beside the total for exactly that reason.
  *
@@ -177,7 +177,7 @@ export interface DebtPayment {
   readonly interestPortion: Money
   /**
    * **The part that reduced what is owed** — the payment less its interest, as
-   * the document works it out (`debt_payment.principal_part`, M36 U03), read by
+   * the document works it out (`debt_payment.principal_part`), read by
    * the repository. Undefined when the two are in different currencies: there
    * is no subtraction to make (D-003).
    */

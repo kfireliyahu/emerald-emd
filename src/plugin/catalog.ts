@@ -1,5 +1,5 @@
 /**
- * What the MCP server offers, in plain words and grouped (M26 U7, D-295).
+ * What the MCP server offers, in plain words and grouped (D-295).
  *
  * **The screen at `#/mcp` reads this and the server never does**, and that is
  * the whole reason it is a file of its own: the server's tool definitions sit
@@ -202,11 +202,11 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
 /** The server's name in a client's configuration — `SERVER_NAME` in `server.ts`. */
 export const CATALOG_SERVER_NAME = 'emerald'
 
-/** The argument that offers the engine's half alone (M22 U0). */
+/** The argument that offers the engine's half alone. */
 export const ENGINE_ONLY_FLAG = '--engine-only'
 
 /**
- * The argument the Claude plugin adds, and no other launch (M56 U5, D-552): the
+ * The argument the Claude plugin adds, and no other launch (D-552): the
  * client reads the plugin's skills, so the instructions say each how-to they
  * carry in one line.
  */

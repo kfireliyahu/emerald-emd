@@ -1,6 +1,6 @@
 /**
  * Bank-statement import — classification, settlement matching, and the running
- * balance check. docs/f06-bank-statement-import.md.
+ * balance check. docs/packs/ledger/f06-bank-statement-import.md.
  *
  * Pure functions over plain values: no database, no clock, no React. Written and
  * tested before a screen exists, exactly as M2 opened with the rules engine, M3
@@ -16,7 +16,7 @@
  *   are read from the raw text, because that is where they still are.
  * - **A settlement is a group.** Rows are matched per card *per month* and summed
  *   before they are compared against a card statement, so a month the bank split
- *   into two charges reconciles instead of failing twice (docs/f06).
+ *   into two charges reconciles instead of failing twice (docs/packs/ledger/f06).
  * - **The amount identifies the period.** Which statement a settlement settles is
  *   not guessed from the charge date; it is whichever of that card's monthly
  *   totals the charge equals. Agreement is what makes the match `HIGH`, so the
@@ -178,7 +178,7 @@ export function classifyRow(descriptionNormalized: string, amount: Money): RowCl
 export interface BankImportPlan {
   readonly rows: readonly ClassifiedBankRow[]
   readonly settlements: readonly SettlementGroup[]
-  /** Card charges this document cannot attribute. docs/f06: the important half. */
+  /** Card charges this document cannot attribute. docs/packs/ledger/f06: the important half. */
   readonly unmatched: readonly UnmatchedSettlement[]
 }
 
@@ -239,7 +239,7 @@ interface Attribution {
  * The last-4 is tried first and is worth far more than an amount: it is a fact
  * the bank printed about the row, while an equal amount is a fact about two
  * numbers. Only when the description states no card number at all does the
- * amount get to identify one, and then at `LOW` — docs/f06 says that path always
+ * amount get to identify one, and then at `LOW` — docs/packs/ledger/f06 says that path always
  * prompts.
  */
 function attribute(
@@ -254,7 +254,7 @@ function attribute(
     const matching = byLast4.get(last4)
     if (matching === undefined || matching.length === 0) continue
 
-    // "Two cards with the same last-4" is docs/f06's impossible-in-practice
+    // "Two cards with the same last-4" is docs/packs/ledger/f06's impossible-in-practice
     // case, and its answer is to disambiguate by amount. One card is the
     // overwhelming case and takes no work; more than one asks the totals.
     const card =
@@ -318,7 +318,7 @@ function totalOf(rows: readonly BankRow[], fallback: CurrencyCode): Money {
  * Nothing here is written down. A class is the app's reading of a row and the
  * reading changes — a charge to a card whose statement arrives next week is
  * `OTHER_OUTFLOW` today and `CARD_SETTLEMENT` then. Re-deriving is what makes
- * docs/f06's "order of import must not matter" a property of the code rather
+ * docs/packs/ledger/f06's "order of import must not matter" a property of the code rather
  * than a rescan that has to remember to run (D-060).
  */
 export function planBankImport(input: BankImportInput): BankImportPlan {
@@ -395,7 +395,7 @@ function groupKey(cardAccountId: string, month: YearMonth): string {
 /**
  * One group per card per month, corroborated as a whole.
  *
- * The sum happens before the comparison, which is the only reason docs/f06's
+ * The sum happens before the comparison, which is the only reason docs/packs/ledger/f06's
  * split charge reconciles: ₪2,400 and ₪1,810 each disagree with a ₪4,210
  * statement, and together they are it.
  */
@@ -496,7 +496,7 @@ interface BankSpendingBasis {
    * two are not in conflict: this function previews an import beside the prompt
    * that is about to ask, and the ledger's start view on `card_settlement_link` is how the app admits to
    * the ones nobody has answered yet. Anything that quietly reconciled the two
-   * would be deciding on the user's behalf, which docs/f06 forbids.
+   * would be deciding on the user's behalf, which docs/packs/ledger/f06 forbids.
    */
   readonly undecidedSettlements: readonly SettlementGroup[]
   /**
@@ -515,7 +515,7 @@ interface BankSpendingBasis {
 /**
  * A settlement the user chose to keep counts as spending — and then the card's
  * own transactions for that period are what must be excluded instead, which is
- * docs/f06's inversion. This function counts the charge; naming the card and
+ * docs/packs/ledger/f06's inversion. This function counts the charge; naming the card and
  * period so the caller can do the other half is what `SettlementGroup` is for.
  */
 export function bankSpendingBasis(
@@ -549,7 +549,7 @@ export function bankSpendingBasis(
 
     // A settlement is counted only when the user said to keep it. Undecided and
     // excluded both fall out here, and an unattributed card charge — the one
-    // docs/f06 warns loudest about — is not a settlement at all, so it counts.
+    // docs/packs/ledger/f06 warns loudest about — is not a settlement at all, so it counts.
     if (settledRefs.has(entry.row.ref) && !keptRefs.has(entry.row.ref)) continue
 
     if (entry.row.amount.minor >= 0 || entry.rowClass === 'INTERNAL_TRANSFER') {
@@ -623,7 +623,7 @@ interface Chained {
  * convention or a thousands separator read as a decimal point all show up as an
  * arithmetic failure at a **named row** rather than as a plausible number.
  *
- * docs/f06 requires a mismatch to block the commit with the first diverging row
+ * docs/packs/ledger/f06 requires a mismatch to block the commit with the first diverging row
  * named. This function finds that row; blocking is the commit's job.
  *
  * Rows must be given in the file's own order — the order is what is being
@@ -760,7 +760,7 @@ interface PaycheckNet {
 /**
  * One month's salary deposits, and what the payslips say about them.
  *
- * **Grouped by the month they landed in, and summed**, which is docs/f06's
+ * **Grouped by the month they landed in, and summed**, which is docs/packs/ledger/f06's
  * "salary split across two deposits → sum-match within the period" falling out
  * of the shape rather than needing a case of its own. The same reason
  * settlements are grouped per card per month (D-060).
@@ -797,14 +797,14 @@ interface SalaryMatchInput {
 }
 
 /**
- * Match salary deposits against the payslips — docs/f06's step 12.
+ * Match salary deposits against the payslips — docs/packs/ledger/f06's step 12.
  *
  * **The paycheck is authoritative and the bank row is the duplicate.** A slip
  * entered in F04 already counts as income; the deposit that paid it is the same
  * money arriving, and counting both doubles a month's income. So what an answer
  * excludes is the bank row, never the paycheck.
  *
- * **A mismatch is surfaced rather than hidden**, because docs/f06 is right about
+ * **A mismatch is surfaced rather than hidden**, because docs/packs/ledger/f06 is right about
  * what it usually means: the payslip was typed wrong. The app has no business
  * quietly picking whichever figure it likes better, so both are reported with
  * the difference between them.
@@ -821,7 +821,7 @@ export function matchSalaries(input: SalaryMatchInput): readonly SalaryGroup[] {
   const byMonth = new Map<string, { period: YearMonth; rows: BankRow[]; minor: number }>()
   for (const entry of input.rows) {
     // Only inflows: a payroll *deduction* leaving the account is not a salary,
-    // and `classifyBankRow` already refuses to call one that.
+    // and `classifyRow` already refuses to call one that.
     const isSalary = entry.rowClass === 'SALARY' || input.filedAsSalary?.has(entry.row.ref) === true
     if (!isSalary || entry.row.amount.minor <= 0) continue
     if (entry.row.amount.currency !== input.currency) continue

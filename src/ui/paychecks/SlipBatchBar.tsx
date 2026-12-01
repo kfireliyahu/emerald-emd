@@ -14,7 +14,7 @@ const READ_SLIPS = '/paychecks/read'
 
 /**
  * The payslips being read, at the foot of the window, while you are somewhere
- * else — M28 F1, `ReadingBar`'s bargain (D-171) for the batch.
+ * else — `ReadingBar`'s bargain (D-171) for the batch.
  *
  * On leaving `#/paychecks/read` mid-batch, the batch was gone while the
  * model went on reading. The batch is the store's now, so leaving loses
@@ -45,7 +45,7 @@ export function SlipBatchBar() {
         {working ? batch.progress : t('reading.bar.notWritten')}
       </span>
       <span className="ms-auto flex items-center gap-2">
-        {/* Never filled: the screen it sits under has its own primary (M64 U7, D-619). */}
+        {/* Never filled: the screen it sits under has its own primary (D-619). */}
         <Button variant="secondary" size="sm" onClick={() => navigate(READ_SLIPS)}>
           {working ? t('reading.bar.goBack') : t('reading.bar.check')}
         </Button>

@@ -1,5 +1,5 @@
 /**
- * **The exports pack** — M63 U3 (D-601).
+ * **The exports pack** (D-601).
  *
  * One format, `export`: a file a document's rows are written to, as a row. With
  * M63 U1 and U2 a project still listed its `emerald-mcp export` calls in a
@@ -11,7 +11,7 @@
  * seeds and no code that writes — its rows go through `record_format_rows`,
  * `update_format_rows` and the sheet, and keeping it is `keep_packs` or the
  * Packs screen (`installDeclared`). What reads its rows into exports is
- * `saved.ts`, which imports nothing of Node, so the app's button (M63 U4) reads
+ * `saved.ts`, which imports nothing of Node, so the app's button reads
  * them the way the command line does. **The engine touches none of it**:
  * `src/domain/format/` imports nothing from here (`boundary.test.ts`).
  */

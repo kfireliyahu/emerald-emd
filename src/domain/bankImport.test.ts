@@ -160,7 +160,7 @@ describe('planBankImport', () => {
   })
 
   it('sums a card charged twice in a month before comparing it to the statement', () => {
-    // docs/f06's split charge. ₪2,400 and ₪1,810.55 each disagree with the
+    // docs/packs/ledger/f06's split charge. ₪2,400 and ₪1,810.55 each disagree with the
     // statement; together they are it. Comparing row by row would report two
     // failures where there is one reconciliation.
     const plan = planBankImport({
@@ -194,7 +194,7 @@ describe('planBankImport', () => {
   })
 
   it('flags a card charge whose card this document does not have', () => {
-    // The case docs/f06 says matters more than a match: a month of card spending
+    // The case docs/packs/ledger/f06 says matters more than a match: a month of card spending
     // is missing from the ledger and every statistic is quietly wrong.
     const plan = planBankImport({
       rows: [row('כרטיס אשראי 9012', -89_020)],
@@ -250,7 +250,7 @@ describe('planBankImport', () => {
   })
 
   it('classifies without writing anything down, so a later card statement changes the answer', () => {
-    // docs/f06: order of import must not matter. The same row read against a
+    // docs/packs/ledger/f06: order of import must not matter. The same row read against a
     // document that has since gained the card comes out differently, which is a
     // property of re-deriving rather than of a rescan that has to be remembered.
     const rows = [row('כרטיס אשראי 1234', -421_055)]
@@ -405,7 +405,7 @@ describe('bankSpendingBasis', () => {
 
     const basis = bankSpendingBasis(plan, ILS)
     expect(basis.total).toEqual(money(-441_055, ILS))
-    // docs/f06's inversion: the card's own transactions for this period are what
+    // docs/packs/ledger/f06's inversion: the card's own transactions for this period are what
     // must come out instead, and the group says which card and which period.
     expect(plan.settlements[0]).toMatchObject({ cardAccountId: 'cal', billingPeriod: JULY })
   })

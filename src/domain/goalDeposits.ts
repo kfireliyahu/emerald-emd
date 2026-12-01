@@ -1,5 +1,5 @@
 /**
- * Where a goal's money came from (M28 U8, D-324).
+ * Where a goal's money came from (D-324).
  *
  * **Three kinds, because that is what a person can tell apart**, and the
  * simplest of them was asked for: a deposit is *derived* from the bank,
@@ -94,7 +94,7 @@ export function wantedDeposit(transaction: FiledTransaction): WantedDeposit {
 
 /**
  * **What a holding's rows put in, checked against the cost basis a reading
- * printed** (M30 U4, D-357). A buy's amount is what left the account's cash,
+ * printed** (D-357). A buy's amount is what left the account's cash,
  * its fee inside it, so the rows that name a holding sum to what the holding
  * cost; a sale takes back what it returned. Three answers and never a silent
  * fourth (D-149): the two agree to the agora, they do not, or there is nothing

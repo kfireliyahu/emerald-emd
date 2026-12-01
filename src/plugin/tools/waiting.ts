@@ -1,6 +1,6 @@
 /**
  * `set_no_pay_months` and `count_card_charges` — the conversation half of the
- * two answers Home's waiting list added (M31 U1, D-367).
+ * two answers Home's waiting list added (D-367).
  *
  * Both close a question that could otherwise only be closed by a document that
  * may never exist: "No payslip for September", for a month with no pay, and a

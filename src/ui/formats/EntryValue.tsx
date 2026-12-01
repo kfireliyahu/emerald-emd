@@ -18,7 +18,7 @@ import { memberText, toneOf } from '@/ui/formats/tone.ts'
 import { parseMarkdown, type Block, type Inline } from '@/ui/formats/markdown.ts'
 
 /**
- * **A value, shown one way** — M35 U3, D-402: the drawing half of Show as, the
+ * **A value, shown one way** — D-402: the drawing half of Show as, the
  * approved mockup's `shown()` (`docs/mockups/m35/entry.html`).
  *
  * What is drawn here is what a value *reads as*: an entry nobody writes here (a
@@ -161,7 +161,7 @@ export function Shown(props: ShownProps) {
     }
     case 'mono':
       return (
-        // A line per reference keeps its lines (M51 U4): a unit's `paths`
+        // A line per reference keeps its lines: a unit's `paths`
         // is one path per line, and run together they read as one.
         <span className="inline-flex min-h-8 items-center whitespace-pre-line font-mono text-caption">
           <Bidi>{value}</Bidi>
@@ -573,7 +573,7 @@ export function PickMenu({
   choices: readonly Choice[]
   value: string
   children: ReactNode
-  /** The demo tour's anchor (M33 U6), a `data-tour` on the button. */
+  /** The demo tour's anchor, a `data-tour` on the button. */
   tour?: string | undefined
   onPick: (value: string) => void
 }) {

@@ -68,7 +68,7 @@ describe('the task', () => {
   })
 
   /**
-   * **A model is not offered `link`** (U4b, D-224), and it is the same rule as
+   * **A model is not offered `link`** (D-224), and it is the same rule as
    * the missing bound one line up: what goes out is a label, a receipt or a
    * spreadsheet, so the document's other formats are not in front of it, and a
    * target it named could only have been invented. The editor is where a link

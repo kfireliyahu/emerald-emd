@@ -12,7 +12,7 @@
  * Silent unless the file is actually dirty, so ordinary git use is untouched.
  * Reads the hook payload on stdin; prints a deny decision or nothing.
  *
- * **And a worktree never commits its own copy** (M51 U1). In a linked git
+ * **And a worktree never commits its own copy**. In a linked git
  * worktree the hooks read, and the session writes, the main checkout's
  * document, so the worktree's copy is never the one written: a commit of it
  * would carry a stale copy back to main as a merge. A `git commit` there is

@@ -10,7 +10,7 @@ import {
 } from './institutionRepository.ts'
 
 /**
- * The institution reference data of docs/f12, against the real seed set: it is
+ * The institution reference data of docs/packs/ledger/f12, against the real seed set: it is
  * what every user starts from, and "the list is never a constraint" is the
  * property worth testing.
  */
@@ -42,7 +42,7 @@ describe('institutions', () => {
     const max = byName(listInstitutions(db), 'Max')
 
     expect(max.aliases).toContain('מקס')
-    // The rename that breaks matching, per docs/f12.
+    // The rename that breaks matching, per docs/packs/ledger/f12.
     expect(max.aliases).toContain('Leumi Card')
   })
 

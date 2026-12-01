@@ -72,8 +72,7 @@ interface ReviewFigure {
   readonly field: string
   readonly label: string
   /**
-   * **Absent when the document printed nothing there**, and listed anyway
-   * (M16 U11).
+   * **Absent when the document printed nothing there**, and listed anyway.
    *
    * A figure the reader did not find used to be a figure the surface did not
    * draw, so the only thing to do about a missing gross or a missing management
@@ -298,7 +297,7 @@ export function reviewPayslip(
  */
 function figuresOf(reading: PayslipReading): readonly ReviewFigure[] {
   const proved = reading.reconciles
-  // **All three, always** (M16 U11). A slip whose gross did not read is a slip
+  // **All three, always**. A slip whose gross did not read is a slip
   // with a blank where the gross goes, not a strip with two figures on it: the
   // gap is the thing to see, and it is also where the correction is typed.
   return [
@@ -547,7 +546,7 @@ export function reviewFundReport(
     'severanceComponent',
   ])
 
-  // **All eight, always** (M16 U11), where the loop used to skip whatever the
+  // **All eight, always**, where the loop used to skip whatever the
   // report did not print. A fee that was not read is the single most likely
   // thing on this surface to go quietly wrong — F13 exists because nobody knows
   // what their fees are — and a row that is not drawn cannot be corrected. The

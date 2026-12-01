@@ -1,5 +1,5 @@
 /**
- * dist-plugin/ as the npm package `emerald-mcp` (M42 U2, D-497): its manifest and its README,
+ * dist-plugin/ as the npm package `emerald-mcp` (D-497): its manifest and its README,
  * written beside what `build:plugin` built, so the folder is the package as it stands.
  *
  *   node scripts/npm-package.mjs            # the last step of `npm run build:plugin`
@@ -10,7 +10,7 @@
  * names no dependency and an `npx` has nothing to install but the tarball:
  *
  *   emerald-mcp          server.mjs        the MCP server; `--engine-only` for the engine's tools alone;
- *                                          `watch` and `init` (M50 U1) are its subcommands
+ *                                          `watch` and `init` are its subcommands
  *   emerald-hooks        hooks.mjs         what a Claude Code hook prints (start-here, rows, status)
  *   emerald-status-line  status-line.mjs   Claude Code's status line
  *
@@ -21,7 +21,7 @@
  * The version, licence, author and repository are the repository's own `package.json`'s, read here
  * rather than kept twice. The root manifest stays private: it is the app's.
  *
- * **`mcpName` is `server.json`'s `name`** (M42 U3, D-500): the MCP Registry lists the server from
+ * **`mcpName` is `server.json`'s `name`** (D-500): the MCP Registry lists the server from
  * that file and accepts it only when the package it points at, as published, carries the same name.
  */
 import { readFileSync, writeFileSync } from 'node:fs'

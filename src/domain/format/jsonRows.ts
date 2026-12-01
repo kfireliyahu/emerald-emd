@@ -1,5 +1,5 @@
 /**
- * **A .json file of rows, as a table** — M48 U2.
+ * **A .json file of rows, as a table**.
  *
  * Rows a model or a script already holds as JSON were pasted through tool calls
  * two hundred at a time, because nothing read the file. A file of rows is a

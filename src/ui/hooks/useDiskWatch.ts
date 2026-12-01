@@ -10,7 +10,7 @@ const POLL_MS = 2_000
 
 /**
  * Notice that the file changed underneath us — and, when nothing here is
- * unsaved, **take the change without asking** (M27 U6).
+ * unsaved, **take the change without asking**.
  *
  * The other half of D-092's answer to two writers, one file: `save()` checks
  * before it writes, and this checks between saves. With unsaved work the app

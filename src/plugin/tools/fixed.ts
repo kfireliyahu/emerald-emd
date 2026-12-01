@@ -9,7 +9,7 @@
  * `confirmCandidate` — so the candidates a conversation reads and the ones the
  * app's screen shows are the same arithmetic rather than two opinions.
  *
- * **A candidate is not a fixed expense** (docs/f09, `domain/model/fixed.ts`).
+ * **A candidate is not a fixed expense** (docs/packs/ledger/f09, `domain/model/fixed.ts`).
  * It is regenerated from the ledger on every call and never stored, which is
  * why it has no id and why every tool here names a *merchant* instead: the
  * merchant is the thing that persists, and an id for a row that does not exist
@@ -452,7 +452,7 @@ function buildPlan(document: Document, batch: readonly Requested[], args: Args):
         cadence,
         categoryPath: categoryId === undefined ? '—' : (paths.get(categoryId) ?? categoryId),
         // A commitment with no merchant to recognize it by is `MANUAL_ONLY`,
-        // which is a real answer rather than a fallback (docs/f09): an annual
+        // which is a real answer rather than a fallback (docs/packs/ledger/f09): an annual
         // premium the app has never seen a charge for is still a number the
         // user plans against.
         matchKind: requested.merchant === undefined ? 'MANUAL_ONLY' : 'MERCHANT_PATTERN',
@@ -671,7 +671,7 @@ export const trackFixedExpensesTool: PluginTool = {
  * expense, and its own `restore` undoes it exactly. A safeguard that costs two
  * round trips to record "not that one" is a safeguard people route around.
  *
- * A dismissal is respected **permanently until cleared** (docs/f09). That is
+ * A dismissal is respected **permanently until cleared** (docs/packs/ledger/f09). That is
  * what makes it worth writing down rather than leaving to the conversation: the
  * next conversation has no memory of this one, and a detector that offers the
  * same eight names every month is one nobody reads by March.

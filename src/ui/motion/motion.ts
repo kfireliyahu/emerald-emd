@@ -1,5 +1,5 @@
 /**
- * **App-wide motion, one module** — M39 (D-421, D-423, U3).
+ * **App-wide motion, one module** — M39 (D-421, D-423).
  *
  * Four motions and no others: a row added or removed grows or shrinks into
  * place (`Flip.tsx`), a layout that reshapes moves its pieces to their new

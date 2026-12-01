@@ -3,7 +3,7 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore, type Store } from '@/state/store.ts'
 
 /**
- * **A side panel's width is the reader's to drag** (M64 F69, D-644). The
+ * **A side panel's width is the reader's to drag** (D-644). The
  * maintainer, 2026-11-26: *"i wanna make the sidebars that opened able to
  * change width by the user to read easily."* So a panel's inner edge is a
  * handle (`PanelEdge`), and the width it is dragged to is remembered across

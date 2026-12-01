@@ -5,7 +5,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * **What looks wrong, said without being asked** — M34 U3, D-396.
+ * **What looks wrong, said without being asked** — D-396.
  *
  * A band of its own under *What has to add up*, drawn only when the engine sees
  * something: a link left empty where most entries fill it, entries the same in
@@ -130,7 +130,7 @@ function Names({ rows, open }: { rows: readonly AuditRow[]; open: Open }) {
               <Bidi>{row.name}</Bidi>
             </button>
           )}
-          {/* Both figures, beside the row they are about (M34 U4, D-397). */}
+          {/* Both figures, beside the row they are about (D-397). */}
           {row.says !== undefined && <span className="text-ink-secondary"> ({row.says})</span>}
         </span>
       ))}

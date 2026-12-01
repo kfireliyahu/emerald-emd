@@ -85,7 +85,7 @@ const MARCH = {
 async function counts(path: string) {
   const db = await reopen(path)
   const broker = listAccounts(db).find((one) => one.name === 'Broker')
-  // The broker's holdings: the bank account has its own Cash too (M30 F2).
+  // The broker's holdings: the bank account has its own Cash too.
   const holdings = listHoldings(db, { includeArchived: true }).filter(
     (one) => one.accountId === undefined || one.accountId === broker?.id,
   )

@@ -26,11 +26,11 @@
 
 /**
  * What a plugin skill now says, and the one line that stands in for it where
- * the plugin started the server (M56 U5, D-552).
+ * the plugin started the server (D-552).
  *
  * This text is in a session's context on every turn of every client; a skill
  * costs its one-line description until it fires. So where the plugin passes
- * `--skills`, each how-to its skills carry (M56 U4, U7, D-543) shrinks to a
+ * `--skills`, each how-to its skills carry (D-543) shrinks to a
  * line naming the skill. **Every other client keeps the full text** — another
  * runtime, the `.mcpb` in chat, `emerald-mcp` in a config file — because the
  * server stays what every client gets (D-494) and only Claude reads a skill.
@@ -77,7 +77,7 @@ file — the \`read-a-file\` skill reads it.`,
 }
 
 /**
- * **Offer a format without being asked** (M61 U5, D-594). Another project's
+ * **Offer a format without being asked** (D-594). Another project's
  * most reusable knowledge was lessons buried in unit reports, and no session
  * suggested a format for them: it was always the person who did. So noticing
  * a repeated shape in prose is a named step of the job, said in both blocks.
@@ -112,7 +112,7 @@ committed** or **one file outside every repository** — the \`set-up-a-project\
  *
  * How a unit is claimed and landed — `take_over`, the landing a session run
  * for a manager proposes as an inbox row — is `claim_units`' and
- * `land_units`' own descriptions, which say it in full (M58 U1, D-572).
+ * `land_units`' own descriptions, which say it in full (D-572).
  */
 const PACK: Said = {
   full: `**A pack is formats somebody already worked out** — \`development\` is a project's memory:
@@ -128,7 +128,7 @@ and how a session run for a manager proposes its landing instead.`,
 
 /**
  * The formats half, said once — and only what a session needs before its
- * first call (M58 U1, D-572).
+ * first call (D-572).
  *
  * **Both instruction blocks interpolate this rather than each carrying a
  * copy.** A second vocabulary saying the same thing in slightly different words
@@ -166,7 +166,7 @@ ${skills ? PROBLEMS.skill : PROBLEMS.full} A PDF or a photograph is yours to rea
 \`record_format_rows\`.`.trim()
 
 /**
- * When to draw rather than read, said in both blocks and said first (M43 U11).
+ * When to draw rather than read, said in both blocks and said first.
  *
  * **The head of this text is a budget.** A host may keep only its opening: the
  * desktop Code tab kept the first 2,038 characters of the engine-only block on
@@ -174,9 +174,9 @@ ${skills ? PROBLEMS.skill : PROBLEMS.full} A PDF or a photograph is yours to rea
  * so a person who asked to see the roadmap got a list typed by hand. It goes
  * straight after what Emerald is, and `server.test.ts` pins it there. On
  * 2026-10-18 a session retyped the `SessionStart` hook's text instead of
- * calling either tool, so it says the hook's text drew nothing (M51 F2).
+ * calling either tool, so it says the hook's text drew nothing.
  *
- * **How to speak of a view is the answer's, not this** (M58 U1, D-572): every
+ * **How to speak of a view is the answer's, not this** (D-572): every
  * answer that may draw opens with `drawnLine`, which says whether this client
  * draws, never to tell the person about drawing, servers or tools, and where
  * to call it instead. Said here as well, it cost every session its length
@@ -193,7 +193,7 @@ printed the same answer as text**: that text drew nothing. To show only some row
 
 /**
  * What a team weighing Emerald for its development planning is told, in both
- * blocks straight after the head (M42 F16, D-513).
+ * blocks straight after the head (D-513).
  *
  * On 2026-10-20 a model at the maintainer's work, asked to keep a team's
  * planning here, refused until argued out of it and then corrected two more
@@ -219,7 +219,7 @@ document, at its absolute path, and the driver lands them all with \`land_units 
 costs: a write goes through this server, and a one-line fix may not need a unit.`.trim()
 
 /**
- * Where a conversation begins, said in both blocks (M34 U1).
+ * Where a conversation begins, said in both blocks.
  *
  * The full block used to open on statements and payslips, so a conversation
  * about anything else had nowhere to begin: a stranger with a spreadsheet of
@@ -360,7 +360,7 @@ tell the user what to open — do not improvise something else in its place.
 `.trim()
 
 /**
- * What the server says when it is started `--engine-only` (M22 U0).
+ * What the server says when it is started `--engine-only`.
  *
  * **The ledger's 38 tool definitions are ~19,250 tokens of the ~23,900 that
  * `tools/list` costs**, and they sit in a session's context on every turn
@@ -444,7 +444,7 @@ export const SERVER_INSTRUCTIONS = serverInstructions()
 export const ENGINE_INSTRUCTIONS = engineInstructions()
 
 /**
- * What it says started by the plugin, `--engine-only --skills` (M56 U5, D-552):
+ * What it says started by the plugin, `--engine-only --skills` (D-552):
  * the same block, with each how-to a plugin skill carries said as one line
  * naming the skill.
  */

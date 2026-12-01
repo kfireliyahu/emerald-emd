@@ -63,7 +63,7 @@ export function reaimBuckets(db: Database, fromCategoryId: string, intoCategoryI
 
 /**
  * A category about to be removed or merged, taken off every expense that
- * names it — as filed, and as matched (M25 U7). Merged, both follow it into
+ * names it — as filed, and as matched. Merged, both follow it into
  * the other category; removed, the filing is cleared and an expense matched by
  * it becomes one matched by hand, which is what it is once there is nothing to
  * match.

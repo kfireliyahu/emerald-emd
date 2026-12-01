@@ -1,5 +1,5 @@
 /**
- * **A file on this computer, in a cell** — the `file` column (M37 U6).
+ * **A file on this computer, in a cell** — the `file` column.
  *
  * The value is where the file is, never what is in it: the document copies
  * nothing in, and a file that has gone is a cell that says *missing*, never a

@@ -1,6 +1,5 @@
 /**
- * **What the inbox hook saw last, so an unchanged document is not opened again**
- * (M67 U6, D-703).
+ * **What the inbox hook saw last, so an unchanged document is not opened again** (D-703).
  *
  * The `UserPromptSubmit` hook opened `docs/memory.emd` before every prompt —
  * about 0.9 s on 1.7 MB, 2.1 to 2.5 s on 3 MB — to print, almost always,

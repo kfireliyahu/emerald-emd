@@ -1,4 +1,4 @@
-/** Saving goals: listed, found, made, edited and closed or reopened, the plain rows. Split from savingsRepository.ts by section (M67 U9). */
+/** Saving goals: listed, found, made, edited and closed or reopened, the plain rows. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { type Money } from '@/core/money.ts'

@@ -19,11 +19,11 @@ import { startEdge } from '@/ui/direction.ts'
 import { SHARE_NAME } from '@/ui/plan/bucketGroups.ts'
 import { KIND_LABEL } from '@/ui/plan/planLook.ts'
 
-/** The 50 / 30 / 20 choices of a bucket's *Counts as*, and none of them (M31 U4). */
+/** The 50 / 30 / 20 choices of a bucket's *Counts as*, and none of them. */
 const SHARE_CHOICES: readonly (BucketShare | undefined)[] = ['NEEDS', 'WANTS', 'SAVING', undefined]
 
 /**
- * **One bucket, beside the plan** (M64 U9, D-621): what was the buckets
+ * **One bucket, beside the plan** (D-621): what was the buckets
  * table's row and its menu, now the side panel a bucket's line opens — the
  * bar and the planned and got figures stay on the page. Every change is
  * written as it is made, as the table's were; a typed size lands when its

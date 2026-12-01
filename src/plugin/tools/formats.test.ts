@@ -164,7 +164,7 @@ describe('record_format_rows', () => {
     ]
 
     expect(answers.map((answer) => answer.includes('The document was copied to'))).toEqual([true, false, false])
-    // The ids note is said once too (M66 U2, D-661), and the ids themselves every time.
+    // The ids note is said once too (D-661), and the ids themselves every time.
     expect(answers.map((answer) => answer.includes('Those ids are what'))).toEqual([true, false, false])
     expect(answers.every((answer) => answer.includes('| #1 |'))).toBe(true)
     expect(await listBackups(path)).toHaveLength(3)
@@ -435,7 +435,7 @@ describe('delete_format_rows', () => {
     )
     expect(done).toContain('1 row removed')
     // The second write to this document in this run: its copy is taken, and
-    // the first write already said where they go (M52 F2).
+    // the first write already said where they go.
     expect(done).not.toContain('The document was copied to')
     expect(await listBackups(path)).toHaveLength(2)
     expect(listRows(await reopen(path), PASTA)).toHaveLength(0)
@@ -638,7 +638,7 @@ describe('declare_format', () => {
       NO_CLIENT,
     )
     expect(answer).toContain('already declares')
-    // The two that change a format (M24 U2, U3; M38 U6, D-412).
+    // The two that change a format (D-412).
     expect(answer).toContain('`extend_format` adds, renames, retypes and removes')
     expect(answer).toContain('connect_formats')
   })
@@ -934,7 +934,7 @@ describe('declaring what has to add up', () => {
   })
 })
 
-/* ------------------------------------------------- units, M19 U4a, D-223 */
+/* ------------------------------------------------- units, D-223 */
 
 async function units(path: string, offered: readonly unknown[], commit: boolean): Promise<string> {
   return recordUnitsTool.run({ path, units: offered, commit }, NO_CLIENT)
@@ -1089,7 +1089,7 @@ describe('an identity that converts', () => {
   })
 })
 
-/* --------------------------------------- links and aggregates, M19 U4b, D-224 */
+/* --------------------------------------- links and aggregates, D-224 */
 
 /**
  * The three formats D-210's case needs, declared through the tool that a
@@ -1156,7 +1156,7 @@ describe('a link, through the tools', () => {
   }
 
   /**
-   * **A link is read back as a name** (M22 U1, D-241).
+   * **A link is read back as a name** (D-241).
    *
    * Found against this project's own memory rather than against the kitchen:
    * `supersedes` printed `0c0af4de-6da3-4935-9201-54246964ddca` where a reader
@@ -1591,7 +1591,7 @@ describe('extend_format (M24 U3)', () => {
   })
 
   /**
-   * M29 U2, D-332: the order is the declaration's, so a conversation moves a
+   * D-332: the order is the declaration's, so a conversation moves a
    * column with the same tool that adds one — every column named once, and the
    * answer says when the rows are called by a different column afterwards.
    */
@@ -1629,7 +1629,7 @@ describe('extend_format (M24 U3)', () => {
 })
 
 /**
- * M38 U6, D-412: what both trials could only do in the app. A conversation
+ * D-412: what both trials could only do in the app. A conversation
  * renames, retypes and removes through the same `adoptFormat` the sheet saves
  * with — dry-run until `commit`, and refused, naming the rows, when the rows
  * would not fit.
@@ -2395,7 +2395,7 @@ describe('an aggregate over only the rows that match, through the tools (M24 U8,
       },
       NO_CLIENT,
     )
-    // Unique, so a line can name its recipe and ingredient (U5, D-256).
+    // Unique, so a line can name its recipe and ingredient (D-256).
     await extendFormatTool.run({ path, format: 'recipe', unique: ['name'], commit: true }, NO_CLIENT)
     await recordFormatRowsTool.run(
       {

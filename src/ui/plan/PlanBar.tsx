@@ -39,7 +39,7 @@ interface Piece {
   readonly bucketId?: string
   readonly name: string
   readonly amount: Money
-  /** What it got in the month under *Against*, when that is known (M31 U4). */
+  /** What it got in the month under *Against*, when that is known. */
   readonly got?: Money | undefined
 }
 
@@ -95,7 +95,7 @@ export function PlanBar({
   result: SplitResult
   colours: ReadonlyMap<string, string>
   /**
-   * **What each bucket got in the month under *Against*** (M31 U4), by bucket: the segment fills
+   * **What each bucket got in the month under *Against***, by bucket: the segment fills
    * from the left in its top line's colour up to it, and a bar at its right end says it went over.
    * It replaced the dashed tick of the last three months' average.
    */
@@ -109,7 +109,7 @@ export function PlanBar({
   tip?: { readonly text: string; readonly at: number } | undefined
   onTrade?: ((trade: Trade, at: number) => void) | undefined
   onCommit?: ((trade: Trade) => void) | undefined
-  /** Esc while a divider is held: the drag is dropped and nothing is written (M64 U9). */
+  /** Esc while a divider is held: the drag is dropped and nothing is written. */
   onCancel?: (() => void) | undefined
   onNudge?: ((trade: Trade) => void) | undefined
   snap: number
@@ -120,7 +120,7 @@ export function PlanBar({
   view?: PlanView
 }) {
   const say = useT()
-  // **The bar reads the way the page does** (M64 F1, D-631): in Hebrew its segments run from the
+  // **The bar reads the way the page does** (D-631): in Hebrew its segments run from the
   // right, so a drag is measured from the right edge and ← grows the bucket. The ring is a clock
   // face and stays one; it keeps `dir="ltr"`.
   const rtl = directionOf(useLanguage()) === 'rtl'
@@ -714,7 +714,7 @@ function titleOf(piece: Piece, say: Translate): string {
 }
 
 /**
- * **What a segment got, as a fill from its left** (M31 U4): up to the amount, and the whole of it
+ * **What a segment got, as a fill from its left**: up to the amount, and the whole of it
  * with a bar at the right end when it went over. No colour says over or under — spending over is
  * bad news and saving over is good, and the bar cannot tell which is which.
  */

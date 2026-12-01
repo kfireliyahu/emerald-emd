@@ -1,11 +1,11 @@
-/** The sheet's foot (M26 U2): the rows typed or pasted and not yet written, and the batches left and refused. Moved out of screens/FormatRows.tsx (M67 U9, DUP-29). */
+/** The sheet's foot: the rows typed or pasted and not yet written, and the batches left and refused. Moved out of screens/FormatRows.tsx (DUP-29). */
 
 import { type RowDraft } from '@/domain/format/rowDraft.ts'
 import { type FootRefusal } from '@/ui/formats/RowSheet.tsx'
 import { type Translate } from '@/i18n/current.ts'
 import { countKey } from '@/i18n/count.ts'
 
-/** One cell, or one row, of the foot that stops a write — and why (M55 U5, D-545). */
+/** One cell, or one row, of the foot that stops a write — and why (D-545). */
 export type FootProblem = FootRefusal & { readonly reason: string }
 
 /** " Two cells to put right, each said under it." — or nothing when every problem is a row's. */
@@ -20,7 +20,7 @@ export interface FootState {
   readonly drafts: readonly RowDraft[]
   readonly groups: readonly number[]
   readonly refusals: readonly FootProblem[]
-  /** The batches left and refused, by group, until they are written (M29 F2). */
+  /** The batches left and refused, by group, until they are written. */
   readonly held: readonly number[]
   /** Cells a paste had past the last column. */
   readonly dropped: number

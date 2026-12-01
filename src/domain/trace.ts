@@ -16,7 +16,7 @@
  * missing link with a name, and naming it is more use than a chart that quietly
  * omits it. `TraceEnd` is therefore a union with four ways to arrive and one to
  * stop, and the screen writes the sentence from the `kind` — the same division
- * `attention` draws (docs/f12).
+ * `attention` draws (docs/packs/ledger/f12).
  *
  * Pure, like everything in `src/domain/`: plain values in, plain values out.
  */

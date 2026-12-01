@@ -229,7 +229,7 @@ describe('the kinds', () => {
 })
 
 /**
- * **The recipe, in the units a recipe is actually written in** (U4c, D-225).
+ * **The recipe, in the units a recipe is actually written in** (D-225).
  *
  * This is what U4a, U4b and U4c were each a third of: lines measured in grams,
  * millilitres and eggs, totalled in grams, through facts that live on the
@@ -304,7 +304,7 @@ describe('a total over lines that are not in one unit', () => {
   })
 })
 
-/* --------------------------------------------- only the rows that match (U8) */
+/* --------------------------------------------- only the rows that match */
 
 describe('an aggregate over only the rows that match (M24 U8, D-260)', () => {
   const OUTFLOWS = aggregate(

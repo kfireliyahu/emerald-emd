@@ -1,4 +1,4 @@
-/** **Wealth's words in English** — net worth, funds, goals and debts (M64 U10, D-622). The source `../he/wealth.ts` translates. */
+/** **Wealth's words in English** — net worth, funds, goals and debts (D-622). The source `../he/wealth.ts` translates. */
 export const wealth = {
   /** Words every Wealth screen says. */
   common: {
@@ -14,7 +14,7 @@ export const wealth = {
     waiting: 'Waiting on you',
     listSeparator: ', ',
   },
-  /** A fund's reading, typed off its report (M64 F3, D-629). */
+  /** A fund's reading, typed off its report (D-629). */
   reading: {
     add: 'Add reading',
     save: 'Save',
@@ -61,7 +61,7 @@ export const wealth = {
       DUPLICATE_DATE: 'This fund already has a reading on that date.',
     },
   },
-  /** A fund account, added or edited (M64 F3, D-629). */
+  /** A fund account, added or edited (D-629). */
   fundForm: {
     add: 'Add fund',
     addTitle: 'Add a fund',
@@ -119,7 +119,7 @@ export const wealth = {
     beneficiariesHint: 'Rarely updated after a marriage or a child',
     notes: 'Notes',
   },
-  /** A goal's movement, recorded by hand (M64 F3, D-629). */
+  /** A goal's movement, recorded by hand (D-629). */
   movementForm: {
     addTitle: 'Record a movement',
     editTitle: 'Edit a movement',
@@ -177,7 +177,7 @@ export const wealth = {
       WITHDRAWAL_EXCEEDS_BALANCE: 'That is more than the goal has recorded, which leaves it negative. It saves anyway: your records may be missing a deposit.',
     },
   },
-  /** A debt, added or edited, and a payment against one (M64 F3, D-629). */
+  /** A debt, added or edited, and a payment against one (D-629). */
   debtForm: {
     add: 'Add debt',
     addTitle: 'Add a debt',
@@ -235,7 +235,7 @@ export const wealth = {
       TRACKING_SHARED_WITH_FIXED_EXPENSE: 'A bill watches the same thing, so this debt is left out of the plan’s total: that money is already taken off once.',
     },
   },
-  /** A payment against a debt, entered by hand (M64 F3, D-629). */
+  /** A payment against a debt, entered by hand (D-629). */
   paymentForm: {
     add: 'Record it',
     addTitle: 'Record a payment',
@@ -266,7 +266,7 @@ export const wealth = {
       EXCEEDS_OUTSTANDING: 'This is more than what is left. That is allowed: the debt shows as overpaid, and you are offered the chance to close it.',
     },
   },
-  /** A goal, added or edited (M64 F3, D-629). */
+  /** A goal, added or edited (D-629). */
   goalForm: {
     add: 'Add goal',
     addTitle: 'Add a goal',
@@ -622,7 +622,7 @@ export const wealth = {
       close: 'Close this goal',
       closeWhy: 'History is kept; nothing more goes in',
       closeAsks: 'Asks whether its money was spent',
-      /** Closing a goal that still holds money asks, at Close, whether it was spent (M64 F72). */
+      /** Closing a goal that still holds money asks, at Close, whether it was spent. */
       spentQuestion: 'Was the {amount} in {name} spent?',
       spentWhy: 'Spent, it is taken out of the goal and no longer kept for it. Not spent, it stays held.',
       spent: 'Spent: take it out and close',
@@ -636,7 +636,7 @@ export const wealth = {
     },
     closed: 'Closed',
     reopen: 'Reopen',
-    /** What a close says it did, with its Undo, where it was done (M64 F72). */
+    /** What a close says it did, with its Undo, where it was done. */
     closedNote: {
       spent: '{name} closed, and {amount} taken out as spent.',
       kept: '{name} closed. Its {amount} stays held.',
@@ -758,7 +758,7 @@ export const wealth = {
     splitOn: 'Offer them again',
     closed: 'Closed',
   },
-  /** M64 F43: purchases split into payments, offered as debts (`SplitPurchases.tsx`). */
+  /** purchases split into payments, offered as debts (`SplitPurchases.tsx`). */
   splitPurchases: {
     heading: { one: 'A purchase you are still paying for', other: '{count} purchases you are still paying for' },
     offer: 'Offer purchases split into more than {choice} payments',
@@ -772,7 +772,7 @@ export const wealth = {
     track: 'Track it as a debt',
     decline: 'Not a debt',
   },
-  /** One debt opened: what is left, when it runs out, and the payments it is a subtraction of (M64 F26). */
+  /** One debt opened: what is left, when it runs out, and the payments it is a subtraction of. */
   debtDetail: {
     noDocument: 'Open a document to see a debt.',
     missing: 'That debt is not in this document.',
@@ -827,14 +827,14 @@ export const wealth = {
     twoCurrencies: 'two currencies',
     offBalance: '{amount} off the balance',
   },
-  /** One fund opened: its balance, its return, whether its deposits arrived and what its fee costs (M64 F26). */
+  /** One fund opened: its balance, its return, whether its deposits arrived and what its fee costs. */
   fundDetail: {
     noDocument: 'Open a document to see a fund.',
     missing: 'No such fund — it may have been deleted.',
     closePane: 'Close this pane',
     readReport: 'Read a fund report',
     close: 'Close',
-    /** The fund's answer, first (M64 F60): its worth, its deposits, its fee. */
+    /** The fund's answer, first: its worth, its deposits, its fee. */
     answer: {
       worth: '{name} is worth {balance} as of {month}.',
       noWorth: '{name} has no reading yet, so what it is worth is not known.',
@@ -962,7 +962,7 @@ export const wealth = {
       actions: 'Actions',
     },
   },
-  /** What reached each fund against what the paychecks say was due, on Funds (M64 F26). */
+  /** What reached each fund against what the paychecks say was due, on Funds. */
   depositCheck: {
     noDocument: 'Open a document to check what reached your funds.',
     unaccounted: 'Unaccounted for',
@@ -1000,7 +1000,7 @@ export const wealth = {
       noPayslips: 'The fund reports {amount} arriving between {from} and {to}, and there are no paychecks covering those months to compare it against.',
     },
   },
-  /** What the difference between two fees is worth over the years a fund is held (M64 F26). */
+  /** What the difference between two fees is worth over the years a fund is held. */
   feeImpact: {
     noDocument: 'Open a document to see what a fund’s fees cost.',
     noFunds: 'No funds yet. {link} with its management fee, and this screen will show what that fee costs over the years you hold it.',
@@ -1066,7 +1066,7 @@ export const wealth = {
     },
     bar: '{reached} against {could}',
   },
-  /** One goal opened: where its money is, how its balance is made, and its deposits (M64 F26). */
+  /** One goal opened: where its money is, how its balance is made, and its deposits. */
   goalDetail: {
     missing: 'That goal is not in this document.',
     close: 'Close',
@@ -1075,7 +1075,7 @@ export const wealth = {
     mixed: 'Its deposits are in more than one currency, and nothing in this document knows a rate between them — so its balance is not one figure.',
     target: 'Target {amount}',
     targetBy: 'Target {amount} by {month}',
-    /** The goal's standing, first (M64 F60): what is left to save, and whether it lands on time. */
+    /** The goal's standing, first: what is left to save, and whether it lands on time. */
     answer: {
       onTime: '{left} left to save. At {monthly} a month it lands {month}, on time.',
       late: {
@@ -1156,7 +1156,7 @@ export const wealth = {
     closeGoal: 'Close goal',
     spentNote: 'Spent on {goal}',
   },
-  /** *Where is the money?* — the goal form's picker of a holding, or a new place (M64 F26). */
+  /** *Where is the money?* — the goal form's picker of a holding, or a new place. */
   where: {
     followedBy: '{goal} follows it',
     recorded: '{amount} recorded',
@@ -1181,7 +1181,7 @@ export const wealth = {
     use: 'Use it',
     nothingUntil: 'Nothing is written until {save}. Cancel the goal and no empty place is left behind.',
   },
-  /** What a holding's rows put in, against the cost a reading printed (M64 F26). */
+  /** What a holding's rows put in, against the cost a reading printed. */
   costBasis: {
     matches: 'Matches its cost',
     off: 'Off its cost',
@@ -1192,7 +1192,7 @@ export const wealth = {
     proved: ', what the statement says it cost.',
     why: '. {reason}',
   },
-  /** The deposits a fund's report lists, read off it, beside the page (M64 F26). */
+  /** The deposits a fund's report lists, read off it, beside the page. */
   depositRows: {
     title: 'The deposits this report lists ({count})',
     for: 'For',
@@ -1216,7 +1216,7 @@ export const wealth = {
     monthEdit:
       'The month in the first column is checked by nothing on the page, and it is what every later deposit check is keyed on. Read it against the report, and type over whatever is wrong.',
   },
-  /** A net-worth row opened: what an account or a place holds, its statement, and its merge and rename (M64 F26). */
+  /** A net-worth row opened: what an account or a place holds, its statement, and its merge and rename. */
   opened: {
     archiveHolding: 'Archive this holding',
     unarchiveHolding: 'Unarchive this holding',
@@ -1297,7 +1297,7 @@ export const wealth = {
     readSince: 'read {day}, and what moved since',
     growth: '{read} · {amount} growth',
   },
-  /** Why a holding's check could not run: the domain's code, said here (M64 F38). `OTHER` is the engine's own reason. */
+  /** Why a holding's check could not run: the domain's code, said here. `OTHER` is the engine's own reason. */
   unchecked: {
     NO_COST_RECORDED: 'No reading of what it cost has been recorded yet.',
     NO_COST_PRINTED: 'The reading printed no cost.',
@@ -1314,13 +1314,13 @@ export const wealth = {
     NO_ACCOUNT_ROWS: 'Its account has no rows to run a balance over.',
     CASH_HAS_NONE: 'Cash has no quantity, cost or price.',
   },
-  /** The detail pane's frame, beside a Wealth list (M64 F38). */
+  /** The detail pane's frame, beside a Wealth list. */
   pane: {
     close: 'Close',
     closeTitle: 'Close this pane',
     details: 'Details',
   },
-  /** A debt's line and a fund's balance chart (M64 F38). */
+  /** A debt's line and a fund's balance chart. */
   charts: {
     owed: 'Owed, from {from} on {fromDay} to {to} on {toDay}',
     balance: 'Balance from {from} on {fromDay} to {to} on {toDay}, with deposits and investment gains shown separately',
@@ -1331,13 +1331,13 @@ export const wealth = {
       other: '{count} periods are not drawn: nothing says what was paid into them',
     },
   },
-  /** When a holding was last counted, as its row says it (M64 F38). */
+  /** When a holding was last counted, as its row says it. */
   checked: {
     never: 'never checked',
     on: 'checked {day}',
     ago: { one: 'checked {day} — {count} month ago', other: 'checked {day} — {count} months ago' },
   },
-  /** A holding's readings, newest first, each with what it proves (M64 F38). */
+  /** A holding's readings, newest first, each with what it proves. */
   holdingReadings: {
     title: 'What the statements say it is worth',
     empty: 'No reading yet, so it counts at what went in. A statement’s worth, cost and quantity go here, read by a conversation or typed below.',
@@ -1357,7 +1357,7 @@ export const wealth = {
     badQuantity: 'Type the quantity as a number, or leave it empty.',
     notSaved: 'That reading could not be saved.',
     notRemoved: 'That reading could not be removed.',
-    /** Why a reading was refused, by its code (M64 F48). */
+    /** Why a reading was refused, by its code. */
     refused: {
       NO_HOLDING: 'That holding no longer exists.',
       VALUE_NOT_KEPT: 'That worth is too large a figure to keep.',
@@ -1375,13 +1375,13 @@ export const wealth = {
     apart: 'Printed {printed}; the rows are {difference} apart.',
     rowsSay: 'Printed {printed}; the rows say {ours}.',
   },
-  /** A fund's report reader, in a stack of reports (M64 F38). */
+  /** A fund's report reader, in a stack of reports. */
   reportIntake: {
     fundReport: 'Fund report',
     saveNext: 'Save and read the next',
     backReports: 'Back to the reports',
   },
-  /** One holding, made or edited from a net-worth row (M64 F38). */
+  /** One holding, made or edited from a net-worth row. */
   holdingForm: {
     addTitle: 'Add a holding',
     editTitle: 'Edit holding',
@@ -1401,7 +1401,7 @@ export const wealth = {
       FEE_OUT_OF_RANGE: 'A fee over 20% a year is almost certainly a typo',
     },
   },
-  /** One place money sits, made or edited from a net-worth row (M64 F38). */
+  /** One place money sits, made or edited from a net-worth row. */
   placeForm: {
     addTitle: 'Add a place',
     editTitle: 'Edit place',

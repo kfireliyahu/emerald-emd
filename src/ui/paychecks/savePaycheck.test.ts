@@ -1,5 +1,5 @@
 /**
- * Writing a batch of slips (M28 U3): every ticked slip a paycheck, and a reader
+ * Writing a batch of slips: every ticked slip a paycheck, and a reader
  * the batch worked out stored once — and only off a slip that reconciled.
  */
 

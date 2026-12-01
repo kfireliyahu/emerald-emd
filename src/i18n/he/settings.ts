@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Settings' words, in Hebrew** (M60 U1; its screens M60 U5, D-590), from the glossary (M60 U2). */
+/** **Settings' words, in Hebrew** (its screens D-590), from the glossary. */
 export const settings: Translation<'settings'> = {
   language: {
     answer: 'שפת המילים של האפליקציה במחשב הזה: {language}.',

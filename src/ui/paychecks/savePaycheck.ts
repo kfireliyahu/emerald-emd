@@ -64,7 +64,7 @@ export function savePaycheckDraft(
   syncPayroll(database, now)
 }
 
-/** One slip of a batch, as Write receives it (M28 U3). */
+/** One slip of a batch, as Write receives it. */
 interface BatchWrite {
   readonly slip: BatchSlip
   readonly draft: PaycheckDraft

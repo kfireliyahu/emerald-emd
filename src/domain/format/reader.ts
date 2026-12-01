@@ -1,5 +1,5 @@
 /**
- * **A reader: how one file layout is read onto one format** — M26 U5.
+ * **A reader: how one file layout is read onto one format**.
  *
  * *"What are reading formats? Aren't they just formats?"* They are not, and the
  * shared word was the fault (D-284). A **format** is a kind of thing; a
@@ -27,7 +27,7 @@
  * **close** reader — most of the header shared, not all — is never used: it is
  * named, so the screen can say plainly that it does not fit and offer a new one.
  *
- * ## A column that moved is followed by its name (M26 F1)
+ * ## A column that moved is followed by its name
  *
  * A signature is sorted, so a file whose columns were reordered has the same
  * one — and until F1 it fitted, and every binding read the column that now sat
@@ -65,7 +65,7 @@ export interface Reader {
    * moved column be followed. Absent for a reading made before M26 F1.
    */
   readonly headerCells?: readonly string[] | undefined
-  /** The name a person gave it (M26 F1), when they gave one. */
+  /** The name a person gave it, when they gave one. */
   readonly name?: string | undefined
   /** The files it has read, newest first, by name. */
   readonly files: readonly string[]
@@ -125,7 +125,7 @@ export type CloseWhy = 'HEADER' | 'OUTGROWN' | 'MOVED' | 'UNORDERED'
  */
 export function readersOf(
   readings: readonly AcceptedReading[],
-  /** The names people gave, by signature (M26 F1). */
+  /** The names people gave, by signature. */
   names: ReadonlyMap<string, string> = new Map(),
 ): readonly Reader[] {
   const sorted = [...readings].sort((a, b) => b.readAt - a.readAt)
@@ -204,7 +204,7 @@ type Placed =
 
 /**
  * The reader's reading, with every position it reads followed to where that
- * column's header is in this file (M26 F1).
+ * column's header is in this file.
  *
  * A position whose header cell is the same here stays. One that is not is
  * followed by name, and only when the name is one column's in the reader's
@@ -275,7 +275,7 @@ function problemsOf(
   )
 }
 
-/** Why a reader that nearly fitted was not used, in a sentence (M26 F1). */
+/** Why a reader that nearly fitted was not used, in a sentence. */
 export function closeSentence(why: CloseWhy): string {
   switch (why) {
     case 'HEADER':
@@ -295,7 +295,7 @@ export function closeSentence(why: CloseWhy): string {
  *
  * The file a person exported is the thing they recognise — *"card-2026-08.xlsx"*
  * says which layout this is better than any label the app could make up — so
- * that is the name until somebody gives another (M26 F1).
+ * that is the name until somebody gives another.
  */
 export function readerName(reader: Reader): string {
   return reader.name ?? reader.files[0] ?? 'a file'

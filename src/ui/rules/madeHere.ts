@@ -5,7 +5,7 @@ import type { CategoryRule } from '@/domain/model/rules.ts'
 import { asRule, draftProblems, type RuleDraft } from '@/domain/ruleEditing.ts'
 
 /*
- * **A rule made where it was asked for** (M64 F15, D-634): the write and the
+ * **A rule made where it was asked for** (D-634): the write and the
  * hand-over behind `RuleFromHere.tsx`, kept apart from React so they are tested
  * without a screen.
  */

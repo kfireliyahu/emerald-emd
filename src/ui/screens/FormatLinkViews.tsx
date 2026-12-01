@@ -46,7 +46,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A format's roadmap, as a screen** — M27 U4, D-302. Read on every revision
+ * **A format's roadmap, as a screen** — D-302. Read on every revision
  * and kept nowhere, so whatever wrote to the document last is what it draws.
  * A format that cannot have one (no number, or nothing naming it) goes back to
  * its sheet, as a board asked of a format with no enum does.
@@ -134,7 +134,7 @@ export function FormatRoadmap() {
         columns={columns}
         onColumns={setColumns}
         titled={false}
-        // **What it folds is filtered in the views' strip** (M64 F17, D-632),
+        // **What it folds is filtered in the views' strip** (D-632),
         // off the title row, where its field had no room to say its name.
         filters={foldsOf(shape).map((fold) => (
           <ColumnFilter
@@ -164,7 +164,7 @@ function foldedFormats(db: Database, declaration: FormatDeclaration, declaration
 }
 
 /**
- * **What is ready, as a screen** — M27 U5, D-303. A format that declares no
+ * **What is ready, as a screen** — D-303. A format that declares no
  * ready view goes back to its sheet, as a roadmap asked of one that cannot
  * have one does.
  */
@@ -218,8 +218,8 @@ export function FormatReady() {
 }
 
 /**
- * **A row's page is its entry now** — M35 U2, D-401. `page/:id` was the page
- * (M27 U4, D-302), a read-only view beside the entry; the two are one view, and
+ * **A row's page is its entry now** — D-401. `page/:id` was the page (D-302),
+ * a read-only view beside the entry; the two are one view, and
  * the route stays only so a link kept anywhere still lands.
  */
 export function FormatPage() {
@@ -230,7 +230,7 @@ export function FormatPage() {
 
 /**
  * How many rows the filter keeps of how many there are — `countRows` with the
- * query the view drew from, as the table's band counts them (M44 U6).
+ * query the view drew from, as the table's band counts them.
  */
 function counted(
   db: Parameters<typeof countRows>[0],
@@ -243,7 +243,7 @@ function counted(
 }
 
 /**
- * **The table's two filters, on the roadmap and the ready list too** (M44 U7):
+ * **The table's two filters, on the roadmap and the ready list too**:
  * a column held to a value, and the search, both written into the address.
  * The search replaces the entry it types into, so Back is not a keystroke.
  */
@@ -277,7 +277,7 @@ function Filtering({
   )
 }
 
-/** *← Dashboard*, first in the band, when a dashboard's block opened the view (M53 U7). */
+/** *← Dashboard*, first in the band, when a dashboard's block opened the view. */
 function back(
   fromDashboard: string | undefined,
   navigate: ReturnType<typeof useNavigate>,
@@ -307,7 +307,7 @@ function Frame({
 }: {
   declaration: FormatDeclaration
   on: 'roadmap' | 'ready'
-  /** The view's answer to its question, said first (M64 U14, D-626). */
+  /** The view's answer to its question, said first (D-626). */
   answer: string
   /** What the answer counts by, on its hover: what *ready* means. */
   answerTitle?: string | undefined
@@ -324,11 +324,11 @@ function Frame({
   const t = useT()
   const readOnly = useContext(ReadOnly)
   const every = useSavedViews(declaration.name)
-  // An input view adds rows rather than showing them, so it is no tab (M55 U3, D-535).
+  // An input view adds rows rather than showing them, so it is no tab (D-535).
   const saved = every.filter((each) => each.kind !== INPUT_KIND)
   const savedHere = saving?.current
   const format = declaration.name
-  // **The format's one Add, on every view of it** (M64 F17, D-632): behind the
+  // **The format's one Add, on every view of it** (D-632): behind the
   // table's refusal (a pack's format, a copy nothing is saved from), opening
   // what the table's opens: the default input view, or a new entry.
   const locked = rowWriteRefusalOnScreen(Format.of(declaration)) ?? readOnly
@@ -348,7 +348,7 @@ function Frame({
   ]
   return (
     <div className="fc-view-enter flex h-full flex-col">
-      {/* **The answer first** (M64 U14, D-626): the format's title, as on its
+      {/* **The answer first** (D-626): the format's title, as on its
           table, then what the view answers in one sentence at the lede step. */}
       <header className="flex shrink-0 flex-col gap-1.5 px-6 pt-5 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">

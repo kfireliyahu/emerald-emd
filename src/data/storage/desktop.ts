@@ -74,23 +74,23 @@ export function shellWindow(): EmeraldWindow | undefined {
   return shellBridge()?.window
 }
 
-/** The app's own About (M45 F3, D-457). `undefined` outside the shell, and in a shell older than it. */
+/** The app's own About (D-457). `undefined` outside the shell, and in a shell older than it. */
 export function shellApp(): EmeraldApp | undefined {
   return shellBridge()?.app
 }
 
-/** A `file` cell's opener (M37 U6). `undefined` outside the shell, and in a shell older than it. */
+/** A `file` cell's opener. `undefined` outside the shell, and in a shell older than it. */
 export function shellFiles(): EmeraldFiles | undefined {
   return shellBridge()?.files
 }
 
-/** Updates, if you turn them on (M42 U8). `undefined` outside the shell, and in a shell older than it. */
+/** Updates, if you turn them on. `undefined` outside the shell, and in a shell older than it. */
 export function shellUpdates(): EmeraldUpdates | undefined {
   return shellBridge()?.updates
 }
 
 /**
- * A document's saved exports, written from Settings › Export (M63 U4, D-605).
+ * A document's saved exports, written from Settings › Export (D-605).
  * `undefined` outside the shell — the browser build shows no such section — and
  * in a shell older than it.
  */

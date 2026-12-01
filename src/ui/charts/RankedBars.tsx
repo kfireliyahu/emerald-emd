@@ -18,16 +18,16 @@ export interface RankedRow {
   readonly note?: string | undefined
   /** A tour's anchor on the row (`went-cat:groceries`), for the demo's tours. */
   readonly tour?: string | undefined
-  /** The months behind the row, as a `Sparkline` at the end of its name: how it moved (Year, M64 U11). */
+  /** The months behind the row, as a `Sparkline` at the end of its name: how it moved (Year). */
   readonly trend?: readonly (number | undefined)[] | undefined
 }
 
 /**
- * **Ranked bars** (M64 U4, D-615): a part of a whole read as a ranked list —
+ * **Ranked bars** (D-615): a part of a whole read as a ranked list —
  * where it went. Rows are 40px: the name with its category's dot, an ink bar
  * as long as its share of the largest (data end rounded, baseline square), the
  * amount at the end. Past `limit`, the rest fold into one quiet line that
- * grows them in place, never in the side panel (D-617, M64 F13: *"More"
+ * grows them in place, never in the side panel (D-617: *"More"
  * expands in place*), with *Fewer* under them to fold them again; the rows it
  * grows open as the others do. A negative row (refunds past what was
  * spent) draws its length on the quiet track and keeps its minus sign.

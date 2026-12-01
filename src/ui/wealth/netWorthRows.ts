@@ -14,7 +14,7 @@ import type { FundType } from '@/domain/model/funds.ts'
 import type { NetWorth } from '@/domain/netWorth.ts'
 import type { MoneyMapFund, PlaceBalance } from '@/domain/savings.ts'
 
-/** The table's groups, in its order (`docs/mockups/m36-u08/net-worth.html`). */
+/** The table's groups, in its order. */
 export const NET_WORTH_GROUPS = ['BANK', 'HOLDINGS', 'BY_HAND', 'FUNDS', 'OWED'] as const
 export type NetWorthGroup = (typeof NET_WORTH_GROUPS)[number]
 
@@ -82,7 +82,7 @@ function reachOf(place: PlaceBalance | undefined): Reach {
 }
 
 /**
- * **Net worth as one table** (M36 U08): one row per account or place, then the
+ * **Net worth as one table**: one row per account or place, then the
  * funds and the debts, so the rows add up to `netWorth` with nothing outside them.
  *
  * - **An account is one row.** A bank or cash account's row is its place on the

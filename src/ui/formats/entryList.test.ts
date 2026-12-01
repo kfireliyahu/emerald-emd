@@ -1,5 +1,5 @@
 /**
- * **The entry's list is `format_rows`** — M37 U2b (D-475 2B; parity, D-227).
+ * **The entry's list is `format_rows`** (D-475 2B; parity, D-227).
  *
  * On a synthetic document of two formats and hundreds of entries, the rows the
  * list beside an entry holds are the rows `format_rows` answers for the same
@@ -113,7 +113,7 @@ describe('the list beside an entry (M37 U2b)', () => {
       '?state=reading',
       '?state=read&search=7',
       '?search=Author 03',
-      // Several, turned round, and empty (M37 U3, D-476).
+      // Several, turned round, and empty (D-476).
       '?state=reading,read',
       '?state!=reading',
       '?finished=',
@@ -131,7 +131,7 @@ describe('the list beside an entry (M37 U2b)', () => {
   })
 
   /**
-   * **The pager walks the table's sort** (M42 F14): the sort rides in the
+   * **The pager walks the table's sort**: the sort rides in the
    * address beside the filter, so the entry page, drawn afresh on its own
    * route, reads the order the table was in — and pages through what
    * `format_rows` answers for the same `order` and `descending`.

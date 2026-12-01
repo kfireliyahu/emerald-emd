@@ -11,7 +11,7 @@ import { FORMATS_PATH, railSections } from '@/ui/nav.ts'
 import { formatsByPack, keepsLedger, keptPacks, packRails, showingOf } from './packs.ts'
 
 /**
- * Which packs are showing — M25 U8, which took M20 U0's switch away (D-228).
+ * Which packs are showing — which took M20 U0's switch away (D-228).
  *
  * The rail follows the open document, and nothing else: no flag on the
  * machine, nothing written into the file to say it.
@@ -28,7 +28,7 @@ describe('the ledger at the front door', () => {
 })
 
 /**
- * **A pack's formats sit under the pack, and a person's own first** — M33 F3.
+ * **A pack's formats sit under the pack, and a person's own first**.
  * 2026-10-07: *"so user would be able to find his own easily"*.
  */
 describe('whose each format is', () => {

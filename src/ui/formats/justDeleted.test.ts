@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UNDO_FOR_MS, useJustDeleted, type JustDeleted } from './justDeleted.ts'
 
 /**
- * **A delete deletes, with an Undo** (M64 U13, D-625, after D-617): the rows
+ * **A delete deletes, with an Undo** (D-625, after D-617): the rows
  * just deleted are a stack, so a second delete never makes the first one
  * permanent, and the engine's screens never ask at the foot of the screen.
  */

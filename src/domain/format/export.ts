@@ -1,5 +1,5 @@
 /**
- * **A format's rows, as a JSON file somebody else's build reads** (M63 U1, D-601).
+ * **A format's rows, as a JSON file somebody else's build reads** (D-601).
  *
  * Rows left a document only through a model, so a project wrote its own script
  * to open a `.emd`'s tables and could not have read one stored as text. This is
@@ -23,7 +23,7 @@
  * - a **link** its row's label, or another column of the linked format when
  *   asked; a row **elsewhere** the name it holds;
  * - an **empty column left out**, and a computed one only when named;
- * - a **child format's rows folded in** (M63 U2): the rows whose link points at
+ * - a **child format's rows folded in**: the rows whose link points at
  *   this one, as an array under a key of their own, each shaped the same way
  *   with its link back left out — `[]` when it has none, so every object has
  *   the same keys. One level only.
@@ -116,14 +116,14 @@ export interface ExportShape {
   readonly computed?: ReadonlyMap<string, ReadonlyMap<string, ComputedValue>>
   /** The row's id as the first key, `id`. Off unless asked. */
   readonly ids?: boolean
-  /** A column held back whatever `columns` says: a child's link back to the row it is folded into (M63 U2). */
+  /** A column held back whatever `columns` says: a child's link back to the row it is folded into. */
   readonly omit?: string
-  /** Child formats folded into each row, after its own columns, in the order asked (M63 U2). */
+  /** Child formats folded into each row, after its own columns, in the order asked. */
   readonly nested?: readonly NestedShape[]
 }
 
 /**
- * **One child format folded into its parent's rows** (M63 U2) — the key it goes
+ * **One child format folded into its parent's rows** — the key it goes
  * out under, the shape each child row takes (its link back as `omit`, and no
  * `nested` of its own: one level only), and each parent's children by the
  * parent's id, already in the order asked.
@@ -241,7 +241,7 @@ export function exportText(value: JsonValue): string {
   return `${spelled(value, '')}\n`
 }
 
-// --- what one export asks (M63 U1-U3) -----------------------------------------
+// --- what one export asks -----------------------------------------
 
 /** What one export asks of a document — the command line's flags and the tool's arguments alike. */
 export interface ExportAsk {
@@ -255,12 +255,12 @@ export interface ExportAsk {
   /** A link column to the column of the linked format it goes out as, instead of the row's label. */
   readonly link?: Readonly<Record<string, string>>
   readonly ids?: boolean
-  /** Child formats folded into each row (M63 U2), in the order their keys go out. */
+  /** Child formats folded into each row, in the order their keys go out. */
   readonly nest?: readonly NestAsk[]
 }
 
 /**
- * **One child format to fold in** (M63 U2): its rows whose link points at an
+ * **One child format to fold in**: its rows whose link points at an
  * exported row, as an array under `as`. `format` is the child's name, or
  * `child.link` when it links to the parent's format through more than one
  * column. Its other links go out as their rows' labels, and `ids` is the
@@ -284,7 +284,7 @@ export const NEST_ONE_LEVEL = (format: string): string =>
 export const NEST_FORM = '<child>[.<link>] [as=<key>] [order=<column>] [descending] [columns=a,b]'
 
 /**
- * **One nest, as a person types it** (M63 U2), here so the renderer reads a saved export's nests too (M63 U3): the child format — `keyword`, or
+ * **One nest, as a person types it**, here so the renderer reads a saved export's nests too: the child format — `keyword`, or
  * `keyword.card` to say which link — then any of `as=`, `order=`, `descending`
  * and `columns=a,b`, separated by spaces. The command line's `--nest` takes it,
  * the tool takes it in place of an object, and a saved export holds one per line.

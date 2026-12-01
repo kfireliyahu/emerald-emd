@@ -7,7 +7,7 @@ import { PanelEdge } from '@/ui/components/PanelEdge.tsx'
 import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
- * **Detail opens beside the page** (M64 U4, D-614 from A, D-615): a figure's
+ * **Detail opens beside the page** (D-614 from A, D-615): a figure's
  * breakdown or a category's rows in a panel at the inline end, so the screen
  * it came from stays where it was. Wide enough (1360px and over) it is a
  * column of the page's own grid that grows its room; narrower, it floats over
@@ -18,7 +18,7 @@ import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/use
  * not a close*). A screen keeps what is open in its own state, so a panel can
  * stay open while the month it explains pages.
  *
- * **Its width is the reader's** (M64 F69, D-644): the inner edge is a handle
+ * **Its width is the reader's** (D-644): the inner edge is a handle
  * (`PanelEdge`) that drags, steps with the arrow keys and goes back to 420px on
  * a double-click; the width is remembered for every side panel, across
  * restarts, on this machine — between a floor where a form still works and a
@@ -44,7 +44,7 @@ export function SidePanel({
   useEffect(() => {
     opener.current = document.activeElement
     close.current?.focus({ preventScroll: true })
-    // **Focus goes back to what opened what is shown now** (M64 F2): a panel
+    // **Focus goes back to what opened what is shown now**: a panel
     // replaced by another stays mounted, so the opener is the last thing
     // outside it that had the focus, not only the first.
     const outside = (event: FocusEvent): void => {
@@ -61,7 +61,7 @@ export function SidePanel({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
-      // **Esc in a field leaves the field first** (M64 F2), the way a desktop
+      // **Esc in a field leaves the field first**, the way a desktop
       // app's does: the panel keeps what was typed and the focus, and the
       // next Esc closes it.
       const at = document.activeElement

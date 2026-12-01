@@ -1,5 +1,5 @@
 /**
- * **How a state looks** — M27 U8, D-306.
+ * **How a state looks** — D-306.
  *
  * Four tones, and they are presentation and nothing else: a dot, a chip, a
  * segment of a bar and a card's edge read one, and no rule, count or view

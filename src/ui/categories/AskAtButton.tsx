@@ -5,8 +5,8 @@ import { Button } from '@/ui/components/Button.tsx'
 import { useAnchoredPopover } from '@/ui/components/useDismiss.ts'
 
 /**
- * **A question that cannot be undone, asked at the button that asked it**
- * (M64 U11, D-617): Categories' Merge into… and a Delete of a category still in
+ * **A question that cannot be undone, asked at the button that asked it** (D-617):
+ * Categories' Merge into… and a Delete of a category still in
  * use, each of which moves rows for good. The question is a popover anchored to
  * its button, naming the thing — *Merge Groceries into…* — with the one choice
  * it needs (where the rows go) and its verb, never a bar at the foot of the

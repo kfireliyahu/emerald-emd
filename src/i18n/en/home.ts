@@ -1,4 +1,4 @@
-/** **Home's words, with its Year tab and the Getting started line, in English** (M60 U4, D-589). The source `../he/home.ts` translates. */
+/** **Home's words, with its Year tab and the Getting started line, in English** (D-589). The source `../he/home.ts` translates. */
 export const home = {
   /** The four flows and left over: a figure's label, a table's column, a chart's key. */
   flows: {

@@ -1,5 +1,5 @@
 /**
- * **A link found by a date** (M29 F8, D-350).
+ * **A link found by a date** (D-350).
  *
  * *A day worked is paid by the paycheck of its month.* A link column may say
  * how it is filled: `found by date in period` — this row's `date` falls in the

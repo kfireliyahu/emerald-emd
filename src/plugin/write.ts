@@ -52,7 +52,7 @@ export { LOCK_STALE_MS, lockPathFor } from './store.ts'
 
 /**
  * Put the document back through the call's store, **in the shape the file
- * already was** (D-246), given the version it was opened at (M57 U1).
+ * already was** (D-246), given the version it was opened at.
  *
  * The local store replaces the file atomically — a temp file renamed over it —
  * and the whole reason is that the alternative has a window in which a crash
@@ -100,14 +100,14 @@ async function putBack(
  */
 export async function createDocumentFile(
   path: string,
-  /** The packs it starts with, in the order they are kept (M38 U7, D-405). */
+  /** The packs it starts with, in the order they are kept (D-405). */
   packs: readonly PackDescription[],
   /**
    * How the new file is stored (D-246): SQLite bytes unless asked. `emerald-mcp init` asks for
-   * text when the document goes inside the repository, so it is committed and diffs (M50 U1).
+   * text when the document goes inside the repository, so it is committed and diffs.
    */
   encoding: DocumentEncoding = 'sqlite',
-  /** The language a pack's seeded names are in — the ledger's categories (M60 U6, D-587). */
+  /** The language a pack's seeded names are in — the ledger's categories (D-587). */
   language: Language = 'en',
 ): Promise<Result<number, DocumentProblem>> {
   const db = await createDatabase()
@@ -161,7 +161,7 @@ export async function createDocumentFile(
  * is the thing that should be visible in a diff** (D-094). A reviewer can tell
  * whether a tool writes by which helper it calls, without reading its body.
  *
- * **The pack is installed before the work, under the lock** (M36 U02, D-378):
+ * **The pack is installed before the work, under the lock** (D-378):
  * the open brings the document up to what this build declares, and the save
  * writes that with the change. So a document made before the latest pack
  * change takes a write with no app open, and the work never meets an older
@@ -186,11 +186,11 @@ function writeThrough(
   work: (document: Document) => string,
   options: { readonly afterGate?: (document: Document) => Promise<void> },
 ): Promise<Written> {
-  // **One writer at a time, from read to rename** (M27 U6). Without it two
+  // **One writer at a time, from read to rename**. Without it two
   // plugin processes each read the file, each change their copy, and the
   // second rename silently undoes the first — and a conditional write (`expect`)
   // would tell both sessions the unit was theirs. The local store holds the lock
-  // beside the file; a store whose write is conditional refuses instead (M57 U1).
+  // beside the file; a store whose write is conditional refuses instead.
   const store = documentStore()
   return store.exclusive(path, () => writeHeld(store, path, work, options))
 }
@@ -218,7 +218,7 @@ async function writeHeld(
     // is still the bytes on disk that get copied, since nothing is saved until
     // the mutation returns.
     await options.afterGate?.(document)
-    // A bank account's own cash is made with the account (M36 U08), so nothing
+    // A bank account's own cash is made with the account, so nothing
     // is held to after the work any more.
     const { value: answer, marked } = collecting(() => inTransaction(document.db, () => work(document)))
     // The work's answer is said only when the store took it: a refused write
@@ -231,7 +231,7 @@ async function writeHeld(
     }
     return { text: answer, written: true }
   } catch (error) {
-    // Rolled back already; a ledger tool on a document with none says so (M36 U03).
+    // Rolled back already; a ledger tool on a document with none says so.
     const refused = noLedgerRefusal(path, document.db, error)
     if (refused !== undefined) return { text: refused, written: false }
     throw error
@@ -285,7 +285,7 @@ export async function writeWithBackup(
 }
 
 /**
- * **Where the copies go, said once per document per run** (M52 F2, M66 U2,
+ * **Where the copies go, said once per document per run** (M66 U2,
  * D-661).
  *
  * Every write takes a copy, and every write used to say so in a paragraph: a
@@ -356,7 +356,7 @@ export interface Mutation<T> {
    */
   refuses?(plan: T): boolean
   /**
-   * What this plan comes before, and how many rows it writes (M34 U6, D-399).
+   * What this plan comes before, and how many rows it writes (D-399).
    * A plan of `NAMED_COPY_ROWS` rows or more takes a **named** copy as well as
    * the rolling one — `memory.before-…-reading-tasks-csv.emd` — kept apart
    * from the five so that the copy from before an import is still there six
@@ -366,7 +366,7 @@ export interface Mutation<T> {
 }
 
 /**
- * **A write tool's `run`, written once** (M67 U8, DUP-10): the path, whether it
+ * **A write tool's `run`, written once** (DUP-10): the path, whether it
  * commits, and its mutation built from the rest of the arguments — then
  * `mutatingCall`. `commits` is `commitArg` (a dry run unless `commit: true`) or
  * `writesNow` (a write unless `commit: false`, D-573).
@@ -478,7 +478,7 @@ export async function mutatingCall<T>(
 
         const before = plan === undefined ? undefined : mutation.copyBefore?.(plan)
         if (before === undefined) return
-        // **And before the first rows of all** (M38 U5), whatever their
+        // **And before the first rows of all**, whatever their
         // number: the trial's empty starting file — formats declared, nothing
         // in them — was the one copy worth keeping, and five small writes
         // rolled it away.
@@ -525,7 +525,7 @@ const DRY_RUN =
 const STORED_AS: Record<DocumentEncoding, string> = { text: 'text', sqlite: 'SQLite bytes' }
 
 /**
- * **The per-file choice, from a conversation** (M47 U7): the document written
+ * **The per-file choice, from a conversation**: the document written
  * again as text or as SQLite bytes — the app's *Save as text* and *Save as
  * SQLite* (`convertTo`, D-246). Refused by the app's own sentence when the text
  * would not carry the document (`exportEncoded`): a ledger, or links whose

@@ -13,7 +13,7 @@ import {
 } from './about.ts'
 
 /**
- * The About (M43 U7, D-452): what it says is what the AGPL and a plain reading of D-308 owe a
+ * The About (D-452): what it says is what the AGPL and a plain reading of D-308 owe a
  * person who downloaded an installer — and its one address comes from `package.json` alone.
  */
 
@@ -77,7 +77,7 @@ describe('what the About says', () => {
     expect(aboutCredits('0.9.0', 'https://github.com/a/b')).toBe(options.credits)
   })
 
-  // The page's About has a button for each; Help sits behind Alt on Windows (M54 F6).
+  // The page's About has a button for each; Help sits behind Alt on Windows.
   it('points at the Help menu only from the native panel', () => {
     expect(options.credits).toContain('in the Help menu')
     const page = aboutCredits('0.9.0', 'https://github.com/a/b', 'page')
@@ -87,7 +87,7 @@ describe('what the About says', () => {
 })
 
 describe('the README says it too', () => {
-  // Not the exact sentence: the README is the maintainer's to word (M43 U1), the line is not.
+  // Not the exact sentence: the README is the maintainer's to word, the line is not.
   it('carries the not-advice line', () => {
     const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
     expect(readme).toMatch(/computes; it does not advise/)

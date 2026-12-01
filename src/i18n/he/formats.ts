@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **The engine's formats, in Hebrew** (M64 U13, D-625): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **The engine's formats, in Hebrew** (D-625): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const formats: Translation<'formats'> = {
   list: {
     title: 'פורמטים',
@@ -92,7 +92,7 @@ export const formats: Translation<'formats'> = {
     keptWhy: 'יש לקשר מחדש או לנקות אותן קודם; שום דבר לא נמחק בשמך.',
     close: 'סגירה',
   },
-  /** M64 F9: rows. */
+  /** rows. */
   rows: {
     noDocument: 'יש לפתוח מסמך כדי לראות מה יש בו.',
     notAdded: 'לא נוסף: {reason}',
@@ -131,7 +131,7 @@ export const formats: Translation<'formats'> = {
       '{set} על {rows} ב־{target}: {changes} יקבלו ערך, ב־{unmatched} אף כלל לא מתאים, ו־{kept} נקבעו בידי מישהו אחר ונשארות כפי שהן.',
     applyTies: 'ב־{ties} שני כללים שקולים ומצביעים על שורות שונות — הן נשארות כפי שהן עד שאחד הכללים יבוא ראשון.',
   },
-  /** M64 F9: declare. */
+  /** declare. */
   declare: {
     noDocument: 'יש לפתוח מסמך כדי לראות את הפורמטים שהוא מצהיר עליהם.',
     newTitle: 'פורמט חדש',
@@ -163,7 +163,7 @@ export const formats: Translation<'formats'> = {
       dropCheck: 'התנאי כבר לא חל: {what}',
     },
   },
-  /** M64 F9: shape. */
+  /** shape. */
   shape: {
     underived: 'רק עמודה שעוד לא נשמרה יכולה להיות מחושבת. יש ללחוץ + לעמודה חדשה.',
     derivedGoes: 'העמודה המחושבת נמחקת; אף רשומה לא משתנה.',
@@ -218,7 +218,7 @@ export const formats: Translation<'formats'> = {
         'מעכשיו הרשומות נקראות לפי ה־{now} שלהן ולא לפי ה־{was}: {now} היא עמודת הטקסט הראשונה, וזה מה שקישור לרשומה מציג.',
     },
   },
-  /** M64 F9: audit. */
+  /** audit. */
   audit: {
     title: 'מה נראה שגוי',
     linkGap: {
@@ -235,7 +235,7 @@ export const formats: Translation<'formats'> = {
     },
     more: { one: 'ועוד אחת', other: 'ועוד {count}' },
   },
-  /** M64 F9: filter. */
+  /** filter. */
   filter: {
     noColumn: 'ב־{title} אין עמודה {name}, ולכן הסינון הזה לא מסתיר אף שורה.',
     refused: '{reason} הסינון הזה לא מסתיר אף שורה.',
@@ -292,7 +292,7 @@ export const formats: Translation<'formats'> = {
     toOf: 'ערך הסוף של {name}',
     withNone: { one: 'שורה אחת בלי ערך.', other: '{count} בלי ערך.' },
   },
-  /** M64 F9: entry. */
+  /** entry. */
   entry: {
     newOne: 'הוספת {one}',
     newTitle: 'הוספת {one}',
@@ -363,7 +363,7 @@ export const formats: Translation<'formats'> = {
     orMore: '{bound} או יותר',
     orLess: '{bound} או פחות',
   },
-  /** M64 F9: input. */
+  /** input. */
   input: {
     showList: 'הצגת הרשימה',
     hideList: 'הסתרת הרשימה',
@@ -398,7 +398,7 @@ export const formats: Translation<'formats'> = {
     notSavedWrong: '{names}: יש לתקן את ברירת המחדל בשורה שלו.',
     kept: { one: 'לא בוטל: שורה אחת מקשרת אליו.', other: 'לא בוטל: {count} שורות מקשרות אליו.' },
   },
-  /** M64 F9: sheet. */
+  /** sheet. */
   sheet: {
     move: 'הזזת {name}',
     moveHint: 'הזזת {name} — בגרירה, או ב־← → כשהיא בפוקוס',
@@ -422,7 +422,7 @@ export const formats: Translation<'formats'> = {
     unchecked: 'לא נבדק',
     proved: 'הוכח',
   },
-  /** M64 F9: entryList. */
+  /** entryList. */
   entryList: {
     add: 'הוספת {title}',
     label: '{name}, הרשימה',
@@ -435,7 +435,7 @@ export const formats: Translation<'formats'> = {
     nothingHolds: 'אין בפורמט הזה שורה שמתאימה.',
     toPage: '{keys} לדפדוף',
   },
-  /** M64 F20: make, column, intake, showAs, range, tick, cell. */
+  /** make, column, intake, showAs, range, tick, cell. */
   make: {
     title: 'פורמט חדש',
     notYet: 'חדש — עוד לא במסמך',
@@ -590,7 +590,7 @@ export const formats: Translation<'formats'> = {
     aUnit: 'יחידה',
     notSet: 'לא נקבע',
   },
-  /** M64 F43: הטענות של פורמט. */
+  /** הטענות של פורמט. */
   workedOut: {
     subject: 'אחת מאלה',
     title: 'טענות',

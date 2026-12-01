@@ -16,7 +16,7 @@ export interface HoldingCheck {
 }
 
 /**
- * **How long since anybody checked, and whether anybody should** (M36 U01).
+ * **How long since anybody checked, and whether anybody should**.
  *
  * A bank account's own Cash is what its statement leaves once the goals have
  * taken their parts (D-376): the bank counts it, so it says nothing about being
@@ -35,7 +35,7 @@ export function checkedOf(
 ): HoldingCheck {
   if (isOwnCash) return { checked: undefined, askable: false }
 
-  // A reading is somebody counting it (M30 F5): its day stands when it is the later.
+  // A reading is somebody counting it: its day stands when it is the later.
   const read = worth === undefined ? undefined : parseISODate(worth.asOf)
   const confirmed =
     read !== undefined && (holding.lastConfirmedAt === undefined || toISODate(read) > toISODate(holding.lastConfirmedAt))
@@ -45,7 +45,7 @@ export function checkedOf(
   return { checked: { kind: 'ON', day: confirmed, months: monthsBetween(confirmed, asOf) }, askable: true }
 }
 
-/** `checked 2026-09-01 — 1 month ago`, `never checked`, in the language on screen (M64 F38). */
+/** `checked 2026-09-01 — 1 month ago`, `never checked`, in the language on screen. */
 export function checkedSaid(checked: LastChecked, t: Translate): string {
   if (checked.kind === 'NEVER') return t('wealth.checked.never')
   const day = toISODate(checked.day)
@@ -55,7 +55,7 @@ export function checkedSaid(checked: LastChecked, t: Translate): string {
 }
 
 /**
- * Where Home's *New figure* goes (M36 U01): Net worth, naming the holding, so its row
+ * Where Home's *New figure* goes: Net worth, naming the holding, so its row
  * opens with its reading form when the page lands — a holding no goal follows has
  * no other screen to take one.
  */

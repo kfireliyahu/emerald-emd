@@ -1,5 +1,5 @@
 /**
- * **A value as an export writes it** (M67 U10): JSON whose numbers keep the
+ * **A value as an export writes it**: JSON whose numbers keep the
  * digits they are written with and whose objects keep their keys' order. Below
  * the column types (`columnType.ts`), which say what each type's cell goes out
  * as, and the export (`export.ts`), which writes the rows.

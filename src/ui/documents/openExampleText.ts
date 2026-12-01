@@ -1,5 +1,5 @@
 /**
- * An **example** as text, whatever file it arrived as — M19 U2c.
+ * An **example** as text, whatever file it arrived as.
  *
  * `openDocumentText.ts` is the path every *reading* takes: a payslip and a
  * pension report are the same file to a PDF reader, and four decisions' worth

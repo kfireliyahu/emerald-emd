@@ -10,7 +10,7 @@ import {
 } from '@/domain/format/identity.ts'
 
 /**
- * **The balance** — M20 U4, D-232, and **reading only** since T4, D-236.
+ * **The balance** — D-232, and **reading only** since T4, D-236.
  *
  * *These things, weighted, equal that thing.* Two pans with a chip apiece for
  * every weighed column, the `=` between them, and how far apart they may be

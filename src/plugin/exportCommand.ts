@@ -1,5 +1,5 @@
 /**
- * **`export`: a format's rows to a JSON file** (M63 U1, D-601).
+ * **`export`: a format's rows to a JSON file** (D-601).
  *
  *     node dist-plugin/server.mjs export docs/memory.emd --format decision --to decisions.json
  *
@@ -16,15 +16,15 @@
  *   bytes give the same file.
  * - **Worked out by `src/data/export/formatExport.ts`** — filtered by
  *   `format_rows`' own code, shaped by `src/domain/format/export.ts` — which the
- *   app's Settings › Export runs in the renderer too (M63 U4), so the two agree
+ *   app's Settings › Export runs in the renderer too, so the two agree
  *   on every byte. What stays here is what needs Node: the file.
  * - **Written atomically**: a temporary file beside it, renamed over it.
  * - **`--check` writes nothing**: 0 when the file holds exactly these bytes, 1
  *   when it differs or is missing, 2 for an argument or a format that is wrong.
- * - **`--nest` folds a child format in** (M63 U2): the rows whose link points at
+ * - **`--nest` folds a child format in**: the rows whose link points at
  *   each exported row, as an array under a key of their own. One spec string —
  *   `keyword.card as=keywords order=position` — so a saved export can hold one
- *   per line (U3) and the tool takes the same string.
+ *   per line and the tool takes the same string.
  *
  * The tool `export_format_rows` is the same call from a conversation, and writes
  * only inside the document's folder (`tools/exportRows.ts`).
@@ -53,7 +53,7 @@ export type { Exported }
  * it leaves that folder. A saved export's file is always relative to it — on
  * the command line too, unlike `--to` — and the tool's `to` is held to it
  * (D-601). The rule is `bridge.ts`' `inDocumentFolder`, which the shell holds
- * the app's Settings › Export to as well (M63 U4).
+ * the app's Settings › Export to as well.
  */
 export function withinFolder(documentPath: string, file: string): string | undefined {
   return inDocumentFolder(nodePath, documentPath, file)
@@ -137,7 +137,7 @@ interface ExportArgs {
   readonly check: boolean
 }
 
-/** `export <document.emd>` alone: every saved export it lists (M63 U3). */
+/** `export <document.emd>` alone: every saved export it lists. */
 interface SavedArgs {
   readonly path: string
   readonly check: boolean
@@ -217,7 +217,7 @@ export function parseExportArgs(argv: readonly string[], cwd: string): Result<Ex
   }
   if (path === undefined) return err(`export needs a document.\n${EXPORT_USAGE}`)
   if (format === undefined) {
-    // **No --format: every saved export the document lists** (M63 U3, D-601).
+    // **No --format: every saved export the document lists** (D-601).
     const asked = [
       to === undefined ? undefined : '--to',
       match.size > 0 ? '--match' : undefined,
@@ -289,7 +289,7 @@ export async function runExport(args: ExportArgs | SavedArgs, output: ExportOutp
   return 0
 }
 
-// --- every saved export (M63 U3) ----------------------------------------------
+// --- every saved export ----------------------------------------------
 
 /** What became of one saved export, and the line that says so. */
 interface SavedOutcome {
@@ -307,7 +307,7 @@ interface SavedRun {
 }
 
 /**
- * **What a run of every saved export says** (M66 U2, D-661): each file written,
+ * **What a run of every saved export says** (D-661): each file written,
  * refused, stale or missing by name, then one line for the rest — `17 files
  * are already current.` A long session ran it after every write and read
  * nineteen lines when two files changed. The command line says the same: a
@@ -325,8 +325,8 @@ export function savedLines(run: SavedRun, check: boolean): readonly { readonly l
 }
 
 /**
- * **Writes — or, with `check`, checks — every saved export a document lists**
- * (M63 U3, D-601): the rows of the exports pack's `export` format, each worked
+ * **Writes — or, with `check`, checks — every saved export a document lists** (D-601):
+ * the rows of the exports pack's `export` format, each worked
  * out as `exportRows` works out one. A file outside the document's folder, a
  * format or column the document has not got, or a row that cannot be read is
  * reported and the others carry on; the run then exits 2. A document with none

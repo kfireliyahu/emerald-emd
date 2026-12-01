@@ -2,7 +2,7 @@ import { useEffect, type KeyboardEvent, type RefObject } from 'react'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **One modal dialog at a time, holding focus while it is open** (M54 F6).
+ * **One modal dialog at a time, holding focus while it is open**.
  *
  * About and Earlier copies are each `aria-modal`, and the native menu can ask
  * for one while the other is open: both were drawn, one over the other. They

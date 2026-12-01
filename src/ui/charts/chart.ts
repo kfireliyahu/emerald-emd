@@ -3,7 +3,7 @@ import { currencySymbol, formatMoney, minorUnitDigits, type Money } from '@/core
 import { CATEGORY_COLOR_SLOTS, CATEGORY_COLOR_TOKENS, slotOf, token, UNCATEGORIZED_COLOR_TOKEN } from './categoryColor.ts'
 
 /**
- * **What the general chart draws, as plain data** (M53 U6, D-516): labels
+ * **What the general chart draws, as plain data** (D-516): labels
  * along the bottom, one or more series of figures, and what the axis counts in.
  * Nothing here knows a ledger, a rollup or a format — whoever has figures says
  * them in these words, and `Chart.tsx` draws them.
@@ -35,7 +35,7 @@ export interface ChartSeries {
 
 /**
  * What the axis counts in: a currency, or a unit (`kg`) or nothing — or rows
- * counted, said in the format's own word, `1 unit`, `2 units` (M54 F3), and
+ * counted, said in the format's own word, `1 unit`, `2 units`, and
  * only in whole numbers.
  */
 export type ChartAxis =
@@ -97,7 +97,7 @@ export function countOf(axis: ChartAxis): { readonly one: string; readonly many:
 
 /**
  * A drawn value said short, for a tick or the top of a bar: `₪1.2k`, `-₪40`,
- * `12 kg`, and a count bare — `12`, its word said once in the figures (M54 F3).
+ * `12 kg`, and a count bare — `12`, its word said once in the figures.
  * Never the figure a person reads as the answer — that is `pointText`, in the
  * table and the hover.
  */
@@ -122,7 +122,7 @@ export function niceTicks(low: number, high: number, count = 4, whole = false): 
   const rough = (high - low) / Math.max(1, count)
   const power = 10 ** Math.floor(Math.log10(rough))
   const nice = [1, 2, 5, 10].map((each) => each * power).find((each) => each >= rough) ?? 10 * power
-  // A count is whole: its ticks are 0, 1, 2, never 1.5 (M54 F3).
+  // A count is whole: its ticks are 0, 1, 2, never 1.5.
   const step = whole ? Math.max(1, nice) : nice
   const first = Math.floor(low / step) * step
   const ticks: number[] = []

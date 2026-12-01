@@ -1,5 +1,5 @@
 /**
- * **When each format last changed** (M47 U5, D-462).
+ * **When each format last changed** (D-462).
  *
  * site.emd's `copy_slot` and `asset` were declared by a session nobody had
  * asked, never read again, and went stale — their keys outlived a rename and a

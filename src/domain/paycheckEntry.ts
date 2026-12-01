@@ -77,7 +77,7 @@ export interface PaycheckDraft {
  * on 9 July is holding June's payslip. The payment date defaults to today for
  * the same reason — they are entering it because it landed.
  *
- * **Unless that month already has a slip** (M64 F30, D-634): then it opens on
+ * **Unless that month already has a slip** (D-634): then it opens on
  * the month after the newest slip, the one that is missing, rather than on a
  * month the form would at once call taken. The note about a second slip stays
  * for one typed on purpose.
@@ -442,7 +442,7 @@ export function defaultFlags(kind: DeductionKind): {
   }
 }
 
-/** Whether a type's two flags are still what its kind guesses: nobody has said otherwise (M36 U11). */
+/** Whether a type's two flags are still what its kind guesses: nobody has said otherwise. */
 export function flagsAsGuessed(type: Pick<DeductionType, 'kind' | 'reducesNet' | 'countsAsSaving'>): boolean {
   const guess = defaultFlags(type.kind)
   return guess.reducesNet === type.reducesNet && guess.countsAsSaving === type.countsAsSaving
@@ -450,7 +450,7 @@ export function flagsAsGuessed(type: Pick<DeductionType, 'kind' | 'reducesNet' |
 
 /**
  * The two flags in words — the *Counts as* answer the deduction types screen shows
- * and `set_deduction_types` takes (M36 U11, M36 F1): what the kind guessed, or what
+ * and `set_deduction_types` takes: what the kind guessed, or what
  * a person said instead.
  */
 export function countsAsWords(type: Pick<DeductionType, 'reducesNet' | 'countsAsSaving'>): string {
@@ -461,7 +461,7 @@ export function countsAsWords(type: Pick<DeductionType, 'reducesNet' | 'countsAs
 }
 
 /**
- * **A kind change carries the flags with it** (M36 U11) — when they were still the
+ * **A kind change carries the flags with it** — when they were still the
  * old kind's guess. Flags somebody set by hand stay as they are: a user override
  * wins over a guess, and the kind is only ever a guess about them.
  */
@@ -480,8 +480,8 @@ const FUNDS_FOR: Partial<Record<DeductionKind, readonly string[]>> = {
 }
 
 /**
- * **What an unlinked line most likely pays into, to confirm rather than to ask**
- * (M36 U11): the one open fund its kind lands in, or the one open payroll loan a
+ * **What an unlinked line most likely pays into, to confirm rather than to ask**:
+ * the one open fund its kind lands in, or the one open payroll loan a
  * repayment line pays off. Two candidates, or none, is no guess — a guess that
  * picked between two would be the app choosing quietly.
  */

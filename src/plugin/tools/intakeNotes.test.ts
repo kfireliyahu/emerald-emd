@@ -1,5 +1,5 @@
 /**
- * **A folder of Markdown notes is a table** — M34 U7.
+ * **A folder of Markdown notes is a table**.
  *
  * The done-test, against `fixtures/synthetic/notes/`: a folder of ingredient
  * notes and a folder of recipe notes read in one call onto two formats, with

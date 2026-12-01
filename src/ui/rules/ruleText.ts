@@ -64,7 +64,7 @@ export function accountLabel(account: Account): string {
 }
 
 /**
- * **What `validateRule` refuses, in the language now** (M60 U5, D-590). The
+ * **What `validateRule` refuses, in the language now** (D-590). The
  * domain says it in English (`src/domain/categorization.ts`), which the plugin
  * reads too; a screen asks for it by the message it gave. One the table does
  * not know — the regex engine's own complaint — is shown as it came.

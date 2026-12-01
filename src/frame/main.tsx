@@ -25,11 +25,11 @@ import { firstCopy, startLive, type Live, type LiveState, type LiveTarget } from
 import { FrameRoutes, firstPath } from './routes.tsx'
 
 /**
- * **The frame's entry** (M41 U1): the app's own format page, drawn inside a
+ * **The frame's entry**: the app's own format page, drawn inside a
  * conversation by a client that draws MCP Apps.
  *
- * The same shape as the demo's entry (M33 U1): the document arrives as bytes —
- * here fetched through the host with `frame_copy` (M41 F2, F3) rather than
+ * The same shape as the demo's entry: the document arrives as bytes —
+ * here fetched through the host with `frame_copy` (F3) rather than
  * beside the page — and is opened with
  * the store's own `openBytes`, so the reconciler, the repositories and
  * `FormatRows` with its `RowSheet` are the app's and not a view rewritten for
@@ -41,7 +41,7 @@ import { FrameRoutes, firstPath } from './routes.tsx'
  * wasm build cannot compile there. Same package, same SQLite, compiled to
  * JavaScript instead.
  *
- * **A copy, and read-only** (M41 U2): the server opened the file read-only and
+ * **A copy, and read-only**: the server opened the file read-only and
  * the frame never writes it back, so every format page is drawn under
  * `ReadOnly` — locked as a pack's format is, and saying so once, at the top.
  * Which view it opens on is the tool's (`show_format`'s `view`, or
@@ -57,17 +57,17 @@ type Shown =
   | {
       readonly kind: 'OPEN'
       readonly name: string
-      /** The file's path, which a line handed to the conversation names (M51 U7). */
+      /** The file's path, which a line handed to the conversation names. */
       readonly path: string
       readonly format: string
       readonly view: FrameView
-      /** The rows `show_format` asked for, held in the address it opens on (M44 U6). */
+      /** The rows `show_format` asked for, held in the address it opens on. */
       readonly filter: RowFilter
-      /** Which columns each format's lines draw (M37 U5). */
+      /** Which columns each format's lines draw. */
       readonly columns: ColumnChoice
-      /** Where it opens instead, when `show_format` named a saved view (M53 U5): its kind's route and address. */
+      /** Where it opens instead, when `show_format` named a saved view: its kind's route and address. */
       readonly at?: string
-      /** Whether, and how, it is drawn again when the file changes (M44 U4). */
+      /** Whether, and how, it is drawn again when the file changes. */
       readonly live?: LiveState
     }
   | { readonly kind: 'FAILED'; readonly reason: string }
@@ -84,7 +84,7 @@ let lastSaid: string | undefined
 let lastHanded: string | undefined
 
 /**
- * **Drawn again in place** (M44 U4): the new copy opens through the same
+ * **Drawn again in place**: the new copy opens through the same
  * `openBytes`, and every view re-reads on the store's revision as the app's
  * own window does when its watcher reloads (D-127). The router, the open
  * entry and every scroll region stay mounted, so nothing the person was
@@ -149,7 +149,7 @@ let waited = false
 const INPUT_GRACE_MS = 1_000
 
 /**
- * **Where a saved view opens, read from the document** (M53 U5, D-520):
+ * **Where a saved view opens, read from the document** (D-520):
  * `show_format view:"Due today"` hands the frame a name, and the frame — which
  * has the document, not the server's answer — finds it and opens on its kind
  * with its address, the call's own `match` laid over it as the server does.
@@ -241,16 +241,16 @@ const link = connect(
       begin()
     },
     // **What to draw comes with the input; the view fetches the document**
-    // (M41 F2, F3): no result carries a copy, and the result's `_meta` is read
+    // (F3): no result carries a copy, and the result's `_meta` is read
     // only where no input came.
     onResult: (value) => {
       result = { value }
       begin()
     },
-    // The host's look (M41 F1): its theme first, so `light-dark()` values
+    // The host's look: its theme first, so `light-dark()` values
     // resolve to the right side, then its variables and fonts; again on every
     // host-context-changed, which is how a theme switch reaches an open view.
-    // What it handed is said first (M41 F4), so a host this machine cannot
+    // What it handed is said first, so a host this machine cannot
     // open — VS Code's palette — is read from its log; each line only when it
     // changed.
     onContext: (context) => {
@@ -264,7 +264,7 @@ const link = connect(
       }
     },
     onUpdated: (uri) => live?.updated(uri),
-    // Where the view sits (M42 T1): the copy bar's buttons follow it.
+    // Where the view sits: the copy bar's buttons follow it.
     onDisplay: (now) => {
       const back = now.current === 'inline' && display.current !== 'inline'
       display = now
@@ -273,7 +273,7 @@ const link = connect(
       if (back) sayHowBig()
     },
     onTeardown: () => live?.stop(),
-    // A cancelled call answers nothing: say so rather than wait (M41 U2).
+    // A cancelled call answers nothing: say so rather than wait.
     onCancelled: (reason) => {
       if (shown.kind === 'WAITING') {
         update({ kind: 'FAILED', reason: reason === undefined ? 'The call was cancelled, so there is nothing to draw.' : `The call was cancelled: ${reason}` })
@@ -284,12 +284,12 @@ const link = connect(
 )
 
 /**
- * **What the host takes from the view** (M51 U7), known once it answered
+ * **What the host takes from the view**, known once it answered
  * `ui/initialize` — said once in its log, which is how a host this machine
  * cannot open is measured.
  */
 let offers: Offers = link.offers()
-/** Where the view sits and where else the host offers (M42 T1, a trial). */
+/** Where the view sits and where else the host offers (a trial). */
 let display: Display = INLINE_ONLY
 void link.ready.then(() => {
   offers = link.offers()
@@ -300,7 +300,7 @@ void link.ready.then(() => {
 
 // The host sizes the frame to what the page asks for; the page says it every
 // time it changes, never more often than a frame.
-// Only inline (M42 T1): floating or full screen, the host sets the size, and a
+// Only inline: floating or full screen, the host sets the size, and a
 // view that kept saying its own height there was a resize loop in the stand-in.
 let asked = 0
 function sayHowBig(): void {
@@ -422,7 +422,7 @@ function DisplayBar() {
 const ENTRY_ROUTES = ['/formats/:name/entry/:entry', '/formats/:name/page/:entry'] as const
 
 /**
- * **The view hands things to the conversation** (M51 U7), as far as the host
+ * **The view hands things to the conversation**, as far as the host
  * offers: *Start this unit* on a ready row and *Ask about this* on an open
  * entry send a line as the person (`ui/message`); the rows a person
  * Ctrl-clicks (or `x` on a table's cursor) are what the model is told

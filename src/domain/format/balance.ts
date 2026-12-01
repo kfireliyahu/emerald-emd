@@ -23,7 +23,7 @@
  * representation would be a second vocabulary**, which is the drift D-227
  * caught between the editor and the tool and the thing M20 exists to stop.
  *
- * So there is no `BalanceDeclaration`, no migration, and nothing here is
+ * So there is no balance declaration type, no migration, and nothing here is
  * stored. `balanceOf` reads; `textOf` writes; and a round trip through both is
  * the same balance, which `balance.test.ts` is mostly about.
  *
@@ -323,7 +323,7 @@ export function weighIdentity(
   const balance = balanceOf(equation)
   if (balance === undefined) return undefined
   // `end - start` is one span, not two chips: a time on a pan would be weighed
-  // as a figure it is not (M29 U4, D-335). The sentence says it instead.
+  // as a figure it is not (D-335). The sentence says it instead.
   if (columnsNamedBy(equation).some((name) => inputs.points?.has(name) === true)) return undefined
 
   return {

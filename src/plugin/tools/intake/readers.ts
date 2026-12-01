@@ -1,4 +1,4 @@
-/** `readers`: the saved readers a document keeps, listed, kept and forgotten. Split from tools/intake.ts (M67 U9, DUP-27). */
+/** `readers`: the saved readers a document keeps, listed, kept and forgotten. Split from tools/intake.ts (DUP-27). */
 
 import { forgetReader, listReaders, renameReader } from '@/data/repositories/formatIntakeRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -51,7 +51,7 @@ function readerChangesFrom(args: Args): ReaderChanges {
 
 /**
  * Name or forget a format's readers — the sheet's two icons, from a
- * conversation (M26 F1, D-227/D-234). Called with nothing to change it lists
+ * conversation (D-227/D-234). Called with nothing to change it lists
  * them, with the id a conversation names one by: a name is neither required
  * nor unique, and the file it last read can be the same for two layouts.
  */

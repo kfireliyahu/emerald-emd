@@ -42,7 +42,7 @@ import { toggleSidebar } from '@/ui/hooks/useSidebar.ts'
  * a disabled row you cannot act on is a result that wasted the keystroke.
  *
  * **A pack the open document does not keep has its places and operations
- * absent too** (M20 U0, D-227; M25 U8), for the same reason and off the same
+ * absent too** (D-227), for the same reason and off the same
  * filter the sidebar uses. A palette that
  * still offered *Read files…* while the rail had no finance in it would
  * be the second list this file exists to prevent.
@@ -71,7 +71,7 @@ export function useCommandPaletteOpen(): boolean {
 
 export type CommandGroup = 'Go to' | 'Do' | 'Document' | 'Help' | 'Recent'
 
-/** A place's name in the language now, and its English as words that still find it (M60 U5, D-590). */
+/** A place's name in the language now, and its English as words that still find it (D-590). */
 function nameOf(place: { readonly label: string; readonly word?: MessageKey }): string {
   return place.word === undefined ? place.label : tNow(place.word)
 }
@@ -91,7 +91,7 @@ export interface Command {
   /** Shown under the label when the label alone is ambiguous — a path, mostly. */
   readonly detail?: string
   /**
-   * Drawn in the row's 16px leading slot, where an entry draws its note (M64 F49): set where
+   * Drawn in the row's 16px leading slot, where an entry draws its note: set where
    * words alone would leave two rows hard to tell apart — the read commands wear READ_GLYPH's.
    */
   readonly glyph?: ActionGlyphName
@@ -129,7 +129,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
       })
     }
 
-    // The declared formats are places too (M20 U1), and the palette is where
+    // The declared formats are places too, and the palette is where
     // you reach one by name rather than by finding it in the rail.
     for (const section of railSections(showingOf(kept), formatPlacesOf(store.db), packRails(kept))) {
       place(section.to, nameOf(section), alsoEnglish(section))
@@ -159,7 +159,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
           keywords: 'uncategorized file rows',
           run: () => context.go('/transactions/merchants'),
         },
-        // **One door per kind, each named for what it reads** (M64 F16, D-636). Paychecks go
+        // **One door per kind, each named for what it reads** (D-636). Paychecks go
         // straight to their own reading; a fund report is picked as a statement is, and the
         // batch hands it to the fund it names — whatever a file is, it is read as that.
         {
@@ -199,12 +199,12 @@ export function buildCommands(context: CommandContext): readonly Command[] {
     run: toggleSidebar,
   })
 
-  // **The demo has no Document group and no recents** (M33 U1, D-413): a
+  // **The demo has no Document group and no recents** (D-413): a
   // visitor has no file to make, open or save.
   if (isDemo()) return [...commands, ...helpCommands(kept.has('ledger') && hasDocument)]
 
   commands.push(
-    // **One name per command, in sentence case** (M54 F7, D-531): New and Open… as the
+    // **One name per command, in sentence case** (D-531): New and Open… as the
     // File menu and the title bar say them; the word *document* is a keyword, not a second name.
     {
       id: 'doc:new',
@@ -310,7 +310,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
     })
   }
 
-  // File › Open recent › Clear recent documents (M46 U1), beside what it clears.
+  // File › Open recent › Clear recent documents, beside what it clears.
   const clearRecents = shellDocuments()?.clearRecents
   if (context.recents.length > 0 && clearRecents !== undefined) {
     commands.push({
@@ -326,7 +326,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
 }
 
 /**
- * **Help, the menu's and the palette's** (M46 U1, D-458). The shell's Help menu
+ * **Help, the menu's and the palette's** (D-458). The shell's Help menu
  * hides behind Alt with the rest of the menu bar, and a person who did not know
  * that could not find About at all; every item in it is here too, under the
  * same heading, so the palette's button reaches what the menu holds. The menu
@@ -338,7 +338,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
  */
 function helpCommands(guide: boolean): Command[] {
   const help: Command[] = []
-  // Help › Guide me, for the build with no menu bar (M28 U9, D-330).
+  // Help › Guide me, for the build with no menu bar (D-330).
   if (guide) {
     help.push({
       id: 'help:guide',
@@ -348,7 +348,7 @@ function helpCommands(guide: boolean): Command[] {
       run: () => openGuide(),
     })
   }
-  // Help › About: the page's own (M45 F3, D-457), with the folder of earlier copies.
+  // Help › About: the page's own (D-457), with the folder of earlier copies.
   if (canShowAbout()) {
     help.push({
       id: 'help:about',
@@ -389,7 +389,7 @@ function helpCommands(guide: boolean): Command[] {
       run: () => void openSource(),
     })
   }
-  // Help › Check for updates now (M42 U8, D-502): one check, setting on or off, answered in the notice.
+  // Help › Check for updates now (D-502): one check, setting on or off, answered in the notice.
   const updates = shellUpdates()
   if (updates !== undefined) {
     help.push({
@@ -405,7 +405,7 @@ function helpCommands(guide: boolean): Command[] {
 
 /**
  * The palette's own key, as this machine writes it: `⌘K` on a Mac, `Ctrl+K`
- * everywhere else (M46 U1). The shell knows its platform; a browser tab is
+ * everywhere else. The shell knows its platform; a browser tab is
  * asked through `navigator`, and a tab that will not say is not a Mac.
  */
 export function commandPaletteKey(): string {
@@ -437,7 +437,7 @@ export function filterCommands(
   commands: readonly Command[],
   query: string,
   /**
-   * Only the matches that cross at most one gap (M37 U2c, the mockup's
+   * Only the matches that cross at most one gap (the mockup's
    * `s < 200`): when the palette has entries to show under the commands, a
    * command found by walking the whole of its label is noise above them.
    */

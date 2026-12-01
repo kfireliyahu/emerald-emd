@@ -1,8 +1,8 @@
 import type { Translation } from '../catalogue.ts'
 
 /**
- * **The desktop shell's own words, in Hebrew** (M60 U7, D-588). Where an item is
- * a term, the word is the glossary's (`screen_hebrew`, M60 U2): *Save as*,
+ * **The desktop shell's own words, in Hebrew** (D-588). Where an item is
+ * a term, the word is the glossary's (`screen_hebrew`): *Save as*,
  * *Guide me*. The rest are drafts written to fit it, listed on an open
  * review_entry. Read by the shell itself, so it imports nothing but a type.
  *

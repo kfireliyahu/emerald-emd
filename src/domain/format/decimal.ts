@@ -1,6 +1,6 @@
 /**
  * A `decimal` column's figure: a whole number underneath, a decimal string at
- * the edge (M24 U6, D-257).
+ * the edge (D-257).
  *
  * The ledger has kept numbers with a fixed count of places since M4 —
  * `quantity_micro`, `price_micro`, `rate_micro`, basis points — each an integer

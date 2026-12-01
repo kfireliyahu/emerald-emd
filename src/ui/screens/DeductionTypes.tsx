@@ -40,7 +40,7 @@ import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite
 import { Field } from '@/ui/components/Field.tsx'
 
 /**
- * **Deduction types** — the report (M64 U8, D-620). One question: *what does
+ * **Deduction types** — the report (D-620). One question: *what does
  * each line on my payslip mean?* The payroll vocabulary, and the two flags
  * that decide what every paycheck figure means — a **view of Paychecks**
  * rather than a setting since D-170.
@@ -48,7 +48,7 @@ import { Field } from '@/ui/components/Field.tsx'
  * `reducesNet` decides whether an amount comes out of take-home pay, and
  * `countsAsSaving` whether it is wealth or spending; get either wrong and the
  * reconciliation, the savings rate and total compensation are quietly wrong
- * together. **They are a guess to confirm** (M36 U11): the kind guesses them,
+ * together. **They are a guess to confirm**: the kind guesses them,
  * and a row says them in words.
  *
  * **The table reads; a row opens its form beside it** (D-617): name, what the
@@ -276,7 +276,7 @@ export function DeductionTypes() {
             goals={goals}
             debts={debts}
             onRename={(name, hebrewName) => write((database, now) => updateDeductionType(database, open.id, { name, hebrewName }, now))}
-            // The flags follow the kind while they are still its guess (M36 U11).
+            // The flags follow the kind while they are still its guess.
             onKind={(kind) => write((database, now) => updateDeductionType(database, open.id, kindChange(open, kind), now))}
             onFlags={(flags) => write((database, now) => updateDeductionType(database, open.id, flags, now))}
             onLink={(destination) => link(open, destination)}
@@ -425,7 +425,7 @@ function PaysInto({
     debts.find((debt) => debt.id === type.linkedDebtId)?.name
   if (linked !== undefined) return <Bidi>{linked}</Bidi>
   if (!type.countsAsSaving && type.kind !== 'LOAN_REPAYMENT') return <span className="text-ink-secondary">—</span>
-  // An unlinked line names what it most likely pays into, to confirm (M36 U11).
+  // An unlinked line names what it most likely pays into, to confirm.
   const guess = guessDestination(type, funds, debts)
   const guessName =
     guess === undefined ? undefined : guess.kind === 'fund' ? funds.find((one) => one.id === guess.id)?.name : debts.find((one) => one.id === guess.id)?.name
@@ -664,7 +664,7 @@ function DestinationLink({
 
   return (
     <span className="flex flex-col gap-1">
-      {/* **+ New… makes what the line pays into, here** (M36 U10): a fund or a goal
+      {/* **+ New… makes what the line pays into, here**: a fund or a goal
           for a saving, a debt for a repayment — chosen as soon as it is made. */}
       <SelectOrNew
         value={value}

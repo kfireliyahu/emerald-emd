@@ -1,7 +1,7 @@
 /**
  * What a stored mapping template is, for the documents that have no header row.
  *
- * Pure TypeScript: no React, no sql.js, no DOM. See docs/f17-mapping-templates.md
+ * Pure TypeScript: no React, no sql.js, no DOM. See docs/mapping-templates.md
  * and D-132 — a model produces a template, never a value, and this is the
  * artifact it produces. `src/data/importer/labelTemplate.ts` builds and resolves
  * one; `documentTemplateRepository.ts` stores it.

@@ -26,7 +26,7 @@ import { SlipReview } from './SlipReview.tsx'
  * came back to the confirm surface.
  *
  * **The ladder is what this component is** — `useReadFlow`, which a fund
- * report reads with too (M67 U7). A stored template that still verifies
+ * report reads with too. A stored template that still verifies
  * answers with nothing asked of anything; a slip this document has never seen
  * goes to the local model, if and only if one is switched on; and when neither
  * answers, the way out is the form, typed by hand. That last rung is not a
@@ -127,7 +127,7 @@ export function ReadSlip({
     return (
       <SlipReview
         // Remounted when the reading is *replaced* rather than edited, which is
-        // how every field refills its text (M16 U11).
+        // how every field refills its text.
         key={flow.generation}
         outcome={outcome}
         review={review}

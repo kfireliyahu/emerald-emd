@@ -1,5 +1,5 @@
 /**
- * **How a format's columns are shown** — M26 U2, D-289.
+ * **How a format's columns are shown** — D-289.
  *
  * Presentation, and so never the declaration: a width says nothing about what a
  * column holds. It is kept in the document because widths were asked for
@@ -34,7 +34,7 @@ export function boundedWidth(width: number): number {
 }
 
 /**
- * **Where a bubble sits on the connections canvas** — M26 U4.
+ * **Where a bubble sits on the connections canvas**.
  *
  * Presentation for the same reason a width is: a position says nothing about
  * what a format holds. A `FORMAT` place is one bubble; a `PACK` place is the
@@ -59,19 +59,19 @@ export function boundedCoordinate(value: number): number {
 }
 
 /**
- * **The views a format has** — M26 U6, D-294.
+ * **The views a format has** — D-294.
  *
  * The sheet is every format's, and the default: it needs nothing kept beyond
  * its widths. The entry is the readable door — one row as one page, its
  * columns as headings over values, each shown the way chosen per format (D-402).
  * **The page's shape is the format's**: no free blocks, nothing on it a column
  * did not put there. That is the line between a view and a workspace. **Its
- * order is the view's** (M26 F2, D-296): a column may be dragged to another
+ * order is the view's** (D-296): a column may be dragged to another
  * place on the page, because order is how a page is read and not what a column
  * holds — and a page nobody arranged runs in the declaration's order.
  *
- * A board (M27 U3, D-301) is the second kind of this one thing, and the
- * roadmap and the page (M27 U4, D-302) the third and fourth — a view, named,
+ * A board (D-301) is the second kind of this one thing, and the
+ * roadmap and the page (D-302) the third and fourth — a view, named,
  * that keeps a setting per column (`format_view_column`) — so a new kind is a
  * word added here and a reading of what its settings mean, not a table of its
  * own.
@@ -125,7 +125,7 @@ export function isViewSetting(view: ViewKind, setting: string): boolean {
 }
 
 /**
- * **The word only one column of a view may hold** (M48 U3): a roadmap runs in
+ * **The word only one column of a view may hold**: a roadmap runs in
  * one `order`, a ready list waits through one link and reads one enum, and a
  * start view counts one `latest`, and an agenda reads one `date` and one `done` (a board's `lanes` is `setBoardLanes`'s). Setting it on a column
  * takes it off the others, so what is drawn is what was last said rather than

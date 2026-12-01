@@ -317,7 +317,7 @@
    marks.
 
    `category-none` is uncategorized, and is deliberately the only one that is not
-   a hue. It has to be visible — docs/f10 is emphatic that hiding it is how these
+   a hue. It has to be visible — docs/packs/ledger/f10 is emphatic that hiding it is how these
    apps lie — but it is an absence rather than a category.
 
    **Plain `:root`, not `@theme`, and that is load-bearing.** Tailwind v4 emits
@@ -1121,8 +1121,7 @@ input[type="number"] {
 /* The theme toggle's knob and the fades are the only motion the app initiates.
    Someone who has asked their OS for less gets none of it — the colour still
    changes, it just does not animate. */
-@media (prefers-reduced-motion: reduce) {
-  *,
+@media (prefers-reduced-motion: reduce) {,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

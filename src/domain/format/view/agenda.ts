@@ -1,4 +1,4 @@
-/** An agenda: rows by day, done or not, and the windows they meet in. Split from format/view.ts by job (M67 U9). */
+/** An agenda: rows by day, done or not, and the windows they meet in. Split from format/view.ts by job. */
 
 import type { BoardColumn } from './board.ts'
 import { dayCount } from './days.ts'
@@ -8,7 +8,7 @@ import { isMemberOf } from './ready.ts'
 /**
  * `done handed_in dropped` into its members — or nothing, when it is not one.
  * Only the first word is the keyword, so a member may be called `done` itself
- * (`done done dropped`), and commas between members read as spaces (M42 F11).
+ * (`done done dropped`), and commas between members read as spaces.
  */
 export function readAgendaDone(setting: string): readonly string[] | undefined {
   const [word, ...members] = setting.split(/[\s,]+/).filter((each) => each !== '')

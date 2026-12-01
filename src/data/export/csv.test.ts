@@ -77,7 +77,7 @@ describe('transactionsCsv', () => {
     expect(csv).toContain(',-19.00,ILS,OUTFLOW,')
   })
 
-  it('keeps both dates, which docs/05 says are not interchangeable', async () => {
+  it('keeps both dates, which docs/packs/ledger/05 says are not interchangeable', async () => {
     const csv = await ledger().then((db) => transactionsCsv(db))
     expect(csv).toContain('2026-07-03,2026-08-02,2026-08,')
   })

@@ -1,7 +1,7 @@
 /**
  * What an entry's claims say of it: the verdicts, each as a chip, and the concerns beneath them.
  *
- * Split from EntryView.tsx (M67 U9, DUP-28).
+ * Split from EntryView.tsx (DUP-28).
  */
 
 import { type ReactNode } from 'react'
@@ -50,9 +50,9 @@ export function Verdicts({
         // A check over percents alone is said in percents (D-402): the row
         // holds 55%, and the check weighs its fraction.
         const equation = parseIdentity(each.identity.expression)
-        // A check over money is said in money (M33 U2): its figures are minor units.
+        // A check over money is said in money: its figures are minor units.
         // One that cannot answer has no currency of its own, so it takes the
-        // currency of a figure it names (M33 U7): `gross` is ₪870.00, never 87000.
+        // currency of a figure it names: `gross` is ₪870.00, never 87000.
         const named = 'problem' in equation ? [] : columnsNamedBy(equation)
         const figure = printsAsPercent(named, columns)
           ? percentText
@@ -95,7 +95,7 @@ export function Verdicts({
   )
 }
 
-/** A claim's verdict, as a chip — marked once when it changes (M39). */
+/** A claim's verdict, as a chip — marked once when it changes. */
 function VerdictChip({ kind, tone, marked }: { kind: RowVerdict['verdict']['kind']; tone: string; marked: number | undefined }) {
   const t = useT()
   const mark = useMark<HTMLSpanElement>(marked, kind === 'FAILED' ? 'negative' : kind === 'PROVED' ? 'positive' : 'neutral')

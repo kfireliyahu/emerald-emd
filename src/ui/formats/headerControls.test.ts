@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * **A header's hidden control takes no width** (M29 F6). The move grip and Edit
+ * **A header's hidden control takes no width**. The move grip and Edit
  * were `opacity-0` and kept their space, so a time column at 80px truncated its
  * name to one letter. Every class string in the sheet that reveals something on
  * a header hover has to collapse it to `w-0` at rest as well.

@@ -27,7 +27,7 @@ async function writeDocument(
 ): Promise<string> {
   const db = await createDatabase(options.schemaVersion ?? SCHEMA_VERSION)
   // At today's schema, a ledger the app has opened — converted — which is the
-  // only kind the plugin serves (M25 U2).
+  // only kind the plugin serves.
   if (options.schemaVersion === undefined) installLedgerPack(db, 1)
 
   if (options.transactions !== undefined && options.transactions > 0) {
@@ -105,7 +105,7 @@ describe('openDocument', () => {
   })
 
   it('refuses an older document and leaves the file byte for byte as it found it', async () => {
-    // docs/f14 trap 1, as a test rather than as a comment. A plugin that
+    // The schema gate, as a test rather than as a comment. A plugin that
     // migrated here would answer the question and leave the user's own app
     // refusing to open its own document with SchemaTooNewError — so the
     // assertion that matters is not the refusal, it is the bytes.

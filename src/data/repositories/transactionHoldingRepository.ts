@@ -1,4 +1,4 @@
-/** What a row's cash turned into: the holding a transaction bought or sold, and how much (M30 U2). Split from savingsRepository.ts by section (M67 U9). */
+/** What a row's cash turned into: the holding a transaction bought or sold, and how much. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { type Holding } from '@/domain/model/savings.ts'
@@ -10,7 +10,7 @@ import { findTransactionById, QUANTITY_SCALE } from './transactionRepository.ts'
 import { findHoldingPlace, listHoldingPlaces } from './holdingPlaceRepository.ts'
 import { findHolding, listHoldings } from './holdingRepository.ts'
 
-// --- What a row's cash turned into (M30 U2) ----------------------------------
+// --- What a row's cash turned into ----------------------------------
 
 export class TransactionHoldingError extends Error {
   constructor(message: string) {
@@ -50,7 +50,7 @@ export function transactionHoldingProblem(
 
 /**
  * The same judgement for a row not written yet — a statement a conversation
- * read (M30 U6), whose rows name holdings before they exist as transactions.
+ * read, whose rows name holdings before they exist as transactions.
  */
 export function holdingChoiceProblem(
   db: Database,
@@ -74,7 +74,7 @@ export function holdingChoiceProblem(
 
 /**
  * **A row names what its cash turned into** — a holding and how much of it —
- * or, with `choice` undefined, stops naming one (M30 U2).
+ * or, with `choice` undefined, stops naming one.
  *
  * Such a row is cash turning into a holding inside one account: a buy, or a
  * sale back into cash. It counts in neither came in, went out nor moved
@@ -117,7 +117,7 @@ export type HoldingQuantity =
   | { readonly kind: 'UNCHECKED'; readonly reason: string }
 
 /**
- * **A holding's quantity is the sum of its rows' quantities** (M30 U2) — the
+ * **A holding's quantity is the sum of its rows' quantities** — the
  * `quantity` the holding format declares as a sum over `transaction.holding`,
  * folded by the engine rather than re-summed here, so a row that names the
  * holding and has no quantity makes it `unchecked` rather than smaller (D-224).

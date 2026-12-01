@@ -8,7 +8,7 @@ import { toursFrom } from './rows.ts'
 import { chatUpTo, readingTime, scenesOf, type Tour } from './steps.ts'
 
 /**
- * The tours as the demo reads them (M33 U3): the committed `.format.md` files,
+ * The tours as the demo reads them: the committed `.format.md` files,
  * rows and all, put together as `scripts/make-demo-document.mjs` puts them —
  * the two parts of a text document at this build's schema — and read through
  * the engine.
@@ -96,7 +96,7 @@ describe('the custom tour', () => {
 
   it('reaches its last caption in under 80 s at 1x, and under a minute at 1.5x', () => {
     // Each caption read, capped, before its first action, the ring's travel
-    // inside that (M33 F1); each other anchored row a travel, a beat after
+    // inside that; each other anchored row a travel, a beat after
     // it, and its characters typed. The last caption's own hold is the loop's
     // and is not counted.
     let ms = 0
@@ -134,7 +134,7 @@ describe('the custom tour', () => {
   })
 
   it('names no anchor the app does not carry', () => {
-    // The anchors the app's elements carry (M33 U2). A tour naming another one
+    // The anchors the app's elements carry. A tour naming another one
     // stalls in the browser, where `check-tours` replays it; this catches a typo here.
     const carried = [
       /^nav-(formats|connections|formats-[a-z_]+)$/,
@@ -314,11 +314,11 @@ describe('the timesheet tour, on top of the ledger (M33 U7)', () => {
   it('names no anchor the app does not carry', () => {
     const carried = [
       /^nav-(paychecks|formats|formats-[a-z_]+)$/,
-      // A format's card on the Formats screen (M54 F12): the one the model just made.
+      // A format's card on the Formats screen: the one the model just made.
       /^formats-card-[a-z_]+$/,
       /^foot-[a-z_]+$/,
       /^field-[a-z_]+$/,
-      // A name on an entry's Empty line, which opens its field (M53 U3).
+      // A name on an entry's Empty line, which opens its field.
       /^empty-[a-z_]+$/,
       /^link-[a-z_]+$/,
       /^verdict-[a-z_]+$/,
@@ -357,7 +357,7 @@ describe('what is on screen while a caption says it (M54 F12)', () => {
     expect(firstOutline(custom.steps, first)).toBe(1)
   })
 
-  // **Written, then walked to** (M59 U6, D-582): a ledger-only document holds
+  // **Written, then walked to** (D-582): a ledger-only document holds
   // Formats back until a format of its own exists, so the declare comes first
   // and the click on Formats lands on its card, outlined.
   it('shows the timesheet being made: its card outlined once Formats is in the rail, then its sheet', () => {

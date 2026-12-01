@@ -1,5 +1,5 @@
 /**
- * **Markdown, read into blocks** — M26 U6, D-294.
+ * **Markdown, read into blocks** — D-294.
  *
  * A long text column chosen to draw as markdown is read by this, so a format
  * that is mostly prose reads like the `.md` note it would otherwise have been

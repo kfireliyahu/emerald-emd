@@ -1,5 +1,5 @@
 /**
- * **Which ready units can run at once** — M51 U4 (D-486).
+ * **Which ready units can run at once** (D-486).
  *
  * A manager handing out five units checked by eye that four of them touched
  * one file, because a unit's `files` is prose and nothing could compare it.

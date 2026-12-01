@@ -8,7 +8,7 @@ import { draftFromMerchant, draftFromProviderCategory } from '@/domain/ruleEditi
 import { arrivedRuleId, makeRule } from '@/ui/rules/madeHere.ts'
 
 /**
- * **A rule made where it was asked for** (M64 F15, D-634) — the maintainer:
+ * **A rule made where it was asked for** (D-634) — the maintainer:
  * *"im at transactions creating a rule for a transaction. i dont wanna go to
  * rules."*
  */

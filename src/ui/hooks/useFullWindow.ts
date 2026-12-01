@@ -4,7 +4,7 @@ import { createStore } from '@/state/store.ts'
 /**
  * Whether something has taken the whole window.
  *
- * docs/06 calls this **outside the tabs**: onboarding and the import flow
+ * docs/packs/ledger/06 calls this **outside the tabs**: onboarding and the import flow
  * replace the routed views entirely, the sidebar stops being navigable, and the
  * flow carries its own way out. It was a property of those two screens because
  * they are rendered by `App` instead of the router — which is exactly why

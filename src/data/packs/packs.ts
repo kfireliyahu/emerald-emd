@@ -1,5 +1,5 @@
 /**
- * **Which packs a document keeps** — M27 U7.
+ * **Which packs a document keeps**.
  *
  * Until this unit the question had one answer, `documentHasLedger`, and the
  * development pack — which `docs/memory.emd` keeps — showed nowhere: its views
@@ -9,7 +9,7 @@
  * **A document keeps a pack because it declares the pack's formats** (D-266),
  * and each pack says how that is checked:
  *
- * - **The ledger by what only it writes** — a seed record (M25 U2), because a
+ * - **The ledger by what only it writes** — a seed record, because a
  *   person's own format called `account` must not make a ledger of a recipe
  *   book.
  * - **The development pack by its names, all of them.** It seeds nothing, so a
@@ -83,19 +83,19 @@ export interface PackDescription {
   /** Its declarations, each after the formats it links to — what keeping it compares a document against. */
   readonly declarations: () => Result<readonly ParsedFormat[], string>
   /**
-   * **How a document comes to keep it** (M38 U7): declare what it lacks, and
+   * **How a document comes to keep it**: declare what it lacks, and
    * complete what it holds of it. Idempotent. Returns the formats it declared.
    * The Packs screen, `keep_packs` and `create_document` all go through
    * `keepPack` below, which refuses a clash before this runs. `language` is
    * what a pack seeding names a person reads seeds them in, where the
-   * document has none yet (M60 U6, D-587): the ledger's categories.
+   * document has none yet (D-587): the ledger's categories.
    */
   readonly install: (db: Database, now: number, language?: Language) => Result<readonly string[], string>
   /** Columns it renamed since a document may have kept it (D-443); `install` follows them. */
   readonly renames?: readonly PackRename[]
   /**
-   * **Its views and what it declared before** (M51 U9, D-491): with both, keeping
-   * it again brings a format's notes, its columns' notes (M52 F4) and its views'
+   * **Its views and what it declared before** (D-491): with both, keeping
+   * it again brings a format's notes, its columns' notes and its views'
    * settings to this build's
    * wherever the document still holds what an earlier build wrote, and keeps —
    * and says — whatever a person put there instead. A pack without them (the
@@ -104,7 +104,7 @@ export interface PackDescription {
   readonly views?: () => Result<readonly ViewSetting[], string>
   readonly past?: PackPast
   /**
-   * **Its guide** (M28 U9, S2, D-330): the steps it declares, what its document
+   * **Its guide** (S2, D-330): the steps it declares, what its document
    * says about each, and where the guide stopped. The engine's walk reads this
    * and knows nothing else about the pack; a pack with none has no guide.
    */
@@ -162,7 +162,7 @@ const DEVELOPMENT: PackDescription = {
 }
 
 /**
- * **The exports pack** (M63 U3, D-601): saved exports as rows of one format,
+ * **The exports pack** (D-601): saved exports as rows of one format,
  * `export`, which `emerald-mcp export <document.emd>` writes. Kept by a document
  * that declares `export` in the pack's shape; it has no places and no guide.
  */
@@ -185,7 +185,7 @@ const EXPORTS: PackDescription = {
 export const PACKS: readonly PackDescription[] = [LEDGER, DEVELOPMENT, EXPORTS]
 
 /**
- * **Bring a document up to what this build's packs declare** (M36 U02, D-378) —
+ * **Bring a document up to what this build's packs declare** (D-378) —
  * the one step every opener takes, the app's and the plugin's, so a document is
  * never read in a shape older than the code reading it. That is what lets the
  * pack's repositories assume their own tables and columns, with no probe and no
@@ -193,11 +193,11 @@ export const PACKS: readonly PackDescription[] = [LEDGER, DEVELOPMENT, EXPORTS]
  *
  * The ledger is installed where the document keeps one (D-266) — idempotent, so
  * a document already up to date changes nothing. A bank account's own cash is
- * made with the account and nowhere else (M36 U08, D-385): an account an older
+ * made with the account and nowhere else (D-385): an account an older
  * build wrote without one is not given it here, since this project converts no
  * old document. A document that keeps no ledger is left as it is; the
  * development pack seeds nothing and grows nothing a document already declares.
- * The deposits an older build stored for a goal's feeds go (M36 U05, D-381):
+ * The deposits an older build stored for a goal's feeds go (D-381):
  * they are worked out on read now, and kept they would count twice.
  *
  * Returns how many rows that changed, so the app can say the document changed,
@@ -216,7 +216,7 @@ export function packById(id: string): PackDescription | undefined {
 }
 
 /**
- * **What keeping a pack would do to a document** (M38 U7, D-405) — the plan the
+ * **What keeping a pack would do to a document** (D-405) — the plan the
  * Packs screen draws under the button and `keep_packs` returns as its dry run.
  */
 export interface KeepPlan {
@@ -235,7 +235,7 @@ export interface KeepPlan {
   readonly notes: readonly string[]
   /** Formats whose notes the document rewrote itself: keeping it leaves them, and says so. */
   readonly notesKept: readonly string[]
-  /** Columns, `format.column`, whose notes are an earlier build's: keeping it writes this build's (M52 F4). */
+  /** Columns, `format.column`, whose notes are an earlier build's: keeping it writes this build's. */
   readonly columnNotes: readonly string[]
   /** Columns, `format.column`, whose notes the document rewrote itself: keeping it leaves them, and says so. */
   readonly columnNotesKept: readonly string[]
@@ -294,7 +294,7 @@ export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, 
     if (read.declaration.notes !== declaration.notes) {
       ;(notesWereThePacks(past, declaration.name, read.declaration.notes) ? notes : notesKept).push(declaration.name)
     }
-    // Each column's note the same way (M52 F4), by the name the pack uses; a
+    // Each column's note the same way, by the name the pack uses; a
     // column keeping it grows arrives with this build's note already.
     for (const column of declaration.columns) {
       const note = Format.of(following).column(column.name)?.note
@@ -424,7 +424,7 @@ export function keptParts(plan: KeepPlan): readonly string[] {
 }
 
 /**
- * **Keep a pack in a document** (M38 U7, D-405) — the one write behind the
+ * **Keep a pack in a document** (D-405) — the one write behind the
  * Packs screen's *Keep … here*, `keep_packs` and `create_document`'s
  * `packs`. A pack the document keeps already is left alone and says so, unless
  * this build's pack has grown or renamed a column since (D-443); a clash is
@@ -434,7 +434,7 @@ export function keepPack(
   db: Database,
   pack: PackDescription,
   now: number,
-  /** The names a pack seeds are in this language, where the document has none yet (M60 U6, D-587). */
+  /** The names a pack seeds are in this language, where the document has none yet (D-587). */
   language?: Language,
 ): Result<KeepPlan, string> {
   const plan = planKeep(db, pack)

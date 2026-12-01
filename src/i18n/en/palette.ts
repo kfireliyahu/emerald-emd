@@ -1,4 +1,4 @@
-/** **The command palette's words, in English** (M60 U5, D-590). The places' own names are the rail's. */
+/** **The command palette's words, in English** (D-590). The places' own names are the rail's. */
 export const palette = {
   dialog: 'Search and commands',
   placeholderNoDocument: 'Go to a screen, or do something…',

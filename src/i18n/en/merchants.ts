@@ -1,4 +1,4 @@
-/** **By merchant's words, in English** (M60 U4, D-589). The source `../he/merchants.ts` translates. */
+/** **By merchant's words, in English** (D-589). The source `../he/merchants.ts` translates. */
 export const merchants = {
   noDocument: 'Open a document, or create one, to categorize what is in it.',
   header: {
@@ -14,13 +14,13 @@ export const merchants = {
     skipAll: 'Skip all {count}',
     skipAllDetail: 'Set every name here aside. Nothing is written to the transactions.',
   },
-  /** The answer, first (M64 U6, D-618). */
+  /** The answer, first (D-618). */
   answer: {
     waiting: { one: 'One shop still needs a category: {amount} waiting.', other: '{count} shops still need a category: {amount} waiting.' },
     done: 'Every shop has a category.',
     sitting: 'Categorized this sitting',
   },
-  /** One merchant's charges, beside the list (M64 U6, D-618). */
+  /** One merchant's charges, beside the list (D-618). */
   charges: {
     kicker: { one: '{count} charge with no category', other: '{count} charges with no category' },
     allRows: 'Show in All rows',
@@ -38,7 +38,7 @@ export const merchants = {
     leftOut: 'Left {count} {merchant} out of totals. All rows keeps them, struck through.',
     undoKey: 'Ctrl+Z undoes it too',
   },
-  /** Promoting a merchant's charges: a bill that repeats, or a payment on a debt (M64 F2). */
+  /** Promoting a merchant's charges: a bill that repeats, or a payment on a debt. */
   promotion: {
     waiting: { one: '{count} charge waiting', other: '{count} charges waiting' },
     span: '{from} → {to}',

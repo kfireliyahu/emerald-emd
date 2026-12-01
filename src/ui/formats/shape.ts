@@ -13,7 +13,7 @@ import type { Translate } from '@/i18n/current.ts'
 
 /**
  * What the shape panel is open on: one column, what has to add up, or — when a
- * header was moved with the panel shut — the order (M29 U2, D-332), which asks
+ * header was moved with the panel shut — the order (D-332), which asks
  * nothing and only says what the move does. Not a column's card: that takes
  * the cursor, and a column moved with the arrows wants it kept on its grip.
  */
@@ -21,7 +21,7 @@ export type ShapeFocus =
   | { readonly kind: 'COLUMN'; readonly key: string; readonly chosen: boolean }
   | { readonly kind: 'ADDS_UP' }
   | { readonly kind: 'ORDER' }
-  /** A derived column, by its draft's key (M29 U3b, D-334). */
+  /** A derived column, by its draft's key (D-334). */
   | { readonly kind: 'DERIVED'; readonly key: string }
 
 /** The panel's draft and what it is open on — changed together or not at all. */
@@ -33,7 +33,7 @@ export interface Shape {
 /**
  * Pressing a type tile, or pressing *Change* on the type already chosen.
  *
- * **One transition, not two** (M26 F3). It was a draft change followed by a
+ * **One transition, not two**. It was a draft change followed by a
  * focus change, and the screen applied each to the state it had rendered —
  * so the second put back the draft the first had just retyped, and every type
  * picked snapped back to `text`. The draft and the focus come back as one
@@ -114,8 +114,7 @@ interface Creation {
 }
 
 /**
- * **What a format still being made waits on, said rather than drawn red**
- * (M29 U1, D-331).
+ * **What a format still being made waits on, said rather than drawn red** (D-331).
  *
  * The walk kept these quiet by asking them one step at a time; the editor asks
  * everything on one screen, so the two refusals nobody has caused yet — no
@@ -124,7 +123,7 @@ interface Creation {
  * reasoning applied to the format's own questions. What has to add up was a
  * third until M29 F4 (D-345): a format with no identity is one where nothing
  * has to, and Create does not wait for anybody to say so. `draft` is the one
- * the problems were judged on (pruned); `t` says what it waits on (M64 F20),
+ * the problems were judged on (pruned); `t` says what it waits on,
  * in English when none is given.
  */
 export function creationOf(
@@ -148,7 +147,7 @@ export function creationOf(
 }
 
 /**
- * **The sheet drawn in the order being saved** (M29 U2, D-332). While a
+ * **The sheet drawn in the order being saved** (D-332). While a
  * format's shape is changed its sheet still draws the stored columns — the
  * entries hold values under those names — but in the draft's order, so a
  * header dragged stays where it was dropped before Save. A column the draft
@@ -176,7 +175,7 @@ export function inDraftOrder(
 }
 
 /**
- * **The one header the panel underneath is about** (M29 F4, D-345).
+ * **The one header the panel underneath is about** (D-345).
  *
  * From making a format: *"only highlight the selected column that is
  * being added so he knows the dialog at the bottom is of a column."* So the
@@ -189,7 +188,7 @@ export function inDraftOrder(
 export type SheetMark =
   | { readonly kind: 'COLUMN'; readonly name: string }
   | { readonly kind: 'DERIVED'; readonly name: string }
-  /** `key` is the draft's, so the header keeps one motion key while its name is typed (M39 F1). */
+  /** `key` is the draft's, so the header keeps one motion key while its name is typed. */
   | { readonly kind: 'NEW'; readonly name: string; readonly key?: string }
 
 export function sheetMark(

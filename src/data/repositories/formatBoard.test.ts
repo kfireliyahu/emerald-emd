@@ -9,7 +9,7 @@ import { adoptFormat, deleteFormat } from './formatRepository.ts'
 import { insertRows } from './formatRowRepository.ts'
 import { boardSettings, setBoardLanes, setEntryInput } from './formatViewRepository.ts'
 
-/** A board: one format's rows as cards in lanes, one per member of an enum (M27 U3, D-301). */
+/** A board: one format's rows as cards in lanes, one per member of an enum (D-301). */
 
 const NOW = Date.UTC(2026, 9, 1)
 

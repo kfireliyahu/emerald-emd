@@ -6,7 +6,7 @@ import { versusRecentAverage, type ComparisonMetric } from '@/domain/statistics.
 import { isolatedLtr } from '@/core/text.ts'
 
 /**
- * The arithmetic Home's two views page and compare by — M28 U5. Pure, so the
+ * The arithmetic Home's two views page and compare by. Pure, so the
  * screens do no sums of their own; every figure is still the domain's.
  */
 
@@ -100,6 +100,6 @@ export function taxVersusAverage(
 
 /** `+4%` or `−3%`, the way a figure's comparison is written under it. */
 export function signedPercent(value: number): string {
-  // Isolated left to right, so a Hebrew line keeps the sign before the number (M64 U5).
+  // Isolated left to right, so a Hebrew line keeps the sign before the number.
   return isolatedLtr(`${value >= 0 ? '+' : '−'}${String(Math.abs(value))}%`)
 }

@@ -1,5 +1,5 @@
 /**
- * **Reconciled, and only that** — M26 U5.
+ * **Reconciled, and only that**.
  *
  * The question was whether a reading can really be known to be fully reconciled
  * with nothing missing. These hold the narrow answer `reconciles` gives: a
@@ -138,7 +138,7 @@ describe('whether a file reconciles', () => {
     const again = planReading(db, CHARGE, table, { name: 'jul.xlsx', hash: 'same' }, WITH_TOTAL, formats)
     expect(again.prior?.fileName).toBe('jul.xlsx')
     // And the header is kept in the file's own order, so a reader can follow
-    // a column that moves (M26 F1).
+    // a column that moves.
     expect(listIntakes(db, 'charge')[0]?.headerCells).toEqual(['merchant', 'amount'])
   })
 })

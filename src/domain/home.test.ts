@@ -41,7 +41,7 @@ describe('attention', () => {
     // are filed every category total on every other screen is wrong — and one
     // undecided settlement outranks even those, because it doubles the total
     // rather than misfiling part of it (D-160).
-    // Everything that makes a *total* wrong comes before the breakdown (M31 U1).
+    // Everything that makes a *total* wrong comes before the breakdown.
     expect(items.map((item) => item.kind)).toEqual([
       'PENDING_SETTLEMENTS',
       'PENDING_TRANSFERS',
@@ -62,7 +62,7 @@ describe('attention', () => {
    * The ranking that made this item worth adding: one settlement beats a
    * hundred unfiled rows. A hundred unfiled rows make the breakdown wrong; one
    * unanswered settlement makes the month's total wrong by roughly double
-   * (docs/08 A3), and the queue that answers it lives on a settings screen
+   * (docs/packs/ledger/08 A3), and the queue that answers it lives on a settings screen
    * nobody opens after an import.
    */
   it('ranks one settlement above a hundred unfiled rows', () => {

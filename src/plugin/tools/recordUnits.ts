@@ -1,4 +1,4 @@
-/** `record_units`: the write half of the unit table (M19 U4a, D-223), beside the development tools. Split from tools/formats.ts (M67 U9). */
+/** `record_units`: the write half of the unit table (D-223), beside the development tools. Split from tools/formats.ts. */
 
 import { addUnit, correctUnit, documentCurrency, listUnits, setDocumentCurrency, chosenWeekStart, setDocumentWeekStart } from '@/data/repositories/unitRepository.ts'
 import { parseWeekday, weekdayText } from '@/domain/format/clock.ts'
@@ -21,9 +21,9 @@ const UNITS_MAX = 64
 interface UnitPlan {
   readonly adding: readonly UnitRow[]
   readonly correcting: readonly { readonly was: UnitRow; readonly now: UnitRow }[]
-  /** The document's currency, when the call chooses or changes it (M29 F3, D-344). */
+  /** The document's currency, when the call chooses or changes it (D-344). */
   readonly currency: { readonly was: string | undefined; readonly now: string } | undefined
-  /** The day its weeks start on, when the call chooses or changes it (M53 F6, D-528). */
+  /** The day its weeks start on, when the call chooses or changes it (D-528). */
   readonly weekStart: { readonly was: string | undefined; readonly now: string } | undefined
   readonly refusals: readonly Refused[]
 }
@@ -110,7 +110,7 @@ function unitMutation(
         } else adding.push(now)
       })
 
-      // The document's currency, beside its units (M29 F3, D-344).
+      // The document's currency, beside its units (D-344).
       let chosen: UnitPlan['currency']
       if (currency !== undefined) {
         const code = parseCurrency(currency)
@@ -222,7 +222,7 @@ function weekStartChange(change: NonNullable<UnitPlan['weekStart']>): string {
 }
 
 /**
- * The write half of the unit table (M19 U4a, D-223).
+ * The write half of the unit table (D-223).
  *
  * **This tool is why the table is rows rather than an array in the build.** A
  * vocabulary compiled into the binary cannot name a thing a real document

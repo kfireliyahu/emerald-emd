@@ -1,14 +1,14 @@
 /**
  * Statistics math — the monthly summary, the comparisons, the category
  * breakdown, the cumulative curve, the yearly overview and the trends.
- * docs/f10-statistics-and-reports.md, against docs/05's definitions.
+ * docs/packs/ledger/f10-statistics-and-reports.md, against docs/packs/ledger/05's definitions.
  *
  * Pure functions over plain values: no database, no clock, no React. Written and
  * tested before a screen or a query exists, exactly as M2 opened with the rules
  * engine, M3 with the paycheck figures, M4 with the fixed-expense detector, M5
  * with the bank-import domain, F07 with `savings.ts` and F08 with `debt.ts`.
  *
- * **Nothing in this file sums a ledger.** docs/f10 requires aggregation in SQL,
+ * **Nothing in this file sums a ledger.** docs/packs/ledger/f10 requires aggregation in SQL,
  * so what arrives is one row per month or per day, already grouped. What happens
  * here is the arithmetic on top of it — the part that can be quietly wrong.
  *
@@ -16,8 +16,8 @@
  *
  * - **Zero and unknown are different.** A month with no data is `undefined`, in
  *   the year's slots and in a trend's points alike. A gap drawn as a zero says
- *   spending stopped; a gap drawn as a gap says nobody knows. `NetTrend` already
- *   draws breaks for this reason (M3) and this is the same rule one layer down.
+ *   spending stopped; a gap drawn as a gap says nobody knows. A chart draws a
+ *   break for this reason, and this is the same rule one layer down.
  * - **A partial month is never in an average.** Every averaging function here
  *   filters on `isComplete` and none of them takes a flag to include one. A
  *   month in progress measured against three finished ones always flatters.
@@ -29,7 +29,7 @@
  *   no last year" are opposite claims and a zero says the first.
  *
  * The **savings-rate trap** is worth stating once here too, because it is the
- * one figure in this module that could be double the truth. docs/05 defines the
+ * one figure in this module that could be double the truth. docs/packs/ledger/05 defines the
  * effective rate as payslip saving lines plus saving deposits, and since D-077 a
  * payslip line linked to a goal generates both. `MonthObservation` therefore
  * splits the two halves, `monthSummary` is the only place they are added, and
@@ -81,7 +81,7 @@ import type {
 } from '@/domain/model/statistics.ts'
 import { RECENT } from '@/domain/statementGaps.ts'
 
-/** docs/f10's comparison window: this month against the last three. */
+/** docs/packs/ledger/f10's comparison window: this month against the last three. */
 export const AVERAGE_MONTHS = 3
 
 /** Twelve slots, January first, whatever the document actually holds. */
@@ -90,7 +90,7 @@ const MONTHS_IN_YEAR = 12
 // --- One month --------------------------------------------------------------
 
 /**
- * docs/05's four definitions, in one place so nothing else may restate them.
+ * docs/packs/ledger/05's four definitions, in one place so nothing else may restate them.
  *
  * `income` includes the payslip net rather than the salary deposit, which is why
  * F06's salary reconciliation (D-078) had to exist before this could be right:
@@ -302,7 +302,7 @@ export interface MonthComparisons {
   readonly yearAgo: Comparison
 }
 
-/** docs/f10's three chips, from one call so a screen cannot ask for two of them. */
+/** docs/packs/ledger/f10's three chips, from one call so a screen cannot ask for two of them. */
 export function compareMonth(
   summaries: readonly MonthSummary[],
   period: YearMonth,
@@ -322,7 +322,7 @@ export function compareMonth(
  * against its own recent average.
  *
  * **Uncategorized is a line like any other and cannot be filtered out here.**
- * docs/f10 is emphatic: hiding it is how these apps quietly lie, and the total
+ * docs/packs/ledger/f10 is emphatic: hiding it is how these apps quietly lie, and the total
  * the shares are taken against includes it — so a document with half its
  * spending unlabelled shows a 50% slice saying so rather than a tidy breakdown
  * of the other half.
@@ -373,7 +373,7 @@ export function categoryBreakdown(
   // Roll each row into its parent when the parent is in the month too, and
   // leave it standing on its own when it is not — a subcategory whose parent
   // had no spending of its own is still a real line, not an orphan to drop.
-  // **At every level** (M28 F29, D-348): the tree is three deep, so a parent's
+  // **At every level** (D-348): the tree is three deep, so a parent's
   // figure is its own and everything rolled into its children's.
   const byId = new Map(
     observations
@@ -455,7 +455,7 @@ function sameCategory(a: CategoryObservation, b: CategoryObservation): boolean {
 /**
  * Day-of-month running spend, with the previous month behind it.
  *
- * docs/f10 calls this the single most behaviourally useful chart in the app,
+ * docs/packs/ledger/f10 calls this the single most behaviourally useful chart in the app,
  * because it answers "am I ahead of where I usually am?" without asking anyone
  * to hold two numbers in their head.
  *
@@ -466,7 +466,7 @@ function sameCategory(a: CategoryObservation, b: CategoryObservation): boolean {
  * part of the month that has not happened yet, and that is handled by stopping
  * the line rather than by drawing it flat to the thirty-first.
  *
- * `projectedTotal` is docs/f10's open question settled as it recommends — a
+ * `projectedTotal` is docs/packs/ledger/f10's open question settled as it recommends — a
  * neutral figure, on this chart only, and absent once the month is done, where
  * the total is the answer rather than a guess.
  */
@@ -623,7 +623,7 @@ export function salaryProblem(salary: SalaryBank | undefined): boolean {
 }
 
 /**
- * docs/f10's income detail: what actually brought the month's money in.
+ * docs/packs/ledger/f10's income detail: what actually brought the month's money in.
  *
  * **The headline's own arithmetic, shown as its parts.** `MonthSummary.income`
  * is `payrollNet + inflow`, and `total` here is the same sum reassembled from
@@ -712,7 +712,7 @@ const STATUS_ORDER: Readonly<Record<FixedLineStatus, number>> = {
 }
 
 /**
- * docs/f10's fixed-versus-variable split, from one grouping of one month.
+ * docs/packs/ledger/f10's fixed-versus-variable split, from one grouping of one month.
  *
  * `variable` is a **subtraction, not a second sum**: everything the claims did
  * not take. That is what makes `fixed + variable = expenses` a property of the
@@ -720,7 +720,7 @@ const STATUS_ORDER: Readonly<Record<FixedLineStatus, number>> = {
  *
  * **A payroll deduction never reaches `fixed`.** It is a line with a declared
  * share and no charge, because it is already out of net and the ledger has never
- * seen it — `fixedExpenseBasis`' one rule (docs/f09: the most dangerous bug in
+ * seen it — `fixedExpenseBasis`' one rule (docs/packs/ledger/f09: the most dangerous bug in
  * the feature) arriving in its second caller. `MANUAL_ONLY` is kept apart from
  * it for the same reason in reverse: it is not out of net, it is simply a number
  * nothing can check.
@@ -748,7 +748,7 @@ export function spendingSplit(
             ? 'CHARGED'
             : // A bimonthly bill in its off month is not a bill that failed to
               // arrive, and `isChargeMonth` is the one place that distinction
-              // is drawn (docs/f09). Asked here rather than restated, so this
+              // is drawn (docs/packs/ledger/f09). Asked here rather than restated, so this
               // screen cannot start crying wolf on its own.
               isChargeMonth(expense, period)
               ? 'NOT_CHARGED'

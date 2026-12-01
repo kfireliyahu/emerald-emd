@@ -1,6 +1,6 @@
 /**
  * The units this document knows — `measurement_unit`, seeded by migration 034
- * (M19 U4a, [H7](../../../docs/engine.md), D-223).
+ * ([H7](../../../docs/engine.md), D-223).
  *
  * **The document's rows, not the build's array.** `SEEDED_UNITS` in
  * `@/domain/format/unit.ts` is what a new document is seeded with and what a
@@ -117,7 +117,7 @@ export function correctUnit(
 
 /**
  * **The document's currency** — what a new money figure is in until a row says
- * otherwise (M29 F3, D-344). Kept beside the units because it is the same kind
+ * otherwise (D-344). Kept beside the units because it is the same kind
  * of fact: what this document's figures are measured in, the document's and
  * never the machine's (D-115).
  *
@@ -152,7 +152,7 @@ export function restoreDocumentCurrency(db: Database, currency: string | undefin
 }
 
 /**
- * **The day this document's weeks start on** (M53 F6, D-528) — what `this
+ * **The day this document's weeks start on** (D-528) — what `this
  * week` and `last week` name. The document's and never the machine's, beside
  * its currency for the same reason: the plugin and another machine must name
  * the same rows. Nothing when none was chosen, which reads as Monday (ISO).

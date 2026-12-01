@@ -64,7 +64,7 @@ describe('goalsPlan', () => {
     // Four more months of 1,000 brings 1,000 to 5,000: February, the date.
     expect(row?.status.kind).toBe('ON_TIME')
     expect(goalsAfter(read.rows, 2, 'ILS').minor).toBe(300_000)
-    // Everything else is the what's-left bucket of nothing, not the agorot no bucket took (M28 F10).
+    // Everything else is the what's-left bucket of nothing, not the agorot no bucket took.
     expect(read.left?.minor).toBe(900_000)
   })
 

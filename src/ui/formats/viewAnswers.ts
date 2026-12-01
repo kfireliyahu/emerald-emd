@@ -8,7 +8,7 @@ import { joined } from '@/i18n/joined.ts'
 import { isolated } from '@/core/text.ts'
 
 /**
- * **What each engine view answers first, in words** (M64 U14, D-626, after
+ * **What each engine view answers first, in words** (D-626, after
  * D-616's *the answer comes first*). A view's question is its inventory row's
  * (`docs/redesign/screens.md`) — the board *where does each thing stand?*, the
  * list *what is on it and what is done?*, the roadmap *what comes next?*, ready

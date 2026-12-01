@@ -99,13 +99,13 @@ export interface ReadingPlan {
   /** Lines that break a row constraint (D-259), by line. */
   readonly broken: readonly string[]
   readonly read: ReadResult | undefined
-  /** Every line of the file, by what became of it (M34 U3, D-396). */
+  /** Every line of the file, by what became of it (D-396). */
   readonly lines: LineTally | undefined
   /** Each staged line as the file wrote it, before a link's name became its id (D-261). */
   readonly shown: ReadonlyMap<string, StoredRow>
   readonly proof: Tally | undefined
   /**
-   * The lines `proof` counts as failed, each with what did not add up (M26 F1) —
+   * The lines `proof` counts as failed, each with what did not add up —
    * so a surface can say *which*, not only how many.
    */
   readonly failing: readonly FailingLine[]
@@ -117,19 +117,19 @@ export interface ReadingPlan {
    * instead (`again`), and offers no supersede.
    */
   readonly prior: Intake | undefined
-  /** Per staged line, the key of its line in the source (M38 U3, D-408). */
+  /** Per staged line, the key of its line in the source (D-408). */
   readonly keys: readonly (string | undefined)[]
   /** How the lines are keyed. */
   readonly key: SourceKey
   /**
    * The same source read before (D-408), or rows of the format this read's
-   * unique column finds whichever file wrote them (M50 U3): what this read
+   * unique column finds whichever file wrote them: what this read
    * changes, adds and finds gone.
    */
   readonly again: PlannedRereading | undefined
   /**
    * Why this read is not keyed, in one sentence, when it is not and writes no
-   * header row (M50 U3): read again, it adds every line again.
+   * header row: read again, it adds every line again.
    */
   readonly unkeyed: string | undefined
 }
@@ -140,7 +140,7 @@ export interface PlannedRereading extends Rereading {
   readonly from: string
   /** Whether a file of this name was read onto the format before and still has rows. */
   readonly readBefore: boolean
-  /** Lines found by the unique column in rows this source never wrote (M50 U3). */
+  /** Lines found by the unique column in rows this source never wrote. */
   readonly elsewhere: number
   /** Gone rows another row links to: named, and kept even when removing is asked. */
   readonly linked: ReadonlySet<string>
@@ -204,14 +204,14 @@ export function planReading(
   if (problems.length > 0) return { ...empty, problems }
 
   // A link a column fills is a name, resolved here to the row it names or the
-  // line refused, by line (M24 U9, D-261).
+  // line refused, by line (D-261).
   const raw = readRows(declarationFormat, reading, table, units)
-  // A note's items name their note by the file it was read from (M38 U4).
+  // A note's items name their note by the file it was read from.
   const read = resolveReadLinks(db, declaration, reading, withParentLinks(db, declaration, reading, table, raw, formats), formats, table)
   const shown = new Map(stagedRows(withoutUnlinked(raw, read)).map((row) => [row.id, row]))
   const staged = stagedRows(read)
 
-  // **Each line's key, and the source read before** (M38 U3, D-408). A reading
+  // **Each line's key, and the source read before** (D-408). A reading
   // that writes a header row is read again as before: its lines belong to a
   // statement, and a second statement is a second row of it.
   const key = wanted === undefined ? sourceKeyOf(declarationFormat, reading, table) : none
@@ -230,7 +230,7 @@ export function planReading(
     first === undefined || wanted === undefined
       ? first?.cells
       : Object.fromEntries(Object.entries(first.cells).filter(([key]) => key !== wanted.link))
-  // A link to a row this read writes stands in for it until the commit (M38 U4).
+  // A link to a row this read writes stands in for it until the commit.
   const pending = new Set(read.rows.flatMap((row) => (row.cells === undefined ? [] : [pendingRowId(row.line)])))
   const dangling = checked === undefined ? [] : danglingLinks(db, declaration, checked, formats, pending)
   // Every line, against the table and against each other.
@@ -305,7 +305,7 @@ function rereadingOf(
   }
   if (current.size === 0) return undefined
   // A link to a row of this read that is a row already is compared as that
-  // row's id, so a note linking a note it linked before is the same (M38 U4).
+  // row's id, so a note linking a note it linked before is the same.
   const byKey = new Map<string, string>()
   for (const record of records) if (current.has(record.rowId) && !byKey.has(record.key)) byKey.set(record.key, record.rowId)
   const keyOfLine = new Map(read.rows.map((row, at) => [row.line, everyKey[at]]))
@@ -336,7 +336,7 @@ function rereadingOf(
 
 /**
  * The rows of the format a spreadsheet's lines name by its unique column, that
- * this source did not write (M50 U3) — each a record under the line's key, with
+ * this source did not write — each a record under the line's key, with
  * the mark of whichever reading last wrote it, so a row a person changed since
  * is left as theirs here too.
  */
@@ -360,7 +360,7 @@ function elsewhereRecords(
 }
 
 /**
- * **A note's items, each set to its note's row** (M38 U4): a column keyed by a
+ * **A note's items, each set to its note's row**: a column keyed by a
  * source (`ReadTable.keyedBy`) holds the key a row of that source was written
  * under — a note's file name — and is filled with that row's id, found in what
  * the source's reads recorded (D-408). A batch writes the folder's notes before
@@ -421,7 +421,7 @@ export function removableGone(again: PlannedRereading): readonly string[] {
 
 /**
  * The rows as the file wrote them, less the body links that named no row
- * (M38 U2) — so a dry run shows what is written and not a name left out.
+ * — so a dry run shows what is written and not a name left out.
  */
 function withoutUnlinked(raw: ReadResult, read: ReadResult): ReadResult {
   return {
@@ -444,7 +444,7 @@ function withoutUnlinked(raw: ReadResult, read: ReadResult): ReadResult {
 }
 
 /**
- * The header row, read and judged (U10). Its identities are folded over the
+ * The header row, read and judged. Its identities are folded over the
  * staged lines, **which is the printed-total check as a declaration**.
  */
 function headerPlanOf(

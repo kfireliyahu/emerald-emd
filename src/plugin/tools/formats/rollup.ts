@@ -1,4 +1,4 @@
-/** `format_rollup`: a declared rollup's figures. Split from tools/formats.ts (M67 U9). */
+/** `format_rollup`: a declared rollup's figures. Split from tools/formats.ts. */
 
 import { groupFigureText, rollupText } from '@/domain/format/rollup.ts'
 import { formatMoney, money as moneyAmount } from '@/core/money.ts'

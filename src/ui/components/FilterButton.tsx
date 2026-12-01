@@ -5,7 +5,7 @@ import { useDismiss } from './useDismiss.ts'
 import { useT } from '@/i18n/current.ts'
 
 /**
- * **Filter, one button** — M59 U6 (D-582, the pick D-577 settled; *Filter* is a
+ * **Filter, one button** (D-582, the pick D-577 settled; *Filter* is a
  * term row). Transactions and By merchant kept a row of filters always in
  * sight — an account, a category, two amounts — before the first row, for a
  * person who had not yet read one statement. They sit behind this now, and the

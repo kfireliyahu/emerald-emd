@@ -19,7 +19,7 @@ const NOW = 1_755_000_000_000
 const ils = (minor: number) => money(minor, 'ILS')
 const DAY = localDate(2026, 10, 5)
 
-/** A bank account, a broker with two holdings, an envelope kept by hand (M30 F3). */
+/** A bank account, a broker with two holdings, an envelope kept by hand. */
 async function setUp() {
   const db = await createLedgerDatabase()
   const bank = createAccount(db, { name: 'Current', kind: 'BANK', last4: '1234' }, NOW)
@@ -63,7 +63,7 @@ describe('where is the money (M30 F3)', () => {
   it('lists each holding by one name: an account for its Cash, then what a place holds, then what is kept by hand', async () => {
     const { db, cash, world, bonds, envelope } = await setUp()
     const choices = whereChoices(db, 'ILS')
-    // Parts, never sentences (M64 F38): the screen says *Cash* and *at Broker* in its own words.
+    // Parts, never sentences: the screen says *Cash* and *at Broker* in its own words.
     const shown = choices.map((one) => [one.name, one.cash, one.detail, one.group.kind, one.way])
     expect(shown).toEqual([
       ['Current', false, { last4: '1234' }, 'BANK', 'ALREADY_THERE'],
@@ -192,7 +192,7 @@ function findGoalByName(db: import('sql.js').Database, name: string) {
   return (db.exec('SELECT id FROM fmt_saving_goal WHERE name = ?', [name])[0]?.values ?? [])[0]
 }
 
-/** M31 U6: what *+ New…* makes from a form that needs it, chosen the moment it exists. */
+/** what *+ New…* makes from a form that needs it, chosen the moment it exists. */
 describe('+ New… in place', () => {
   it('makes a deposit its holding: a place holding one thing, by the id the select takes', async () => {
     const db = await createLedgerDatabase()

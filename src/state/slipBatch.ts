@@ -3,7 +3,7 @@ import { createStore } from './store.ts'
 
 /**
  * **The batch of payslips being read, kept where the screen cannot take it
- * away** — M28 F1, D-171's fix for the batch D-171 predates.
+ * away** — D-171's fix for the batch D-171 predates.
  *
  * From M28 U3's trial: *"when i added my paychecks it started reading.
  * then i went to another tab and its gone.. but i think its still reading in

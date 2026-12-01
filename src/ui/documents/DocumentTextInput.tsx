@@ -115,7 +115,7 @@ export function DocumentTextInput({
           Read it
         </Button>
 
-        {/* The shared Button, a split tile beside Read it (M54 F4); the
+        {/* The shared Button, a split tile beside Read it; the
             picker it opens is hidden and never a stop of its own. */}
         <Button icon="open" onClick={() => picker.current?.click()}>
           {onFiles === undefined ? `Open a ${noun}` : `Open ${noun}s`}

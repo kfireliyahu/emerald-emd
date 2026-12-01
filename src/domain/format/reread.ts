@@ -1,5 +1,5 @@
 /**
- * **The same source, read again** — M38 U3, [D-408](../../../docs/09-decision-log.md).
+ * **The same source, read again** — [D-408](../../../docs/09-decision-log.md).
  *
  * Both trials of M34 said it: a read was a copy, and the copy drifted from its
  * source within a week. The only way back was to supersede the whole file and
@@ -18,7 +18,7 @@
  *   hold this*, which is the only sameness this engine was ever willing to take
  *   from anywhere but the person (D-226, D-255).
  * - **A note's item: its note's file name and its place among the note's
- *   items** (M38 U4) — `Pancakes.md, item 3`. An edited line is that row
+ *   items** — `Pancakes.md, item 3`. An edited line is that row
  *   changed; a line added at the end, a row added; one added in the middle
  *   moves the ones after it, and each is written over, as a person would.
  * - **Neither: no key.** The read adds to what it wrote, as every read did.
@@ -33,7 +33,7 @@
  * line with a key no row holds is **added**. A row of the source whose line is
  * gone is **gone**: named, and removed only when somebody asks.
  *
- * ## Any file, by a unique column (M50 U3)
+ * ## Any file, by a unique column
  *
  * A unique column says *no two rows hold this* of the whole format, not of one
  * file — so a spreadsheet keyed by one is matched against **every row of the
@@ -74,7 +74,7 @@ const KEYABLE: ReadonlySet<string> = new Set(['text', 'integer', 'date', 'decima
 
 /** What keys this read's lines: the file's own row names, a unique column, or nothing. */
 export function sourceKeyOf(format: Format, reading: Reading, table: ReadTable): SourceKey {
-  // A note's item is named by its note and its place in it (M38 U4).
+  // A note's item is named by its note and its place in it.
   if (table.rowNames !== undefined) return table.keyedBy === undefined ? { kind: 'NAMED' } : { kind: 'NAMED', items: true }
   const mapped = new Set(reading.columns.map((each) => each.key))
   const candidates = format.columns.filter(
@@ -98,7 +98,7 @@ export function keySentence(key: SourceKey): string {
 }
 
 /**
- * Why a read is not keyed, in one sentence (M50 U3): reading the file again —
+ * Why a read is not keyed, in one sentence: reading the file again —
  * or next month's — adds every line again, and nothing else is matched on.
  */
 export function unkeyedSentence(format: Format, reading: Reading): string {
@@ -134,7 +134,7 @@ function keyText(value: unknown): string | undefined {
  * Every key a read fills, across all its lines, in one order — less, given
  * `fills`, the keys of columns the reading does not map: a typed row holds a
  * null for every column, and a column no file of this reading has is not one
- * a read again may clear (M50 U3).
+ * a read again may clear.
  */
 export function filledKeys(
   rows: readonly Readonly<Record<string, StoredValue>>[],
@@ -144,7 +144,7 @@ export function filledKeys(
 }
 
 /**
- * The stored keys a reading fills (M50 U3): each column it maps or fixes, as a
+ * The stored keys a reading fills: each column it maps or fixes, as a
  * row holds it — a money column's two, a list by its name — and a currency or
  * unit given alone as only that key.
  */
@@ -245,7 +245,7 @@ export function compareRereading(input: {
   readonly records: readonly SourceRecord[]
   /**
    * Rows of the format another source or a person wrote, each found by the
-   * unique column the read keys on (M50 U3): matched like a record, never gone,
+   * unique column the read keys on: matched like a record, never gone,
    * since this source never held them.
    */
   readonly elsewhere?: readonly SourceRecord[] | undefined

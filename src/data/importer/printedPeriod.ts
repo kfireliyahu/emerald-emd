@@ -1,5 +1,5 @@
 /**
- * The period a statement prints for itself above its header — M28 F26.
+ * The period a statement prints for itself above its header.
  *
  * A bank's export says which days it covers (`תקופת הדוח: 01.08.2026 -
  * 01.10.2026`), and that is a better answer to *when does this statement's

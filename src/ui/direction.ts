@@ -1,5 +1,5 @@
 /**
- * **Which way the page reads, for what CSS cannot mirror** — M60 U3 (D-586).
+ * **Which way the page reads, for what CSS cannot mirror** (D-586).
  *
  * The layout mirrors by itself: every class is logical (`ms-`, `ps-`, `start-`,
  * `text-end`), so `<html dir="rtl">` puts the rail on the right and a pager's
@@ -25,7 +25,7 @@ export function arrowStep(key: string): -1 | 0 | 1 {
 }
 
 /**
- * **Where a menu opened from a control starts** (M60 U5, D-590): under the
+ * **Where a menu opened from a control starts** (D-590): under the
  * control's start edge — its left in English, its right in Hebrew — so a menu
  * grows the way the page reads. `ContextMenu` and the pickers take this point
  * as their own start edge.

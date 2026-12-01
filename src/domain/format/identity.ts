@@ -37,9 +37,9 @@
  *
  * ## What the expression may be, which is the whole of "declarable"
  *
- * `+ - × ÷`, parentheses, numbers, `in <unit>` (U4a, D-223), **`via <column>`
- * after one of those** (U4c, D-225), the names of this format's own numeric
- * columns, and **one hop through a `link`** — `analogue.kcal` (U4b, D-224).
+ * `+ - × ÷`, parentheses, numbers, `in <unit>` (D-223), **`via <column>`
+ * after one of those** (D-225), the names of this format's own numeric
+ * columns, and **one hop through a `link`** — `analogue.kcal` (D-224).
  * **No functions, no conditionals, no loops, no second hop** — an *expression*,
  * never a program (D-132, D-137).
  *
@@ -135,7 +135,7 @@ export type Expression =
   | { readonly kind: 'COLUMN'; readonly name: string }
   | { readonly kind: 'NEGATE'; readonly of: Expression }
   /**
-   * `serving_weight in g` — the one place a conversion happens (U4a, D-223).
+   * `serving_weight in g` — the one place a conversion happens (D-223).
    *
    * **Postfix and tight**, binding closer than `*`: `weight in kg * price` is
    * `(weight in kg) * price`, which is what somebody writing it means, and a
@@ -150,7 +150,7 @@ export type Expression =
       readonly unit: string
       /**
        * The column holding the fact that crosses a dimension — `amount in g via
-       * ingredient.density` (U4c, D-225).
+       * ingredient.density` (D-225).
        *
        * A name, and one hop is allowed in it exactly as anywhere else, because
        * the fact is usually about the thing on the far side of the link: a
@@ -219,7 +219,7 @@ function splitEquation(
 }
 
 /**
- * One expression on its own, with no `=` — what an aggregate folds (U4b).
+ * One expression on its own, with no `=` — what an aggregate folds.
  *
  * The same grammar as a side of an identity, exported rather than duplicated,
  * because the moment there are two parsers for one language they disagree about
@@ -279,7 +279,7 @@ const NAME_START = /[a-z]/
 const DIGIT = /[0-9]/
 
 /**
- * The word that asks for a conversion (U4a, D-223).
+ * The word that asks for a conversion (D-223).
  *
  * A word rather than a symbol because an identity is read aloud by the person
  * who wrote it — `serving_weight in g = 250` is a sentence — and because every
@@ -356,7 +356,7 @@ function tokenize(text: string): { readonly tokens: readonly Token[] } | { reado
       if (!Number.isFinite(Number(literal))) {
         return { problem: `\`${literal}\` is not a number.` }
       }
-      // **`7 days`, `2 weeks`** (M49 U1, D-471): the one place a word follows a
+      // **`7 days`, `2 weeks`** (D-471): the one place a word follows a
       // number, and only these four words — anything else after a number is
       // still the missing `*` it always was.
       let wordAt = end
@@ -390,7 +390,7 @@ function tokenize(text: string): { readonly tokens: readonly Token[] } | { reado
       while (end < text.length && /[a-z0-9_]/.test(text[end] ?? '')) end += 1
       // One hop through a link, and exactly one: `ingredient.kcal` is a name,
       // `ingredient.supplier.kcal` is not, and refusing the second here is what
-      // keeps a traversal from having a syntax (U4b, D-224).
+      // keeps a traversal from having a syntax (D-224).
       if (text[end] === '.' && NAME_START.test(text[end + 1] ?? '')) {
         end += 1
         while (end < text.length && /[a-z0-9_]/.test(text[end] ?? '')) end += 1
@@ -556,7 +556,7 @@ export function columnsNamedBy(equation: Equation): readonly string[] {
       names.push(expression.name)
     }
     // **A `via` names a column and it is read off the row like any other**
-    // (U4c, D-225). It is in this list rather than in one of its own so that
+    // (D-225). It is in this list rather than in one of its own so that
     // every check already written about a named column — that it exists, that
     // it is reachable through at most one link, that it holds numbers — covers
     // a bridge without being written twice.
@@ -604,7 +604,7 @@ function walkEquation(equation: Equation, visit: (expression: Expression) => voi
 
 /**
  * Whether every `in` in this equation could ever convert, judged against the
- * declaration alone (U4a, D-223).
+ * declaration alone (D-223).
  *
  * **This is the check that keeps a conversion from becoming a silent
  * `unchecked`.** It is the same argument `identityRejection` already makes
@@ -668,7 +668,7 @@ export function identityUnitProblem(
 
 /**
  * Whether the column named after a `via` could ever bridge this conversion,
- * judged against the declaration alone (U4c, D-225).
+ * judged against the declaration alone (D-225).
  *
  * The same argument that put `identityUnitProblem` here in the first place: a
  * bridge is consulted on rows nobody is looking at, so a `via` naming a column
@@ -741,8 +741,7 @@ type StaticUnit =
   /** Two units met, and `unitAfter` names no unit for what came out. */
   | { readonly kind: 'MIXED' }
   /**
-   * A `quantity` is involved, so **the row says and the declaration cannot**
-   * (U4c, D-225).
+   * A `quantity` is involved, so **the row says and the declaration cannot** (D-225).
    *
    * It is not `MIXED`: there is a unit, and it is determinate on every row —
    * just not here. The difference is what keeps *nothing has a unit* from being
@@ -782,7 +781,7 @@ function staticUnitOf(
     case 'IN':
       return { kind: 'UNIT', unit: expression.unit }
     default: {
-      // `end - start` over two points is a span, in hours or days (M29 U4, D-335).
+      // `end - start` over two points is a span, in hours or days (D-335).
       const pair = spanPair(expression)
       const pointType = pair === undefined ? undefined : declared.get(pair.end)?.type
       if (pair !== undefined && isPointType(pointType) && declared.get(pair.start)?.type === pointType) {
@@ -822,7 +821,7 @@ export const IDENTITY_TYPES = ['integer', 'real', 'money', 'quantity', 'decimal'
 
 /**
  * A figure held exactly — `n ÷ d`, both whole — beside the double that is
- * printed (M29 U3, D-333).
+ * printed (D-333).
  *
  * A decimal or a percent column is a whole number over a power of ten, money
  * is minor units, and a literal is the digits somebody typed, so an identity
@@ -850,12 +849,12 @@ export interface Fraction {
 export interface IdentityInputs {
   /**
    * Which row this is, when the caller knows — for a sentence that has to name
-   * it (U4b). An aggregate that will not fold says *which* row could not answer,
+   * it. An aggregate that will not fold says *which* row could not answer,
    * because the id is what the caller passes to `update_format_rows` to fix it.
    */
   readonly id?: string
   /**
-   * **Dotted keys are one hop through a link** (U4b, D-224):
+   * **Dotted keys are one hop through a link** (D-224):
    * `ingredient.kcal` is the `kcal` of the row this row's `ingredient` column
    * names. **Resolving that is the repository's job**, because the hop is a
    * query and `src/domain/` imports no sql.js — what arrives here is already
@@ -867,8 +866,8 @@ export interface IdentityInputs {
   /**
    * What each named column's figure is *in*.
    *
-   * **From the declaration, or from the row when the column is a `quantity`**
-   * (U4a, D-223; U4c, D-225). A column declared in `g` holds grams in every row
+   * **From the declaration, or from the row when the column is a `quantity`** (D-223, D-225).
+   * A column declared in `g` holds grams in every row
    * of the table and this map says so once; a quantity holds `150 g` on one
    * recipe line and `200 ml` on the next, and this map says what *this* row
    * holds. The two arrive here as one map on purpose: everything downstream
@@ -881,8 +880,7 @@ export interface IdentityInputs {
    */
   readonly units?: ReadonlyMap<string, string>
   /**
-   * The other half of a ratio column — **this column is `units` per `per`**
-   * (U4c, D-225).
+   * The other half of a ratio column — **this column is `units` per `per`** (D-225).
    *
    * Only ever read for a column an expression names after a `via`, and it is
    * the fact that crosses a dimension: `density` is `g` per `ml`. It is two
@@ -903,13 +901,13 @@ export interface IdentityInputs {
   readonly members?: ReadonlyMap<string, string>
   /**
    * Every column that holds something, under the same names and dotted keys
-   * (M36 U04) — what `is empty` and `is not empty` ask, of a column of any
+   * — what `is empty` and `is not empty` ask, of a column of any
    * type. Never arithmetic.
    */
   readonly filled?: ReadonlySet<string>
   /**
    * The exact figure of a `decimal` or `percent` column, under the same names
-   * and dotted keys as `numbers` (M29 U3, D-333). A whole number in `numbers`
+   * and dotted keys as `numbers` (D-333). A whole number in `numbers`
    * is exact already and needs no entry; a figure with neither is a double.
    */
   readonly exact?: ReadonlyMap<string, Fraction>
@@ -939,7 +937,7 @@ export type Verdict =
       readonly allowed: number
       /**
        * The currency both sides are in, when they are money — and then every
-       * figure here is in its minor units (M33 U2), which is how a surface
+       * figure here is in its minor units, which is how a surface
        * prints `₪84.00` rather than `8400`.
        */
       readonly currency?: string | undefined
@@ -1042,7 +1040,7 @@ export function evaluateIdentity(
 }
 
 /**
- * **A claim between two points** (M49 U1, D-471) — `next_review = last_reviewed
+ * **A claim between two points** (D-471) — `next_review = last_reviewed
  * + 7 days` — or nothing when neither side is one, so the figures go on. Each
  * side is where its point falls, moved by its days; the tolerance is a number
  * of days (a percent of a date is nothing), and an empty point is `unchecked`.
@@ -1137,7 +1135,7 @@ export function allowanceOf(tolerance: Tolerance, right: number): number {
 /**
  * One expression against one row — a number with what it is in, or why not.
  *
- * Public because an aggregate folds expressions rather than equations (U4b),
+ * Public because an aggregate folds expressions rather than equations,
  * and it is the same evaluator for the same reason `parseExpression` is the
  * same parser: two of either would eventually disagree about a currency or a
  * unit, in a figure nobody was checking.
@@ -1267,7 +1265,7 @@ function spanValue(expression: Expression, inputs: IdentityInputs): Value | unde
 }
 
 /**
- * One conversion through a declared fact, for one row (U4c, D-225).
+ * One conversion through a declared fact, for one row (D-225).
  *
  * The three ways there is no answer are three real states of a real row and
  * none of them is the row being wrong: the bridge column is empty here, the
@@ -1412,7 +1410,7 @@ function fractionNumber(a: Fraction): number {
 
 /**
  * What the result of one operation is in — and **`undefined` wherever the
- * honest answer is "this file will not say"** (U4a, D-223).
+ * honest answer is "this file will not say"** (D-223).
  *
  * The rules are deliberately shorter than a dimensional-analysis engine, and
  * that shortness is the decision rather than an unfinished corner. There is
@@ -1507,7 +1505,7 @@ export function percentText(value: number): string {
 
 /**
  * How a verdict's figures print: as money in `currency` when its sides were
- * money (M33 U2) — they are minor units then, and `8400 against 9600` on a
+ * money — they are minor units then, and `8400 against 9600` on a
  * receipt is a sum nobody reads as ₪84.00 — and otherwise as `figureText`.
  * A figure that is not a whole number of minor units (a percent tolerance's
  * allowance) keeps `figureText`, over the major unit, rather than being rounded.
@@ -1544,7 +1542,7 @@ export function isIdentityType(column: Pick<ColumnDeclaration, 'type'>): boolean
 }
 
 /**
- * An expression with one of its own columns renamed (M26 U3).
+ * An expression with one of its own columns renamed.
  *
  * `from` as a name of this format, and as the link half of a hop —
  * `from.kcal` reads through the renamed link — but never as the column half of

@@ -1,5 +1,5 @@
 /**
- * **A conversation arranges a view** — M35 U4, D-403.
+ * **A conversation arranges a view** — D-403.
  *
  * The done-test: a tool call sets a column's Show as, the header line and the
  * entry's order, and the entry's settings read back as the screen reads them;
@@ -245,7 +245,7 @@ describe('arrange_views (M35 U4)', () => {
 })
 
 /**
- * **An entry's order comes back as it was sent** (M42 F11): set in one commit
+ * **An entry's order comes back as it was sent**: set in one commit
  * with a board's lanes, an agenda's date and other entry settings, and kept by
  * an `extend_format` that adds columns, which go after it. Title is declared
  * tenth here and sent first, the shape of the report.
@@ -327,7 +327,7 @@ describe('an entry order kept exactly (M42 F11)', () => {
 })
 
 /**
- * **One resolver, so one refusal** (M67 U8, DUP-8): arranging views and a dashboard
+ * **One resolver, so one refusal** (DUP-8): arranging views and a dashboard
  * looked a format up by hand and served a table that had not caught up with its
  * declaration, which every other tool refuses.
  */

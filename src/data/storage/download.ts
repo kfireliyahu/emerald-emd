@@ -10,7 +10,7 @@ import type { MarkReading } from './externalChange.ts'
 
 /**
  * Hand the browser bytes to save under a name. The adapter's save, and the way
- * a named copy held in a browser is kept (M34 U6, D-399): asked for, never
+ * a named copy held in a browser is kept (D-399): asked for, never
  * started on its own.
  */
 export function downloadBytes(bytes: Uint8Array, suggestedName: string): void {

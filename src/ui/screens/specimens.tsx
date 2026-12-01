@@ -20,7 +20,7 @@ import { Working } from '@/ui/components/Working.tsx'
 import type { Specimen } from './Specimen.tsx'
 
 /**
- * **What the specimen page draws** (M64 U4, D-615): every shared component and
+ * **What the specimen page draws** (D-615): every shared component and
  * every display of the kit, each in the states it has — at rest, empty,
  * partial, negative, and with long Hebrew labels — light and dark side by side
  * (`Specimen.tsx`). The figures are invented for the page and are no one's.

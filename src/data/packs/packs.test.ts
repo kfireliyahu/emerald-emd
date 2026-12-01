@@ -12,7 +12,7 @@ import { installLedgerPack, ledgerFormatNames } from './ledger/pack.ts'
 import { keepPack, PACKS, packsKeptBy, placesOf, planKeep, upToDate } from './packs.ts'
 
 /**
- * **Which packs a document keeps** — M27 U7. Asked of every pack, each by its
+ * **Which packs a document keeps**. Asked of every pack, each by its
  * own test, and the development pack only whole.
  */
 

@@ -1,5 +1,5 @@
 /**
- * **Told when one format's rows change, and only then** (M44 U3, D-441).
+ * **Told when one format's rows change, and only then** (D-441).
  *
  * U2's subscription is to a document, so `memory.emd changed` fires on every
  * write — a driver's own unit row included — and a session waiting on its inbox
@@ -80,7 +80,7 @@ export async function readFormat(path: string, format: string): Promise<FormatRe
 
 /**
  * Reads several formats of the document at `path` in one open — what the
- * status line asks (M51 U6), since an open of a large text document is most
+ * status line asks, since an open of a large text document is most
  * of what a reading costs. One reading per name, in order.
  */
 export async function readFormats(path: string, formats: readonly string[]): Promise<readonly FormatReading[]> {

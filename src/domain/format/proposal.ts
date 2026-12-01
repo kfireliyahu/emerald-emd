@@ -1,5 +1,5 @@
 /**
- * **Proposing a format from an example** — M19 U2c, [D-221](../../../docs/09-decision-log.md).
+ * **Proposing a format from an example** — [D-221](../../../docs/09-decision-log.md).
  *
  * The third way a format can come into existence, and the one that needs no
  * vocabulary at all: hand the app a product label, a receipt, a note or a few
@@ -46,7 +46,7 @@ import { COLUMN_TYPES, isChoiceType, type ColumnType } from './declaration.ts'
 
 /**
  * The types a model may propose from an example — **every one but `link` and
- * `quantity`** (U4b, D-224; U4c, D-225).
+ * `quantity`** (D-224, D-225).
  *
  * `link` is left out for the reason D-221 left out a bound: not because a model
  * would get it wrong, but because **it has not been shown the thing it would
@@ -70,13 +70,13 @@ import { COLUMN_TYPES, isChoiceType, type ColumnType } from './declaration.ts'
  * away. **Creating is the conversation's and changing is the editor's** (D-220),
  * and this is the third thing that divide has decided rather than the first.
  *
- * **`decimal` is left out for a smaller reason** (M24 U6, D-257): it needs a
+ * **`decimal` is left out for a smaller reason** (D-257): it needs a
  * scale, and the grammar has no field for one. A model that picked it would
  * propose a column that cannot be made; `real` is what it has been shown.
  */
 const PROPOSABLE_TYPES = COLUMN_TYPES.filter(
-  // A row in another document is never what an example shows (M47 U4), and a
-  // path in an example is text until somebody says it is a file (M37 U6).
+  // A row in another document is never what an example shows, and a
+  // path in an example is text until somebody says it is a file.
   (type) =>
     type !== 'link' && type !== 'links' && type !== 'quantity' && type !== 'decimal' && type !== 'elsewhere' && type !== 'file',
 )
@@ -257,7 +257,7 @@ export function toProposedDraft(value: unknown): FormatDraft | undefined {
   }
   if (columns.length === 0) return undefined
 
-  // **No identities, and the H3 question left open on purpose** (U3, D-222).
+  // **No identities, and the H3 question left open on purpose** (D-222).
   // A model is not asked what has to add up — its grammar has nowhere to put a
   // tolerance, which is D-221's *no numeric leaf* rule holding — so a proposal
   // arrives with nothing that must hold and nobody having said so. The editor
@@ -269,7 +269,7 @@ export function toProposedDraft(value: unknown): FormatDraft | undefined {
     notes: '',
     columns,
     identities: [],
-    // **And no aggregates** (U4b, D-224), for a nearer reason than the one
+    // **And no aggregates** (D-224), for a nearer reason than the one
     // above: an aggregate names another format, and a model looking at one
     // label has not been shown the document it is landing in. What a model may
     // produce is a declaration of the thing in front of it (D-137), and a link

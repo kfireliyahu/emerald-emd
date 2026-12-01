@@ -1,5 +1,5 @@
 /**
- * **The ledger as a pack** — M25 U1, D-265.
+ * **The ledger as a pack** — D-265.
  *
  * A pack is three things: its declarations, its seeded rows (D-264) and its
  * code. This file is the first two. The declarations are the `.format.md` files
@@ -112,7 +112,7 @@ function parseAll(): Result<readonly ParsedFormat[], string> {
     bare.push(read.value)
   }
 
-  // A worked-out column over a format's own row (M36 U03) — a debt payment's
+  // A worked-out column over a format's own row — a debt payment's
   // principal part — is one another format's total may fold, so it is read
   // before the totals are: every format that folds nothing, with its derived
   // table back, against the formats bare.
@@ -144,13 +144,13 @@ function parseAll(): Result<readonly ParsedFormat[], string> {
  * pass's reading. Both name another format that link order may not have
  * reached yet (M25 E3, D-272; M25 E4, D-273). And where it has aggregates,
  * its identities, which may name one — the paycheck's `net` names `deducted`
- * (M25 U7) — with nothing said to hold until the second pass brings them.
+ * — with nothing said to hold until the second pass brings them.
  */
 function withoutAggregates(text: string, options: { readonly keepDerived?: boolean } = {}): string {
   let lines = text.split('\n')
   const folds = lines.some((line) => AGGREGATE_HEADER.test(line.trim()))
   // A worked-out column may name a total, or a worked-out column of a format
-  // link order has not reached (M36 U03): it waits for the second pass too.
+  // link order has not reached: it waits for the second pass too.
   const headers = [
     AGGREGATE_HEADER,
     /^\|\s*rule set\s*\|/,
@@ -218,7 +218,7 @@ function linkOrder(texts: ReadonlyMap<string, string>): Result<readonly string[]
  * The built-in category rules, as seeds of `category_rule` — from the rule
  * packs, so the rules are written once. A rule names its category by the id
  * migration 002 gave it, and a seed names it by the name, which is what
- * `seededCategoryIds.json` maps.
+ * `seededIds.json` maps.
  *
  * **Named by the pack's own rule id**, `il.fuel.delek`, and not by the rule's
  * name: a built-in's name defaults to its pattern, and `דלק` is two rules of
@@ -249,13 +249,13 @@ export function builtInRuleSeeds(declaration: FormatDeclaration, language: Langu
 }
 
 /**
- * **Formats the ledger declared once and no longer does** — M28 U1 (D-308).
+ * **Formats the ledger declared once and no longer does** (D-308).
  * Investments left the pack whole (D-283): securities, positions, prices,
  * trades, purchase plans, and the exchange rates only they read. And the
- * category groups (M28 F29, D-348): a group was a top-level category by
+ * category groups (D-348): a group was a top-level category by
  * another name, so the groups became the top of the category tree. A
  * document that held them keeps them as its own, and its categories' `group`
- * column with them; nothing reads either. And the funds (M36 U12, D-389): a
+ * column with them; nothing reads either. And the funds (D-389): a
  * fund is a holding, its reports are readings and their deposit tables are
  * `reading_deposit` rows, so a document that kept funds the old way keeps them
  * as its own, at `#/formats`, and they count in no total.
@@ -402,7 +402,7 @@ function retire(db: Database, now: number): Result<{ retired: string[]; released
  * will not adopt stops the install at that format, and says which. The formats
  * before it stay — each is whole on its own, and the next open carries on.
  *
- * **`language` is the names a new ledger is seeded in** (M60 U6, D-587): the
+ * **`language` is the names a new ledger is seeded in** (D-587): the
  * app's language when a person makes one, a conversation's when it asks. It
  * reaches only a document the pack has never seeded — one that has been keeps
  * the names it was made with (`ledgerLanguageOf`), whatever the app is in
@@ -427,14 +427,14 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       // for the step that brings the whole declaration up — U5's drop, for
       // `debt_payment.transaction` (D-279) — or its trigger would read a
       // column the table does not have.
-      // And an optional column the pack grew since (M28 U7, D-319): a link a
+      // And an optional column the pack grew since (D-319): a link a
       // bucket points at a fund or an account with. Optional, so no row is
       // asked for an answer, and only that kind of growth — a required column
       // on rows that exist is the reconciler's refusal, not the pack's to force.
       const newColumns = declaration.columns.filter(
         (each) => !held.columns.some((one) => one.name === each.name) && !each.required,
       )
-      // And a column the pack has made optional since (M36 U08): the reconciler
+      // And a column the pack has made optional since: the reconciler
       // keeps every value it holds, and a required column is a rule the pack
       // no longer asks the rows to keep. `holding.holding_place`, since an
       // account's own cash is in no place.
@@ -444,7 +444,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
           return theirs !== undefined && each.required && !theirs.required ? [[each.name, { ...each, required: false }] as const] : []
         }),
       )
-      // And what the pack rebuilds (M36 U09): a column it retired goes, with
+      // And what the pack rebuilds: a column it retired goes, with
       // what it held, and an enum it re-listed takes the pack's list.
       const rebuilt = REBUILT_COLUMNS.filter(
         (each) => each.format === declaration.name && held.columns.some((one) => one.name === each.column),
@@ -467,7 +467,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       )
       const rolled = new Set((held.declaration.rollups ?? []).map((each) => each.name))
       const newRollups = (declaration.rollups ?? []).filter((each) => !rolled.has(each.name))
-      // And a rollup the pack has reworded since (M36 U04): the pack owns the
+      // And a rollup the pack has reworded since: the pack owns the
       // format (D-269), a rollup changes no table, and the statistics read its
       // filters — so an older sentence would be an older rule for what counts.
       const theirs = new Map((declaration.rollups ?? []).map((each) => [each.name, rollupText(each)]))
@@ -540,7 +540,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
     declared.push(declaration.name)
   }
 
-  // **After the pack's own tables are rebuilt** (M36 U12): a column it retired
+  // **After the pack's own tables are rebuilt**: a column it retired
   // may be the one pointing at a format it retires — a deduction type's fund —
   // and a format still pointed at is handed over rather than taken away.
   const retirement = retire(db, now)
@@ -553,11 +553,11 @@ export function installLedgerPack(db: Database, now: number, language: Language 
   // A rule set is the same kind of growth: it names the format it sets, which
   // is declared by now (M25 E4, D-273).
   // Identities are the same growth, and come after the aggregates they may
-  // name (M25 U7) — but only onto a declaration that holds every column the
+  // name — but only onto a declaration that holds every column the
   // pack's does: one still missing a column waits for the step that brings
   // the whole declaration up, for the reason a grown constraint does (D-279).
   // A format that folds nothing takes its worked-out columns first, so a total
-  // over one finds it declared (M36 U03).
+  // over one finds it declared.
   const folding = (one: ParsedFormat): number => (one.declaration.aggregates.length === 0 ? 0 : 1)
   for (const { declaration } of [...formats.value].sort((a, b) => folding(a) - folding(b))) {
     const identities = declaration.identities
@@ -580,7 +580,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
     const whole = declaration.columns.every((each) => holds.has(each.name))
     const known = new Set(held.declaration.identities.map((each) => each.name))
     const newIdentities = whole ? identities.filter((each) => !known.has(each.name)) : []
-    // Worked-out columns come with the totals they may name (M36 U03), and onto
+    // Worked-out columns come with the totals they may name, and onto
     // a whole declaration only, for the reason an identity does.
     const derivedHeld = new Set((held.declaration.derived ?? []).map((each) => each.name))
     const newDerived = whole ? worked.filter((each) => !derivedHeld.has(each.name)) : []
@@ -620,7 +620,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
     seeded.set(format.declaration.name, seeding.value)
   }
 
-  // The questions a conversation starts from (M36 U06): a view the document
+  // The questions a conversation starts from: a view the document
   // has none of that kind on that format is the pack's to give, and one it
   // has is its own, as a development document's are (D-303).
   const views = ledgerViews()
@@ -638,11 +638,11 @@ export function installLedgerPack(db: Database, now: number, language: Language 
 
 /**
  * The id a new seed is written under, where the pack has one to keep. A
- * built-in rule keeps the id transactions name it by (M25 U2); a built-in
- * deduction type keeps the `ded:` id migration 012 gave it (M25 U7), which is
+ * built-in rule keeps the id transactions name it by; a built-in
+ * deduction type keeps the `ded:` id migration 012 gave it, which is
  * what a payslip template and the plugin's own guidance name it by — and a
  * seeded category or institution the `cat:` or `inst:` id its
- * migration gave it (M25 U8). Until U8 those came through U2's conversion of
+ * migration gave it. Until U8 those came through U2's conversion of
  * the migration's own rows; with no old table left, the seed keeps them.
  */
 function seedIdOf(format: string, key: string, language: Language): string | undefined {
@@ -653,7 +653,7 @@ function seedIdOf(format: string, key: string, language: Language): string | und
 }
 
 /**
- * **The pack's seeded names in Hebrew** (M60 U6, D-587), by the id each keeps
+ * **The pack's seeded names in Hebrew** (D-587), by the id each keeps
  * — the categories, from the glossary sheet M60 U2 wrote and the maintainer
  * passed (`docs/mockups/m60-u2/glossary.md`). The ids are `seededIds.json`'s,
  * so a rule, a plan or the 50 / 30 / 20 starter names the same row in either
@@ -706,7 +706,7 @@ function seedsIn(format: ParsedFormat, language: Language): ParsedFormat {
 }
 
 /**
- * **Which language this document's seeded names are in** (M60 U6, D-587) —
+ * **Which language this document's seeded names are in** (D-587) —
  * asked of its own rows, never of the app: the pack's record of the
  * categories it seeded, and failing that the categories it holds. Undefined
  * for a document with neither, which is a new one.
@@ -743,7 +743,7 @@ function liveBuiltIns(db: Database, declaration: FormatDeclaration, language: La
 }
 
 /**
- * **The views the ledger declares** (M36 U06), each naming a format and a
+ * **The views the ledger declares**, each naming a format and a
  * column it has — or the sentence saying which line does not. Today they are
  * its `start` views, the questions waiting on an answer: transfers to pair,
  * card bills to settle, payments to confirm. `start_here` answers them for a
@@ -775,7 +775,7 @@ export function ledgerFormatNames(): ReadonlySet<string> {
  * document it has not has never been a ledger, and the pack is not pushed on
  * it — keeping one is a person's choice about that file.
  *
- * **By what only the pack writes** (M25 U2). U1 asked whether the document
+ * **By what only the pack writes**. U1 asked whether the document
  * declared a format of the ledger's name, and a person's own format called
  * `debt` or `account` answered yes — and was then refused by the plugin as a
  * ledger awaiting conversion. A seed record is written by the pack alone.

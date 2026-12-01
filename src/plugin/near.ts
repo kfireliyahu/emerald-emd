@@ -1,5 +1,5 @@
 /**
- * **A filter that matches nothing names the near values** (M66 U3, D-662).
+ * **A filter that matches nothing names the near values** (D-662).
  *
  * `format_rows unit match:{ref:"U1"}` answered *No unit rows match* while
  * `M32 U1` was a row, and the session concluded the row was missing. When one

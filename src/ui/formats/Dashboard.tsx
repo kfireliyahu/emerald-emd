@@ -95,19 +95,18 @@ import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A dashboard** — M53 U7, D-514, D-521, ported from the approved mockup
- * (`docs/mockups/m53-u7/dashboard.html`).
+ * **A dashboard** (D-514, D-521).
  *
  * An ordered set of blocks in a four-column grid — a headline total takes one
  * column, every other block two, until it is given a size — and nothing else:
  * a saved view drawn compact in its kind, a rollup's chart, a headline total.
  * **Arranged in place, never in a mode**: *Add a block* at the end of the grid,
  * a block dragged by its grip, resized by its right edge, its bottom edge or
- * its corner and snapped to the grid's columns and rows (M53 F4, D-527), and
+ * its corner and snapped to the grid's columns and rows (D-527), and
  * its ⋯ holding *Move earlier*, *Move later* and *Remove from this dashboard*.
  * A block's title opens it in full, and *← Dashboard* comes back; a row of a
  * list or a table, or a board's card, opens its entry, with the block's rows
- * beside it and *← Dashboard* back (M53 F5). A chart and a total open nothing.
+ * beside it and *← Dashboard* back. A chart and a total open nothing.
  *
  * One component for both: a format's (`dashboard` its name — its blocks read
  * it alone) and the document's (`dashboard` absent — any format's, each saying
@@ -118,7 +117,7 @@ export function DashboardView({
   answered = false,
 }: {
   readonly dashboard: string | undefined
-  /** The screen already said there is nothing on it, as its answer: the empty state is the *Add a block* tile alone (M64 U14). */
+  /** The screen already said there is nothing on it, as its answer: the empty state is the *Add a block* tile alone. */
   readonly answered?: boolean
 }) {
   const t = useT()
@@ -135,7 +134,7 @@ export function DashboardView({
   const [refusal, setRefusal] = useState<string | undefined>(undefined)
   const guarded = useGuardedWrite(setRefusal)
   /**
-   * **A block removed at once, with an Undo** (M64 U14, D-626, after D-617): the
+   * **A block removed at once, with an Undo** (D-626, after D-617): the
    * blocks as they were, and what the one that went is called. Removing a block
    * loses nothing stored — the view or chart it drew stays — so it never asks.
    */
@@ -178,7 +177,7 @@ export function DashboardView({
       close()
     }
   }
-  // A view or a chart made in place (M53 F2): its own write and its block, together.
+  // A view or a chart made in place: its own write and its block, together.
   const place: Placing = (work, block) => {
     try {
       mutate(work)
@@ -210,7 +209,7 @@ export function DashboardView({
         </p>
       )}
       <div ref={grid} className="grid grid-cols-4 items-start gap-4 px-6 pt-5 pb-16 max-[720px]:grid-cols-2">
-        {/* *An empty state is one sentence* and one text action (M54 F3). */}
+        {/* *An empty state is one sentence* and one text action. */}
         {blocks.length === 0 && !answered && (
           <p className="col-span-full pt-6 pb-2 text-ink-secondary">
             {t('views.dashboard.none')}
@@ -357,7 +356,7 @@ const ADD = '\u0000add'
 const DROP_HERE = "before:pointer-events-none before:absolute before:inset-y-0 before:-start-2.5 before:w-0.5 before:bg-accent before:content-['']"
 
 /**
- * **A menu's keys** (M54 F3, *Keyboard first*; the WAI-ARIA menu pattern): the
+ * **A menu's keys** (*Keyboard first*; the WAI-ARIA menu pattern): the
  * arrows move through its items, Home and End to the first and the last, and
  * a disabled item is passed. Escape and Tab are the menu's caller's.
  */
@@ -439,7 +438,7 @@ function tableColumns(width: number): number {
 }
 
 /**
- * **A block's edges** (M53 F4, D-527): its right edge sets its width, its
+ * **A block's edges** (D-527): its right edge sets its width, its
  * bottom edge its height, its corner both, each snapped to the grid's columns
  * and rows while it is dragged, and written once when it is let go. Each is
  * also a handle the keyboard moves a column or a row at a time.
@@ -522,7 +521,7 @@ function Edges({
 
   const { wide, tall } = sizeWords(t, width, height)
   const line = 'bg-accent opacity-0 transition-opacity duration-[var(--micro)] group-hover/edge:opacity-100 group-focus-visible/edge:opacity-100'
-  // **A focusable separator says its value** (WAI-ARIA, M54 F3): a width in
+  // **A focusable separator says its value** (WAI-ARIA): a width in
   // columns, a height in rows — none, as tall as it holds, is 0 and said so.
   const across = { 'aria-valuenow': width, 'aria-valuemin': 1, 'aria-valuemax': BLOCK_COLUMNS, 'aria-valuetext': wide }
   const along = { 'aria-valuenow': height ?? 0, 'aria-valuemin': 0, 'aria-valuemax': BLOCK_HEIGHT_MAX, 'aria-valuetext': tall }
@@ -628,7 +627,7 @@ function Block({
     if (opened) firstItem(list.current)
   }, [opened])
   const declaration = declarations.find((each) => each.name === block.format)
-  // An input view's block is its form (M55 U4, D-535): a saved view, so no migration.
+  // An input view's block is its form (D-535): a saved view, so no migration.
   const input = block.kind === 'saved' ? savedView(db, block.format, block.name) : undefined
   const form = input?.kind === INPUT_KIND ? input : undefined
   const gone = blockGone(db, block, declarations, t)
@@ -647,7 +646,7 @@ function Block({
       data-block={block.name}
       data-size={`${String(width)}x${height === undefined ? 'auto' : String(height)}`}
       draggable={drag !== undefined && sizing === undefined}
-      // A column's width handle inside the block (M55 F1) is a resize too:
+      // A column's width handle inside the block is a resize too:
       // the press that starts on one never moves the block.
       onPointerDownCapture={(event) => {
         resizing.current = event.target instanceof Element && event.target.closest('[role="separator"]') !== null
@@ -708,7 +707,7 @@ function Block({
             <span className="fc-icon-action cursor-grab" title={t('dashboards.block.dragMove')} aria-hidden>
               <Grip />
             </span>
-            {/* *An icon is an action*: a square 28px target, a 16px icon (M54 F3). */}
+            {/* *An icon is an action*: a square 28px target, a 16px icon. */}
             <button
               ref={more}
               type="button"
@@ -824,7 +823,7 @@ function Block({
             ) : block.kind === 'saved' ? (
               t('dashboards.block.savedStays')
             ) : (
-              // M53 F3: and where it is deleted, since it stays.
+              // and where it is deleted, since it stays.
               <Phrase text={t('dashboards.block.chartStays')} parts={{ format: <Bidi>{declaration?.title ?? block.format}</Bidi> }} />
             )}
           </p>
@@ -914,7 +913,7 @@ function TotalBody({
 }
 
 /**
- * **The magnitude leads** (M54 F3): a figure's currency symbol and its
+ * **The magnitude leads**: a figure's currency symbol and its
  * decimals are smaller and ink-secondary, its whole part on a step of the
  * ramp — `title` on the block, `secondary-number` in the preview. Money in two
  * currencies is two figures, each led by its own magnitude.
@@ -947,7 +946,7 @@ function Figure({ figure, unit, small = false }: { readonly figure: string; read
   )
 }
 
-/** A rollup's chart, as its own tab draws it (U6), shorter. */
+/** A rollup's chart, as its own tab draws it, shorter. */
 function RollupBody({
   db,
   declaration,
@@ -975,7 +974,7 @@ function RollupBody({
     names: result.labels,
     by: result.rollup.by !== undefined,
     name: rollupWords(result.rollup.name),
-    // A count in the format's own word: `1 unit`, `2 units` (M54 F3).
+    // A count in the format's own word: `1 unit`, `2 units`.
     count: result.rollup.kind === 'COUNT' ? { one: nounOf(declaration.title), many: pluralOf(declaration.title) } : undefined,
   })
   const drawable = chart.series.some((each) => each.points.some((one) => drawnValue(one, chart.axis) !== undefined))
@@ -1088,11 +1087,11 @@ function SavedBody({
   )
 }
 
-/** Where a block's row opens: its entry, the block's address, and the way back (M53 F5). */
+/** Where a block's row opens: its entry, the block's address, and the way back. */
 type Entry = (row: string) => ReturnType<typeof dashboardEntry>
 
 /**
- * **A row's link to its entry** (M53 F5): reachable by Tab, opened by Enter,
+ * **A row's link to its entry**: reachable by Tab, opened by Enter,
  * the rest of its line beside it — a list's tick stays outside it. Never
  * dragged itself, so a drag from it moves the block, as it always has.
  */
@@ -1424,7 +1423,7 @@ type Making = Adding | ViewMaking | ChartMaking | InputMaking
 /**
  * **Add a block**: the formats' saved views and rollups — a ticked one is on
  * this dashboard already — grouped by format on the document's, then what is
- * made in place: *New view* and *New chart* (M53 F2, D-525), each saved and
+ * made in place: *New view* and *New chart* (D-525), each saved and
  * placed in one step, and *Headline total*.
  */
 function AddMenu({

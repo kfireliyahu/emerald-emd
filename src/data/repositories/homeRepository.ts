@@ -34,7 +34,7 @@ import { billedIn } from './monthBasis.ts'
  * itself: the net worth and the list of things to do are views of one load, so
  * a figure here and the same figure on the screen it links to cannot disagree.
  *
- * **Nothing is recomputed.** The net worth is `netWorth`, the one figure (M36 U07), and the rest are
+ * **Nothing is recomputed.** The net worth is `netWorth`, the one figure, and the rest are
  * counts. A dashboard is the one screen where writing "just the headline
  * number" by hand is most tempting and worst: it is the screen people trust
  * without opening the other ones.
@@ -73,7 +73,7 @@ export function homeSummary(
 }
 
 /**
- * Everything waiting for an answer, most consequential first (M31 U1) — Home's
+ * Everything waiting for an answer, most consequential first — Home's
  * list and the notice bar on every other screen read this one call, so the
  * count in the bar and the rows on Home cannot disagree. Derived on read; the
  * only thing stored is each answer, where its own screen stores it.
@@ -86,7 +86,7 @@ export function waitingItems(db: Database, asOf: LocalDate, currency: CurrencyCo
   // now, so its rows are not counted as waiting (the guide reads the same queue).
   const { waiting } = merchantQueue(db)
   return attention({
-    // The questions the ledger's start views ask (M36 U06), counted here as
+    // The questions the ledger's start views ask, counted here as
     // `start_here` lists them — one declaration, so the two cannot disagree.
     pendingSettlements: waitingIn(db, 'card_settlement_link'),
     pendingTransfers: waitingIn(db, 'transfer_pair'),
@@ -95,7 +95,7 @@ export function waitingItems(db: Database, asOf: LocalDate, currency: CurrencyCo
     uncategorized: waiting.reduce((sum, group) => sum + group.count, 0),
     uncategorizedMerchants: waiting.length,
     unconfirmedPayments: waitingIn(db, 'debt_payment'),
-    // The detector Plan shows, over the months before this one (M31 U1): a bill
+    // The detector Plan shows, over the months before this one: a bill
     // is tracked without a plan, so it waits here whether or not one exists.
     fixedExpenseCandidates: billCandidates(db, addMonths(period, -1)).length,
     // A fund is a holding (D-389): one with no reading yet is worth nothing anyone has read.
@@ -159,7 +159,7 @@ function missingPayslip(
 
 /**
  * Every statement account and the months it has rows in — what
- * `statementGaps` reads a missing statement off (M28 U5).
+ * `statementGaps` reads a missing statement off.
  *
  * Cards and banks only, and not an archived one: cash has no statement, and an
  * account put away is not one anybody is expected to read again. Dated the way

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 
 /**
- * **Ctrl+Z (Cmd+Z) undoes a delete, as it does everywhere** (M64 U13, D-625) —
+ * **Ctrl+Z (Cmd+Z) undoes a delete, as it does everywhere** (D-625) —
  * never inside a field, where it undoes typing. Nothing is listened for while
- * there is nothing to undo. Moved out of screens/FormatRows.tsx (M67 U18).
+ * there is nothing to undo. Moved out of screens/FormatRows.tsx.
  */
 export function useUndoKey(undo: (() => void) | undefined): void {
   useEffect(() => {

@@ -26,26 +26,25 @@ import { rollupWords } from '@/ui/formats/dashboard.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A format in the rail, as a folder of its entries** — M37 U2 (D-475, 1B and
- * 1C; `docs/mockups/m37/finding.html`).
+ * **A format in the rail, as a folder of its entries** (D-475).
  *
  * Its arrow opens it, several at once, and which are open is the viewer's
  * (`railFolders.ts`); the format you are in opens by itself. Pressing the name
  * still opens the format. Open, it draws the first twelve entries by the name
  * the entry's header uses, a filter line once there are more than twelve —
  * the Table's own search — and *All n*, which opens the entry's list holding
- * it, on the first entry it holds (M37 U2b).
+ * it, on the first entry it holds.
  *
- * **Its saved views are listed under it, open or not** (M53 U5, D-520): each
+ * **Its saved views are listed under it, open or not** (D-520): each
  * opens its address, is lit while the address is it, and is renamed or
- * deleted where it stands. **Its charts beside them** (M53 F3): each rollup
+ * deleted where it stands. **Its charts beside them**: each rollup
  * the format declares, opening its tab, renamed and deleted the same way.
- * **Its input views first** (M55 U3, D-535), the one used for Add first of
+ * **Its input views first** (D-535), the one used for Add first of
  * them and captioned *Add*, each opening its form.
  */
 
 /**
- * **Where a folder's parts start**, as classes (M54 F5): the arrow, a 24px
+ * **Where a folder's parts start**, as classes: the arrow, a 24px
  * target, ends at the name's start — 40px, as a plain page's `ps-10`, or 56px
  * under a pack's name, as its `ps-14` — and what is inside the folder (its
  * filter, its entries, its saved views and charts) starts one step further in.
@@ -88,7 +87,7 @@ export function RailFolder({
   const t = useT()
   const revision = useDocumentStore((state) => state.revision)
   // In the format already, an entry keeps the list's search; one the search
-  // does not hold lets it go when it opens (M37 U2b).
+  // does not hold lets it go when it opens.
   const kept = useLocation().search
   // Input views first, the one Add opens first of them; then the views of rows.
   const views = useSavedViews(name)
@@ -120,8 +119,8 @@ export function RailFolder({
     [open, db, declaration, declarations, filter, current, revision],
   )
 
-  // Under a pack's name a format sits one step further in (M33 F3). The steps
-  // are classes, not pixels (M54 F5): the arrow's 24px target ends where a plain
+  // Under a pack's name a format sits one step further in. The steps
+  // are classes, not pixels: the arrow's 24px target ends where a plain
   // page's name starts (`ps-10`, `ps-14`), and the entries start one step past it.
   const step = grouped ? GROUPED : PLAIN
   const countId = useId()
@@ -148,7 +147,7 @@ export function RailFolder({
         <button
           type="button"
           onClick={() => toggleFolder(name, current !== undefined)}
-          // A stable name, the state in `aria-expanded` (M54 F5).
+          // A stable name, the state in `aria-expanded`.
           aria-expanded={open}
           aria-label={t('chrome.rail.folder.entries', { label: child.label })}
           title={open ? t('chrome.rail.folder.close') : t('chrome.rail.folder.open')}
@@ -162,9 +161,9 @@ export function RailFolder({
         </button>
         <Link
           to={child.to}
-          // The tour's anchor (M33 U2): `nav-formats-receipt`, as a section's is `nav-formats`.
+          // The tour's anchor: `nav-formats-receipt`, as a section's is `nav-formats`.
           data-tour={`nav${child.to.replace(/\//g, '-')}`}
-          // The format's name, and its count apart from it (M54 F5): read
+          // The format's name, and its count apart from it: read
           // "Decision", described "4 entries" — never "Decision4".
           aria-label={child.label}
           aria-current={lit && current === undefined && !onSaved ? 'page' : undefined}
@@ -243,7 +242,7 @@ export function RailFolder({
           })}
           {(folder.found > FOLDER_SIZE || q !== '') && folder.found > 0 && (
             <Link
-              // The list, not the Table (M37 U2b, the mockup's `openAll`): the
+              // The list, not the Table: the
               // first entry it holds, with the filter line's text as its search.
               to={entryPath(name, folder.entries[0]?.id ?? '') + filterAddress(q === '' ? {} : { search: q })}
               className={`flex h-6 w-full items-center pe-2.5 text-start text-caption text-accent hover:underline hover:underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${step.entry}`}
@@ -258,7 +257,7 @@ export function RailFolder({
 }
 
 /**
- * **One saved view in the rail** (M53 U5): its name opens its address; the
+ * **One saved view in the rail**: its name opens its address; the
  * pencil renames it in place and the bin deletes it, both where it stands.
  */
 function SavedRow({ view, here, left }: { view: SavedView; here: boolean; left: string }) {
@@ -272,7 +271,7 @@ function SavedRow({ view, here, left }: { view: SavedView; here: boolean; left: 
       to={savedViewPath(view.format, view.kind, view.address, view.name)}
       glyph={input ? 'input' : 'filter'}
       title={input ? t('chrome.rail.folder.inputView', { name: view.name }) : t('chrome.rail.folder.savedView', { name: view.name, kind: view.kind })}
-      // The one Add opens says so where a format's row has its count (M55 U3).
+      // The one Add opens says so where a format's row has its count.
       caption={forAdd ? t('chrome.rail.folder.add') : undefined}
       deleteNote={forAdd ? t('chrome.rail.folder.addNote') : undefined}
       here={here}
@@ -284,7 +283,7 @@ function SavedRow({ view, here, left }: { view: SavedView; here: boolean; left: 
 }
 
 /**
- * **One chart in the rail** (M53 F3): a rollup of the format, beside its saved
+ * **One chart in the rail**: a rollup of the format, beside its saved
  * views. Its name opens its tab on the format; renaming it and deleting it
  * change the format's declaration, as `extend_format rename` and `remove` do,
  * and a dashboard's chart of it follows the rename or goes with it.
@@ -300,7 +299,7 @@ function RollupRow({ format, name, left }: { format: string; name: string; left:
     })
   return (
     <RailRow
-      // In words (M55 U7); renaming starts from them and folds them back into a name.
+      // In words; renaming starts from them and folds them back into a name.
       name={rollupWords(name)}
       to={formatPath(format)}
       state={{ rollup: name }}
@@ -413,7 +412,7 @@ function RailRow({
     return (
       <div ref={ask.box} role="alertdialog" aria-label={t('chrome.rail.folder.deleteName', { name })} onKeyDown={ask.onKeyDown} className={`pe-2.5 ${left}`}>
         <div className="flex h-6 items-center gap-2 text-caption text-ink-secondary">
-          {/* The ellipsis on the Bidi span, so a Hebrew name keeps its start (M54 F6). */}
+          {/* The ellipsis on the Bidi span, so a Hebrew name keeps its start. */}
           <span className="flex min-w-0 gap-1">
             <span className="shrink-0">{t('chrome.rail.folder.delete')}</span>
             <Bidi className="min-w-0 truncate">{name}</Bidi>

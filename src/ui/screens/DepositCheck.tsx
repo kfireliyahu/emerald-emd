@@ -21,11 +21,11 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Figure } from '@/ui/wealth/parts.tsx'
 
 /**
- * Every fund's deposits against every payslip — docs/f13's cross-fund check, and
+ * Every fund's deposits against every payslip — docs/packs/ledger/f13's cross-fund check, and
  * the screen it calls "where a missing-deposit problem gets discovered".
  *
  * **The gap is the screen.** Employers depositing late, partially or not at all
- * is the second of docs/f13's four failures and the highest-value thing this
+ * is the second of docs/packs/ledger/f13's four failures and the highest-value thing this
  * feature does; the funds screen shows it as a chip on a card among other cards,
  * and the fund detail shows it for one fund at a time. Neither answers "is
  * anything wrong anywhere", which is the question someone asks twice a year and
@@ -114,7 +114,7 @@ export function DepositCheck() {
           {/* **Nothing to check is not "nothing missing".** A document with no
               comparable fund would otherwise show a confident ₪0.00 over funds
               the app has never been able to look at — the misleading zero
-              docs/f13 forbids and docs/08 keeps as a standing rule. */}
+              docs/packs/ledger/f13 forbids and docs/packs/ledger/08 keeps as a standing rule. */}
           <Figure
             label={t('wealth.depositCheck.unaccounted')}
             hint={headlineHint(checked.length, missing.length, unchecked.length, t)}

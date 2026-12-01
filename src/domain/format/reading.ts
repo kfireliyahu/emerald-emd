@@ -42,7 +42,7 @@
  *
  * ## What a reading deliberately cannot do
  *
- * **It fills a `link` from a column only by an exact name** (M24 U9, D-261).
+ * **It fills a `link` from a column only by an exact name** (D-261).
  * Turning `עגבניות 4.90` into a link to an ingredient was
  * [H10](../../../docs/engine.md), and the shape that would answer it by
  * accident is fuzzy matching buried in a reader with no confirm surface —
@@ -118,19 +118,19 @@ export interface ReadTable {
   readonly columnCount: number
   /**
    * Per column, what joins the members of a list **the file itself held as a
-   * list** — a note's frontmatter `tags: [a, b]` (M34 U7). A mapping onto an
+   * list** — a note's frontmatter `tags: [a, b]`. A mapping onto an
    * `enums` or `links` key splits by it without being told, because the file
    * said so; a spreadsheet has none, and its separator is still the person's.
    */
   readonly separators?: readonly (string | undefined)[] | undefined
   /**
    * Per row, what the file calls it where a line number names nothing a person
-   * can look for — a note's file name (M34 U7). A refusal names the row by it.
+   * can look for — a note's file name. A refusal names the row by it.
    */
   readonly rowNames?: readonly (string | undefined)[] | undefined
   /**
    * Per column, whether the file wrote it **in prose** — the links a note's
-   * body makes (M38 U2). A link there is a mention, not a required value, so a
+   * body makes. A link there is a mention, not a required value, so a
    * member that names no row is left out of the row and named in the read's
    * report rather than refusing the row; and the guess maps such a column only
    * onto the one `links` column pointing where its links resolve.
@@ -138,21 +138,21 @@ export interface ReadTable {
   readonly prose?: readonly boolean[] | undefined
   /**
    * Per column, the source whose rows its cells name **by the key each row was
-   * written under** (M38 U4, D-408) — a note's items carry their note's file
+   * written under** (D-408) — a note's items carry their note's file
    * name, and it is that note's row whatever its title. A link filled from such
    * a column is resolved through the rows that source wrote, never by a name.
    */
   readonly keyedBy?: readonly (string | undefined)[] | undefined
-  /** Per column, which part of a note's item it holds (M38 U4) — guessed by what it is. */
+  /** Per column, which part of a note's item it holds — guessed by what it is. */
   readonly parts?: readonly (ItemPart | undefined)[] | undefined
 }
 
-/** The parts of a note's item the guess maps by what they are, not by their header's words (M38 U4). */
+/** The parts of a note's item the guess maps by what they are, not by their header's words. */
 export type ItemPart = 'figure' | 'unit' | 'link' | 'checked' | 'text'
 
 /**
- * What a link to **a row this same read writes** holds until that row exists
- * (M38 U4): the line it is read from. The row's id is drawn when the read is
+ * What a link to **a row this same read writes** holds until that row exists:
+ * the line it is read from. The row's id is drawn when the read is
  * written, in the same transaction, and every such link is set to it there
  * (`recordIntake`) — so two notes of one folder that link each other are both
  * filled.
@@ -163,7 +163,7 @@ export function pendingRowId(line: number): string {
 
 /**
  * A row's links to rows of its own read, each set to the id `idOf` gives its
- * line — or left standing in when it gives none (M38 U4).
+ * line — or left standing in when it gives none.
  */
 export function withPendingRows(
   declaration: Pick<FormatDeclaration, 'name' | 'columns'>,
@@ -204,7 +204,7 @@ export function rowLabel(table: ReadTable | undefined, line: number): string {
 /**
  * Which way round a written date is.
  *
- * `@/core/time.ts`'s, which the pack's importer reads through as well (M45 F1),
+ * `@/core/time.ts`'s, which the pack's importer reads through as well,
  * and not the pack's `DateOrder`, for the reason the boundary test exists. It
  * is three answers because there are only three, and
  * `ymd` is here because an export that writes `2026-09-18` is ordinary and
@@ -230,7 +230,7 @@ export interface ReadingColumn {
   readonly key: string
   /**
    * What splits one cell into several members, for a column read onto an
-   * `enums` key (M34 U5, D-398) — `,` for `vegan, quick`. **Stated by the
+   * `enums` key (D-398) — `,` for `vegan, quick`. **Stated by the
    * mapping and never guessed**: absent, a cell is one member, and one that is
    * not on the list is refused by name like any other.
    */
@@ -261,7 +261,7 @@ export interface Reading {
   readonly fixed: readonly ReadingFixed[]
   /**
    * The one row of a second format this file also writes, and every line links
-   * to (M24 U10, D-262) — a statement's printed total, its period, its card.
+   * to (D-262) — a statement's printed total, its period, its card.
    * Absent is a reading of lines and nothing else, which every reading was.
    */
   readonly header?: ReadingHeader | undefined
@@ -325,7 +325,7 @@ export function readingSignature(table: ReadTable, headerRow: number): string {
 
 /**
  * The header in the order the file has it, normalized as the signature is —
- * one entry per column, `''` where the header cell is empty (M26 F1).
+ * one entry per column, `''` where the header cell is empty.
  *
  * The signature is sorted so a moved column is still recognised; this is the
  * half it threw away, kept beside it so a reader can tell that a column moved
@@ -383,7 +383,7 @@ export function readingProblems(
   table: ReadTable | undefined,
   /**
    * The document's formats, by name — what a link bound to a column is judged
-   * against (M24 U9). Without them no column may fill a link, which is the
+   * against. Without them no column may fill a link, which is the
    * answer a caller that cannot look gets.
    */
   formats?: ReadonlyMap<string, Format>,
@@ -436,7 +436,7 @@ export function readingProblems(
     bound.set(each.key, (bound.get(each.key) ?? 0) + 1)
   }
 
-  // The header's link is the reading's to fill (M24 U10): a column or a fixed
+  // The header's link is the reading's to fill: a column or a fixed
   // value for it as well would be two answers to which row a line belongs to.
   const headerLink = reading.header?.link
   if (headerLink !== undefined && known.has(headerLink)) {
@@ -484,7 +484,7 @@ export function readingProblems(
     // D-261): the target's naming column has to be unique, or a cell could
     // name two rows and the first of them would be a guess stored.
     //
-    // **A column keyed by a source is the exception** (M38 U4): a note's item
+    // **A column keyed by a source is the exception**: a note's item
     // names its note by the file the row was written from, which is one row
     // whatever the note is called — so it fills one `link`, unique name or not.
     const keyed = reading.columns.some(
@@ -529,7 +529,7 @@ function linkColumnProblem(
   formats: ReadonlyMap<string, Format> | undefined,
   /**
    * The formats this reading names a parent row of — a link held fixed or read
-   * from a column (M48 U1). A target that is one row per parent and name is
+   * from a column. A target that is one row per parent and name is
    * named within that parent, so its name need not be unique in the document.
    */
   parents: ReadonlySet<string> = new Set(),
@@ -565,7 +565,7 @@ function linkColumnProblem(
 
 /**
  * The formats a reading's `link` columns point at — those it fills, when
- * `bound` says which, or every one, for a guess that cannot know yet (M48 U1).
+ * `bound` says which, or every one, for a guess that cannot know yet.
  */
 function parentsOf(format: Format, bound?: ReadonlyMap<string, number>): ReadonlySet<string> {
   return new Set(
@@ -593,7 +593,7 @@ function companionDemand(column: ColumnDeclaration, companion: string): string {
 /* --------------------------------------------------------- the header row */
 
 /**
- * What is wrong with a reading's header, said before it runs (M24 U10, D-262).
+ * What is wrong with a reading's header, said before it runs (D-262).
  *
  * `readingProblems`' twin for the one row, and the same rules: every key is
  * one the header format offers, filled once, a required column is filled, a
@@ -760,7 +760,7 @@ export interface ReadRow {
   /** Why it did not, when it did not. */
   readonly problem: string | undefined
   /**
-   * The links a prose column named that no row answers to (M38 U2) — left out
+   * The links a prose column named that no row answers to — left out
    * of `cells` and said in the report, the row still read.
    */
   readonly unlinked?: readonly UnlinkedName[] | undefined
@@ -809,7 +809,7 @@ export function readRows(
     if (value !== '') fixed[each.key] = value
   }
   // Every line belongs to the header row, which does not exist until the
-  // reading is committed — so the link holds a stand-in that says so (U10).
+  // reading is committed — so the link holds a stand-in that says so.
   if (reading.header !== undefined) fixed[reading.header.link] = PENDING_HEADER
   // A row a header cell is read from is the header's and not a line: a printed
   // total under the lines is not a line that failed to type.
@@ -905,7 +905,7 @@ function valueOf(
   // A companion key — a currency code, a unit symbol — is text whatever the
   // cell's kind, and `coerceValue` is what judges it.
   if (key !== column.name) return cell.text.trim()
-  // **Several of a list, split by what the mapping states** (M34 U5, D-398) —
+  // **Several of a list, split by what the mapping states** (D-398) —
   // `vegan, quick` by `,` — and each member then judged by `coerceValue`, so
   // one off the list refuses the line by name. Nothing between two separators
   // is no member: `vegan,,quick` is two.
@@ -919,7 +919,7 @@ function valueOf(
   }
   // A link is a name, whatever the file typed it as: a card's last four digits
   // are a number to a spreadsheet and `0417` to a person, and the text is the
-  // one that keeps its zero (M24 U9).
+  // one that keeps its zero.
   if (column.type === 'link') return cell.text.trim()
 
   switch (cell.kind) {
@@ -982,7 +982,7 @@ function isoOf(year: number, month: number, day: number): string | undefined {
 
 /**
  * A figure as a document writes one — `parseFigureText`, the reader the pack's
- * importer uses too (M45 F1), told to strip the currency symbols and `%`.
+ * importer uses too, told to strip the currency symbols and `%`.
  *
  * `undefined` rather than a guess when it does not parse, so the text goes to
  * `coerceValue` and the refusal names the column.
@@ -996,7 +996,7 @@ const FIGURE_NOISE = /[₪$€£%]/g
 
 /**
  * A written date, in the order the reading says this file writes them — the one
- * reader the importer uses too (`parseNumericDate`, M45 F1): a space between the
+ * reader the importer uses too (`parseNumericDate`): a space between the
  * parts is a separator and `26` is 2026, because real statements print both.
  */
 function parseDateText(text: string, order: DateOrder): string | undefined {
@@ -1045,14 +1045,14 @@ export function guessReading(
    */
   into?: ReadonlySet<string>,
   /**
-   * The format the rows a keyed column names are rows of (M38 U4) — the one a
+   * The format the rows a keyed column names are rows of — the one a
    * folder's notes are read onto, when its items are read beside it. Absent,
    * the keyed column is guessed onto nothing.
    */
   parent?: string,
   /**
    * The one currency each money column's rows are already in, by its currency
-   * key (M54 F4) — what a file whose cells carry no sign is taken to be in.
+   * key — what a file whose cells carry no sign is taken to be in.
    */
   held?: ReadonlyMap<string, string>,
 ): Reading {
@@ -1061,7 +1061,7 @@ export function guessReading(
 
   const taken = new Set<string>()
   const columns: ReadingColumn[] = []
-  // **A currency key takes only a column of codes** (M54 F4): `Charge amount`
+  // **A currency key takes only a column of codes**: `Charge amount`
   // shares a word with `amount_currency`, and a column of figures read as a
   // code refused every line of a card statement.
   const currencyKeys = format.columns.flatMap((column) => (column.type === 'money' ? [currencyKeyOf(column)] : []))
@@ -1071,7 +1071,7 @@ export function guessReading(
     // the `body` column); it is guessed below, by where its links go.
     if (table.prose?.[index] === true) continue
     // A note's item's parts and its way back to its note are guessed by what
-    // they are, below (M38 U4) — `link` is not a column called link.
+    // they are, below — `link` is not a column called link.
     if (table.parts?.[index] !== undefined || table.keyedBy?.[index] !== undefined) continue
     const closed = currencyKeys.length === 0 || isCodeColumn(table, headerRow, index) ? taken : new Set([...taken, ...currencyKeys])
     const key = matchKey(format, cell.text, closed, formats)
@@ -1086,7 +1086,7 @@ export function guessReading(
   }
 
   // **A body's links go onto the one `links` column pointing where they
-  // resolve** (M38 U2): exactly one, or none — two would be a guess between
+  // resolve**: exactly one, or none — two would be a guess between
   // them, and the guess is shown and one click from changed either way.
   for (const [index] of header.entries()) {
     if (table.prose?.[index] !== true) continue
@@ -1128,7 +1128,7 @@ export function guessReading(
 }
 
 /**
- * **What the cells say a money column is in** (M54 F4, *Make it in place*):
+ * **What the cells say a money column is in** (*Make it in place*):
  * for each money column a column of the file fills, with no column and no
  * value for its currency, the currency its cells' sign names — `₪ 421.05` is
  * ILS — else the one its rows already hold. Filled as a value for the whole
@@ -1186,7 +1186,7 @@ function signedCurrency(table: ReadTable, headerRow: number, index: number): str
 }
 
 /**
- * **A note's item, mapped by what its parts are** (M38 U4): its note onto the
+ * **A note's item, mapped by what its parts are**: its note onto the
  * one `link` pointing at the format the notes are read onto; its figure and
  * unit onto the one `quantity` (or, with no unit read, the one number column);
  * its link onto the one other `link` a cell can fill; a checkbox onto the one
@@ -1249,7 +1249,7 @@ function itemGuess(
 
 /**
  * Every name a table's prose columns link to, under its header row, each once
- * (M38 U2) — what a caller asks the document about to find the formats those
+ * — what a caller asks the document about to find the formats those
  * links resolve into, for `guessReading`'s `into`.
  */
 export function proseLinkNames(table: ReadTable): readonly string[] {
@@ -1336,7 +1336,7 @@ export function matchKey(
   const candidates: { readonly key: string; readonly words: readonly string[] }[] = []
   const links: { readonly key: string; readonly words: readonly string[] }[] = []
   for (const column of format.columns) {
-    // **A link is guessed only by a header that names it** (M34 U7, D-400), and
+    // **A link is guessed only by a header that names it** (D-400), and
     // only where a cell can fill it at all — the row it points at is called by
     // a unique name (D-261). The guess is shown before anything is written, and
     // a cell naming no row is still refused by line.
@@ -1347,7 +1347,7 @@ export function matchKey(
       continue
     }
     // The column a row is called by answers to `name` and `title` too — the
-    // header a list of things most often has over the thing's name (M34 U7).
+    // header a list of things most often has over the thing's name.
     const words = wordsOf(column.name, column.unit)
     candidates.push({ key: column.name, words: column === label ? [...words, 'name', 'title'] : words })
     const companion = companionKeyOf(column)

@@ -1,4 +1,4 @@
-// `scripts/archive-decisions.mjs` run on a fixture checkout (M52). When it
+// `scripts/archive-decisions.mjs` run on a fixture checkout. When it
 // archived M42's nine entries on 2026-10-22 it rewrote a path quoted in a
 // comment of `scripts/docs-check.mjs`, fixed by hand. The log has had no index
 // since D-665: the decision rows are the index.

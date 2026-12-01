@@ -4,7 +4,7 @@ import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
 
 /**
- * **What a view may hand to the conversation it is drawn in** (M51 U7) — only
+ * **What a view may hand to the conversation it is drawn in** — only
  * the frame provides it, and only what its host offers (`src/frame/host.ts`'s
  * `Offers`). The app provides nothing, so every view in the app is as it was,
  * and so is the frame in a host that offers neither.
@@ -32,7 +32,7 @@ export interface Conversation {
 export const Conversation = createContext<Conversation>({})
 
 /**
- * **A click that selects rather than opens** (M51 U7): Ctrl, or ⌘ on a Mac —
+ * **A click that selects rather than opens**: Ctrl, or ⌘ on a Mac —
  * the desktop's own gesture for picking one more. Plain clicks open the row as
  * they always did.
  */

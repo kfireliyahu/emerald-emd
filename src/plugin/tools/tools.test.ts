@@ -280,7 +280,7 @@ describe('transactions', () => {
     const { path } = await seededDocument()
     const text = await transactionsTool.run({ path, min: 500 }, NO_CLIENT)
 
-    // **Singular, because there is one** (M22 U1). This line asserted
+    // **Singular, because there is one**. This line asserted
     // "1 matching transactions" for as long as `capNote` interpolated its noun
     // as given — a test pinning the carelessness `plural` was written to stop
     // one layer down, which is how it survived being read.

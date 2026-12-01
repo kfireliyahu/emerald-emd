@@ -1,5 +1,5 @@
 /**
- * The deciding view of a goal (M28 U8): what goes toward it each month, and what
+ * The deciding view of a goal: what goes toward it each month, and what
  * that leaves you with in a time you pick.
  *
  * **Plain addition, and it says so.** The projection is the balance plus the
@@ -138,7 +138,7 @@ export function goalMonthlyFromPlan(
   computed: readonly ComputedAllocation[],
   goalId: string,
   currency: CurrencyCode,
-  /** A debt's extra is read the same way (M28 U8, D-325): the bucket points at a different table. */
+  /** A debt's extra is read the same way (D-325): the bucket points at a different table. */
   kind: BucketPointsAt = 'SAVING_GOAL',
 ): { readonly amount: Money; readonly bucketIds: readonly string[] } {
   const mine = computed.filter(
@@ -198,7 +198,7 @@ export function editGoalMonthly(
             : one,
         )
   // Typed from Goals, Debts or Categories, the amount is taken from (or given back to) Plan's
-  // *Everything else* when the plan has one, as the approved Wealth mockup says (M28 F10): the
+  // *Everything else* when the plan has one, as the approved Wealth mockup says: the
   // buckets beside it on Plan are somebody else's decision. Plan's own field and divider keep
   // D-321's flow to the right.
   if (fixed.some((one) => one.mode === 'REMAINDER')) {

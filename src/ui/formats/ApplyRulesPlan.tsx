@@ -1,4 +1,4 @@
-/** A rule set's dry run, shown before it writes (M25 E4, D-273). Moved out of screens/FormatRows.tsx (M67 U9, DUP-29). */
+/** A rule set's dry run, shown before it writes (M25 E4, D-273). Moved out of screens/FormatRows.tsx (DUP-29). */
 
 import { type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
 import { Bidi } from '@/ui/Bidi.tsx'

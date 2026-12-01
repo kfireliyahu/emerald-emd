@@ -1,5 +1,5 @@
 /**
- * The project pane under `claude plugin test hosts/claude` (M56 U1). The
+ * The project pane under `claude plugin test hosts/claude`. The
  * engine is played by the test's own hooks: a folder of files in memory, a
  * server whose answers are the demo project's, and a store.
  */

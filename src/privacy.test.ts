@@ -10,7 +10,7 @@ import { searchDocumentTool } from './plugin/tools/searchDocument.ts'
 import { NO_CLIENT } from './plugin/tools/tool.ts'
 
 /**
- * **Nothing personal in the repository** — M36 U13.
+ * **Nothing personal in the repository**.
  *
  * Real documents taught the engine its rules, and for a while the
  * repository carried pieces of them: a bank's name where a test meant *a bank*,
@@ -49,7 +49,7 @@ function isBinary(bytes: Buffer): boolean {
 
 describe.skipIf(!existsSync(DENYLIST))('nothing personal in the repository (M36 U13)', () => {
   it('no tracked file holds a term from the denylist', () => {
-    // One parser for the check, the history rewrite's file and a document's scan (M47 U6).
+    // One parser for the check, the history rewrite's file and a document's scan.
     const terms = denylistTerms(readFileSync(DENYLIST, 'utf8'))
     expect(terms.length).toBeGreaterThan(0)
 
@@ -67,7 +67,7 @@ describe.skipIf(!existsSync(DENYLIST))('nothing personal in the repository (M36 
     expect(found).toEqual([])
   })
 
-  // **A document is scanned as a document** (M47 U6): every value it holds, as
+  // **A document is scanned as a document**: every value it holds, as
   // it is shown, and its bytes — where a deleted value stays in a document
   // stored as SQLite bytes, which the text check above skips as binary. The
   // answer names rows and denylist lines, never a term.

@@ -88,7 +88,7 @@ export function headingSkips(levels: readonly number[]): string[] {
 }
 
 /**
- * **How much a screen holds** (M64 U2, D-612): one element of the screen as the
+ * **How much a screen holds** (D-612): one element of the screen as the
  * density measures see it — what the page draws, read once by `snapshot`, so
  * the arithmetic below runs on a fixed page in a test with no browser.
  */
@@ -169,7 +169,7 @@ function textOf(node: PageNode): string {
 }
 
 /**
- * The density measures of a screen read by `snapshot` (M64 U2, D-612). `fold`
+ * The density measures of a screen read by `snapshot` (D-612). `fold`
  * is the window's height; `figureMin` the smallest size a figure is headline at.
  */
 export function density(page: PageNode, fold: number, figureMin = 20, limit = 25): Density {
@@ -281,7 +281,7 @@ export type Limits = Partial<Record<keyof typeof BUDGET_MEASURES, number>>
  * Limits by route hash (`#/year`), with `*` for every route; a route's own win.
  * A segment written `:id` stands for any one segment (`#/wealth/funds/:id`), so a
  * detail route is budgeted whichever row it opens — a row's id differs in every
- * document made (M64 F46).
+ * document made.
  */
 export type Budget = Readonly<Record<string, Limits>>
 
@@ -328,24 +328,24 @@ export interface ProbeOptions {
   /** At most this many entries per list; the count is always whole. */
   readonly limit?: number
   /**
-   * The page's direction while it is measured (M60 U3, D-586): `rtl` sets
+   * The page's direction while it is measured (D-586): `rtl` sets
    * `<html dir="rtl" lang="he">` as Hebrew does, so the mirror is measured on
    * the demo, whose words stay English unless `lang` says otherwise. The page's own when none.
    */
   readonly dir?: 'ltr' | 'rtl'
   /**
-   * The app's words while it is measured (M60 U4, D-589): `he` draws them in
+   * The app's words while it is measured (D-589): `he` draws them in
    * Hebrew, mirrored, and lists every word still in English (`english`) — a
    * document's own values, inside `Bidi`, left out. Put back when done.
    */
   readonly lang?: Language
-  /** What the density measures read: the screen, not the chrome — `main` by default (M64 U2). */
+  /** What the density measures read: the screen, not the chrome — `main` by default. */
   readonly screen?: string
-  /** Limits per route; each result names what it is over in `breaches` (M64 U2, D-612). */
+  /** Limits per route; each result names what it is over in `breaches` (D-612). */
   readonly budget?: Budget
   /**
    * Leave the last route, theme, direction and words in place when done, so the
-   * caller can take a picture of what was measured (`--shots`, M64 U2).
+   * caller can take a picture of what was measured (`--shots`).
    */
   readonly stay?: boolean
 }
@@ -381,7 +381,7 @@ export interface ProbeResult {
    * screen laid out identically — how M60 U3 showed English did not move.
    */
   readonly boxes: string
-  /** How much the screen holds (M64 U2, D-612), measured inside `screen`. */
+  /** How much the screen holds (D-612), measured inside `screen`. */
   readonly density: Density
   /** Each limit of the budget this screen is over; empty with no budget. */
   readonly breaches: readonly string[]
@@ -396,7 +396,7 @@ function listed<T>(items: T[], limit: number): Listed<T> {
 /** A document's own value, drawn as written: a `Bidi` span, a raw cell, a key cap. */
 const DOCUMENT_VALUE = '.bidi, [dir="auto"], code, kbd, .font-mono, svg, [aria-hidden="true"]'
 
-/** Visible text and names with an English word in them, outside a document's own values (M60 U4). */
+/** Visible text and names with an English word in them, outside a document's own values. */
 function stillEnglish(root: Element): { text: string }[] {
   const out = new Map<string, { text: string }>()
   const english = (text: string): boolean => /[A-Za-z]{2}/.test(text.replace(/Emerald|\b[A-Z]{2,}\b|\b(Ctrl|Shift|Alt|Cmd|Enter|Esc|Space|Tab)\b/g, ''))
@@ -408,7 +408,7 @@ function stillEnglish(root: Element): { text: string }[] {
     out.set(text, { text: text.slice(0, 80) })
   }
   // A name or title the app writes may hold a document's value — a format's
-  // name in its rail link's `aria-label`, a merchant in a title (M60 F1). The
+  // name in its rail link's `aria-label`, a merchant in a title. The
   // same value is drawn on the page in its `Bidi`, so every value drawn there
   // is taken out of an attribute before it is read, longest first, the way the
   // drawn ones are left out above.
@@ -516,7 +516,7 @@ function clipperOf(el: Element): Element | undefined {
   return undefined
 }
 
-/** Text and controls sticking out sideways from what clips them (M60 U3): a mirror gone wrong. */
+/** Text and controls sticking out sideways from what clips them: a mirror gone wrong. */
 function clippedSideways(root: Element): { text: string; by: string }[] {
   const out: { text: string; by: string }[] = []
   const seen = new Set<Element>()
@@ -618,7 +618,7 @@ function measure(root: Element, ramp: readonly number[], limit: number): Omit<Pr
     roundedFields: listed(roundedFields, limit),
     platformSelects: [...root.querySelectorAll('select')].filter(visible).length,
     // A field a person types in, not `NativePicker`'s hidden calendar under a
-    // text field — aria-hidden and never focused — which opens on a click (M55 U5).
+    // text field — aria-hidden and never focused — which opens on a click.
     nativeDates: [...root.querySelectorAll('input[type=date], input[type=datetime-local], input[type=month]')]
       .filter((el) => visible(el) && el.closest('[aria-hidden="true"]') === null).length,
     pageOverflowsX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -630,7 +630,7 @@ function measure(root: Element, ramp: readonly number[], limit: number): Omit<Pr
   }
 }
 
-/** The screen as `density` reads it: every element drawn, with its box, type and colours (M64 U2). */
+/** The screen as `density` reads it: every element drawn, with its box, type and colours. */
 export function snapshot(el: Element): PageNode | null {
   const cs = getComputedStyle(el)
   if (cs.display === 'none' || cs.visibility === 'hidden' || el.classList.contains('sr-only')) return null

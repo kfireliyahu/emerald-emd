@@ -29,9 +29,8 @@ interface FoldCategory {
 }
 
 /**
- * **A goal asks one question: where is the money** (M30 F3, the approved mockup,
- * `docs/mockups/m30-f3/goal-form.html`) — a `PanelForm` beside the goals since
- * M64 F3 (D-629).
+ * **A goal asks one question: where is the money** — a `PanelForm` beside the goals
+ * (D-629).
  *
  * Its name, where the money is, and — if it has one — what it is for and by
  * when, said back as a sum a month; **the answer to *where* decides the rest**.
@@ -41,12 +40,12 @@ interface FoldCategory {
  * the form. A Money moved category is the advanced choice, folded away with the
  * note. Everything is one write (`saveGoalAnswer`), so Cancel leaves nothing.
  *
- * **Under a bank account's answer, one tick** (M30 F4, D-364): *Transfers into it
+ * **Under a bank account's answer, one tick** (D-364): *Transfers into it
  * are for this goal*. Off by default, because a main account receives transfers
  * that are not for a goal. It and the fold's category are one source: choosing
  * one clears the other.
  *
- * **What a goal is for is not asked** (M36 U11): a goal keeps the kind it had;
+ * **What a goal is for is not asked**: a goal keeps the kind it had;
  * a new one is `EARMARKED`, as `blankGoal` says.
  */
 export function GoalEditor({
@@ -70,7 +69,7 @@ export function GoalEditor({
   categories: readonly FoldCategory[]
   /** The category that feeds the goal now, when one does. */
   initialCategoryId: string | undefined
-  /** The transfers into its account feed the goal now (M30 F4). */
+  /** The transfers into its account feed the goal now. */
   initialTransfers?: boolean
   /** What a holding's rows put in, and whether that is its cost (D-357). */
   putInOf: (holdingId: string) => HoldingPutIn
@@ -135,7 +134,7 @@ export function GoalEditor({
     onSave({
       ...(isNew ? {} : { goalId: initial.id }),
       name,
-      // What a goal is for is asked no more: it drove nothing a person sees (M36 U11).
+      // What a goal is for is asked no more: it drove nothing a person sees.
       kind: initial.kind,
       targetAmount: target,
       targetDate,
@@ -246,7 +245,7 @@ export function GoalEditor({
             }}
           />
           {makingCategory && (
-            // A Money moved category, made here and chosen (M31 U6).
+            // A Money moved category, made here and chosen.
             <NewByName
               noun={t('wealth.goalForm.categoryNoun')}
               make={(db, categoryName, _kind, now) => createCategory(db, { name: categoryName, kind: 'SAVING' }, now)}
@@ -334,7 +333,7 @@ function AlreadyThere({
 }
 
 /**
- * Under a bank account's answer (M30 F4): whether the transfers arriving there are this
+ * Under a bank account's answer: whether the transfers arriving there are this
  * goal's. Off by default; another goal already counting them leaves it shown, and off.
  */
 function TransfersIn({

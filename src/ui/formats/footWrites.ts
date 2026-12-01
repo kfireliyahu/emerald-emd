@@ -1,7 +1,7 @@
 /**
- * **The foot's writes** (M26 U2): what is typed or pasted at the foot of the
+ * **The foot's writes**: what is typed or pasted at the foot of the
  * sheet, and the batches it writes — whole or not at all — with what still
- * stops the ones refused. Moved out of screens/FormatRows.tsx (M67 U18); the
+ * stops the ones refused. Moved out of screens/FormatRows.tsx; the
  * foot's state stays the screen's, and these are its handlers.
  */
 
@@ -46,7 +46,7 @@ export function footOf({ db, declaration, declarations, last, currency, filter, 
   // (`blankDraft`), and **starts where Add and quick add start** (M55 U2,
   // D-536): the one defaults rule, drawn in its cells and not counted as typed
   // — so a row given only a title takes its state, as Add's does, rather than
-  // being refused for it (M54 U1).
+  // being refused for it.
   const startsAt = newRowDefaults(db, declaration, filter, toISODate(today()))
   const blank: RowDraft = { ...blankDraft(Format.of(declaration), last, currency), ...startsAt }
   const untyped = (draft: RowDraft): boolean => isEmpty(typedOf(declaration, draft, startsAt))
@@ -63,7 +63,7 @@ export function footOf({ db, declaration, declarations, last, currency, filter, 
   ]
 
   /**
-   * **What still stops the rows that were left and refused** (M29 F2). Every
+   * **What still stops the rows that were left and refused**. Every
    * refused batch is held until it is written, and judged again as it now
    * stands — so a cell stops being red the moment it holds what was missing,
    * the mark moves to whatever still stops it, and **a row written after a
@@ -97,7 +97,7 @@ export function footOf({ db, declaration, declarations, last, currency, filter, 
         found.push({ row: typed[each.index] ?? 0, column: each.column, reason: each.reason })
       }
     }
-    // Every cell at once, each said under it (M55 U5, D-545) — never the first
+    // Every cell at once, each said under it (D-545) — never the first
     // and then the next once it is put right.
     return [...found].sort((a, b) => a.row - b.row)
   }

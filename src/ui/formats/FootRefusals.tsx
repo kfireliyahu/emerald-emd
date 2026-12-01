@@ -7,10 +7,10 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { cellsToPutRight, type FootState } from '@/ui/formats/foot.ts'
 
 /**
- * **What stopped the foot's rows, under the sheet** (M29 F2): each cell's
- * sentence is under the cell (M55 U5, D-545); this line counts them, says in
+ * **What stopped the foot's rows, under the sheet**: each cell's
+ * sentence is under the cell (D-545); this line counts them, says in
  * full what is about a row as a whole, and how many pasted cells fell past the
- * last column. Moved out of screens/FormatRows.tsx (M67 U18).
+ * last column. Moved out of screens/FormatRows.tsx.
  */
 export function FootRefusals({
   foot,

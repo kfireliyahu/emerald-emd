@@ -30,7 +30,7 @@ const BOTTOM = 28
 const END = 72
 
 /**
- * **A trend over months** (M64 U4, D-615): one to four series as 2px lines,
+ * **A trend over months** (D-615): one to four series as 2px lines,
  * each named at its end and in a key above when there are two or more; round
  * hairline gridlines with compact ticks; the running month dashed; the open
  * month a rule with a ringed dot per series. Every month has a tooltip, and

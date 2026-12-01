@@ -17,7 +17,7 @@ export interface DeleteRefusal {
 }
 
 /**
- * **A delete that deletes at once** (M64 U13, D-625, after D-617): pressed, the
+ * **A delete that deletes at once** (D-625, after D-617): pressed, the
  * row is gone and the screen says *Deleted · Undo* near where it was — no
  * question first. Only when the delete is refused (another entry still links
  * to the row, D-300) does anything open, and then it opens **at this button**:

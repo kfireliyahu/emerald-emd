@@ -8,7 +8,7 @@ import { dateWords, type DateWords } from './dates.ts'
 import { directionOf, isLanguage, languageOfTag, type Language } from './language.ts'
 
 /**
- * **Which language this copy of the app shows** — M60 U1 (D-583, D-584).
+ * **Which language this copy of the app shows** (D-583, D-584).
  *
  * **The computer's, until Settings › Language says otherwise** — and then that,
  * kept per machine in `localStorage` like the theme (D-115, D-320), never in a
@@ -75,7 +75,7 @@ export function setLanguage(next: Language): void {
 
 /**
  * Draw the app in a language for a while without choosing it on this machine —
- * the probe's `--lang he` (M60 U4, D-589). Nothing is kept: the next start, or
+ * the probe's `--lang he` (D-589). Nothing is kept: the next start, or
  * this called again, puts it back.
  */
 export function showLanguage(next: Language): void {

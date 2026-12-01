@@ -1,6 +1,6 @@
 /**
  * **The desktop shell's own words, in English** — its menu, its dialogs and its
- * windows' titles (M60 U7, D-588). The source `../he/shell.ts` translates.
+ * windows' titles (D-588). The source `../he/shell.ts` translates.
  *
  * **The shell reads this file itself**, bundled into `main.cjs`: it has to be
  * right before a page has loaded, and on a Hebrew computer before anybody has

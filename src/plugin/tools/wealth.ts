@@ -274,7 +274,7 @@ export const debtsTool: PluginTool = {
 // --- savings ---------------------------------------------------------------
 
 /**
- * A goal fed by its holding's rows (M30 U4, D-357): what they put in, and that figure against
+ * A goal fed by its holding's rows (D-357): what they put in, and that figure against
  * the cost basis a reading printed — proved, failed or unchecked, and never left unsaid.
  */
 function holdingFeedText(document: Document, holdingId: string, name: string, currency: CurrencyCode): string {
@@ -290,7 +290,7 @@ function holdingFeedText(document: Document, holdingId: string, name: string, cu
 }
 
 /**
- * The latest reading of every holding that has one (M30 U5, D-358), with what each
+ * The latest reading of every holding that has one (D-358), with what each
  * proves — and, for a goal fed by its holding, what it is worth now beside what went in.
  */
 function readingsSection(document: Document, currency: CurrencyCode, funds: ReadonlySet<string>): string | undefined {
@@ -318,10 +318,10 @@ function renderSavings(document: Document, args: Args): string {
   const currency = documentCurrency(document.db)
   const includeClosed = optionalBoolean(args, 'include_closed') === true
   const summary = savingsSummary(document.db, asOf, currency, { includeClosed })
-  // A holding with a reading is worth it, goal or none (M30 F5): its balance below is that.
+  // A holding with a reading is worth it, goal or none: its balance below is that.
   const worths = holdingWorths(document.db, currency)
   const feeds = goalFeeds(document.db)
-  // A bank account's own place adds up to its statement (M30 F7): its Cash is what no goal has taken.
+  // A bank account's own place adds up to its statement: its Cash is what no goal has taken.
   const statementPlaces = documentMoneyMap(document.db, currency).places.filter((row) => row.statement !== undefined)
   const ownCash = new Map(
     statementPlaces.flatMap((row) =>
@@ -341,7 +341,7 @@ function renderSavings(document: Document, args: Args): string {
   const funds = new Set(summary.holdings.filter((row) => row.holding?.fundType !== undefined).map((row) => row.holdingId))
   const held = summary.holdings.filter((row) => !funds.has(row.holdingId))
 
-  // **The one net worth** (M36 U07): the figure Overview shows, and its parts.
+  // **The one net worth**: the figure Overview shows, and its parts.
   const worth = netWorth(document.db, asOf, currency)
 
   return paragraphs(
@@ -369,7 +369,7 @@ function renderSavings(document: Document, args: Args): string {
             ['Goal', 'Balance', 'Liquid', 'Opening', 'Contributed', 'Withdrawn', 'Growth', 'Deposits'],
             summary.goals.slice(0, LIST_MAX).map((progress) => [
               progress.goal.name + (progress.goal.isClosed ? ' (closed)' : ''),
-              // Deposits in two currencies: no one figure, and said so (M36 U03, D-349).
+              // Deposits in two currencies: no one figure, and said so (D-349).
               progress.unchecked === undefined ? money(progress.balance) : 'unchecked — deposits in two currencies',
               progress.unchecked === undefined ? money(progress.liquid) : '—',
               progress.unchecked === undefined ? money(progress.openingBalance) : '—',
@@ -420,7 +420,7 @@ function renderSavings(document: Document, args: Args): string {
             // could only report one liquidity for a bank that holds cash and a
             // locked deposit, and that is the figure the emergency fund turns
             // on. `id` is the column a `record_deposits` call names. A holding
-            // with a reading is worth it (M30 F5): `Read` is its day, `Growth`
+            // with a reading is worth it: `Read` is its day, `Growth`
             // the reading less what its rows put in by then.
             ['Holding', 'Place', 'Balance', 'Read', 'Growth', 'Liquid', 'Known by', 'Last checked', 'Deposits', 'id'],
             held.slice(0, LIST_MAX).map((row) => [
@@ -477,7 +477,7 @@ function ownCashText(statement: StatementPlace | undefined): string | undefined 
 }
 
 /**
- * A bank or cash account's own place, row by row (M30 F7, D-376): its statement,
+ * A bank or cash account's own place, row by row (D-376): its statement,
  * each goal's part, and the Cash no goal has taken — which add up to the
  * statement. Said only when such a place exists.
  */
@@ -504,8 +504,8 @@ function statementPlacesSection(rows: readonly PlaceBalance[]): string | undefin
 }
 
 /**
- * Which account each place names, and which holding is that account's cash
- * (M30 U1, D-354). Said only when a place names one, so a document that links
+ * Which account each place names, and which holding is that account's cash (D-354).
+ * Said only when a place names one, so a document that links
  * nothing reads exactly as it did.
  */
 function placeAccountsSection(
@@ -561,7 +561,7 @@ export const savingsTool: PluginTool = {
 
 // --- goal_projection --------------------------------------------------------
 
-/** What moved, against Plan only over the months the goal was taking money (U9; the screen's rule). */
+/** What moved, against Plan only over the months the goal was taking money (the screen's rule). */
 function movedAgainstPlan(row: GoalRow): string {
   const versus = row.versusPlan
   if (versus.kind === 'PAUSED') return `${money(row.moved)} (paused, not compared)`
@@ -695,7 +695,7 @@ export const goalProjectionTool: PluginTool = projectionTool(
 
 /**
  * What each open debt will have left in N months — the Debts screen's deciding
- * view (M28 U8, D-325): the debt's own monthly payment plus the Plan bucket that
+ * view (D-325): the debt's own monthly payment plus the Plan bucket that
  * points at it, by plain addition and with no interest counted, because a debt
  * here carries no rate. To change the extra, `set_plan`.
  */

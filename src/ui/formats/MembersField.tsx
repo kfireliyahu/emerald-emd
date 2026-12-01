@@ -5,7 +5,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { ChoiceField, type Choice } from '@/ui/components/ChoiceField.tsx'
 
 /**
- * **A link to several rows, as chips** — M27 U2 (D-300).
+ * **A link to several rows, as chips** (D-300).
  *
  * The members a `links` column holds, each by its row's name with a way to
  * take it out, and a field after them that finds one more the way a `link`'s
@@ -35,7 +35,7 @@ export function MembersField({
   onChange: (text: string) => void
   /** Enter on an empty field — the sheet moves on. */
   onEnter?: () => void
-  /** Open a member's row — on an entry, where a name is a way to it (M35 U2). */
+  /** Open a member's row — on an entry, where a name is a way to it. */
   onOpen?: ((id: string) => void) | undefined
 }) {
   // Text that is not a list is one member typed or pasted, kept as it came.

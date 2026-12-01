@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Wealth's words in Hebrew** (M64 U10, D-622): the glossary's words, as Home's, Plan's and Paychecks' say them. */
+/** **Wealth's words in Hebrew** (D-622): the glossary's words, as Home's, Plan's and Paychecks' say them. */
 export const wealth: Translation<'wealth'> = {
   common: {
     add: 'הוספה',
@@ -746,7 +746,7 @@ export const wealth: Translation<'wealth'> = {
     splitOn: 'להציע אותן שוב',
     closed: 'סגורים',
   },
-  /** M64 F43: עסקאות תשלומים, מוצעות כחובות. */
+  /** עסקאות תשלומים, מוצעות כחובות. */
   splitPurchases: {
     heading: { one: 'עסקה שעוד משלמים עליה', other: '{count} עסקאות שעוד משלמים עליהן' },
     offer: 'להציע עסקאות שמחולקות ליותר מ־{choice} תשלומים',

@@ -3,7 +3,7 @@
  * build of the plugin is allowed to say anything about it.
  *
  * This is the first file of the plugin because it is the one rule that cannot
- * be retrofitted (docs/f14 trap 1, D-092). Every other tool the milestone adds
+ * be retrofitted (D-092). Every other tool the milestone adds
  * arrives through `openDocument`, so the gate is not something a later tool can
  * forget to ask for.
  *
@@ -15,7 +15,7 @@
  * owner's own document with `SchemaTooNewError`. So the plugin calls
  * `openDatabaseWithoutMigrating`, reads the version, and stops.
  *
- * **It does bring the pack up to date** (M36 U02, D-378), which is not the
+ * **It does bring the pack up to date** (D-378), which is not the
  * same thing: a migration changes the engine's own tables and the version an
  * older app checks, while a pack's growth is declarations and rows the
  * document's own reconciler adopts, which the app does on every open anyway.
@@ -26,7 +26,7 @@
  * write saves it with its own change, under the lock (`write.ts`).
  *
  * A document is opened from its bytes into memory. Nothing here writes; the
- * bytes are read through the call's store (`store.ts`, M57 U1) — the file on
+ * bytes are read through the call's store (`store.ts`) — the file on
  * disk, unless the call runs with another — and nothing is held open past it.
  */
 
@@ -54,7 +54,7 @@ import type { Format } from '@/domain/format/format.ts'
 export const PLUGIN_VERSION = '0.5.0'
 
 /**
- * **The open document, for the length of one call** (M67 U10, D-667): its path
+ * **The open document, for the length of one call** (D-667): its path
  * and database together, with what a tool asks of them — so a tool is handed
  * one thing rather than a path threaded through every function and a `db`
  * that could be another document's. Built only by the opens below, and closed
@@ -66,7 +66,7 @@ export class Document {
     readonly schemaVersion: number,
     readonly db: Database,
     /**
-     * Which shape the file was in — SQLite bytes or text (M22 U6, D-246).
+     * Which shape the file was in — SQLite bytes or text (D-246).
      *
      * Carried through so that **a write puts the document back the way it was
      * found**. The format is a property of the file and this surface does not get
@@ -76,7 +76,7 @@ export class Document {
      */
     readonly encoding: DocumentEncoding,
     /**
-     * The store's token for the bytes this was opened from (M57 U1): a write
+     * The store's token for the bytes this was opened from: a write
      * hands it back, and a store that keeps versions refuses one that is stale.
      */
     readonly version: string,
@@ -84,8 +84,8 @@ export class Document {
 
   /**
    * A declared, readable, settled format by name — a `Format`, its declaration
-   * and its columns together (M67 U19) — or the sentence that refuses it
-   * (`formatLookup.ts`, M67 U8). `declared` is the document's formats when the
+   * and its columns together — or the sentence that refuses it
+   * (`formatLookup.ts`). `declared` is the document's formats when the
    * caller has them already.
    */
   format(name: string, declared?: readonly Format[]): Resolved {
@@ -110,7 +110,7 @@ export interface DocumentProblem {
     | 'ALREADY_EXISTS'
     /** The document keeps a ledger this build's pack would not install onto (D-378). */
     | 'PACK_REFUSED'
-    /** The store would not take the write — the document changed since it was read (M57 U1). */
+    /** The store would not take the write — the document changed since it was read. */
     | 'WRITE_REFUSED'
   readonly message: string
   /** Absent when the file could not be read far enough to have one. */
@@ -206,7 +206,7 @@ async function openGated(path: string): Promise<Result<Document, DocumentProblem
 }
 
 /**
- * **An earlier version of a document, from its bytes** (M66 U4, D-663): the last
+ * **An earlier version of a document, from its bytes** (D-663): the last
  * git commit's, read by `git show`, through the same gate and the same packs as
  * the file itself, so the two are compared as this build reads them. Read-only.
  */
@@ -262,7 +262,7 @@ async function openBytes(
   try {
     upToDate = inTransaction(db, () => {
       const brought = bringUpToDate(db, Date.now())
-      // **And the triggers that mark a format's change** (M47 U5, D-462), for a
+      // **And the triggers that mark a format's change** (D-462), for a
       // document the app has not opened since there were any: a write from
       // here moves its own format's mark like a write in the app.
       if (brought.ok) keepChangeMarks(db)
@@ -336,7 +336,7 @@ export async function readDocument(
 
   try {
     // Awaited inside the `try`, so the document stays open while a read that
-    // has to open another one — a row elsewhere (M47 U4) — finishes.
+    // has to open another one — a row elsewhere — finishes.
     return await read(opened.value)
   } catch (error) {
     const refused = noLedgerRefusal(path, opened.value.db, error)
@@ -348,7 +348,7 @@ export async function readDocument(
 }
 
 /**
- * **A read tool's document** (M67 U10, D-667): the `path` argument, opened for
+ * **A read tool's document** (D-667): the `path` argument, opened for
  * this call — `readDocument` for a tool, as `writeRun` is `mutatingCall`.
  */
 export function withDocument(
@@ -359,7 +359,7 @@ export function withDocument(
 }
 
 /**
- * **A ledger tool asked about a document that keeps no ledger** (M36 U03).
+ * **A ledger tool asked about a document that keeps no ledger**.
  *
  * Since D-378 no repository probes for the shape it reads, so a ledger tool on
  * a document of declared formats alone reaches a `fmt_` table that is not

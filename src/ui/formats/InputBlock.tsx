@@ -45,8 +45,7 @@ const STACKED =
   '[&>section]:min-h-10 [&>section]:flex-row [&>section]:flex-wrap [&>section]:items-center [&>section]:gap-x-3 [&>section>span:first-child]:w-20 [&>section>span:first-child]:shrink-0 [&>section>*:nth-child(2)]:min-w-0 [&>section>*:nth-child(2)]:flex-1 [&>section>p]:basis-full [&>section>*:nth-child(2)_input]:min-w-0 [&>section>*:nth-child(2)_input:first-child]:w-0 [&>section>*:nth-child(2)_input:first-child]:flex-1 [&>section>*:nth-child(2)_input:not(:first-child)]:w-12'
 
 /**
- * **An input view as a dashboard block** — M55 U4, D-533, D-535, U1's brief
- * (`docs/mockups/m55-u1/brief.md` §6, *On a dashboard*). The block is the
+ * **An input view as a dashboard block** (D-533, D-535). The block is the
  * form, live: its fields laid out for its size (D-527) — one column wide,
  * stacked one per row with the label at the left; two to four, wrapping in
  * one row as on the page — then *Add*, a secondary button (one primary per

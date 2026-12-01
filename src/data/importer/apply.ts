@@ -1,6 +1,6 @@
 /**
  * Applying a mapping to a sheet: pipeline step 6 of
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * One row in, one outcome out. A row that cannot be parsed produces a
  * row-scoped error and the file keeps going — docs/02-architecture.md is
@@ -39,7 +39,7 @@ type RowOutcome =
       /**
        * The running balance the row states, when a `balance` column is mapped.
        *
-       * Beside the transaction rather than in it: docs/f06 is explicit that the
+       * Beside the transaction rather than in it: docs/packs/ledger/f06 is explicit that the
        * balance is imported for verification and **not stored per transaction**.
        * It exists between the parse and `verifyRunningBalance`, and nowhere
        * after.
@@ -77,7 +77,7 @@ export function applyMapping(table: SheetTable, mapping: DraftMapping): readonly
 export const LEFT_OUT = 'skipped from this read'
 
 /**
- * **The rows a person skipped from this read** (M55 U9, D-540) — a printed
+ * **The rows a person skipped from this read** (D-540) — a printed
  * total line the mapping cannot read, say — counted as skipped and never
  * written. Only a row that did not read is left out: a mapping changed so that
  * it reads takes it back, and nothing about the skip is kept in the reader.
@@ -283,7 +283,7 @@ function toInstallment(
 
 /**
  * Both real card files list charges as positive numbers, so the importer is
- * what makes a charge negative. See D-004 and docs/05 — `amount` is signed,
+ * what makes a charge negative. See D-004 and docs/packs/ledger/05 — `amount` is signed,
  * outflow negative, and getting this wrong is how refunds inflate spending.
  *
  * `SEPARATE_DEBIT_CREDIT` passes through untouched: `readSplitAmount` has
@@ -503,7 +503,7 @@ function readOriginal(
  * else.
  *
  * A function rather than a ternary at the one call site, because the review
- * screen types an amount over now (M16 U11) and a row whose direction still
+ * screen types an amount over now and a row whose direction still
  * described the figure the mapping produced would be an outflow of a positive
  * number. That is not merely incoherent: **`staged_row` and the ledger both
  * refuse it** — "sign and direction must agree, or refunds start inflating

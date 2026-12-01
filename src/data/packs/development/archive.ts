@@ -1,6 +1,5 @@
 /**
- * **History moves to a committed archive document that `start_here` never reads**
- * (M67 U2, D-664).
+ * **History moves to a committed archive document that `start_here` never reads** (D-664).
  *
  * `docs/memory.emd` had grown to 3 MB, and more than a third of it was the
  * record of finished work that no session starts from: the brief and report of

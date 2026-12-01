@@ -1,8 +1,8 @@
 import type { Copy } from '../copy.ts'
 
 /**
- * **Emerald's page, in English — every word of it** (M33 F9). The
- * words, approved on the mockup (M33 U8a) and the maintainer's to change here: edit a
+ * **Emerald's page, in English — every word of it**. The
+ * words, approved on the mockup and the maintainer's to change here: edit a
  * string, and the page shows it. `{slots}` are links the markup provides and
  * stay as they are. Another language is a copy of this file, translated, added
  * to `LANGUAGES` in `../copy.ts`.
@@ -44,7 +44,7 @@ export const en: Copy = {
     download: 'Get Emerald',
   },
 
-  // DRAFT (M64 F71): a session's questions, one a section, the maintainer's to rewrite. The
+  // DRAFT: a session's questions, one a section, the maintainer's to rewrite. The
   // heading under each is its answer; the four that were names (The ledger, The development
   // pack, How it works, Packs) still name their rows in the rail.
   asks: {
@@ -90,7 +90,7 @@ export const en: Copy = {
     },
   },
 
-  // DRAFT (M33 F10): a session's words for The engine, MCP and Packs, every
+  // DRAFT: a session's words for The engine, MCP and Packs, every
   // figure checked against the code on 2026-10-13 — the maintainer's to rewrite.
   engine: {
     heading: 'What you keep is a real table, and it checks itself.',
@@ -118,7 +118,7 @@ export const en: Copy = {
     },
   },
 
-  // DRAFT (M33 F11): a session's words for the inbox diagram, the maintainer's to rewrite.
+  // DRAFT: a session's words for the inbox diagram, the maintainer's to rewrite.
   inbox: {
     summary:
       'Three projects, each its own document. A session in the shop app finds that the download page moved, and writes it into the website’s inbox. The website’s next session starts with it, triages it, and applies it as a unit of work. Then the notes vault writes to the shop app.',
@@ -142,7 +142,7 @@ export const en: Copy = {
     recording: 'A session in a coding agent, with the development pack’s view drawn in the conversation.',
   },
 
-  // DRAFT (M56 U6): a session's words for the recordings inside Claude, the maintainer's to rewrite
+  // DRAFT: a session's words for the recordings inside Claude, the maintainer's to rewrite
   // (docs/page-recording-claude.md has the shots they sit under).
   claude: {
     label: 'Inside Claude',
@@ -153,11 +153,11 @@ export const en: Copy = {
     format: 'Something new to keep, said in a sentence: declared as a format, and its pane filling as the rows are written.',
   },
 
-  // DRAFT (M33 F12): a session's words for the ledger's four pictures, the maintainer's to rewrite.
+  // DRAFT: a session's words for the ledger's four pictures, the maintainer's to rewrite.
   shots: {
     label: 'Four of the ledger’s screens',
     pause: 'Pause',
-    // M64 U15: retaken on the redesigned screens; the paycheck replaces the Sankey the redesign cut.
+    // retaken on the redesigned screens; the paycheck replaces the Sankey the redesign cut.
     split: {
       label: 'The split',
       alt: 'The split: net pay, less the bills, divided into buckets for two goals, a car loan, groceries and spending, and a sentence saying how September went against the plan.',

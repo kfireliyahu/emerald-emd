@@ -21,7 +21,7 @@ import { changeLine, parseWatchArgs } from './watchCommand.ts'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **Told when one format's rows change, and only then** (M44 U3). Proved on a
+ * **Told when one format's rows change, and only then**. Proved on a
  * document stored as text, because that is where every id is renewed on every
  * write (D-246) and a comparison by id would call every row changed.
  */

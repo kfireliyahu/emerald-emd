@@ -1,5 +1,5 @@
 /**
- * **Which packs a document keeps, from a conversation** — M38 U7 (D-405).
+ * **Which packs a document keeps, from a conversation** (D-405).
  *
  * 2026-10-06: every document the MCP created was a ledger document, and no
  * tool could enable a pack, so formats were declared by hand because the
@@ -29,7 +29,7 @@ import { mutatingCall, type Mutation } from '../write.ts'
 import { commitArg, booleanProp, PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
 /**
- * What each pack is for, in the words a model chooses by (M42 F5): its title
+ * What each pack is for, in the words a model chooses by: its title
  * alone said `ledger (the ledger)`, which tells a model nothing, and the
  * ledger came first only because `PACKS` is in that order.
  */
@@ -52,7 +52,7 @@ export function packsProp(description: string): Record<string, unknown> {
 }
 
 /**
- * **The language a pack's seeded names are in** (M60 U6, D-587): the ledger's
+ * **The language a pack's seeded names are in** (D-587): the ledger's
  * categories, which a person reads. The app seeds a new ledger in the language
  * it is in; a conversation says which, since a server has no app language of
  * its own. A document seeded already keeps its own whatever this says.

@@ -18,7 +18,7 @@ import { today } from '@/ui/today.ts'
 export type GoalWrite = (work: (database: Database, now: number) => void) => boolean
 
 /**
- * **What closing this goal asks about** (M64 F72, D-645): the money it still
+ * **What closing this goal asks about** (D-645): the money it still
  * holds, which a close asks whether was spent — or nothing to ask, when it holds
  * nothing or follows its holding's rows (D-357), whose sale is its money out.
  */
@@ -47,7 +47,7 @@ interface Closed {
 const UNDO_MS = 8000
 
 /**
- * **Closing a goal, with its Undo** (M64 F72): `closeGoal` in one write — spent,
+ * **Closing a goal, with its Undo**: `closeGoal` in one write — spent,
  * the withdrawal of what it holds and the close together — then a note where it
  * was done saying what happened, whose Undo (or Ctrl+Z) deletes those
  * withdrawals and opens the goal again. The note goes after a few seconds.
@@ -128,7 +128,7 @@ export function ClosedNote({ closed, onUndo }: { readonly closed: Closed | undef
 }
 
 /**
- * **The panel's Close goal, and its question at the button** (M64 F72): a goal
+ * **The panel's Close goal, and its question at the button**: a goal
  * that holds nothing, or follows its holding, closes at once (with its Undo); one
  * that holds money asks, anchored under this button and never in a bar at the
  * bottom, whether that money was spent. It behaves as every question asked at

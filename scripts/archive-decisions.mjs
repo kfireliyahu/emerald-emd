@@ -1,6 +1,6 @@
 /**
  * Moves the decision entries of every closed milestone out of the decision log
- * and into `docs/archive/decisions/` (M43 U5).
+ * and into `docs/archive/decisions/`.
  *
  * **`docs/archive/` is not in the repository** (D-495): it is ignored, and kept
  * only in the maintainer's checkout. In the repository a moved entry's record is

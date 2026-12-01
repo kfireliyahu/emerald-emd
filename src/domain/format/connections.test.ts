@@ -98,7 +98,7 @@ describe('the graph', () => {
   })
 
   /**
-   * **The ports say the relationship, not the storage** (M29 F10, wording A):
+   * **The ports say the relationship, not the storage** (wording A):
    * a link reads *one Recipe* and says, on hover, which end is the many.
    */
   it('says a link and a total in plain words, with no code', () => {
@@ -334,7 +334,7 @@ describe('what a drag means', () => {
   })
 
   /**
-   * **Either end starts it** (M29 F9). Walking a paycheck: *which
+   * **Either end starts it**. Walking a paycheck: *which
    * way do I drag?* — so *names a row of…* on the many side dropped on *a total
    * of…* on the one side is the same gesture as the other way round.
    */
@@ -345,7 +345,7 @@ describe('what a drag means', () => {
   })
 
   /**
-   * **The headline is built from the answers** (M29 F10): it follows the
+   * **The headline is built from the answers**: it follows the
    * found-by choice and the kind of total, so it always says what will be true.
    */
   it('says what a total along a link will do, from its answers', () => {
@@ -416,7 +416,7 @@ describe('the names it suggests', () => {
     expect(freeColumnName(undefined, 'ingredient')).toBe('ingredient')
   })
 
-  /** Never an empty name and a red refusal of it before anything is typed (M29 F10). */
+  /** Never an empty name and a red refusal of it before anything is typed. */
   it('suggests a name for every total, from what it adds up', () => {
     expect(suggestedFigureName('COUNT', 'recipe_line', RECIPE)).toBe('recipe_line_count')
     expect(suggestedFigureName('SUM', 'recipe_line', RECIPE)).toBe('recipe_line_total')

@@ -1,5 +1,5 @@
 /**
- * What a FLIP does, decided with no DOM so it can be tested (M39 U1).
+ * What a FLIP does, decided with no DOM so it can be tested.
  *
  * *First, Last, Invert, Play*: measure every keyed piece before a change and
  * after it, put each one back where it was with a transform, and let the

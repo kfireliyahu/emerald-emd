@@ -1,5 +1,5 @@
 /**
- * **The synthetic year** (M64 U16, D-611): `scripts/demo-year.mjs` builds
+ * **The synthetic year** (D-611): `scripts/demo-year.mjs` builds
  * `.demo/year.emd` from `fixtures/synthetic/demo/year/year.json`, and the
  * cases it was made for are in what the document says about itself.
  *

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 
 /**
- * **A translated sentence with things inside it** — M60 U4 and U5 (D-589,
+ * **A translated sentence with things inside it** (D-589,
  * D-590), one name since M60 F1. `fill` puts text into a word's `{name}`
  * placeholders; this draws elements there — a merchant's name in its `Bidi`, a
  * figure in `Amount`, a link — so a sentence is one word in the catalogue, and

@@ -637,7 +637,7 @@ describe('row constraints in the document (M24 U7, D-259)', () => {
 
     adoptFormat(db, debt([]), NOW)
     expect(
-      // The constraint's triggers, not the ones that mark a change (M47 U5).
+      // The constraint's triggers, not the ones that mark a change.
       query(db, "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'fmt_thing' AND name LIKE '%check%'"),
     ).toEqual([])
     expect(listFormats(db)[0]?.declaration.constraints).toBeUndefined()

@@ -1,6 +1,6 @@
 /**
  * What a merchant probably is, learned from what the user already filed — the
- * **nearest-neighbour suggestion** M6.5 raised and M11 took (docs/08 C10).
+ * **nearest-neighbour suggestion** M6.5 raised and M11 took (docs/packs/ledger/08 C10).
  *
  * It needs no model, no network and no key, and it is a better first occupant of
  * M11's review surface than anything remote: every suggestion is the user's own
@@ -12,7 +12,7 @@
  * **The rule this file keeps: a suggestion names the row it learned from.**
  * Categorization is always explainable ([conventions](../../docs/conventions.md)),
  * and an unexplained proposal is exactly the "silent inference the user didn't
- * ask for" docs/08 lists as a risk. So a suggestion carries its neighbour, and
+ * ask for" docs/packs/ledger/08 lists as a risk. So a suggestion carries its neighbour, and
  * the surface prints it: *because you filed שופרסל דיל here*.
  *
  * **Nothing here writes, and nothing here is a rule.** A suggestion accepted

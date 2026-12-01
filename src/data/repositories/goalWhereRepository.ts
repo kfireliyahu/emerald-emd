@@ -28,7 +28,7 @@ import { createHolding, findHolding, listHoldings } from './holdingRepository.ts
 import { createHoldingPlace, listHoldingPlaces } from './holdingPlaceRepository.ts'
 
 /**
- * **A goal asks one question: where is the money** (M30 F3, D-363).
+ * **A goal asks one question: where is the money** (D-363).
  *
  * The goal form, its drawer and the deposit form called one thing three names —
  * where its deposits usually go, where it is kept, where it sits — and making a
@@ -46,7 +46,7 @@ import { createHoldingPlace, listHoldingPlaces } from './holdingPlaceRepository.
  * A Money moved category still feeds a goal, as the advanced choice, and replaces
  * the answer's own way: one source only, so nothing counts twice.
  *
- * **A bank account's answer can count the transfers into it** (M30 F4, D-364): ticked,
+ * **A bank account's answer can count the transfers into it** (D-364): ticked,
  * every confirmed transfer pair (D-356) arriving in the account is a deposit and one
  * leaving it a withdrawal. Off by default — a main account receives transfers that are
  * not for any goal — and a third feed beside the category and the holding's rows.
@@ -69,7 +69,7 @@ export interface WhereChoice {
   readonly name: string
   /**
    * The cash of a place an account's statements show, which the screen calls by its
-   * own word for cash rather than by `name` (M64 F38: a word is the screen's, never the data's).
+   * own word for cash rather than by `name` (a word is the screen's, never the data's).
    */
   readonly cash: boolean
   /** Beside the name, quieter: an account's last four, or the place a holding is at — parts the screen words. */
@@ -85,7 +85,7 @@ export interface WhereChoice {
    * when that goal is not among the document's, which the screen says as *another goal*.
    */
   readonly followedBy: string | undefined
-  /** A bank account's Cash whose transfers another goal counts (M30 F4): that goal's name, `''` as above. */
+  /** A bank account's Cash whose transfers another goal counts: that goal's name, `''` as above. */
   readonly transfersReadBy?: string | undefined
 }
 
@@ -323,7 +323,7 @@ function wayOf(db: Database, where: WhereAnswer): WhereWay | undefined {
 }
 
 /**
- * **The goal form, written once** (M30 F3): the goal, the place *+ New…* made, the
+ * **The goal form, written once**: the goal, the place *+ New…* made, the
  * `Was already there` deposit and the feed, in one transaction — so a refusal at the
  * last step leaves nothing of the first. The screen and `create_goals` both
  * write through this.
@@ -368,7 +368,7 @@ export function saveGoalAnswer(db: Database, answer: GoalAnswer, now: number): S
       goalId = existing.id
     }
 
-    // The money already there first: the transfers it covers are not counted again (M30 F4).
+    // The money already there first: the transfers it covers are not counted again.
     if (answer.alreadyThere !== undefined && holdingId !== undefined) {
       addDeposit(
         db,
@@ -419,7 +419,7 @@ function holdingOf(db: Database, where: NonNullable<WhereAnswer>, now: number): 
 
 /**
  * A place without statements, holding one thing, and that holding's id — what
- * *+ New…* makes for a goal and for a deposit's holding (M31 U6).
+ * *+ New…* makes for a goal and for a deposit's holding.
  */
 export function makePlace(db: Database, answer: NewPlaceAnswer, now: number): string {
   const made = MADE_AS[answer.kind]

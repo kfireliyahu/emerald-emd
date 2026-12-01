@@ -3,8 +3,7 @@
  * rather than a build flag, so both paths stay exercised (D-021).
  *
  * IndexedDB auto-persist for hosted mode is deliberately absent: it is blocked
- * on `file://`, which is the distribution mode, and step 3 of docs/13 does not
- * call for it. The crash snapshot in `crashCache.ts` covers the same failure
+ * on `file://`, which is the distribution mode. The crash snapshot in `crashCache.ts` covers the same failure
  * for both modes.
  */
 
@@ -25,7 +24,7 @@ export interface StorageAdapter {
   /** True when saving is silent. False means every save is a download. */
   readonly canSaveSilently: boolean
   /**
-   * The open document's absolute path, when there is one to name (M26 U7).
+   * The open document's absolute path, when there is one to name.
    * Only the shell has it — a browser hands the page a handle or a download,
    * never a path — and it is what the MCP screen fills into its snippet.
    */
@@ -80,7 +79,7 @@ export interface StorageAdapter {
 /**
  * `untitled-2026-08.emd` — the date makes an accidental overwrite recoverable.
  *
- * **Untitled, not a word from any pack** (M38 F1): a new document keeps no pack
+ * **Untitled, not a word from any pack**: a new document keeps no pack
  * until it is asked to (D-405), so the name it is first saved under says only
  * that it has not been named yet. This is the one place it is written.
  */

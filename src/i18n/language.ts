@@ -1,5 +1,5 @@
 /**
- * **The languages the app's own words come in** — M60 U1 (D-583, D-584).
+ * **The languages the app's own words come in** (D-583, D-584).
  *
  * English is the source and Hebrew the one translation. Which one shows is this
  * machine's (`current.ts`), never the document's: two people can open one

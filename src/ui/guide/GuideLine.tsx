@@ -64,7 +64,7 @@ export function GuideLine() {
         {next !== undefined && (
           <>
             {' '}
-            {/* **The step it names is a link to its place** (M59 U6, D-582): the
+            {/* **The step it names is a link to its place** (D-582): the
                 screen, without the guide — so a place the rail holds back is
                 one click from here. Home's own step is the band just above. */}
             <Phrase

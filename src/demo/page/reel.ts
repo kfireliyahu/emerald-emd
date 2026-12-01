@@ -1,7 +1,7 @@
 import type { Copy } from './copy.ts'
 
 /**
- * **The ledger's screens as a reel** (M33 F12), after an
+ * **The ledger's screens as a reel**, after an
  * existing site's reel: the pictures stacked in one frame, a row of numbered
  * steps under it whose bars fill while their picture is shown, and the next
  * picture after a while, round and round — only while the reel is on screen and
@@ -63,7 +63,7 @@ export function mountReel(reel: HTMLElement, words: Copy['shots']): void {
       spent += performance.now() - since
       since = 0
     }
-    // One name, and pressed while paused (M54 F8): a toggle button whose words
+    // One name, and pressed while paused: a toggle button whose words
     // also swapped was announced as "Play, toggle button, pressed".
     toggle.textContent = words.pause
     toggle.setAttribute('aria-pressed', String(paused))
@@ -82,7 +82,7 @@ export function mountReel(reel: HTMLElement, words: Copy['shots']): void {
 
   for (const step of steps) {
     step.addEventListener('click', () => {
-      // A step shows its picture; under reduced motion the round still waits for Play (M54 U7).
+      // A step shows its picture; under reduced motion the round still waits for Play.
       if (!reduced.matches) paused = false
       show(Number(step.dataset.stepTo))
     })

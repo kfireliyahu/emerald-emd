@@ -217,7 +217,7 @@ interface BulkCorrection {
   readonly corrections: number | undefined
   /**
    * What each changed row was before, and the override that recorded it — what
-   * `undoCorrections` needs to put the batch back (M28 U6, D-315).
+   * `undoCorrections` needs to put the batch back (D-315).
    */
   readonly filed: readonly FiledRow[]
 }

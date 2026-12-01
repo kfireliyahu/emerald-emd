@@ -39,7 +39,7 @@ export type PaycheckPanel =
   | { readonly kind: 'deleted'; readonly period: YearMonth }
 
 /**
- * **Paychecks' detail, beside the month** (M64 U8, D-620): what moved off the
+ * **Paychecks' detail, beside the month** (D-620): what moved off the
  * page to sit one click behind what it explains — the slip in full behind its
  * gross (and a row of All paychecks), the taxes by deduction behind Taxes, the
  * fund lines and where they pay into behind Funds, where the net went behind
@@ -253,7 +253,7 @@ function Lines({
 }
 
 /**
- * **The paycheck in full** — docs/f04's detail, as the panel's: when and by
+ * **The paycheck in full** — docs/packs/ledger/f04's detail, as the panel's: when and by
  * whom, gross to net line by line, and what the employer put in beside it. The
  * employer's side is **separate on purpose**: that money never touched net.
  */
@@ -418,7 +418,7 @@ function BankLine({ bank }: { readonly bank: SalaryBank | undefined }) {
 }
 
 /**
- * What landed in the bank against what the payslips say — docs/f06's step 12,
+ * What landed in the bank against what the payslips say — docs/packs/ledger/f06's step 12,
  * as answers in the panel. **The paycheck is authoritative and the deposit is
  * the duplicate**, so what an answer excludes is the bank row; and a
  * disagreement stays on the list after it is answered, because "do not count

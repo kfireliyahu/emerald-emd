@@ -1,13 +1,13 @@
 /**
  * Savings — the shapes. `SavingGoal`, `SavingDeposit`, `HoldingPlace` and
  * `Holding` in
- * docs/04-data-model.md, and docs/f07-savings-and-deposits.md.
+ * docs/04-data-model.md, and docs/packs/ledger/f07-savings-and-deposits.md.
  *
  * Shapes only; the arithmetic is `@/domain/savings.ts`. Plain TypeScript: no
  * React, no sql.js, no DOM, no database (docs/conventions.md).
  *
  * Five things this model insists on, because each of them is a way a savings
- * number can be quietly wrong and docs/f07 says drift in one of these destroys
+ * number can be quietly wrong and docs/packs/ledger/f07 says drift in one of these destroys
  * trust faster than any other bug in this app:
  *
  * - **A goal has no balance.** There is no `balance` field here and there will
@@ -33,7 +33,7 @@
  *   makes *"you have not confirmed this since March"* a sentence the app can
  *   say. Inferring it from whether readings exist would make a holding change
  *   its own kind by being neglected.
- * - **An Emergency goal is an ordinary goal** (M36 U09). Its months of
+ * - **An Emergency goal is an ordinary goal**. Its months of
  *   expenses went to the cushion (D-360); what it aims at is an amount, typed.
  */
 
@@ -44,7 +44,7 @@ import type { FundType } from './funds.ts'
 /**
  * What a goal is for. `EMERGENCY` is the one the arithmetic treats differently:
  * its target is derived from a multiplier and it is measured against **liquid**
- * money only (docs/f07).
+ * money only (docs/packs/ledger/f07).
  */
 export const SAVING_GOAL_KINDS = [
   'EMERGENCY',
@@ -59,7 +59,7 @@ export type SavingGoalKind = (typeof SAVING_GOAL_KINDS)[number]
 /**
  * Where money physically sits.
  *
- * **No place is a pension or a study fund** (M36 U12, D-389): a fund is a
+ * **No place is a pension or a study fund** (D-389): a fund is a
  * holding of its own, in no place, and `PROVIDENT` and `STUDY_FUND` went from
  * this list — a place of that kind was a second way to enter one fund, and the
  * two counted twice. `INVESTMENT` stays: it is what an account with holdings
@@ -76,7 +76,7 @@ export type HoldingPlaceKind = (typeof HOLDING_PLACE_KINDS)[number]
  * `OPENING_BALANCE` is what was already in the place on the day tracking
  * started, and `GROWTH` is what the market or the bank added since. Both are in
  * the balance, because the money is genuinely there and a balance is Σ its
- * deposits with no exceptions. Neither is **saving**: docs/05's effective
+ * deposits with no exceptions. Neither is **saving**: docs/packs/ledger/05's effective
  * savings rate is money the user put aside this month, and an opening balance
  * was put aside before the app existed while a gain was not put aside by anyone
  * (D-081).
@@ -112,7 +112,7 @@ export const NON_CONTRIBUTION_SOURCE_KINDS: readonly DepositSourceKind[] = [
 /**
  * Whether a rate is something the bank agreed to or something the user assumed.
  *
- * A union of two names rather than an `isContractual` boolean, for the reason
+ * A union of two names rather than a boolean, for the reason
  * docs/conventions gives: each value is a different sentence on screen — "as
  * agreed with the bank" against "an assumption you chose" — and a boolean makes
  * the screen invent both. The same distinction D-066 draws between a fund's
@@ -128,7 +128,7 @@ export type ReturnBasis = (typeof RETURN_BASES)[number]
  * **The number and its provenance are one field.** The schema stores two
  * nullable columns, but nothing in the domain can hold a rate without saying
  * what kind it is, which is the whole point of recording the second one:
- * presenting an assumption as a fact is the failure mode docs/f07 names, and a
+ * presenting an assumption as a fact is the failure mode docs/packs/ledger/f07 names, and a
  * separate flag is a flag a caller can forget to read.
  *
  * Basis points a year, before any charges: 400 is 4%. A rate is not money
@@ -157,7 +157,7 @@ export interface HoldingPlace {
   readonly note: string | undefined
   readonly isArchived: boolean
   /**
-   * The account whose statements show this place's money (M30 U1, D-354). A
+   * The account whose statements show this place's money (D-354). A
    * place **links** to an account and is not one: a deposit or cash at home has
    * no statements and names none. Optional, so a place written before it names
    * nothing.
@@ -185,9 +185,9 @@ export type HoldingKind = (typeof HOLDING_KINDS)[number]
  * `RECORDED` is Σ the movements the user entered and nothing else will ever
  * confirm it — the envelope in the drawer, the sum kept aside inside a current
  * account. `TRANSCRIBED` means a statement says what it is: a bank deposit, a
- * fund report. `VALUED` means positions times a price (M16).
+ * fund report. `VALUED` means positions times a price.
  *
- * A three-value union rather than an `isTracked` boolean, because a boolean
+ * A three-value union rather than a boolean, because a boolean
  * cannot separate a transcribed statement from a valued portfolio and M16 needs
  * that separation to know whether a missing price matters. The same three-way
  * split the app already lives by twice: F13's snapshots are the deliberate
@@ -240,8 +240,8 @@ export interface Holding {
    */
   readonly accountId?: string | undefined
   /**
-   * Set on a pension, a study fund or a provident fund, and on nothing else
-   * (M36 U12, D-389). **A fund is a holding**: its page, its fees and its deposit
+   * Set on a pension, a study fund or a provident fund, and on nothing else (D-389).
+   * **A fund is a holding**: its page, its fees and its deposit
    * check are the Funds screen's, and it is counted in every total once, as this
    * row.
    */
@@ -268,12 +268,12 @@ export interface SavingGoal {
 }
 
 /**
- * What already puts real money into a goal, so a plan must not put it there a second time (M28 F27).
+ * What already puts real money into a goal, so a plan must not put it there a second time.
  *
- * Three kinds, and a goal has one at most (M30 U4, D-357): a Money moved category whose
+ * Three kinds, and a goal has one at most (D-357): a Money moved category whose
  * transactions become the goal's deposits (D-324), the rows that name the goal's default
  * holding — bought or sold inside an account with holdings — or the confirmed transfers
- * into and out of the bank or cash account whose own Cash the goal's money is (M30 F4, D-364).
+ * into and out of the bank or cash account whose own Cash the goal's money is (D-364).
  */
 export interface GoalFeed {
   readonly kind: 'CATEGORY' | 'HOLDING' | 'TRANSFERS'
@@ -288,12 +288,12 @@ export interface GoalFeed {
  *
  * **Withdrawals are negative deposits** rather than an entity of their own,
  * which is what keeps a balance a single sum and avoids a whole class of bugs
- * (docs/f07). The price is that a withdrawal has to carry its reason in `note`,
+ * (docs/packs/ledger/f07). The price is that a withdrawal has to carry its reason in `note`,
  * which `validateDeposit` requires.
  *
  * `sourceRefId` is what makes a generated deposit idempotent: one deposit per
  * source ref, so re-importing a statement or re-editing a paycheck updates the
- * one that exists rather than adding another (docs/f07's invariant, and the
+ * one that exists rather than adding another (docs/packs/ledger/f07's invariant, and the
  * unique index migration `018` gets from `depositSourceKey`).
  */
 export interface SavingDeposit {
@@ -315,7 +315,7 @@ export interface SavingDeposit {
    *
    * Moving ₪10,000 from checking into a פק"מ is not a contribution and must not
    * read as one: it is a negative deposit in the first holding and a positive
-   * one in the second, netting to zero (docs/f07's edge case). The key is what lets
+   * one in the second, netting to zero (docs/packs/ledger/f07's edge case). The key is what lets
    * a screen show them as one row and `validateTransfer` check that they net.
    */
   readonly transferGroupKey: string | undefined

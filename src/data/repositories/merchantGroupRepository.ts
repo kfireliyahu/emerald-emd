@@ -26,7 +26,7 @@ import { countsCondition } from './movedRepository.ts'
 import { buildTransactionWhere, type TransactionFilter } from './transactionRepository.ts'
 
 /**
- * **The backlog's rows: uncategorized, in scope, and counted** (M59 U3, D-579).
+ * **The backlog's rows: uncategorized, in scope, and counted** (D-579).
  *
  * A row left out of totals — by the person, or as a card settlement the card's
  * own charges already count — is not waiting for a category: nothing it could
@@ -288,7 +288,7 @@ export function labelledMerchants(db: Database): readonly LabelledMerchant[] {
 
 /**
  * The merchants that took money out of a bank account — the only ones that can
- * be paying a card (M28 F3). One query for the whole screen, so each row can
+ * be paying a card. One query for the whole screen, so each row can
  * offer *This pays a card* without a lookup of its own.
  */
 export function bankMerchants(db: Database): ReadonlySet<string> {

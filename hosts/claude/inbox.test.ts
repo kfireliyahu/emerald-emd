@@ -13,7 +13,7 @@ import { ANSWERED_MARK, arrivedToast, inboxAnswer, inboxRows, PRINTED_NOT_DRAWN,
 import { statusText, unitsFromTable } from './mod/status.ts'
 
 /**
- * **The hooks module says what the npx hooks say** (M56 U2, D-547): its inbox
+ * **The hooks module says what the npx hooks say** (D-547): its inbox
  * rule, held to `runHook --once-per-session` on a real document; the lines it
  * copies from files it cannot import; and the gate, `hooks/unless-mod.mjs`,
  * which keeps the npx commands from starting where the module answered. The

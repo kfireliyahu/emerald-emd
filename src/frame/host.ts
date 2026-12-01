@@ -1,5 +1,5 @@
 /**
- * **The frame's half of the MCP Apps protocol, written by hand** (M41 U1).
+ * **The frame's half of the MCP Apps protocol, written by hand**.
  *
  * The official `@modelcontextprotocol/ext-apps` package would do this, and it
  * is a dependency for five messages: the frame asks `ui/initialize`, says
@@ -7,13 +7,13 @@
  * `tool-input`, a change of the host's theme and styles, and `tool-cancelled`), answers `ui/resource-teardown` and `ping`, and says
  * how tall it is. JSON-RPC 2.0 over `postMessage` to the parent window.
  *
- * **Two messages go the other way, toward the conversation** (M51 U7): a line
+ * **Two messages go the other way, toward the conversation**: a line
  * the person sends (`ui/message`) and what the model is told the view has in
  * front of it (`ui/update-model-context`) — each only where the host's
  * `ui/initialize` answer offers it (`Offers`), so a host that offers neither
  * gets the frame as it was.
  *
- * **And one about where the view sits** (M42 T1, a trial): the frame says it
+ * **And one about where the view sits** (a trial): the frame says it
  * can be drawn inline, full screen or floating (`pip`), reads which of those the
  * host offers from its context, and asks with `ui/request-display-mode`. The
  * host decides, and says the mode it set.
@@ -42,25 +42,25 @@ interface HostHandlers {
   /** The tool's arguments, which may arrive before the result does. */
   readonly onInput?: (args: Record<string, unknown>) => void
   /**
-   * The host's context as it stands (M41 F1): its theme, style variables and
+   * The host's context as it stands: its theme, style variables and
    * fonts — at the start, and whenever `host-context-changed` changes them,
    * merged onto what came before (the spec sends only what changed).
    */
   readonly onContext?: (context: HostContext) => void
   /**
-   * The call was cancelled before it answered (M41 U2): no result is coming,
+   * The call was cancelled before it answered: no result is coming,
    * and a frame still saying "Opening…" would wait for ever.
    */
   readonly onCancelled?: (reason: string | undefined) => void
   /**
-   * The server said a resource this frame subscribed to changed (M44 U4):
+   * The server said a resource this frame subscribed to changed:
    * `notifications/resources/updated`, forwarded by a host that forwards it.
    * The spec (2026-01-26) neither requires nor forbids that.
    */
   readonly onUpdated?: (uri: string) => void
   /** The host is taking the frame down: stop whatever the frame keeps running. */
   readonly onTeardown?: () => void
-  /** Where the view sits, and where else the host offers (M42 T1): at the start and on every change. */
+  /** Where the view sits, and where else the host offers: at the start and on every change. */
   readonly onDisplay?: (display: Display) => void
 }
 
@@ -70,7 +70,7 @@ export type DisplayMode = 'inline' | 'fullscreen' | 'pip'
 const DISPLAY_MODES: readonly DisplayMode[] = ['inline', 'fullscreen', 'pip']
 
 /**
- * **Where the view sits, and where else it could** (M42 T1): `current` is the
+ * **Where the view sits, and where else it could**: `current` is the
  * host's `displayMode`, `available` its `availableDisplayModes` — both from its
  * context, which may send only what changed. A host that names none offers
  * inline only, which is where every view starts.
@@ -99,7 +99,7 @@ export function displayOf(before: Display, raw: unknown): Display {
 }
 
 /**
- * **What the host said it takes from a view** (M51 U7): its
+ * **What the host said it takes from a view**: its
  * `hostCapabilities.message` and `.updateModelContext`, from the answer to
  * `ui/initialize`. The spec makes both optional, so absent is no.
  */
@@ -140,16 +140,16 @@ interface HostLink {
   /** Tell the host how much room the page wants. */
   sizeChanged(width: number, height: number): void
   /**
-   * Ask the host something it passes to the server (M44 U4) — `tools/call`,
+   * Ask the host something it passes to the server — `tools/call`,
    * `resources/subscribe` — and settle with its answer or its refusal, never
    * a throw. A host that has not answered in `wait` ms has refused.
    */
   ask(method: string, params: Record<string, unknown>, wait?: number): Promise<Answer>
   /** Say a line in the host's log (`notifications/message`), for whoever reads it. */
   log(text: string): void
-  /** What the host offers a view (M51 U7) — none until `ready` settles. */
+  /** What the host offers a view — none until `ready` settles. */
   offers(): Offers
-  /** Where the view sits and where else the host offers (M42 T1). */
+  /** Where the view sits and where else the host offers. */
   display(): Display
   /**
    * Ask the host to draw the view another way (`ui/request-display-mode`, M42
@@ -157,7 +157,7 @@ interface HostLink {
    */
   requestDisplay(mode: DisplayMode): Promise<Answer>
   /**
-   * Send a line into the conversation as the person (`ui/message`, M51 U7).
+   * Send a line into the conversation as the person (`ui/message`).
    * The spec's answer may be `{ isError: true }`, which is a refusal too.
    */
   say(text: string): Promise<Answer>
@@ -255,7 +255,7 @@ export function connect(port: Port, handlers: HostHandlers, app: { name: string;
         return
       case 'ui/resource-teardown':
         // Nothing is held that outlives the frame but its subscription and its
-        // check (M44 U4), which stop here; the document is a copy in memory.
+        // check, which stop here; the document is a copy in memory.
         handlers.onTeardown?.()
         if (message.id !== undefined) port.post({ jsonrpc: '2.0', id: message.id, result: {} })
         return
@@ -270,7 +270,7 @@ export function connect(port: Port, handlers: HostHandlers, app: { name: string;
   const ready = request('ui/initialize', {
     protocolVersion: PROTOCOL_VERSION,
     appInfo: app,
-    // A view may say where it can be drawn, and a host draws it nowhere else (M42 T1).
+    // A view may say where it can be drawn, and a host draws it nowhere else.
     appCapabilities: { availableDisplayModes: [...DISPLAY_MODES] },
   }).then((answer) => {
     offered = offersOf(answer.result)
@@ -320,10 +320,10 @@ export function connect(port: Port, handlers: HostHandlers, app: { name: string;
 
 /**
  * Which document to draw and which view — or the sentence saying why there is
- * none. **The result carries no copy** (M41 F2, D-446): the frame fetches it
+ * none. **The result carries no copy** (D-446): the frame fetches it
  * with `frame_copy` (`live.ts`'s `firstCopy`).
  *
- * **Taken from the call's input first** (M41 F3, D-447). VS Code hands a view
+ * **Taken from the call's input first** (D-447). VS Code hands a view
  * the result without its `_meta`, which is where M41 F2 named the document, and
  * the frame said it did not know what to draw. The input is the tool's own
  * arguments — `show_format`'s path, format and view, `start_here`'s path —
@@ -337,9 +337,9 @@ type Sheet =
       readonly view: FrameView
       /** What `frame_copy` names, and the file the frame subscribes to once it has its URI. */
       readonly path: string
-      /** The rows asked for (M44 U6), which the frame opens the format's address on. */
+      /** The rows asked for, which the frame opens the format's address on. */
       readonly filter: RowFilter
-      /** Which columns each format's lines draw (M37 U5), in the same address. */
+      /** Which columns each format's lines draw, in the same address. */
       readonly columns: ColumnChoice
       /**
        * A saved view's name, when `show_format`'s `view` named one (M53 U5,
@@ -376,7 +376,7 @@ export function sheetOf(input: Record<string, unknown> | undefined, result: unkn
     return {
       ok: true,
       format,
-      // A dashboard with no format is the document's (M53 U7).
+      // A dashboard with no format is the document's.
       view: format === '' ? (asked === 'dashboard' ? 'dashboard' : 'start') : viewOf(asked, 'sheet'),
       path,
       filter: filterOf(input?.['match'], input?.['search']),
@@ -413,7 +413,7 @@ export function sheetOf(input: Record<string, unknown> | undefined, result: unkn
 }
 
 /**
- * `show_format`'s `match` and `search` as the frame keeps them (M44 U6) —
+ * `show_format`'s `match` and `search` as the frame keeps them —
  * anything else is no filter, since the server has already refused a filter it
  * cannot read and drawn nothing over the refusal.
  */
@@ -424,7 +424,7 @@ function filterOf(match: unknown, search: unknown): RowFilter {
   }
 }
 
-/** `show_format`'s `columns` as the frame keeps them (M37 U5): lists of names, and anything else left out. */
+/** `show_format`'s `columns` as the frame keeps them: lists of names, and anything else left out. */
 function columnsOf(asked: unknown): ColumnChoice {
   if (typeof asked !== 'object' || asked === null || Array.isArray(asked)) return {}
   return Object.fromEntries(
@@ -440,7 +440,7 @@ function viewOf(asked: unknown, fallback: FrameView): FrameView {
 }
 
 /**
- * **What the host handed this view, in a line** (M41 F3): whether the input
+ * **What the host handed this view, in a line**: whether the input
  * came, and which of the result's parts. Said in the host's log once the
  * result is in, and in the frame's own line when it cannot draw — which is how
  * a host this machine cannot run is measured.
@@ -455,7 +455,7 @@ export function handedOver(input: Record<string, unknown> | undefined, result: u
 }
 
 /**
- * **The key the server wrote into this page** (M41 F3, D-447): what
+ * **The key the server wrote into this page** (D-447): what
  * `frame_copy` asks for before it hands over a document, and which no model is
  * shown. Undefined in a page served without one.
  */

@@ -1,5 +1,5 @@
 /**
- * **A saved view, as a tool's arguments** — M53 U5, D-514, D-520.
+ * **A saved view, as a tool's arguments** — D-514, D-520.
  *
  * A saved view is what an address holds under a name: `format_rows` and
  * `show_format` take that name as `view` and read it here as the `match`,
@@ -71,7 +71,7 @@ export function savedViewArgs(
 
 /**
  * A saved view of a kind that shows rows, or the sentence saying an input view
- * asks for them instead (M55 U2, D-536) — for `format_rows` and the like.
+ * asks for them instead (D-536) — for `format_rows` and the like.
  */
 export function shownViewNamed(db: Database, format: string, name: string): SavedView {
   const found = savedViewNamed(db, format, name)

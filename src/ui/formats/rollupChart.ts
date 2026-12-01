@@ -29,8 +29,8 @@ interface RollupChart {
 }
 
 /**
- * **Bars by month, one series per group when the rollup groups by a link**
- * (M53 U6, D-516) — the screen's own reading of `format_rollup`'s answer.
+ * **Bars by month, one series per group when the rollup groups by a link** (D-516)
+ * — the screen's own reading of `format_rollup`'s answer.
  *
  * Money becomes `Money` here, from the figure's minor units and currency, and
  * a number only when the chart draws it. **Nothing is made up to fill a
@@ -49,7 +49,7 @@ export function rollupChart(
     readonly name: string
     /** What a plain figure is in — `kg` — when it is not a count. */
     readonly unit?: string | undefined
-    /** A count's word, the format's own: `1 unit`, `2 units` (M54 F3). */
+    /** A count's word, the format's own: `1 unit`, `2 units`. */
     readonly count?: { readonly one: string; readonly many: string } | undefined
   },
 ): RollupChart {
@@ -126,6 +126,6 @@ export function rollupChart(
     left.push(`The ${String(series.length)} largest of ${String(all.length)} are drawn; every one is in the table.`)
   }
 
-  // A month reads as the table writes it, `2026-09`, on the axis as in the rows (M55 U7).
+  // A month reads as the table writes it, `2026-09`, on the axis as in the rows.
   return { labels: keys, ticks: keys, series, axis, left }
 }

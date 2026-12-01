@@ -1,5 +1,5 @@
 /**
- * **A format's rows, looked over** — M34 U3, D-396. The rows and their
+ * **A format's rows, looked over** — D-396. The rows and their
  * verdicts, judged through the join exactly as `format_rows` and the format's
  * page judge them, handed to `auditRows`. One function, so the band on the
  * page, `check_formats` and the answer after a read cannot disagree (D-227).

@@ -174,7 +174,7 @@ function depositVerdict(check: DepositReconciliation | undefined): string {
 }
 
 /**
- * The same check as docs/f13's one clear sentence, with what to do about it.
+ * The same check as docs/packs/ledger/f13's one clear sentence, with what to do about it.
  *
  * "Followed by what to do about it, because that is the point." A gap that is
  * merely reported is a number; a gap with the employer's payroll department

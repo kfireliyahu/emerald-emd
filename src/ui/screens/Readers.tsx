@@ -32,13 +32,13 @@ import { labelFor, useRoleLabels } from '@/ui/import/roleLabel.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * **Readers** — `#/read/readers` (M36 U10; the report since M64 U7, D-619).
+ * **Readers** — `#/read/readers` (the report since D-619).
  * One question: *how does Emerald know how to read each file?*
  *
  * **It answers first, in words** — how many readers, and that each reads one
  * kind of file on its own — then one list of them, a statement's, a paycheck's
  * and a fund report's alike, where four tabs and two lists used to draw them
- * apart (`Mappings.tsx` and `Formats.tsx` were this screen's halves, and are
+ * apart (the mappings and the formats screens were its halves, and are
  * folded in here). Its way back is one link, to Read files.
  *
  * **Where each thing opens (D-617)**: a name is renamed in place, on its line;
@@ -338,7 +338,7 @@ function AccountBinding({
   if (accounts.length === 0) return <span className="fc-state">{t('reading.readers.askEach')}</span>
   const choices = [
     { value: '', label: t('reading.readers.askEach') },
-    // The last four once: a card named "Everyday Card 1234" is not "… 1234 ·1234" (M54 F4).
+    // The last four once: a card named "Everyday Card 1234" is not "… 1234 ·1234".
     ...accounts.map((account) => ({
       value: account.id,
       label:

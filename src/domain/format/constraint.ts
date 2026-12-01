@@ -1,6 +1,5 @@
 /**
- * **A row constraint: what has to be true across the columns of one row**
- * (M24 U7, D-259).
+ * **A row constraint: what has to be true across the columns of one row** (D-259).
  *
  * A bound is a fact about one cell. The ledger's `CHECK`s that span two cells
  * say one of three things and nothing else (D-252), so those three are the

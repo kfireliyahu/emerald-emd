@@ -205,7 +205,7 @@ describe('a row the mapper could not read, skipped from that read (M55 U9)', () 
   })
 })
 
-/** **The account a statement makes is named in the document's language** — M60 U4, D-589 (D-587). */
+/** **The account a statement makes is named in the document's language** — D-589 (D-587). */
 describe('the card a statement makes in place', () => {
   const made = async (language: 'en' | 'he'): Promise<Database> => {
     const db = await createDatabase()

@@ -1,5 +1,5 @@
 /**
- * **Which build this page is: the app, or the demo** (M33 U1, D-413).
+ * **Which build this page is: the app, or the demo** (D-413).
  *
  * The demo (`demo.html`, `src/demo/main.tsx`) is the app's own screens over a
  * document it opened on start, inside somebody else's page. What it leaves out
@@ -18,7 +18,7 @@ export function isDemo(): boolean {
 }
 
 /**
- * **Whether this build opens the specimen page** (M64 U16, D-611): `#/specimen`,
+ * **Whether this build opens the specimen page** (D-611): `#/specimen`,
  * every component and every way of showing data in every state, light and dark
  * side by side. The dev server and the demo build open it; the desktop
  * release (`vite build`, mode `production`) never does, and since both halves

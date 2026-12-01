@@ -36,7 +36,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Net worth, answered first** (M64 U10, D-622; M36 U08 made it one table).
+ * **Net worth, answered first** (D-622; M36 U08 made it one table).
  *
  * The screen asks *what do I own, all together?* and says so in a sentence:
  * everything owned, less what is owed, is the one display figure, and what it
@@ -59,7 +59,7 @@ export function Overview() {
   const [panel, setPanel] = useState<Panel | undefined>()
   const [showArchived, setShowArchived] = useState(false)
   const { write, problem, setProblem } = useDocumentWrite()
-  // Home's New figure names the holding it is about (M36 U01): its row opens, with the form.
+  // Home's New figure names the holding it is about: its row opens, with the form.
   const wanted = readingWanted(useLocation().state)
   const [reading, setReading] = useState<string | undefined>(wanted)
 

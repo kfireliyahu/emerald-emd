@@ -16,11 +16,11 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A format's rows to a JSON file** (M63 U1, D-601) — every type's value, the
+ * **A format's rows to a JSON file** (D-601) — every type's value, the
  * same bytes from a document stored as text and as SQLite, twice; `--check`'s
  * three answers; and the tool kept inside the document's folder. The document
  * is made here, never a real one (D-390). And a child format folded into each
- * row (M63 U2).
+ * row.
  */
 
 async function call(tool: typeof declareFormatTool, args: Record<string, unknown>): Promise<string> {

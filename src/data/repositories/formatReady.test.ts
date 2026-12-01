@@ -18,7 +18,7 @@ import { restoreViewSettings, viewSettings } from './formatViewRepository.ts'
 import { documentFile } from '@/testing/documents'
 
 /**
- * What is ready, and where a session starts (M27 U5, D-303): units planned
+ * What is ready, and where a session starts (D-303): units planned
  * with nothing they wait on still open, and the questions a pack's views say a
  * session asks first, answered in one call.
  */
@@ -429,7 +429,7 @@ phase: under
       'Ready to close — phase not closed, with every piece under it built or dropped. ' +
         'Closing one is a person’s word; this says only that nothing under it is still open:\n' +
         '- P1 · 2 pieces · 1 row still open on them\n' +
-        // The natural pause asks whether something kept as prose wants a format (M61 U5).
+        // The natural pause asks whether something kept as prose wants a format.
         'Before one closes, ask the person: is there a kind of thing these pieces kept writing as prose — ' +
         'in reports, briefs or notes — that should be a format of its own?',
     )

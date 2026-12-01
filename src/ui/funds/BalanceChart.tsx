@@ -15,7 +15,7 @@ const BAR = 7
 
 /**
  * A fund's balance over time, with what was **paid in** and what was **earned**
- * drawn separately underneath — docs/f13's balance-over-time chart.
+ * drawn separately underneath — docs/packs/ledger/f13's balance-over-time chart.
  *
  * The separation is the whole point and the reason this is two rows rather than
  * one line. A balance that climbed ₪18,000 while ₪18,000 was deposited did not
@@ -25,14 +25,14 @@ const BAR = 7
  * reasons it moved.
  *
  * Contributions sit above the baseline and gains below it or above it by sign —
- * a losing quarter draws downward and is never smoothed or hidden (docs/f13).
+ * a losing quarter draws downward and is never smoothed or hidden (docs/packs/ledger/f13).
  *
  * A window whose contributions are unknown draws **no bars at all**. Not zero
  * bars: nothing, with the gap named in the caption. The chart has no way to
  * split a movement it cannot account for, and drawing it as pure gain would be
  * the flattering lie.
  *
- * Drawn at the width it is shown (`useWidth`, M64 F70), so it grows with its
+ * Drawn at the width it is shown (`useWidth`), so it grows with its
  * column and the strokes keep their weight — a `viewBox` stretched to the
  * container would give them two different weights depending on the window.
  */

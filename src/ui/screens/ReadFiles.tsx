@@ -100,7 +100,7 @@ import { formatsByPack, useKeptPacks } from '@/ui/packs.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **Reading files onto a format, any number at once** — M26 U5.
+ * **Reading files onto a format, any number at once**.
  *
  * Reported twice: bulk reading was *"still not in the UI"*, and a second
  * payslip layout got *"a dialog, not an answer"* (D-283). So each file is tried
@@ -126,7 +126,7 @@ import { Format } from '@/domain/format/format.ts'
  * (D-227). The write is `recordIntake` per file, all in one transaction: a
  * batch is written whole or not at all.
  *
- * ## Each file onto its format (M34 U2, D-395)
+ * ## Each file onto its format (D-395)
  *
  * A file goes onto the format whose reader fits it — this screen's first — or
  * the one picked beside it, so three linked spreadsheets are one drop. The
@@ -134,7 +134,7 @@ import { Format } from '@/domain/format/format.ts'
  * `read_onto_format` takes `files` through: in the order their links need, so a
  * line can name a row from a file above it.
  *
- * ## A folder of notes, and a guess shown in place (M34 U7)
+ * ## A folder of notes, and a guess shown in place
  *
  * Markdown notes picked, or a folder chosen or dropped, are one table per
  * folder (`noteFiles.ts`) — a note a row — read like any spreadsheet. A file no
@@ -151,24 +151,24 @@ export function ReadFiles() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // **A read kept while a refused line is added by hand** (M55 U9, D-540): the
+  // **A read kept while a refused line is added by hand** (D-540): the
   // format's Add is another page, and coming back finds the files as they were.
   const [kept] = useState(() => (name === undefined || db === undefined ? undefined : keptRead(name, db)))
   const [files, setFiles] = useState<readonly Loaded[]>(kept?.files ?? [])
   const [made, setMade] = useState<ReadonlyMap<string, Made>>(kept?.made ?? new Map())
   const [onto, setOnto] = useState<ReadonlyMap<string, string>>(kept?.onto ?? new Map())
   const [ticks, setTicks] = useState<ReadonlyMap<string, boolean>>(kept?.ticks ?? new Map())
-  // Per file read again, whether its gone entries are taken away (M38 U3, D-408).
+  // Per file read again, whether its gone entries are taken away (D-408).
   const [removing, setRemoving] = useState<ReadonlyMap<string, boolean>>(kept?.removing ?? new Map())
-  // Per file, the refused lines added by hand from here (M55 U9).
+  // Per file, the refused lines added by hand from here.
   const [added, setAdded] = useState<ReadonlyMap<string, ReadonlySet<number>>>(kept?.added ?? new Map())
   const [editing, setEditing] = useState<Editing | undefined>(undefined)
   const t = useT()
-  // A file dragged over the page (M64 U15: the whole page takes a drop, as the drop zone did).
+  // A file dragged over the page (the whole page takes a drop, as the drop zone did).
   const [over, setOver] = useState(false)
   const [problem, setProblem] = useState<string | undefined>(undefined)
   // Files dropped on the window anywhere but a format's page: each row asks
-  // which format it goes onto (M54 F4, D-532).
+  // which format it goes onto (D-532).
   const [asking, setAsking] = useState(kept?.asking ?? false)
 
   useEffect(() => {
@@ -205,7 +205,7 @@ export function ReadFiles() {
     }
   }, [db, name, revision])
 
-  // The units an item's figure may be in are the document's (M38 U4).
+  // The units an item's figure may be in are the document's.
   const units = useMemo(() => (db === undefined ? [] : listUnits(db).map((unit) => unit.symbol)), [db, revision])
 
   const reviewed = useMemo(() => {
@@ -227,12 +227,12 @@ export function ReadFiles() {
       if (plan === undefined || planWrites(plan)) return []
       return [`${each.file.name}: ${refusalsOf(plan)[0] ?? 'no line of it reads without the files it links to.'}`]
     })
-    // What the engine would see once the lot is in (M34 U3, D-396).
+    // What the engine would see once the lot is in (D-396).
     return { accepted, across, audits: planned.audits }
   }, [db, context, reviewed, ticks, removing])
 
   // **A file dropped on the window reads onto the format the screen shows**
-  // (M54 F4, D-532): App hands it here, by the store, and this screen takes it
+  // (D-532): App hands it here, by the store, and this screen takes it
   // as a picked file. `adding` is the render's own `add`.
   const adding = useRef<((picked: readonly PickedFile[]) => void) | undefined>(undefined)
   const dropped = windowDrop.use()
@@ -262,7 +262,7 @@ export function ReadFiles() {
     const load = async (): Promise<readonly Loaded[]> => {
       const { folders, others, hidden } = await sortPicked(picked)
       const refused = others.filter((each) => !isSupportedFileName(each.name) && !isJsonFileName(each.name))
-      // A .json file of rows is read as a .csv is (M48 U2); one that holds none is said here.
+      // A .json file of rows is read as a .csv is; one that holds none is said here.
       const jsons = await Promise.all(
         others
           .filter((each) => isJsonFileName(each.name))
@@ -276,7 +276,7 @@ export function ReadFiles() {
           ? undefined
           : `${refused.map((each) => each.name).join(', ')} ${refused.length === 1 ? 'is' : 'are'} not one of ${SUPPORTED_EXTENSIONS.join(', ')}, .json or .md.`,
         ...jsons.map(({ each, read }) => (read.ok ? undefined : `${each.name} is not a file of rows: ${read.reason}.`)),
-        // A name starting with a dot is a hidden file — not read, and said so (M38 U1).
+        // A name starting with a dot is a hidden file — not read, and said so.
         hidden.length === 0
           ? undefined
           : `Not read, as hidden: ${hidden.slice(0, 10).join(', ')}${hidden.length > 10 ? ', …' : ''}.`,
@@ -326,7 +326,7 @@ export function ReadFiles() {
           }),
         ),
       )
-      // Each folder's list items and table rows, as files of their own (M38 U4).
+      // Each folder's list items and table rows, as files of their own.
       const items = notes.flatMap((folder) => itemFilesOf(folder))
       return [...sheets, ...rowFiles, ...notes, ...items]
     }
@@ -347,7 +347,7 @@ export function ReadFiles() {
     if (editing?.fileId === id) setEditing(undefined)
   }
 
-  // Which heading a folder's items are read from (M38 U4).
+  // Which heading a folder's items are read from.
   const under = (id: string, heading: string | undefined): void => {
     setFiles((current) =>
       withNoteTables(
@@ -361,7 +361,7 @@ export function ReadFiles() {
   const write = async (): Promise<void> => {
     if (accepted.length === 0 || across.length > 0) return
     // A read of many lines keeps a named copy first, as `read_onto_format`
-    // does (M34 U6, D-399); one that could not be kept writes nothing.
+    // does (D-399); one that could not be kept writes nothing.
     if (entries >= NAMED_COPY_ROWS) {
       const what = accepted.length === 1 ? `reading ${accepted[0]?.file.name ?? ''}` : `reading ${accepted.length} files`
       if ((await keepCopy(what)) === undefined) return
@@ -410,7 +410,7 @@ export function ReadFiles() {
 
   return (
     <div className="fc-view-enter flex h-full flex-col">
-      {/* The screen's question as its title (M64 U15): *Read onto Card charge*,
+      {/* The screen's question as its title: *Read onto Card charge*,
           with what reads it under it, and choosing files the header's action. */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-8 pt-6 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
@@ -457,7 +457,7 @@ export function ReadFiles() {
                 event.preventDefault()
                 event.stopPropagation()
                 setOver(false)
-                // A dropped folder is walked into its folders of notes (M34 U7).
+                // A dropped folder is walked into its folders of notes.
                 void droppedFiles(event.dataTransfer).then(add)
               },
             }
@@ -524,7 +524,7 @@ export function ReadFiles() {
                         new Map(current).set(next.fileId, { format: next.format, sheet: next.sheet, reading: next.reading }),
                       )
                       // Use is the person saying the reading is done: the file is
-                      // ticked, so Write is the next step (M54 F4).
+                      // ticked, so Write is the next step.
                       setTicks((current) => new Map(current).set(next.fileId, true))
                       setEditing(undefined)
                     }}
@@ -566,7 +566,7 @@ export function ReadFiles() {
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-hairline pt-3">
                 {/* *One primary action per screen*: Write is filled only when it
                     is the next step — not while a reader is being changed, and
-                    never disabled (M54 F4). */}
+                    never disabled. */}
                 <Button
                   variant={accepted.length > 0 && across.length === 0 && editing === undefined ? 'primary' : 'secondary'}
                   disabled={accepted.length === 0 || across.length > 0}
@@ -604,7 +604,7 @@ export function ReadFiles() {
 
 /* ------------------------------------------------------------------- state */
 
-/** What a read is, kept by its format while a refused line is added by hand (M55 U9). */
+/** What a read is, kept by its format while a refused line is added by hand. */
 interface KeptRead {
   /** The document it was read against: another document starts empty. */
   readonly db: Database
@@ -618,7 +618,7 @@ interface KeptRead {
 }
 
 /**
- * **Every read with files on it, by format** (M55 U9, D-540) — for this
+ * **Every read with files on it, by format** (D-540) — for this
  * window's life, nothing written: Write, or taking the last file off, lets it go.
  */
 const keptReads = new Map<string, KeptRead>()
@@ -636,12 +636,12 @@ interface Loaded {
   readonly sheets: readonly string[]
   /** Every sheet, read once: each one is tried. A folder of notes is one table. */
   readonly tables: readonly ReadTable[]
-  /** A folder of notes (M34 U7): each note, a row. */
+  /** A folder of notes: each note, a row. */
   readonly notes?: readonly ParsedNote[]
   /** What the folder held that is not a note, and was not read. */
   readonly skipped?: readonly string[]
   /**
-   * A folder's list items or table rows, read as a file of their own (M38 U4):
+   * A folder's list items or table rows, read as a file of their own:
    * the folder it is of, which items, and the headings they sit under.
    */
   readonly items?: {
@@ -654,7 +654,7 @@ interface Loaded {
   }
 }
 
-/** A folder's list items and table rows, each a file of its own when any note has one (M38 U4). */
+/** A folder's list items and table rows, each a file of its own when any note has one. */
 function itemFilesOf(folder: Loaded): readonly Loaded[] {
   const notes = folder.notes ?? []
   return (['list', 'table'] as const).flatMap((from) =>
@@ -678,7 +678,7 @@ function itemFilesOf(folder: Loaded): readonly Loaded[] {
  * Every folder of notes on the screen as its table, its links resolved
  * against every note on the screen — so a folder added later still fills the
  * links of one added before it. A folder's items are its notes' items table,
- * named for the heading they are read from (M38 U4).
+ * named for the heading they are read from.
  */
 function withNoteTables(files: readonly Loaded[], units: readonly string[]): readonly Loaded[] {
   const folders = files.flatMap((each) => (each.notes === undefined || each.items !== undefined ? [] : [each.notes]))
@@ -724,7 +724,7 @@ type How =
 
 interface Reviewed {
   readonly file: Loaded
-  /** The format this file is read onto (M34 U2). */
+  /** The format this file is read onto. */
   readonly declaration: FormatDeclaration
   readonly sheet: number
   readonly table: ReadTable
@@ -791,7 +791,7 @@ function refusalsOf(plan: ReadingPlan): readonly string[] {
  * written. Every sheet of a workbook is tried; a file that no reader fits is
  * judged on its first sheet, with the reader that came closest named.
  *
- * **The files are judged as one batch** (M34 U2, D-395): in the order their
+ * **The files are judged as one batch** (D-395): in the order their
  * links need, each against the ones before it — so a line naming a row another
  * file of the batch writes reads — and listed in that order.
  */
@@ -823,7 +823,7 @@ function review(
     ])
   }
 
-  // A folder's items go onto the one format that links to the folder's (M38 U4).
+  // A folder's items go onto the one format that links to the folder's.
   const linking = (parent: FormatDeclaration | undefined): FormatDeclaration | undefined => {
     if (parent === undefined) return undefined
     const found = writable.filter(
@@ -890,11 +890,11 @@ function review(
     .map((each, _at, all) => {
     if (each.reading !== undefined) return each
     // **No reader fits, so the guess reads it** — shown on the row and kept
-    // as its reader when it is written (M34 U7): no step to make one first.
-    // A body's links go onto the column pointing where they resolve (M38 U2):
+    // as its reader when it is written: no step to make one first.
+    // A body's links go onto the column pointing where they resolve:
     // rows the document holds, or notes another folder on the screen writes.
     const mentioned = proseLinkNames(each.table)
-    // A folder's own notes count: a link between two of them is filled (M38 U4).
+    // A folder's own notes count: a link between two of them is filled.
     const alongside = all.flatMap((other) =>
       other.file.notes === undefined || other.file.items !== undefined
         ? []
@@ -1039,26 +1039,26 @@ function FileRow({
   anyReader: boolean
   ticked: boolean
   onTick: (value: boolean) => void
-  /** Read this file onto another format (M34 U2). */
+  /** Read this file onto another format. */
   onOnto: (format: string) => void
   editing: Editing | undefined
   onEdit: (editing: Editing | undefined) => void
   onUse: (editing: Editing) => void
   onRemove: () => void
-  /** A folder's items: read the ones under this heading, or every one (M38 U4). */
+  /** A folder's items: read the ones under this heading, or every one. */
   onUnder: (heading: string | undefined) => void
   onSupersede: (intake: Intake) => void
   /** A file read again: whether its gone entries are taken away (D-408). */
   removeGone: boolean
   onRemoveGone: (value: boolean) => void
-  /** The refused lines added by hand from this read (M55 U9). */
+  /** The refused lines added by hand from this read. */
   added: ReadonlySet<number> | undefined
-  /** Open the format's Add with what a refused line held (M55 U9, D-540). */
+  /** Open the format's Add with what a refused line held (D-540). */
   onAddLine: (row: ReadRow) => void
 }) {
   const { file, how, plan, declaration } = reviewed
   const sheets = file.sheets
-  // A person's own formats first, then each pack's under its name (M33 F3).
+  // A person's own formats first, then each pack's under its name.
   const onto = formatsByPack(writable, useKeptPacks(), (each) => each.name)
   const fresh = (): Editing => {
     const table = file.tables[reviewed.sheet] ?? { rows: [], columnCount: 0 }
@@ -1074,7 +1074,7 @@ function FileRow({
   return (
     <li {...removable} className={`border border-hairline-strong bg-elevated px-4 py-3 ${removable.className}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {/* The tick says what it does (M54 F4): Write, beside the file it writes. */}
+        {/* The tick says what it does: Write, beside the file it writes. */}
         <label className="flex items-center gap-1.5 text-caption text-ink-secondary">
           <input
             type="checkbox"
@@ -1174,13 +1174,13 @@ function FileRow({
         <AgainLines again={plan.again} removeGone={removeGone} onRemoveGone={onRemoveGone} />
       )}
 
-      {/* Nothing to find an entry by, said once (M50 U3, D-224). */}
+      {/* Nothing to find an entry by, said once (D-224). */}
       {plan?.unkeyed !== undefined && plan.prior === undefined && lineCounts(plan).typed > 0 && (
         <p className="mt-1 text-caption text-ink-secondary">{plan.unkeyed}</p>
       )}
 
       {/* While the reader is changed, its draft's lines are the one list, under
-          the grid — the committed reading's would be stale (M54 F4). */}
+          the grid — the committed reading's would be stale. */}
       {plan !== undefined && editing === undefined && (
         <PlanLines
           declaration={declaration}
@@ -1210,7 +1210,7 @@ function FileRow({
   )
 }
 
-/** A folder's items: how many, and the heading they are read from (M38 U4). */
+/** A folder's items: how many, and the heading they are read from. */
 function ItemsLine({
   name,
   from,
@@ -1310,7 +1310,7 @@ function GuessLine({ declaration, table, reading }: { declaration: FormatDeclara
 const AGAIN_NAMED = 5
 
 /**
- * **A file read before, read again** (M38 U3, D-408): what it changes, adds and
+ * **A file read before, read again** (D-408): what it changes, adds and
  * finds gone, each entry named — and, for the gone, a box to take them away,
  * since nothing is removed unasked.
  */
@@ -1344,7 +1344,7 @@ function AgainLines({
         {again.readBefore ? (
           <>Read before, from <Bidi>{again.from}</Bidi>: </>
         ) : (
-          // Not this file before, but its entries are here already (M50 U3).
+          // Not this file before, but its entries are here already.
           <>Already here, each found {keySentence(again.key)}: </>
         )}
         {counts.join(' · ')}
@@ -1414,11 +1414,11 @@ function PlanLines({
 }: {
   declaration: FormatDeclaration
   plan: ReadingPlan
-  /** The file read, so a refused row of a folder is named by its note (M34 U7). */
+  /** The file read, so a refused row of a folder is named by its note. */
   table?: ReadTable
-  /** The refused lines already added by hand from this read (M55 U9). */
+  /** The refused lines already added by hand from this read. */
   added?: ReadonlySet<number> | undefined
-  /** **A refused line, added by hand** (M55 U9, D-540): the format's Add, with what it held. */
+  /** **A refused line, added by hand** (D-540): the format's Add, with what it held. */
   onAddLine?: ((row: ReadRow) => void) | undefined
 }) {
   const { typed, failed } = lineCounts(plan)
@@ -1426,7 +1426,7 @@ function PlanLines({
   const proof = plan.proof
   const failedRows = (plan.read?.rows ?? []).filter((row) => row.cells === undefined)
   const handAdded = failedRows.filter((row) => added?.has(row.line) === true).length
-  // A body link naming no row is left out, the note still read (M38 U2).
+  // A body link naming no row is left out, the note still read.
   const unlinked = (plan.read?.rows ?? []).flatMap((row) =>
     row.cells === undefined ? [] : (row.unlinked ?? []).map((each) => ({ line: row.line, each })),
   )
@@ -1537,7 +1537,7 @@ function PlanLines({
 }
 
 /**
- * **Why Write has nothing to write** (M54 F4, *no dead end*): a file that reads
+ * **Why Write has nothing to write** (*no dead end*): a file that reads
  * is left for the person to tick unless it proves itself, and says why; one
  * that does not read says what stops it on its own row.
  */
@@ -1559,7 +1559,7 @@ function whyNothing(reviewed: readonly Reviewed[]): string {
 
 /**
  * The one currency each money column's rows already hold, by its currency key
- * — what a file whose figures carry no sign is in (M54 F4).
+ * — what a file whose figures carry no sign is in.
  */
 function heldCurrencies(db: Database, declaration: FormatDeclaration): ReadonlyMap<string, string> {
   return new Map(
@@ -1573,7 +1573,7 @@ function heldCurrencies(db: Database, declaration: FormatDeclaration): ReadonlyM
 }
 
 /**
- * The readers this format has, each one renamed or forgotten in place (M26 F1).
+ * The readers this format has, each one renamed or forgotten in place.
  *
  * Forgetting asks first, in a line, and says what it does not do: the entries a
  * reader wrote stay, and so does taking them back.
@@ -1709,7 +1709,7 @@ function ReaderEditor({
 }) {
   const table = file.tables[editing.sheet] ?? { rows: [], columnCount: 0 }
   // Judged with the batch's other files, so a link to a row one of them writes
-  // reads here as it will on Write (M34 U2).
+  // reads here as it will on Write.
   const plan =
     planBatch(
       db,
@@ -1742,7 +1742,7 @@ function ReaderEditor({
         reading={editing.reading}
         keys={offeredKeysOf(Format.of(declaration))}
         // A money column mapped by hand takes the currency its cells or the
-        // document say, as a value to confirm (M54 F4).
+        // document say, as a value to confirm.
         onChange={(reading) => onChange({ ...editing, reading: withInferredCurrency(Format.of(declaration), table, reading, held) })}
       />
       <Fixed
@@ -1837,13 +1837,13 @@ function Written({
 }
 
 /**
- * **Every line of the file, accounted for** (M34 U3, D-396): the heading, the
+ * **Every line of the file, accounted for** (D-396): the heading, the
  * lines read, refused and empty, summing to the file — so a line cannot go
  * missing quietly between the file and the entries.
  */
 function LineAccount({ lines, notes }: { lines: NonNullable<ReadingPlan['lines']>; notes?: 'note' | 'item' | undefined }) {
   // A folder's heading row is the table's, not a file's: count its notes (M34
-  // U7), or its items (M38 U4).
+  // U7), or its items.
   if (notes !== undefined) {
     const count = lines.lines - lines.heading
     return (

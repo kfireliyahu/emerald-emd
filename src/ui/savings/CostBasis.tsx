@@ -9,7 +9,7 @@ import { uncheckedSaid } from '@/ui/wealth/words.ts'
 /**
  * What the holding's rows put in, against the cost basis a reading printed (D-357):
  * proved, failed or unchecked, and the unchecked one says why. On the goal's drawer
- * and under the goal form's answer (M30 F3). Its words are the catalogue's (M64 F26).
+ * and under the goal form's answer. Its words are the catalogue's.
  */
 export function CostBasis({ fed }: { fed: HoldingPutIn }) {
   const t = useT()

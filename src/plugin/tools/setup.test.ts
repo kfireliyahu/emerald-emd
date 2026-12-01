@@ -35,7 +35,7 @@ function clientRefusing(action: 'decline' | 'cancel'): ToolContext {
 
 async function newDocument(): Promise<string> {
   const path = await scratch('fresh.emd')
-  // The ledger, by name: no pack is kept unless asked (M42 F5).
+  // The ledger, by name: no pack is kept unless asked.
   await createDocumentTool.run({ path, packs: ['ledger'] }, NO_CLIENT)
   return path
 }

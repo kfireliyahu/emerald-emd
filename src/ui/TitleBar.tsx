@@ -36,7 +36,7 @@ export function TitleBar() {
   // holds; the theme is in the page's localStorage and the shell cannot read
   // it. So the page says which one it settled on, whenever that changes.
   useEffect(() => shellWindow()?.setTheme(resolved), [resolved])
-  // The language is the same (M60 U7, D-588): the shell's menu and dialogs follow the page's.
+  // The language is the same (D-588): the shell's menu and dialogs follow the page's.
   const language = useLanguage()
   useEffect(() => shellWindow()?.setLanguage(language), [language])
 
@@ -48,7 +48,7 @@ export function TitleBar() {
       //
       // The platform's numbers — the bar's height, and the room its own buttons
       // take — are measured, never chosen; where the platform takes none at the
-      // start, the inset is the step the ramp has for it (M54 F7).
+      // start, the inset is the step the ramp has for it.
       className={`flex shrink-0 items-center gap-3 border-b border-hairline bg-surface transition-opacity duration-[var(--duration-base)] ${
         frame === undefined ? 'px-6 py-2' : `app-drag ${frame.insetStart > 0 ? '' : 'ps-3'}`
       }`}
@@ -64,7 +64,7 @@ export function TitleBar() {
       data-inactive={frame !== undefined && !focused}
     >
       <HistoryArrows />
-      {/* The palette's button (M46 U1): beside the arrows, which no document name crowds out. */}
+      {/* The palette's button: beside the arrows, which no document name crowds out. */}
       <CommandPaletteButton />
       <DocumentBar />
     </div>

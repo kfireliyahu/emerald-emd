@@ -1,6 +1,5 @@
 /**
- * `set_place_accounts` — the conversation half of a place naming its account
- * (M30 U1, D-354).
+ * `set_place_accounts` — the conversation half of a place naming its account (D-354).
  *
  * A place **links** to the account whose statements show its money; it is not
  * merged with one, and a place with no statements (a deposit, cash at home)
@@ -111,7 +110,7 @@ function planLinks(document: Document, batch: readonly Requested[]): readonly Li
         : placeAccountProblem(document.db, place.id, account.id, picked?.id)
     claimed.set(account.id, place.name)
     const already = inPlace.find((held) => held.accountId === account.id)
-    // A bank account's own cash is in no place (M36 U08), and naming it here moves it in.
+    // A bank account's own cash is in no place, and naming it here moves it in.
     const own = already === undefined ? cashHoldingOf(document.db, account.id) : undefined
     const cash = picked?.name ?? already?.name ?? (own === undefined ? 'Cash — **new**' : `${own.name} — moves here`)
     return { ...base, accountId: account.id, accountName: account.name, cashHoldingId: picked?.id, cash, note: problem }

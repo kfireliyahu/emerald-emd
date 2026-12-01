@@ -1,4 +1,4 @@
-/** **What is wrong with a declaration**, every problem at once and each said in the words the declaration is written in: its name, its columns, its identities, aggregates, rollups, rule sets and derived columns. Split from declaration.ts, which keeps the shape and the names (M67 U9, DUP-25). */
+/** **What is wrong with a declaration**, every problem at once and each said in the words the declaration is written in: its name, its columns, its identities, aggregates, rollups, rule sets and derived columns. Split from declaration.ts, which keeps the shape and the names (DUP-25). */
 
 import {
   AGGREGATE_KINDS,
@@ -54,17 +54,17 @@ export interface DeclarationProblem {
   readonly columnIndex: number | undefined
   /** Which part of the declaration itself, when it is about no column at all. */
   readonly about?: FormatAspect | undefined
-  /** The identity it is about, the same way and for the same reason (U3). */
+  /** The identity it is about, the same way and for the same reason. */
   readonly identityIndex?: number | undefined
-  /** The aggregate it is about, the same way again (U4b). */
+  /** The aggregate it is about, the same way again. */
   readonly aggregateIndex?: number | undefined
-  /** The row constraint it is about (M24 U7). */
+  /** The row constraint it is about. */
   readonly constraintIndex?: number | undefined
   /** The rollup it is about (M25 E2). */
   readonly rollupIndex?: number | undefined
   /** The rule set it is about (M25 E4). */
   readonly ruleSetIndex?: number | undefined
-  /** The derived column it is about (M29 U3b). */
+  /** The derived column it is about. */
   readonly derivedIndex?: number | undefined
   readonly message: string
 }
@@ -94,7 +94,7 @@ export function declarationProblems(
 ): readonly DeclarationProblem[] {
   const problems: DeclarationProblem[] = []
   const existingNames = neighbours.map((each) => each.name)
-  // What the rules below judge against is the plain form (M67 U21).
+  // What the rules below judge against is the plain form.
   const declared = neighbours.map((each) => each.declaration)
   const wrong = (message: string, columnIndex?: number): void => {
     problems.push({ columnIndex, message })
@@ -209,7 +209,7 @@ export function declarationProblems(
       return
     }
     // A link is checked against the document rather than against itself, which
-    // is why it is here and not in `columnRejection` (U4b, D-224).
+    // is why it is here and not in `columnRejection` (D-224).
     if (isLinkType(column.type)) {
       const target = column.target ?? ''
       if (target !== format.name && !existingNames.includes(target)) {
@@ -463,7 +463,7 @@ export function declarationProblems(
     }
   }
 
-  // The derived columns (M29 U3b, D-334): parsed, typed and compiled, so one
+  // The derived columns (D-334): parsed, typed and compiled, so one
   // that would not make a view is refused here rather than missing later.
   if ((format.declaration.derived ?? []).length > 0 && format.declaration.language < DERIVED_LANGUAGE) {
     problems.push({
@@ -519,7 +519,7 @@ export function declarationProblems(
  */
 /**
  * A name's column type, through one hop as `resolveName` reads it — what
- * `pointProblem` asks of a date, a time or an instant (M29 U4, D-335).
+ * `pointProblem` asks of a date, a time or an instant (D-335).
  */
 function pointTypeOf(
   self: Pick<FormatDeclaration, 'name' | 'columns'>,
@@ -538,7 +538,7 @@ function identityRejection(
   units: UnitTable = SEEDED_UNITS,
   /**
    * Names that are not columns but are numbers all the same — this format's
-   * aggregates (U4b).
+   * aggregates.
    *
    * **This is the line that makes an aggregate worth declaring.** A figure the
    * engine worked out across a link is a figure an identity can be written
@@ -555,14 +555,14 @@ function identityRejection(
   if ('problem' in equation) return `The claim ${identity.name}: ${equation.problem}`
 
   const names = columnsNamedBy(equation)
-  // Today is a question's, never a claim's (M49 U2, D-472).
+  // Today is a question's, never a claim's (D-472).
   if (names.includes(TODAY)) return `The claim ${identity.name} names ${TODAY}, and ${CLOCK_REASON}.`
   if (names.length === 0) {
     return `The claim ${identity.name} names no column, so it says the same thing about every row.`
   }
 
   // The columns an `in` is judged against — the format's own, plus a stand-in
-  // per resolved name so a hop and an aggregate carry their units too (U4a).
+  // per resolved name so a hop and an aggregate carry their units too.
   const forUnits: ColumnDeclaration[] = [...self.columns]
 
   for (const name of names) {
@@ -583,7 +583,7 @@ function identityRejection(
   // nobody is looking at, and `weight in g` where `weight` is millilitres is
   // wrong on every row that will ever be typed.
   // A date, a time or an instant is a point, and the one thing it does is
-  // `end - start` with another of its kind (M29 U4, D-335).
+  // `end - start` with another of its kind (D-335).
   // A claim may hold two dates, a side moved by whole days (D-471).
   const typeOf = pointTypeOf(self, neighbours)
   const pointed = equationPointProblem(equation.left, equation.right, typeOf)
@@ -605,7 +605,7 @@ function identityRejection(
 }
 
 /**
- * One aggregate's own rules (U4b, D-224).
+ * One aggregate's own rules (D-224).
  *
  * **The source has to point back here, and that is the check worth having.** An
  * aggregate over `recipe_line` summing through a column that points at
@@ -636,7 +636,7 @@ export function aggregateRejection(
     return `The total ${each.name} runs over ${each.over.format}, and this document declares no format called that.`
   }
 
-  // **Every row, said on purpose** (M34 U4, D-397): `every course` names no
+  // **Every row, said on purpose** (D-397): `every course` names no
   // link, so there is no link to check — and the fold the check below exists
   // to stop happening by accident is the one this asks for in a word.
   const over = each.over.column
@@ -645,7 +645,7 @@ export function aggregateRejection(
     if (link === undefined) {
       return `The total ${each.name} runs over ${each.over.format}.${over}, and ${each.over.format} has no such column.`
     }
-    // A `links` column is gathered by too (M27 U2, D-300): the rows whose list
+    // A `links` column is gathered by too (D-300): the rows whose list
     // holds this one — still one hop, from each of them to this row.
     if (!isLinkType(link.type)) {
       return `The total ${each.name} gathers rows by ${each.over.format}.${over}, which is a ${link.type} rather than a link, so it names no row of this format.`
@@ -687,7 +687,7 @@ export function aggregateRejection(
   const forUnits: ColumnDeclaration[] = [...source.columns]
   for (const name of names) {
     if (name === TODAY) return `The total ${each.name} names ${TODAY}: a total is what a claim reads, and ${CLOCK_REASON}.`
-    // **A worked-out column folds as one the row stores** (M29 F7, D-334): the
+    // **A worked-out column folds as one the row stores** (D-334): the
     // rows show `earned`, so a total of it is the sum of what they show. A
     // rollup has folded one since U4 (D-335); this is the aggregate agreeing.
     const worked = workedOutOf(name, source, neighbours, units)
@@ -724,7 +724,7 @@ export function aggregateRejection(
 /**
  * A derived column of the rows a total gathers, as the column it would be if
  * the rows stored it — money, or a figure in what it comes out in — or why it
- * cannot be folded. `undefined` when the name is not one (M29 F7).
+ * cannot be folded. `undefined` when the name is not one.
  */
 function workedOutOf(
   name: string,
@@ -789,7 +789,7 @@ function orderRejection(
 }
 
 /**
- * An aggregate's filter against its source (M24 U8, D-260): one enum or boolean,
+ * An aggregate's filter against its source (D-260): one enum or boolean,
  * of the source row or one hop through its link, and a member it really has.
  *
  * **A member the column does not have is the refusal worth having.** `OUTFLOW`
@@ -833,7 +833,7 @@ function filterProblem(
       : `${who} says ${text}, and ${filter.column} is ${aType(decider.type)}. A window around today is a date's.`
   }
   // Whether a cell holds anything is a question of any column but a list,
-  // whose members are rows of a table of their own (M36 U04).
+  // whose members are rows of a table of their own.
   if (isEmptyTest(filter)) {
     return isListType(decider.type)
       ? `${who} says ${text}, and ${filter.column} is a list. Whether a list is empty is not something a filter reads.`
@@ -888,7 +888,7 @@ export function rollupRejection(
       return `${who} is a ${aggregateWord(each.kind)} of nothing. Say which column: \`${each.kind.toLowerCase()} of amount by …\`.`
     }
     const figure = columnOf(each.of)
-    // A derived column folds too, when it is a figure (M29 U4, D-335): the
+    // A derived column folds too, when it is a figure (D-335): the
     // rollup reads it out of the same SQL its view is, so `sum of hours by
     // month of date` is the hours a person sees on each row, added up.
     const worked = (self.derived ?? []).find((one) => one.name === each.of)
@@ -1178,7 +1178,7 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
     }
   }
 
-  // A time of day is not in anything either (M29 U4, D-335): what it is in
+  // A time of day is not in anything either (D-335): what it is in
   // comes out of `end - start`, in hours.
   if (column.type === 'time' && column.unit !== undefined) {
     return `The column ${column.name} is a time of day, which is not in ${column.unit}. Leave the unit out; the span of two times comes out in hours.`
@@ -1209,14 +1209,14 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
   if (column.type === 'money' && column.unit !== undefined) {
     return `The column ${column.name} is money, so its currency is stored per row rather than declared as a unit.`
   }
-  // An id is not *in* anything (U4b, D-224). The same shape of refusal as money
+  // An id is not *in* anything (D-224). The same shape of refusal as money
   // one line up, and worth making for the same reason: a unit on a link would
   // be read by `identityUnitProblem` and by nothing else, so it would look like
   // it meant something.
   if (isLinkType(column.type) && column.unit !== undefined) {
     return `The column ${column.name} is a link, so it holds the id of a row rather than a figure in ${column.unit}.`
   }
-  // **A row elsewhere names its document in the value** (M47 U4, D-461), so
+  // **A row elsewhere names its document in the value** (D-461), so
   // there is nothing here for a unit or a target to say.
   if (column.type === 'elsewhere' && column.unit !== undefined) {
     return `The column ${column.name} names a row in another document, which is not in ${column.unit}. Leave the unit out.`
@@ -1224,7 +1224,7 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
   if (column.type === 'elsewhere' && column.target !== undefined) {
     return `The column ${column.name} names a row in another document, and the value says which: the document's path and the row's name. Leave out what it points at.`
   }
-  // A file is where it is, which the value says (M37 U6).
+  // A file is where it is, which the value says.
   if (column.type === 'file' && column.unit !== undefined) {
     return `The column ${column.name} is a file, which is not in ${column.unit}. Leave the unit out.`
   }
@@ -1236,11 +1236,11 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
   }
   // **Empty is what most rows of a `links` column hold** — a unit blocked by
   // nothing — and no `NOT NULL` could say *at least one*: the members are rows
-  // of another table (M27 U2, D-300).
+  // of another table (D-300).
   if (column.type === 'links' && column.required) {
     return `The column ${column.name} links several rows, and none is a real answer, so it cannot be required.`
   }
-  // **The same for several of a list** (M34 U5, D-398): a recipe with no tags
+  // **The same for several of a list** (D-398): a recipe with no tags
   // is a real answer, and the members are rows of a table of their own.
   if (column.type === 'enums' && column.required) {
     return `The column ${column.name} holds several of a list, and none is a real answer, so it cannot be required.`
@@ -1254,7 +1254,7 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
   }
 
   // A quantity's unit is in the row, which is the whole of what the type is for
-  // (U4c, D-225). One declared on the column would be a second, quieter place
+  // (D-225). One declared on the column would be a second, quieter place
   // for it to be written, and the two would disagree on the row where it
   // matters — the same refusal money gets, for the same reason.
   if (column.type === 'quantity' && column.unit !== undefined) {

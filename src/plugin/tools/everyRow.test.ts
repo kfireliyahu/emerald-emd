@@ -1,5 +1,5 @@
 /**
- * **A total over every row of a format** — M34 U4, D-397.
+ * **A total over every row of a format** — D-397.
  *
  * The done-test, against `fixtures/synthetic/degree/`: a degree states an
  * average of 85 by hand while its courses give 84.52. The degree folds every

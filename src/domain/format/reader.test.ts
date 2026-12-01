@@ -1,5 +1,5 @@
 /**
- * **Readers, and picking one by fit** — M26 U5.
+ * **Readers, and picking one by fit**.
  *
  * What these hold: a reader is a format's readings grouped by header, the
  * newest standing for each; a file is read by the reader whose header it has,

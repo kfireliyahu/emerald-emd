@@ -18,7 +18,7 @@ export interface StripMonth {
 }
 
 /**
- * **The month strip** (M64 U4, D-615, from D-614's B): fourteen months as
+ * **The month strip** (D-615, from D-614's B): fourteen months as
  * columns, and the way to page them. Each column is at most 24px, its data
  * end rounded and its baseline square; a negative month hangs below the
  * baseline. The open month is ink and the rest `bar-quiet`, which holds 3:1
@@ -52,7 +52,7 @@ export function MonthStrip({
   if (months.length === 0 || values.length === 0) return <p className="m-0 text-ink-secondary">{empty}</p>
 
   // The scale is the finished months': a running month's partial figure would
-  // flatten them (M64 U5). Its column is clipped to the scale, and drawn short
+  // flatten them. Its column is clipped to the scale, and drawn short
   // on a side the finished months leave empty.
   const finished = months.flatMap((month) => (month.running === true || month.value === undefined || !Number.isFinite(month.value) ? [] : [month.value]))
   const scaled = finished.length > 0 ? finished : values

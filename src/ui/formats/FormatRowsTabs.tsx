@@ -21,12 +21,12 @@ import {
 } from '@/ui/nav.ts'
 
 /**
- * **The format's one tab strip** (M53 U4, U1's mockup (a)): Table, Board and
+ * **The format's one tab strip** (U1's mockup (a)): Table, Board and
  * List, then the views a format has only when it has them, then its rollups —
  * what the View menu held. A view of its own is a route, so it can be
  * bookmarked; a rollup is a choice on the table's. **A saved view is one of its
- * tabs** (M54 F2): marked current while the address is the one it saved, and
- * then no other tab is. Moved out of screens/FormatRows.tsx (M67 U18).
+ * tabs**: marked current while the address is the one it saved, and
+ * then no other tab is. Moved out of screens/FormatRows.tsx.
  */
 export function FormatRowsTabs({
   declaration,
@@ -91,15 +91,15 @@ export function FormatRowsTabs({
         ...(declaration.rollups ?? []).map((each) => ({
           label: rollupWords(each.name),
           on: shownRollup === each.name,
-          // **One click** (M54 F2): from another view the rollup rides the
+          // **One click**: from another view the rollup rides the
           // navigation, where setting it first was lost to the new route.
           go: () => {
             if (board || list || dashboard) navigate(formatPath(declaration.name) + address, { state: { rollup: each.name } })
             else onView(each.name)
           },
         })),
-        // **Its dashboard, last** (M53 U7, D-521): the format still opens on Table.
-        // **The format's +** (M55 U3, D-535): one place to make its views, before Dashboard's hairline.
+        // **Its dashboard, last** (D-521): the format still opens on Table.
+        // **The format's +** (D-535): one place to make its views, before Dashboard's hairline.
         ...(!readOnly ? [{ label: t('formats.rows.tabs.new'), on: false, go: () => undefined, plus: true }] : []),
         { label: t('formats.rows.tabs.dashboard'), on: dashboard, go: () => navigate(dashboardPath(declaration.name)), apart: true },
       ].map((tab) => (

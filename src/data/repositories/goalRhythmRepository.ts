@@ -19,7 +19,7 @@ import { addDeposit } from './depositRepository.ts'
 import { findGoal } from './goalRepository.ts'
 
 /**
- * Pausing a goal and asking whether set-aside money is still there (M28 U8, S7
+ * Pausing a goal and asking whether set-aside money is still there (S7
  * and S5). Two small writes on the goal and its deposits, each with the read
  * that makes it worth writing.
  *

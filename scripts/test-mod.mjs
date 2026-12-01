@@ -1,5 +1,5 @@
 /**
- * Runs the plugin's hooks module tests under Claude Code (M56 U1, D-541):
+ * Runs the plugin's hooks module tests under Claude Code (D-541):
  *
  *   npm run test:mod        # claude plugin test, on hosts/claude without its Vitest files
  *

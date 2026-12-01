@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { useDocumentStore } from '@/state/documentStore.ts'
 
 /**
- * **The window's title names the document and the screen** (M54 F5, WCAG 2.4.2
+ * **The window's title names the document and the screen** (WCAG 2.4.2
  * Page Titled). It was always *Emerald*: a browser tab, the taskbar and Alt+Tab
  * could not tell two open documents apart. The shell's window follows the page's
  * `document.title`, so this one line is the tab's and the taskbar's at once.

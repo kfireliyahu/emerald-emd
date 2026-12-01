@@ -103,7 +103,7 @@ function Failed({ failure, onRetry }: { failure: Error; onRetry: () => void }) {
         <Button variant="primary" onClick={onRetry}>
           Try again
         </Button>
-        {/* Not in the demo (M33 U1): a visitor has no file to keep. */}
+        {/* Not in the demo: a visitor has no file to keep. */}
         {db !== undefined && !isDemo() && (
           <Button onClick={() => void saveCopyAs()} disabled={busy !== undefined}>
             Save as…

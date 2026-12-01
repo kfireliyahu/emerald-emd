@@ -390,7 +390,7 @@ describe('what a declaration can say about a conversion before there is a row', 
 })
 
 /**
- * **`via` — a conversion that crosses a dimension** (U4c, D-225).
+ * **`via` — a conversion that crosses a dimension** (D-225).
  *
  * The recipe case, which is what this whole unit was for: a line that is `150
  * g` on one row and `200 ml` on the next, totalled in grams through a density

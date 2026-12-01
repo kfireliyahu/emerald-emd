@@ -20,7 +20,7 @@ import { exportFiles, owedFiles, savedLines, type SavedLine } from './savedLines
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A document's saved exports, from Settings › Export** (M63 U4, D-605): the
+ * **A document's saved exports, from Settings › Export** (D-605): the
  * rows of the exports pack's `export` format, each worked out in the page by the
  * code the command line runs (`data/export/formatExport.ts`) and compared with
  * what is on disk by the shell, which answers with a word per file. One button

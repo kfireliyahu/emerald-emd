@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { createServer } from './plugin/server.ts'
 
 /**
- * **The parity audit** — M20 U6 (D-234).
+ * **The parity audit** (D-234).
  *
  * The rule, from M20 on: ***anything a person can do on a screen, a
  * conversation can do too.*** M19 proved the two halves drift — the editor could
@@ -137,7 +137,7 @@ interface Capability {
 
 const DECLARED_FORMATS = 'ui/screens/DeclaredFormats.tsx'
 const FORMAT_ROWS = 'ui/screens/FormatRows.tsx'
-// The panel beside its rows — the shape, the view being made, a rule set's dry run (M67 U18).
+// The panel beside its rows — the shape, the view being made, a rule set's dry run.
 const FORMAT_ROWS_PANEL = 'ui/formats/FormatRowsPanel.tsx'
 const INTAKE = 'ui/screens/ReadFiles.tsx'
 
@@ -167,10 +167,10 @@ const CAPABILITIES: readonly Capability[] = [
   {
     does: 'Add a column or an identity to a format that already exists.',
     writes: ['adoptFormat'],
-    // M26 U3: on the format's own sheet — the `+` after the last column, and
+    // on the format's own sheet — the `+` after the last column, and
     // what adds up, which closed `M23 U2 #1` — a named band since M29 U1 (D-331).
     screen: FORMAT_ROWS_PANEL,
-    // M24 U3 (D-254).
+    // D-254:
     tool: 'extend_format',
   },
   {
@@ -225,7 +225,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'record_format_rows',
   },
   {
-    // A card dragged to another lane of a board is this too (M27 U3, D-301):
+    // A card dragged to another lane of a board is this too (D-301):
     // one enum column of one row, judged as `update_format_rows` judges it.
     does: 'Correct a row — or move its card to another lane of a board, or tick it on a list.',
     writes: ['updateRow'],
@@ -247,7 +247,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'apply_rules',
   },
   {
-    // M29 F11 (D-353). A write fills an empty found link by itself (D-350);
+    // D-353: A write fills an empty found link by itself (D-350);
     // this fills the empty ones already there, never one that is set.
     does: 'Fill a link’s empty cells by its `found by`, over the rows already there.',
     writes: ['applyFoundLink'],
@@ -262,7 +262,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'record_units',
   },
   {
-    // M26 U2 (D-289). Presentation, kept per document beside the declaration.
+    // D-289: Presentation, kept per document beside the declaration.
     // Refused to a conversation until M35 U4 (D-403): the person it works for
     // is looking at the sheet.
     does: 'Make a column of a format’s sheet wider or narrower.',
@@ -271,7 +271,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'arrange_views',
   },
   {
-    // M26 U4 (D-291). Presentation, kept per document beside the declarations.
+    // D-291: Presentation, kept per document beside the declarations.
     does: 'Move a bubble, or a pack’s folded group, on the connections canvas — or put them all back.',
     writes: ['setGraphPlaces', 'clearGraphPlaces'],
     screen: 'ui/screens/Connections.tsx',
@@ -315,8 +315,8 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'arrange_views',
   },
   {
-    // M53 U4 (D-519): the list's *Group by*, its tick (M53 F1, D-524: *Tick to
-    // mark…* and *No ticks*), its *Due* (M54 F2, D-532: the date a row is late
+    // M53 U4 (D-519): the list's *Group by*, its tick (D-524: *Tick to
+    // mark…* and *No ticks*), its *Due* (D-532: the date a row is late
     // after, `due` on `arrange_views`) and *Line*; the
     // tick itself is `updateRow` and a row added in place `insertRows`, above.
     does: 'Choose what a format’s list groups by, what ticks a row, which date it is due by, and what its lines show.',
@@ -342,7 +342,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'arrange_views',
   },
   {
-    // M53 F3: the rail renames and deletes a chart — a format's rollup — where
+    // the rail renames and deletes a chart — a format's rollup — where
     // it is listed, and its tab deletes it too; the conversation's
     // `extend_format` `rename` and `remove`. `adoptFormat` takes its dashboard
     // blocks along.
@@ -355,13 +355,13 @@ const CAPABILITIES: readonly Capability[] = [
     // M53 U7 (D-521): the dashboard's Add a block, drag, Move earlier and
     // later and Remove from this dashboard; the conversation's `view:
     // dashboard` on `arrange_views`, with `add`, `order` and `remove`. And a
-    // block's edge dragged to resize it, and `size` (M53 F4, D-527).
+    // block's edge dragged to resize it, and `size` (D-527).
     does: 'Add a block to a dashboard, move one, resize one, or remove one.',
     writes: ['setDashboardBlocks'],
     screen: 'ui/formats/Dashboard.tsx',
     tool: 'arrange_views',
   },
-  // A screen trail, so no gap (M35 U4, D-403): a pack's views and a text
+  // A screen trail, so no gap (D-403): a pack's views and a text
   // document set the header line, and no screen does yet.
   {
     does: 'Put a column in the entry’s header line, or take it out.',
@@ -370,20 +370,20 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'arrange_views',
   },
   {
-    // M48 U3. The roadmap's *In the order of*, as the board's *Lanes by*.
+    // The roadmap's *In the order of*, as the board's *Lanes by*.
     does: 'Choose which number column a format’s roadmap runs in.',
     writes: ['setRoadmapOrder'],
     screen: 'ui/screens/FormatLinkViews.tsx',
     tool: 'arrange_views',
   },
   {
-    // M49 U3. The agenda's *by*, as the roadmap's *In the order of*.
+    // The agenda's *by*, as the roadmap's *In the order of*.
     does: 'Choose which date column puts a format on the agenda.',
     writes: ['setAgendaDate'],
     screen: 'ui/screens/Agenda.tsx',
     tool: 'arrange_views',
   },
-  // A screen trail, so no gap (M48 U3): a pack's views and a text document
+  // A screen trail, so no gap: a pack's views and a text document
   // set a roadmap's folds and lines, a ready list and a start-here question,
   // and a conversation now does too; no screen does yet.
   {
@@ -405,7 +405,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'supersede_reading',
   },
   {
-    // M26 F1 (D-293). What U5 left with a reader: no way to name one, and no
+    // D-293: What U5 left with a reader: no way to name one, and no
     // way to stop one being offered short of deleting the format.
     does: 'Name a reader, or forget one — the rows it wrote stay.',
     writes: ['renameReader', 'forgetReader'],
@@ -462,41 +462,41 @@ const THROUGH_ANOTHER: Readonly<Record<string, string>> = {
     'The open path’s. `documentStore` runs it when a document is opened; nobody chooses it.',
   forgetIntakes:
     'Called by `deleteFormat`, because the record of which file wrote a row goes with the row.',
-  // M24 U12 (D-264). A pack's rows are seeded when a document with that pack
+  // D-264: A pack's rows are seeded when a document with that pack
   // is opened, as a table is reconciled — M25 plumbs the call.
   seedRows:
     'The open path’s, from M25: a pack seeds its rows when a document is opened; nobody chooses it.',
   restoreSeeds: 'The inside of `applyDocument`: a text document’s seed records, after its rows.',
   forgetSeeds: 'Called by `deleteFormat`, for `forgetIntakes`’s reason.',
-  // M26 U2 (D-289).
+  // D-289:
   restoreColumnWidths: 'The inside of `applyDocument`: a text document’s column widths, after its rows.',
-  // M64 F5 (D-628).
+  // D-628:
   restoreRows:
     'The inside of `createRule` and `createCategory`: handed what a delete took, they make it again whole — the Undo of a delete on Rules and Categories.',
   forgetColumnWidths: 'Called by `deleteFormat`, for `forgetIntakes`’s reason.',
-  // M26 U4 (D-291).
+  // D-291:
   restoreGraphPlaces: 'The inside of `applyDocument`: a text document’s canvas places, after its rows.',
   forgetGraphPlace: 'Called by `deleteFormat`, for `forgetIntakes`’s reason.',
-  // M26 U6 (D-294).
+  // D-294:
   restoreViewSettings: 'The inside of `applyDocument`: a text document’s view settings, after its rows.',
-  // M29 F3 (D-344).
+  // D-344:
   restoreDocumentCurrency: 'The inside of `applyDocument`: a text document’s currency, after its rows.',
-  // M38 U3 (D-408).
+  // D-408:
   restoreReadings: 'The inside of `applyDocument`: a text document’s readings and reader names, after its rows.',
   forgetViewSettings: 'Called by `deleteFormat`, for `forgetIntakes`’s reason.',
-  // M53 U5 (D-520).
+  // D-520:
   restoreSavedViews: 'The inside of `applyDocument`: a text document’s saved views, after its rows.',
   forgetSavedViews: 'Called by `deleteFormat`, for `forgetIntakes`’s reason.',
-  // M53 U7 (D-521).
+  // D-521:
   restoreDashboardBlocks: 'The inside of `applyDocument`: a text document’s dashboards, after its saved views.',
   forgetDashboardBlocks: 'Called by `deleteFormat`: its dashboard, and every block that reads it.',
-  // M29 U3b (D-334). A derived view is compiled from the declarations, so it
+  // D-334: A derived view is compiled from the declarations, so it
   // is dropped and rebuilt around every change to one; nobody chooses it.
   dropDerivedViews:
     'Called by `adoptFormat`, `reconcileFormats` and `deleteFormat` before a table changes; nobody chooses it.',
   buildDerivedViews:
     'Called by `adoptFormat`, `reconcileFormats` and `deleteFormat` after a table changes; nobody chooses it.',
-  // M47 U5 (D-462). The triggers that mark when a format last changed.
+  // D-462: The triggers that mark when a format last changed.
   keepChangeMarks:
     'Called by `adoptFormat`, `reconcileFormats` and every plugin open, after a table may have changed; nobody chooses it.',
   restoreChangeMarks: 'The inside of `applyDocument`: a text document’s change marks, after its rows.',
@@ -525,67 +525,10 @@ const LEDGER_REPOSITORIES = readdirSync(new URL('data/repositories', import.meta
   .filter((path) => !REPOSITORIES.includes(path))
 
 /**
- * **The ledger's ratchet** (D-251). Counted at M24 U0, and allowed only to fall:
- * a ledger write no tool reaches, and one no screen reaches. `docs/parity.md`
- * names every one of them; these two numbers are what keep a new one from being
- * added by rewriting that file. Tightened at M28 U1 (D-308), when investments
- * left the pack and took nineteen writes with them, and at M28 U5 (D-313), when
- * the statement batch made resolving an account part of writing a statement —
- * the step `import_statement` always took — rather than a screen's own write, and
- * at M28 U6 (D-315), when a conversation got the Transactions and Categories
- * screens' row and category edits (`edit_categories`, `set_excluded_from_totals`,
- * `set_transaction_notes`, `set_card_payers`, `skip_merchants`): thirteen fewer, and
- * one more for the Undo of a filing, which is the screen's own, and at M28 U7
- * (D-319), when a conversation got the Plan screen (`set_plan`, `plan_month`,
- * `set_fixed_expense_roles`, `edit_fixed_expenses`): eleven fewer.
- *
- * **And raised by two at M28 U9 (D-330), one of which was never really
- * reached.** Onboarding's tools went, and `skipAll` went with them — By
- * merchant's write, "reached" by a tool only because onboarding's step machine
- * had a function of the same name, so the count was one lower than the truth.
- * The other is honest: `createInstitution` is the Accounts screen's "other"
- * provider, and `add_institutions` went with the institution step, because
- * reading a statement makes its account (D-313) — which `import_statement` now
- * does too (`new_account`), closing `resolveAccountForImport`. The guide's own
- * progress (`saveGuideProgress`) replaces `removeRecordFor` one for one: a
- * conversation has no screen to walk, so it gets `guide_status` instead.
- *
- * **One fewer at M28 F23**, and only partly: `set_goal_deposit_categories` sets a
- * goal's default holding through `updateGoal`, the Goals editor's write, because
- * reading the bank needs one. The editor's other fields — name, target, date —
- * still have no tool, which `create_goals` says.
- *
- * **One fewer at M30 U6**: `record_holdings_statement` makes the account a
- * broker's statement is for (`createAccount`), as a statement does on the
- * Accounts screen.
- *
- * **Two more without a screen at M30 F3 (D-363), and neither is a half that went
- * missing.** The goal form became one write, `saveGoalAnswer`, which both halves
- * reach (the form and Plan's new goal; `create_goals`). The drawer's feed
- * menu went into it, so the screen now sets a goal's feed and holding *through*
- * that write, and reach stops at the first write it meets: `setGoalFeed` and
- * `updateGoal` read as tool-only because `set_goal_deposit_categories` still
- * calls them by name. The capability has both halves; the count is the rule's.
- *
- * **And back to three at M30 F4**: `ONE_WRITE_FORMS` lets a form's one write carry the
- * writes it calls, so the goal form reaches `setGoalFeed` and `updateGoal` again.
- *
- * **78 at M36 U01**: `record_paychecks` runs `syncPayroll` after a slip as the screens do,
- * so `syncPayrollDeposits` has its tool half. M36 U05 (D-381) took that sync away — a
- * slip's deposits are worked out on read — and `syncPayroll` keeps the debts' half.
- *
- * **77 at M36 F1** (D-391): `set_deduction_types` sets what a deduction type counts as and
- * pays into through `updateDeductionType`, the deduction types screen's write.
- *
- * **74 at M36 F2** (D-392): the same tool makes, removes and reorders a type through
- * `createDeductionType`, `deleteDeductionType` and `reorderDeductionTypes`, the rest of that screen.
- *
- * **65 at M45 U2**: nine writes neither half reached were dead code and went —
- * `confirmTemplate`, `setPaycheckIrregular`, `moveDeposits`, `reorderGoals`, `setBufferBucket`
- * and the import review's four per-row setters.
- *
- * **64 at M64 F72** (D-645): `close_goals` closes and reopens a goal through `setGoalClosed`,
- * and through `closeGoal` when its money was spent, the Goals screen's own two writes.
+ * **The ledger's ratchet** (D-251): a ledger write no tool reaches, and one no
+ * screen reaches, each allowed only to fall. `docs/parity.md` names every one
+ * of them; these two numbers are what keep a new one from being added by
+ * rewriting that file, and the commit that lowers one says why.
  */
 const LEDGER_WITHOUT_A_TOOL = 64
 const LEDGER_WITHOUT_A_SCREEN = 3
@@ -649,13 +592,13 @@ function calls(sources: readonly Source[], name: string): boolean {
 }
 
 /**
- * **Writes that are always taken back** (M29 F2, D-343): the table asked what
+ * **Writes that are always taken back** (D-343): the table asked what
  * it would refuse by writing a row inside a transaction that is rolled back
  * whatever happens. It changes no document, so it is no capability, and what
  * calls it is not a write by calling it.
  */
 // `stageFamily` writes a batch's parents and takes them back, so its children
-// are asked of the table with their parent in place (M66 U6, D-657).
+// are asked of the table with their parent in place (D-657).
 const TAKEN_BACK: ReadonlySet<string> = new Set(['tableRefusals', 'dryRun', 'stageFamily'])
 
 /**
@@ -812,7 +755,7 @@ const ALL_WRITES: ReadonlySet<string> = new Set([...ENGINE_WRITES.keys(), ...LED
 const REACH = reachIndex(ALL_WRITES)
 
 /**
- * **A form that is one write** (M30 F4): the writes inside it are the form's. Reach stops at
+ * **A form that is one write**: the writes inside it are the form's. Reach stops at
  * the first write it meets, and rightly for the open path (`applyParts` is not a screen adding a
  * unit); but the goal form became `saveGoalAnswer` at M30 F3 (D-363), and the feed and the goal's
  * own fields a person sets on it are set *through* that write, by the person, on the screen. A
@@ -837,7 +780,7 @@ const NAMES = new WeakMap<Source, readonly string[]>()
 /**
  * Each name a file mentions, once. Every write asks of every file, and splitting
  * the text again each time was most of this file's sixteen seconds — enough to
- * cross the test budget under a full run's load (M42 F3).
+ * cross the test budget under a full run's load.
  */
 function namesIn(source: Source): readonly string[] {
   let names = NAMES.get(source)
@@ -1139,7 +1082,7 @@ describe('the file itself (M45 U4, D-455)', () => {
 })
 
 /**
- * **Tools that are compositions of others** (M47 U3, D-460): one call for what
+ * **Tools that are compositions of others** (D-460): one call for what
  * was several, writing nothing the tools they compose do not. The engine gains
  * no write by them, so parity (D-227) is met by the screen of the tools they
  * are made of — the sheet — and what is checked is that it stays so: each
@@ -1165,7 +1108,7 @@ describe('compositions (M47 U3, D-460)', () => {
 })
 
 /**
- * **A filter is one question on both sides** (M37 U3, D-476). Reads are not
+ * **A filter is one question on both sides** (D-476). Reads are not
  * counted above, but a filter the screen can hold and a conversation cannot ask
  * — several values of a column, `is not`, `is empty` — is the drift D-227 is
  * about, so it is asked here the way each half asks it: the address the screen

@@ -1,4 +1,4 @@
-/** Many files in one call (M34 U2, D-395): each read as one would be, refused or written as one batch. Split from tools/intake.ts (M67 U9, DUP-27). */
+/** Many files in one call (D-395): each read as one would be, refused or written as one batch. Split from tools/intake.ts (DUP-27). */
 
 import { planBatch, writeBatch, type BatchFile } from '@/data/intake/batchReading.ts'
 import { lineCounts, planWrites } from '@/data/intake/readingPlan.ts'
@@ -14,7 +14,7 @@ import { asItems, documentUnits, itemsFrom, type Loaded, loadFile, withNotesAcro
 import { type Resolved, resolveReading } from './reading.ts'
 import { againWritten, auditText, describePlan, type Plan, planFrom, refusedPlan, removeGoneFrom, unlinkedText } from './readOne.ts'
 
-// --- many files in one call (M34 U2, D-395) ---------------------------------
+// --- many files in one call (D-395) ---------------------------------
 
 /** Files one call reads. A folder of exports, not an archive. */
 const FILES_MAX = 50
@@ -29,7 +29,7 @@ interface Asked {
 /** What the call asked for: one file from the top-level arguments, or each of `files`. */
 export async function askedFrom(args: Args): Promise<readonly Asked[]> {
   const files = args['files']
-  // An item's unit is one the document knows (M38 U4), so it is asked once.
+  // An item's unit is one the document knows, so it is asked once.
   const entries = Array.isArray(files) ? (files as unknown[]) : [args]
   const wantsItems = entries.some((each) => typeof each === 'object' && each !== null && (each as Args)['items'] != null)
   const units = wantsItems ? await documentUnits(requireString(args, 'path')) : []
@@ -73,7 +73,7 @@ export interface Batch {
   readonly order: readonly number[]
   /** What `writeBatch` takes: the files that resolved, in the order given. */
   readonly files: readonly BatchFile[]
-  /** What the engine would see once the lot is written (M34 U3, D-396). */
+  /** What the engine would see once the lot is written (D-396). */
   readonly audits: readonly FormatAudit[]
 }
 
@@ -98,7 +98,7 @@ export function batchOf(document: Document, asked: readonly Asked[]): Batch {
     }
     const declaration = each.format.declaration
     // A file's own notes count too: a link between two notes of one folder is
-    // filled (M38 U4). A folder's items go back to the format its notes are
+    // filled. A folder's items go back to the format its notes are
     // read onto in this call.
     const items = one.loaded.items
     const notesAt = items === undefined ? -1 : asked.findIndex((other, k) => k !== at && other.loaded.items === undefined && other.loaded.fileName === items.source)

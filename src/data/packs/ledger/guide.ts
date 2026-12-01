@@ -1,18 +1,18 @@
 /**
- * **The ledger's guide** — the steps it declares, as a list (M28 U9, S2, D-330).
+ * **The ledger's guide** — the steps it declares, as a list (S2, D-330).
  *
  * The guide is engine code that reads a list (`domain/guide.ts`); the ledger is
  * the first pack to hand it one. Each row names a route, a place on it, what to
  * say and a test the document answers — the tests are `guideRepository.ts`'s,
- * because they read the document. The words are the approved mockup's
- * (`docs/mockups/m28-u9/guide.html`), verbatim.
+ * because they read the document. The words are the approved mockup's,
+ * verbatim.
  *
  * **The six replace onboarding's seven screens** (choice a, B): reading a
  * statement already makes its account (D-313), so the institution and detail
  * screens had nothing left to do, and the checklist's questions became these
  * steps' tests.
  *
- * **By merchant comes before Categories** (M59 U6, D-582, reversing M28 F13):
+ * **By merchant comes before Categories** (D-582, reversing M28 F13):
  * the workflows first — read, then give each shop a category, then make the
  * list yours. M28 F13 put the list first so a shop was not filed into a list
  * nobody had looked at; it asked a new person to edit forty-two names before
@@ -32,7 +32,7 @@ export const LEDGER_GUIDE: readonly GuideStep[] = [
     place: 'home.read',
     // The drop band left Home in M64 U5 (D-616): the place is the statements' button —
     // one door per kind since M64 F16 (D-636) — and a file dropped anywhere in the window
-    // is read as what it is (M64 U12).
+    // is read as what it is.
     title: 'Read statements, paychecks and fund reports',
     body:
       'Press Read bank and card statements or Read paychecks, or drop the files anywhere in the window: card and bank exports, paycheck and fund ' +

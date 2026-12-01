@@ -13,7 +13,7 @@ const READ_FILES = '/read'
 
 /**
  * The statements on Read files, at the foot of the window, while you are
- * somewhere else — M28 F14, `SlipBatchBar`'s bargain (D-311) for this batch.
+ * somewhere else — `SlipBatchBar`'s bargain (D-311) for this batch.
  *
  * 2026-10-04: files were read, more were added, Esc put the guide away,
  * and Read files closed — *"it should be in the bottom bar if its closed,
@@ -33,7 +33,7 @@ export function ReadFilesBar() {
 
   const here = location.pathname === READ_FILES || location.pathname.startsWith(`${READ_FILES}/`)
   if (line === undefined || taken || here) return null
-  // The batch's line in the language now (M60 U4): `batchLine` says when, and these its words.
+  // The batch's line in the language now: `batchLine` says when, and these its words.
   const total = batch.files.length
   const still = batch.files.filter((file) => file.kind === 'reading').length
   const title = line.reading ? t('reading.bar.reading') : t(countKey('reading.bar.filesRead', total), { count: total })
@@ -47,7 +47,7 @@ export function ReadFilesBar() {
         {detail}
       </span>
       <span className="ms-auto flex items-center gap-2">
-        {/* Never filled: the screen it sits under has its own primary (M64 U7, D-619). */}
+        {/* Never filled: the screen it sits under has its own primary (D-619). */}
         <Button variant="secondary" size="sm" onClick={() => navigate(READ_FILES)}>
           {line.reading ? t('reading.bar.goBack') : t('reading.bar.check')}
         </Button>

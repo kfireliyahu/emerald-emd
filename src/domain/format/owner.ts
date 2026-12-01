@@ -65,7 +65,7 @@ export function rowWriteRefusal(format: Format): string | undefined {
 }
 
 /**
- * **The same, for a person on a screen** — M54 F2 (Words name the rule): where
+ * **The same, for a person on a screen** (Words name the rule): where
  * the rows are written, without the tools a conversation writes them with.
  * `on the Debts screen, or with \`create_debts\`` reads *on the Debts screen*;
  * a pack that names only tools reads *in the pack's own screens*.
@@ -123,7 +123,7 @@ export function declarationChangeRefusal(
       return `${whose}, and ${name} is one of its columns, so it stays as the pack declared it. Add a column of your own instead.`
     }
   }
-  // **What the pack's entries are called by is the pack's** (M29 U2, D-332).
+  // **What the pack's entries are called by is the pack's** (D-332).
   // Columns move freely, but a text column moved ahead of the one that names
   // the entries would rename every one of them where it is read back — the
   // pack's links, its pickers, its rows' headings in a text document.

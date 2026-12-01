@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **By merchant's words, in Hebrew** (M60 U4, D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **By merchant's words, in Hebrew** (D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const merchants: Translation<'merchants'> = {
   noDocument: 'יש לפתוח מסמך, או ליצור מסמך חדש, כדי לסווג את מה שבו.',
   header: {
@@ -37,7 +37,7 @@ export const merchants: Translation<'merchants'> = {
     leftOut: '{count} חיובים של {merchant} לא נכללים עוד בסיכומים. בכל התנועות הם נשארים, מחוקים בקו.',
     undoKey: 'גם Ctrl+Z מבטל',
   },
-  /** קידום החיובים של בית עסק: הוצאה קבועה, או תשלום על חוב (M64 F2). */
+  /** קידום החיובים של בית עסק: הוצאה קבועה, או תשלום על חוב. */
   promotion: {
     waiting: { one: 'חיוב אחד ממתין', other: '{count} חיובים ממתינים' },
     span: '{from} ← {to}',

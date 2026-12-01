@@ -19,7 +19,7 @@ import SEEDED_HEBREW from './seededIds.he.json'
 
 /**
  * **A ledger made in Hebrew gets Hebrew category names, and one made before
- * keeps its own** — M60 U6, D-587 (D-583 point 6, D-576).
+ * keeps its own** — D-587 (D-583 point 6, D-576).
  */
 
 const NOW = Date.UTC(2026, 10, 11)

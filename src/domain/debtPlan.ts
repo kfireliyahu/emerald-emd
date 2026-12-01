@@ -1,5 +1,5 @@
 /**
- * The deciding view of a debt (M28 U8, D-325): what goes toward it each month,
+ * The deciding view of a debt (D-325): what goes toward it each month,
  * and what is left in a time you pick. The same shape as `goalPlan.ts`, the other
  * way round.
  *

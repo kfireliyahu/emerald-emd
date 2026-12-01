@@ -1,6 +1,6 @@
 /**
  * Turning raw cells into domain values: amounts into `Money`, dates into
- * `LocalDate`. Pipeline step 7 of docs/f01-card-statement-import.md.
+ * `LocalDate`. Pipeline step 7 of docs/packs/ledger/f01-card-statement-import.md.
  *
  * Everything here is a pure function over a `SheetCell`, and every one of them
  * returns `undefined` rather than throwing or guessing — a cell that cannot be
@@ -41,7 +41,7 @@ export function parseDateCell(cell: SheetCell, order: DateOrder): LocalDate | un
 const CORE_ORDER = { DMY: 'dmy', MDY: 'mdy', YMD: 'ymd' } as const satisfies Record<DateOrder, NumericDateOrder>
 const IMPORTER_ORDER = { dmy: 'DMY', mdy: 'MDY', ymd: 'YMD' } as const satisfies Record<NumericDateOrder, DateOrder>
 
-/** A written date — the one reader the engine uses too (`parseNumericDate`, M45 F1). */
+/** A written date — the one reader the engine uses too (`parseNumericDate`). */
 export function parseDateText(text: string, order: DateOrder): LocalDate | undefined {
   return parseNumericDate(cleanText(text), CORE_ORDER[order])
 }

@@ -1,6 +1,6 @@
 /**
  * The three things a person pastes to talk to this document from an
- * assistant (M26 U7): the line that adds the server to Claude Code, the block
+ * assistant: the line that adds the server to Claude Code, the block
  * a desktop assistant's configuration takes, and the sentence that tells the
  * conversation which file to open.
  *
@@ -9,8 +9,8 @@
  * between calls (`tools/tool.ts`, `PATH_PROP`), so one server serves every
  * document and the path is part of each question rather than of the setup.
  *
- * **The server is the npm package** (M42 U2, D-497), so the command is the one
- * `docs/plugin.md` and the README give: `npx -y emerald-mcp` (M54 F6). It was
+ * **The server is the npm package** (D-497), so the command is the one
+ * `docs/plugin.md` and the README give: `npx -y emerald-mcp`. It was
  * a placeholder path into a source checkout until then. A desktop assistant on
  * Windows starts `npx` through `cmd /c`, as `hosts/claude/README.md` says.
  */

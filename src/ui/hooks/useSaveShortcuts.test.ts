@@ -14,7 +14,7 @@ describe('the save shortcuts', () => {
     expect(saveShortcut(press('s', { meta: true }))).toBe('save')
   })
 
-  // The File menu and the palette show Ctrl+Shift+S as Save as…; it saved in place (M54 U6, D-531).
+  // The File menu and the palette show Ctrl+Shift+S as Save as…; it saved in place (D-531).
   it('saves as on Ctrl/Cmd+Shift+S', () => {
     expect(saveShortcut(press('S', { ctrl: true, shift: true }))).toBe('save-as')
     expect(saveShortcut(press('S', { meta: true, shift: true }))).toBe('save-as')

@@ -15,7 +15,7 @@ import { useT } from '@/i18n/current.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The mapper: a file's columns pointed at a format's keys** — M19 U5
+ * **The mapper: a file's columns pointed at a format's keys**
  * ([D-226](../../../docs/09-decision-log.md)), and since M26 U5 the part of
  * making a **reader** that a person does by hand.
  *
@@ -61,7 +61,7 @@ export function Mapper({
     const cells = preview.map((row) => row[index]).filter((cell): cell is ReadCell => cell !== undefined && cell.kind !== 'empty')
     return cells.length > 0 && cells.every((cell) => cell.kind === 'number' || parseFigure(cell.text) !== undefined)
   })
-  // A row by its number and its first cells, as a person reads a sheet (M54 F4).
+  // A row by its number and its first cells, as a person reads a sheet.
   const headerRows = table.rows.slice(0, 20).map((row, index) => {
     const cells = row.map((cell) => cell.text.trim()).filter((text) => text !== '')
     const said = cells.join(', ')
@@ -74,8 +74,8 @@ export function Mapper({
     }
   })
   // A column holding several of a list is split by what the person states
-  // (M34 U5, D-398), never by a guess — or by what the file joined it with,
-  // when the file held it as a list (a note's frontmatter, M34 U7).
+  // (D-398), never by a guess — or by what the file joined it with,
+  // when the file held it as a list (a note's frontmatter).
   const listKeys = new Set(
     declaration.columns.filter((each) => each.type === 'enums' || each.type === 'links').map((each) => each.name),
   )
@@ -244,7 +244,7 @@ export function Fixed({
               onPick={(id) => set(key, id)}
             />
           ) : (
-            // A placeholder never looks like an answer (M54 F4): the currency
+            // A placeholder never looks like an answer: the currency
             // the cells or the document say is a value, here to confirm.
             <input
               className={`${FIELD} w-28`}
@@ -264,7 +264,7 @@ export function Fixed({
  * The rows of the format a link points at, labelled by something a person can
  * recognise.
  *
- * **`labelColumn` is where that rule lives now** (M22 U1). It was written here
+ * **`labelColumn` is where that rule lives now**. It was written here
  * first and copied twice, and the copies were the reason a link read back as a
  * uuid everywhere a person was not choosing one from a list. The rule itself is
  * unchanged, including the half worth keeping: **a declaration has no display
@@ -293,7 +293,7 @@ const ROLE =
   'hover:border-hairline-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
 
 /**
- * **A key as a person reads it** (M54 F4, *Words name the rule*): a column by
+ * **A key as a person reads it** (*Words name the rule*): a column by
  * its label, and a money column's currency or a quantity's unit as "currency of
  * amount" — never `amount_currency`. Only the words: the key stays the key in
  * the reading and every tool.
@@ -328,7 +328,7 @@ function LinkQuestion({ title }: { title: string | undefined }) {
 
 /**
  * The row every read row belongs to: an autocomplete, since a format can hold
- * two hundred of them (*Choices are ChoiceField*, M54 U3). What is typed only
+ * two hundred of them (*Choices are ChoiceField*). What is typed only
  * narrows the list; leaving the field puts back the row that is chosen.
  */
 function RowChoice({

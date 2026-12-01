@@ -1,5 +1,5 @@
 /**
- * A row of a declared format while it is being typed — M20 U1 (D-227).
+ * A row of a declared format while it is being typed (D-227).
  *
  * **Every field is the text it was typed as**, which is the same choice
  * `draft.ts` made for a declaration being written and for the same reason: a
@@ -111,7 +111,7 @@ function fieldText(column: ColumnDeclaration, value: ReturnType<typeof readValue
   if (typeof value === 'boolean') return value ? 'true' : 'false'
   if (typeof value === 'number') return String(value)
   if (typeof value === 'string') return value
-  // A list's ids, as the JSON list a form keeps them in (M27 U2, D-300).
+  // A list's ids, as the JSON list a form keeps them in (D-300).
   if (isList(value)) return draftOfMembers(value)
   if ('minor' in value) return toDecimalString(value)
   // A quantity's figure and its unit are two fields, and this is the figure.
@@ -128,8 +128,8 @@ function fieldText(column: ColumnDeclaration, value: ReturnType<typeof readValue
  * takes anything back out**.
  *
  * `blankDraft` carries a currency and a unit forward so nobody types `ILS`
- * thirty times, and that carry has a sharp edge: `coerceMoney` and
- * `coerceQuantity` both treat *one half given and the other blank* as a
+ * thirty times, and that carry has a sharp edge: a money column and
+ * a quantity column both treat *one half given and the other blank* as a
  * mistake, which it is when a caller wrote it. **A companion the form filled in
  * for you is not something you wrote.** Left alone, carrying `ILS` into a new
  * row would make an optional money column refuse until a price was typed —
@@ -137,7 +137,7 @@ function fieldText(column: ColumnDeclaration, value: ReturnType<typeof readValue
  * is for.
  *
  * So: a companion is offered only when the figure beside it is. Nothing else is
- * touched but a date typed as a one-day word, given `today` (M55 U5), and in
+ * touched but a date typed as a one-day word, given `today`, and in
  * particular nothing is trimmed, normalised or guessed — what goes to the
  * engine is what is in the fields.
  */
@@ -149,10 +149,10 @@ export function offeredOf(
   const offered: Record<string, string | readonly string[]> = {}
   for (const column of format.columns) {
     const typed = draft[column.name] ?? ''
-    // **A date typed as a word is the day it names** (M55 U5, D-545), given
+    // **A date typed as a word is the day it names** (D-545), given
     // today: `tomorrow` in a cell or on the form is offered as its date.
     const value = column.type === 'date' && today !== undefined ? (dayOfWord(typed, today) ?? typed) : typed
-    // A list is offered as one (M27 U2, D-300): the members a form picked, or
+    // A list is offered as one (D-300): the members a form picked, or
     // the one name typed or pasted into it, which resolves like any other.
     offered[column.name] = isListType(column.type) ? (membersOfDraft(value) ?? value) : value
     const companion = companionKeyOf(column)
@@ -213,8 +213,8 @@ export function isEmpty(draft: Readonly<Record<string, string | readonly string[
 }
 
 /**
- * A `links` field's text — the JSON list of the ids it holds, `""` for none
- * (M27 U2, D-300). A list rather than names joined by a comma, because a name
+ * A `links` field's text — the JSON list of the ids it holds, `""` for none (D-300).
+ * A list rather than names joined by a comma, because a name
  * may hold one; the field draws the members by name.
  */
 export function draftOfMembers(ids: readonly string[]): string {

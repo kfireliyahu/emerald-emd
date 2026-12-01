@@ -6,7 +6,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import type { FormatPlace } from '@/ui/nav.ts'
 
 /**
- * The declared formats, as places in the rail — M20 U1 (D-227).
+ * The declared formats, as places in the rail (D-227).
  *
  * **A format's name is a place, which is the line the milestone is drawn on.**
  * `nav.ts` is a static list and has to stay one: it is the navigation *as data*,

@@ -1,5 +1,5 @@
 /**
- * The two CSVs docs/f10 asks for: the ledger as filtered, and the monthly
+ * The two CSVs docs/packs/ledger/f10 asks for: the ledger as filtered, and the monthly
  * summary table.
  *
  * **Why only these two.** D-116 cut rule-set and mapping export because neither
@@ -56,7 +56,7 @@ const TRANSACTION_HEADER = [
 /**
  * The ledger, exactly as the filters leave it, with categories resolved.
  *
- * Both dates, because docs/05 is emphatic that they are not interchangeable and
+ * Both dates, because docs/packs/ledger/05 is emphatic that they are not interchangeable and
  * a card statement proves it — every row of a Max file is charged on the same
  * day. A spreadsheet that had only one of them could not reproduce a figure the
  * app shows.
@@ -102,7 +102,7 @@ const MONTH_HEADER = [
 /**
  * The monthly summary table, oldest first.
  *
- * `saved` sits beside the balance rather than inside it, which is docs/05's
+ * `saved` sits beside the balance rather than inside it, which is docs/packs/ledger/05's
  * rule that saving is not spending — and the column order here is the table's
  * own, so the file and the screen say the same thing in the same order.
  *

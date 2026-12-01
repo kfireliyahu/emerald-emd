@@ -7,7 +7,7 @@ import type { TourDeclare } from './declare.ts'
 import { scenesOf, type Speaker, type Tour, type TourAction, type TourStep, type TourWrite } from './steps.ts'
 
 /**
- * **A tour is rows** (M33 U3, D-413): the declared `tour` and `tour_step`
+ * **A tour is rows** (D-413): the declared `tour` and `tour_step`
  * formats of `tours.emd`, read through the engine like any document. The
  * formats are `fixtures/synthetic/demo/tour.format.md` and
  * `tour_step.format.md`, rows and all; `scripts/make-demo-document.mjs` puts
@@ -99,9 +99,9 @@ function stepOf(cells: Readonly<Record<string, StoredValue>>): TourStep {
 }
 
 /**
- * A `write` step's value (M33 F5): `{"format": …, "rows": [...]}`, what
+ * A `write` step's value: `{"format": …, "rows": [...]}`, what
  * `record_format_rows` is handed — or `{"declare": {"format": …, …}}`, a format
- * as `declare_format` and `extend_format` are handed one (M33 U7). Refused here when it is not that shape, so a
+ * as `declare_format` and `extend_format` are handed one. Refused here when it is not that shape, so a
  * tour that cannot write never starts; whether the engine takes the rows is
  * the write's own answer, when it plays.
  */
@@ -113,7 +113,7 @@ function writeOf(value: string | undefined): TourWrite {
     throw new Error(`A write step's value is not JSON: ${value ?? '(empty)'}`)
   }
   const { format, rows, declare } = (parsed ?? {}) as { format?: unknown; rows?: unknown; declare?: unknown }
-  // A format made or added to (M33 U7): whether the engine takes it is the
+  // A format made or added to: whether the engine takes it is the
   // write's own answer, when it plays, as a batch's is.
   if (typeof declare === 'object' && declare !== null && typeof (declare as { format?: unknown }).format === 'string') {
     return { declare: declare as TourDeclare }

@@ -1,5 +1,5 @@
 /**
- * **What a row in another document holds now** (M47 U4, D-461) — the half of
+ * **What a row in another document holds now** (D-461) — the half of
  * an `elsewhere` column that has to reach the disk, so it is the plugin's.
  *
  * Each document named is opened once, read-only, and closed; each row is found

@@ -17,7 +17,7 @@ export interface JustDeleted {
 export const UNDO_FOR_MS = 10_000
 
 /**
- * **The rows a screen just deleted, newest last** (M64 U13, D-625, after D-617):
+ * **The rows a screen just deleted, newest last** (D-625, after D-617):
  * kept outside any one route, because deleting the last entry a filter holds
  * goes back to the table — another route, a component drawn afresh — and its
  * Undo must still be there. A stack, so a second delete never makes the first

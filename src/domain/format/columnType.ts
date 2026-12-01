@@ -1,5 +1,5 @@
 /**
- * **One object per column type** (M67 U10, D-667): what each of the eighteen
+ * **One object per column type** (D-667): what each of the eighteen
  * compiles to in its format's table, what it takes from a caller and how it
  * refuses, what a stored cell reads back as, and what an export writes for it.
  *
@@ -122,7 +122,7 @@ function plainRead(column: ColumnDeclaration, row: StoredRow): string | number |
   return typeof cell === 'string' || typeof cell === 'number' ? cell : undefined
 }
 
-/** An empty list is nothing to print, like an empty link (M27 U2, D-300). */
+/** An empty list is nothing to print, like an empty link (D-300). */
 function listRead(column: ColumnDeclaration, row: StoredRow): ReadValue {
   const ids = idsIn(row.cells[column.name])
   return ids.length === 0 ? undefined : ids
@@ -144,7 +144,7 @@ function listExported(column: ColumnDeclaration, row: StoredRow): JsonValue | un
   return members.length === 0 ? undefined : members
 }
 
-/** The ids a link cell holds — one, several (M27 U2, D-300), or none. */
+/** The ids a link cell holds — one, several (D-300), or none. */
 export function idsIn(cell: StoredValue | undefined): readonly string[] {
   if (typeof cell === 'string') return cell === '' ? [] : [cell]
   if (cell === null || cell === undefined || typeof cell === 'number') return []
@@ -224,8 +224,7 @@ function parseMonth(text: string): string | undefined {
 const INSTANT_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})$/
 
 /**
- * A moment, as the one spelling the column stores — UTC, to the millisecond
- * (M24 U6, D-257).
+ * A moment, as the one spelling the column stores — UTC, to the millisecond (D-257).
  *
  * **Its offset or its refusal.** `2026-09-23T14:05` is a different moment in
  * Tel Aviv and in London, and a column of instants that guessed would be a
@@ -359,7 +358,7 @@ const moneyType: ColumnTypeBehaviour = {
           `${column.name}: 12.90 — and its currency as ${names.currency}.`,
       )
     }
-    // The code, from the picker or typed (M29 F3, D-344); a sign such as `$` is
+    // The code, from the picker or typed (D-344); a sign such as `$` is
     // refused by naming the codes it could be.
     const parsed = typeof currency === 'string' && !isBlank(currency) ? parseCurrency(currency) : undefined
     if (parsed === undefined || !parsed.ok) {
@@ -412,8 +411,8 @@ const link: ColumnTypeBehaviour = {
   },
   storage: () => 'TEXT',
   coerce: filled((column, offered) => {
-    // **A string and nothing else** (U4b, D-224). Whether it is a row's id,
-    // or a row's name under a unique naming column (M24 U5, D-256), is a
+    // **A string and nothing else** (D-224). Whether it is a row's id,
+    // or a row's name under a unique naming column (D-256), is a
     // question about the *document*, and this file has none — `linksByName`
     // swaps a name for its id and `missingTargets` refuses what is left, and
     // the repository runs both before a write. Two refusals rather than one
@@ -433,7 +432,7 @@ const link: ColumnTypeBehaviour = {
 }
 
 /**
- * A figure and the unit it is in, as two cells (U4c, D-225). **The figure keeps
+ * A figure and the unit it is in, as two cells (D-225). **The figure keeps
  * the declared name and the unit sits beside it**: money renames its figure to
  * `_minor` because minor units are not what the declaration called for; a
  * quantity's amount is the amount.
@@ -495,7 +494,7 @@ const quantity: ColumnTypeBehaviour = {
     return ok({ [names.amount]: amount, [names.unit]: symbol })
   },
   read: (column, row) => {
-    // **Both cells or nothing** (U4c, D-225). Half a quantity is a figure whose
+    // **Both cells or nothing** (D-225). Half a quantity is a figure whose
     // unit is missing, and a caller handed the figure alone would print it
     // beside whatever unit it assumed — the factor-of-a-thousand this type
     // exists to prevent.
@@ -512,7 +511,7 @@ const quantity: ColumnTypeBehaviour = {
 }
 
 /**
- * The integer the ledger's `_micro` columns always were (M24 U6, D-257): the
+ * The integer the ledger's `_micro` columns always were (D-257): the
  * figure times ten to its scale, so its bounds compare as that integer too.
  */
 const decimal: ColumnTypeBehaviour = {
@@ -523,7 +522,7 @@ const decimal: ColumnTypeBehaviour = {
   }),
   coerce: filled((column, offered) => {
     // As text or as a number, and never through a float on the way in: the
-    // digits are split at the point by `decimal.ts` (M24 U6, D-257).
+    // digits are split at the point by `decimal.ts` (D-257).
     if (typeof offered !== 'string' && typeof offered !== 'number') {
       return err(`${column.name} is a decimal, and was given ${describeOffered(offered)}.`)
     }
@@ -554,7 +553,7 @@ const decimal: ColumnTypeBehaviour = {
   },
 }
 
-/** `YYYY-MM` (M24 U6, D-257): the period a salary is paid for. */
+/** `YYYY-MM` (D-257): the period a salary is paid for. */
 const month: ColumnTypeBehaviour = {
   // The GLOB holds the shape and the first digit of the month; `coerce` refuses
   // a thirteenth month with the column named.
@@ -587,7 +586,7 @@ const instant: ColumnTypeBehaviour = {
 }
 
 /**
- * Several rows of another format, in order (M27 U2, D-300) — a table of its own
+ * Several rows of another format, in order (D-300) — a table of its own
  * and no column of this one. **Never a string split on a separator**: a name may
  * hold a comma, and the list is the caller's to say. The same row named twice
  * is refused rather than kept once, because a caller who sent it twice meant
@@ -618,8 +617,8 @@ const links: ColumnTypeBehaviour = {
 }
 
 /**
- * Millionths of the whole (M29 U3, D-333), taken as a person types it — `87`,
- * `"87%"` or `0.87` are all 87% (M29 F3, D-344) — without a float on the way in.
+ * Millionths of the whole (D-333), taken as a person types it — `87`,
+ * `"87%"` or `0.87` are all 87% (D-344) — without a float on the way in.
  * A bound is the percent figure, always.
  */
 const percent: ColumnTypeBehaviour = {
@@ -656,7 +655,7 @@ const percent: ColumnTypeBehaviour = {
   },
 }
 
-/** `HH:MM` in twenty-four hours (M29 U4, D-335). */
+/** `HH:MM` in twenty-four hours (D-335). */
 const time: ColumnTypeBehaviour = {
   // The GLOB holds the shape and the comparison the hour, so `24:00` and
   // `25:61` never reach a row.
@@ -676,7 +675,7 @@ const time: ColumnTypeBehaviour = {
 }
 
 /**
- * Several members of its list (M34 U5, D-398), a table of its own whose `CHECK`
+ * Several members of its list (D-398), a table of its own whose `CHECK`
  * is on the member table. Each matched case-insensitively and stored as the
  * declaration spells it; **one outside the list is refused by name**.
  */
@@ -709,7 +708,7 @@ const enums: ColumnTypeBehaviour = {
 }
 
 /**
- * A row in another document, `<path>.emd <name>` (M47 U4, D-461). **The shape,
+ * A row in another document, `<path>.emd <name>` (D-461). **The shape,
  * never the reach**: whether the other file is there is a read's question, and a
  * row in a document that is not there is still written.
  */
@@ -730,7 +729,7 @@ const elsewhere: ColumnTypeBehaviour = {
 }
 
 /**
- * A file on this computer (M37 U6): **where, never whether** — a file that has
+ * A file on this computer: **where, never whether** — a file that has
  * gone reads *missing* and never stops a write. Not empty, and nothing more.
  */
 const file: ColumnTypeBehaviour = {

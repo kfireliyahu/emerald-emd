@@ -209,7 +209,7 @@ describe('a link found by a date', () => {
 })
 
 /**
- * **Applied to the rows already there** (M29 F11, D-353). Days entered before
+ * **Applied to the rows already there** (D-353). Days entered before
  * the rule was set stay empty until asked: the dry run says who gets a slip and
  * who cannot, and the commit writes only the ones it can place.
  */

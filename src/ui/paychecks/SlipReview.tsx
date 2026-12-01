@@ -49,7 +49,7 @@ import { ReviewFrame } from '@/ui/documents/ReviewFrame.tsx'
  * button, so "nothing is written without a human action" is kept by there being
  * no other way through.
  *
- * **And every figure on it is a field** (M16 U11, D-205). The template is a
+ * **And every figure on it is a field** (D-205). The template is a
  * proposer — a stored one executes somebody's proposal from months ago, a
  * derived one executes a local model's — so the last word sits here rather than
  * in the reader. Both equations are re-run over whatever was typed, so the strip
@@ -98,7 +98,7 @@ export function SlipReview({
   /** The user saying what a row is. Kept against the format on accept (D-145). */
   onNameRow: (field: string, deductionTypeId: string) => void
   /**
-   * A figure typed over — the reading as it now stands, restated (M16 U11).
+   * A figure typed over — the reading as it now stands, restated.
    *
    * The edit goes into the reading rather than beside it, for D-205's reason:
    * an overlay would be two versions of every figure with one of them reaching
@@ -212,7 +212,7 @@ export function SlipReview({
  * the equations are over all three at once, so a failure says nothing about
  * which of them moved. What changes is the claim made about all three.
  *
- * **All three are drawn whether or not the slip printed them** (M16 U11), and
+ * **All three are drawn whether or not the slip printed them**, and
  * each is a field. A blank one is the honest drawing of "nothing was read as
  * the gross" *and* the place to correct it, and the second equation goes from
  * absent to running the moment a total is typed in — which is the whole of what

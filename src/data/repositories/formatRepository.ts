@@ -63,7 +63,7 @@ import {
 import { inTransaction, query } from '../db/database.ts'
 
 /**
- * A stored filter read back: the column, and what follows `is` (M36 U04). A
+ * A stored filter read back: the column, and what follows `is`. A
  * cell that does not read as one — written by hand, or by nothing this build
  * knows — is D-260's one member, as every stored filter before 19 was.
  */
@@ -84,7 +84,7 @@ import { Format } from '@/domain/format/format.ts'
 
 /**
  * Every format in the document, in the order they were created — each built
- * here, where it is read in (M67 U21, D-667); `.declaration` is the plain form.
+ * here, where it is read in (D-667); `.declaration` is the plain form.
  */
 export function listFormats(db: Database): readonly Format[] {
   return readFormats(db).readable.map((declaration) => Format.of(declaration))
@@ -93,7 +93,7 @@ export function listFormats(db: Database): readonly Format[] {
 /**
  * Every declaration in the plain form, as `listFormats` reads them: what the
  * app's screens hold and hand on as props, building the `Format` where they
- * read one (M67 U21).
+ * read one.
  */
 export function listDeclarations(db: Database): readonly FormatDeclaration[] {
   return readFormats(db).readable
@@ -186,8 +186,8 @@ export function saveFormat(db: Database, declaration: FormatDeclaration, now: nu
     })
 
     // Folded on read and never stored, exactly as an identity is — so this is a
-    // row and nothing else happens, no DDL and no plan (U4b, D-224).
-    // A filter (U8, D-260) and the order a latest picks by (M25 E3, D-272).
+    // row and nothing else happens, no DDL and no plan (D-224).
+    // A filter (D-260) and the order a latest picks by (M25 E3, D-272).
     declaration.aggregates.forEach((each, position) => {
       db.run(
         `INSERT INTO format_aggregate
@@ -198,7 +198,7 @@ export function saveFormat(db: Database, declaration: FormatDeclaration, now: nu
           each.name,
           each.kind,
           each.over.format,
-          // Every row of the source is the empty column (M34 U4, D-397): the
+          // Every row of the source is the empty column (D-397): the
           // column is NOT NULL, and no link is ever called nothing.
           each.over.column ?? '',
           each.expression,
@@ -211,7 +211,7 @@ export function saveFormat(db: Database, declaration: FormatDeclaration, now: nu
         db.run(
           'UPDATE format_aggregate SET where_column = ?, where_member = ? WHERE format_name = ? AND name = ?',
           // What follows `is` — `true`, `not TRANSFER`, `one of TAX, HEALTH`,
-          // `empty` — so D-260's one member reads back as it always did (M36 U04).
+          // `empty` — so D-260's one member reads back as it always did.
           [each.where.column, filterPredicate(each.where), declaration.name, each.name],
         )
       }
@@ -299,7 +299,7 @@ export function planFor(
   db: Database,
   declaration: FormatDeclaration,
   renames: ReadonlyMap<string, string> = new Map(),
-  /** Columns the owning pack vouches may be rebuilt over what they hold (M36 U09). */
+  /** Columns the owning pack vouches may be rebuilt over what they hold. */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
   return planReconcile(Format.of(declaration), readFormat(db, declaration.name)?.declaration, observe(db, declaration, renames), renames, vouched)
@@ -317,11 +317,11 @@ export function adoptFormat(
   db: Database,
   declaration: FormatDeclaration,
   now: number,
-  /** New name to old, for a column renamed rather than replaced (M26 U3). */
+  /** New name to old, for a column renamed rather than replaced. */
   renames: ReadonlyMap<string, string> = new Map(),
   /**
    * Columns the pack owning `declaration` vouches may be rebuilt over what they
-   * hold — dropped with data, or an enum re-listed (M36 U09). Only a pack's
+   * hold — dropped with data, or an enum re-listed. Only a pack's
    * install passes any, and the reconciler ignores them on a person's format.
    */
   vouched: ReadonlySet<string> = new Set(),
@@ -343,11 +343,11 @@ export function adoptFormat(
 }
 
 /**
- * **What knew a rollup by its name** (M53 F3): a dashboard's chart blocks. A
+ * **What knew a rollup by its name**: a dashboard's chart blocks. A
  * rollup renamed — `renames` holds rollups as well as columns, new name to old,
  * and a name is never both (`declarationProblems`) — takes its blocks with it;
  * one the declaration no longer has takes them away, as a deleted saved view's
- * go (M53 U7). A block that cannot follow (its new name is a block there
+ * go. A block that cannot follow (its new name is a block there
  * already) stays, and says on the dashboard that its rollup is gone.
  */
 function followRollups(
@@ -372,8 +372,8 @@ function followRollups(
 }
 
 /**
- * **What else knew a renamed column by its name** (M26 U3): its width on the
- * sheet, its input on the entry page (U6), and the keys an earlier reading of
+ * **What else knew a renamed column by its name**: its width on the
+ * sheet, its input on the entry page, and the keys an earlier reading of
  * a file filled, so the record of which file column wrote it still names a
  * column the format has.
  */
@@ -386,7 +386,7 @@ function followRenames(db: Database, before: FormatDeclaration, plan: ReconcileP
       'UPDATE OR REPLACE format_column_view SET column_name = ? WHERE format_name = ? AND column_name = ?',
       [step.column, before.name, step.from],
     )
-    // And its input on the entry page (M26 U6).
+    // And its input on the entry page.
     db.run(
       'UPDATE OR REPLACE format_view_column SET column_name = ? WHERE format_name = ? AND column_name = ?',
       [step.column, before.name, step.from],
@@ -447,7 +447,7 @@ export function pendingPlans(db: Database): readonly ReconcilePlan[] {
 
 /** Forget a declaration and drop its table. The caller has already asked. */
 /**
- * Every format whose link column points at this one (U4b, D-224).
+ * Every format whose link column points at this one (D-224).
  *
  * **Nothing is auto-deleted and nothing cascades**, so this is what a delete has
  * to be checked against: dropping `ingredient` while `recipe_line.ingredient`
@@ -486,7 +486,7 @@ export function deleteFormat(db: Database, name: string): void {
     db.run('DELETE FROM format_rollup WHERE format_name = ?', [name])
     db.run('DELETE FROM format_rule_set WHERE format_name = ?', [name])
     db.run('DELETE FROM format_derived WHERE format_name = ?', [name])
-    // The record of which file wrote which rows goes with the rows (U5, D-226).
+    // The record of which file wrote which rows goes with the rows (D-226).
     // There is no foreign key to do it — this app never runs
     // `PRAGMA foreign_keys = ON` (D-067) — so what would be left is provenance
     // pointing at ids in a table that no longer exists.
@@ -526,7 +526,7 @@ export function observe(
   const table = tableNameFor(declaration)
   const exists = db.exec("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", [table])
   if (exists.length === 0) return undefined
-  // What every column was made or added with, verbatim (M29 F2, D-343).
+  // What every column was made or added with, verbatim (D-343).
   const made = exists[0]?.values[0]?.[0]
   const sql = typeof made === 'string' ? made : undefined
 
@@ -580,8 +580,8 @@ export function observe(
     )
   }
 
-  // What an enum column holds (M36 U09): what a re-listed enum, or a text made
-  // one, is checked against (M38 U6) — under its old name, when it is renamed too.
+  // What an enum column holds: what a re-listed enum, or a text made
+  // one, is checked against — under its old name, when it is renamed too.
   const enums = new Set(
     declaration.columns
       .filter((each) => each.type === 'enum')
@@ -607,7 +607,7 @@ export function observe(
     unique: unique.has(String(row['name'] ?? '')),
   }))
 
-  // The member tables of its `links` columns (M27 U2, D-300), found by the
+  // The member tables of its `links` columns (D-300), found by the
   // name the reconciler gives them — `<table>__<column>` — with what each holds.
   const members: Record<string, number> = {}
   for (const row of query(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, ?) = ?", [
@@ -647,7 +647,7 @@ export function rowsBreaking(
 
 /**
  * The rows that hold something in any of these stored columns, by id — and,
- * given `listed`, something not on that list (M38 U6, D-412). What a refusal to
+ * given `listed`, something not on that list (D-412). What a refusal to
  * drop a column or re-list one names, so the rows can be changed first.
  */
 export function rowsHolding(
@@ -757,7 +757,7 @@ export function buildDerivedViews(db: Database): void {
 }
 
 /**
- * **The triggers that keep each format's mark** (M47 U5, D-462): made where a
+ * **The triggers that keep each format's mark** (D-462): made where a
  * table lacks them, dropped where they name a table that is gone or a format
  * that no longer has it. Idempotent, and one read of `sqlite_master` when
  * nothing is missing — it runs on every open and every adopt.
@@ -783,7 +783,7 @@ export function keepChangeMarks(db: Database): void {
 }
 
 /**
- * **When each format last changed** (M47 U5, D-462), in epoch milliseconds: a
+ * **When each format last changed** (D-462), in epoch milliseconds: a
  * row added, changed or removed, or its declaration. A format with no mark —
  * a text document written before there were marks — is absent rather than
  * dated by the moment it was read.
@@ -821,7 +821,7 @@ interface ReadFormats {
 
 function readFormats(db: Database, only?: string): ReadFormats {
   // One format's rows, when one is asked for: each declaration reads on its
-  // own, and a write that resolves its format per call (M25 U3) must not parse
+  // own, and a write that resolves its format per call must not parse
   // thirty-four of them to find one.
   const scope = only === undefined ? '' : 'WHERE format_name = ? '
   const scoped = only === undefined ? [] : [only]

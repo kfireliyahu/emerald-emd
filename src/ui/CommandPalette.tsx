@@ -51,7 +51,7 @@ import {
  * - **The keyboard is the whole point.** Type to filter, arrows to move, Enter
  *   to run, Escape to leave, and focus goes back where it came from.
  *
- * **And it finds entries** (M37 U2c, D-475 3B): after the places and commands,
+ * **And it finds entries** (D-475 3B): after the places and commands,
  * so *Save* is never buried, every entry that holds what was typed — the rows
  * `search_document` finds (`paletteEntries.ts`) — names first, four a format,
  * and *n more in X* opening that format's list holding the search. Choosing one
@@ -110,7 +110,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
       open
         ? filterCommands(
             buildCommands({
-              // The screen already showing is not a step to go back over (M31 U9),
+              // The screen already showing is not a step to go back over,
               // which is what a `Link` to it does too.
               go: (to) => navigate(to, { replace: `#${to}` === window.location.hash }),
               importStatement: onImportStatement,
@@ -188,7 +188,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
       run(items[selected])
       return
     }
-    // **Tab stays in the dialog** (M54 F5, aria-modal): its one stop is the
+    // **Tab stays in the dialog** (aria-modal): its one stop is the
     // field, and the results are reached by the arrows, never by Tab — so the
     // row Enter runs is always the one marked.
     if (event.key === 'Tab') {
@@ -201,7 +201,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
     <div
       // The scrim closes on a click, which is what every palette does and what
       // a person tries first when they opened it by accident. Closing, it and
-      // the palette fade out (M39, src/ui/motion/closing.ts).
+      // the palette fade out (src/ui/motion/closing.ts).
       data-motion-close
       className="fixed inset-0 z-50 flex items-start justify-center bg-background/70 px-6 pt-[12vh]"
       onMouseDown={(event) => {
@@ -224,7 +224,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
           }}
           placeholder={db === undefined ? t('palette.placeholderNoDocument') : t('palette.placeholder')}
           aria-label={t('palette.search')}
-          // The ARIA combobox (M54 F5): the field keeps focus, and the row the
+          // The ARIA combobox: the field keeps focus, and the row the
           // arrows mark is its active descendant.
           role="combobox"
           aria-expanded="true"
@@ -236,10 +236,10 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
 
         <div ref={list} className="min-h-0 flex-1 overflow-y-auto py-1">
           {/* The list holds its groups of options and nothing else; what it says
-              when it holds none is beside it (M54 F5). */}
+              when it holds none is beside it. */}
           <div id="command-list" role="listbox" aria-label={t('palette.results')}>
             {segmentsOf(items).map((segment, at) => (
-              // **A listbox owns options, or groups of them** (M54 F5): each
+              // **A listbox owns options, or groups of them**: each
               // heading names its group, and is not an item of the list itself.
               <div key={`${String(at)} ${segment.key}`} role="group" aria-labelledby={`command-group-${String(at)}`}>
                 <p id={`command-group-${String(at)}`} aria-hidden className="flex items-baseline gap-2 px-4 pt-3 pb-1">
@@ -306,7 +306,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
 }
 
 /**
- * **The way in that needs no knowledge** (M46 U1, D-458): the palette, behind a
+ * **The way in that needs no knowledge** (D-458): the palette, behind a
  * button in the title bar beside Back and Forward — on every route, in the shell
  * and in a browser tab, at any width, because the arrows' corner is the one
  * place the title bar never gives up to a long document name.
@@ -362,7 +362,7 @@ interface Segment {
   readonly members: readonly { readonly item: Item; readonly index: number }[]
 }
 
-/** A command group's heading in the language now (M60 U5, D-590); the group itself stays its English name. */
+/** A command group's heading in the language now (D-590); the group itself stays its English name. */
 const GROUP_WORD: Readonly<Record<CommandGroup, MessageKey>> = {
   'Go to': 'palette.groups.goTo',
   Do: 'palette.groups.do',
@@ -400,7 +400,7 @@ interface RowPlace {
 
 /**
  * What every row is: an option of the list, never a Tab stop of its own, and
- * pressed with the pointer it leaves the focus in the field (M54 F5).
+ * pressed with the pointer it leaves the focus in the field.
  */
 function optionProps(index: number, selected: boolean, onHover: () => void, onPick: () => void) {
   return {
@@ -519,7 +519,7 @@ function Row({
         selected ? 'bg-accent-soft text-ink' : 'text-ink-secondary'
       }`}
     >
-      {/* The leading slot every row keeps, so a label lines up with an entry's name (M64 F49). */}
+      {/* The leading slot every row keeps, so a label lines up with an entry's name. */}
       <span className="inline-flex w-4 flex-none justify-center self-center">
         {command.glyph !== undefined && <ActionGlyph name={command.glyph} size={14} />}
       </span>

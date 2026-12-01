@@ -134,7 +134,7 @@ write('typed-cells.xlsx', [['עסקאות', rows]])
 
 // --- Installments and foreign currency -------------------------------------
 //
-// The shape neither real export happened to contain (docs/f01) and the one that
+// The shape neither real export happened to contain (docs/packs/ledger/f01) and the one that
 // makes the "original amount" column ambiguous: on an installment row a Cal
 // file puts the **whole purchase** in `סכום עסקה` and the slice in `סכום חיוב`,
 // which reads exactly like a foreign row unless the currency is consulted.
@@ -182,7 +182,7 @@ write('installments.xlsx', [
   ['תשלומים ממוספרים', numberedRows],
 ])
 
-// --- Two cards in one export (M59 U2, D-578) --------------------------------
+// --- Two cards in one export (D-578) --------------------------------
 //
 // A card export can hold every card of an account, and it does it in one of two
 // shapes: each card a section of one sheet — a line naming the card, its header,

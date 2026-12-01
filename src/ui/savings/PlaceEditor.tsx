@@ -127,7 +127,7 @@ export function PlaceEditor({
             />
           </EditorField>
 
-          {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it (M64 F47). */}
+          {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it. */}
           <EditorField label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : PLACE_KIND_HEBREW[draft.kind]}>
             <ValueChoice
               className={SELECT}
@@ -160,7 +160,7 @@ export function PlaceEditor({
             }
           >
             {initial.accountId === undefined ? (
-              // A place that names none yet may make the account it is (M31 U6). One
+              // A place that names none yet may make the account it is. One
               // that names one offers only that one, so there is nothing to make.
               <SelectOrNew
                 aria-label={t('wealth.placeForm.accountLabel')}

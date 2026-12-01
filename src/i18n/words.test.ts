@@ -3,7 +3,7 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * **A translated screen's words go through the layer** — M60 U4 (D-589), the
+ * **A translated screen's words go through the layer** (D-589), the
  * `rule` row *A translated screen's words are the catalogue's*.
  *
  * Every file of a screen in the translated set draws its words with `t()`
@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest'
  * name, a code compared against), goes in `ALLOWED` with why.
  */
 
-/** M60 U4: Home with its Year tab and Getting started line, Read files and the import screen, Transactions with its pane and menus, By merchant. */
+/** Home with its Year tab and Getting started line, Read files and the import screen, Transactions with its pane and menus, By merchant. */
 const U4 = [
   'src/ui/screens/Home.tsx',
   'src/ui/screens/Year.tsx',
@@ -51,7 +51,7 @@ const U4 = [
 ]
 
 /**
- * M60 U5: Categories and its rules, Plan with the 50 / 30 / 20 proposal and its cushion, Settings,
+ * Categories and its rules, Plan with the 50 / 30 / 20 proposal and its cushion, Settings,
  * the guide, the rail and the title bar, the app's dialogs and notices, the command palette and the
  * shared components (D-590; folded in from its own test by M60 F1).
  */
@@ -175,7 +175,7 @@ const M64_F3 = [
   'src/ui/debts/PaymentEditor.tsx',
 ]
 
-/** M64 F26: Wealth's details — a fund, a goal and a debt opened, the fee illustration, the deposit check, a net-worth row opened — and the goal form's picker and cost line, and a report's deposit rows. */
+/** Wealth's details — a fund, a goal and a debt opened, the fee illustration, the deposit check, a net-worth row opened — and the goal form's picker and cost line, and a report's deposit rows. */
 const M64_F26 = [
   'src/ui/screens/FundDetail.tsx',
   'src/ui/screens/GoalDetail.tsx',
@@ -220,7 +220,7 @@ const M64_F18 = [
   'src/ui/formats/ColumnsChoice.tsx',
 ]
 
-/** M64 F38: the rest of Wealth's details — the pane's frame, the two charts, a holding's readings, a fund's report reader, and the holding and place forms a net-worth row opens. */
+/** the rest of Wealth's details — the pane's frame, the two charts, a holding's readings, a fund's report reader, and the holding and place forms a net-worth row opens. */
 const M64_F38 = [
   'src/ui/screens/ListDetail.tsx',
   'src/ui/debts/BalanceLine.tsx',
@@ -232,10 +232,10 @@ const M64_F38 = [
   'src/ui/savings/PlaceEditor.tsx',
 ]
 
-/** M64 F43: a format's claims, the reader a slip or a report was read with, and split purchases offered as debts. */
+/** a format's claims, the reader a slip or a report was read with, and split purchases offered as debts. */
 const M64_F43 = ['src/ui/formats/WorkedOut.tsx', 'src/ui/paychecks/FormatPicker.tsx', 'src/ui/debts/SplitPurchases.tsx']
 
-/** M64 F35-F37: the helpers that build a dashboard's, a connection's and a list's sentences for the screen. */
+/** the helpers that build a dashboard's, a connection's and a list's sentences for the screen. */
 const M64_F35 = [
   'src/ui/formats/dashboard.ts',
   'src/ui/formats/madeInPlace.ts',
@@ -260,9 +260,9 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   'src/ui/screens/ByMerchant.tsx': ['By merchant:'],
   // A claim's name and a line as they are typed, in the formula's own names — the same in every language.
   'src/ui/formats/WorkedOut.tsx': ['what_adds_up', 'hours = end - start'],
-  // M64 F36: the windows a headline total offers, as a filter's address holds them — values, said as written.
+  // the windows a headline total offers, as a filter's address holds them — values, said as written.
   'src/ui/formats/dashboard.ts': ['before today', 'within 7 days'],
-  // M64 F36: a rollup's own declaration language, which `parseRollup` reads — never shown as the screen's words.
+  // a rollup's own declaration language, which `parseRollup` reads — never shown as the screen's words.
   'src/ui/formats/madeInPlace.ts': ['is empty', 'is one of', 'sum of', 'month of'],
 }
 

@@ -1,8 +1,8 @@
 import { shellBridge } from '@/data/storage/desktop.ts'
 
 /**
- * **Which machine this window is on**, as the words on a screen need it
- * (M54 F6): `⌘S` on a Mac and `Ctrl+S` everywhere else, and the desktop
+ * **Which machine this window is on**, as the words on a screen need it:
+ * `⌘S` on a Mac and `Ctrl+S` everywhere else, and the desktop
  * assistant's configuration that starts `npx` through `cmd` on Windows. The
  * shell knows its platform; a browser tab is asked through `navigator`, and a
  * tab that will not say is neither — as `commandPaletteKey` reads it.

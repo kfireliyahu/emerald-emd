@@ -1,5 +1,5 @@
 /**
- * **Four engine faults a study planner found** — M48 U1. A session moved a
+ * **Four engine faults a study planner found**. A session moved a
  * semester's worth of rows into a document of its own and hit each of these;
  * the rows here are synthetic and only the shapes are its.
  *

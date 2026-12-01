@@ -1,5 +1,5 @@
 /**
- * **A row in another document** — the `elsewhere` column (M47 U4, D-461).
+ * **A row in another document** — the `elsewhere` column (D-461).
  *
  * Every reference between this project's documents was prose until it: an
  * inbox row's `from` was a path in a text column, `became_unit` could not point

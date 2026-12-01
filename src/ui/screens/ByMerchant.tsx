@@ -96,14 +96,14 @@ import { isolated } from '@/core/text.ts'
 
 /**
  * **By merchant** — the uncategorized backlog, one row per shop, and the place a
- * pile of fresh rows is worked through (M28 U6, D-315). It was `#/categorize`,
+ * pile of fresh rows is worked through (D-315). It was `#/categorize`,
  * an operation reached from a count; it is now one of the two views of the one
  * Transactions page, with a switch in the header (choice 1 B).
  *
  * The ledger answers "where did it go". This answers the other question a pile
  * of freshly imported rows raises — "what *is* all this?" — and it answers it by
  * collapsing thirty charges at one supermarket into one decision. A backlog you
- * have to work through row by row is a backlog you abandon (docs/08).
+ * have to work through row by row is a backlog you abandon (docs/packs/ledger/08).
  *
  * **It only ever touches rows with no category.** The scope is fixed in
  * `listMerchantGroups` rather than offered as a control: a bulk assignment that
@@ -125,7 +125,7 @@ export function ByMerchant() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
   const mutate = useDocumentStore((state) => state.mutate)
-  // The empty state's one action (M59 U6): Read files, as Home's band does it.
+  // The empty state's one action: Read files, as Home's band does it.
   const picker = useFilePicker(useReadFiles())
   const navigate = useNavigate()
   const { t, path: pathText, iso } = useWords()
@@ -136,7 +136,7 @@ export function ByMerchant() {
   /** Merchants whose rule is un-ticked, for the sitting. */
   const [noRule, setNoRule] = useState<ReadonlySet<string>>(() => new Set())
   /**
-   * **What is open beside the list** (M64 U6, D-617, D-618): a merchant's
+   * **What is open beside the list** (D-617, D-618): a merchant's
    * charges, the form that makes it a bill or a debt, or the names set aside.
    * One at a time; opening another replaces it.
    */
@@ -160,7 +160,7 @@ export function ByMerchant() {
   >()
   /** The category chosen on a row but not yet confirmed, by merchant. */
   const [picked, setPicked] = useState<Readonly<Record<string, string>>>({})
-  /** The list under the provider's headings rather than one list (M59 U3). */
+  /** The list under the provider's headings rather than one list. */
   const [byProvider, setByProvider] = useState(false)
   /** The category chosen on a heading but not yet made a rule, by provider category. */
   const [pickedHeading, setPickedHeading] = useState<Readonly<Record<string, string>>>({})
@@ -175,7 +175,7 @@ export function ByMerchant() {
   const data = useMemo(() => {
     if (db === undefined) return undefined
     const categories = listCategories(db)
-    // The guide's By merchant step reads this same queue (M28 F16).
+    // The guide's By merchant step reads this same queue.
     const queue = merchantQueue(db, toFilter(scope))
     const currency = documentCurrency(db)
     const usual = usualCategories(db, 6)
@@ -191,7 +191,7 @@ export function ByMerchant() {
       // them (D-065).
       groups: sections === undefined ? ordered : sections.flatMap((section) => section.groups),
       sections,
-      /** Whether the provider named any of it — a bank statement names nothing (M59 U3). */
+      /** Whether the provider named any of it — a bank statement names nothing. */
       providerNamed: queue.waiting.some((group) => group.providerCategories.length > 0),
       skippedGroups: orderGroups(queue.skipped, order),
       categories,
@@ -268,7 +268,7 @@ export function ByMerchant() {
   const choiceOf = (group: MerchantGroup): string | undefined => picked[group.merchantNormalized] ?? hintOf(group)
 
   /**
-   * *This pays a card*, from the merchant's own row (M28 F3): the same answer the
+   * *This pays a card*, from the merchant's own row: the same answer the
    * Transactions row menu gives — every row of the name is read as paying the
    * card, the links are re-derived, and the card's settlements are not spent twice.
    */
@@ -362,7 +362,7 @@ export function ByMerchant() {
     setFilings((current) => current.filter((one) => one.key !== filing.key))
   }
 
-  // **Ctrl+Z (Cmd+Z) undoes the newest filing** (M64 U6, D-618), what the
+  // **Ctrl+Z (Cmd+Z) undoes the newest filing** (D-618), what the
   // key does in every other app — never while a field is being typed in,
   // where it undoes the typing.
   const newest = filings[0]
@@ -381,7 +381,7 @@ export function ByMerchant() {
   }, [newest, mutate])
 
   /**
-   * **One rule for a whole heading** (M59 U3, D-579): every row the provider
+   * **One rule for a whole heading** (D-579): every row the provider
    * calls this goes to the category, now and on every import. Applied at once,
    * but only to rows with no category — the backlog this screen is — through
    * the same re-apply `create_rule` commits with, so one Undo puts the rows back
@@ -459,7 +459,7 @@ export function ByMerchant() {
   }
 
   /**
-   * **A rule from the whole editor, made here and kept here** (M64 F15, D-634):
+   * **A rule from the whole editor, made here and kept here** (D-634):
    * a merchant's or a provider's heading, opened in the panel with its draft.
    * The person stays on By merchant; the note says it was made, with its Undo
    * and *Open in Rules*.
@@ -578,7 +578,7 @@ export function ByMerchant() {
 
   /**
    * The rule draft Transactions opens from a row's provider category — the
-   * same draft, the same editor (M59 U3) — with the category this row would
+   * same draft, the same editor — with the category this row would
    * be filed under already in it.
    */
   const ruleFromProvider = (group: MerchantGroup): void => {
@@ -775,7 +775,7 @@ export function ByMerchant() {
         separated: true,
         onChoose: () => setPanel({ kind: 'rule', draft: draftFromMerchant(group.merchantNormalized, hint) }),
       },
-      // The broad one, as on Transactions (M59 U3): what the provider called
+      // The broad one, as on Transactions: what the provider called
       // these rows, behind the editor, where its reach is on screen before it
       // is saved (D-042).
       ...(providerOf(group) === undefined
@@ -806,7 +806,7 @@ export function ByMerchant() {
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1 className="m-0 text-title leading-tight font-medium">{t('merchants.header.title')}</h1>
           <div className="flex flex-wrap items-center gap-3">
-            {/* **Account and Month behind Filter** (M59 U6, D-582), as on All
+            {/* **Account and Month behind Filter** (D-582), as on All
                 rows; the order is the list's, on its own header row. */}
             {data.ledger > 0 && (
               <FilterButton
@@ -836,7 +836,7 @@ export function ByMerchant() {
                 {t('merchants.header.byProvider')}
               </label>
             )}
-            {/* *Skip all n* behind More (M59 U6, D-582): one press sets every
+            {/* *Skip all n* behind More (D-582): one press sets every
                 name aside, which a new person should not meet first. */}
             {picker.input}
             {groups.length > 0 && (
@@ -857,7 +857,7 @@ export function ByMerchant() {
           </div>
         </header>
 
-        {/* **The answer first, in words** (M64 U6, D-618, after Home's
+        {/* **The answer first, in words** (D-618, after Home's
             D-616): how many shops still need a category, and what they come
             to; under it, what this sitting has placed as a meter against what
             it started with. The two tiles said the same in boxes. */}
@@ -985,7 +985,7 @@ export function ByMerchant() {
                     {t('merchants.list.skipped', { count: data.skippedGroups.length })}
                   </button>
                 )}
-                {/* The order is the list's, so it sits on the list (M59 U6, D-582). */}
+                {/* The order is the list's, so it sits on the list (D-582). */}
                 <Menu label={t('merchants.list.order')} value={order} choices={orders(t)} onPick={(value) => setOrder(value as GroupOrder)} />
               </span>
             </div>
@@ -1018,7 +1018,7 @@ export function ByMerchant() {
                 />
               ) : (
                 // A merchant filed or skipped leaves the queue, and the ones below
-                // close up (M39, src/ui/motion/). A wrapper with no box of its own,
+                // close up (src/ui/motion/). A wrapper with no box of its own,
                 // so the cursor's container and its rows are as they were.
                 // Keyed by the grouping, so turning the headings on or off is a
                 // list replaced, which snaps — never a crowd gliding (`ui` rule).
@@ -1092,7 +1092,7 @@ export function ByMerchant() {
                     >
                       <span className="flex min-w-0 flex-col py-1.5">
                         {/* The ellipsis is on the isolated span, not on the button
-                            around it (M28 F20): truncated inside an LTR box, a
+                            around it: truncated inside an LTR box, a
                             Hebrew name loses its start and shows its tail. The
                             full name is on hover. */}
                         <button
@@ -1105,7 +1105,7 @@ export function ByMerchant() {
                         </button>
                         {/* "looks like" is ours and the neighbour is a document's:
                             the name is its own isolated span, so a Hebrew one
-                            truncates from its own end and keeps its start (M28 F21). */}
+                            truncates from its own end and keeps its start. */}
                         <small className="flex min-w-0 gap-x-1 text-caption text-ink-secondary">
                           {hint === undefined && suggestion !== undefined ? (
                             <span title={why} className="flex min-w-0 gap-x-1">
@@ -1120,7 +1120,7 @@ export function ByMerchant() {
                             )
                           )}
                           {/* What the provider called it, as the action it is
-                              (M59 U3) — the rule draft Transactions opens. Under
+                              — the rule draft Transactions opens. Under
                               the provider's headings the heading carries it. */}
                           {provider !== undefined && !byProvider && (
                             <>
@@ -1315,7 +1315,7 @@ export function ByMerchant() {
       </div>
       </div>
 
-      {/* **Detail beside the list** (M64 U6, D-617, D-618): a merchant's
+      {/* **Detail beside the list** (D-617, D-618): a merchant's
           charges, what a name is when it is a bill or a debt (a form), and the
           names set aside — one panel, replaced rather than stacked. */}
       {expandedGroup !== undefined && charges !== undefined && (
@@ -1445,7 +1445,7 @@ interface Filing {
   readonly undoLabel: string
   /** Puts back exactly what this write changed, and nothing written since. */
   readonly undo: (database: Database) => void
-  /** The rule this write made, which the notice offers to open in Rules (M64 F15). */
+  /** The rule this write made, which the notice offers to open in Rules. */
   readonly rule?: string | undefined
 }
 
@@ -1461,7 +1461,7 @@ const ROW_GRID =
   'grid-cols-[minmax(0,1fr)_3rem_6rem] items-center gap-x-3.5 @[46rem]:grid-cols-[minmax(4rem,1.5fr)_3rem_6rem_minmax(8rem,1.5fr)_auto]'
 
 /**
- * **A provider category's heading** (M59 U3, D-579): its name, its merchants'
+ * **A provider category's heading** (D-579): its name, its merchants'
  * charges and outflow, and one rule for all of it — the category picked here,
  * or the one most of its merchants would be filed under. The merchants the
  * provider named nothing get a heading with nothing to act on: no rule from a
@@ -1556,7 +1556,7 @@ function orders(t: Translate): readonly Choice[] {
 }
 
 /**
- * The screen's words (M60 U4, D-589): `t`, a category's path with its arrows
+ * The screen's words (D-589): `t`, a category's path with its arrows
  * the way its own words run (`pathArrows`, D-590) — and a document's
  * value isolated inside a string the app writes (a title, a menu's line), so a
  * Hebrew name in an English sentence or an English one in a Hebrew sentence
@@ -1579,7 +1579,7 @@ function useWords(): {
   )
 }
 
-/** One of the header's menus — what a platform `<select>` was (M54 U5's row, M59 U3). */
+/** One of the header's menus — what a platform `<select>` was (M54 U5's row). */
 function Menu({
   label,
   value,
@@ -1647,7 +1647,7 @@ function Empty({
   readonly scoped: boolean
   readonly imported: boolean
   readonly onClear: () => void
-  /** With nothing read (M59 U6, D-582): the one text action is Read files. */
+  /** With nothing read (D-582): the one text action is Read files. */
   readonly onRead: () => void
 }) {
   const t = useT()

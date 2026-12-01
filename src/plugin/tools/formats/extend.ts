@@ -1,4 +1,4 @@
-/** `extend_format`: columns added, renamed, retyped or dropped on a declared format. Split from tools/formats.ts (M67 U9). */
+/** `extend_format`: columns added, renamed, retyped or dropped on a declared format. Split from tools/formats.ts. */
 
 import { type ReconcileStep } from '@/domain/format/reconcile.ts'
 import { declarationFollowingRenames, neighbourBreaks } from '@/domain/format/draft.ts'
@@ -27,7 +27,7 @@ import { Format } from '@/domain/format/format.ts'
 // --- extend_format ----------------------------------------------------------
 
 /**
- * **Add to a format that exists** — M24 U3, D-254. The screen's edit has two
+ * **Add to a format that exists** — D-254. The screen's edit has two
  * verbs since D-237, add a column or remove the whole format, and this is the
  * first of them with an identity beside it (`M23 U2 #1`): an identity adds no
  * DDL and refuses no row, so it is the one alteration that loses nothing at all.
@@ -38,7 +38,7 @@ import { Format } from '@/domain/format/format.ts'
  * around with a default nobody chose.
  */
 /**
- * **What a conversation changes about what a format has** (M38 U6, D-412). The
+ * **What a conversation changes about what a format has** (D-412). The
  * sheet's alterations, made through the same `adoptFormat` with the same
  * renames and judged by the same reconciler — so a rename keeps its values, a
  * list every row fits is rebuilt, and a change that would lose or re-mean what
@@ -97,7 +97,7 @@ function alteredOf(
   const wrong: Wrong[] = []
   const had = before.columns.map((column) => column.name)
   const renamed = new Map([...alter.renames].map(([to, from]) => [from, to]))
-  // A rollup is renamed by the same `rename` (M53 F3): a name is never both a
+  // A rollup is renamed by the same `rename`: a name is never both a
   // column and a rollup, and `adoptFormat` takes its dashboard blocks along.
   const rollupNames = (before.rollups ?? []).map((each) => each.name)
   for (const from of renamed.keys()) {
@@ -196,7 +196,7 @@ function alteredOf(
 }
 
 /**
- * The rows a refusal is about, by id (D-259's rule, M38 U6): what holds a value
+ * The rows a refusal is about, by id (D-259's rule): what holds a value
  * in a column that would go, or a value a new list leaves out — so they can be
  * changed with `update_format_rows` first.
  */
@@ -238,7 +238,7 @@ function stepsText(plan: ExtendPlan): string {
           return rebuilt.has(step.column) ? [] : [`\`${step.column}\` goes; it holds nothing, so nothing is lost.`]
         case 'DROP_INDEX':
           return [`\`${step.column}\` may repeat again.`]
-        // Taken down and put back around a rebuild, it is held throughout (M48 U1).
+        // Taken down and put back around a rebuild, it is held throughout.
         case 'DROP_CHECK':
           return step.kept === true ? [] : [`No longer held to: ${step.column}.`]
         default:
@@ -372,7 +372,7 @@ function extendMutation(
         // does, and H3's two answers cannot both stand (D-222).
         nothingMustHold: identities.length > 0 ? false : before.nothingMustHold,
       }
-      // **A new order, every column named once** (M29 U2, D-332) — the new
+      // **A new order, every column named once** (D-332) — the new
       // ones included, so a column can be added where it belongs.
       // What reads a renamed column on this format follows it, as on the sheet.
       const followed = declarationFollowingRenames(Format.of(added), alter.renames)
@@ -517,7 +517,7 @@ function describeExtension(plan: ExtendPlan, done: boolean): string {
       ? ''
       : table(['Column', 'Type', 'Unit', 'Constraint', 'Values', 'Bounds', 'What it means'], changed.map(columnRow)),
     stepsText(plan),
-    // A rollup renamed (M53 F3): no step of the table's, and its charts follow.
+    // A rollup renamed: no step of the table's, and its charts follow.
     [...plan.renames]
       .filter(([, from]) => (before.rollups ?? []).some((each) => each.name === from))
       .map(([to, from]) => `The rollup \`${from}\` becomes \`${to}\`, and a dashboard’s chart of it follows.`)
@@ -525,7 +525,7 @@ function describeExtension(plan: ExtendPlan, done: boolean): string {
     plan.removed.length === 0
       ? ''
       : `${plan.removed.map((each) => `\`${each}\``).join(', ')} ${verb(plan.removed.length, 'goes', 'go')} from the declaration.`,
-    // A rollup's charts go with it (M53 F3), as a deleted saved view's blocks do.
+    // A rollup's charts go with it, as a deleted saved view's blocks do.
     plan.removed
       .filter((each) => (before.rollups ?? []).some((rollup) => rollup.name === each))
       .map((each) => `A dashboard’s chart of \`${each}\` goes with it.`)

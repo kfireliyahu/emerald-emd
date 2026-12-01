@@ -1,5 +1,5 @@
 /**
- * **Many files read in one go, each onto its format** — M34 U2, D-395.
+ * **Many files read in one go, each onto its format** — D-395.
  *
  * The trial's largest cost was rows typed through the chat: a person with three
  * linked spreadsheets — the parents, the children, the lines that name both —
@@ -57,7 +57,7 @@ export interface BatchFile {
   readonly reading: Reading
   /**
    * Take away the rows of this source whose line is gone, when it was read
-   * before (M38 U3, D-408). Never assumed: gone rows are named and kept.
+   * before (D-408). Never assumed: gone rows are named and kept.
    */
   readonly removeGone?: boolean | undefined
 }
@@ -68,8 +68,8 @@ interface BatchPlan {
   /** Each file's plan, at its position in the list given. */
   readonly plans: readonly ReadingPlan[]
   /**
-   * What the engine sees in each format written, once the whole lot is in
-   * (M34 U3, D-396) — rehearsed for a plan, so it is said before the commit.
+   * What the engine sees in each format written, once the whole lot is in (D-396)
+   * — rehearsed for a plan, so it is said before the commit.
    * Empty when the batch may not be written: a part-read batch is no state.
    */
   readonly audits: readonly FormatAudit[]
@@ -182,7 +182,7 @@ function run(db: Database, files: readonly BatchFile[], formats: FormatIndex, no
 
 /**
  * What the engine sees in every format these files wrote — each file's own and
- * its header row's — once (M34 U3, D-396). Called after the writes, for real or
+ * its header row's — once (D-396). Called after the writes, for real or
  * inside a rehearsal.
  */
 export function auditWritten(

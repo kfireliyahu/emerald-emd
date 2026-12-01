@@ -1,5 +1,5 @@
 /**
- * **`watch`: the line that wakes a session** (M44 U3, D-441).
+ * **`watch`: the line that wakes a session** (D-441).
  *
  * U2 measured that Claude Code neither subscribes nor listens, so a push over
  * MCP reaches no model. What does wake one is a line on the stdout of a command

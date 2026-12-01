@@ -1,4 +1,4 @@
-/** Reading a `declare_format` call's arguments into a declaration: columns, aggregates, constraints, rule sets, rollups and identities, and what is wrong with them. Split from tools/formats.ts (M67 U9). */
+/** Reading a `declare_format` call's arguments into a declaration: columns, aggregates, constraints, rule sets, rollups and identities, and what is wrong with them. Split from tools/formats.ts. */
 
 import { type ReconcilePlan } from '@/domain/format/reconcile.ts'
 import { identity, readTolerance, type IdentityDeclaration } from '@/domain/format/identity.ts'
@@ -140,14 +140,14 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
   const rawUnit = entry['unit']
   const unit = typeof rawUnit === 'string' && rawUnit.trim() !== '' ? rawUnit.trim() : undefined
 
-  // The other half of a ratio (U4c, D-225). Refused rather than dropped when it
+  // The other half of a ratio (D-225). Refused rather than dropped when it
   // is not text, for the reason every other key here is: a caller that sent one
   // believes it declared a bridge, and a column that quietly arrived without it
   // would be a `via` that resolves to nothing on every row.
   const rawPer = entry['per']
   const per = typeof rawPer === 'string' && rawPer.trim() !== '' ? rawPer.trim() : undefined
 
-  // The places a `decimal` keeps (M24 U6, D-257). A number sent as a string is
+  // The places a `decimal` keeps (D-257). A number sent as a string is
   // D-217's forgiven slip; anything else is refused rather than dropped, since
   // a decimal without its scale is a column that cannot be made.
   const rawScale = entry['scale']
@@ -176,7 +176,7 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
     }
   }
 
-  // How a link is found (M29 F8, D-350): `date in period`. Refused rather than
+  // How a link is found (D-350): `date in period`. Refused rather than
   // dropped when it does not read, for every other key's reason.
   const rawFound = entry['found_by']
   let foundBy: FoundBy | undefined
@@ -209,7 +209,7 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
 
 /** The keys an offered claim may carry. Anything else refuses the call. */
 /**
- * One offered aggregate, or the sentence saying why it is not one (U4b, D-224).
+ * One offered aggregate, or the sentence saying why it is not one (D-224).
  *
  * The same shape as `columnOf` and `identityOf`, and the same rule: an unknown
  * key refuses rather than being dropped, because a caller that sent `sum` when
@@ -250,7 +250,7 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
 
   const overFormat = typeof entry['over_format'] === 'string' ? entry['over_format'].trim() : ''
   const overColumn = typeof entry['over_column'] === 'string' ? entry['over_column'].trim() : ''
-  // **Every row, said in a word** (M34 U4, D-397): `every: true` instead of
+  // **Every row, said in a word** (D-397): `every: true` instead of
   // the column, never a column left out \u2014 a forgotten column is still refused.
   const every = entry['every'] === true
   if (every && overColumn !== '') {
@@ -278,7 +278,7 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
   const rawUnit = entry['unit']
   const unit = typeof rawUnit === 'string' && rawUnit.trim() !== '' ? rawUnit.trim() : undefined
 
-  // One sentence, the artefact's spelling (U8, D-260). Whether the column and
+  // One sentence, the artefact's spelling (D-260). Whether the column and
   // the member are real is the declaration's check, against the source.
   let filter: AggregateFilter | undefined
   const rawWhere = entry['where']
@@ -340,7 +340,7 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
 /**
  * The links in a row that name a row that is not there.
  *
- * **One implementation, in the repository** (M20 U1): U1's row form writes rows
+ * **One implementation, in the repository**: U1's row form writes rows
  * too, and a second copy of this check is how a screen and a tool come to hold
  * different opinions about the same document. This is the document-shaped
  * wrapper around it and nothing more.
@@ -358,7 +358,7 @@ export function danglingLinks(
 const IDENTITY_KEYS = ['name', 'expression', 'tolerance', 'note']
 
 /**
- * One offered row constraint (M24 U7, D-259): a `rule`, the sentence the
+ * One offered row constraint (D-259): a `rule`, the sentence the
  * artefact writes, and a `note`. The three shapes are the grammar; whether the
  * columns and members exist is `declarationProblems`', in one pass with the
  * rest. A sentence is read into fields and never reaches SQL as text.
@@ -637,7 +637,7 @@ export function parseDeclare(
  * Whether this document may take the declaration: not a name it has, nothing it
  * cannot read, no problem `declarationProblems` finds — judged against what it
  * declares **and `others`**, the formats declared beside it in the same call
- * (M34 U2) — and one `CREATE TABLE`.
+ * — and one `CREATE TABLE`.
  */
 export function judgeDeclaration(
   document: Document,
@@ -800,7 +800,7 @@ export function declareArgsFrom(args: Args): DeclareArgs {
     rollups,
     ruleSets,
     derived,
-    // **Nothing to add up is the default** (M38 U5): a list needs no flag
+    // **Nothing to add up is the default**: a list needs no flag
     // saying so, and the trial's books spent a refusal learning the word.
     nothingMustHold: identities.length === 0,
   }

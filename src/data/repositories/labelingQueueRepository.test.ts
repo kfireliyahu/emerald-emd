@@ -29,7 +29,7 @@ describe('the labeling queue’s skips', () => {
   })
 
   it('skips the whole queue in one action and counts what was new', async () => {
-    // docs/f06: "the whole queue is skippable in one action".
+    // docs/packs/ledger/f06: "the whole queue is skippable in one action".
     const db = await createLedgerDatabase()
     skipMerchant(db, 'א', 1000)
 

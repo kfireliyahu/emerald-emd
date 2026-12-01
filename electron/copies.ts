@@ -1,9 +1,9 @@
 /**
  * **A document's copies, named and swept** — the second file in `electron/` that `src/` imports
- * (M67 U9, DUP-31), split from `bridge.ts` so the contract holds only the contract.
+ * (DUP-31), split from `bridge.ts` so the contract holds only the contract.
  *
- * A named copy (M34 U6, D-399), the atomic write beside it, the earlier copies kept in Emerald's own
- * folder (M45 U4, D-455) and the sweep that cleans that folder up (M45 F3, D-457): pure naming over
+ * A named copy (D-399), the atomic write beside it, the earlier copies kept in Emerald's own
+ * folder (D-455) and the sweep that cleans that folder up (D-457): pure naming over
  * file names and dates, and a file system handed in, so the shell, the renderer's desktop storage and
  * the plugin's backups name a copy one way. Like `bridge.ts` it imports nothing at run time but a
  * dependency-free hash from `src/core/`.
@@ -14,7 +14,7 @@ import type * as NodePath from 'node:path'
 import { folderHash } from '../src/core/hash.ts'
 import { DOCUMENT_EXTENSION, type DocumentMark } from './bridge.ts'
 
-// --- a named copy (M34 U6, D-399) ---------------------------------------------
+// --- a named copy (D-399) ---------------------------------------------
 
 /**
  * A copy kept **before** something — a read, a large batch, or because somebody
@@ -25,7 +25,7 @@ import { DOCUMENT_EXTENSION, type DocumentMark } from './bridge.ts'
  * `memory.emd` before reading `tasks.csv` on 6 October is
  * `memory.before-20261006T120512-reading-tasks-csv.emd`: an `.emd` that opens
  * like any other, sorting by when — **in the document's folder of earlier
- * copies, beside the rolling ones, never beside the document** (M48 U4, D-470,
+ * copies, beside the rolling ones, never beside the document** (D-470,
  * amending D-455: the first big write of a session left one in a project folder
  * that was a git repository). Here rather than in
  * either half because both write one — the plugin with `copyFile`, the shell
@@ -151,7 +151,7 @@ export interface AtomicWriter {
 }
 
 /**
- * **How often a rename that another program's hold refused is tried** (M47 U7):
+ * **How often a rename that another program's hold refused is tried**:
  * six times, a fifth of a second apart — about a second. Windows refuses to
  * rename over a file another process has open, and the app holding a document
  * while a conversation writes it is the ordinary case, not a fault; two writes
@@ -206,7 +206,7 @@ export async function writeAtomically(io: AtomicWriter, path: string, bytes: Uin
   }
 }
 
-// --- earlier copies, in Emerald's own folder (M45 U4, D-455) ------------------
+// --- earlier copies, in Emerald's own folder (D-455) ------------------
 
 /**
  * **The copy the plugin takes before a mutating batch lives in Emerald's own
@@ -215,7 +215,7 @@ export async function writeAtomically(io: AtomicWriter, path: string, bytes: Uin
  * desktop app keeps its recovery copies in a per-user folder of its own, and the
  * app's File menu lists them to restore — which is what answers D-098's reason
  * for putting them beside the document, *a backup the user cannot find is not a
- * backup*. **Named copies (D-399) go there too** (M48 U4, D-470, reversing
+ * backup*. **Named copies (D-399) go there too** (D-470, reversing
  * D-455's last clause, which kept them beside the document): the same folder,
  * the same list, still named for what they came before and pruned only against
  * their own kind.
@@ -285,7 +285,7 @@ export function documentBackupFolderName(resolvedPath: string, platform: string)
  * person browsing the folder does not open one and save into it by accident:
  * the way back is the app's *Earlier copies of this document*.
  *
- * **To the millisecond, and a counter past that** (M45 F2): named to the second,
+ * **To the millisecond, and a counter past that**: named to the second,
  * two batches inside one second wrote one name and the second copy replaced the
  * first — seen live, two writes at 12:11:12 left one copy. A second copy in the
  * same millisecond is `….315-2.bak`, the third `-3`; `claimRollingCopy` is the
@@ -387,7 +387,7 @@ export interface EarlierCopy {
   readonly size: number
   /**
    * A named copy's word for what it came before (`reading tasks csv`, or `''`
-   * when its slug was all Hebrew); absent for a rolling copy (M48 U4, D-470).
+   * when its slug was all Hebrew); absent for a rolling copy (D-470).
    */
   readonly before?: string
 }
@@ -405,11 +405,11 @@ export function newestEarlierCopyFirst(documentName: string): (a: EarlierCopy, b
     (a.name < b.name ? 1 : a.name > b.name ? -1 : 0)
 }
 
-// --- the folder cleans up after itself (M45 F3, D-457) -------------------------
+// --- the folder cleans up after itself (D-457) -------------------------
 
 /**
  * **A document's folder goes once the document is gone and its copies are old**
- * (M45 F3, D-457, amending D-455). The last five copies per document cap one
+ * (D-457, amending D-455). The last five copies per document cap one
  * folder; nothing capped the folders, so a renamed, moved or deleted document
  * left five copies of itself for good. So each folder says whose it is, and
  * every copy either half takes sweeps the others.
@@ -467,7 +467,7 @@ export interface BackupFileSystem {
 
 /**
  * **`node:fs` and `node:path`, as the sweep asks for them** — once, for the shell's
- * saves and the plugin's alike (M67 U8, DUP-14). Each hands in its own imports, so
+ * saves and the plugin's alike (DUP-14). Each hands in its own imports, so
  * this file still imports nothing that runs: the renderer reads it too.
  */
 export function nodeBackupFileSystem(
@@ -558,7 +558,7 @@ async function isGoneDocumentsFolder(
   if (self.isSymbolicLink() || !self.isDirectory()) return false
 
   const inside = await fs.readdir(folder)
-  // A named copy counts as a copy (M48 U4, D-470): a folder of only named
+  // A named copy counts as a copy (D-470): a folder of only named
   // copies goes 30 days after the newest, like any other.
   const moments = inside
     .map((each) => anyRollingCopyMoment(each) ?? anyNamedCopyMoment(each))

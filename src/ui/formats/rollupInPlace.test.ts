@@ -1,5 +1,5 @@
 /**
- * **A chart is renamed and deleted where it is listed** — M53 F3.
+ * **A chart is renamed and deleted where it is listed**.
  *
  * The done-test on the synthetic task format: a chart made from the
  * dashboard's *New chart* (F2) is a rollup the rail lists under its format

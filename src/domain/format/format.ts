@@ -1,5 +1,5 @@
 /**
- * **A format: its declaration, and what every caller asks of it** (M67 U19, D-667).
+ * **A format: its declaration, and what every caller asks of it** (D-667).
  *
  * The third of D-667's objects, beside the plugin's `Document` and `COLUMN_TYPE`.
  * A column by its name was `declaration.columns.find((each) => each.name === name)`
@@ -11,10 +11,10 @@
  * (`formatNamed`, so the plugin's `Document.format`) and is never stored or sent —
  * `.declaration` is the JSON, as it was. It holds nothing but the declaration,
  * so building one is free and two built from one declaration answer alike. The
- * engine's functions that take a whole declaration first take the format itself
- * (M67 U20), so a caller holding the plain form builds one where it calls them;
+ * engine's functions that take a whole declaration first take the format itself,
+ * so a caller holding the plain form builds one where it calls them;
  * `listFormats` and `readFormat` hand back formats, and `listDeclarations` the
- * plain form the app's screens keep and pass on (M67 U21).
+ * plain form the app's screens keep and pass on.
  *
  * **A shape that is not yet a declaration asks its own columns** — a draft on the
  * screen, a `Pick` of one being checked before it is declared, an observed table.

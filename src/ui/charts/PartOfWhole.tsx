@@ -14,7 +14,7 @@ interface Part {
 }
 
 /**
- * **A part of a whole** (M64 U4, D-615): one thin bar — 8px, the parts in the
+ * **A part of a whole** (D-615): one thin bar — 8px, the parts in the
  * order given, 2px of the page between them, ends fully rounded — over a list
  * of the parts, each with its dot, its amount and its share. The bar is an
  * image named by its parts; the list carries every number. A negative part

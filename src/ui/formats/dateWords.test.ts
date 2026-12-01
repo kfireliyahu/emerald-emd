@@ -1,5 +1,5 @@
 /**
- * **A date's filter menu offers words around today** — M53 F6, D-528. The
+ * **A date's filter menu offers words around today** — D-528. The
  * menu lists `today`, `this week`, `before today`… above a date's ticks, each
  * with the rows it names now; choosing one writes the words, so a view saved
  * from it is the same words tomorrow and names tomorrow's rows. And the week

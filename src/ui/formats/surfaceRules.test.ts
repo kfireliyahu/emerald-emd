@@ -5,7 +5,7 @@ import { contrast, parseColour } from '@/frame/hostStyle.ts'
 import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
 
 /**
- * **The ui rule rows a reviewed surface keeps** (M54 U1): the plain breaches a
+ * **The ui rule rows a reviewed surface keeps**: the plain breaches a
  * design review fixed in place, held here so they do not come back. Each M54
  * unit that reviews a surface adds its files to `REVIEWED`.
  *
@@ -15,7 +15,7 @@ import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
  *   14px, `text-heading` 16px, `text-secondary-number` 20px, `text-title` 24px,
  *   `text-hero` 40px). Sizes the ramp has no step for are a review entry, not
  *   this test's. And no colour written in a component: no hex, no `rgb()` or
- *   `rgba()`, no Tailwind `white` or `black` (M54 U3).
+ *   `rgba()`, no Tailwind `white` or `black`.
  */
 const REVIEWED = [
   'src/ui/screens/DeclaredFormats.tsx',
@@ -52,7 +52,7 @@ const REVIEWED = [
   'src/ui/formats/BoardView.tsx',
   'src/ui/formats/ListView.tsx',
   'src/ui/formats/LinkViews.tsx',
-  // M54 U2: views and dashboards.
+  // views and dashboards.
   'src/ui/formats/Dashboard.tsx',
   'src/ui/formats/MakeBlock.tsx',
   'src/ui/formats/RollupView.tsx',
@@ -64,7 +64,7 @@ const REVIEWED = [
   'src/ui/screens/Agenda.tsx',
   'src/ui/screens/Calendar.tsx',
   'src/ui/charts/Chart.tsx',
-  // M54 U3: intake — reading a file onto a format, the mapper, the document pane, readers.
+  // intake — reading a file onto a format, the mapper, the document pane, readers.
   'src/ui/screens/ReadFiles.tsx',
   'src/ui/import/ReadFilesBar.tsx',
   'src/ui/formats/IntakePanel.tsx',
@@ -83,7 +83,7 @@ const REVIEWED = [
   'src/ui/paychecks/ReadSlips.tsx',
   'src/ui/components/ConfirmAtButton.tsx',
   'src/ui/screens/LocalModel.tsx',
-  // M54 U4: the document's own screens — home, the rail, the document bar, the palette, notices, the guide, settings.
+  // the document's own screens — home, the rail, the document bar, the palette, notices, the guide, settings.
   'src/ui/Sidebar.tsx',
   'src/ui/RailFolder.tsx',
   'src/ui/NavGlyph.tsx',
@@ -108,9 +108,9 @@ const REVIEWED = [
   'src/ui/home/HomePanel.tsx',
   'src/demo/tour/Frame.tsx',
   'src/ui/home/parts.tsx',
-  // M54 F13: the ledger's read screen (D-532 lets this one fix unit touch it).
+  // the ledger's read screen (D-532 lets this one fix unit touch it).
   'src/ui/screens/ReadStatements.tsx',
-  // M64 F6: Rules and Categories' forms choose with ChoiceField.
+  // Rules and Categories' forms choose with ChoiceField.
   'src/ui/screens/Categories.tsx',
   'src/ui/screens/Rules.tsx',
   'src/ui/rules/RuleEditor.tsx',
@@ -151,7 +151,7 @@ const RAMP_SIZES = ['12', '14', '16', '20', '24', '40']
  * *Keyboard first*: `outline-none` only beside what replaces it — the 2px
  * `accent` ring, an `accent` border or plane — in the same class string or the
  * lines that continue it. A `surface` tint is not one: it is 1.07:1 against the
- * page in both themes (M54 U1).
+ * page in both themes.
  */
 const REPLACEMENTS = ['focus-visible:outline-2', 'focus-visible:bg-accent', 'focus:border-accent']
 
@@ -164,14 +164,14 @@ const HELD_ELSEWHERE = [
   // Quick add: its label draws the accent rule inside it on focus-within.
   'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-ink outline-none',
   // A dashboard block's resize edges: the 2px `accent` rule inside them shows on focus.
-  // Its corner draws the ring every other stop does (M54 F3), so it is not here.
+  // Its corner draws the ring every other stop does, so it is not here.
   'group/edge absolute top-0 -end-1 z-10 flex h-full w-2 cursor-ew-resize',
   'group/edge absolute -bottom-1 start-0 z-10 flex h-2 w-full cursor-ns-resize',
-  // A rail folder's filter: its label turns its rule `accent` on focus-within (M54 U4).
+  // A rail folder's filter: its label turns its rule `accent` on focus-within.
   'w-full min-w-0 border-0 bg-transparent p-0 text-caption text-ink outline-none placeholder:text-ink-secondary',
   // A rail entry being renamed: the field exists only while it has focus, and its rule is `accent` throughout.
   'h-6 w-full min-w-0 border-0 border-b border-accent bg-transparent p-0 text-caption text-ink outline-none',
-  // A saved view's tab being renamed (M54 F2): as the rail's, its rule is `accent` throughout.
+  // A saved view's tab being renamed: as the rail's, its rule is `accent` throughout.
   'h-6 w-40 min-w-0 border-0 border-b border-accent bg-transparent p-0 text-body text-ink outline-none',
   // A dialog's own box (About, Earlier copies): focused by script so Esc reaches it, never a Tab stop.
   'flex-col overflow-hidden rounded-lg border border-hairline-strong bg-elevated shadow-pop outline-none',
@@ -197,7 +197,7 @@ describe('a reviewed surface keeps the ui rule rows', () => {
 
     it(`${path} rings what holds a hidden input`, () => {
       // A visually hidden input takes focus where nobody can see it, so what
-      // holds it draws the ring on focus-within (*Keyboard first*, M54 U3).
+      // holds it draws the ring on focus-within (*Keyboard first*).
       const lines = source.split('\n')
       const unringed = lines.flatMap((line, at) => {
         if (!line.includes('className="sr-only"')) return []
@@ -241,7 +241,7 @@ describe('raw cells keep the bundled type', () => {
 describe('the title bar leaves the caption buttons their room', () => {
   // *The app draws the title bar*: without `min-w-0` the document's row is as wide as its
   // name, and a long one pushed Save, New, Open… and Open recent under the platform's
-  // caption buttons at the default size (M54 U6).
+  // caption buttons at the default size.
   it('lets the document row shrink, so the name truncates instead', () => {
     const bar = readFileSync('src/ui/DocumentBar.tsx', 'utf8')
     expect(bar).toMatch(/key="open" className="[^"]*\bmin-w-0\b/)
@@ -250,7 +250,7 @@ describe('the title bar leaves the caption buttons their room', () => {
 
 describe('an empty state is ink-secondary', () => {
   // *An empty state is one sentence* in `ink-secondary`; `ink-tertiary` read 2.6:1 on the
-  // light dialog and 3.4:1 on the dark one (M54 U6). The shell's dialogs, checked by name.
+  // light dialog and 3.4:1 on the dark one. The shell's dialogs, checked by name.
   it.each(['src/ui/EarlierCopies.tsx'])('%s', (path) => {
     const empties = readFileSync(path, 'utf8')
       .split('\n')
@@ -262,7 +262,7 @@ describe('an empty state is ink-secondary', () => {
 
 describe('Emerald’s page respects the reader’s font size', () => {
   // *rem for type*: the page's root was `font-size: 16px`, which overrode a reader's own
-  // setting for every rem on the page (M54 U7). A percentage keeps 16px as the default.
+  // setting for every rem on the page. A percentage keeps 16px as the default.
   it('sizes its root in a percentage, never in pixels', () => {
     const page = readFileSync('src/demo/page/page.css', 'utf8')
     const root = /\nhtml \{([^}]*)\}/.exec(page)?.[1] ?? ''
@@ -322,7 +322,7 @@ describe('Emerald’s page spends a token set of its own (M54 F8)', () => {
 
 describe('the page’s reel holds still under reduced motion', () => {
   // *Reduced motion runs none of it*: a picked step un-paused the reel, so after one pick
-  // the pictures advanced every 6 s under reduced motion (M54 U7). Only Play starts it there.
+  // the pictures advanced every 6 s under reduced motion. Only Play starts it there.
   it('un-pauses on a picked step only when motion is on', () => {
     const reel = readFileSync('src/demo/page/reel.ts', 'utf8')
     const pick = /step\.addEventListener\('click', \(\) => \{([^}]*)\}\)/.exec(reel)?.[1] ?? ''
@@ -333,7 +333,7 @@ describe('the page’s reel holds still under reduced motion', () => {
 
 describe('an earlier copy keeps its label’s start', () => {
   // *Hebrew needs bidi isolation*: the ellipsis on the Bidi span, never on the box around
-  // "named · before …" (M54 U6). bidiTruncation.test.ts sees only a box that opens onto <Bidi>.
+  // "named · before …". bidiTruncation.test.ts sees only a box that opens onto <Bidi>.
   it('truncates the Bidi span itself', () => {
     const copies = readFileSync('src/ui/EarlierCopies.tsx', 'utf8')
     expect(copies).toContain('<Bidi className="min-w-0 truncate">{copy.before}</Bidi>')
@@ -342,7 +342,7 @@ describe('an earlier copy keeps its label’s start', () => {
 
 describe('the tour sizes its type from the ramp', () => {
   // *Every value is a token*: frame.css wrote 12, 14 and 20px where the ramp has
-  // `--text-caption`, `--text-body` and `--text-secondary-number` (M54 U8). Its 11, 13
+  // `--text-caption`, `--text-body` and `--text-secondary-number`. Its 11, 13
   // and 17px have no step, and are a review entry.
   it('names the ramp’s step wherever the ramp has the size', () => {
     const frame = readFileSync('src/demo/tour/frame.css', 'utf8')
@@ -354,7 +354,7 @@ describe('the tour sizes its type from the ramp', () => {
 describe('the tour asks for reduced motion when it moves', () => {
   // *Reduced motion runs none of it*: the player read the OS once, when the frame
   // mounted, so asking for less motion mid-tour left the ring travelling and the
-  // typing typed (M54 U8). It is a getter now, read at each travel and each type.
+  // typing typed. It is a getter now, read at each travel and each type.
   it('reads the preference at the moment, never once at mount', () => {
     const frame = readFileSync('src/demo/tour/Frame.tsx', 'utf8')
     expect(frame).toMatch(/get reduced\(\) \{\s*return reducedMotion\(\)/)
@@ -364,7 +364,7 @@ describe('the tour asks for reduced motion when it moves', () => {
 
 describe('the tour’s play button casts no shadow', () => {
   // *No gradients, no shadows*: `--shadow-pop` belongs to the rooms that float, and
-  // Watch the tour is a control (M54 U8). The receipt's and the chat card's shadows
+  // Watch the tour is a control. The receipt's and the chat card's shadows
   // are a question for the maintainer, recorded.
   it('keeps --shadow-pop off .tour-play', () => {
     const frame = readFileSync('src/demo/tour/frame.css', 'utf8')
@@ -869,7 +869,7 @@ describe('the ledger screens a stranger meets, swept (M54 F13)', () => {
     expect(source.match(/(?<![\w:-])text-ink-tertiary/g) ?? []).toEqual([])
   })
 
-  // Home is the report (M64 U5, D-616; it replaced D-531's All months, which
+  // Home is the report (D-616; it replaced D-531's All months, which
   // is the Year screen's): the sentence, then the one display figure, then what
   // is waiting below them; the months paged by the strip; every detail in the
   // side panel; and every figure ink, the kit's and nothing hand-drawn.
@@ -910,11 +910,11 @@ describe('the ledger screens a stranger meets, swept (M54 F13)', () => {
     expect(read).toContain("variant={reading === 0 && toWrite.length > 0 ? 'primary' : 'secondary'}")
     expect(read).not.toMatch(/<Tone tone="negative">No reader yet/)
     expect(read).not.toContain('no reader knows these columns yet')
-    // The waiting notice's Open Home is never filled (M64 F2, D-630): the screen under it keeps its one primary.
+    // The waiting notice's Open Home is never filled (D-630): the screen under it keeps its one primary.
     expect(readFileSync('src/ui/Notices.tsx', 'utf8')).toMatch(/actions\.openHome'\), onClick: \(\) => navigate\('\/'\) \}/)
   })
 
-  // The report on reading files (M64 U7, D-619): the answer first, in words;
+  // The report on reading files (D-619): the answer first, in words;
   // the ticked files' Write in the list's own header row; a file's gap beside
   // the list, never a page; a removal undone where it was; a delete that has no
   // undo asking at its button, never in a bar at the foot; and the mapper's one

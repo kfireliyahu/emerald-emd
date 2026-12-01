@@ -1,5 +1,5 @@
 /**
- * **What is wrong, said without being asked** — M34 U3, D-396.
+ * **What is wrong, said without being asked** — D-396.
  *
  * The done-test, against `fixtures/synthetic/audit/`: assignments where one
  * names no course while the rest do, one is in twice, and one does not add up
@@ -78,7 +78,7 @@ function expectAllThree(answer: string): void {
   expect(answer).toContain('What looks wrong in Assignment')
   expect(answer).toContain('`course` is empty on 1 row where 6 name a course: Essay 3.')
   expect(answer).toContain('2 rows the same in every column: Problem set 2, Problem set 2.')
-  // Both figures beside the row (M34 U4, D-397): 60 + 10 against 75.
+  // Both figures beside the row (D-397): 60 + 10 against 75.
   expect(answer).toContain('`adds_up` fails on 1 row: Quiz 1 (70 against 75).')
 }
 

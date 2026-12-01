@@ -1,4 +1,4 @@
-/** A rollup's query: its rows, a derived column's value among them, folded over a range of dates. Moved from ddl.ts so the DDL never imports the derived columns that import it (M67 U9, DUP-25). */
+/** A rollup's query: its rows, a derived column's value among them, folded over a range of dates. Moved from ddl.ts so the DDL never imports the derived columns that import it (DUP-25). */
 
 import { moneyColumnNames, ROW_ID_COLUMN, storedColumnsOf, tableNameFor, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
 import { filterMembers, type AggregateFilter } from './aggregate.ts'
@@ -98,7 +98,7 @@ export function rollupQuerySql(
   }
 
   // D-260's `is` keeps an empty cell, as silent; `is not` takes it, and an
-  // empty test decides it (M36 U04, D-380).
+  // empty test decides it (D-380).
   const where: string[] = []
   for (const decider of deciders) {
     where.push(filterConditionSql(decider.sql, decider.filter, decider.members.map(() => '?'), true, range.today, range.weekStart))

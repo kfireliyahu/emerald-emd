@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * **Every tour, replayed in a real browser** (M33 U3, D-413): `dist-demo/`
+ * **Every tour, replayed in a real browser** (D-413): `dist-demo/`
  * served on loopback, the frame opened with `?check` in a hidden Electron
  * window, and each tour played once at fast-forward — no travel, no typing, no
  * holds — over the document as the app page opened it. It fails on the first
  * step whose anchor, or whose highlight, never comes on the screen, naming the
  * step, so a screen that changes under a tour breaks the build rather than the
  * demo — and, at a phone size, on one whose ring would be outside the crop's
- * window (M33 F4, D-426).
+ * window (D-426).
  *
  * **It plays the frame itself**, not a copy of the runner: the strip, the
  * layout the frame gives the app at that size (`layout.ts`) and the paper
@@ -15,7 +15,7 @@
  * desktop, where the app is laid out at the window's width, and a phone, where
  * it is laid out at `LAYOUT_LEAST` and drawn as a crop around the action — because
  * an anchor can be on the screen at one and not the other. **And nothing
- * leaves the page** (M33 U4): a request for anything this server does not
+ * leaves the page**: a request for anything this server does not
  * serve is refused in the window and fails the check, by URL.
  *
  * Electron rather than a new dependency: it is already in devDependencies (the

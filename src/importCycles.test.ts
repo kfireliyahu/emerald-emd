@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { importCycles } from '../scripts/import-cycles.mjs'
 
 /**
- * **No module imports itself round a loop** (M67 U9, DUP-25). Twenty cycles were found and broken —
+ * **No module imports itself round a loop** (DUP-25). Twenty cycles were found and broken —
  * seventeen among the ledger's repositories, two in the engine's declaration, one among the entry's
  * views — and a new one fails here, naming the files around it. Break it by moving the shared piece
  * below both, never with an `import type` that only hides a value.

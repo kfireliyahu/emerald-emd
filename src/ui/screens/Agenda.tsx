@@ -23,12 +23,12 @@ function windowCode(days: number): string {
 }
 
 /**
- * **The agenda, as a screen** — M49 U3, D-473. Every dated format's rows from
+ * **The agenda, as a screen** — D-473. Every dated format's rows from
  * today, read on every revision and kept nowhere, on the app's clock.
  *
- * **Its filter is the address's**, as every view's is (M44 U7), in the filter
+ * **Its filter is the address's**, as every view's is, in the filter
  * band's words — `?date=within 14 days` holds each format by its own agenda
- * date, any other column the formats that have it — so the band (M37 U3) picks
+ * date, any other column the formats that have it — so the band picks
  * it up when it is built, and `show_format view:agenda` opens here on the
  * same rows. The bar's windows and the search write the same address.
  */
@@ -60,8 +60,8 @@ export function Agenda() {
   }
   return (
     <div className="fc-view-enter flex h-full flex-col">
-      {/* The screen names itself once, in its h1, and its answer comes first
-          (M64 U14, D-626): the windows and the search sit at the title's end. */}
+      {/* The screen names itself once, in its h1, and its answer comes first (D-626):
+          the windows and the search sit at the title's end. */}
       <AgendaView
         data={data.drawn}
         onDate={(format, column) => mutate((database) => setAgendaDate(database, format, column))}

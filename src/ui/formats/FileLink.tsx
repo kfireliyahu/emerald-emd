@@ -1,5 +1,5 @@
 /**
- * **A file on this computer, in a cell** (M37 U6) — the `file` column, shown
+ * **A file on this computer, in a cell** — the `file` column, shown
  * and filled.
  *
  * In the desktop app the cell is the file's name, and a click hands the file

@@ -1,5 +1,5 @@
 /**
- * **What is wrong, said without being asked** — M34 U3, D-396.
+ * **What is wrong, said without being asked** — D-396.
  *
  * The pitch is *won't let you be wrong quietly*, and in the trial it fired only
  * when the model was asked to look. So the engine looks, after every
@@ -38,7 +38,7 @@ export interface AuditRow {
   readonly name: string
   /**
    * What a failed identity came to on this row — `85 against 84.52` — so the
-   * sentence names both figures rather than only the row (M34 U4, D-397).
+   * sentence names both figures rather than only the row (D-397).
    */
   readonly says?: string | undefined
 }

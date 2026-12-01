@@ -1,5 +1,5 @@
 /**
- * **Which document a project means** (M47 U1): what a hook asks before it can
+ * **Which document a project means**: what a hook asks before it can
  * say anything, since a hook is handed a folder and never a document.
  *
  * In order:
@@ -15,7 +15,7 @@
  * 3. Otherwise nothing, and a hook says nothing. A plugin's hooks run in every
  *    folder a person opens, and most hold no document.
  *
- * **A git worktree means the main checkout's copy** (M51 U1). A worktree has
+ * **A git worktree means the main checkout's copy**. A worktree has
  * its branch's copy of every file, the document with them, so a session there
  * read rows as they were at its branch point — none recorded since and not yet
  * committed — and whatever it wrote landed in a copy that would have to be

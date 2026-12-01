@@ -1,6 +1,5 @@
 /**
- * A row of a declared format: what a caller offers, and what the table stores
- * (M19 U2, D-217).
+ * A row of a declared format: what a caller offers, and what the table stores (D-217).
  *
  * U1 made a declaration compile to a real table. **Nothing could put a row in
  * it** — which is why U1's review entry says the four refusals have never been
@@ -67,7 +66,7 @@ import { Format } from './format.ts'
 /**
  * What one SQL cell of a declared table holds — or, for a `links` column, the
  * ids of its members in order, which are rows of a table of their own and come
- * back beside the row's cells under the column's name (M27 U2, D-300).
+ * back beside the row's cells under the column's name (D-300).
  */
 export type StoredValue = string | number | null | readonly string[]
 
@@ -91,13 +90,13 @@ function scalarOf(cell: StoredValue | undefined): string | number | null {
   return typeof cell === 'string' || typeof cell === 'number' ? cell : null
 }
 
-/** Whether a value read back is a `links` column's list (M27 U2, D-300). */
+/** Whether a value read back is a `links` column's list (D-300). */
 export function isList(value: ReadValue | StoredValue): value is readonly string[] {
   return Array.isArray(value)
 }
 
 /**
- * **A row may not name itself** — M27 U5, D-303. Through a link into its own
+ * **A row may not name itself** — D-303. Through a link into its own
  * format: a unit blocked by itself is never ready, and a decision superseding
  * itself is a chain with no next step. Refused at the write, by every surface
  * that writes a row, beside `danglingLinks`; empty when nothing does.
@@ -175,7 +174,7 @@ export function offeredKeysOf(format: Format): readonly string[] {
  * for its companion key — a currency for `money`, a unit symbol for `quantity`
  * — and is ignored by every other type.
  *
- * What each type takes and how it refuses is its own (`columnType.ts`, M67 U10).
+ * What each type takes and how it refuses is its own (`columnType.ts`).
  */
 export function coerceValue(
   column: ColumnDeclaration,
@@ -215,7 +214,7 @@ export function coerceRow(
 
 /**
  * **Everything `coerceRow` would refuse in a row, every column at once** —
- * M55 U5, D-545: a form or a sheet that names the first problem only makes a
+ * D-545: a form or a sheet that names the first problem only makes a
  * person fix three things in three rounds. Each problem names its column; an
  * unknown key is about the row and names none, and is said alone, as
  * `coerceRow` says it. Empty when `coerceRow` would accept the row.
@@ -308,11 +307,11 @@ export function coerceMatch(
     )
   }
   if (isBlank(offered)) return ok(null)
-  // A list matches a row that holds the one row named (M27 U2, D-300).
+  // A list matches a row that holds the one row named (D-300).
   if (column.type === 'links' && typeof offered !== 'string') {
     return err(`${column.name} is a list, so a match names one row it should hold, by id or name.`)
   }
-  // And several of a list, a row that holds the one member named (M34 U5, D-398).
+  // And several of a list, a row that holds the one member named (D-398).
   if (column.type === 'enums') {
     if (typeof offered !== 'string') {
       return err(`${column.name} is a list, so a match names one member it should hold — one of ${column.values.join(', ')}.`)
@@ -346,7 +345,7 @@ function firstUnknownKey(
 /** Re-exported so a caller naming a row's cells needs one import. */
 
 /**
- * The links in a row that name a row that is not there (U4b, D-224).
+ * The links in a row that name a row that is not there (D-224).
  *
  * **A predicate rather than a database**, because `src/domain/` imports no
  * sql.js and this is the layer that knows what a link *means*. The repository
@@ -366,7 +365,7 @@ export function missingTargets(
   namedBy: (format: string) => NamingColumn | undefined = () => undefined,
   /**
    * The rows a name is held by, and the parent it was looked for within
-   * (M48 U1) — so a name two rows share is refused naming both, and a name
+   * — so a name two rows share is refused naming both, and a name
    * looked for in one course says which.
    */
   heldBy: (format: string, name: string) => NameHolders = () => ({ holders: [], within: undefined }),
@@ -393,7 +392,7 @@ export function missingTargets(
   return problems
 }
 
-/** Who holds a name, and the parent it was looked for within, if one (M48 U1). */
+/** Who holds a name, and the parent it was looked for within, if one. */
 interface NameHolders {
   readonly holders: readonly string[]
   readonly within: { readonly column: string; readonly label: string } | undefined
@@ -409,7 +408,7 @@ function heldByMany(target: string, naming: string, held: NameHolders): string {
 }
 
 /**
- * The row constraints this row breaks, one sentence each (M24 U7, D-259).
+ * The row constraints this row breaks, one sentence each (D-259).
  *
  * `cells` is the whole row as it would be stored — for an edit, the row as it
  * stands with the edit laid over it, since a constraint is about two columns
@@ -434,7 +433,7 @@ export function brokenConstraints(
 
 /**
  * The column a format's rows are called by, and whether a write may name a row
- * with it (M24 U5, D-256). Only a `unique` one may: a name two rows share is
+ * with it (D-256). Only a `unique` one may: a name two rows share is
  * not a name, and a link resolved to the first of them is a guess stored.
  */
 interface NamingColumn {
@@ -459,7 +458,7 @@ function notFound(target: string, naming: NamingColumn | undefined): string {
 }
 
 /**
- * **A refusal in a screen's words** (M33 U2). The sentences above are written
+ * **A refusal in a screen's words**. The sentences above are written
  * for a conversation, which writes a row as keys — `total_currency`, `{"name":
  * "…"}` — and is told which tool lists what exists. A person on a sheet typed
  * into a cell beside a currency and picked a row from a list; the same refusal,
@@ -502,7 +501,7 @@ export function screenWords(reason: string, declaration: FormatDeclaration): str
 
 /* ------------------------------------------------------- what has to hold */
 
-/** One identity's answer about one row (U3, D-222). */
+/** One identity's answer about one row (D-222). */
 export interface RowVerdict {
   readonly identity: IdentityDeclaration
   readonly verdict: Verdict
@@ -524,7 +523,7 @@ export function identityInputsOf(
   const numbers = new Map<string, number>()
   const currencies = new Map<string, string>()
   // What each figure is *in* — **from the declaration for eight types and from
-  // the row for the ninth** (U4a, D-223; U4c, D-225). A unit declared on a
+  // the row for the ninth** (D-223, D-225). A unit declared on a
   // column is read once from the declaration and never from a cell, which is
   // why a unit change is the reconciler's most dangerous refusal: nothing in
   // the table records that the meaning moved. A `quantity` is the exception the
@@ -535,15 +534,15 @@ export function identityInputsOf(
   // through it. From the declaration always: what a density is *per* is a fact
   // about the column, not about the row.
   const per = new Map<string, string>()
-  // What an aggregate's filter asks of the row (M24 U8, D-260) — never a figure.
+  // What an aggregate's filter asks of the row (D-260) — never a figure.
   const members = new Map<string, string>()
-  // A decimal's and a percent's figure as the fraction it is (M29 U3, D-333);
+  // A decimal's and a percent's figure as the fraction it is (D-333);
   // a whole number needs no entry, because its double already is exact.
   const exact = new Map<string, Fraction>()
   // Each date, time and instant as where it falls — never a figure, only ever
-  // one side of `end - start` (M29 U4, D-335).
+  // one side of `end - start` (D-335).
   const points = new Map<string, Point>()
-  // Every column that holds something, for `is empty` (M36 U04).
+  // Every column that holds something, for `is empty`.
   const filled = new Set<string>()
   for (const column of format.columns) {
     if (isFilled(column, row)) filled.add(column.name)
@@ -561,7 +560,7 @@ export function identityInputsOf(
     }
     // A decimal enters as the figure it is, not as its stored integer (M24 U6,
     // D-257), and a percent as its fraction — 12.5% is 0.125 — because that is
-    // what `price * (1 + vat)` means (M29 U3, D-333). Both exactly as well,
+    // what `price * (1 + vat)` means (D-333). Both exactly as well,
     // beside the double, so a money identity lands on the agora it should
     // rather than a hair beside it.
     if (column.type === 'decimal' || column.type === 'percent') {
@@ -590,7 +589,7 @@ export function identityInputsOf(
   return { numbers, currencies, units, per, members, exact, points, filled }
 }
 
-/** Whether a row's column holds anything — what `is empty` asks (M36 U04). */
+/** Whether a row's column holds anything — what `is empty` asks. */
 export function isFilled(column: ColumnDeclaration, row: StoredRow): boolean {
   const value = readValue(column, row)
   return value !== undefined && value !== ''
@@ -598,7 +597,7 @@ export function isFilled(column: ColumnDeclaration, row: StoredRow): boolean {
 
 /**
  * A `decimal` or `percent` cell as an identity reads it — the double, and the
- * exact fraction beside it (M29 U3, D-333). Nothing for any other type, an
+ * exact fraction beside it (D-333). Nothing for any other type, an
  * empty cell, or a cell that is not the whole number it should be.
  */
 export function scaledFigureOf(
@@ -616,7 +615,7 @@ export function scaledFigureOf(
 
 /**
  * An `enum` or `boolean` cell as a filter compares it — the member, or `true`
- * / `false` — and nothing for an empty cell or any other type (M24 U8).
+ * / `false` — and nothing for an empty cell or any other type.
  */
 export function memberOf(column: ColumnDeclaration, row: StoredRow): string | undefined {
   if (column.type !== 'enum' && column.type !== 'boolean') return undefined

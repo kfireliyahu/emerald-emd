@@ -1,5 +1,5 @@
 /**
- * **Which of a format's columns a line or a card draws** (M37 U5, D-478) —
+ * **Which of a format's columns a line or a card draws** (D-478) —
  * what may be chosen, what the view declares when nothing is, and a line's
  * columns once a choice is made. Pure, and no React: `show_format`'s text
  * answer says the same choice.
@@ -46,7 +46,7 @@ export function chosenLines(
   chosen: readonly string[] | undefined,
   grouped = false,
 ): { readonly lines: readonly ColumnDeclaration[]; readonly state: boolean } {
-  // **A line grouped by its state does not say it again** (M64 F19, D-632):
+  // **A line grouped by its state does not say it again** (D-632):
   // under *Ready to start* every row is planned. What a person chose stays.
   if (chosen === undefined) return { lines: shape.lines, state: !grouped }
   return {
@@ -58,7 +58,7 @@ export function chosenLines(
 }
 
 /**
- * **Whether a link's words are already in the row's name** (M64 F19, D-632): a
+ * **Whether a link's words are already in the row's name** (D-632): a
  * unit's milestone `M2` under its ref `M2 U3` says nothing new, so a line or a
  * card left at its view's own columns leaves it out. Whole words only: `M2` is
  * not in `M20 U1`. A column a person chose under *Columns* is drawn regardless.

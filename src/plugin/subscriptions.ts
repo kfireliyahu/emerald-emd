@@ -1,5 +1,5 @@
 /**
- * **A document is a resource you can subscribe to** (M44 U2, D-440).
+ * **A document is a resource you can subscribe to** (D-440).
  *
  * The server declares `resources.subscribe`. A client sends `resources/subscribe`
  * with the document's `file://` URI — or its absolute path, as every tool takes
@@ -13,7 +13,7 @@
  * long as the connection lasts. Tools stay stateless, and a subscription holds
  * nothing of the document — the watch is `watch.ts`'s, a mark and a path.
  *
- * **One format of a document is a resource too** (M44 U3, D-441): the
+ * **One format of a document is a resource too** (D-441): the
  * document's URI with the format's name as its fragment —
  * `file:///F:/notes/memory.emd#inbox`, or `F:/notes/memory.emd#inbox` as a path.
  * A fragment because a format is a part of the document and not another

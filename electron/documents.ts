@@ -12,7 +12,7 @@
  * - **A write is a rename, not a truncate.** The bytes go to a sibling
  *   temporary file and are renamed over the document, which is atomic on one
  *   filesystem. A crash mid-save leaves the previous document intact instead
- *   of half a SQLite file, and a second reader — the Claude plugin (docs/f14)
+ *   of half a SQLite file, and a second reader — the Claude plugin
  *   — never sees a partial database.
  * - **The watcher watches the directory, not the file.** Watching the file is
  *   the obvious thing and it breaks on exactly the write above: a rename
@@ -121,7 +121,7 @@ export async function writeDocument(path: string, bytes: Uint8Array): Promise<Do
  * Where a copy of a document is kept: `finances.emd` with the label
  * `pre-M25` is `finances.pre-M25.emd`, the name older backups
  * already had — **in the document's folder of earlier copies, never beside
- * it** (M48 U4, D-470). The label is a word, never a path, so the copy cannot
+ * it** (D-470). The label is a word, never a path, so the copy cannot
  * land anywhere but that folder.
  */
 export function backupPathFor(root: string, path: string, label: string): string {
@@ -135,7 +135,7 @@ export function backupPathFor(root: string, path: string, label: string): string
  * An existing copy is left as it is and `undefined` comes back: the `wx` flag
  * refuses rather than checking first, for `create_document`'s reason.
  *
- * **A named copy prunes its own kind** (M34 U6, D-399): a label `before-…` is
+ * **A named copy prunes its own kind** (D-399): a label `before-…` is
  * one of the copies kept before a read or when asked, and past
  * `NAMED_COPIES_KEPT` of them the oldest goes — by the moment in its name, and only
  * a file `isNamedCopyOf` recognises. Any other label is kept for good, as M25's
@@ -172,7 +172,7 @@ async function pruneNamedCopies(path: string, keep: string): Promise<readonly st
 }
 
 /**
- * This document's folder of earlier copies inside Emerald's own (M45 U4, D-455):
+ * This document's folder of earlier copies inside Emerald's own (D-455):
  * the folder the plugin copies into before a write, computed alike from the
  * same pure pieces in `bridge.ts`.
  */
@@ -209,7 +209,7 @@ export async function listEarlierCopies(root: string, path: string): Promise<rea
 }
 
 /**
- * Put an earlier copy back over the document (M45 U4, D-455).
+ * Put an earlier copy back over the document (D-455).
  *
  * Three steps, in an order that loses nothing: the earlier copy's bytes are read
  * first — so the copy of the current file, which may prune the oldest, cannot
@@ -249,7 +249,7 @@ export async function restoreEarlierCopy(
   const pruned = rollingCopiesPast(name, await readdir(folder), basename(safetyCopy))
   // A copy that cannot be removed now is removed by the next one; it never fails the restore.
   for (const each of pruned) await unlink(join(folder, each)).catch(() => undefined)
-  // The plugin's housekeeping, the same function (M45 F3, D-457): this folder
+  // The plugin's housekeeping, the same function (D-457): this folder
   // says whose it is, and the folders of documents gone past the limit go.
   // `known` is the recents, which names a folder made before records were.
   await recordBackupFolder(backupFileSystem, folder, resolve(path))

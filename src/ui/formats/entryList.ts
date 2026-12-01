@@ -10,11 +10,10 @@ import { nameColumnOf } from '@/domain/format/view/links.ts'
 import { type ShowAs } from '@/domain/format/view/ways.ts'
 
 /**
- * **The entry's list: the pager made visible** — M37 U2b (D-475, 2B;
- * `docs/mockups/m37/finding.html`, its `listPane`).
+ * **The entry's list: the pager made visible** (D-475).
  *
  * The rows an entry's pager walks, every one of them: the address's filter and
- * search (M44 U7) in the Table's order, which is `format_rows`' for the same
+ * search in the Table's order, which is `format_rows`' for the same
  * `match`, `search` and `order` (D-227) — no cap, since a list that stopped at
  * the Table's 200 would page off its own end. A row is what the entry's header
  * calls it (D-401, `entryLayout`): its title, and under it the first two
@@ -74,7 +73,7 @@ export function valueText(column: ColumnDeclaration, row: StoredRow, labels: Rea
   if (typeof value === 'number') return String(value)
   if (typeof value === 'string') {
     // A date and a month read as the table writes them, `2026-07-27` and `2026-09`,
-    // on a block and in a list as in the table (M55 U7).
+    // on a block and in a list as in the table.
     if (column.type === 'date' || column.type === 'month') return value
     if (column.type === 'enum') return value.replace(/_/g, ' ')
     if (column.type === 'link') return labels.get(value) ?? ''

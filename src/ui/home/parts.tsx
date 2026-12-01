@@ -11,8 +11,7 @@ import { isDemo } from '@/ui/edition.ts'
 import { addStatementFiles } from '@/ui/home/statementIntake.ts'
 
 /**
- * The pieces Home's Month and Year share — M28 U5, the approved mockup
- * (`docs/mockups/m28-u5/home.html`).
+ * The pieces Home's Month and Year share .
  */
 
 /** Every file Home reads: statements, and the PDFs it hands to Paychecks or to a fund. */
@@ -33,7 +32,7 @@ export function useReadFiles(): (files: readonly File[]) => void {
 }
 
 /**
- * Read paychecks: the files go straight to `#/paychecks/read` (M64 F16, D-636), as Paychecks' own
+ * Read paychecks: the files go straight to `#/paychecks/read` (D-636), as Paychecks' own
  * door sends them — a paycheck read from Home never waits in the statements' batch first.
  */
 export function useReadPaychecks(): (files: readonly File[]) => void {
@@ -47,7 +46,7 @@ export function useReadPaychecks(): (files: readonly File[]) => void {
 
 /**
  * A hidden file picker and the way to open it, for a button that is not a label.
- * **In the demo it is a list of the files bundled with it** (M33 U5): a visitor
+ * **In the demo it is a list of the files bundled with it**: a visitor
  * has no file of theirs there, and what is picked is read as a picked file is.
  */
 export function useFilePicker(onFiles: (files: readonly File[]) => void): {
@@ -120,7 +119,7 @@ function PageButton({
   onClick: () => void
 }) {
   const t = useT()
-  // The key that pages this way (M60 U3): in Hebrew Previous is drawn on the right, and → reaches it.
+  // The key that pages this way: in Hebrew Previous is drawn on the right, and → reaches it.
   const rtl = directionOf(useLanguage()) === 'rtl'
   const arrow = (glyph === 'left') !== rtl ? '←' : '→'
   return (

@@ -17,14 +17,12 @@ import type { LineCell, ListLine, ListPicture, QuickAdd, QuickField } from '@/ui
 import { toneOf } from '@/ui/formats/tone.ts'
 
 /**
- * **The list** — M53 U4, D-519, ported from U1's approved mockup
- * (`docs/mockups/m53-u1/tasks.html`: its `listView`, `listRow`, `qadd` and
- * `entryList`).
+ * **The list** (D-519).
  *
  * One row per line: the tick, the name (which opens the entry), and the
  * line's columns right-aligned — a list of members as dot-chips, a link's name,
  * a date relative to today — late, in negative, only on the column somebody
- * set as the date a row is due by (M54 F2, D-532). Grouped by one column, each group
+ * set as the date a row is due by (D-532). Grouped by one column, each group
  * folds, and its ticked rows fold at its foot as *N done*. A quick add line at
  * the top of each group that is one value writes a row with what typed and
  * what the group implies.
@@ -38,7 +36,7 @@ import { toneOf } from '@/ui/formats/tone.ts'
  * (the caller's `onTick`), and a row added in place is `record_format_rows`'s
  * batch (`onAdd`).
  *
- * **A tick only where somebody said what done is** (M53 F1, D-524): with no
+ * **A tick only where somebody said what done is** (D-524): with no
  * `done` set the list is plain lines, no circle; with one, the circle says
  * what it sets (*Mark done*, *Undo: back to open*), and a tick stays in place
  * a moment with an *Undo* that puts back the member the row held.
@@ -80,7 +78,7 @@ function dueWords(t: Translate, dates: DateWords, cell: { readonly said: Said<Du
 }
 
 /**
- * **Quick add's placeholder in the language now** (M64 F37): *Add a task ·
+ * **Quick add's placeholder in the language now**: *Add a task ·
  * inbox, due today, Garden shed* — the format's title and the values named are
  * the document's, the rest the catalogue's.
  */
@@ -181,12 +179,12 @@ interface ListLinesProps {
   readonly onAdd: (group: ListGroup<ListLine> | undefined, title: string, values?: Readonly<Record<string, string>>) => boolean
   /**
    * Whether the narrow list draws its quick add line. An entry's list does not:
-   * the list's + is the one way into a new entry there (M64 F10, D-627).
+   * the list's + is the one way into a new entry there (D-627).
    */
   readonly quickAdd?: boolean | undefined
   /** Quick add's placeholder for a group, or the top's. */
   readonly placeholder: (group: ListGroup<ListLine> | undefined) => string
-  /** The default input view's asked fields for a group's quick add (M55 U4), or none: the title alone. */
+  /** The default input view's asked fields for a group's quick add, or none: the title alone. */
   readonly quickFields?: ((group: ListGroup<ListLine> | undefined) => readonly QuickChoice[]) | undefined
 }
 
@@ -595,7 +593,7 @@ function QuickTitleLine({
 const QUICK_NARROW: ReadonlySet<string> = new Set(['date', 'datetime', 'time', 'month', 'number', 'integer', 'money', 'quantity', 'percent', 'duration', 'boolean', 'enum'])
 
 /**
- * **Quick add with the view's fields** (M55 U4, D-533, U1's brief §6): where
+ * **Quick add with the view's fields** (D-533, U1's brief §6): where
  * the format has an input view used for Add, the line is that view's asked
  * fields in its order. The first takes the placeholder, which names what the
  * row takes besides (*Add a card charge · date today*); the others follow,
@@ -732,9 +730,9 @@ function QuickFieldsLine({
  * **The list's settings, in place** (the mockup's (a)): one 32px row of menus
  * above the list — *Group by*, the tick, *Line* — never a settings screen. The
  * tick's says what a tick sets (*Ticking marks state done*) or *No ticks*, and
- * opens *Tick to mark…* — each enum's members and each yes/no — and *No ticks*
- * (M53 F1, D-524): nothing is ticked until somebody says what done is. *Due*
- * is the same for lateness (M54 F2, D-532): a date says *late* only once
+ * opens *Tick to mark…* — each enum's members and each yes/no — and *No ticks* (D-524):
+ * nothing is ticked until somebody says what done is. *Due*
+ * is the same for lateness (D-532): a date says *late* only once
  * somebody picks it as the date a row is due by.
  */
 function ListSettings({
@@ -995,7 +993,7 @@ export function ListPage({
   onTick: (picture: ListPicture, line: ListLine, value: string) => void
   onAdd: (picture: ListPicture, group: ListGroup<ListLine> | undefined, title: string, values?: Readonly<Record<string, string>>) => boolean
   placeholder: (picture: ListPicture, group: ListGroup<ListLine> | undefined) => string
-  /** The default input view's asked fields on quick add's line (M55 U4), or none. */
+  /** The default input view's asked fields on quick add's line, or none. */
   quickFields?: ((picture: ListPicture, group: ListGroup<ListLine> | undefined) => readonly QuickChoice[]) | undefined
   onOpen: (line: ListLine) => void
   /** Change these columns' list settings, each from what it holds — one write. */

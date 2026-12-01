@@ -97,7 +97,7 @@ export function App() {
 
   useDocumentFile()
 
-  // Closing a window, panel or dialog fades, app-wide (M39 U3): one watcher
+  // Closing a window, panel or dialog fades, app-wide: one watcher
   // for the whole page, so no screen wires it.
   useEffect(() => watchClosing(document.body), [])
 
@@ -111,7 +111,7 @@ export function App() {
   )
 
   /**
-   * **Files are read on Home** (M28 U5): dropped anywhere, picked from the
+   * **Files are read on Home**: dropped anywhere, picked from the
    * palette, any number — each into the batch on `#/read`, where it is judged
    * and nothing is written until Write.
    */
@@ -125,8 +125,8 @@ export function App() {
   )
 
   /**
-   * **A statement dropped on a document without the ledger is offered one**
-   * (M31 U2). The window-wide drop is the ledger's (M20 U0, D-227), and it used
+   * **A statement dropped on a document without the ledger is offered one**.
+   * The window-wide drop is the ledger's (D-227), and it used
    * to do nothing at all in a document that keeps none — the engine reads a
    * document *onto a format it declares*, from that format's own screen
    * (D-226). Now the files wait while the window asks whether to keep a ledger
@@ -136,8 +136,8 @@ export function App() {
   const [held, setHeld] = useState<readonly File[] | undefined>(undefined)
   useEffect(() => setHeld(undefined), [db])
   /**
-   * **A file dropped on the window reads onto the format the screen shows**
-   * (M54 F4, D-532); anywhere else it opens Read files, each file's row asking
+   * **A file dropped on the window reads onto the format the screen shows** (D-532);
+   * anywhere else it opens Read files, each file's row asking
    * which format it goes onto — the ledger's reading only when the document
    * keeps one, and the offer of one only when there is no format at all.
    */
@@ -167,7 +167,7 @@ export function App() {
 
   /**
    * What the mapper hands back: the sheet takes the new layout's place in the
-   * batch on Read files and goes back there. Since onboarding went (M28 U9) the
+   * batch on Read files and goes back there. Since onboarding went the
    * batch is the only way a file reaches the mapper.
    */
   const mapped = (sheets: readonly StatementSheet[]): void => {
@@ -175,10 +175,10 @@ export function App() {
     if (request === undefined || db === undefined) return
     // Every card of the sheet it read, and the file's other sheets that hold
     // transactions — read now by the reader just drawn when they share its
-    // layout, waiting for the mapper when they do not (M59 U2, D-578).
+    // layout, waiting for the mapper when they do not (D-578).
     const read = new Set(sheets.map((sheet) => sheet.table.name))
     const others = request.workbook.sheets.filter((table) => !read.has(table.name) && holdsTransactions(table))
-    // And every file still waiting that the reader just drawn now fits (M28 F15).
+    // And every file still waiting that the reader just drawn now fits.
     updateStatementBatch(db, (state) =>
       readWaitingLayouts(db, {
         ...state,
@@ -214,7 +214,7 @@ export function App() {
   /**
    * The nav shows only when there is a document and nothing is in the way.
    * Navigating mid-review would strand staged rows behind a screen with no way
-   * back — docs/06 puts the import outside the tabs, and the sidebar inherits
+   * back — docs/packs/ledger/06 puts the import outside the tabs, and the sidebar inherits
    * that rule rather than restating it (D-130).
    *
    * **`taken` is the same rule, said by a routed screen** (D-163): a reading
@@ -226,11 +226,11 @@ export function App() {
   const navigable = db !== undefined && mapper === undefined && !taken
 
   return (
-    // `overflow-clip`, not `hidden` (M31 U9): whatever pokes past the window — a
+    // `overflow-clip`, not `hidden`: whatever pokes past the window — a
     // screen's entrance, a long rail — is cut off rather than making the page
     // itself scrollable, so a wheel at the end of a list never scrolls the whole
     // app into the white below it, and a clip is no scroller for `scrollIntoView`.
-    // **And `relative`** (M59 U5, D-581): a clip only cuts what is placed inside
+    // **And `relative`** (D-581): a clip only cuts what is placed inside
     // it, and an absolute element with no positioned ancestor — a row's `sr-only`
     // label — was placed against the page, escaped the clip and made the page
     // scroll. The page itself never scrolls either (`html.fc-window`, tokens.css).
@@ -287,23 +287,22 @@ export function App() {
               foot, under the screen rather than over it: it is a thing still
               happening, not a thing to answer. */}
           <ReadingBar />
-          {/* And the batch of payslips, which outlives its screen the same way
-              (M28 F1). */}
+          {/* And the batch of payslips, which outlives its screen the same way. */}
           <SlipBatchBar />
-          {/* And the statements on Read files, closed with files still on it
-              (M28 F14): nothing is written until Write, so they wait here. */}
+          {/* And the statements on Read files, closed with files still on it:
+              nothing is written until Write, so they wait here. */}
           <ReadFilesBar />
         </div>
       </div>
 
-      {/* Guide me (M28 U9, D-330): beside a place on whichever screen is showing,
+      {/* Guide me (D-330): beside a place on whichever screen is showing,
           and only while nothing else has the window. */}
       <Guide enabled={navigable && ledger} />
 
       <CommandPalette onImportStatement={() => picker.current?.click()} />
-      {/* File › Earlier copies of this document (M45 U4, D-455): the shell's only. */}
+      {/* File › Earlier copies of this document (D-455): the shell's only. */}
       <EarlierCopies />
-      {/* Help › About Emerald (M45 F3, D-457): the shell's only. */}
+      {/* Help › About Emerald (D-457): the shell's only. */}
       <About />
       <input
         ref={picker}
@@ -346,7 +345,7 @@ export function App() {
  * the crash snapshot, the watch on the file, auto-save, the shell's File menu
  * and the offer to restore unsaved work.
  *
- * **None of it in the demo** (M33 U1, D-413): a visitor has no file, and a
+ * **None of it in the demo** (D-413): a visitor has no file, and a
  * frame inside somebody else's page that asked about unsaved work on leaving,
  * or wrote a snapshot to storage it may not have, would be asking about
  * nobody's. Chosen once, by the build, so no hook is ever called conditionally.
@@ -364,7 +363,7 @@ const useDocumentFile: () => void = isDemo()
     }
 
 /**
- * The demo before its document is open, or when it could not be (M33 U1).
+ * The demo before its document is open, or when it could not be.
  * There is nothing to make and nothing to pick: the demo opens one document.
  */
 function DemoOpening() {
@@ -418,7 +417,7 @@ function useCrashRecovery(): void {
 }
 
 /**
- * **The specimen page** (M64 U16, D-611): loaded on demand, and only where the
+ * **The specimen page** (D-611): loaded on demand, and only where the
  * build opens it — the dev server and the demo. In the desktop release the
  * condition is a constant `false`, so there is no route and no chunk.
  */
@@ -427,14 +426,14 @@ const Specimen = specimenOpens() ? lazy(() => import('@/ui/screens/Specimen.tsx'
 /**
  * The routed screens, each keyed on its screen so switching tabs replays the
  * view fade rather than diffing one screen into the next. **A screen, not an
- * address** (M39 U3): a list's detail pane has an address of its own
+ * address**: a list's detail pane has an address of its own
  * (`#/wealth/funds/3`) and is the same screen with its pane open, so opening it
  * keeps the list where it was and only the pane arrives (`screenOf`).
  */
 function RoutedViews() {
   const location = useLocation()
   const keepsLedger = useKeepsLedger()
-  // **A ledger screen in a document that keeps no ledger** (M25 U2): its
+  // **A ledger screen in a document that keeps no ledger**: its
   // tables are not there to read, so the screen is not drawn. The root is the
   // exception — it is the engine's landing then, and redirects rather than
   // reads.
@@ -442,10 +441,10 @@ function RoutedViews() {
   if (guarded && !keepsLedger) return <NoLedger />
   return (
     // Navigating is a 150 ms fade of the content area and nothing else — no
-    // rise, so nothing on the new screen is anywhere but where it stays (M39).
+    // rise, so nothing on the new screen is anywhere but where it stays.
     <div key={screenOf(location.pathname)} data-route={location.pathname} className="fc-view-enter h-full">
       <Routes location={location}>
-        {/* **Home is the root now**, which is what docs/06 has specified since
+        {/* **Home is the root now**, which is what docs/packs/ledger/06 has specified since
             it was written and what M6's last line is. The ledger moves to
             `/transactions` and keeps working at `/` — an unknown hash and a
             stale bookmark both land somewhere sensible, and every drill-through
@@ -457,23 +456,23 @@ function RoutedViews() {
             screen rather than a section of their own. `HomeShell` is the period
             control and an outlet; the three views are its children. */}
         {/* **In a document that keeps no ledger, the root is the engine's**
-            (M20 U0, D-227; the document decides since M25 U8). `Home` is the
+            (D-227; the document decides since M25 U8). `Home` is the
             pack's month, and a document with no ledger has no month to show —
             and only the *index* moves: `#/year` and `#/trends` land on the
             ledger's own "keeps no ledger" screen, like every other route of it. */}
         <Route path="/" element={<HomeShell />}>
           <Route index element={<LandingScreen />} />
           <Route path="year" element={<Year />} />
-          {/* **Trends is the year's now** (M28 U5, D-313): its three parts —
+          {/* **Trends is the year's now** (D-313): its three parts —
               each category over time, the merchants, the same month a year
               apart — are Year's, and a path that ever worked keeps working. */}
           <Route path="trends" element={<Navigate to="/year" replace />} />
-          {/* **Reading files is the month's** (M28 U5): statements read and
+          {/* **Reading files is the month's**: statements read and
               judged, written with Write; a file that does not add up shows its
-              gap beside the list (M64 U7, D-619), and `read/<id>`, its page
+              gap beside the list (D-619), and `read/<id>`, its page
               once, opens the same panel. */}
           <Route path="read" element={<ReadStatements />} />
-          {/* **Every reader in one list, beside the files they read** (M36 U10):
+          {/* **Every reader in one list, beside the files they read**:
               a statement's, a payslip's and a fund report's were three places. */}
           <Route path="read/readers" element={<Readers />} />
           <Route path="read/:id" element={<ReadStatements />} />
@@ -487,11 +486,11 @@ function RoutedViews() {
         <Route path="/insights/month" element={<Navigate to="/" replace />} />
         <Route path="/insights/year" element={<Navigate to="/year" replace />} />
         <Route path="/insights/trends" element={<Navigate to="/trends" replace />} />
-        {/* A statement's readers were a tab of the transactions they read
-            (M28 U3); they are in Home's one Readers list since M36 U10. */}
+        {/* A statement's readers were a tab of the transactions they read;
+            they are in Home's one Readers list since M36 U10. */}
         <Route path="/transactions" element={<Section />}>
           <Route index element={<Transactions />} />
-          {/* **By merchant is the other view of this one page** (M28 U6, D-315):
+          {/* **By merchant is the other view of this one page** (D-315):
               it was `#/categorize`, an operation reached from a count. */}
           <Route path="merchants" element={<ByMerchant />} />
           <Route path="readers" element={<Navigate to="/read/readers" replace />} />
@@ -516,7 +515,7 @@ function RoutedViews() {
               (D-193), is half of the month on Paychecks since M28 U4; a path
               that ever worked keeps working. */}
           <Route path="trace" element={<Navigate to="/paychecks" replace />} />
-          {/* **A stack of slips read in one go** (M28 U3), and the readers that
+          {/* **A stack of slips read in one go**, and the readers that
               read them, beside the slips rather than in Settings (D-292 kept
               them there until M28). */}
           <Route path="read" element={<ReadSlips />} />
@@ -528,15 +527,15 @@ function RoutedViews() {
             uncategorized count and from the getting-started checklist — both of
             which are where the user is standing when they want it. */}
         <Route path="/categorize" element={<Navigate to="/transactions/merchants" replace />} />
-        {/* **Plan** is the section docs/06 files paychecks under, and building it
+        {/* **Plan** is the section docs/packs/ledger/06 files paychecks under, and building it
             is the answer to D-044: sections with sub-navs, not the sidebar
             (D-054). The top nav gets shorter by gaining a screen. */}
         <Route path="/plan" element={<Section />}>
           <Route index element={<Plan />} />
-          {/* The year against the plan, Plan's second view (M64 F12, D-631). */}
+          {/* The year against the plan, Plan's second view (D-631). */}
           <Route path="year" element={<PlanYear />} />
         </Route>
-        {/* Fixed expenses and the splitter were two pages of it (M28 U7, D-319);
+        {/* Fixed expenses and the splitter were two pages of it (D-319);
             a bookmark to either lands on the one page they became. */}
         <Route path="/plan/fixed" element={<Navigate to="/plan" replace />} />
         <Route path="/plan/splitter" element={<Navigate to="/plan" replace />} />
@@ -576,12 +575,12 @@ function RoutedViews() {
           <Route path="worth" element={<Navigate to="/wealth" replace />} />
           <Route path="places" element={<Navigate to="/wealth" replace />} />
           <Route path="fees" element={<Funds />} />
-          {/* The deposit check is a section of Funds (M36 U10), as fee impact is:
+          {/* The deposit check is a section of Funds, as fee impact is:
               the path opens Funds with it open. */}
           <Route path="deposits" element={<Funds />} />
           <Route path="readers" element={<Navigate to="/read/readers" replace />} />
         </Route>
-        {/* **Rules sit beside the categories they fill** (M36 U10): nine links
+        {/* **Rules sit beside the categories they fill**: nine links
             sent people to Settings for them. */}
         <Route path="/categories" element={<Section />}>
           <Route index element={<Categories />} />
@@ -591,47 +590,47 @@ function RoutedViews() {
             The ledger's Readers list (`/read/readers`) is a different
             thing — F17's stored reading templates. */}
         <Route path="/formats" element={<DeclaredFormats />} />
-        {/* **A format's name is a place** (M20 U1, D-227): its rows are here,
+        {/* **A format's name is a place** (D-227): its rows are here,
             and it is a child of Formats in the rail. The route carries the
             format's *name* and not its table name — a declaration names
             declarations, and a URL that had to spell `fmt_` would be a URL
             about storage (D-216). */}
         <Route path="/formats/:name" element={<FormatRows />} />
-        {/* **One entry, the one view of a row** (M26 U6, D-294; M35 U2, D-401):
+        {/* **One entry, the one view of a row** (D-294, D-401):
             on the same screen as the sheet, and `new` for one not written yet. */}
         <Route path="/formats/:name/entry/:entry" element={<FormatRows />} />
-        {/* **An input view's form** (M55 U3, D-535): a page where entry/new
+        {/* **An input view's form** (D-535): a page where entry/new
             opens, beside the list, that stays open after Add; bare, a new one. */}
         <Route path="/formats/:name/input" element={<FormatRows input />} />
         <Route path="/formats/:name/input/:view" element={<FormatRows input />} />
-        {/* **A board** (M27 U3, D-301): the rows as cards in lanes, one per
+        {/* **A board** (D-301): the rows as cards in lanes, one per
             member of an enum — a view the engine draws for any format with one. */}
         <Route path="/formats/:name/board" element={<FormatRows board />} />
-        {/* **A list** (M53 U4, D-519): one line per row, a tick, grouped by a
+        {/* **A list** (D-519): one line per row, a tick, grouped by a
             column, and quick add — every format has one. */}
         <Route path="/formats/:name/list" element={<FormatRows list />} />
-        {/* **A format's dashboard** (M53 U7, D-521): the last tab of its strip. */}
+        {/* **A format's dashboard** (D-521): the last tab of its strip. */}
         <Route path="/formats/:name/dashboard" element={<FormatRows dashboard />} />
-        {/* **A roadmap** (M27 U4, D-302): rows in order with what names each. */}
+        {/* **A roadmap** (D-302): rows in order with what names each. */}
         <Route path="/formats/:name/roadmap" element={<FormatRoadmap />} />
-        {/* **What is ready** (M27 U5, D-303): rows waiting on nothing open. */}
+        {/* **What is ready** (D-303): rows waiting on nothing open. */}
         <Route path="/formats/:name/ready" element={<FormatReady />} />
-        {/* A row's page is its entry (M35 U2, D-401); kept so old links land. */}
+        {/* A row's page is its entry (D-401); kept so old links land. */}
         <Route path="/formats/:name/page/:entry" element={<FormatPage />} />
-        {/* Reading files onto a format, each by the reader that fits it (M26 U5). */}
+        {/* Reading files onto a format, each by the reader that fits it. */}
         <Route path="/formats/:name/read" element={<ReadFiles />} />
-        {/* **The third arrow, as a place** (M20 U5, D-233): the graph across
+        {/* **The third arrow, as a place** (D-233): the graph across
             formats, where a `link` and an aggregate are authored between two
             bubbles rather than in a section of a form about one. */}
-        {/* **The document's dashboard** (M53 U7, D-521): blocks from any format;
+        {/* **The document's dashboard** (D-521): blocks from any format;
             `#/` itself in a document with no ledger. */}
         <Route path="/dashboard" element={<DocumentDashboard />} />
         <Route path="/connections" element={<Connections />} />
-        {/* **The agenda** (M49 U3, D-473): every dated format's rows from
+        {/* **The agenda** (D-473): every dated format's rows from
             today, grouped by day, and what is overdue above it. */}
         <Route path="/agenda" element={<Agenda />} />
-        {/* What an assistant can do here, and the snippet to connect one
-            (M26 U7, D-295). In the rail, not under Settings. */}
+        {/* What an assistant can do here, and the snippet to connect one (D-295).
+            In the rail, not under Settings. */}
         <Route path="/mcp" element={<Mcp />} />
         {Specimen !== undefined && (
           <Route
@@ -649,7 +648,7 @@ function RoutedViews() {
             on Accounts. */}
         <Route path="/settings" element={<Section />}>
           <Route index element={<SettingsHome />} />
-          {/* Where a document takes the ledger on (M25 U8). Not behind the
+          {/* Where a document takes the ledger on. Not behind the
               ledger it adds, for the obvious reason. */}
           <Route path="packs" element={<Packs />} />
           <Route path="accounts" element={<Accounts />} />
@@ -665,11 +664,11 @@ function RoutedViews() {
           {/* M10. Off by default and inert until asked: the screen opens having
               looked at nothing (D-134). */}
           <Route path="model" element={<LocalModel />} />
-          {/* The day this document's weeks start on (M53 F6, D-528). */}
+          {/* The day this document's weeks start on (D-528). */}
           <Route path="calendar" element={<Calendar />} />
-          {/* The language of the app's words, on this machine (M60 U1, D-584). */}
+          {/* The language of the app's words, on this machine (D-584). */}
           <Route path="language" element={<Language />} />
-          {/* The months' CSV left Home for here (M28 U5, D-313). */}
+          {/* The months' CSV left Home for here (D-313). */}
           <Route path="export" element={<Export />} />
         </Route>
         {/* An unknown hash is a typo or a stale bookmark, not an error page. */}
@@ -681,7 +680,7 @@ function RoutedViews() {
 
 /**
  * Where a document lands — the pack's month when it keeps a ledger, and the
- * engine's formats when it does not (M20 U0, D-227; M25 U8).
+ * engine's formats when it does not (D-227).
  *
  * A component rather than a ternary in the route table, so the redirect is
  * re-decided when the document changes rather than at the moment the router
@@ -690,9 +689,9 @@ function RoutedViews() {
 function LandingScreen() {
   // Keyed by the location: a `Navigate` redirects once, when it mounts, and a
   // way back to `/` while the last redirect was still loading `/formats` keeps
-  // this same one mounted — which left the demo on a blank root (M33 U2).
+  // this same one mounted — which left the demo on a blank root.
   const at = useLocation().key
-  // **Without a ledger, `#/` is the document's dashboard** (M53 U7, D-521);
+  // **Without a ledger, `#/` is the document's dashboard** (D-521);
   // it was Formats until then. With one, Home stays the root.
   return useKeepsLedger() ? <Home /> : <Navigate key={at} to={DASHBOARD_PATH} replace />
 }
@@ -706,7 +705,7 @@ function SettingsHome() {
 }
 
 /**
- * The front door — M20 U0 (D-227).
+ * The front door (D-227).
  *
  * **It stopped saying "Your finances live in a file you own."** That sentence
  * was true of the app for eighteen milestones and it is now true of one pack of
@@ -720,13 +719,12 @@ function SettingsHome() {
  * claim the whole design is built to keep (D-124) and it belongs on the first
  * screen.
  *
- * **The ledger is at the front door** (M25 U8): `New ledger` is a new document
+ * **The ledger is at the front door**: `New ledger` is a new document
  * that keeps one, which is the only way a document gets the pack's tables
  * besides asking for them from a ledger screen (D-266). It opens on Home, where
- * the Getting started line waits for a press — the guide never opens by itself
- * (M59 U5, D-581).
+ * the Getting started line waits for a press — the guide never opens by itself (D-581).
  *
- * **The report, and a page of its own** (M64 U12, D-624): the answer first —
+ * **The report, and a page of its own** (D-624): the answer first —
  * what a document is here, in one sentence — then the three ways in as one
  * column of rows, each saying what it is for with its button at the row's end:
  * a new document (the one primary), a new ledger, and **Open…**, which the
@@ -746,7 +744,7 @@ function EmptyDocument() {
     navigate('/', { replace: true })
     try {
       mutate((db) => {
-        // In the language the app is in: a new ledger's categories are named in it (M60 U6, D-587).
+        // In the language the app is in: a new ledger's categories are named in it (D-587).
         const installed = installLedgerPack(db, Date.now(), currentLanguage())
         if (!installed.ok) throw new Error(installed.error)
       })
@@ -760,7 +758,7 @@ function EmptyDocument() {
       <div className="fc-view-enter mx-auto flex max-w-3xl flex-col gap-6 px-8 pt-16 pb-12">
         <h1 className="m-0 text-title leading-tight font-medium">{t('chrome.start.title')}</h1>
         <p className="m-0 max-w-[40ch] text-lede [text-wrap:balance]">{t('chrome.start.lead')}</p>
-        {/* **Which button keeps money, said plainly** (M31 U2). Two buttons and a
+        {/* **Which button keeps money, said plainly**. Two buttons and a
             paragraph about columns left a person with a bank statement guessing,
             and the wrong guess was a document their statement could not go into. */}
         <div className="flex flex-col">
@@ -836,7 +834,7 @@ function RecentDocuments() {
         {t('chrome.start.recent')}
       </h2>
       {unread !== undefined && <p className="m-0 text-caption text-negative">{t('chrome.start.recentFailed', { why: unread })}</p>}
-      {/* The name a file came with, isolated: a Hebrew one keeps its start (M54 F6). */}
+      {/* The name a file came with, isolated: a Hebrew one keeps its start. */}
       <ul className="m-0 list-none border-t border-hairline p-0">
         {recents.map((entry) => (
           <li key={entry.path} className="border-b border-hairline">

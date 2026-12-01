@@ -72,7 +72,7 @@ export function RuleEditor({
 
   // The name it gets when none is typed — `resolvedName`'s, in the language now,
   // and saved as the name when the field is left empty, so the placeholder is
-  // what the rule is called (M60 U5, D-590).
+  // what the rule is called (D-590).
   const pattern = draft.pattern.trim()
   const defaultName = takesPattern(draft.kind)
     ? pattern === ''

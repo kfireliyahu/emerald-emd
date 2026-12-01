@@ -1,5 +1,5 @@
 /**
- * The glyphs a button carries in its leading tile (M28 U4), hand-drawn for the
+ * The glyphs a button carries in its leading tile, hand-drawn for the
  * reason `NavGlyph` gives: an icon set is a package and a licence for a dozen
  * paths. One weight, `currentColor`, square caps to match the square controls.
  */
@@ -112,20 +112,20 @@ const PATHS: Readonly<Record<ActionGlyphName, React.ReactNode>> = {
     <><circle cx="4" cy="8" r=".9" /><circle cx="8" cy="8" r=".9" /><circle cx="12" cy="8" r=".9" /></>
   ),
   plus: <path d="M8 3v10M3 8h10" />,
-  // Guide me (M28 U9): a compass, and the cross that puts it away.
+  // Guide me: a compass, and the cross that puts it away.
   guide: (
     <><circle cx="8" cy="8" r="5.5" /><path d="M10.5 5.5L9 9 5.5 10.5 7 7z" /></>
   ),
   close: <path d="M4 4l8 8M12 4l-8 8" />,
-  // What has to add up (M29 U1): the sign an identity is written around.
+  // What has to add up: the sign an identity is written around.
   equals: <path d="M3 6h10M3 10h10" />,
-  // A chart in the rail (M53 F3): three bars on a baseline.
+  // A chart in the rail: three bars on a baseline.
   chart: <path d="M2.5 13.5h11M4.5 13.5V9M8 13.5V4.5M11.5 13.5V7" />,
-  // An input view in the rail (M55 U3): a field's box with a text caret.
+  // An input view in the rail: a field's box with a text caret.
   input: (
     <><rect x="2" y="4.5" width="12" height="7" /><path d="M5.5 6.5v3" /></>
   ),
-  // The three kinds a file is read as (M64 F16, D-636), drawn so no two look alike: a bank or
+  // The three kinds a file is read as (D-636), drawn so no two look alike: a bank or
   // card statement is a sheet of rows with its amounts' column; a paycheck is the note it pays;
   // a fund report is a page with its return climbing.
   statement: (
@@ -139,14 +139,14 @@ const PATHS: Readonly<Record<ActionGlyphName, React.ReactNode>> = {
   ),
 }
 
-/** The glyph each kind of file is read under (M64 F16, D-636): one per kind, wherever it is offered. */
+/** The glyph each kind of file is read under (D-636): one per kind, wherever it is offered. */
 export const READ_GLYPH = {
   statements: 'statement',
   paychecks: 'paycheck',
   report: 'report',
 } as const satisfies Record<string, ActionGlyphName>
 
-/** The glyphs that point along the line, mirrored in Hebrew (M60 U3, D-586). */
+/** The glyphs that point along the line, mirrored in Hebrew (D-586). */
 const POINTING: ReadonlySet<ActionGlyphName> = new Set(['left', 'right', 'arrow', 'undo'])
 
 export function ActionGlyph({ name, size = 16 }: { readonly name: ActionGlyphName; readonly size?: number }) {

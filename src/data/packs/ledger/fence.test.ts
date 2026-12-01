@@ -8,7 +8,7 @@ import { tableNameFor } from '@/domain/format/declaration.ts'
 import { ledgerFormats } from './pack.ts'
 
 /**
- * **The fence on the ledger's SQL** — M25 U1, D-265.
+ * **The fence on the ledger's SQL** — D-265.
  *
  * A pack may carry code, and its code writes SQL — only against the tables the
  * pack declares. This is the test that makes that a check and not a promise,

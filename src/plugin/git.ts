@@ -1,5 +1,5 @@
 /**
- * **A document's last commit, read from git on this machine** (M66 U4, D-663).
+ * **A document's last commit, read from git on this machine** (D-663).
  *
  * `formats since: commit` compares a document with the version its repository
  * last committed, and this is the one place that asks git for it: `git log` for

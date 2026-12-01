@@ -1,8 +1,8 @@
 /**
- * The Plan screen, reachable from a conversation (M28 U7, D-319, D-227, D-234):
+ * The Plan screen, reachable from a conversation (D-319, D-227, D-234):
  * `plans` and `plan_month` read it, `set_fixed_expense_roles`, `set_plan`,
  * `plan_month` with `commit` and `edit_fixed_expenses` write it, and
- * `start_plan` is its *Start with 50 / 30 / 20* (M59 U4, D-580).
+ * `start_plan` is its *Start with 50 / 30 / 20* (D-580).
  *
  * **Each write takes a list and dry-runs until `commit: true`**, with one
  * preview and one `.bak` — the shape every tool here has (D-092, D-110). Each
@@ -135,7 +135,7 @@ interface Names {
 }
 
 /**
- * **A bucket's target by name as well as by id** (M33 F12), as every other
+ * **A bucket's target by name as well as by id**, as every other
  * tool that names a goal takes one: no tool prints a goal's id, so a target
  * named once is resolved here, case-insensitively, when exactly one of its kind
  * is called that. Anything else is left as given, and refused by id below.
@@ -273,7 +273,7 @@ export const plansTool: PluginTool = {
     ),
 }
 
-/** The months a plan is on, as `plans` says them (M31 U4). */
+/** The months a plan is on, as `plans` says them. */
 function monthsLine(plan: { readonly id: string; readonly isDefault: boolean }, given: ReadonlyMap<string, string>): string {
   const own = [...given].filter(([, id]) => id === plan.id).map(([month]) => month)
   if (plan.isDefault) {
@@ -497,7 +497,7 @@ export const planMonthTool: PluginTool = {
 }
 
 /**
- * **The year against the plan** (M64 F12, D-631): the Plan screen's Year view, in words — the
+ * **The year against the plan** (D-631): the Plan screen's Year view, in words — the
  * sentence it leads with, then each bucket's year and the months it went over or under.
  */
 function yearPicture(found: PlanYearReading | undefined, year: number): string {
@@ -1390,7 +1390,7 @@ export const editFixedExpensesTool: PluginTool = {
   },
 }
 
-// --- start_plan: the 50 / 30 / 20 starter (M59 U4, D-580) ----------------------------------------
+// --- start_plan: the 50 / 30 / 20 starter (D-580) ----------------------------------------
 
 const STARTER_ARG: Readonly<Record<string, StarterAnswer>> = {
   needs: 'NEEDS',

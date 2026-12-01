@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
  * Isolates a bidirectional string from the text around it.
  *
  * Hebrew merchant names sit inside an English LTR layout (and English ones, a
- * figure or a date inside the Hebrew mirror, M60 U3), and most of them
+ * figure or a date inside the Hebrew mirror), and most of them
  * contain digits or Latin characters — `שופרסל דיל 344`. Without isolation the
  * bidi algorithm reorders across the boundary and the number visibly jumps to
  * the wrong end of the name. Never render a merchant name, or any cell from a

@@ -79,7 +79,7 @@ export function parseISODate(text: string): LocalDate | undefined {
  * Which way round a written date is: day, month or year first.
  *
  * The three answers are lowercase here; the ledger's importer spells its own
- * `DateOrder` in capitals and converts at the call (M45 F1).
+ * `DateOrder` in capitals and converts at the call.
  */
 export type NumericDateOrder = 'dmy' | 'mdy' | 'ymd'
 
@@ -235,7 +235,7 @@ const MONTH_NAMES = [
  * **English, and deliberately not the platform's locale.** These four are the
  * English a model reads — tool text stays English (D-583). A screen names a
  * month in the app's language through the translation layer instead
- * (`src/i18n/dates.ts`, `useDates()`, M60 U1), which says the same as these in
+ * (`src/i18n/dates.ts`, `useDates()`), which says the same as these in
  * English and is tested to.
  */
 export function formatYearMonth(period: YearMonth): string {

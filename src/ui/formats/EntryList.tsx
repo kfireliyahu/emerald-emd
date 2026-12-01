@@ -16,8 +16,7 @@ import { listOrder, type ListLine, type ListPicture } from '@/ui/formats/listVie
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The entry keeps its format's list beside it** — M37 U2b (D-475, direction
- * 2B of `docs/mockups/m37/finding.html`: its `listPane` and `step`).
+ * **The entry keeps its format's list beside it** (D-475).
  *
  * The rows the entry's pager walks, drawn: 288px on the left of the entry,
  * its search writing the address's `?search=` (so a reload, Back, a bookmark
@@ -62,12 +61,12 @@ export function EntryList({
   onFilter,
 }: {
   declaration: FormatDeclaration
-  /** Every row the address's filter holds, as the list's groups (M53 U4). */
+  /** Every row the address's filter holds, as the list's groups. */
   picture: ListPicture
   /** The entry beside the list — nothing while a new one is being written. */
   current: string | undefined
   /**
-   * A new entry's title as typed, when one is being written (M53 U3): drawn as
+   * A new entry's title as typed, when one is being written: drawn as
    * a row in the group it will land in and marked, "A new task" until it has a title.
    */
   draft?: { readonly title: string; readonly group: string | undefined } | undefined
@@ -78,7 +77,7 @@ export function EntryList({
   onTick: (line: ListLine, value: string) => void
   onAdd: (group: ListGroup<ListLine> | undefined, title: string, values?: Readonly<Record<string, string>>) => boolean
   placeholder: (group: ListGroup<ListLine> | undefined) => string
-  /** The default input view's asked fields on quick add's line (M55 U4), or none. */
+  /** The default input view's asked fields on quick add's line, or none. */
   quickFields?: ((group: ListGroup<ListLine> | undefined) => readonly QuickChoice[]) | undefined
   /** How many entries the format holds, filter or not. */
   entries: number
@@ -86,7 +85,7 @@ export function EntryList({
   /** Drawn, or only listening for ↑ ↓. */
   shown: boolean
   onOpen: (id: string) => void
-  /** The list's "+": a new entry beside it (M53 U3), two steps from an open one. */
+  /** The list's "+": a new entry beside it, two steps from an open one. */
   onNew?: (() => void) | undefined
   onSearch: (text: string) => void
   /** The filter with one thing let go of. */
@@ -177,7 +176,7 @@ export function EntryList({
           <span className="text-caption text-ink-secondary tabular-nums">
             {filtered ? t('formats.entryList.of', { at: rows.length, count: entries }) : String(entries)}
           </span>
-          {/* **One way into a new entry** (M64 F10, D-627): this +, and not
+          {/* **One way into a new entry** (D-627): this +, and not
               while a new one is already open. */}
           {onNew !== undefined && draft === undefined && (
             <button

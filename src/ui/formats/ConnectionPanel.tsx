@@ -42,9 +42,7 @@ import { joined } from '@/i18n/joined.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The window a connection is made in** — M20 U5 (D-233); said in plain words
- * since M29 F10 (D-352), ported from the approved mockup
- * (`docs/mockups/m29-f10/connection.html`).
+ * **The window a connection is made in** (D-233), in plain words (D-352).
  *
  * A drag says *these two are connected*; this says what the connection is, the
  * way a person would say it out loud: **each work day belongs to one paycheck**.
@@ -81,7 +79,7 @@ import { Format } from '@/domain/format/format.ts'
  * A link found by a date fills itself when a row is saved (D-350), so the work
  * days entered before the rule stay empty. Beside *Match by date* the window
  * says how many — *8 work days have no paycheck yet — Apply* — and Apply says
- * what it will do before it does it (M29 F11, D-353): how many get one, and
+ * what it will do before it does it (D-353): how many get one, and
  * every one that cannot, with why. A link already set is never asked about.
  * Right after the rule is first saved the screen opens the window straight on
  * that question.
@@ -113,7 +111,7 @@ export function ConnectionPanel({
   onPropose?: ((proposal: Proposal, existing?: Edge) => void) | undefined
   /**
    * What filling a link's empty cells by its date would do, from the screen —
-   * undefined when there is nothing it may fill (M29 F11, D-353).
+   * undefined when there is nothing it may fill (D-353).
    */
   findPlan?: ((format: string, column: string) => FindPlan | undefined) | undefined
   onApplyFound?: ((format: string, column: string) => void) | undefined
@@ -133,20 +131,20 @@ export function ConnectionPanel({
     setTouched(true)
   }
   const [deleting, setDeleting] = useState(false)
-  /** A new link, from either end (M29 F9): whether its one side adds the many up. */
+  /** A new link, from either end: whether its one side adds the many up. */
   const fresh =
     (asked.kind === 'LINK' && asked.column === undefined && existing === undefined) ||
     asked.kind === 'LINK_AND_FIGURE'
   const [withTotal, setWithTotal] = useState(asked.kind === 'LINK_AND_FIGURE')
   /**
-   * *has many…* dropped on a format that names nothing here (M34 U4, D-397):
+   * *has many…* dropped on a format that names nothing here (D-397):
    * the rows that will belong to it, through a new link — or every row of it,
    * through none. A degree's average is over every course, and no course
    * belongs to a degree.
    */
   const offersEvery = asked.kind === 'LINK_AND_FIGURE'
   const [every, setEvery] = useState(false)
-  /** Asking whether to fill the rows already there (M29 F11). */
+  /** Asking whether to fill the rows already there. */
   const [confirming, setConfirming] = useState(offerApply)
   /** What the last Apply did, said once beside the rule. */
   const [applied, setApplied] = useState<FindPlan | undefined>(undefined)
@@ -443,7 +441,7 @@ export function ConnectionPanel({
   const source = figuring ? index.get(pair.many) : undefined
   const keeper = figuring ? index.get(pair.one) : undefined
   const orders = (source?.columns ?? []).filter((each) => ORDER_TYPES.has(each.type))
-  // **How the link fills itself** (M29 F8, D-350): one of the many side's
+  // **How the link fills itself** (D-350): one of the many side's
   // dates, and the date or month of the one side it falls in.
   const dates = linking ? (index.get(pair.many)?.columns ?? []).filter((each) => each.type === 'date') : []
   const periods = linking
@@ -451,7 +449,7 @@ export function ConnectionPanel({
     : []
   const periodType = periods.find((each) => each.name === fields.foundIn)?.type
   const byDate = fields.foundFrom !== ''
-  // **A total of money is in its rows' currency** (M29 F9): it asks for no unit.
+  // **A total of money is in its rows' currency**: it asks for no unit.
   const comesOut = source === undefined ? undefined : foldType(fields.expression, source, declarations)
   const money = comesOut?.kind === 'MONEY'
   const existingLink = existing?.kind === 'LINK' && !existing.dangling ? existing : undefined
@@ -503,7 +501,7 @@ export function ConnectionPanel({
     />
   )
 
-  // **No refusal of a blank nobody has filled yet** (M29 F10): while one is
+  // **No refusal of a blank nobody has filled yet**: while one is
   // empty the button stays off quietly, and the blank is what says why.
   const blankLeft =
     (linking && fields.column.trim() === '') ||
@@ -1032,7 +1030,7 @@ function Pick({
   onPick,
 }: {
   label: string
-  /** The demo tour's anchor (M33 U2). */
+  /** The demo tour's anchor. */
   tour?: string | undefined
   value: string
   options: readonly PickOption[]
@@ -1223,7 +1221,7 @@ function endsOf(proposal: Exclude<Proposal, { kind: 'NOTHING' }>): { readonly ma
  * what every one of these is called by hand. **A new total starts as a count**,
  * the one kind that needs nothing else, and with a name already suggested — so
  * the window opens on something that could be saved, and never on a refusal
- * of a name nobody has typed yet (M29 F10).
+ * of a name nobody has typed yet.
  */
 function opening(
   proposal: Proposal,
@@ -1393,7 +1391,7 @@ function buildDrafts(
 }
 
 /**
- * The fields as they are written: a total of money carries no unit (M29 F9),
+ * The fields as they are written: a total of money carries no unit,
  * since its rows' currency travels with it and the blank for one is not shown.
  */
 function fieldsWritten(fields: Fields, proposal: Proposal, declarations: readonly FormatDeclaration[]): Fields {
@@ -1429,7 +1427,7 @@ function written(
     name: fields.figure.trim(),
     kind: fields.kind,
     overFormat: over.format,
-    // Empty for every row of the source (M34 U4, D-397).
+    // Empty for every row of the source (D-397).
     overColumn: over.column ?? '',
     // A `COUNT` asks about the rows rather than about a figure on them, so it
     // carries no expression — and one left behind by a change of kind would be
@@ -1546,7 +1544,7 @@ function rowsIn(refusal: Refusal): number | undefined {
   return found?.[1] === undefined ? undefined : Number(found[1].replace(/,/g, ''))
 }
 
-/** How many that cannot be placed are listed before the rest is a count (M29 F11). */
+/** How many that cannot be placed are listed before the rest is a count. */
 const UNPLACED_SHOWN = 12
 
 /** Why one row stays empty, in the window's words: *no paycheck for March 2026*. */
@@ -1646,11 +1644,11 @@ function Relation({ many, one }: { many: string; one: string }) {
 }
 
 /**
- * The form's plane, inside the screen's side panel (M64 U14, D-626, after
- * D-617): it was a band across the foot of the graph (M29 F10), and is now the
+ * The form's plane, inside the screen's side panel (D-626, after
+ * D-617): it was a band across the foot of the graph, and is now the
  * panel's body, beside the bubbles it is about. Each state passes its own
  * `key`, so a confirm arriving in place of the form pops in as the form itself
- * did (M39 F1) — in the same panel, where its Delete was pressed.
+ * did — in the same panel, where its Delete was pressed.
  */
 function Frame({ children }: { children: ReactNode }) {
   return (

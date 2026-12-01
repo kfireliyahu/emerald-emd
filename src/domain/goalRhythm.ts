@@ -1,5 +1,5 @@
 /**
- * Three small readings that make a goal's month easier to decide (M28 U8, S2, S3,
+ * Three small readings that make a goal's month easier to decide (S2, S3,
  * S5, S7). Pure: money and dates in, money and dates out, no clock.
  *
  * - **Planned against moved** (S2): what really left the bank for a goal in the

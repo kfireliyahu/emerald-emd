@@ -52,7 +52,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Goals, answered first** (M64 U10, D-622; M28 U8 made it the page that
+ * **Goals, answered first** (D-622; M28 U8 made it the page that
  * decides the month): *am I on track for what I am saving for?*
  *
  * One sentence says what the goals hold and what goes toward them each month;
@@ -102,7 +102,7 @@ export function Goals() {
   // Which goal the drawer over this list is showing, if any (D-130).
   const { goalId: openId } = useParams<{ goalId: string }>()
 
-  // The drawer's Edit (M30 F3) opens this list's editor on its goal, and comes back to it.
+  // The drawer's Edit opens this list's editor on its goal, and comes back to it.
   const editId = search.get('edit')
   useEffect(() => {
     if (editId === null) return
@@ -111,7 +111,7 @@ export function Goals() {
     setSearch({}, { replace: true })
   }, [editId, goals, setSearch])
 
-  // Closing from a row's menu, with what it did and its Undo said above the list (M64 F72).
+  // Closing from a row's menu, with what it did and its Undo said above the list.
   const closing = useGoalClose(write)
 
   if (db === undefined || read === undefined) {
@@ -127,7 +127,7 @@ export function Goals() {
         const current = feeds.get(editing.id)
         const names = new Map(goals.map((goal) => [goal.id, goal.name]))
         const readers = new Map([...feeds].filter(([id, feed]) => feed.kind === 'CATEGORY' && id !== editing.id).map(([id, feed]) => [feed.id, names.get(id)]))
-        // Back to the drawer it came from takes the drawer's own entry back (M31 U9):
+        // Back to the drawer it came from takes the drawer's own entry back:
         // its Edit replaced it with this form, so history reads as it did before.
         const close = (goalId: string | undefined): void => {
           setEditingGoal(undefined)
@@ -194,7 +194,7 @@ export function Goals() {
         )
       })()
 
-  // A form with several fields opens beside the page (D-617, M64 F3); one at a time.
+  // A form with several fields opens beside the page (D-617); one at a time.
   const form = goalForm ?? depositForm
 
   const { rows, plan, month } = read
@@ -244,7 +244,7 @@ export function Goals() {
   )
   const months = horizon === 'DUE' ? Math.max(1, monthsBetween(month, lastDue ?? addMonths(month, 12))) : horizon
 
-  /** Plan's own write, the one the tools use (D-323, M28 F10): one function for a figure typed here and one typed on Plan. */
+  /** Plan's own write, the one the tools use (D-323): one function for a figure typed here and one typed on Plan. */
   const setMonthly = (row: GoalRow, minor: number): void => {
     if (plan === undefined) return
     write((database, now) => {
@@ -277,7 +277,7 @@ export function Goals() {
       ...(canRecord
         ? [
             {
-              // Named for what it opens (M64 F72): a movement, in or out, not only a deposit.
+              // Named for what it opens: a movement, in or out, not only a deposit.
               label: t('wealth.goals.menu.movement'),
               detail: t('wealth.goals.menu.movementWhy'),
               icon: 'add',
@@ -296,7 +296,7 @@ export function Goals() {
       {
         label: t('wealth.goals.menu.close'),
         detail: held === undefined ? t('wealth.goals.menu.closeWhy') : t('wealth.goals.menu.closeAsks'),
-        // A goal that still holds money asks, at the same point, whether it was spent (M64 F72):
+        // A goal that still holds money asks, at the same point, whether it was spent:
         // the same menu again, never a bar at the bottom. One that holds nothing closes at once.
         onChoose: () =>
           held === undefined

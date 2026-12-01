@@ -37,7 +37,7 @@ import { RoleSwitch } from '@/ui/plan/FixedSection.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * One fixed expense, added or edited — docs/f09's fixed expense editor.
+ * One fixed expense, added or edited — docs/packs/ledger/f09's fixed expense editor.
  *
  * **Text lives here, `Money` lives in the draft**, the same split D-050 made in
  * the paycheck editor, and the amount is read by the importer's own
@@ -158,7 +158,7 @@ export function FixedExpenseEditor({
           </Field>
 
           {/* The amortized figure, shown the moment the two fields that make it
-              are set — docs/f09 asks for both numbers on screen so the monthly
+              are set — docs/packs/ledger/f09 asks for both numbers on screen so the monthly
               average never reads as a claim about a bill. */}
           {CYCLE_MONTHS[draft.cadence] > 1 && (
             <p className="text-caption text-ink-secondary">

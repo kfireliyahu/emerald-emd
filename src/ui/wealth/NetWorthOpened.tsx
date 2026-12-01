@@ -48,10 +48,10 @@ export interface Opening {
   readonly asOf: LocalDate
   readonly accounts: readonly Account[]
   readonly worths: ReadonlyMap<string, HoldingWorth>
-  /** The cushion as Plan reads it: shown, read-only, under an account it lives in (M36 F3). */
+  /** The cushion as Plan reads it: shown, read-only, under an account it lives in. */
   readonly cushion: CushionReading
   readonly write: Write
-  /** The holding whose readings are open beneath it — where Home's New figure lands (M36 U01). */
+  /** The holding whose readings are open beneath it — where Home's New figure lands. */
   readonly reading: string | undefined
   readonly onReading: (holdingId: string) => void
 }
@@ -62,7 +62,7 @@ const FIG = `${LINE} w-[1%] text-end whitespace-nowrap tabular-nums`
 const LINK = 'text-accent hover:underline'
 
 /**
- * **A row of Net worth, opened** (M36 U08, `docs/mockups/m36-u08/net-worth.html`):
+ * **A row of Net worth, opened** :
  * a bank account's statement and opening balance, the bar over it, each goal's
  * part and Cash, not for any goal (D-376); an account with holdings' holdings with
  * their readings; a place's holdings, checked by hand. The account's actions —
@@ -92,7 +92,7 @@ export function OpenedRow({ row, opening }: { row: Extract<NetWorthRow, { kind: 
             asOf={opening.asOf}
             onSave={(edited) => {
               const saved = write((database, now) => {
-                // Where its figure comes from is read off its readings (M36 U11): a new one
+                // Where its figure comes from is read off its readings: a new one
                 // has none, and one with none keeps what it was made as.
                 const readings = isNew ? [] : listHoldingReadings(database, edited.id)
                 const fields = {
@@ -146,7 +146,7 @@ export function OpenedRow({ row, opening }: { row: Extract<NetWorthRow, { kind: 
     const inPlace = listHoldings(db, { placeId: editing.id, includeArchived: true })
     const places = listHoldingPlaces(db, { includeArchived: true })
     // A card holds no money, and an account another place names is that place's
-    // (D-354) — so neither is offered, unless it is this one's already (M30 F2).
+    // (D-354) — so neither is offered, unless it is this one's already.
     const nameable = opening.accounts.filter((account) =>
       editing.accountId !== undefined
         ? account.id === editing.accountId
@@ -187,7 +187,7 @@ export function OpenedRow({ row, opening }: { row: Extract<NetWorthRow, { kind: 
   }
 
   // An account with holdings no statement has been read for has no place yet:
-  // the account's own id names it, and the first holding makes it (M36 U11).
+  // the account's own id names it, and the first holding makes it.
   const addHoldingTo = place?.holdingPlaceId ?? (row.kind === 'ACCOUNT' ? accountWhereId(row.account.id) : undefined)
   const addHolding = (): void => {
     if (addHoldingTo === undefined) return
@@ -323,7 +323,7 @@ function BankInside({
   const dates = useDates()
   const day = balance?.balanceTo === undefined ? undefined : dates.dayMonth(balance.balanceTo)
   // The cushion is every ticked account's Cash, not for any goal (D-360), so this
-  // account's is its part here; the whole is said once, below (M36 F3, D-393).
+  // account's is its part here; the whole is said once, below (D-393).
   const cushionHere = opening.cushion.accounts.some((one) => one.accountId === account.id && one.counts)
 
   return (
@@ -594,7 +594,7 @@ function HoldingLine({
       : holding.termEndDate === undefined
         ? t('wealth.opened.caption.locked')
         : t('wealth.opened.caption.lockedUntil', { day: longDay(holding.termEndDate, dates) }),
-    // Where the figure comes from is not said: by hand with no reading, it is what was written down (M36 U11).
+    // Where the figure comes from is not said: by hand with no reading, it is what was written down.
     worth !== undefined ? worthPhrase(worth, t, dates) : checked.checked === undefined ? undefined : checkedSaid(checked.checked, t),
     holding.isArchived ? t('wealth.opened.caption.archived') : undefined,
   ]
@@ -771,7 +771,7 @@ function longDay(date: LocalDate, dates: DateWords): string {
 }
 
 /**
- * Where a holding's figure came from, when a reading says (M30 F5): the reading's
+ * Where a holding's figure came from, when a reading says: the reading's
  * day, and the growth on what went in — or that what moved since is counted on it.
  */
 function worthPhrase(worth: HoldingWorth, t: Translate, dates: DateWords): string {

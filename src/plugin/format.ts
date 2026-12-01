@@ -102,7 +102,7 @@ export function table(
  * largest charge" quietly becoming "the largest of the fifty I showed you".
  * The total always comes from an uncapped count.
  *
- * **The noun is singular and this agrees with the count** (M22 U1). It used to
+ * **The noun is singular and this agrees with the count**. It used to
  * be interpolated as given, so six callers passed a plural and read "1
  * accounts" on the day a document held one, and the seventh passed a singular
  * and read "10 row" on every other day. `plural` was already here, written for

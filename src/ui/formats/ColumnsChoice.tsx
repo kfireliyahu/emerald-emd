@@ -8,7 +8,7 @@ import type { ColumnChoice } from './addressFilter.ts'
 import type { Choosable } from './lineColumns.ts'
 
 /**
- * **Which columns a format's lines draw** (M37 U5, D-478) — the roadmap's
+ * **Which columns a format's lines draw** (D-478) — the roadmap's
  * folds, the ready list's lines and the board's cards. Asked on 2026-10-14:
  * *"in roadmap user should be able to choose to hide columns under the item
  * that is being roadmapped"* — units with their title and state, and not the
@@ -52,7 +52,7 @@ export function ColumnsChoice({
 
   return (
     <span ref={box} className="relative inline-flex" onKeyDown={dismiss}>
-      {/* A text action in the views' strip, as Fold all is beside it (M64 F17, D-632). */}
+      {/* A text action in the views' strip, as Fold all is beside it (D-632). */}
       <button
         type="button"
         className="fc-text-action text-caption"

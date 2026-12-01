@@ -1,5 +1,5 @@
 /**
- * A time of day, and the span between two points (M29 U4, D-335): `09:30`
+ * A time of day, and the span between two points (D-335): `09:30`
  * typed plainly and kept as `HH:MM`; `end - start` of two times, two dates or
  * two instants a figure in hours or days; two times wrapping at midnight.
  */

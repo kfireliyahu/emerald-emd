@@ -76,7 +76,7 @@ describe('inView', () => {
 
 describe('the switch', () => {
   it('moves nothing where nothing can be animated', () => {
-    // No DOM here: all four motions are on everywhere else (U3), and off under reduced motion.
+    // No DOM here: all four motions are on everywhere else, and off under reduced motion.
     expect(motionOn()).toBe(false)
   })
 })

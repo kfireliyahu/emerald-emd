@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { isProviderSupported, readChosenProvider } from '@/data/runtime/provider.ts'
 
 /**
- * **The three ways a format begins** — M20 U2. All three open the one editor a
+ * **The three ways a format begins**. All three open the one editor a
  * format is changed in since M29 U1 (D-331); the third opens it empty.
  *
  * ## Why they are doors and not three buttons on a toolbar
@@ -50,7 +50,7 @@ import { isProviderSupported, readChosenProvider } from '@/data/runtime/provider
  * `#/settings/model` would otherwise never learn the app can do this, so a
  * desktop with no model switched on still offers it. **Where this build cannot
  * do it at all — a page in a browser — it is drawn unavailable, not offered**
- * (M54 F2, error prevention): no button, no hover, its words saying why.
+ * (error prevention): no button, no hover, its words saying why.
  */
 export function FormatDoors({
   onExample,
@@ -129,7 +129,7 @@ export function FormatDoors({
           >
             {door.onChoose === undefined ? (
               // Unavailable in this build: drawn as a door you cannot go through —
-              // no button, no accent, its words saying why (M54 F2).
+              // no button, no accent, its words saying why.
               <div
                 data-tour={`door-${door.key}`}
                 aria-disabled="true"

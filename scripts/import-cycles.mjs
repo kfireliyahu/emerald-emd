@@ -1,5 +1,5 @@
 /**
- * **Import cycles, found over the import graph** (M67 U9, DUP-25).
+ * **Import cycles, found over the import graph** (DUP-25).
  *
  * An ES module cycle works until one of its imports is used while the modules
  * are still loading, and then a reorder somewhere else fails with `undefined`.

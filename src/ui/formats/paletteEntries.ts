@@ -8,11 +8,10 @@ import { folderOf } from '@/ui/formats/folder.ts'
 import { entryPath, formatPath } from '@/ui/nav.ts'
 
 /**
- * **The palette finds entries, as `search_document` does** — M37 U2c (D-475,
- * direction 3B of `docs/mockups/m37/finding.html`).
+ * **The palette finds entries, as `search_document` does** (D-475).
  *
  * The rows are `searchDocument`'s, the repository the plugin's `search_document`
- * reads (M47 U6, D-463), so a person at the palette and a conversation find the
+ * reads (D-463), so a person at the palette and a conversation find the
  * same entries for the same text (D-227) — no second search. What this file adds
  * is only the order a palette needs, the mockup's `results`:
  *
@@ -98,8 +97,8 @@ function entryOf(row: RowHit, named: string | undefined, untitled: string, needl
 
 /**
  * Where choosing an entry lands: **the one entry view**, with no search in the
- * address — an entry reached from outside its list's search lets the search go
- * (M37 U2b), so the list beside it always holds it.
+ * address — an entry reached from outside its list's search lets the search go,
+ * so the list beside it always holds it.
  */
 export function entryAddress(format: FormatDeclaration, id: string): string {
   return entryPath(format.name, id)
@@ -107,7 +106,7 @@ export function entryAddress(format: FormatDeclaration, id: string): string {
 
 /**
  * Where *n more in X* lands: **the format's list holding the search**, opened
- * as the rail's *All n* opens it (M37 U2b) — on the first entry it holds in the
+ * as the rail's *All n* opens it — on the first entry it holds in the
  * Table's order, with what was typed as its `?search=`. The best hit stands in
  * should the list's search hold none of them.
  */

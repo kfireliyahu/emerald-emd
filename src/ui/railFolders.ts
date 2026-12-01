@@ -2,7 +2,7 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **Which of the rail's format folders are open** — M37 U2 (D-475, 1B).
+ * **Which of the rail's format folders are open** (D-475, 1B).
  *
  * The viewer's, not the document's: kept the way the rail's collapsed state is
  * (`useSidebar`), so a reload and a relaunch open the same folders. A format's

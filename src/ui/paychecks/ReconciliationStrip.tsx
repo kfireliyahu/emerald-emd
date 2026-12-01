@@ -6,7 +6,7 @@ import { Said } from '@/ui/components/PanelForm.tsx'
  * **Whether the slip adds up, said in words as it is typed** — F04's live
  * `gross − Σ(net-reducing lines) − net`, which was a strip pinned to the foot
  * of a page and is now the form's `Said` sentence under the figures it reads
- * (M64 F14, D-630; the maintainer: "the reconciliation said in words as you
+ * (D-630; the maintainer: "the reconciliation said in words as you
  * type").
  *
  * It is the one sentence that tells the user the app has understood their

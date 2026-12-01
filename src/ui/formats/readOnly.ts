@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 
 /**
- * **The format pages, drawn where nothing can be written** (M41 U2): the MCP
+ * **The format pages, drawn where nothing can be written**: the MCP
  * App's frame shows a copy of a document, and a copy that took an edit would
  * be a promise nobody keeps — it is never saved.
  *
@@ -10,7 +10,7 @@ import { createContext } from 'react'
  * edit, no remove, no change to the format's shape. What a person may still
  * do is look — switch views, search, sort, open a row, follow a link — and
  * arrange the copy's board lanes, which changes only what this frame shows.
- * A column's width is drawn but has no handle here (M55 F1, D-558): it is the
+ * A column's width is drawn but has no handle here (D-558): it is the
  * format's one width, and the copy is not where it is set.
  *
  * Absent, everywhere in the app, nothing changes.

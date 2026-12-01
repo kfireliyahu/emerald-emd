@@ -13,7 +13,7 @@ import { valueText } from '@/ui/formats/entryList.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The list, as the screen draws it** — M53 U4, D-519: one format's rows as
+ * **The list, as the screen draws it** — D-519: one format's rows as
  * lines in groups, read once per change of the rows. The same picture draws
  * the list view (`#/formats/<name>/list`) and, narrow, the list beside an open
  * entry (`EntryList`), so the two are one list in two widths and its settings
@@ -29,7 +29,7 @@ export type LineCell =
       readonly column: string
       /** `dueText`'s English, as a conversation reads it. */
       readonly text: string
-      /** The same words by key (M64 F37): the screen fills the weekday, the date and the year from `long`. */
+      /** The same words by key: the screen fills the weekday, the date and the year from `long`. */
       readonly said: Said<DueKey>
       readonly late: boolean
       readonly long: string
@@ -82,7 +82,7 @@ export function listPicture(
   day: string,
 ): ListPicture {
   const shape = listOf(declaration.columns, settings)
-  // In the order asked, else the name's — then, within a group, by the due when one is said (M54 F2).
+  // In the order asked, else the name's — then, within a group, by the due when one is said.
   const rows = listRows(db, declaration, query.order === undefined && shape.name !== undefined ? { ...query, order: shape.name.name } : query)
   const labels = linkLabels(db, rows, declaration, declarations)
   const untitled = `Untitled ${declaration.title.toLowerCase()}`
@@ -101,7 +101,7 @@ export function listPicture(
       title,
       ticked,
       value,
-      // Late only by the date a row is due by (M54 F2, D-532): any other date is its day.
+      // Late only by the date a row is due by (D-532): any other date is its day.
       cells: shape.shown.flatMap((column) => cellOf(column, row, labels, day, ticked || column !== shape.due)),
     }
   })
@@ -168,7 +168,7 @@ export function filterImplies(
 }
 
 /**
- * One value quick add's placeholder names (M64 F37): a member or a link's row
+ * One value quick add's placeholder names: a member or a link's row
  * as the document writes it, a date as `dueSaid` says it, a yes-or-no column
  * by its name — the screen says each in its own words.
  */
@@ -183,7 +183,7 @@ export interface QuickAdd {
   readonly draft: RowDraft
   /** The placeholder in English, as a conversation would read it: *Add a task · inbox, Garden shed*. */
   readonly placeholder: string
-  /** The values the placeholder names, for a screen to say them (M64 F37). */
+  /** The values the placeholder names, for a screen to say them. */
   readonly words: readonly QuickWord[]
   /** The required columns nothing fills, besides the title. */
   readonly missing: readonly string[]
@@ -206,10 +206,10 @@ export function quickAdd(
   previous?: StoredRow | undefined,
   currency?: string | undefined,
   input: Readonly<Record<string, string>> = {},
-  /** The default input view's asked fields (M55 U4): typed on the line, so neither named nor missing. */
+  /** The default input view's asked fields: typed on the line, so neither named nor missing. */
   asked: readonly string[] = [],
 ): QuickAdd {
-  // The one defaults rule (M55 U2, D-536): the default input view's, the
+  // The one defaults rule (D-536): the default input view's, the
   // address's exact values, a first member — and the group typed in over all.
   const defaults = entryDefaults(declaration.columns, new Set(Object.keys(implies)), {
     input,
@@ -260,7 +260,7 @@ export interface QuickField {
 }
 
 /**
- * **Quick add's fields** (M55 U4, D-533, U1's brief §6): the default input
+ * **Quick add's fields** (D-533, U1's brief §6): the default input
  * view's asked fields in its order, each starting at what `quickAdd`'s draft
  * holds — the view's default, or the group's value over it — a link by its
  * row's name, as a person types it. Nothing is parsed from the text.

@@ -26,8 +26,8 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
  * The end of the mapper: the file, read with the mapping on screen, handed back
- * as a sheet — **no transaction written** (M28 U5). The one thing Read it does
- * write is the reader, which the mapper keeps on the way out (M31 U2), so the
+ * as a sheet — **no transaction written**. The one thing Read it does
+ * write is the reader, which the mapper keeps on the way out, so the
  * same columns next month are read without this screen.
  *
  * It staged the parse for the review screen until M28 U5 took that screen away.
@@ -67,7 +67,7 @@ export function StageBar({
   rows: readonly ParsedRow[]
   /** The subset that parsed, for the summary line. */
   transactions: readonly DraftTransaction[]
-  /** The rows a person skipped from this read (M55 U9), which go into the batch with it. */
+  /** The rows a person skipped from this read, which go into the batch with it. */
   skipped?: ReadonlySet<number> | undefined
   onRead: (sheets: readonly StatementSheet[]) => void
 }) {
@@ -84,13 +84,13 @@ export function StageBar({
   const [choice, setChoice] = useState<string | undefined>()
 
   /**
-   * **Which account, offered rather than assumed** (M28 F11). The bar used to
+   * **Which account, offered rather than assumed**. The bar used to
    * say *"<file name> is a [bank account]"* and nothing else, so a second export
    * of a bank the document already keeps could only become a second bank. Now
    * the accounts are offered first, and the default is the evidence: the account
    * that already holds rows of this file, else the one the import would find.
    *
-   * **And the accounts the batch is about to make** (M28 F15): a file earlier
+   * **And the accounts the batch is about to make**: a file earlier
    * in the batch that will make *Everyday Bank* on Write makes it a choice here, and
    * rows this file shares with it are found there, so a second export of one
    * bank lands on the first in the same pass rather than the next one.
@@ -108,7 +108,7 @@ export function StageBar({
   }, [db, revision, rows, boundAccountId, cardLast4, accountName, batch.files, batch.ticks, batch.forced])
 
   /**
-   * **Every card of the sheet, each a sheet of its own** (M59 U2, D-578): cut
+   * **Every card of the sheet, each a sheet of its own** (D-578): cut
    * at a repeated header or a card line, or by a card column holding several.
    * Two or more cards each go to their own account, and the bar says so before
    * anything is written.

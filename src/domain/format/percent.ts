@@ -1,6 +1,5 @@
 /**
- * A `percent` column's figure: `12.5%` at the edge, a whole number underneath
- * (M29 U3, D-333).
+ * A `percent` column's figure: `12.5%` at the edge, a whole number underneath (D-333).
  *
  * **Stored as millionths of the whole** — the percent figure times ten
  * thousand — so `12.5%` is the integer `125000` and `17%` is `170000`. Three
@@ -22,7 +21,7 @@
  * **More places than four is a refusal, never a rounding**, as for a decimal:
  * `12.34567%` is a figure somebody believes they stored.
  *
- * **A cell is read the way a person types it** (M29 F3, D-344): `87`, `87%`
+ * **A cell is read the way a person types it** (D-344): `87`, `87%`
  * and `0.87` are all 87%. A `%` makes the figure the percent, always — `0.5%`
  * is half a percent. Without one, a figure strictly between -1 and 1 that is
  * not zero is a fraction of the whole, so `0.87` is 87%; anything else is the
@@ -68,7 +67,7 @@ export function parsePercent(offered: string | number): Result<number, string> {
 
 /**
  * A cell's percent as a person types it — the one reading the sheet, the entry
- * page and a conversation share (M29 F3, D-344).
+ * page and a conversation share (D-344).
  *
  * - `87%`, `0.5%` — a sign makes it the percent, whatever the figure.
  * - `0.87`, `.5`, `-0.2` — a bare figure strictly between -1 and 1, and not

@@ -7,7 +7,7 @@ import { useDismiss } from '@/ui/components/useDismiss.ts'
 type PlusPick = 'input' | 'view' | 'chart'
 
 /**
- * **The format's +** — M55 U3, D-535 (U1's brief §6): one place to make a
+ * **The format's +** — D-535 (U1's brief §6): one place to make a
  * format's views, at the end of its tab strip after the rollups and before
  * Dashboard's hairline. Its menu: *New input view* — only where a row can be
  * written — then *New view* and *New chart*, the forms Add a block has

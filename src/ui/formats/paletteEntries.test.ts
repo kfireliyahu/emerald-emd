@@ -23,7 +23,7 @@ import {
 } from './paletteEntries.ts'
 
 /**
- * **The palette finds entries, as `search_document` does** — M37 U2c (D-475 3B,
+ * **The palette finds entries, as `search_document` does** (D-475 3B,
  * D-227). A made-up notebook of three formats and several hundred entries: a
  * shelf of books, a box of recipes, a list of places — a few named so that the
  * ranking has something to decide, one in Hebrew.

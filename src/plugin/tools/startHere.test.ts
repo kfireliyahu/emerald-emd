@@ -1,5 +1,5 @@
 /**
- * **What a row looks like, in the first call** (M47 U2, D-460): `start_here`
+ * **What a row looks like, in the first call** (D-460): `start_here`
  * ends with one line per format, generated from the declarations, so a session
  * can write a row without asking `formats` once per format first.
  */
@@ -71,7 +71,7 @@ describe('compactDeclarations', () => {
         'per_serving = `price / serves`',
     )
     expect(text).toContain('is a dry run until `commit: true`')
-    // A write's shape, read off the two tools' schemas and named by the format's own unique column (M51 F4).
+    // A write's shape, read off the two tools' schemas and named by the format's own unique column.
     expect(text).toContain(
       'A write’s shape: `record_format_rows format:dish rows:[{…}]` · ' +
         '`update_format_rows format:dish edits:[{where:{name:…}, values:{…}}]`.',

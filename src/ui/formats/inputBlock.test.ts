@@ -1,6 +1,6 @@
 /**
  * **An input view as a dashboard block, and quick add with its fields** —
- * M55 U4, D-533, D-535.
+ * D-533, D-535.
  *
  * The done-test on a synthetic card-charge format: *Card charge* asks
  * merchant and amount and sets date today and account Visa; its block adds

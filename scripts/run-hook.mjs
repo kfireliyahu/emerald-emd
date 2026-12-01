@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * **The project's hooks, run where they are built** (M67 U5, ENV-20):
+ * **The project's hooks, run where they are built** (ENV-20):
  *
  *   node scripts/run-hook.mjs <path to dist-plugin/hooks.mjs> <command> …
  *

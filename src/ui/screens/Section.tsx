@@ -5,7 +5,7 @@ import { ViewTabs } from '@/ui/components/ViewTabs.tsx'
 /**
  * A section, which is now only its routing (D-130).
  *
- * `Plan`, `Wealth`, `InsightsShell` and `Settings` were four copies of the
+ * `Plan`, `Wealth`, Insights and `Settings` were four copies of the
  * same component: a sub-nav across the top and an `<Outlet/>` under it. D-072
  * defended the duplication — "a fourth copy of five lines still beats a shared
  * `<SectionShell>` whose only variable is a list of links" — and that was

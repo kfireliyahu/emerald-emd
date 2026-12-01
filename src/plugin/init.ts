@@ -1,6 +1,6 @@
 /**
  * **`init`: a repository set up to keep its planning in a document, by one
- * command** (M50 U1).
+ * command**.
  *
  *     npx emerald-mcp init [path/to/document.emd]
  *
@@ -20,14 +20,14 @@
  *    `<!-- /emerald-init -->`: the questions `start_here` answers, from the
  *    document's own views (the table `startTableOf` writes for this repository),
  *    and one line per format — the same lines `start_here` ends with
- *    (`compactDeclarations`, M47 U2, D-460). A run writes that section again in
+ *    (`compactDeclarations`, D-460). A run writes that section again in
  *    place and touches nothing outside it; a file without one gets it at the end.
  * 3. **The two hooks**, SessionStart → `start-here` and UserPromptSubmit → the
  *    inbox's new rows, into `.claude/settings.json` — **only where the Claude
  *    plugin is not enabled**, which brings the same two. Merged into what is
  *    there; a hook already printing start_here that this did not write is left
  *    alone and said. And, plugin or not, **the hooks module's three reads** in
- *    `permissions.allow` (M56 U1, D-541; M56 U2, D-547): Claude Code asks the
+ *    `permissions.allow` (D-541, D-547): Claude Code asks the
  *    person before a plugin's own call of a tool, so without them the pane waits
  *    on a press and the inbox is left to the npx hook.
  * 4. **What it wrote, and what a session here now sees first**: start_here.
@@ -276,9 +276,9 @@ function withHooks(settings: Record<string, unknown>): Result<{ settings: Record
 }
 
 /**
- * **What the hooks module reads with** (M56 U1, D-541): the read-only tools of
+ * **What the hooks module reads with** (D-541): the read-only tools of
  * the plugin's own server, as Claude Code names them — the pane's two, and
- * `format_rows` for the inbox and the status line (M56 U2, D-547). The module calls
+ * `format_rows` for the inbox and the status line (D-547). The module calls
  * them through `$.mcp.call`, which Claude Code puts to the person's permission
  * check like any call; these rules, in the project's own settings, let the pane
  * read without asking. Nothing that writes is ever listed.
@@ -286,7 +286,7 @@ function withHooks(settings: Record<string, unknown>): Result<{ settings: Record
 export const PANE_READS = [
   'mcp__plugin_emerald_emerald__start_here',
   'mcp__plugin_emerald_emerald__show_format',
-  // The inbox and the status line, where the module answers in place of the npx hooks (M56 U2, D-547).
+  // The inbox and the status line, where the module answers in place of the npx hooks (D-547).
   'mcp__plugin_emerald_emerald__format_rows',
 ] as const
 

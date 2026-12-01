@@ -9,7 +9,7 @@ import { type AccountKind, listAccounts } from './accountRepository.ts'
 
 /**
  * One account's balance sheet: what it held before the statements, what they
- * moved, what the last one ended on, and whether those agree (M28 U8, D-325).
+ * moved, what the last one ended on, and whether those agree (D-325).
  *
  * **The balance is the last statement's, not a running guess.** Only a bank
  * statement that printed a running balance and passed the arithmetic over it
@@ -30,7 +30,7 @@ export interface AccountBalance {
   /** The balance the latest verified statement ended on. */
   readonly statementBalance: Money | undefined
   /**
-   * The last day the statement that balance came from covers (M28 F24, F26) —
+   * The last day the statement that balance came from covers (F26) —
    * the period it printed, or its own last row, so it is the balance's date and
    * not the account's.
    */
@@ -41,7 +41,7 @@ export interface AccountBalance {
    * the balance is **older than the newest statement read**, and says so.
    */
   readonly newerWithoutBalance: { readonly fileName: string; readonly to: LocalDate } | undefined
-  /** The last day the account's statements cover: its newest transaction (M28 F10). */
+  /** The last day the account's statements cover: its newest transaction. */
   readonly statementTo: LocalDate | undefined
   readonly check: OpeningCheck
 }
@@ -69,7 +69,7 @@ export function setOpeningBalance(
 /**
  * The accounts that carry a balance — banks and cash — each with its check.
  *
- * An account with holdings is not one of them (M30 U1, D-354): what sits
+ * An account with holdings is not one of them (D-354): what sits
  * there is a place's holdings, cash among them, and not money in the bank.
  */
 export function accountBalances(db: Database, currency: CurrencyCode): readonly AccountBalance[] {
@@ -136,7 +136,7 @@ interface LatestBalance {
 
 /**
  * The closing balance of the statement that **covers the latest days**, not
- * the one imported last (M28 F24).
+ * the one imported last.
  *
  * The order used to be `committed DESC`, which is the order the files were
  * read in. Read an August-to-October statement, then January's, and January's

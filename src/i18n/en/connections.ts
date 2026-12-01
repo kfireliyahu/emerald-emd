@@ -135,7 +135,7 @@ export const connections = {
     deleteTotal: 'Delete this total',
   },
   /**
-   * The sentences the engine builds for this screen (M64 F35, `Spoken` in
+   * The sentences the engine builds for this screen (`Spoken` in
    * `src/domain/format/connections.ts`) — its `SAID_ENGLISH`, word for word, which
    * `src/i18n/connectionsSaid.test.ts` checks. A part may be a sentence of its own
    * (`{head}`, `{adds}`, `{rows}`, `{said}`, `{type}`, `{kind}`, `{words}`, `{ways}`);

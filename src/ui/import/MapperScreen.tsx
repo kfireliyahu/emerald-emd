@@ -35,7 +35,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 /**
  * Guess or recall a mapping, let the user correct it, and show what it
  * produces while they do — pipeline steps 3 to 6 of
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * A file that matches a saved mapping exactly skips this screen's grid
  * entirely and lands on the parsed result. A file that *nearly* matches opens
@@ -61,7 +61,7 @@ interface SheetMapping {
   readonly editing: boolean
   /** What the user typed into the name field, if they typed anything. */
   readonly nameOverride: string | undefined
-  /** Rows the person skipped from this read (M55 U9, D-540): not the mapping's, so not dirty. */
+  /** Rows the person skipped from this read (D-540): not the mapping's, so not dirty. */
   readonly skipped?: ReadonlySet<number> | undefined
 }
 
@@ -203,7 +203,7 @@ export function MapperScreen({
   }
 
   /**
-   * **Read it keeps the reader** (M31 U2). There was a Save button beside it,
+   * **Read it keeps the reader**. There was a Save button beside it,
    * and a file read without pressing that one was a new layout again the next
    * month. Now reading is saving: a new reader is made, an edited or moved one
    * is repaired in place (D-031), and an exact match untouched is left alone.
@@ -239,7 +239,7 @@ export function MapperScreen({
   return (
     <div className="flex h-full flex-col">
       {/* The mapper names what it maps — the file, and its sheet when it has
-          more than one — as its title (M54 F13). */}
+          more than one — as its title. */}
       <header className="flex shrink-0 flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-hairline px-6 pt-4 pb-3">
         {/* A job of several steps takes the page, with one way back to where it
             started (D-617): the file waits on Read files, unmapped. */}
@@ -394,7 +394,7 @@ function SheetBody({
   onKeep: (name: string) => string | undefined
   onNameChange: (name: string) => void
   onRead: (sheets: readonly StatementSheet[]) => void
-  /** Skip a row that did not read from this read, or take it back (M55 U9). */
+  /** Skip a row that did not read from this read, or take it back. */
   onSkip: (rowIndex: number, skip: boolean) => void
   onEdit: () => void
   onSetHeaderRow: (rowIndex: number) => void
@@ -412,7 +412,7 @@ function SheetBody({
     if (mapping === undefined) return undefined
 
     const missing = missingRequiredRoles(mapping)
-    // Section by section: a sheet holding two cards is read with each one's own header (M59 U2).
+    // Section by section: a sheet holding two cards is read with each one's own header.
     const rows = missing.length > 0 ? [] : leaveOut(statementRows(table, mapping), state.skipped)
     const byRowIndex = new Map<number, ParsedRow>(rows.map((row) => [row.rowIndex, row]))
 
@@ -426,7 +426,7 @@ function SheetBody({
       // the user compares against the total the statement prints.
       total: totalOf(allParsed(rows), mapping.defaultCurrency),
       firstError: rows.find((row) => row.outcome.kind === 'error'),
-      // The rows skipped from this read, to take back (M55 U9).
+      // The rows skipped from this read, to take back.
       leftOut: rows.filter((row) => row.outcome.kind === 'skipped' && row.outcome.reason === LEFT_OUT),
     }
   }, [table, mapping, state.skipped])
@@ -541,7 +541,7 @@ function SheetBody({
         fileHash={fileHash}
         sheetName={table.name}
         // Only when the mapping on screen is the one in the database — which,
-        // since Read it keeps the reader (M31 U2), it is by the time the sheet
+        // since Read it keeps the reader, it is by the time the sheet
         // leaves: `onRead` below puts the kept id in.
         mappingId={state.dirty ? undefined : state.saved?.id}
         // Where the user has said which card this format's files are for. Second

@@ -214,7 +214,7 @@ describe('what the surface is shown', () => {
     const review = reviewFundReport(readFundReport({ closingBalanceLine: 17 }, Q1))
 
     expect(review.proof).toBe('unchecked')
-    // **Every slot is drawn, and seven of them are blank** (M16 U11). A figure
+    // **Every slot is drawn, and seven of them are blank**. A figure
     // the report was not read as printing is a field on the confirm surface
     // rather than a row that is missing from it — which is what makes the fee
     // the doubt below asks for something a person can answer here.

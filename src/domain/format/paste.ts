@@ -1,5 +1,5 @@
 /**
- * **A paste, as cells** — M26 U2.
+ * **A paste, as cells**.
  *
  * What a spreadsheet puts on the clipboard is tab-separated text, one line a
  * row, with a cell quoted when it holds a tab, a line break or a quote. A block

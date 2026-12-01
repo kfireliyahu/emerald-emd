@@ -20,7 +20,7 @@ export interface Waiting {
 }
 
 /**
- * **What is waiting, as one quiet list** (M64 U4, D-614 from C, D-615): every
+ * **What is waiting, as one quiet list** (D-614 from C, D-615): every
  * item that asks something of the person, below the answer and never above it,
  * one row each — the finding, why it matters, one verb as a text action. No
  * alarm colour, no carousel, no count badge: an item is a sentence, and the
@@ -49,7 +49,7 @@ export function WaitingList({ items, label }: { readonly items: readonly Waiting
 }
 
 /**
- * **An empty state** (M64 U4, D-615): one sentence in `ink-secondary` and at
+ * **An empty state** (D-615): one sentence in `ink-secondary` and at
  * most one text action, with no illustration (*An empty state is one
  * sentence*). The kit's displays take the sentence as `empty` and draw it the
  * same way.

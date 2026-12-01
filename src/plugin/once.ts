@@ -1,5 +1,5 @@
 /**
- * **What this server's run has already said** (M52 F2, M66 U2, D-661).
+ * **What this server's run has already said** (D-661).
  *
  * The server process is the conversation: a host starts one per session and
  * talks to it until the session ends. A note that explains the document rather

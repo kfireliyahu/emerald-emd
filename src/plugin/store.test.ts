@@ -13,7 +13,7 @@ import { recordFormatRowsTool } from './tools/formats/record.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 
 /**
- * **The document behind a seam** (M57 U1, D-560): a store that is not the
+ * **The document behind a seam** (D-560): a store that is not the
  * file on this machine. The local store's behaviour is the rest of the suite,
  * which runs through it unchanged; these are what a store of another kind
  * meets — its bytes, its versions, its refusal, and no copies of ours.

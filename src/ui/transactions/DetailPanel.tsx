@@ -28,7 +28,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
  * One transaction, in full, beside the table rather than instead of it
- * (docs/06) — the row you came from stays visible, which is what makes it
+ * (docs/packs/ledger/06) — the row you came from stays visible, which is what makes it
  * possible to compare two of them.
  *
  * The panel's real job is provenance. Every number in this app came out of a
@@ -74,7 +74,7 @@ export function DetailPanel({
   onSetSettlementAlias: (cardAccountId: string | undefined) => void
   onDecideCard: (cardAccountId: string, exclude: boolean) => void
   /**
-   * The holdings this row could name (M30 U2) — those at the place that names
+   * The holdings this row could name — those at the place that names
    * its account. Empty, and the section says nothing, for every other row.
    */
   holdings?: readonly Holding[]
@@ -82,7 +82,7 @@ export function DetailPanel({
   heldNow?: HoldingQuantity | undefined
   holdingProblem?: (choice: TransactionHolding) => string | undefined
   onHolding?: (choice: TransactionHolding | undefined) => void
-  /** The transfer between two of the person's accounts this row is an end of (M30 U3). */
+  /** The transfer between two of the person's accounts this row is an end of. */
   transfer?: TransferPair | undefined
   onTransfer?: (pairId: string, decision: TransferDecision) => void
 }) {
@@ -90,7 +90,7 @@ export function DetailPanel({
   const dates = useDates()
   const noteRef = useRef<HTMLTextAreaElement>(null)
 
-  // Escape closes, from anywhere: the side panel's own (M64 U6, D-617).
+  // Escape closes, from anywhere: the side panel's own (D-617).
 
   // The note is uncontrolled and committed on blur, so typing in it does not
   // re-run the ledger's queries on every keystroke. Keyed on the id by the
@@ -99,7 +99,7 @@ export function DetailPanel({
     const value = noteRef.current?.value ?? ''
     if (value.trim() !== (transaction.note ?? '')) onNote(value)
   }
-  // Esc closes the panel before the field can blur (M64 U6, D-618): what was
+  // Esc closes the panel before the field can blur (D-618): what was
   // typed is committed as the panel goes, never lost to the key that closed it.
   const commitLatest = useRef(commitNote)
   commitLatest.current = commitNote
@@ -117,7 +117,7 @@ export function DetailPanel({
   const aliasedCard = cards.find((account) => account.id === settlementAlias)
 
   return (
-    // **Beside the rows, in the side panel** (M64 U6, D-617, D-618): the
+    // **Beside the rows, in the side panel** (D-617, D-618): the
     // merchant is its title, the day under it, and Close or Esc the way out.
     <SidePanel
       title={<Bidi>{transaction.merchantRaw}</Bidi>}
@@ -361,7 +361,7 @@ export function DetailPanel({
 
         {/* The natural key it is recognised by on re-import was shown here, raw,
             separators and all; it is the first pane a new person opens, and
-            it said nothing to them (M54 U5's row, M59 U6, D-582). */}
+            it said nothing to them (M54 U5's row, D-582). */}
       </div>
     </SidePanel>
   )
@@ -400,7 +400,7 @@ function Explanation({
   const stillAgrees = today.winner?.id === transaction.matchedRuleId
 
   // The stored name comes from a join against `category_rule`, which leaves a
-  // built-in's out: its row is named by its rule-pack id (M25 U2). Falling back
+  // built-in's out: its row is named by its rule-pack id. Falling back
   // to the rule set in hand, which reads the pack's own name, is what keeps
   // "categorized by פז ילו" from reading as "categorized by il.fuel.paz".
   const ruleName =
@@ -471,7 +471,7 @@ function categoryNameOf(categoryId: string, transaction: TransactionDetail): str
 }
 
 /**
- * **What this row's cash turned into** (M30 U2): a holding and how much of it,
+ * **What this row's cash turned into**: a holding and how much of it,
  * for a row on an account a place names. Such a row is a buy or a sale inside
  * the account, and is neither in nor out of the month. Saved with a button
  * rather than on change, because a holding with no quantity is not a choice

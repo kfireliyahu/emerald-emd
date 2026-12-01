@@ -1,4 +1,4 @@
-// M28 F19: the suite filled C: with ~50,000 `emerald-*` folders because every
+// the suite filled C: with ~50,000 `emerald-*` folders because every
 // test that made one left it behind. Two halves keep that from coming back:
 // a test makes folders only through `tempDir`, which removes them after the
 // file (`setup.ts`), and `globalSetup.ts` fails the run if its own temp folder

@@ -8,7 +8,7 @@ import { groupByPack, heldPlaces } from '@/ui/nav.ts'
 import { keptPacks, packRails } from '@/ui/packs.ts'
 
 /**
- * **The places this document holds back from the rail** — M59 U6 (D-582).
+ * **The places this document holds back from the rail** (D-582).
  * Only a document that keeps the ledger holds any back; asked of the document
  * each time it changes, never remembered. The sidebar and the views strip read
  * it; the palette does not, because it lists every place.

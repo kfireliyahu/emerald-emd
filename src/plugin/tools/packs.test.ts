@@ -16,7 +16,7 @@ import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **A document without the ledger, with a pack** — M38 U7 (D-405). The
+ * **A document without the ledger, with a pack** (D-405). The
  * report: every document the MCP made was a ledger document and no
  * tool could keep a pack, so the development pack's formats were unreachable.
  */

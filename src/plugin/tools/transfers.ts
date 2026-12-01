@@ -1,6 +1,6 @@
 /**
  * `transfers` and `answer_transfers` — the conversation half of a transfer
- * between two of the person's own accounts (M30 U3, D-356).
+ * between two of the person's own accounts (D-356).
  *
  * Every import suggests the pairs it can see: a row leaving one account and the
  * same amount arriving in another within a few days. The person answers each

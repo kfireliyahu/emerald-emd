@@ -49,7 +49,7 @@ import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
- * One fund, in full — docs/f13's fund detail screen.
+ * One fund, in full — docs/packs/ledger/f13's fund detail screen.
  *
  * Four things, in the order someone actually asks them: what is it worth and
  * why did it move, did the deposits arrive, what is the fee really costing, and
@@ -61,7 +61,7 @@ import { Figure, Section } from '@/ui/wealth/parts.tsx'
  * not the next, or hand the return the wrong contributions — which is the one
  * thing D-066's signature exists to prevent (D-067).
  *
- * **The verdict is a sentence, and the table is its working.** docs/f13 asks for
+ * **The verdict is a sentence, and the table is its working.** docs/packs/ledger/f13 asks for
  * one clear sentence about the gap; a table of windows underneath is what makes
  * that sentence checkable rather than merely believable, which is the same
  * argument the detail panel's provenance section makes about an imported row.
@@ -75,7 +75,7 @@ export function FundDetail() {
 
   const [editing, setEditing] = useState<Editing | undefined>()
   /** Pressed, or asked for by a read in the store that wants showing (D-171). */
-  // A report dropped on Home's Read files arrives in the navigation's state (M36 U10).
+  // A report dropped on Home's Read files arrives in the navigation's state.
   // Read once: leaving the reader lets them go, so *Read a fund report* later starts empty.
   const [dropped, setDropped] = useState((useLocation().state as { files?: readonly File[] } | null)?.files)
   const [reading, setReading] = useState(dropped !== undefined && dropped.length > 0)
@@ -137,7 +137,7 @@ export function FundDetail() {
     )
   }
 
-  // A reading typed by hand is a form beside the page (D-617, M64 F3): it opens in the
+  // A reading typed by hand is a form beside the page (D-617): it opens in the
   // fund's own pane, and saving or leaving puts the fund back where it was.
   // Over the fund pane, the fund still mounted behind it, so leaving puts
   // focus back on what opened it.
@@ -202,7 +202,7 @@ export function FundDetail() {
         <span className="text-heading font-medium text-ink-secondary tabular-nums">{formatMoney(split.severance)}</span>
       </Figure>
     )
-  // A table of dashes says nothing (M64 F60): a table is drawn when one of its rows
+  // A table of dashes says nothing: a table is drawn when one of its rows
   // has both sides to compare, and otherwise it collapses to the note that says so.
   const monthsCheckable = months.some((month) => month.expected !== undefined && month.received !== undefined)
   const periodsCheckable = periods.some((period) => hasPayslips(period) && period.reported !== undefined)
@@ -248,7 +248,7 @@ export function FundDetail() {
       )}
 
       <div className="min-h-0 flex-1 overflow-auto px-6 py-4">
-        {/* The answer first, in words (M64 F60): what it is worth, whether its
+        {/* The answer first, in words: what it is worth, whether its
             deposits arrived, what its fee costs — each part then has its section. */}
         <p className="m-0 max-w-[40ch] text-lede [text-wrap:balance]" data-answer="fund">
           <FundAnswer
@@ -481,7 +481,7 @@ export function FundDetail() {
               <tbody>
                 {[...snapshots].reverse().map((snapshot) => (
                   <tr key={snapshot.id} className="border-b border-hairline">
-                    {/* Four columns, so every figure fits the detail's width (M64 F59):
+                    {/* Four columns, so every figure fits the detail's width:
                         the note stacks under its date, the fees under the deposits, and
                         Edit and Delete are the row's one menu. */}
                     <td className="py-1.5 pe-3 align-top">
@@ -546,7 +546,7 @@ interface Editing {
 }
 
 /**
- * docs/f13's one clear sentence, and the figures it is made of.
+ * docs/packs/ledger/f13's one clear sentence, and the figures it is made of.
  *
  * Every way of having no answer says which thing is missing. On this screen
  * more than anywhere, silence and "everything is fine" must not look alike.
@@ -666,7 +666,7 @@ function hasPayslips(
  * window can say — and being able to see *which* months are late is most of what
  * somebody chasing an employer needs.
  *
- * **Four columns, so every figure fits the detail's column** (M64 F59): how late
+ * **Four columns, so every figure fits the detail's column**: how late
  * a month's deposit was, and the day it arrived, stack under the month; the base
  * it was computed on stacks under its difference, and only where the two
  * documents disagree on it (BaseNote says the rest once).
@@ -804,7 +804,7 @@ function monthStatusHint(status: MonthlyDeposit['status'], t: Translate): string
 }
 
 /**
- * The working behind the verdict — one window per pair of rows (M64 F59): the
+ * The working behind the verdict — one window per pair of rows: the
  * window's readings and salary months on a line of their own, its three figures
  * under it, so every figure fits the detail's column.
  */
@@ -860,7 +860,7 @@ function PeriodTable({ periods }: { periods: readonly DepositPeriod[] }) {
 }
 
 /**
- * The fund's answer, in three plain sentences (M64 F60): what it is worth, whether
+ * The fund's answer, in three plain sentences: what it is worth, whether
  * its deposits arrived, and what its fee costs a year. Each one has its section
  * below, with the working; a part with no answer says which, never a zero.
  */

@@ -123,7 +123,7 @@ export const createDocumentTool: PluginTool = {
     // Read first, so a pack this build has not got is refused before the user
     // is asked anything.
     const named = packsArg(args, 'packs')
-    // **The default is none, in both modes** (M42 F5, D-506, reversing D-405's
+    // **The default is none, in both modes** (D-506, reversing D-405's
     // ledger on the full server): a model that saw a new document arrive with
     // a personal-finance pack took Emerald for a finance app.
     const packs = named ?? []

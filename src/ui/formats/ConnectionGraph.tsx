@@ -35,7 +35,7 @@ import {
 } from '@/ui/formats/connectionLayout.ts'
 
 /**
- * **The graph** — M20 U5, [D-233](../../../docs/09-decision-log.md); a canvas
+ * **The graph** — [D-233](../../../docs/09-decision-log.md); a canvas
  * since M26 U4 (D-291).
  *
  * Each format is a bubble, its columns are endpoints around it, and a
@@ -139,14 +139,14 @@ export function ConnectionGraph({
   /** The packs opened; every other pack is one bubble. */
   opened: ReadonlySet<string>
   onOpenPack: (pack: string) => void
-  /** A format somebody searched for: the view goes to it, each time it is asked (M29 F9). */
+  /** A format somebody searched for: the view goes to it, each time it is asked. */
   found?: { readonly name: string; readonly at: number } | undefined
   /** Where a person left things, from the document (D-291). */
   places: readonly GraphPlace[]
   /** Somebody let go of a bubble: these are its new places, to be written. */
   onPlace: (places: readonly GraphPlace[]) => void
   /**
-   * The formats the connection window is open on (M29 F10). When the window
+   * The formats the connection window is open on. When the window
    * takes some of the canvas's height, the view moves so these stay in sight —
    * at 600 pixels tall the window used to push the bottom one out of view.
    */
@@ -328,7 +328,7 @@ export function ConnectionGraph({
           ? undefined
           : `M ${armedAnchor.x} ${armedAnchor.y} L ${cursor.x} ${cursor.y}`
 
-  // **A search goes to what it found** (M29 F9): once the pack it is in is
+  // **A search goes to what it found**: once the pack it is in is
   // open, the bubble is brought into the middle of the canvas at a zoom it can
   // be read at. Keyed on the moment it was asked, so asking twice goes twice.
   const foundAt = found?.at
@@ -345,7 +345,7 @@ export function ConnectionGraph({
     // The placement is read as it is on the render the search landed on.
   }, [foundAt])
 
-  // **What the window is about stays in sight** (M29 F10). The canvas's height
+  // **What the window is about stays in sight**. The canvas's height
   // is watched, because the window docking under it is what takes it away; when
   // either bubble is out of the box the view moves by the least that brings
   // both back, and zooms out only when they cannot fit as they are.
@@ -405,7 +405,7 @@ export function ConnectionGraph({
     setView({ zoom, x: 24 - left * zoom, y: 24 - top * zoom })
   }
 
-  // **The first view is fitted** (M54 F3): everything in the canvas, which
+  // **The first view is fitted**: everything in the canvas, which
   // stops at the side list, so the list never sits over a bubble — once, when
   // the canvas first has a size, and never again behind a person's own pan.
   const fitted = useRef(false)
@@ -422,7 +422,7 @@ export function ConnectionGraph({
   const worded = new Set<string>()
 
   return (
-    // The plane is placed by measuring, so it is drawn left to right in Hebrew too (M60 U3, D-586).
+    // The plane is placed by measuring, so it is drawn left to right in Hebrew too (D-586).
     <div
       ref={viewport}
       data-canvas
@@ -522,12 +522,12 @@ export function ConnectionGraph({
             if (from === undefined || to === undefined) return undefined
             const path = pathBetween(from, to)
             const key = edge.kind === 'LINK' ? `${edge.format}.${edge.column}` : `${edge.format}:${edge.figure}`
-            // **The many end is the column's** (M29 F10): a link runs from its
+            // **The many end is the column's**: a link runs from its
             // column to the row it names, and a total back to that column.
             const manyEnd = edge.to.kind === 'COLUMN' ? to : from
             const oneEnd = edge.to.kind === 'COLUMN' ? from : to
             const tone = edge.dangling ? 'stroke-[var(--color-negative)]' : 'stroke-[var(--color-ink-secondary)]'
-            // **Its words once a point** (M54 F3): six links meeting at one
+            // **Its words once a point**: six links meeting at one
             // header printed six "one"s on each other; the first says it.
             const meets = `${String(oneEnd.x)} ${String(oneEnd.y)}`
             const words = edge.kind === 'LINK' && !worded.has(meets)
@@ -636,7 +636,7 @@ export function ConnectionGraph({
               </button>
               <button
                 type="button"
-                // The tour's anchor (M33 U2): a bubble's head, `bubble-receipt_line`.
+                // The tour's anchor: a bubble's head, `bubble-receipt_line`.
                 data-tour={`bubble-${placed.node.name}`}
                 onPointerDown={(event) => {
                   event.preventDefault()
@@ -651,7 +651,7 @@ export function ConnectionGraph({
                 }`}
               >
                 {/* The title alone: its table's name is machinery, and it took the
-                    room the title was cut short for (M54 F3, *Words name the rule*). */}
+                    room the title was cut short for (*Words name the rule*). */}
                 <span className="flex min-w-0 font-medium">
                   <Bidi className="min-w-0 truncate">{placed.node.title}</Bidi>
                 </span>
@@ -822,7 +822,7 @@ function PortButton({
   return (
     <button
       type="button"
-      // The tour's anchor (M33 U2): `has-many-receipt`, `belongs-to-receipt`.
+      // The tour's anchor: `has-many-receipt`, `belongs-to-receipt`.
       data-tour={
         port.port.kind === 'NEW_FIGURE'
           ? `has-many-${port.port.format}`
@@ -857,7 +857,7 @@ function PortButton({
 }
 
 /**
- * **One-to-many, drawn on the line** (M29 F10): a fork where it touches the
+ * **One-to-many, drawn on the line**: a fork where it touches the
  * many, a bar where it touches the one, and on a link the two words. A total's
  * dashed line carries the same marks and leaves the words to the link it runs
  * along, which already says them.

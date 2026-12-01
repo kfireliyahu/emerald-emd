@@ -1,4 +1,4 @@
-/** **Transactions' words, with its pane and menus, in English** (M60 U4, D-589). The source `../he/transactions.ts` translates. */
+/** **Transactions' words, with its pane and menus, in English** (D-589). The source `../he/transactions.ts` translates. */
 export const transactions = {
   screen: {
     noDocument: 'Open a document, or create one, to see what is in it.',
@@ -58,7 +58,7 @@ export const transactions = {
     capped:
       'Showing the first {shown} of {count}, by {column}. Narrow the filters to see the rest — the total above already counts them all.',
     menuHint: 'Highlight part of the name before you right-click, and the menu offers a rule from just those words.',
-    /** The answer, first (M64 U6, D-618): what went out and came in, in words. */
+    /** The answer, first (D-618): what went out and came in, in words. */
     sentenceMonth: 'In {month}, {went} went out and {came} came in.',
     sentenceAll: 'Across every month, {went} went out and {came} came in.',
     sentenceMatching: 'In the rows that match, {went} went out and {came} came in.',
@@ -70,7 +70,7 @@ export const transactions = {
     makeRule: 'Make a rule',
     notNow: 'Not now',
   },
-  /** What waits on the person, below the answer (M64 U6, D-618). */
+  /** What waits on the person, below the answer (D-618). */
   waiting: {
     label: 'What is waiting',
     cardBill: {
@@ -79,7 +79,7 @@ export const transactions = {
     },
     cardBillWhy: 'Counting it and the card’s own rows would count the month twice.',
   },
-  /** What is left out of the totals, beside the rows (M64 U6, D-618). */
+  /** What is left out of the totals, beside the rows (D-618). */
   leftOut: {
     title: 'Left out of the totals',
     say: { one: '{count} row, {amount}, is listed and not counted.', other: '{count} rows, {amount}, are listed and not counted.' },

@@ -1,5 +1,5 @@
 /**
- * **Several choices in one column** (M34 U5, D-398): an `enums` column, its
+ * **Several choices in one column** (D-398): an `enums` column, its
  * members kept in `fmt_<format>__<column>` under a `CHECK` naming the list,
  * proved against real SQLite, through the text a document is stored as, and
  * through a reading that splits a spreadsheet cell by a separator it states.

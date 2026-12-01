@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
  *
  * The allowed list is short on purpose. `@/core/` is the layer below both —
  * money, dates, `Result`, and the string handling a Hebrew document needs
- * (U5) — and `../modelTask.ts` is the one file lifted out of the pack's task
+ * — and `../modelTask.ts` is the one file lifted out of the pack's task
  * list so that neither owns it.
  */
 const ALLOWED_OUTSIDE = new Set([

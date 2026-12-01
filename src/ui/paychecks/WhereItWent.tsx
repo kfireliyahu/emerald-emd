@@ -88,7 +88,7 @@ function monthTrace(db: Database, period: YearMonth): MonthTrace {
   const key = toYearMonthString(period)
   const entry = entries.find((one) => toYearMonthString(one.paycheck.period) === key)
 
-  // The plan **this month is on** (M31 U4): the one it was given, else the default.
+  // The plan **this month is on**: the one it was given, else the default.
   const applied = planOnMonth(db, period)
   const loaded = applied === undefined ? undefined : findSplitPlan(db, applied)
   const result =

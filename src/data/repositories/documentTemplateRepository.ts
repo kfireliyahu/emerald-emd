@@ -435,7 +435,7 @@ function decodeTable(
   value: unknown,
   roles: readonly string[],
 ): { readonly header: FieldAnchor; readonly columns: readonly { readonly index: number; readonly role: ColumnRoleId }[] } | undefined {
-  // Already parsed — `parseObject` takes the JSON *string* the column holds,
+  // Already parsed — `objectOf` takes the JSON *string* the column holds,
   // and this is a value inside it.
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
   const parsed = value as Record<string, unknown>

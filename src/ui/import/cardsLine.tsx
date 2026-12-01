@@ -8,7 +8,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
  * **What a read says when it found two cards or more** — `2 cards: ••4821 · 4
- * rows, ••9356 · 3 rows` (M59 U2, D-578), in the language now (M60 U4,
+ * rows, ••9356 · 3 rows` (D-578), in the language now (M60 U4,
  * D-589). The words are the catalogue's and each card's number is isolated, so
  * `••4821` reads the same way round in Hebrew. Nothing for one card.
  *

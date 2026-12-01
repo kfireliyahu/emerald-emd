@@ -95,7 +95,7 @@ describe('import_statement', () => {
     const accounts = listAccounts(after)
     expect(accounts.map((one) => [one.name, one.last4])).toEqual([['Bank – 7890', '7890']])
     expect(listTransactions(after, {}, 500).length).toBeGreaterThan(0)
-    // M30 F2: and its place, named as it, with its own cash — nothing for the person to do.
+    // and its place, named as it, with its own cash — nothing for the person to do.
     const { cashHoldingOf } = await import('@/data/repositories/placeAccountRepository.ts')
     const { listHoldingPlaces } = await import('@/data/repositories/holdingPlaceRepository.ts')
     const id = accounts[0]?.id ?? ''
@@ -310,7 +310,7 @@ const CARD_CSV = [
   'כרטיס אשראי לדוגמה,,',
   // Deliberately no total-ish word in the preamble: `findPrintedTotal` scans
   // there as well as in the trailing rows, and a preamble line reading
-  // "עסקאות לחיוב ב-02/08/2026" gets read as a total of 2,026 (docs/08).
+  // "עסקאות לחיוב ב-02/08/2026" gets read as a total of 2,026 (docs/packs/ledger/08).
   'פירוט עסקאות,,',
   ',,',
   'תאריך עסקה,שם בית עסק,סכום חיוב',
@@ -425,7 +425,7 @@ describe('the file has to add up to what it says it does', () => {
 })
 
 /**
- * **A card statement with a refund on it** (M64 U17, D-613): the total a card
+ * **A card statement with a refund on it** (D-613): the total a card
  * prints is what it will charge, net of the refund, and both layouts of the
  * synthetic year's cards print it so. Made up here, like the card above.
  */
@@ -484,7 +484,7 @@ describe('a card statement with a refund on it', () => {
 })
 
 /**
- * **A file holding two cards, in a conversation** — M59 U2, D-578: the same
+ * **A file holding two cards, in a conversation** — D-578: the same
  * cut the screen makes, in both shapes, and one account per card.
  */
 describe('a statement holding two cards', () => {

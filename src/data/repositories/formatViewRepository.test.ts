@@ -27,7 +27,7 @@ import {
   saveView,
 } from './formatViewRepository.ts'
 
-/** A sheet's column widths, kept per document and beside the declaration (M26 U2, D-289). */
+/** A sheet's column widths, kept per document and beside the declaration (D-289). */
 
 const NOW = Date.UTC(2026, 9, 1)
 
@@ -99,7 +99,7 @@ describe('column widths', () => {
   })
 })
 
-/** Where the bubbles sit on the connections canvas, kept the same way (M26 U4, D-291). */
+/** Where the bubbles sit on the connections canvas, kept the same way (D-291). */
 describe('graph places', () => {
   it('are set, moved, bounded and cleared', async () => {
     const db = await withBook()
@@ -164,8 +164,8 @@ describe('graph places', () => {
 })
 
 /**
- * How each column is shown on the entry, kept the same way (M26 U6, D-294; Show
- * as since M35 U3, D-402 — the set per type is `view.test.ts`'s).
+ * How each column is shown on the entry, kept the same way (D-294; Show
+ * as since D-402 — the set per type is `view.test.ts`'s).
  */
 describe('entry inputs', () => {
   it('are set, changed and cleared back to the default', async () => {
@@ -280,7 +280,7 @@ describe('entry order', () => {
     expect(readEntrySetting('markdown')).toEqual({ way: 'markdown', place: undefined, header: undefined })
     expect(readEntrySetting('#2')).toEqual({ way: undefined, place: 2, header: undefined })
     expect(readEntrySetting('markdown #2')).toEqual({ way: 'markdown', place: 2, header: undefined })
-    // The header line (M35 U2, D-401): what a page's `line` said.
+    // The header line (D-401): what a page's `line` said.
     expect(readEntrySetting('header #1')).toEqual({ way: undefined, place: 1, header: true })
     expect(writeEntrySetting({ way: 'line', place: 1, header: true })).toBe('line #1 header')
     for (const bad of ['#0', '#x', 'markdown markdown', '#1 #2', 'wysiwyg #2', 'header header', '']) {

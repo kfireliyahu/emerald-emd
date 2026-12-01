@@ -1,4 +1,4 @@
-/** Deposits into goals, transfers between them, and the deposits a plan proposes. Split from savingsRepository.ts by section (M67 U9). */
+/** Deposits into goals, transfers between them, and the deposits a plan proposes. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { newId } from '@/core/id.ts'
@@ -41,9 +41,9 @@ export interface DepositFilter {
 }
 
 /**
- * Deposits, newest first — the flat chronological list docs/f07 asks for, and
+ * Deposits, newest first — the flat chronological list docs/packs/ledger/f07 asks for, and
  * the rows every balance is summed from: what a person typed, and what the
- * goals' feeds bring, worked out on read (`fedDeposits`, M36 U05).
+ * goals' feeds bring, worked out on read (`fedDeposits`).
  *
  * **Uncapped on purpose**, unlike the ledger. A savings history is a few hundred
  * rows over years where the ledger is tens of thousands a year, and every caller
@@ -73,7 +73,7 @@ export function listDeposits(db: Database, filter: DepositFilter = {}): readonly
 
   const where = clauses.length === 0 ? '' : ` AND ${clauses.join(' AND ')}`
   const typed = decodeDeposits(query(db, `${DEPOSIT_SELECT}${where} ORDER BY date DESC, id`, params))
-  // What the feeds bring, worked out on read beside what a person typed (M36 U05, D-381).
+  // What the feeds bring, worked out on read beside what a person typed (D-381).
   const from = filter.from === undefined ? undefined : toISODate(filter.from)
   const to = filter.to === undefined ? undefined : toISODate(filter.to)
   const fed = fedDeposits(db).filter((one) => {

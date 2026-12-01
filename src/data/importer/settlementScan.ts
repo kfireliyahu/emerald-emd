@@ -1,7 +1,7 @@
 /**
  * Re-deriving card settlements over the ledger, after any commit.
  *
- * docs/f06's "card statement imported *after* the bank statement" edge case, and
+ * docs/packs/ledger/f06's "card statement imported *after* the bank statement" edge case, and
  * its rule that **order of import must not matter**. This is the seam where
  * D-060's pure reading meets D-061's stored links: everything derivable is
  * computed fresh from what the ledger holds right now, and the one thing that
@@ -50,7 +50,7 @@ const RESCAN_MONTHS = 13
 interface ScanResult extends SyncResult {
   readonly bankRowsScanned: number
   readonly settlements: number
-  /** Card charges whose card this document does not have. docs/f06's loud case. */
+  /** Card charges whose card this document does not have. docs/packs/ledger/f06's loud case. */
   readonly unmatched: number
 }
 
@@ -113,7 +113,7 @@ export function readSettlementPlan(db: Database): {
 }
 
 /**
- * Card charges this document cannot attribute — docs/f06's loud case.
+ * Card charges this document cannot attribute — docs/packs/ledger/f06's loud case.
  *
  * "₪890.20 charged to a card ending 9012, but no statement imported" means a
  * month of card spending is missing from the ledger and every statistic is
@@ -121,7 +121,7 @@ export function readSettlementPlan(db: Database): {
  * nothing to answer; the only thing to do about it is import the statement.
  */
 export function unmatchedSettlements(db: Database): readonly UnmatchedSettlement[] {
-  // Less the rows somebody said to count as spending without a statement (M31 U1).
+  // Less the rows somebody said to count as spending without a statement.
   const counted = countedCardCharges(db)
   return readSettlementPlan(db).plan.unmatched.flatMap((entry) => {
     const rows = entry.rows.filter((row) => !counted.has(row.ref))
@@ -154,7 +154,7 @@ export function cardAccounts(db: Database): readonly CardAccountRef[] {
  * normalization strips a trailing four-digit run as a branch number (D-060).
  *
  * No balance column: a running balance is verified at import time and never
- * stored (docs/f06), so a row read back out of the ledger has none. That is
+ * stored (docs/packs/ledger/f06), so a row read back out of the ledger has none. That is
  * why `verifyRunningBalance` belongs to the parse and not here.
  */
 export function listBankRowsForScan(db: Database): readonly BankRow[] {

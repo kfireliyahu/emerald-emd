@@ -115,18 +115,18 @@ export function inputsFor(
   const numbers = base.map((each) => new Map(each.numbers))
   const currencies = base.map((each) => new Map(each.currencies))
   const units = base.map((each) => new Map(each.units ?? []))
-  // The far side's ratios, under the same dotted keys (U4c, D-225). A density
+  // The far side's ratios, under the same dotted keys (D-225). A density
   // is a fact about the ingredient and a recipe line only points at it, so
   // `ingredient.density` is where a bridge is almost always found.
   const per = base.map((each) => new Map(each.per ?? []))
-  // An enum or boolean one hop away, for a filter (U8, D-260):
+  // An enum or boolean one hop away, for a filter (D-260):
   // `deduction_type.reduces_net` is what decides whether a line reduces net.
   const members = base.map((each) => new Map(each.members ?? []))
-  // A decimal's or a percent's exact figure one hop away (M29 U3, D-333).
+  // A decimal's or a percent's exact figure one hop away (D-333).
   const exact = base.map((each) => new Map(each.exact ?? []))
-  // A date, a time or an instant one hop away (M29 U4, D-335).
+  // A date, a time or an instant one hop away (D-335).
   const points = base.map((each) => new Map(each.points ?? []))
-  // Whether a column one hop away holds anything, for `is empty` (M36 U04).
+  // Whether a column one hop away holds anything, for `is empty`.
   const filled = base.map((each) => new Set(each.filled ?? []))
 
   for (const link of declaration.columns) {
@@ -179,7 +179,7 @@ export function inputsFor(
           currencies[index]?.set(key, value.currency)
         } else if (typeof value === 'object' && value !== null && 'amount' in value) {
           // A quantity one hop away, and **its unit comes from the row it was
-          // read from** rather than from the column (U4c, D-225) — which is the
+          // read from** rather than from the column (D-225) — which is the
           // whole of what the type is, said once more across a join.
           numbers[index]?.set(key, value.amount)
           units[index]?.set(key, value.unit)
@@ -218,7 +218,7 @@ export function foldAggregate(
       reason: `This document no longer declares ${declaration.over.format}, so there are no rows to gather.`,
     }
   }
-  // `every course` gathers every row and names no link (M34 U4, D-397).
+  // `every course` gathers every row and names no link (D-397).
   const over = declaration.over.column
   if (over !== undefined) {
     const link = source.column(over)
@@ -240,7 +240,7 @@ export function foldAggregate(
 
 /**
  * The inputs of the rows a total gathers, with **the worked-out columns it
- * names** beside their stored ones (M29 F7, D-334) — read out of the same SQL
+ * names** beside their stored ones (D-334) — read out of the same SQL
  * the source's view is, so each is the figure its row shows, rounded per row
  * (D-333). Nothing extra is read when the total names none.
  */
@@ -354,7 +354,7 @@ function foldLatest(
   const link = declaration.over.column
   let rows: readonly StoredRow[]
   let among: number | undefined
-  // A list is a table of its own (M27 U2, D-300), so its rows are found by
+  // A list is a table of its own (D-300), so its rows are found by
   // membership through `listRows` rather than by the column this query names.
   const many = source.columns.some((each) => each.name === link && each.type === 'links')
   if (declaration.where === undefined && !many) {
@@ -404,7 +404,7 @@ function ordered(
 }
 
 /**
- * The links in these cells that name a row that is not there (U4b, D-224).
+ * The links in these cells that name a row that is not there (D-224).
  *
  * `missingTargets` decides what a dangling link *is* and writes the sentence;
  * this supplies the looking-up, because `src/domain/` imports no sql.js. It is
@@ -422,7 +422,7 @@ export function danglingLinks(
   cells: Readonly<Record<string, StoredValue>>,
   formats: FormatIndex,
   pending: ReadonlySet<string> = new Set(),
-  /** Rows of other formats this write makes first — a parent written with its children (M66 U6, D-657). */
+  /** Rows of other formats this write makes first — a parent written with its children (D-657). */
   elsewhere: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): readonly string[] {
   return missingTargets(
@@ -439,7 +439,7 @@ export function danglingLinks(
       const naming = target === undefined ? undefined : labelColumn(target)
       return naming === undefined ? undefined : { name: naming.name, unique: naming.unique === true }
     },
-    // A name two rows hold names them both (M48 U1), so the refusal says which.
+    // A name two rows hold names them both, so the refusal says which.
     (format, name) => {
       const target = formats.get(format)
       if (target === undefined) return { holders: [], within: undefined }
@@ -454,7 +454,7 @@ export function danglingLinks(
 
 /**
  * These rows with every link that was written as a *name* swapped for the id
- * of the row it names (M24 U5, D-256).
+ * of the row it names (D-256).
  *
  * **An id first, then a name, then nothing.** A value that is already a row's
  * id is kept, so every caller that wrote ids goes on working. Otherwise, if the
@@ -479,7 +479,7 @@ export function linksByName(
   formats: FormatIndex,
   batch: readonly (string | undefined)[] = [],
 ): readonly Readonly<Record<string, StoredValue>>[] {
-  // A one-row link first, so a list named within its parent (M48 U1) reads the
+  // A one-row link first, so a list named within its parent reads the
   // parent as the id it resolved to.
   const links = declaration.columns
     .filter(
@@ -522,7 +522,7 @@ export function linksByName(
         return (self ? batchNames.get(value) : undefined) ?? idNamed(db, target.declaration, value) ?? value
       }
       const value = cells[column.name]
-      // **Each member of a list the same way** (M27 U2, D-300), so a list can
+      // **Each member of a list the same way** (D-300), so a list can
       // mix ids and names and a name nothing holds is still refused by name.
       if (isList(value)) {
         const ids = value.map(resolve)
@@ -543,7 +543,7 @@ export function linksByName(
 
 /**
  * A reading's rows with every link a **column of the file** filled resolved to
- * the row it names — or the line refused, by line (M24 U9, D-261; H10).
+ * the row it names — or the line refused, by line (D-261; H10).
  *
  * The same `linksByName` a conversation's rows go through, so a cell and a
  * tool call have one answer to *which row is that*: an id, else the target's
@@ -558,7 +558,7 @@ export function linksByName(
  * well as an id; whether it names anything stays the caller's whole-file
  * check, because one bad fixed value is one mistake and not four hundred.
  *
- * **A column the file wrote in prose is the exception** (M38 U2): the links a
+ * **A column the file wrote in prose is the exception**: the links a
  * note's body makes are mentions, not a value the row needs, so a member that
  * names no row is left out of the row and kept in `unlinked`, for the report to
  * name — the note is still read. Only a required column, emptied by that, still
@@ -578,7 +578,7 @@ export function resolveReadLinks(
   if (typed.length === 0 || !declaration.columns.some((column) => isLinkType(column.type))) {
     return read
   }
-  // **A link to a row this same read writes is filled** (M38 U4): it holds the
+  // **A link to a row this same read writes is filled**: it holds the
   // line it names until the commit draws that row's id. A row that is refused
   // writes nothing, so a link to it is taken back and the read run again, until
   // no link names a row that will not be there.
@@ -604,7 +604,7 @@ function resolveOnce(
     reading.columns.flatMap((each) => (table?.prose?.[each.index] === true ? [each.key] : [])),
   )
   const bound = new Set(reading.columns.map((each) => each.key))
-  // A `links` cell is a list of names, each resolved the same way (M34 U7).
+  // A `links` cell is a list of names, each resolved the same way.
   const fromFile = declaration.columns.filter(
     (column) => isLinkType(column.type) && bound.has(column.name) && !prose.has(column.name),
   )
@@ -684,7 +684,7 @@ function resolveOnce(
 
 /**
  * The formats some of these names are rows of, among the formats this one's
- * `links` columns point at (M38 U2) — what `guessReading` is told as `into`, so
+ * `links` columns point at — what `guessReading` is told as `into`, so
  * a body's links go onto the column pointing where they resolve. A name is a
  * row by its id or the target's unique name in the document, or among the
  * names `alongside` says another file of the same read writes onto a format.
@@ -707,7 +707,7 @@ export function formatsNamed(
     }
     const target = formats.get(name)
     const naming = target === undefined ? undefined : labelColumn(target)
-    // A name within its parent is a name too (M48 U1), and the read says whether it found one.
+    // A name within its parent is a name too, and the read says whether it found one.
     if (target === undefined || naming === undefined || (naming.unique !== true && namingScope(target.declaration) === undefined)) continue
     // In pages, so a vault's every link is a handful of queries, not one each.
     for (let from = 0; from < names.length && !found.has(name); from += 400) {
@@ -726,7 +726,7 @@ export function formatsNamed(
 }
 
 /**
- * The parent a name is looked for within (M48 U1): when `target` is one row per
+ * The parent a name is looked for within: when `target` is one row per
  * a link and its naming column (`namingScope`), and this row links to a row of
  * that same format by its one `link` column to it, that row — its id, and the
  * name it is called by, for a sentence.
@@ -777,7 +777,7 @@ function onlyHolder(ids: readonly string[]): string | undefined {
 /** The id of the row a unique naming column says is called this, if any. */
 /**
  * The row a name names. **A name that repeats in a column not declared unique
- * still names a row when exactly one holds it now** (M38 U5): the link stores
+ * still names a row when exactly one holds it now**: the link stores
  * the id it resolved to, so nothing is guessed later, and two holders are
  * still nobody — refused, with the way to tell them apart.
  */
@@ -796,7 +796,7 @@ function idNamed(db: Database, target: FormatDeclaration, name: string): string 
 
 /**
  * A link written as **columns of the row it names** — `{name: "Salt", brand:
- * "Acme"}` — swapped for that row's id (M38 U5), before anything is coerced.
+ * "Acme"}` — swapped for that row's id, before anything is coerced.
  *
  * The trial pasted 55 ids in a second pass because a name repeated; a name
  * plus one more column is how a person tells two rows apart, and it is a
@@ -885,7 +885,7 @@ export function aggregatesOf(
 }
 
 /**
- * One row's identity inputs with its aggregates folded in beside them (U4b).
+ * One row's identity inputs with its aggregates folded in beside them.
  *
  * **This is what lets an identity be written about a total.** `total_kcal /
  * servings = per_serving_kcal` is the sentence a recipe card prints, and until
@@ -904,7 +904,7 @@ export function inputsWithAggregates(
 ): IdentityInputs {
   const [base] = inputsFor(db, declaration, [row], formats)
   // A total of money is in its currency, so an identity comparing it to a
-  // figure in another refuses rather than proves (M29 F7, D-138).
+  // figure in another refuses rather than proves (D-138).
   return inputsWithTotals(
     base ?? { id: row.id, numbers: new Map(), currencies: new Map() },
     aggregatesOf(db, declaration, row, formats, units),
@@ -912,8 +912,7 @@ export function inputsWithAggregates(
 }
 
 /**
- * What a header row's identities say about it **before it or its lines exist**
- * (M24 U10, D-262).
+ * What a header row's identities say about it **before it or its lines exist** (D-262).
  *
  * A reading's dry run writes nothing, so `foldAggregate` has no row to gather
  * round. An aggregate over the reading's own lines — the header format's link
@@ -935,7 +934,7 @@ export function stagedHeaderVerdicts(
 ): readonly RowVerdict[] {
   const [base] = inputsFor(db, header.declaration, [header.row], formats)
   // Staged lines are in no table yet, so their worked-out figures come from
-  // the evaluator the view is held to rather than from the view (M29 F7).
+  // the evaluator the view is held to rather than from the view.
   const { compiled } = compileDerived(
     lines.declaration,
     [...formats.values()].filter((each) => each.name !== lines.declaration.name).map((each) => each.declaration),

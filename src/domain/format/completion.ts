@@ -57,7 +57,7 @@ export function settledText(type: ColumnType, typed: string, today?: string): st
 }
 
 /**
- * **A date typed as a word that names one day** — M55 U5, D-545: `today`,
+ * **A date typed as a word that names one day** — D-545: `today`,
  * `yesterday` or `tomorrow`, worked out against `today` (`YYYY-MM-DD`), the
  * words a date's default may already be (D-536). Nothing for any other text:
  * a date is otherwise typed as `YYYY-MM-DD`, and anything else is refused by

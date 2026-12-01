@@ -1,6 +1,6 @@
 /**
  * The total the statement prints for itself — the verification in
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * With a user-defined mapping, a wrong mapping is the main risk, and comparing
  * the sum of what was parsed against a figure the file states independently is
@@ -209,7 +209,7 @@ interface Reconciliation {
 }
 
 /**
- * **The printed total against the rows, charges less refunds** (M64 U17, D-613).
+ * **The printed total against the rows, charges less refunds** (D-613).
  *
  * A card statement prints what it will charge, which is net of a refund on it:
  * the signed sum of its rows, compared on magnitude as {@link totalsAgree} says.

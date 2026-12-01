@@ -1,5 +1,5 @@
 /**
- * The mark, cut into the pieces the indicator assembles (M28 U4).
+ * The mark, cut into the pieces the indicator assembles.
  *
  * The same paths as `emerald.svg`, in its order: the eight outer facets, the
  * eight inner ones, then the core and its two glints. `gem.test.ts` reads the

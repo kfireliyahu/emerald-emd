@@ -52,7 +52,7 @@ type Panel =
 const UNDO_MS = 8000
 
 /**
- * **Rules** — the report (M64 U11, D-623). One question: *which shop goes to
+ * **Rules** — the report (D-623). One question: *which shop goes to
  * which category, automatically?*
  *
  * **It answers first, in words**: how many rules are the person's, that they
@@ -70,8 +70,7 @@ const UNDO_MS = 8000
  * amount, a provider category, an account) and re-applying to rows already
  * read are the panel's too. **Deleting deletes at once**, and Undo stays where
  * the rule was for a few seconds (Ctrl+Z too): a deleted rule comes back
- * whole — its id, its place in the order, its count and the rows it had filed
- * (M64 F5, D-628).
+ * whole — its id, its place in the order, its count and the rows it had filed (D-628).
  *
  * Built-ins behave differently in three ways that follow from their not being
  * the person's rows (D-046): they cannot be reordered or deleted, and editing
@@ -102,7 +101,7 @@ export function Rules() {
 
   // Consumed once. Without this the draft comes back when the user navigates
   // away and presses Back, re-opening an editor they already dealt with.
-  // *Open in Rules* from where a rule was made (M64 F15, D-634): that rule, in its editor.
+  // *Open in Rules* from where a rule was made (D-634): that rule, in its editor.
   const [asked, setAsked] = useState(() => arrivedRuleId(location.state))
   useEffect(() => {
     if (arrived !== undefined || arrivedRuleId(location.state) !== undefined) {
@@ -154,7 +153,7 @@ export function Rules() {
     return <Centered>{t('rules.noDocument')}</Centered>
   }
 
-  // A path drawn the way its words run (M60 U5): a Hebrew one's arrows point left.
+  // A path drawn the way its words run: a Hebrew one's arrows point left.
   const categoryPath = (categoryId: string): string | undefined => {
     const path = data.paths.get(categoryId)
     return path === undefined ? undefined : pathArrows(path)
@@ -213,7 +212,7 @@ export function Rules() {
     })
     setDeleted(rule)
   }
-  /** Puts it back whole (M64 F5, D-628): its id, its place in the order, its count, and the rows it had filed. */
+  /** Puts it back whole (D-628): its id, its place in the order, its count, and the rows it had filed. */
   const undo = (): void => {
     const back = taken.current
     if (deleted === undefined || back === undefined) return
@@ -494,7 +493,7 @@ export function Rules() {
                   {t(ORIGIN_LABEL[origin])}
                 </h2>
               )}
-              {/* A rule made, deleted or moved: the rules below make or give back its room (M39). */}
+              {/* A rule made, deleted or moved: the rules below make or give back its room. */}
               <Flip as="ul" className="m-0 list-none p-0" flipKey={rules.map((rule) => rule.id).join(',')}>
                 {placeNote(rules, deleted, origin).map((item) =>
                   item !== 'note' ? (

@@ -1,5 +1,5 @@
 /**
- * **The currencies a money cell offers, each with its sign** — M29 F3, D-344.
+ * **The currencies a money cell offers, each with its sign** — D-344.
  *
  * Asked for: *"currency should have a dropdown with search and the icons of
  * the coins."* The sign is text — `₪`, `$`, `€` — bundled here, so nothing is

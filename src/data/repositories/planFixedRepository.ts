@@ -1,6 +1,6 @@
 /**
- * What each fixed expense does to each plan — the `plan_fixed_expense` rows
- * (M28 U7, D-319), and the one-time step that brings a document up from the two
+ * What each fixed expense does to each plan — the `plan_fixed_expense` rows (D-319),
+ * and the one-time step that brings a document up from the two
  * plan-wide settings they replaced.
  *
  * **No row means the plan ignores the expense**, which is how a bill you have

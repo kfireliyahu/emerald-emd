@@ -36,7 +36,7 @@ import { useHomeKeys } from '@/ui/home/useHomeKeys.ts'
 import { today } from '@/ui/today.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
 
-/** What the Year's panel holds: a total's breakdown, or one category's months. The rest of the categories grow in place (M64 F13). */
+/** What the Year's panel holds: a total's breakdown, or one category's months. The rest of the categories grow in place. */
 type Panel =
   | { readonly kind: 'shops' }
   | { readonly kind: 'tax' }
@@ -46,7 +46,7 @@ type Panel =
 const MOVED_LIMIT = 6
 
 /**
- * **Year** — the report (M64 U11, D-623; the direction D-614, the language
+ * **Year** — the report (D-623; the direction D-614, the language
  * D-615). One question: *how did this year go, month by month?*
  *
  * **It answers first, in words**: the year said as one sentence, then what was

@@ -9,8 +9,8 @@ const english = (key: string, parts?: Record<string, string | number>): string =
 const hebrew = (key: string, parts?: Record<string, string | number>): string => translate('he', key as MessageKey, parts)
 
 /**
- * **The guide's steps are English in the pack and translated on the screen**
- * (M60 U5, D-590): the catalogue's English must be the step's own word for
+ * **The guide's steps are English in the pack and translated on the screen** (D-590):
+ * the catalogue's English must be the step's own word for
  * word, so the two cannot drift, and every step has its Hebrew.
  */
 describe('the guide’s words (M60 U5)', () => {

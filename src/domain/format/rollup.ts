@@ -263,7 +263,7 @@ export function assembleRollup(
 
 /**
  * A group's figure as a line says it — `₪1,234.50`, `3 rows`, `12.5`. A real
- * number prints to six significant digits, as a verdict does (M67 U8, DUP-16):
+ * number prints to six significant digits, as a verdict does (DUP-16):
  * it printed twelve, so a sum over reals showed its float noise.
  */
 export function groupFigureText(

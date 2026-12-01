@@ -1,5 +1,5 @@
 /**
- * Salary deposits against the payslips — docs/f06's step 12.
+ * Salary deposits against the payslips — docs/packs/ledger/f06's step 12.
  *
  * The last of F06's pipeline to be built, and the one that closes the other half
  * of the double-counting problem: card settlements would double a month's
@@ -107,7 +107,7 @@ function reconcile(db: Database, currency: CurrencyCode): Reconciliation {
 
 /**
  * Each month's salary deposits, whatever the slips say: what take-home pay is
- * when there is no payslip (M31 U3). The same reading of the bank rows as the
+ * when there is no payslip. The same reading of the bank rows as the
  * reconciliation, without the slips to match them to.
  */
 export function salaryLanded(db: Database, currency: CurrencyCode = 'ILS'): readonly LandedSalary[] {
@@ -135,7 +135,7 @@ function filedAsSalaryRefs(db: Database): ReadonlySet<string> {
 /**
  * The transactions a slip already counts for: salary deposits matched to a slip
  * and not kept by the person, and any the person answered is the slip arriving
- * (M36 U04, where that answer moved off the row). What every income figure
+ * (where that answer moved off the row). What every income figure
  * leaves out (D-317).
  */
 export function salaryCoveredRefs(db: Database, currency: CurrencyCode = 'ILS'): ReadonlySet<string> {
@@ -199,7 +199,7 @@ export function slipBankStatus(
  * Answer one month: either the deposit is the payslip arriving and should not be
  * counted twice, or it is money the payslips do not cover and should stay.
  *
- * Only the answer is written (M36 U04): `salaryCoveredRefs` reads it beside the
+ * Only the answer is written: `salaryCoveredRefs` reads it beside the
  * match, so taking it back puts the row back without touching what the person
  * said about the row itself.
  */

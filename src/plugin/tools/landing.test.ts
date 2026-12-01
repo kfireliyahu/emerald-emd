@@ -18,7 +18,7 @@ import { documentFile } from '@/testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **Landing a unit is one call** — M47 U3. The closing pass was a write per
+ * **Landing a unit is one call**. The closing pass was a write per
  * row; `land_units` is the decisions, the unit, its review entries and the
  * milestone as one batch, and `claim_units` is the claim for a list.
  */
@@ -28,7 +28,7 @@ const NOW = Date.UTC(2026, 9, 13)
 /**
  * A fresh copy of the starting document for each test: built once per encoding
  * and written to a new path each time, since building it — the pack installed,
- * two writes through the tools — was most of each test's time (M67 U6, ENV-12).
+ * two writes through the tools — was most of each test's time (ENV-12).
  */
 const STARTING = new Map<string, Promise<Buffer>>()
 

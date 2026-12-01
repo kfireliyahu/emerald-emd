@@ -1,5 +1,5 @@
 /**
- * **Whether a format a document already holds is a pack's** — M38 U7.
+ * **Whether a format a document already holds is a pack's**.
  *
  * Keeping a pack declares the formats it lacks; a format of the same name that
  * the document holds already is either the pack's, perhaps from before the pack
@@ -56,12 +56,12 @@ export function fitOf(held: FormatDeclaration, theirs: FormatDeclaration): Fit {
 }
 
 /**
- * **A column a pack renamed** (M44 U5, D-443) — `unit.claimed_by` became
+ * **A column a pack renamed** (D-443) — `unit.claimed_by` became
  * `taken_by` (D-420). A document that kept the pack before holds the old name,
  * and comparing it by name alone would add the new one empty beside the old one
  * still holding every value. So a pack lists its renames, and keeping it again
  * renames the column in place, values and all, through the reconciler's own
- * rename (M26 U3) — only when the document holds the old name and not the new.
+ * rename — only when the document holds the old name and not the new.
  */
 export interface PackRename {
   readonly format: string

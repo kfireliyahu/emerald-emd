@@ -105,7 +105,7 @@ export const dashboards = {
     inputPlaceholder: 'What it adds, e.g. Card charge',
     useForAdd: 'Use for Add',
   },
-  /** M64 F36: what `dashboard.ts`'s helpers say — a block's line, a total's *of*, a filter in words. `{format}` is a title as a noun, `{formats}` its plural, `{Format}` as declared. */
+  /** what `dashboard.ts`'s helpers say — a block's line, a total's *of*, a filter in words. `{format}` is a title as a noun, `{formats}` its plural, `{Format}` as declared. */
   said: {
     of: { one: 'of {count} {format}', other: 'of {count} {formats}' },
     everyRow: 'every row',

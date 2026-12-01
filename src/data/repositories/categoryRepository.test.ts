@@ -142,7 +142,7 @@ describe('manual categorization', () => {
 
 describe('categoryTotals', () => {
   it('reports uncategorized spend as its own visible row', async () => {
-    // docs/08 is emphatic: hidden uncategorized spending is how these apps lose
+    // docs/packs/ledger/08 is emphatic: hidden uncategorized spending is how these apps lose
     // trust. It must never be silently folded into anything else.
     const { db } = await seeded()
     const totals = categoryTotals(db, '2026-07')

@@ -19,12 +19,11 @@ import { type Shaped, type SheetData, type Shaping } from '@/ui/formats/sheetDat
 import { today } from '@/ui/today.ts'
 
 /**
- * **Beside the rows, never under them** (M64 U13, D-625, after D-617): the
+ * **Beside the rows, never under them** (D-625, after D-617): the
  * shape being changed — a column, the claims, the order — the view or chart
  * being made from the +, and what applying a rule set would change. One panel,
  * replaced rather than stacked; the sheet stays where it was, and the column
- * being shaped stays in sight beside it. Moved out of screens/FormatRows.tsx
- * (M67 U18).
+ * being shaped stays in sight beside it. Moved out of screens/FormatRows.tsx.
  */
 export function FormatRowsPanel({
   db,
@@ -56,7 +55,7 @@ export function FormatRowsPanel({
 }) {
   const t = useT()
 
-  /** A view or a chart made from the +: its own write, and no block (M55 U3). */
+  /** A view or a chart made from the +: its own write, and no block. */
   const placeMade = (work: (database: Database) => void): string | undefined => {
     try {
       mutate(work)

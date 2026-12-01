@@ -7,13 +7,13 @@ import { readStatementWorkbook, type StatementSheet } from '@/data/importer/stat
 import { updateStatementBatch, type BatchFile, type StatementBatchState } from '@/state/statementBatch.ts'
 import { errorText } from '@/core/errorText.ts'
 
-/** What Paychecks reads: a payslip is a PDF, or the text of one (M28 U3). */
+/** What Paychecks reads: a payslip is a PDF, or the text of one. */
 const PAYSLIP = /\.(pdf|txt)$/i
 
 let counter = 0
 
 /**
- * Add files to Home's batch and read each one — M28 U5.
+ * Add files to Home's batch and read each one.
  *
  * A spreadsheet is read by the saved mapping it fits and judged; one nothing
  * fits waits for the column mapper; a payslip is set aside for Paychecks, which
@@ -40,7 +40,7 @@ export async function addStatementFiles(db: Database, files: readonly File[]): P
 }
 
 /**
- * **A reader drawn for one file reads the files waiting behind it** — M28 F15.
+ * **A reader drawn for one file reads the files waiting behind it**.
  *
  * Four exports added at once are read before any reader exists, so two months
  * of one bank both wait on the mapper. Once the first is mapped, its reader
@@ -66,7 +66,7 @@ export function readWaitingLayouts(db: Database, state: StatementBatchState): St
 }
 
 /**
- * **The sheets of a file no reader read yet, still waiting** (M59 U2, D-578):
+ * **The sheets of a file no reader read yet, still waiting** (D-578):
  * a workbook whose second sheet is a second card is read whole, never only the
  * sheet a reader knew or the tab the mapper had open. They wait as a new layout
  * of their own, holding only those sheets.
@@ -89,7 +89,7 @@ export function restOf(
 
 /**
  * A sheet read by a reader that another sheet of the batch was already read
- * with, for the same card or for none, goes where that one goes (M28 F15). A
+ * with, for the same card or for none, goes where that one goes. A
  * reader learns its account on the first Write; until then the batch is where
  * the choice a person made for the first file is kept, and the second file is
  * the same layout of the same account.

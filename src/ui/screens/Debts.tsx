@@ -63,7 +63,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Debts, answered first** (M64 U10, D-622): *how much do I still owe, and
+ * **Debts, answered first** (D-622): *how much do I still owe, and
  * when is it paid off?* One sentence says what is left, what goes in each
  * month and when the last one ends; what is left is the one display figure;
  * each debt is a meter, paid of what was borrowed. What waits — payments the
@@ -186,7 +186,7 @@ export function Debts() {
         )
       })()
 
-  // A form with several fields opens beside the page (D-617, M64 F3); one at a time.
+  // A form with several fields opens beside the page (D-617); one at a time.
   const form = debtForm ?? paymentForm
 
   const toReview = review.items.length + review.ambiguities.length + review.orphaned.length
@@ -195,7 +195,7 @@ export function Debts() {
   const newDebt = (): void => setEditingDebt({ isNew: true, debt: blankDebt(currency, asOf) })
   const openDebt = (id: string): void => void navigate(`/wealth/debts/${id}`)
 
-  /** Plan's own write, the one the tools and Goals use (D-325, M28 F10). */
+  /** Plan's own write, the one the tools and Goals use (D-325). */
   const setExtra = (row: DebtPlanRow, minor: number): void => {
     if (plan === undefined) return
     write((database, now) => {

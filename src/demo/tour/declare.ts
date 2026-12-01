@@ -6,7 +6,7 @@ import { parseFoundBy } from '@/domain/format/foundBy.ts'
 import { identity } from '@/domain/format/identity.ts'
 
 /**
- * **What a tour's declaring `write` writes** (M33 U7): a format, as a
+ * **What a tour's declaring `write` writes**: a format, as a
  * conversation hands it to `declare_format` and `extend_format` — the same
  * words, a subset of them. A format the document holds is **added to**, never
  * changed (`extend_format`'s *it only adds*), which is how a person's total and
@@ -43,7 +43,7 @@ export interface TourDeclare {
   /**
    * Its sheet's widths, column to pixels, as `arrange_views` sets them —
    * presentation, so never part of the declaration: what lets a sheet of seven
-   * columns fit beside the conversation without scrolling sideways (M33 F1).
+   * columns fit beside the conversation without scrolling sideways.
    */
   readonly widths?: Readonly<Record<string, number>>
 }

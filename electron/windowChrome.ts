@@ -93,7 +93,7 @@ export function titleBarOverlay(theme: 'light' | 'dark'): {
 /**
  * The plane a window shows before its page paints, and the one Help's text
  * windows sit on: `--color-background` from `src/ui/theme/tokens.css`, in the
- * theme the page last settled on (M54 F7). Copied across the process boundary
+ * theme the page last settled on. Copied across the process boundary
  * for the reason the overlay's pair is, and held to the tokens by the same test.
  */
 export function windowBackground(theme: 'light' | 'dark'): string {

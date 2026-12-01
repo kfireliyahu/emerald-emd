@@ -78,7 +78,7 @@ export function runRollup(
   return { rollup, groups, labels: labelsOf(db, target, groups), target }
 }
 
-/** What each linked row a group names is called — its first text column (M22 U1). */
+/** What each linked row a group names is called — its first text column. */
 function labelsOf(
   db: Database,
   target: FormatDeclaration | undefined,

@@ -1,6 +1,6 @@
 /**
- * Moves the Claude plugin's pins to the version npm now has (M42 U3, D-500), or
- * cuts a plugin release of its own (M42 U7, D-504).
+ * Moves the Claude plugin's pins to the version npm now has (D-500), or
+ * cuts a plugin release of its own (D-504).
  *
  *   node scripts/pin-plugin.mjs           # after `npm publish` of the root package.json's version
  *   node scripts/pin-plugin.mjs --plugin  # a change to the plugin's own files: skills, hooks, README

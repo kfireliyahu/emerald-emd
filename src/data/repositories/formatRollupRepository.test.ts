@@ -328,7 +328,7 @@ describe('the ledger’s month by category, as a declaration', () => {
     row('moved', bank.id, -500_00, saved) // Money moved (D-316)
     row('held', broker.id, -300_00, food) // on an account with holdings (D-358)
     row('bought', card.id, -40_00, food)
-    db.run("UPDATE fmt_transaction SET holding = 'h-1' WHERE id = 'bought'") // names a holding (M30 U2)
+    db.run("UPDATE fmt_transaction SET holding = 'h-1' WHERE id = 'bought'") // names a holding
     row('settled', bank.id, -900_00, food) // the card's bill, its charges counted on the card
     syncSettlementLinks(
       db,

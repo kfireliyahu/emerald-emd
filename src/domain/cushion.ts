@@ -1,8 +1,7 @@
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
 
 /**
- * **What is in the bank, split between the goals saved there and the cushion**
- * (M30 U7, D-360).
+ * **What is in the bank, split between the goals saved there and the cushion** (D-360).
  *
  * Every bank account and cash counts until the person unticks it (D-371). Their latest statements are what
  * is in the bank (D-325). Each goal saved in one of them holds its part — its

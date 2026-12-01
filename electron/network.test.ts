@@ -152,10 +152,10 @@ describe('versionFromArguments', () => {
 
 /**
  * The shell hands two fixed addresses to the system browser, and the page names neither: the
- * repository, a constant from `package.json`, on Help → Source Code (M43 U7, D-452), and the newest
- * release's page, built from the same constant, on an update notice's Download (M42 U8, D-502) —
+ * repository, a constant from `package.json`, on Help → Source Code (D-452), and the newest
+ * release's page, built from the same constant, on an update notice's Download (D-502) —
  * never an address the release answer named. **The one other `openExternal` is a `file` cell's
- * local app address** (M37 U6): it is reached only past `linkedTarget`, whose allowlist of local
+ * local app address**: it is reached only past `linkedTarget`, whose allowlist of local
  * schemes refuses `http`, `https` and every scheme not on it (`linkedFiles.test.ts`), so it opens
  * an app on this machine and never a page.
  * A fourth call, or one fed something else, fails here.

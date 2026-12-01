@@ -20,7 +20,7 @@ import { errorText } from '@/core/errorText.ts'
  * Pick a category — **or make the one you meant** (D-158). Search, arrow keys,
  * Enter to choose, Escape to close.
  *
- * docs/f02 is explicit that this component gets used dozens of times in one
+ * docs/packs/ledger/f02 is explicit that this component gets used dozens of times in one
  * import session and must be fast and keyboard-friendly, so it is a combobox
  * rather than a `<select>`: a native select cannot filter, and scrolling forty
  * categories with the mouse for every row is the difference between
@@ -38,7 +38,7 @@ import { errorText } from '@/core/errorText.ts'
  * the kind control disappears the moment a parent is chosen — a subcategory
  * inherits its parent's kind inside `createCategory`, and showing a control
  * that will be overruled is worse than showing none. The parent is any
- * category with room under it, three levels deep (M28 F29).
+ * category with room under it, three levels deep.
  */
 export function CategoryPicker({
   categories,
@@ -55,9 +55,9 @@ export function CategoryPicker({
   label: string
   /** What the button says while nothing is chosen: *Uncategorized* when not given. */
   placeholder?: string
-  /** A bordered button, for a row where the category is the control (M28 F3). */
+  /** A bordered button, for a row where the category is the control. */
   outlined?: boolean
-  /** The button's `data-tour` anchor, for the demo's tours (M33 U5). */
+  /** The button's `data-tour` anchor, for the demo's tours. */
   tour?: string
 }) {
   const t = useT()
@@ -88,7 +88,7 @@ export function CategoryPicker({
 
   const canCreate = useMemo(() => offersCreate(categories, wanted), [categories, wanted])
   // Nothing typed yet: the same row says **+ New…** and opens the form on an
-  // empty name (M31 U6), so making one is never something a person has to know to type for.
+  // empty name, so making one is never something a person has to know to type for.
   const createRow = canCreate || wanted === ''
 
   useEffect(() => {
@@ -104,7 +104,7 @@ export function CategoryPicker({
 
   // Close on a press anywhere else — without this the list stays open behind
   // the next row the user clicks, which in a long table is maddening — and on
-  // Escape from anywhere (M45 F1). The search input and the create form keep
+  // Escape from anywhere. The search input and the create form keep
   // their own Escape: the first closes, the second goes back to the list.
   const dismissKey = useDismiss(open, containerRef, () => close())
 
@@ -391,8 +391,8 @@ function CreateForm({
         className={`${FIELD} w-full`}
       />
 
-      {/* The categories screen's own parent search (M28 F9), so the two forms
-          that make a category look for its parent the same way (M28 F17). */}
+      {/* The categories screen's own parent search, so the two forms
+          that make a category look for its parent the same way. */}
       <ParentPicker
         parents={parents}
         value={draft.parentId}

@@ -97,8 +97,7 @@ export async function deriveStatementColumns(
 }
 
 /**
- * And what kind of thing an example is one of — the engine's own question
- * (M19 U2c, D-221).
+ * And what kind of thing an example is one of — the engine's own question (D-221).
  *
  * The one call here that asks for no vocabulary and reads no document: what
  * comes back is a **draft** for the editor, never a template and never a row.

@@ -3,7 +3,7 @@ import type { PaycheckWithLines } from '@/domain/model/paycheck.ts'
 import { missingPeriods } from '@/domain/paycheck.ts'
 
 /**
- * Paging through the slips, one month at a time (M28 U4).
+ * Paging through the slips, one month at a time.
  *
  * Paychecks opens on one slip and moves between them three ways, all of them
  * kept — the arrows (and the arrow keys), a point on the net line, a row of
@@ -54,7 +54,7 @@ export function slipOfMonth(
 
 /**
  * The table's rows, newest first: every slip, and a row for each month inside
- * the run of slips that has none, because a gap is information (docs/f04) and
+ * the run of slips that has none, because a gap is information (docs/packs/ledger/f04) and
  * the row is where reading the missing slip is offered.
  */
 export type TableRow =

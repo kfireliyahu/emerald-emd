@@ -20,10 +20,10 @@ export interface Pointable {
   readonly CATEGORY: readonly { readonly id: string; readonly name: string }[]
   readonly FUND: readonly { readonly id: string; readonly name: string }[]
   readonly ACCOUNT: readonly { readonly id: string; readonly name: string }[]
-  /** Where a new goal's money can be kept (M28 F10): without one it can take no deposit. */
+  /** Where a new goal's money can be kept: without one it can take no deposit. */
   readonly holdings?: readonly { readonly id: string; readonly name: string }[]
   /**
-   * The categories a new one can go under (M28 F29), by path, and which tab
+   * The categories a new one can go under, by path, and which tab
    * each is on — a new category takes its parent's kind, so a spending one is
    * offered spending parents. Its bucket lands under that parent's top level.
    */
@@ -31,7 +31,7 @@ export interface Pointable {
 }
 
 /**
- * What a new thing needs, as the approved mockup's form asks it (M28 U8, F10): a goal's
+ * What a new thing needs, as the approved mockup's form asks it (F10): a goal's
  * name, target, date and where it is kept; a debt's name and what is left; a fund's kind;
  * an account's kind and last four digits; a category's kind.
  */
@@ -46,18 +46,18 @@ export interface NewPointable {
   readonly holdingId?: string
   /** An account: its last four digits. */
   readonly last4?: string
-  /** A category: the category it goes under (M28 F29); none is the top level. */
+  /** A category: the category it goes under; none is the top level. */
   readonly parentId?: string
 }
 
 const TABS: readonly Kind[] = ['SAVING_GOAL', 'DEBT', 'CATEGORY', 'FUND', 'ACCOUNT']
 
 const FORM_FIELD = 'h-[30px] min-w-0 border border-hairline-strong bg-background px-2'
-/** A choice in this form: the field's look with the kit's chevron (M64 F29). */
+/** A choice in this form: the field's look with the kit's chevron. */
 const FORM_CHOICE = `${FORM_FIELD} fc-select cursor-pointer`
 
 /**
- * What a bucket points at (M28 U7, D-319), drawn as the Wealth mockup's popover
+ * What a bucket points at (D-319), drawn as the Wealth mockup's popover
  * (F10): one tab per kind, what the document already has of it, and a form to make
  * a new one and point the bucket at it in one go. Escape and a click outside close it.
  */
@@ -84,7 +84,7 @@ export function PointsAt({
 
   const dismissKey = useDismiss(true, holder, onClose)
 
-  // `at` is its start edge: the right one in right-to-left, where it ends there (M60 U5, D-590).
+  // `at` is its start edge: the right one in right-to-left, where it ends there (D-590).
   const left = pageIsRtl()
     ? Math.max(8, Math.min(at.x - 390, window.innerWidth - 398))
     : Math.max(8, Math.min(at.x, window.innerWidth - 400))

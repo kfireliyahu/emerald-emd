@@ -1,5 +1,5 @@
 /**
- * **Where the reader is on the page** (M33 U8, D-459; M64 F71, D-643): the
+ * **Where the reader is on the page** (D-459, D-643): the
  * index of words marks the section under the eye, as the app's rail marks the
  * place you are on. The choice is pure so it is tested without a window.
  */

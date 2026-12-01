@@ -6,7 +6,7 @@ import { declarationRejection } from './declarationProblems.ts'
 import { elsewhereText, parseElsewhere, pathFrom, readingOf, readingText } from './elsewhere.ts'
 import { Format } from './format.ts'
 
-/** A row in another document — M47 U4, D-461. */
+/** A row in another document — D-461. */
 
 const ABOUT: ColumnDeclaration = column('about', 'elsewhere')
 

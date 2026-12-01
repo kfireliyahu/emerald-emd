@@ -1,5 +1,5 @@
 /**
- * **A theme for one pane** (M64 U16, D-611): `.fc-theme-light` restates the
+ * **A theme for one pane** (D-611): `.fc-theme-light` restates the
  * light value of every token the dark theme overrides, because `@theme` cannot
  * take a class. This is the test that says the day a light value moves and its
  * copy does not.

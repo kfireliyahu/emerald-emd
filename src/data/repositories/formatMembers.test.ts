@@ -1,5 +1,5 @@
 /**
- * **A link can name several rows** (M27 U2, D-300): a `links` column, its
+ * **A link can name several rows** (D-300): a `links` column, its
  * members kept in `fmt_<format>__<column>`, proved against real SQLite and
  * through the text a document is stored as.
  *

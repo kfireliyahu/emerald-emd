@@ -1,4 +1,4 @@
-/** `connect_formats`: a link between two formats declared after both exist. Split from tools/formats.ts (M67 U9). */
+/** `connect_formats`: a link between two formats declared after both exist. Split from tools/formats.ts. */
 
 import { declarationProblems } from '@/domain/format/declarationProblems.ts'
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
@@ -17,7 +17,7 @@ import { Format } from '@/domain/format/format.ts'
 // --- connect_formats --------------------------------------------------------
 
 /**
- * **Parity gap #11, closed** — M24 U2, D-253. `#/connections` joins two formats
+ * **Parity gap #11, closed** — D-253. `#/connections` joins two formats
  * that are both already there: a `link` on one and, if wanted, the figure folded
  * back across it. `declare_format` creates and never alters, so a conversation
  * could make the first side of a connection only while making the format — and

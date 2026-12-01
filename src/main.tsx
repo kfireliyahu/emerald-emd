@@ -8,7 +8,7 @@ import { initTheme } from './ui/theme/useTheme.ts'
 
 // Before the first render, so the correct palette is on the root element for
 // the first paint and there is no flash of the wrong theme — and the page is
-// in its language and runs its way (`<html lang dir>`, M60 U1) from the first.
+// in its language and runs its way (`<html lang dir>`) from the first.
 initTheme()
 initLanguage()
 

@@ -14,7 +14,7 @@ import { chatUpTo, type Tour } from './steps.ts'
 import './frame.css'
 
 /**
- * **The demo frame** (M33 U2): the real app in an iframe, a ring that walks
+ * **The demo frame**: the real app in an iframe, a ring that walks
  * it, an outline drawn around what the eye should be on, and a strip **above**
  * it (P3 reversed on 2026-10-07) — the tour's title and line, a dot
  * per caption, Watch / Try it, one caption line, Reset, and the speed. The
@@ -22,18 +22,18 @@ import './frame.css'
  * rejected was the drawing of the app under it, and there is none now.
  *
  * The app is never laid out narrower than `LAYOUT_LEAST`: a narrower frame
- * draws it scaled, filling the height the strip leaves (`layout.ts`, M33 U3).
+ * draws it scaled, filling the height the strip leaves (`layout.ts`).
  * Below `MOVIE_BELOW` nothing can be taken over (P6): the toggle goes, the
  * shield takes no click, and one line says where to try it — and the app is a
  * crop, a window on it at a size a phone reads, kept on the box the eye should
- * be on and panning between steps (M33 F1).
+ * be on and panning between steps.
  *
- * **Embedded** (M33 U4, D-418): asked for without `autoplay` it holds the
+ * **Embedded** (D-418): asked for without `autoplay` it holds the
  * tour's first frame, with one control over the app to start it (the poster
  * is later: the end of the first scene, D-419); and it tells the page around
  * it which step is up, a take-over and a Reset (`embed.ts`), and nothing else.
  *
- * **It plays while it is seen** (M42 F1, D-496): `?autoplay=1` holds the first
+ * **It plays while it is seen** (D-496): `?autoplay=1` holds the first
  * step until a third of the frame is in view, stops where it is when it leaves,
  * and goes on when it comes back (`seen.ts`) — on Emerald's page and on any
  * page that embeds it.
@@ -43,10 +43,10 @@ const TRY_CAPTION = 'It is yours now. Nothing you do leaves this page, and Reset
 /** Ruling 2 (2026-10-07): once a visitor has changed something, say what Watch does to it. */
 const CHANGED_CAPTION = 'Yours now. Watch or Reset puts the document back as it was, and what you changed goes.'
 const CATCHING_UP = 'Putting the document back…'
-/** A dot's fast-forward, back or on (M54 F11): nothing is put back on a forward jump, so the strip says where it goes. */
+/** A dot's fast-forward, back or on: nothing is put back on a forward jump, so the strip says where it goes. */
 const goingTo = (scene: number): string => `Going to step ${String(scene + 1)}…`
 const WIDER = 'Try it yourself on a wider screen.'
-/** A tour that lost its way (M54 F12): one sentence, both ways back; what it could not find stays in the console. */
+/** A tour that lost its way: one sentence, both ways back; what it could not find stays in the console. */
 const LOST_CAPTION = 'The tour lost its place. Watch picks it up again, and Reset starts it over.'
 
 /**
@@ -86,7 +86,7 @@ export function Frame({
   // The frame's width and the height the strip leaves: the app is laid out from both.
   const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
   // The speed the visitor picked, in this visit or a remembered one; until
-  // they pick, a crop plays at 0.75x and anything wider at 1x (M33 F2).
+  // they pick, a crop plays at 0.75x and anything wider at 1x.
   const [remembered] = useState(rememberedSpeed)
   const chosen = useRef(remembered)
 
@@ -95,7 +95,7 @@ export function Frame({
       new TourPlayer(steps, stageOf(iframe), {
         // Asked at the moment a motion would start, never once at mount
         // (*Reduced motion runs none of it*): the visitor may ask the OS for
-        // less motion while the tour plays (M54 U8).
+        // less motion while the tour plays.
         get reduced() {
           return reducedMotion()
         },
@@ -108,14 +108,14 @@ export function Frame({
   const scene = player.scenes[state.scene]
   const trying = state.mode === 'try'
   const beside = state.mode === 'catching-up' || state.lost !== undefined ? undefined : scene?.beside
-  // A tour told as a conversation (M33 F5) keeps its panel in the paper's
+  // A tour told as a conversation keeps its panel in the paper's
   // place for the whole tour, so the app never resizes under it.
   const talks = useMemo(() => steps.some((step) => step.chat !== undefined), [steps])
   const lines = talks ? chatUpTo(steps, state.step) : []
   const layout = layoutOf(size.width, size.height, beside !== undefined || talks)
   const { movie, scale } = layout
 
-  // Seen or not (M42 F1), before anything plays. The check plays unwatched, as it always has.
+  // Seen or not, before anything plays. The check plays unwatched, as it always has.
   useEffect(() => {
     const element = root.current
     if (check !== undefined || element === null) return
@@ -168,7 +168,7 @@ export function Frame({
     if (movie && trying && state.lost === undefined) player.watch()
   }, [movie, trying, state.lost, player])
 
-  // The ring travels on the app (M33 F2): where it is is worked out in the
+  // The ring travels on the app: where it is is worked out in the
   // app's own pixels — from where it was to its anchor, over a travel at the
   // visitor's speed on the frame's ease — and mapped through the iframe as drawn
   // that frame. A crop's pan, the scale easing as the paper comes in, or a list
@@ -208,7 +208,7 @@ export function Frame({
           ringElement.style.translate = `${String(point.x)}px ${String(point.y)}px`
         }
         // An anchor the app has moved off the frame — the page grew under it
-        // after a save — takes the ring with it until it is back (M54 F11).
+        // after a save — takes the ring with it until it is back.
         ringElement.classList.toggle('gone', !onView(view, point))
       }
       id = requestAnimationFrame(place)
@@ -235,7 +235,7 @@ export function Frame({
     const rect = svg.querySelector('rect')
     const place = (): void => {
       // A box that has left the page takes its outline with it, rather than
-      // leaving it drawn where the box was (M33 F6).
+      // leaving it drawn where the box was.
       if (!target.isConnected) {
         svg.classList.add('gone')
         return
@@ -260,9 +260,9 @@ export function Frame({
     return () => cancelAnimationFrame(id)
   }, [state.highlight])
 
-  // A movie is a crop (M33 F1): the window follows the outlined box, else the
+  // A movie is a crop: the window follows the outlined box, else the
   // ring's anchor, every frame, so a sheet that scrolls carries it along, and
-  // always keeps the ring in it (M33 F4); the frame's CSS eases each move, and
+  // always keeps the ring in it; the frame's CSS eases each move, and
   // under reduced motion it jumps. Where it is outlives the effect, so a box
   // that is gone (a route changed under it) leaves the window where it was.
   const cropWas = useRef({ x: 0, y: 0 })
@@ -295,7 +295,7 @@ export function Frame({
     ringElement.classList.add('press')
   }, [state.presses])
 
-  // **The app is out of the keyboard's reach while it is watched** (M54 F11):
+  // **The app is out of the keyboard's reach while it is watched**:
   // inert under the shield, so Tab goes from the strip to Watch the tour and
   // never walks into the app, where a key could race the runner. Set here
   // rather than as a prop, so the shield's click can lift it at once.
@@ -336,7 +336,7 @@ export function Frame({
   }, [trying])
 
   /**
-   * **A click mid-move lands** (M54 F11, D-531; rule *Nothing is blocked by
+   * **A click mid-move lands** (D-531; rule *Nothing is blocked by
    * motion*): the shield takes the click, hands the app to the visitor, and
    * passes the click on to what was under it in the app — so the visitor never
    * clicks twice. A click on the frame's own panel only takes over.
@@ -361,7 +361,7 @@ export function Frame({
     if (target instanceof (win?.HTMLElement ?? HTMLElement)) click(target as HTMLElement, point)
   }
 
-  // The page around the frame hears which step is up and a take-over (M33 U4).
+  // The page around the frame hears which step is up and a take-over.
   const told = useRef<typeof state | undefined>(undefined)
   useEffect(() => {
     if (check !== undefined) return
@@ -394,7 +394,7 @@ export function Frame({
     [player],
   )
 
-  // **Watch / Try it is one radio group** (M54 F11; the APG radio group): one
+  // **Watch / Try it is one radio group** (the APG radio group): one
   // Tab stop, on the checked radio or else the first, and the arrows move the
   // choice. On the held first frame nothing plays and nothing is yours, so
   // neither is checked.
@@ -486,7 +486,7 @@ export function Frame({
             <span className="tour-pause-label">Pause</span>
           </button>
         )}
-        {/* A lost tour says so in the caption's own ink (M54 F12): it is the
+        {/* A lost tour says so in the caption's own ink: it is the
             tour that lost its place, not something the visitor got wrong. */}
         <p className="tour-say" aria-live="polite">
           {(state.mode === 'watch' || state.mode === 'opening' || waiting) && (
@@ -552,7 +552,7 @@ export function Frame({
           />
         )}
         {catching && (
-          // The app flips through every row it skips (M54 F11): drawn by the one
+          // The app flips through every row it skips: drawn by the one
           // progress indicator over a veil, never as screens at full opacity.
           <div className="tour-working">
             <Working size={24} />
@@ -575,7 +575,7 @@ export function Frame({
             <Paper name={beside} />
           </aside>
         )}
-        {/* The paper takes the conversation's column while its scene plays (M54 F12): the scene is typing from it, and nothing is said. */}
+        {/* The paper takes the conversation's column while its scene plays: the scene is typing from it, and nothing is said. */}
         {talks && !movie && beside === undefined && <Chat lines={lines} width={layout.beside} />}
         {talks && movie && beside === undefined && lines.length > 0 && <ChatCard line={lines[lines.length - 1]} />}
         <svg ref={look} className="tour-look gone" aria-hidden>
@@ -599,13 +599,13 @@ function Paper({ name }: { name: string }) {
   )
 }
 
-/** What the panel says it is: the tour's, written for it, and not the app (M33 F5). */
+/** What the panel says it is: the tour's, written for it, and not the app. */
 const CHAT_HEAD = 'A conversation, written for this tour.'
 const WHO = { person: 'Person', model: 'Model' } as const
 type ChatLine = ReturnType<typeof chatUpTo>[number]
 
 /**
- * **The tour's conversation** (M33 F5), in the paper's column: the frame's own
+ * **The tour's conversation**, in the paper's column: the frame's own
  * panel, outside the app's iframe. Earlier lines stay, dimmed; the newest
  * fades in, and the column keeps it in view.
  */
@@ -652,7 +652,7 @@ function ChatCard({ line }: { line: ChatLine | undefined }) {
 }
 
 /**
- * The newest chat line, outlined as it arrives (M33 F6): the outline that
+ * The newest chat line, outlined as it arrives: the outline that
  * draws itself around a box on the app, drawn once around the line (square,
  * as the line is), and gone when a newer one comes. Mounted with the line, so
  * each line draws its own; under reduced motion it is there whole.
@@ -712,7 +712,7 @@ function Crossfade({ text, reserve }: { text: string; reserve?: readonly string[
 
 /**
  * The latest the old caption goes, in ms: frame.css's `--tour-fade-gone`, so
- * the sheet's durations are named in one place (M54 F11).
+ * the sheet's durations are named in one place.
  */
 function fadeGone(): number {
   const named = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tour-fade-gone'))
@@ -737,7 +737,7 @@ function textRuns(element: HTMLElement): DOMRect[] {
 const RING_EDGE = 14
 
 /**
- * **Where the ring rests on an element**, in the app's pixels (M54 F11): on a
+ * **Where the ring rests on an element**, in the app's pixels: on a
  * box the row acts on, `anchorPoint`'s; on a box a `say` row only names, beside
  * the start of its text (`besidePoint`), so it points at what it names and the
  * label stays readable.
@@ -750,7 +750,7 @@ function restingPoint(element: HTMLElement, names: boolean): Point | undefined {
 }
 
 /**
- * The box a crop keeps in view for an element (M33 F1): its own, except a
+ * The box a crop keeps in view for an element: its own, except a
  * sheet's row, which is as wide as the sheet with its empty columns — there it
  * is what the row holds, from its first text to its last, so a charge's date,
  * merchant and amount are in the window together.
@@ -763,7 +763,7 @@ function heldBy(element: HTMLElement): DOMRect {
 }
 
 /**
- * **The crop's window for what the tour holds now** (M33 F1, F4): its corner
+ * **The crop's window for what the tour holds now** (F4): its corner
  * and the part of it nothing covers, in the app's own pixels — on the outline,
  * else the ring's anchor, and always with the ring's point in it. One function
  * for the frame's pan and the check's question, so they cannot disagree.
@@ -784,7 +784,7 @@ function windowOf(
   // The paper's card holds the window's right side: the box is kept left of it.
   const card = box.querySelector<HTMLElement>('.tour-beside.card')
   const held = card === null ? 0 : card.offsetWidth + 16
-  // The conversation's card holds its bottom (M33 F5): the window is what is above it.
+  // The conversation's card holds its bottom: the window is what is above it.
   const said = box.querySelector<HTMLElement>('.tour-chat-card')
   const open = box.clientHeight - (said === null ? 0 : said.offsetHeight + 16)
   const at = cropAt(
@@ -800,9 +800,9 @@ function windowOf(
 }
 
 /**
- * The check's question at every anchor (M33 F4): in a crop, is the ring's
+ * The check's question at every anchor: in a crop, is the ring's
  * point inside the window the frame pans to? In a frame that shows the whole
- * app, is it on the frame at all (M54 F11) — the ring is hidden while it is
+ * app, is it on the frame at all — the ring is hidden while it is
  * not? Said when it is not.
  */
 function ringOutside(

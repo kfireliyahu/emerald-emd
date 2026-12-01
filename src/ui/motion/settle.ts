@@ -1,11 +1,11 @@
 /**
- * **What is moving, and when it has stopped** — M39 U2.
+ * **What is moving, and when it has stopped**.
  *
  * Every animation that moves layout — a row growing in or shrinking out, the
  * rows below it sliding, a panel making its room, a card crossing to another
  * lane — carries `LAYOUT_MOTION` as its `id` (`Flip.tsx`, `Reveal.tsx`). A
  * verdict's mark does not: it tints a word in place and moves nothing, so
- * nothing has to wait for it. **A card popping in counts** (M39 F1): `fc-pop-in`
+ * nothing has to wait for it. **A card popping in counts**: `fc-pop-in`
  * moves its box by a few pixels and a scale while it plays, and a box measured
  * then is not where it stays.
  *

@@ -25,7 +25,7 @@ export function useTyped(type: ColumnType, text: string): {
   readonly style: CSSProperties | undefined
   readonly settle: (text: string) => string
 } {
-  // A date takes `today`, `yesterday` and `tomorrow` too (M55 U5, D-545).
+  // A date takes `today`, `yesterday` and `tomorrow` too (D-545).
   const day = type === 'date' ? toISODate(today()) : undefined
   const completion = completionOf(type, text, day)
   const shown = hintText(completion)
@@ -66,7 +66,7 @@ const CURRENCY_CHOICES: readonly Choice[] = CURRENCIES.map((each) => ({
 }))
 
 /**
- * **A currency, searched and picked** (M29 F3, D-344): the code, the sign and
+ * **A currency, searched and picked** (D-344): the code, the sign and
  * the name, so `shekel`, `₪` and `ils` all find it. Still a text field, so a
  * code the list has not got is typed, and a paste lands on it.
  */
@@ -83,7 +83,7 @@ export function CurrencyField({
 }: {
   value: string
   label: string
-  /** The demo tour's anchor (M33 U2). */
+  /** The demo tour's anchor. */
   tour?: string | undefined
   className?: string
   placeholder?: string

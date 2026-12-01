@@ -1,5 +1,5 @@
 /**
- * **Where the ring sits** (M33 U2): the point on the frame's viewport the
+ * **Where the ring sits**: the point on the frame's viewport the
  * ring's centre is placed at, from three boxes measured in the same frame —
  * the viewport, the iframe as drawn (scaled in a movie), and the anchor in the
  * app's own pixels. Kept out of `Frame.tsx` so a test can hold it.
@@ -11,7 +11,7 @@
  * ring jumped toward the top-left by a fifth of its distance from it and came
  * back on every click (the jitter found on 2026-10-07).
  *
- * **It travels on the app, not on the viewport** (M33 F2): its position is
+ * **It travels on the app, not on the viewport**: its position is
  * worked out in the app's own pixels and mapped through the iframe as drawn
  * every frame (`travelled`, `onViewport`), so a pan or a scale moves it with
  * the app, and it lands on its anchor at whatever scale and wherever the crop is.
@@ -46,7 +46,7 @@ export function anchorPoint(anchor: Box): Point | undefined {
 export const BESIDE = 18
 
 /**
- * **Where the ring rests on a box it names** (M54 F11): a `say` row's ring is
+ * **Where the ring rests on a box it names**: a `say` row's ring is
  * read, not pressed, so it rests on what the box holds — `content`, the extent
  * of its text — and beside its label rather than over it: its centre `BESIDE`
  * before the text's start, on its middle. Before, it sat `INTO_WIDE` into the
@@ -59,7 +59,7 @@ export function besidePoint(content: Box): Point | undefined {
 }
 
 /**
- * The part of `own` its text covers (M54 F11): the union of its text's boxes,
+ * The part of `own` its text covers: the union of its text's boxes,
  * kept inside `own` — a truncated label's runs reach past its box — or `own`
  * when it holds no text that measures, as a field or an icon does.
  */
@@ -78,7 +78,7 @@ export function contentOf(own: Box, runs: readonly Box[]): Box {
   return right > left && bottom > top ? { left, top, width: right - left, height: bottom - top } : own
 }
 
-/** Whether a point on the viewport is inside it: the ring is hidden while its anchor is off it (M54 F11). */
+/** Whether a point on the viewport is inside it: the ring is hidden while its anchor is off it. */
 export function onView(viewport: { readonly width: number; readonly height: number }, point: Point): boolean {
   return point.x >= 0 && point.y >= 0 && point.x <= viewport.width && point.y <= viewport.height
 }
@@ -122,7 +122,7 @@ export function easeInOut(t: number): number {
 }
 
 /**
- * **Where the ring is, `elapsed` ms into a travel of `travel` ms** (M33 F2), in
+ * **Where the ring is, `elapsed` ms into a travel of `travel` ms**, in
  * the app's own pixels: from where it was to where its anchor is now. The ring
  * travels **on the app**, and the frame maps the result through the iframe as
  * drawn that frame (`onViewport`). A CSS transition on the ring's own position

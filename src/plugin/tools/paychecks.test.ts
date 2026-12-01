@@ -27,7 +27,7 @@ import { listBackups } from '../backup.ts'
  *
  * The interesting fixture here is not a ledger — nothing in F04 reads one — it
  * is the **vocabulary**, which the ledger pack seeds into every document under
- * the ids migration 012 gave it (M25 U7). A slip cannot be written without
+ * the ids migration 012 gave it. A slip cannot be written without
  * those ids, so the tests below quote them exactly as a conversation would
  * have to.
  */
@@ -132,7 +132,7 @@ describe('record_paychecks', () => {
   })
 
   it('shows whether the itemization reconciles, and never blocks on it', async () => {
-    // docs/f04 is explicit: the delta is information, not an error. The app must
+    // docs/packs/ledger/f04 is explicit: the delta is information, not an error. The app must
     // never argue with the slip, so a slip that does not add up is still written
     // — with the difference named, and the likely cause of the negative case
     // named too.

@@ -151,7 +151,7 @@ function clauses(sentence: string): string[] {
   let quoted = false
   for (let at = 0; at < sentence.length; at += 1) {
     const char = sentence[at]
-    // A quoted member of a filter may hold a comma (M48 U1).
+    // A quoted member of a filter may hold a comma.
     if (char === '"') quoted = !quoted
     if (quoted) continue
     if (char === '(') depth += 1
@@ -162,7 +162,7 @@ function clauses(sentence: string): string[] {
     }
   }
   parts.push(sentence.slice(start))
-  // `where kind is one of A, B` keeps its list (M48 U1): a part that is no
+  // `where kind is one of A, B` keeps its list: a part that is no
   // clause of a rule set's, after a `where`, is the rest of that filter.
   return parts.reduce<string[]>((kept, part) => {
     const last = kept.length - 1
@@ -215,7 +215,7 @@ export function parseRuleSet(name: string, text: string, note = ''): Result<Rule
     const filter = parseFilter(part)
     if ('problem' in filter) return err(filter.problem)
     // A rule writes what it decides, and what is written must not hang on the
-    // day it ran (M49 U2, D-472).
+    // day it ran (D-472).
     if (filter.clock !== undefined) {
       return err(`The rule set ${name} says where ${filterText(filter)}: a rule writes what it decides, and ${CLOCK_REASON}.`)
     }

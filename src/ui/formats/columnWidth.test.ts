@@ -1,6 +1,6 @@
 /**
  * **A column's width is one width for the format, dragged wherever its
- * columns are drawn** — M55 F1, D-558.
+ * columns are drawn** — D-558.
  *
  * The format's table, its saved table tab and a saved table placed on a
  * dashboard draw the same stored width (`format_column_view`, D-289) and wear

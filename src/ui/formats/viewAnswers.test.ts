@@ -11,14 +11,14 @@ const he: Translate = (key, parts) => translate('he', key, parts)
 /** The answer as read, without the isolation marks round a document's words. */
 const plain = (text: string): string => text.replace(/[⁨⁩]/g, '')
 
-/** M64 U14, D-626: every engine view says its answer first, in the catalogue's words. */
+/** D-626: every engine view says its answer first, in the catalogue's words. */
 describe('what an engine view answers first', () => {
   it('joins parts as a sentence does, in each language', () => {
     expect(joined(en, [])).toBe('')
     expect(joined(en, ['a'])).toBe('a')
     expect(joined(en, ['a', 'b', 'c'])).toBe('a, b and c')
     expect(joined(he, ['א', 'ב'])).toBe('א וב')
-    // The second Hebrew shape (M67 U7): Plan's lists and a category's uses join with a maqaf.
+    // The second Hebrew shape: Plan's lists and a category's uses join with a maqaf.
     expect(joinedMaqaf(en, ['a', 'b', 'c'])).toBe('a, b and c')
     expect(joinedMaqaf(he, ['א', 'ב', 'ג'])).toBe('א, ב ו־ג')
   })

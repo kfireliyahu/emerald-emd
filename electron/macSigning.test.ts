@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * **The Mac app is signed ad hoc after packing** (M42 F4). With `mac.identity: null` nothing else
+ * **The Mac app is signed ad hoc after packing**. With `mac.identity: null` nothing else
  * signs it, and an app whose signature no longer matches its bundle is "damaged" to macOS, with no
  * Open Anyway. That the signature holds on a real build is the release workflow's
  * `codesign --verify` step; this holds the hook to doing it, and only on a Mac build.

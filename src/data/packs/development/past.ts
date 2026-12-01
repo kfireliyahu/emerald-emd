@@ -1,5 +1,5 @@
 /**
- * **What every build of the development pack declared** (M51 U9, D-491) — the
+ * **What every build of the development pack declared** (D-491) — the
  * past `keepPack` reads to tell a value this pack wrote into a document from
  * one a person chose there (`../past.ts`). Written from the pack's git history
  * on 2026-10-18; since then `pack.test.ts` fails when `views.md` or a format's
@@ -17,7 +17,7 @@ export const DEVELOPMENT_PAST: PackPast = {
     review_entry: ['4aa0d215', 'e6ea9366', '87c09df5', 'f2f6f4f8'],
     unit: ['a3d6b8e0', 'c4a14a03', '8f5fc053', '28788480', '501d4ecf', 'e36594c4', 'cc0031e6', '09afa0c9', '5a8fdaed'],
   },
-  // Every column note, from the pack's git history on 2026-11-03 (M52 F4).
+  // Every column note, from the pack's git history on 2026-11-03.
   columns: {
     'decision.affects': ['b8ee2c80'],
     'decision.amends': ['48f0d243'],

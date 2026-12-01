@@ -19,27 +19,27 @@
  *
  * Usage:
  *   node scripts/probe-screens.mjs --document project.emd --routes formats,dashboard
- *   node scripts/probe-screens.mjs --document year.emd --routes '#/,#/year,#/specimen'   (the synthetic year, M64 U16)
+ *   node scripts/probe-screens.mjs --document year.emd --routes '#/,#/year,#/specimen'   (the synthetic year)
  *   node scripts/probe-screens.mjs --document custom.emd --routes '#/formats/card_charge/entry/new' --themes dark
  *   options: --themes light,dark (both by default) · --size 1280x800 · --root main
  *            --limit 10 (entries per list) · --json (everything, as JSON) · --fresh
- *            --dir rtl (or --lang he): the page mirrored as Hebrew draws it (M60 U3, D-586),
+ *            --dir rtl (or --lang he): the page mirrored as Hebrew draws it (D-586),
  *            with the rail's side and what is cut off sideways measured; --dir ltr pins it.
  *            --lang he also draws the app's words in Hebrew and lists what is still
- *            English outside a document's own values (M60 U4, D-589)
+ *            English outside a document's own values (D-589)
  *            --screen main: what the density measures read, the screen and not the chrome
  *            --budget docs/redesign/budget.json: limits per route, exits 1 naming each one a
  *            screen is over; a route on its `exempt` list (not redesigned yet) is reported and
- *            does not fail, and its `tools` (the specimen page) are not budgeted (M64 U4, D-615)
+ *            does not fail, and its `tools` (the specimen page) are not budgeted (D-615)
  *            --shots: a picture of every route and theme into .probe/shots/ (git ignores it),
- *            and .probe/shots/index.html, a contact sheet of every picture there (M64 U2, D-612)
+ *            and .probe/shots/index.html, a contact sheet of every picture there (D-612)
  *
- * **Density** (M64 U2, D-612) is measured on every run: the words in the screen
+ * **Density** (D-612) is measured on every run: the words in the screen
  * and how many sit above the fold, its blocks (a heading-led section, a table, a
  * chart, a list of 3+ rows, a `data-block`), its headline figures (the
  * secondary-number step or larger, or a `data-figure`), its actions and how many
  * are primary, the type sizes and colours it spends, and how many windows tall it
- * is. A budget is JSON keyed by route hash (a `:id` segment stands for any one, M64 F46), `*` for every route, each a set of
+ * is. A budget is JSON keyed by route hash (a `:id` segment stands for any one), `*` for every route, each a set of
  * maximums named as the measures are:
  *   { "*": { "primary": 1 }, "#/": { "words": 300, "blocks": 6, "screens": 1.5 } }
  * (words, wordsAboveFold, blocks, blocksAboveFold, figures, actions, primary,
@@ -80,7 +80,7 @@ const probeOptions = {
   budget: undefined,
 }
 const budgetFile = option('budget', undefined)
-/** `{ limits, exempt, tools }` (M64 U4, D-615): an exempt route's breaches are reported and do not fail. */
+/** `{ limits, exempt, tools }` (D-615): an exempt route's breaches are reported and do not fail. */
 let budget = { limits: {}, exempt: new Set(), tools: new Set() }
 if (budgetFile !== undefined) {
   try {
@@ -203,7 +203,7 @@ function densityLine(d) {
 }
 
 /**
- * **The whole app on one page** (M64 U2, D-612): this run's pictures written
+ * **The whole app on one page** (D-612): this run's pictures written
  * down beside them as `<document>.json`, and `index.html` made again from every
  * such list in the folder — grouped by document and section, light and dark side
  * by side, the fold marked, and each screen's density under it. It references

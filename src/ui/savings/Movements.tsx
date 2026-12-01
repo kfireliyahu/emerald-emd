@@ -17,7 +17,7 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 
 /**
  * **Every movement toward a goal, newest first, with a subtotal per month**
- * (M28 U8; a view of Goals, M64 U10 gave it the catalogue's words and an Undo).
+ * (a view of Goals, M64 U10 gave it the catalogue's words and an Undo).
  *
  * The subtotal is the month's **net**: a withdrawal shows against the deposits
  * beside it, because "what did I actually put away in June" is the question.

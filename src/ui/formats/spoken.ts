@@ -2,7 +2,7 @@ import type { Spoken } from '@/domain/format/connections.ts'
 import type { Translate } from '@/i18n/current.ts'
 
 /**
- * **A sentence the engine built, said in the language now** (M64 F35): its key
+ * **A sentence the engine built, said in the language now**: its key
  * with its parts, each part that is a sentence of its own said first — *Each
  * {one} {adds}*, where *adds* is *counts {rows}*.
  */

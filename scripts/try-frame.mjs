@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * **A stand-in for an MCP Apps host, on this machine** (M41 U1): see what
+ * **A stand-in for an MCP Apps host, on this machine**: see what
  * `show_format`'s frame draws without a client that draws MCP Apps.
  *
  * It plays both of a host's halves. Over stdio it is the MCP client a host is:
@@ -16,13 +16,13 @@
  * something to read rather than guess.
  *
  * **It replays one call**: the page holds the result it was written with and
- * reaches no server. The one call it answers is the frame's first `frame_copy`
- * (M41 F2), recorded when the page was written, since no result carries the
+ * reaches no server. The one call it answers is the frame's first `frame_copy`,
+ * recorded when the page was written, since no result carries the
  * document any more; any other call the frame asks for is refused.
  * Nothing leaves the machine — the page is self-contained and its own CSP is
  * the frame's, so it could not fetch anything if it tried.
  *
- * **`--live` keeps the server** (M44 U4): this process stays up, serves the
+ * **`--live` keeps the server**: this process stays up, serves the
  * page itself on 127.0.0.1, and passes the frame's `tools/call` and
  * `resources/subscribe` to the server and the server's
  * `notifications/resources/updated` back to the frame — what a host that
@@ -40,41 +40,41 @@
  *   npm run frame:try -- <absolute .emd path> --start [--full] [--no-open]
  *
  *   --view=V    show_format's view: table (the default), board, roadmap, ready or agenda
- *   --start     call start_here instead, whose page is its picture (M41 U2)
+ *   --start     call start_here instead, whose page is its picture
  *   --full      start the server with the ledger's tools too (default: --engine-only)
  *   --no-open   write the page and print its path; do not open a browser
  *   --server=P  start the server at P instead of this checkout's dist-plugin/server.mjs —
- *               a copy installed elsewhere, to prove it draws from there (M41 U4)
+ *               a copy installed elsewhere, to prove it draws from there
  *   --live      stay up and be a host that forwards: tools/call, resources/subscribe, and
- *               notifications/resources/updated back to the frame (M44 U4)
+ *               notifications/resources/updated back to the frame
  *   --no-push   with --live: forward tools/call but refuse resources/subscribe, so the
  *               frame falls back to its change check
  *   --port=N    with --live: serve the page on 127.0.0.1:N (default 4184)
  *   --no-ui     play a host that draws MCP Apps without advertising the extension in its
- *               initialize — VS Code's chat, once (M41 F2). The frame must draw all the same.
+ *               initialize — VS Code's chat, once. The frame must draw all the same.
  *   --strip-meta  play a host that hands the frame every tools/call result without its
  *               _meta — the tool's result, and the answers to the frame's own calls — as
- *               VS Code's chat handed show_format's (M41 F3). The input still comes.
- *   --host-theme=H  play a host that sends its look in hostContext.styles (M41 F1): `vscode`,
+ *               VS Code's chat handed show_format's. The input still comes.
+ *   --host-theme=H  play a host that sends its look in hostContext.styles: `vscode`,
  *               `vscode-light` or `vscode-dark` (the suffix sets the theme). The palettes are
  *               src/frame/hostThemes.json; the page's own colours take them too, so the frame
  *               sits on that surface. Without it the host sends a theme and no styles, which
  *               is the unthemed case. The page's "Host styles" menu switches between them.
  *               A `vscode` host leaves the frame's iframe with no colour scheme of its own, as
  *               VS Code's webview does, so a frame whose root scheme differs gets the
- *               browser's opaque backdrop there too (M41 F4).
+ *               browser's opaque backdrop there too.
  *   --no-hand-off  play a host that offers a view neither `ui/message` nor
- *               `ui/update-model-context` in its `ui/initialize` answer (M51 U7). By default
+ *               `ui/update-model-context` in its `ui/initialize` answer. By default
  *               this host offers both, and shows under the frame what each one carried: the
  *               lines the person sent and what the model is told — the conversation this page
  *               does not have.
  *   --display-modes=M  play a host that offers these display modes, comma-separated, of
- *               inline, fullscreen and pip (M42 T1). By default it offers inline only, as
+ *               inline, fullscreen and pip. By default it offers inline only, as
  *               before. Asked for one it offers, it floats the frame in a corner (pip) or
  *               fills the window with it (fullscreen) and says so in host-context-changed.
  *   --no-styles with --host-theme: the host's page wears that palette, but its hostContext
- *               carries the theme alone and no styles — a host that names no surface
- *               (M41 F4). The frame must still draw no panel of its own.
+ *               carries the theme alone and no styles — a host that names no surface.
+ *               The frame must still draw no panel of its own.
  *
  * The page opens as a file, or `.claude/launch.json`'s `frame-try` serves the
  * folder on 127.0.0.1:4183 for the Browser pane.
@@ -111,7 +111,7 @@ const displayModes = (args.find((arg) => arg.startsWith("--display-modes="))?.sl
   .split(",")
   .filter((mode) => ["inline", "fullscreen", "pip"].includes(mode));
 if (!displayModes.includes("inline")) displayModes.unshift("inline");
-/** A result as a host that drops `_meta` hands it on (M41 F3). */
+/** A result as a host that drops `_meta` hands it on. */
 const handedOn = (result) => {
   if (!stripMeta || result === undefined || result === null) return result;
   const { _meta, ...rest } = result;
@@ -119,7 +119,7 @@ const handedOn = (result) => {
 };
 const port = Number(args.find((arg) => arg.startsWith("--port="))?.slice("--port=".length) ?? 4184);
 const TOOL = start ? "start_here" : "show_format";
-// The looks a host can send (M41 F1), shared with src/frame/hostStyle.test.ts.
+// The looks a host can send, shared with src/frame/hostStyle.test.ts.
 const HOST_THEMES = JSON.parse(readFileSync(path.join(REPO, "src", "frame", "hostThemes.json"), "utf8"));
 const hostThemeArg = args.find((arg) => arg.startsWith("--host-theme="))?.slice("--host-theme=".length);
 const [hostStyles, hostScheme] = hostThemeArg === undefined ? [] : hostThemeArg.split(/-(?=light$|dark$)/);
@@ -165,7 +165,7 @@ async function main() {
     args: full ? [] : ["--engine-only"],
     name: "emerald-frame-try",
     // What a host that draws MCP Apps says it can do (SEP-1865) — or, with
-    // --no-ui, nothing: a host that draws without saying so (M41 F2).
+    // --no-ui, nothing: a host that draws without saying so.
     capabilities: advertises ? { extensions: { [UI_EXTENSION]: { mimeTypes: [APP_MIME] } } } : {},
     stderr: "inherit",
   });
@@ -197,10 +197,10 @@ async function main() {
       throw new Error(`${uri} came back with no HTML text.`);
 
     const carried = result._meta?.["emerald/sheet"];
-    // The key the server wrote into the page (M41 F3): what the frame presents
+    // The key the server wrote into the page: what the frame presents
     // to frame_copy, read here as the frame reads it.
     const key = /<meta name="emerald-frame-key" content="([^"]+)"/.exec(page.text)?.[1];
-    // The frame's first frame_copy, recorded for the replay (M41 F2): no result
+    // The frame's first frame_copy, recorded for the replay: no result
     // carries the document, so a replayed page needs this one answer to draw.
     // Asked as the frame asks it: the path from the call's input, the key from the page.
     const firstCopy =
@@ -287,7 +287,7 @@ async function main() {
 }
 
 /**
- * The host's other half, kept up (M44 U4): the page on 127.0.0.1, `POST /mcp`
+ * The host's other half, kept up: the page on 127.0.0.1, `POST /mcp`
  * for what the frame asks the server through the host, and `GET /events` for
  * what the server says back. Stays up until Ctrl+C.
  */

@@ -38,7 +38,7 @@ import { whereDetail, whereName } from '@/ui/wealth/words.ts'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * A goal's drawer, as the approved mockup draws it (M28 U8, rebuilt in F10): what
+ * A goal's drawer, as the approved mockup draws it (rebuilt in F10): what
  * the balance is made of, how its bank deposits are found, and the deposits
  * themselves with the two that are typed by hand. It opens over Goals on a solid
  * surface with a scrim (`ListDetail overlay`); Escape or the cross closes it.
@@ -61,7 +61,7 @@ export function GoalDetail() {
     [db, revision, goalId],
   )
   const holdings = useMemo(() => (db === undefined ? [] : listHoldings(db, { includeArchived: true })), [db, revision])
-  // One name per holding (M30 F3): an account's own Cash is called by the account's name.
+  // One name per holding: an account's own Cash is called by the account's name.
   const named = useMemo(
     () => new Map(db === undefined ? [] : whereChoices(db, currency).map((one) => [one.holdingId, whereName(one, t)] as const)),
     [db, revision, currency, t],
@@ -78,13 +78,13 @@ export function GoalDetail() {
     () => (db === undefined || goalId === undefined ? undefined : goalWorth(db, goalId, currency)),
     [db, revision, goalId, currency],
   )
-  // Its line on Goals (M64 F60): the same standing the list says, from the same plan.
+  // Its line on Goals: the same standing the list says, from the same plan.
   const row = useMemo(
     () => (db === undefined || goalId === undefined ? undefined : goalsPlan(db, asOf, currency).rows.find((one) => one.line.goalId === goalId)),
     [db, revision, goalId, currency],
   )
 
-  // Close goal asks whether its money was spent, and says what it did with an Undo (M64 F72).
+  // Close goal asks whether its money was spent, and says what it did with an Undo.
   const closing = useGoalClose(write)
   const held = useMemo(
     () => (db === undefined || detail === undefined ? undefined : spentQuestionFor(db, detail.goal, currency)),
@@ -104,11 +104,11 @@ export function GoalDetail() {
   }
 
   const { goal } = detail
-  // The goal form is the list's, and comes back here when it is done (M30 F3).
+  // The goal form is the list's, and comes back here when it is done.
   const edit = (): void => void navigate(`/wealth/goals?edit=${goal.id}`, { replace: true })
   const target = targetAmountOf(detail.target)
   const split = originSplit(detail.deposits, currency)
-  // Money out is said as what it is (M64 F72): a typed withdrawal is a set-aside
+  // Money out is said as what it is: a typed withdrawal is a set-aside
   // row with a minus, so the set-aside part is shown without it and it gets a line.
   const takenOut = money(
     detail.deposits.reduce((sum, one) => (isMoneyOut(one) && one.amount.currency === currency ? sum + one.amount.minor : sum), 0),
@@ -126,7 +126,7 @@ export function GoalDetail() {
     ] as const
   ).filter(([origin]) => shownSplit[origin].minor !== 0)
   const newest = [...detail.deposits].sort((a, b) => toISODate(b.date).localeCompare(toISODate(a.date)))
-  // The newest five; the rest grow in place (M64 F60), never another place to look.
+  // The newest five; the rest grow in place, never another place to look.
   const shown = allDeposits ? newest : newest.slice(0, SHOWN_DEPOSITS)
   const staleTotal = stale.reduce((sum, one) => sum + one.amount.minor, 0)
   const unchecked = detail.unchecked !== undefined
@@ -163,7 +163,7 @@ export function GoalDetail() {
         <h2 className="m-0 text-title font-medium">
           <Bidi>{goal.name}</Bidi>
         </h2>
-        {/* The answer first, in words (M64 F60): what is left to save, and whether it lands on time. */}
+        {/* The answer first, in words: what is left to save, and whether it lands on time. */}
         <p className="m-0 mt-3 max-w-[40ch] text-lede [text-wrap:balance]" data-answer="goal">
           {unchecked ? t('wealth.goalDetail.mixed') : goalAnswer({ row, balance: detail.balance, target, closed: goal.isClosed, t, dates })}
         </p>
@@ -319,7 +319,7 @@ function DepositRow({
       </td>
       <td className="border-b border-hairline px-2.5 py-2 align-top">
         {deposit.note === undefined ? t(said) : <Bidi>{deposit.note}</Bidi>}
-        {/* The kind sits on the line under what it was, beside where (M64 F59): a
+        {/* The kind sits on the line under what it was, beside where: a
             column of its own pushed the amount out of the drawer. */}
         <Src className="flex flex-wrap items-center gap-x-2.5">
           {holdingName !== undefined && (
@@ -341,7 +341,7 @@ function DepositRow({
 }
 
 /**
- * **Where the money is** (M30 F3): the goal's answer to the form's one question, and
+ * **Where the money is**: the goal's answer to the form's one question, and
  * what follows from it — an account's balance it sits inside, the rows it follows with
  * their cost check and readings, or a place kept by hand — with the category, when
  * the fold chose one. Changed in Edit, which is the same form; a goal with no answer
@@ -459,7 +459,7 @@ function WherePanel({
 }
 
 /**
- * Set money aside, say it was already there, or take money out (M64 F72): the
+ * Set money aside, say it was already there, or take money out: the
  * movements typed by hand, where the goal is. Money out asks why up front, as the
  * movement form does — the why is all that tells a withdrawal from a correction.
  */
@@ -611,7 +611,7 @@ function AddMoney({
 }
 
 /**
- * The goal's standing in one plain sentence (M64 F60): what is left to save toward
+ * The goal's standing in one plain sentence: what is left to save toward
  * its target, and — at what Plan puts toward it each month — when it lands and
  * whether that is on time. The same `GoalStatus` the Goals list says, never a
  * second reckoning of it.

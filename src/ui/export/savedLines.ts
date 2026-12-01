@@ -3,8 +3,8 @@ import type { SavedExportText } from '@/data/export/formatExport.ts'
 import type { MessageKey } from '@/i18n/catalogue.ts'
 
 /**
- * **What Settings › Export's saved exports show, worked out without React**
- * (M63 U4, D-605): each saved export's line — its file, what it holds, and the
+ * **What Settings › Export's saved exports show, worked out without React** (D-605):
+ * each saved export's line — its file, what it holds, and the
  * word for whether the file on disk holds it — from the bytes the page worked
  * out and the shell's answer for each file. `SavedExports.tsx` draws these.
  */

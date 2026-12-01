@@ -5,7 +5,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
-/** One pair, with its two answers — here and in Home's waiting list (M31 U1). */
+/** One pair, with its two answers — here and in Home's waiting list. */
 export function TransferLine({ pair, onAnswer }: { pair: TransferPair; onAnswer: (decision: TransferDecision) => void }) {
   const t = useT()
   return (

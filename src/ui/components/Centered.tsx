@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * **A screen with nothing to show yet: one sentence, centred** (M67 U7) — the
+ * **A screen with nothing to show yet: one sentence, centred** — the
  * empty or not-ready state twenty-four screens each wrote for themselves.
  *
  * `width` is how wide the sentence may run (`md`, the most of them; `prose`

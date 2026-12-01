@@ -208,7 +208,7 @@ export async function openDatabase(bytes: Uint8Array): Promise<Database> {
  * upward unconditionally, which is right inside the app — there the code that
  * migrates is the code that renders, so a document is only ever upgraded by the
  * build that is about to show it. Outside the app that is destructive: the
- * Claude plugin (docs/f14 trap 1) answers read-only questions, and a plugin one
+ * Claude plugin answers read-only questions, and a plugin one
  * schema ahead of the user's app would rewrite `schema_version` to answer one
  * and leave that app correctly refusing to open its owner's own document with
  * `SchemaTooNewError`. **Migration stays the app's job, exclusively**, so
@@ -307,7 +307,7 @@ const transactionDepth = new WeakMap<Database, number>()
 /**
  * Run `work` in a transaction, rolling back if it throws.
  *
- * Committing an import goes through here: docs/f01 step 14 is one database
+ * Committing an import goes through here: docs/packs/ledger/f01 step 14 is one database
  * transaction, so a failure half-way cannot leave half a statement imported.
  *
  * **Nesting is safe**, via savepoints. SQLite refuses `BEGIN` inside a
@@ -354,7 +354,7 @@ export function inTransaction<T>(db: Database, work: () => T): T {
 const REHEARSED = Symbol('rehearsed')
 
 /**
- * **Run `work` for real and take every write back** — M34 U2 (D-395).
+ * **Run `work` for real and take every write back** (D-395).
  *
  * A batch whose second file links to rows its first file writes can only be
  * judged by writing the first: a stand-in for "the row that will exist" is a

@@ -50,7 +50,7 @@ interface SheetRead {
   readonly fileName: string
   /** Of the whole file, not the sheet: the narrowest sameness asserted is the same file (D-226). */
   readonly hash: string
-  /** Every sheet, for a file whose cards are a sheet each (M59 U2). */
+  /** Every sheet, for a file whose cards are a sheet each. */
   readonly workbook: SheetWorkbook
 }
 

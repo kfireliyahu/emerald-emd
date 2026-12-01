@@ -3,7 +3,7 @@
  *
  * D-098 decided the copy and put it **beside the document**, named with a
  * timestamp, the last five kept, and the tool saying so in its own output — *a
- * backup the user cannot find is not a backup*. **D-455 moved it** (M45 U4): a
+ * backup the user cannot find is not a backup*. **D-455 moved it**: a
  * folder of timestamped copies beside every document a model writes to is a
  * folder nobody recognises as theirs, so the copy goes to Emerald's own
  * per-user folder (`backupsRoot` in `electron/bridge.ts`), one folder per
@@ -11,7 +11,7 @@
  * *Earlier copies of this document* lists them to restore. Still timestamped,
  * still the last five, and the tool still names the full path — on the first
  * write to a document in a server's run, since M52 F2 (`write.ts`). **The named
- * copies followed them there** (M48 U4, D-470).
+ * copies followed them there** (D-470).
  *
  * Why a copy at all, when the plugin also dry-runs: the two protect against
  * different mistakes. A dry run catches the change you can see is wrong before
@@ -52,7 +52,7 @@ export interface BackupResult {
   readonly pruned: readonly string[]
   /**
    * Other documents' folders removed: their document is gone and their newest
-   * copy is past `ORPHANED_COPIES_DAYS` (M45 F3, D-457). Empty for a named copy.
+   * copy is past `ORPHANED_COPIES_DAYS` (D-457). Empty for a named copy.
    */
   readonly swept?: readonly string[]
 }
@@ -61,10 +61,10 @@ export interface BackupResult {
  * Copy the document into its folder, then prune the oldest copies past
  * `BACKUPS_KEPT` — by the moment in their names (`rollingCopiesPast`). Named to
  * the millisecond, and never over a copy already there: two batches inside one
- * millisecond take `-2` (M45 F2 — to the second, the later copy replaced the
+ * millisecond take `-2` (to the second, the later copy replaced the
  * earlier one).
  *
- * Then the housekeeping (M45 F3, D-457): the folder records whose it is, if it
+ * Then the housekeeping (D-457): the folder records whose it is, if it
  * does not yet, and the other folders of documents that are gone are swept once
  * their newest copy is past `ORPHANED_COPIES_DAYS` — `at` is the sweep's clock
  * too. Neither can fail the copy, which is the part that matters.
@@ -96,7 +96,7 @@ export async function backupDocument(documentPath: string, at: Date = new Date()
 }
 
 /**
- * **A copy kept before something, by name** (M34 U6, D-399): before a read or a
+ * **A copy kept before something, by name** (D-399): before a read or a
  * batch of `NAMED_COPY_ROWS` rows or more, and whenever `keep_copy` is asked.
  *
  * The rolling five above could not be it. The Notion trial made thirty of
@@ -111,7 +111,7 @@ export async function backupDocument(documentPath: string, at: Date = new Date()
  * function wrote. The rolling copies prune the same way since D-455.
  *
  * **In the document's folder of earlier copies, beside the rolling ones, never
- * beside the document** (M48 U4, D-470, reversing D-455's last clause): the
+ * beside the document** (D-470, reversing D-455's last clause): the
  * first big write of a session left one in a project folder that was a git
  * repository. Still named for what it came before, still outside the rolling
  * five, and the answer still names its full path; File › *Earlier copies of

@@ -1,6 +1,5 @@
 /**
- * Rows of a declared table — reading, writing, correcting and removing them
- * (M19 U2, D-217).
+ * Rows of a declared table — reading, writing, correcting and removing them (D-217).
  *
  * The one place SQL is written against a `fmt_` table, and every identifier in
  * it comes from a declaration the document itself holds: a table name from
@@ -19,7 +18,7 @@
  * because the table is one the user declared. A question none of these four can
  * ask is a request for another shaped filter, decided on its own merits — a
  * window of days (D-472) was one, and a money or quantity column held to a
- * range in one currency or unit (M37 U4) another.
+ * range in one currency or unit another.
  *
  * ## Why nothing here reconciles
  *
@@ -71,18 +70,18 @@ import { Format } from '@/domain/format/format.ts'
 export interface RowQuery {
   /**
    * Stored column name to the cell it must equal — or, held to several, to any
-   * of them, or to none of them (M37 U3): a `HeldTo`.
+   * of them, or to none of them: a `HeldTo`.
    */
   readonly match?: ReadonlyMap<string, StoredValue | HeldTo>
   /**
    * A date column — or a computed date — to the days it must fall in, both
-   * ends taken: a window around today already worked out by `filterQuery`
-   * (M49 U2, D-472). An empty date falls in none.
+   * ends taken: a window around today already worked out by `filterQuery` (D-472).
+   * An empty date falls in none.
    */
   readonly windows?: ReadonlyMap<string, DateRange>
   /**
    * A money or quantity column to the range its figure must fall in, in one
-   * currency or unit (M37 U4): `filterQuery`'s reading of `10..50 ILS`, its
+   * currency or unit: `filterQuery`'s reading of `10..50 ILS`, its
    * ends already in what the column stores — minor units for money.
    */
   readonly ranges?: ReadonlyMap<string, FigureRange>
@@ -99,14 +98,14 @@ export interface RowQuery {
    */
   readonly formats?: readonly Format[]
   /**
-   * A stored column to order by — or a computed one (M49 U1, D-471), in the
+   * A stored column to order by — or a computed one (D-471), in the
    * SQL its view is, which needs `formats` when it reads across a link.
    */
   readonly order?: string
   readonly descending?: boolean
   /**
-   * A stored column ties in `order` are broken by, ascending, before the id
-   * (M63 U1, D-601): an export orders its ties by the label column, so two
+   * A stored column ties in `order` are broken by, ascending, before the id (D-601):
+   * an export orders its ties by the label column, so two
    * documents holding the same rows write the same file whatever ids they drew.
    */
   readonly thenBy?: string
@@ -115,7 +114,7 @@ export interface RowQuery {
 }
 
 /**
- * **A column held to several values, or turned round** (M37 U3, D-476): the
+ * **A column held to several values, or turned round** (D-476): the
  * row's cell is any of `values` — `null` among them is the empty cell — or,
  * `not`, none of them, and then an empty cell passes unless `null` is one of
  * them: D-380's `is one of`, `is not one of`, `is empty` and `is not empty`,
@@ -129,7 +128,7 @@ export interface HeldTo {
 }
 
 /**
- * **A figure held between two ends, in one currency or unit** (M37 U4): both
+ * **A figure held between two ends, in one currency or unit**: both
  * ends taken, either left open. A row in another currency or unit, or with no
  * figure, falls outside it.
  */
@@ -157,7 +156,7 @@ export function countRows(db: Database, declaration: FormatDeclaration, query_: 
 }
 
 /**
- * **One column summed over the rows a query finds** (M53 U7, D-521) — a
+ * **One column summed over the rows a query finds** (D-521) — a
  * headline total's figure. The same `WHERE` `countRows` reads, so the sum is
  * of exactly the rows the count is of. Money sums its minor units per currency
  * — never across two — and comes back as minor units and the currency for the
@@ -230,7 +229,7 @@ export function listRows(
 }
 
 /**
- * **One value of a column and how many rows hold it** (M37 U4). `value` is the
+ * **One value of a column and how many rows hold it**. `value` is the
  * stored cell — an id for a link, a member for a list, the currency or unit
  * for money and a quantity, with that figure's `least` and `most` — and `null`
  * is the empty cell, or a list with nothing in it.
@@ -243,7 +242,7 @@ export interface ValueCount {
 }
 
 /**
- * **What one column holds among the rows a query finds, counted** (M37 U4):
+ * **What one column holds among the rows a query finds, counted**:
  * `GROUP BY` over the same `WHERE` `listRows` and `countRows` read, so a count
  * is the rows that holding the column to that value would leave — never a list
  * of rows tallied afterwards. Text is grouped folded, as `match` compares it,
@@ -321,7 +320,7 @@ export function valueCounts(
 
 /**
  * Whether a column holds a passage anywhere — a value longer than `longest`, or
- * one with a line break: a thing to search, not to list (M37 U4).
+ * one with a line break: a thing to search, not to list.
  */
 export function holdsPassages(db: Database, declaration: FormatDeclaration, column: ColumnDeclaration, longest: number): boolean {
   if (isListType(column.type) || column.type === 'money' || column.type === 'quantity') return false
@@ -346,7 +345,7 @@ export function withMembers(
   declaration: FormatDeclaration,
   rows: readonly StoredRow[],
 ): readonly StoredRow[] {
-  // And each `enums` column's, which are words of its list (M34 U5, D-398).
+  // And each `enums` column's, which are words of its list (D-398).
   const lists = declaration.columns.filter((column) => isListType(column.type))
   if (lists.length === 0 || rows.length === 0) return rows
   const found = new Map<string, Map<string, string[]>>()
@@ -449,7 +448,7 @@ export function linkLabels(
     const naming = labelColumn(target)
     if (naming === undefined) continue
 
-    // A `links` cell is several ids (M27 U2, D-300), each named the same way.
+    // A `links` cell is several ids (D-300), each named the same way.
     const wanted = [...new Set(rows.flatMap((row) => idsIn(row.cells[column.name])))].filter(
       (id) => !labels.has(id),
     )
@@ -501,7 +500,7 @@ export function readRow(
  * and asking it to search for them afterwards is a round trip for something
  * this function already knows.
  *
- * **`ids` is for the one caller whose ids must not be random** (M22 U6, D-247):
+ * **`ids` is for the one caller whose ids must not be random** (D-247):
  * a document read from text has no ids in the file and mints them here, so
  * drawing them at random would give the same file a different identity on every
  * open. `formatDocumentRepository` derives them from the rows instead. Every
@@ -520,7 +519,7 @@ export function insertRows(
     `(${columns.map(quoteIdentifier).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`
 
   // One statement for the batch: compiling the insert again for every row was
-  // most of what sixty thousand of them cost (M25 U3).
+  // most of what sixty thousand of them cost.
   return inTransaction(db, () => {
     const statement = db.prepare(sql)
     try {
@@ -553,7 +552,7 @@ export function updateRow(
   if (names.length === 0) return readRow(db, declaration, id) !== undefined
 
   releaseSeeds(db, declaration, [id], 'EDITED', cells)
-  // A `links` column is its own table (M27 U2, D-300), so it is not a column
+  // A `links` column is its own table (D-300), so it is not a column
   // the `UPDATE` can set.
   const lists = new Set(declaration.columns.filter((column) => isListType(column.type)).map((column) => column.name))
   const scalars = names.filter((name) => !lists.has(name))
@@ -581,7 +580,7 @@ export interface TableRefusal {
 
 /**
  * **What the table itself would say to these rows** — asked by writing them and
- * taking the write back (M29 F2, D-343).
+ * taking the write back (D-343).
  *
  * Every check before this one is the engine's reading of the declaration, and
  * a write that passed them all once threw from inside `mutate`, where a button
@@ -663,7 +662,7 @@ export function describeTableError(
 
 /**
  * The rows of one format that name, through one link column, rows about to be
- * removed (M24 U11, D-263).
+ * removed (D-263).
  */
 export interface LinkingRows {
   readonly format: FormatDeclaration
@@ -697,7 +696,7 @@ export function rowsLinkingTo(
       for (let start = 0; start < ids.length; start += LINK_CHUNK) {
         const chunk = ids.slice(start, start + LINK_CHUNK)
         // A member of a `links` list names a row as surely as a link does, so
-        // deleting it is refused the same way (M27 U2, D-300): a list that
+        // deleting it is refused the same way (D-300): a list that
         // quietly lost a member is the sum that skipped a row.
         const rows = query(
           db,
@@ -772,7 +771,7 @@ export class LinkedRowsError extends Error {
  * Remove rows by id. Returns the ids that were actually there.
  *
  * **Refused whole, with `LinkedRowsError`, while any row of `formats` still
- * links to one of them** (M24 U11, D-263). No foreign key would stop it — this
+ * links to one of them** (D-263). No foreign key would stop it — this
  * app never turns them on (D-067) — so a write refused a dangling link and a
  * delete made one silently. Cascading instead would be the same silent loss one
  * step removed, so the caller re-links or clears first.
@@ -885,7 +884,7 @@ export function takeRows(
 }
 
 /**
- * **Put back what `takeRows` read** (M64 F5, D-628) — the Undo of a delete,
+ * **Put back what `takeRows` read** (D-628) — the Undo of a delete,
  * never a way to make a row: each row under its own id with every cell it had,
  * the pack's record of the seeded ones back to seeded, and each link a row had
  * to one of them, where that row is still there and has not been linked
@@ -929,7 +928,7 @@ export function restoreRows(
 }
 
 /**
- * **A seeded row a person touches is theirs from then on** (M24 U12, D-264).
+ * **A seeded row a person touches is theirs from then on** (D-264).
  *
  * Here and not in each caller, for D-263's reason: the screen, the tool and a
  * supersede all edit and remove through these two functions, so none of them
@@ -964,7 +963,7 @@ function releaseSeeds(
     if (typeof name !== 'string' || !seeded.has(name)) continue
     const unchanged = Object.entries(cells).every(([key, value]) => row?.cells[key] === value)
     if (as === 'EDITED' && unchanged) continue
-    // **A rename takes the seed away** (M25 U2). With the record deleted, the
+    // **A rename takes the seed away**. With the record deleted, the
     // next seeding would find no record and no row by the seed's name, and add
     // the pack's row back beside the one the person renamed.
     const renamed = naming.name in cells && cells[naming.name] !== name
@@ -1039,7 +1038,7 @@ function whereClause(
     // anybody asks — and `null` matches a row whose list is empty.
     // So does an `enums` column, a row holding the one member named (M34 U5,
     // D-398) — `match:{tags: vegan}` is the recipes tagged vegan. Several named
-    // is a row listing any of them (M37 U3).
+    // is a row listing any of them.
     if (column !== undefined && isListType(column.type)) {
       const table = quoteIdentifier(memberTableNameFor(declaration, column))
       const row = quoteIdentifier(MEMBER_COLUMNS.row)
@@ -1122,8 +1121,8 @@ function whereClause(
 }
 
 /**
- * **A column as the text a search looks in — every column, as it is shown**
- * (M26 U2). Until then a search read the text and enum columns only, so a
+ * **A column as the text a search looks in — every column, as it is shown**.
+ * Until then a search read the text and enum columns only, so a
  * date, a figure or a link on screen was a thing nobody could find.
  *
  * The expression renders what the table prints, so `12.9` finds a price shown
@@ -1151,7 +1150,7 @@ export function searchedText(
   const quoted = quoteIdentifier(column.name)
   switch (column.type) {
     case 'links': {
-      // Every member's name, as the list prints them (M27 U2, D-300).
+      // Every member's name, as the list prints them (D-300).
       const target = formats.find((each) => each.name === column.target)
       const naming = target === undefined ? undefined : labelColumn(target)
       if (target === undefined || naming === undefined) return undefined
@@ -1163,7 +1162,7 @@ export function searchedText(
       )
     }
     case 'enums': {
-      // Every member, as the list prints them (M34 U5, D-398).
+      // Every member, as the list prints them (D-398).
       const members = quoteIdentifier(memberTableNameFor(declaration, column))
       return (
         `(SELECT group_concat(m.${quoteIdentifier(memberColumnOf(column))}, ', ') FROM ${members} AS m ` +
@@ -1257,12 +1256,12 @@ function orderClause(declaration: FormatDeclaration, query_: RowQuery): string {
 
   const column = columnOf(declaration, query_.order)
   const direction = query_.descending === true ? 'DESC' : 'ASC'
-  // A computed column sorts by what its view says (M49 U1, D-471).
+  // A computed column sorts by what its view says (D-471).
   const computed = column === undefined ? computedSql(declaration, query_.order, query_) : undefined
   const tie = query_.thenBy === undefined ? undefined : columnOf(declaration, query_.thenBy)
   const then = tie === undefined || isListType(tie.type) ? '' : `${quoteIdentifier(tie.type === 'money' ? moneyColumnNames(tie).minor : tie.name)} ASC, `
   if (computed !== undefined) return ` ORDER BY ${computed} ${direction}, ${then}${quoteIdentifier(ROW_ID_COLUMN)} ASC`
-  // A list has no one value to sort by (M27 U2, D-300).
+  // A list has no one value to sort by (D-300).
   if (column === undefined || isListType(column.type)) return then === '' ? identity : ` ORDER BY ${then}${quoteIdentifier(ROW_ID_COLUMN)} ASC`
 
   const stored = column.type === 'money' ? moneyColumnNames(column).minor : column.name
@@ -1287,7 +1286,7 @@ function escapeLike(value: string): string {
 
 /**
  * The row holding each value in a unique column, at the value's place — or
- * `undefined` where none does (M50 U3): how a read of any file finds the row a
+ * `undefined` where none does: how a read of any file finds the row a
  * line already is, by the one column the format says no two rows share.
  */
 export function rowsHolding(
@@ -1306,7 +1305,7 @@ export function rowsHolding(
   })
 }
 
-/** One unique value a write would repeat (M24 U4, D-255). */
+/** One unique value a write would repeat (D-255). */
 export interface Repeat {
   /** Which of the rows handed in, from 0. */
   readonly row: number
@@ -1329,7 +1328,7 @@ export interface Repeat {
  * itself. A column the cells do not name is not checked — an update of three
  * columns cannot collide in a fourth.
  *
- * **Judged by where the batch ends** (M48 U1): a row of the table that is also
+ * **Judged by where the batch ends**: a row of the table that is also
  * a row of the batch holds what the batch hands in for it, not what it holds
  * now — so moving `Current` from one semester to the next is one batch, and
  * `update_format_rows` writes it in an order the table takes.

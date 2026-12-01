@@ -51,7 +51,7 @@ function pickAdapter(): StorageAdapter {
 export type BusyWith = 'creating' | 'opening' | 'saving' | 'reloading'
 
 /**
- * A copy kept before something (M34 U6, D-399): in the document's **earlier
+ * A copy kept before something (D-399): in the document's **earlier
  * copies** in the shell, where `path` is the file — Emerald's own folder, never
  * beside the document since M48 U4 (D-470); **held** in a browser, where
  * `bytes` stay in this page until somebody downloads them or it closes.
@@ -92,22 +92,22 @@ interface DocumentState {
   /**
    * A document the shell was asked to open — a double-click, Open recent —
    * held because there is unsaved work in the window that opening would throw
-   * away (D-128). The user answers it in `PendingOpenBar`.
+   * away (D-128). The user answers it in `Notices`.
    */
   readonly pendingOpen: string | undefined
 
   /**
    * A new document, or another one through the file picker, was asked for —
    * the title bar's New and Open…, `Ctrl+N`, `Ctrl+O`, the palette, the shell's
-   * File menu — while this one has unsaved work replacing it would throw away
-   * (M38 F1, U3). Answered in the same place as `pendingOpen`, with the same
+   * File menu — while this one has unsaved work replacing it would throw away.
+   * Answered in the same place as `pendingOpen`, with the same
    * three choices: `'new'` makes one after, `'pick'` shows the picker after.
    */
   readonly pendingReplace: 'new' | 'pick' | undefined
 
   /**
-   * The copy kept before the last large read, or because somebody asked
-   * (M34 U6, D-399) — said in a notice until it is dismissed.
+   * The copy kept before the last large read, or because somebody asked (D-399)
+   * — said in a notice until it is dismissed.
    */
   readonly keptCopy: KeptCopy | undefined
 
@@ -116,14 +116,14 @@ interface DocumentState {
   /**
    * A new document, asked for while one may be open: unsaved work here is
    * *never* discarded silently — it becomes `pendingReplace` and the user
-   * decides, as `requestOpen` does for a path (M38 F1). Every New in the app is
+   * decides, as `requestOpen` does for a path. Every New in the app is
    * this.
    */
   requestNew(): Promise<void>
   /**
    * Open… — the file picker, asked for while a document may be open: the same
    * question as `requestNew` before the picker shows, because what it opens
-   * replaces this window (M38 U3). Every Open… in the app is this.
+   * replaces this window. Every Open… in the app is this.
    */
   requestOpenFile(): Promise<void>
   /** Stay here: the question `requestNew` or `requestOpenFile` raised, put away. */
@@ -154,7 +154,7 @@ interface DocumentState {
   checkDisk(): Promise<DiskState>
   /**
    * Check the disk and, when the file changed and nothing here is unsaved,
-   * re-read it without asking (M27 U6). With unsaved work it only checks, and
+   * re-read it without asking. With unsaved work it only checks, and
    * the conflict stays the person's to answer.
    */
   followDisk(): Promise<DiskState>
@@ -175,7 +175,7 @@ interface DocumentState {
   mutate(work: (db: Database) => void): void
   /**
    * Keep a copy of the document as it is in memory now, named for what it
-   * comes before (M34 U6, D-399). In the shell it is a file among the
+   * comes before (D-399). In the shell it is a file among the
    * document's earlier copies (D-470); in a browser, which can write no file it was not handed, it is
    * held here until the page closes and saved only when asked. `undefined`
    * when no copy could be kept, with the reason in `error` — and a caller
@@ -316,9 +316,9 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       // itself.
       reconcileFormats(db)
       // **The ledger is per document** (D-266): a document that keeps one gets
-      // what this build's pack declares and seeds (M25 U1), and every bank
-      // account its own cash (M30 F2) — the same step the plugin takes on every
-      // read and write (M36 U02, D-378), so no screen meets an older shape.
+      // what this build's pack declares and seeds, and every bank
+      // account its own cash — the same step the plugin takes on every
+      // read and write (D-378), so no screen meets an older shape.
       const upToDate = bringUpToDate(db, Date.now())
       const changed = upToDate.ok ? upToDate.value.changed : 0
       clearSnapshot()
@@ -334,7 +334,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         // refuses rather than migrate.
         isDirty: migrated || changed > 0,
         lastSavedAt: undefined,
-        // **A refused install is said, not left standing** (M25 U2): a ledger
+        // **A refused install is said, not left standing**: a ledger
         // screen would otherwise read a declaration the pack did not bring up.
         error:
           upToDate.ok
@@ -553,7 +553,7 @@ function describe(error: unknown): string {
   if (error instanceof DOMException && error.name === 'AbortError') return ''
   // The shell's sentence, without the wrapping Electron puts round every error a
   // handler throws: "Error invoking remote method '…': Error: " said nothing a
-  // person could act on (M54 F7).
+  // person could act on.
   const message = errorText(error)
   return message.replace(/^Error invoking remote method '[^']*': (?:Error: )?/, '')
 }

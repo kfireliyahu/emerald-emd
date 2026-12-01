@@ -7,7 +7,7 @@ import type { Cadence } from '@/domain/model/fixed.ts'
  * **as the overrides `confirmCandidate` takes**, so the screen that writes it has
  * nothing left to translate and nothing it can quietly drop.
  *
- * M28 F22: the card let the person change the amount, and the screen confirmed the
+ * the card let the person change the amount, and the screen confirmed the
  * candidate with no overrides at all, so the median was stored instead. The
  * card now hands this over, and the screen's `onTrack` cannot be called without it.
  */

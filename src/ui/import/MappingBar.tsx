@@ -6,8 +6,8 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * Where a reader comes from and what it is called. On screen it is a **reader**
- * (M31 U2): the code's `mapping` is the same thing, and the one word a person
+ * Where a reader comes from and what it is called. On screen it is a **reader**:
+ * the code's `mapping` is the same thing, and the one word a person
  * sees for reader / mapping / layout / template is *reader*.
  *
  * The three outcomes of matching a file against the saved mappings (f01,
@@ -69,7 +69,7 @@ export function MappingBar({
     )
   }
 
-  // **No save button** (M31 U2): Read it below keeps the reader, so there is one
+  // **No save button**: Read it below keeps the reader, so there is one
   // filled button on this screen and a file read once is never a new layout
   // again next month. The name is still the person's to change before then.
   return (

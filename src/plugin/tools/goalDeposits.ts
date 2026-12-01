@@ -1,6 +1,6 @@
 /**
  * `set_goal_deposit_categories` and `set_cushion` — the two writes the Goals
- * drawer and Overview make (M28 U8, D-324), each with its dry run.
+ * drawer and Overview make (D-324), each with its dry run.
  *
  * **A goal finds its deposits through one feed** (D-324, D-357): a Money moved
  * category, where filing a transaction under it is the deposit, or the rows that
@@ -10,7 +10,7 @@
  * Neither is a general write: each names one thing and refuses what the app's
  * own form refuses.
  *
- * **A goal's default holding is set here too** (M28 F23): reading the bank needs
+ * **A goal's default holding is set here too**: reading the bank needs
  * one, and the Goals editor's "Where its deposits usually go" had no conversation
  * half, so a goal created without one could never be pointed at its deposits.
  */
@@ -66,9 +66,9 @@ interface Requested {
   readonly goal: string
   /** A category id or path; `null` stops any feed; absent leaves it alone. */
   readonly category: string | null | undefined
-  /** True: fed by the rows that name its default holding (M30 U4). */
+  /** True: fed by the rows that name its default holding. */
   readonly fromHolding: boolean
-  /** True: fed by the confirmed transfers into the account whose own Cash it is (M30 F4). */
+  /** True: fed by the confirmed transfers into the account whose own Cash it is. */
   readonly fromTransfers: boolean
   /** A holding id, name or "Place · name"; `null` clears it; absent leaves it alone. */
   readonly holding: string | null | undefined

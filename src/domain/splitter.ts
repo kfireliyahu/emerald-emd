@@ -1,6 +1,6 @@
 /**
  * Splitter math — docs/packs/ledger/05-domain-rules-and-calculations.md ("Splitter math") and
- * docs/f05-paycheck-splitter.md.
+ * docs/packs/ledger/f05-paycheck-splitter.md.
  *
  * Pure functions over plain values: no database, no clock, no React. Written and
  * tested before the screen exists, as every milestone here has opened.
@@ -8,12 +8,12 @@
  * Four things hold everywhere in this file:
  *
  * - **Percentages are of the splittable amount**, never of what is left after
- *   the fixed amounts. That is docs/05 step 4, and it is deliberate: it keeps a
+ *   the fixed amounts. That is docs/packs/ledger/05 step 4, and it is deliberate: it keeps a
  *   percentage stable when an unrelated fixed amount changes. The screen says so
  *   in one line.
  * - **Nothing is ever auto-corrected.** Percentages summing to 130% are allowed,
  *   a negative splittable amount is shown rather than clamped, and planning to
- *   spend more than you earn is a drawdown rather than an error (docs/f05's open
+ *   spend more than you earn is a drawdown rather than an error (docs/packs/ledger/f05's open
  *   question, settled here as it recommended).
  * - **The parts sum to the whole, exactly.** `distribute` is largest-remainder,
  *   so a plan at 100% lands on the splittable amount to the agora — which is
@@ -44,7 +44,7 @@ export interface ResolvedBasis {
   /**
    * True when the plan asked for a paycheck that is not there.
    *
-   * docs/f05: with no paycheck recorded the basis falls back to a typed amount
+   * docs/packs/ledger/f05: with no paycheck recorded the basis falls back to a typed amount
    * with a prompt to add one. The fallback is reported rather than silently
    * substituted — a plan built on a zero the user never typed is worse than an
    * empty screen that says why.
@@ -52,7 +52,7 @@ export interface ResolvedBasis {
   readonly unavailable: boolean
   /**
    * Set when there is no payslip and the figure is **the salary that came in**
-   * instead (M31 U3): how many months of deposits it is of, and the newest.
+   * instead: how many months of deposits it is of, and the newest.
    */
   readonly fromSalary?: { readonly months: number; readonly newest: YearMonth } | undefined
 }
@@ -64,7 +64,7 @@ export interface LandedSalary {
 }
 
 /**
- * What `basisKind` actually comes to, in shekels — the four rows of docs/f05's
+ * What `basisKind` actually comes to, in shekels — the four rows of docs/packs/ledger/f05's
  * basis table.
  *
  * **Every one of them is a net figure**, which is what settles F05's open
@@ -86,7 +86,7 @@ export function resolveBasis(
 }
 
 /**
- * **No payslip, so the salary that came in** (M31 U3): the newest month's
+ * **No payslip, so the salary that came in**: the newest month's
  * deposits for *my last paycheck*, the last few months' average for an average.
  * Said as such on screen, never passed off as a slip. Undefined with none.
  */
@@ -164,7 +164,7 @@ type PlanStatus =
   /** Something is left over. Neutral — the user is still thinking. */
   | 'UNALLOCATED'
   /**
-   * More assigned than there is. Allowed and labelled, never corrected: docs/f05
+   * More assigned than there is. Allowed and labelled, never corrected: docs/packs/ledger/f05
    * calls this a drawdown, and planning to spend savings is a real thing people
    * do on purpose.
    */
@@ -195,7 +195,7 @@ export interface SplitResult {
 }
 
 /**
- * The whole of docs/05's splitter math, in the order it specifies.
+ * The whole of docs/packs/ledger/05's splitter math, in the order it specifies.
  *
  * `basis` and `fixedExpenses` are passed in rather than looked up: the basis
  * comes from `averageNet` or a paycheck or a typed number, and the fixed-expense
@@ -342,7 +342,7 @@ function percentageTotal(splittable: Money, weights: readonly number[]): number 
  * bucket cannot conjure — the other allocations took more than there was.
  *
  * That phrasing rather than "any negative amount" because the splittable amount
- * is itself negative when fixed expenses exceed the basis (docs/f05 says to show
+ * is itself negative when fixed expenses exceed the basis (docs/packs/ledger/f05 says to show
  * that, not clamp it). Every share of a negative amount is negative, and a plan
  * that divides it exactly is exact — there is nothing over-allocated about
  * having no money.
@@ -388,14 +388,14 @@ interface Redistribution {
 
 /**
  * Drag one slider; give back what it took, or take back what it gave —
- * docs/f05's locking and redistribution.
+ * docs/packs/ledger/f05's locking and redistribution.
  *
  * Dragging takes from the other unlocked percentages **while they have anything
  * left to give**, so rebalancing inside a plan keeps its total where it was.
  * Once they are all at zero the drag keeps going and the plan over-allocates,
  * which the balance strip reports as a drawdown.
  *
- * **That last part is a deliberate departure from docs/f05**, which says the
+ * **That last part is a deliberate departure from docs/packs/ledger/f05**, which says the
  * drag is "clamped" when everything else is locked. Clamping to the pool makes
  * the pool a ceiling that can never be raised: three buckets summing to 49%
  * leave every one of them unable to pass 49, for ever, with nothing on screen
@@ -469,12 +469,12 @@ export function redistribute(
 const BASIS_POINTS_PER_WHOLE = 10_000
 
 /**
- * Buckets whose target is gone — docs/f05's "bucket target archived/deleted".
+ * Buckets whose target is gone — docs/packs/ledger/f05's "bucket target archived/deleted".
  *
  * The plan still works: the allocation arithmetic never reads `targetKind` at
  * all, so an orphaned bucket splits money exactly as it did yesterday. What
  * changes is what applying the plan would do, which is why this is reported
- * rather than repaired. docs/f05 says the bucket "becomes `FREE` with a warning
+ * rather than repaired. docs/packs/ledger/f05 says the bucket "becomes `FREE` with a warning
  * badge"; it becomes `FREE` **in effect**, and the stored row is left alone so
  * that restoring the category from the recently-deleted view (M6.5) restores the
  * bucket with it.
@@ -522,7 +522,7 @@ export interface Suggestion {
   /**
    * True when the target already holds exactly this amount.
    *
-   * docs/f05: applying the same plan twice to one month "diffs against what
+   * docs/packs/ledger/f05: applying the same plan twice to one month "diffs against what
    * already exists and only suggests the delta". Reported rather than filtered
    * so the screen can say "3 already match" instead of silently showing fewer
    * rows than the plan has buckets — a list that shrinks for unexplained
@@ -542,7 +542,7 @@ export interface Suggestion {
   readonly alsoDiscovered: boolean
   /**
    * `SAVING_DEPOSIT` only: real money already feeds this goal, so the plan writes
-   * nothing for it (M28 F27). Its deposits arrive through the feed — the bank's
+   * nothing for it. Its deposits arrive through the feed — the bank's
    * transfers filed under its category — and a planned deposit beside them is the
    * same month's money counted twice. Never in `changes`; the row says what feeds
    * it instead of offering to record anything.
@@ -557,24 +557,12 @@ export interface ApplyPlan {
   readonly changes: readonly Suggestion[]
 }
 
-/*
- * `notYetSupported` lived here until D-190 and is gone rather than empty.
- *
- * It held the buckets a plan described and could not write — `SAVING_GOAL`
- * until F07, then `DEBT` until schema 27 — so the screen could say what it was
- * not doing instead of quietly doing less than the plan. All three kinds that
- * name a target now write; the ones that do not (`FREE`, a fund, an account) never
- * belonged in it, because a plan is all they were ever meant to be. A field that
- * can only ever be empty is worse than no field: every caller keeps a branch for
- * a state the app cannot reach, and the next reader has to prove it is dead.
- */
-
 /**
- * What applying this plan to a month would do — docs/f05's suggestion list.
+ * What applying this plan to a month would do — docs/packs/ledger/f05's suggestion list.
  *
  * **Suggestions, never records.** This function returns a proposal and writes
  * nothing; the user confirms each or all, and only then does a repository run.
- * That is docs/06's confirmation-queue principle, and it is what makes the
+ * That is docs/packs/ledger/06's confirmation-queue principle, and it is what makes the
  * automation in this app trustworthy rather than alarming.
  *
  * `currentTargets` is what each target already holds **for this period**, keyed
@@ -582,7 +570,7 @@ export interface ApplyPlan {
  * deposited into a goal for this month. One map because the question is one
  * question — "is this already done?" — and a second apply of the same plan then
  * produces `unchanged: true` rather than a list of no-ops, which is the "diffs
- * against what already exists" of docs/f05's edge-case table.
+ * against what already exists" of docs/packs/ledger/f05's edge-case table.
  *
  * **All three target kinds produce suggestions since schema 27** (D-190).
  * `DEBT` used to come back unwritten, because a plan that describes a payment
@@ -591,7 +579,7 @@ export interface ApplyPlan {
  * a payment for on its own — `alsoDiscovered`, from `selfDiscoveringDebts`.
  *
  * **A goal real money already feeds is the exception, and it is refused rather
- * than warned** (M28 F27): its row comes back `fedBy` and out of `changes`, so
+ * than warned**: its row comes back `fedBy` and out of `changes`, so
  * Use for the month writes nothing into it.
  */
 export function applyPlan(
@@ -657,7 +645,7 @@ const SUGGESTION_OF_TARGET: Readonly<Record<'SAVING_GOAL' | 'DEBT', SuggestionKi
     DEBT: 'DEBT_PAYMENT',
   }
 
-// --- Plan versus actual (docs/f05, "Plan vs actual") -----------------------
+// --- Plan versus actual (docs/packs/ledger/f05, "Plan vs actual") -----------------------
 
 /**
  * Where a bucket's actual figure came from.
@@ -726,7 +714,7 @@ export interface PlanVersusActual {
 }
 
 /**
- * Planned versus actual, per bucket — docs/f05's "closes the loop", and the last
+ * Planned versus actual, per bucket — docs/packs/ledger/f05's "closes the loop", and the last
  * thing that turns the splitter from a toy into a tool.
  *
  * The actuals are **passed in, keyed by bucket id**, for the reason every other
@@ -885,7 +873,7 @@ export function draggedTo(
 }
 
 /**
- * **A change flows only to the right** (M28 F7, refining D-319's neighbours
+ * **A change flows only to the right** (refining D-319's neighbours
  * trading). Whatever makes bucket k a different size — a divider dragged, an
  * amount or a percentage typed — never moves a bucket to its left: the
  * difference is taken from the buckets after it, the next one first and then
@@ -1001,8 +989,8 @@ export function changedTo(
 }
 
 /**
- * **A bucket leaves the plan and its share goes to the bucket on its right**
- * (M28 F8, D-322) — in that bucket's own unit, by the same rule `changedTo`
+ * **A bucket leaves the plan and its share goes to the bucket on its right** (D-322)
+ * — in that bucket's own unit, by the same rule `changedTo`
  * applies. A `REMAINDER` on the right absorbs it; with nothing to take it
  * (the bucket was last, or everything to its right is locked) it falls to the
  * money not given a job. A locked bucket can still be removed: the lock keeps

@@ -1,8 +1,8 @@
 /**
- * **The format screen's answer, in words** (M64 U13, D-625): how many rows, and
+ * **The format screen's answer, in words** (D-625): how many rows, and
  * whether they are right — the claims' verdict over every row, a row counted
  * once at its worst. A filter says how many of them it holds. Moved out of
- * screens/FormatRows.tsx (M67 U18).
+ * screens/FormatRows.tsx.
  */
 
 import type { Database } from 'sql.js'
@@ -24,7 +24,7 @@ export interface AnsweredView {
 export function sheetAnswer(t: Translate, db: Database, data: SheetData, { dashboard, board, list, filtered }: AnsweredView): string {
   const proof = data.proof
   return [
-    // A board and a list answer their own question first (M64 U14, D-626):
+    // A board and a list answer their own question first (D-626):
     // where each thing stands, and what is open and what is done.
     dashboard
       ? dashboardAnswer(t, dashboardBlocks(db, data.declaration.name).length)

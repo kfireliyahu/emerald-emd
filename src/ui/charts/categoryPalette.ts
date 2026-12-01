@@ -3,7 +3,7 @@ import { CATEGORY_COLOR_SLOTS, CATEGORY_COLOR_TOKENS, slotOf, token, UNCATEGORIZ
 /**
  * What resolving reads of a category — the ledger's `Category` is one. Said
  * here rather than imported, so nothing in `src/ui/charts/` reaches into the
- * pack (M53 U6, `boundary.test.ts`).
+ * pack (`boundary.test.ts`).
  */
 interface Category {
   readonly id: string

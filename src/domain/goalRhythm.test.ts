@@ -149,7 +149,7 @@ describe('suggest a split (S3)', () => {
     // Twelve months for 240,000 is 20,000.
     expect(byId['far']?.amount.minor).toBe(20_000)
     expect(byId['far']?.reason).toBe('ON_TIME')
-    // No date: a year of 600,000 is 50,000 a month, but only 40,000 is left — whatever its kind (M36 U11).
+    // No date: a year of 600,000 is 50,000 a month, but only 40,000 is left — whatever its kind.
     expect(byId['undated']?.amount.minor).toBe(40_000)
     expect(byId['undated']?.wanted.minor).toBe(50_000)
     expect(byId['undated']?.reason).toBe('WHAT_IS_LEFT')

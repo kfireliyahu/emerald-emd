@@ -1,13 +1,13 @@
 /**
- * **What a person who installed the plugin gets, as one digest** (M42 U7, D-504).
+ * **What a person who installed the plugin gets, as one digest** (D-504).
  *
  * Claude Code updates an installed marketplace plugin only when the version it
  * computes for it differs from the one it recorded — and with a `version` in
  * `plugin.json`, that is the version, compared as a string. So a skill changed
  * under an unchanged version reaches a new install and never an existing one.
  * This digest is of every file the plugin ships that a person's Claude reads —
- * the manifest without its `version`, the hook set, the hooks module in `mod/`
- * (M56 U1), the skills, the README; not the rest of the TypeScript beside them,
+ * the manifest without its `version`, the hook set, the hooks module in `mod/`,
+ * the skills, the README; not the rest of the TypeScript beside them,
  * which runs from the npm package — and
  * `hosts/claude-plugin-release.json` records it with the version cut for it.
  * `plugin.test.ts` fails when they differ: run `node scripts/pin-plugin.mjs
@@ -28,7 +28,7 @@ const LAID_BY_THE_ENGINE = ['.claude-plugin/types/', 'tsconfig.json']
 
 /**
  * Whether a file is one a person's Claude reads. TypeScript is not — it runs
- * from the npm package — except the hooks module in `mod/` (M56 U1), which
+ * from the npm package — except the hooks module in `mod/`, which
  * Claude Code loads from the plugin folder itself; a test of it is not.
  */
 function isShipped(file: string): boolean {

@@ -4,7 +4,7 @@ import { shellUpdates } from '@/data/storage/desktop.ts'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **What the shell says about updates** (M42 U8, D-502), held once for the window: the setting
+ * **What the shell says about updates** (D-502), held once for the window: the setting
  * About switches, and the notice the notice region shows. The main process asks GitHub and
  * decides; this only listens. Outside the shell, and in a shell older than M42 U8, it is
  * `undefined` and nothing about updates is drawn.

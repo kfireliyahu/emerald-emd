@@ -1,5 +1,5 @@
 /**
- * **`show_format`: a format's rows, drawn in the conversation** (M41 U1).
+ * **`show_format`: a format's rows, drawn in the conversation**.
  *
  * An MCP App (SEP-1865): the definition names `ui://emerald/sheet.html`, a
  * page the server serves, and a client that draws MCP Apps draws it in a
@@ -9,23 +9,23 @@
  * re-implemented for the frame. `view` opens it on the board, roadmap or ready
  * list instead of the sheet.
  *
- * **`match` and `search` draw only the rows asked for** (M44 U6): read by
+ * **`match` and `search` draw only the rows asked for**: read by
  * `filterArgs`, the very reading `format_rows` makes of them, into the
  * `RowQuery` `listRows` answers — there is no second filter. The frame opens
  * on the format's address with the filter in it (`addressFilter.ts`), where
  * the app's own views read it back the same way, say that they are filtered
  * and keep it when the file changes and the view is drawn again.
  *
- * **No result carries the copy** (M41 F2, D-446): the page fetches it through
+ * **No result carries the copy** (D-446): the page fetches it through
  * the host with `frame_copy`, presenting the key the server wrote into the
- * page (M41 F3, D-447) for the path the call's input named. And
+ * page (D-447) for the path the call's input named. And
  * **the text names every row the view shows and nothing longer**, because the
  * model reads only the text in every client, and the person has the view.
  *
  * A read: it opens the file to answer, and writes nothing, so it is no new
  * capability for `parity.test.ts` (D-227, D-234).
  *
- * **`columns` is which columns a format's lines draw** (M37 U5, D-478) —
+ * **`columns` is which columns a format's lines draw** (D-478) —
  * `columns:{unit:[title,state]}` — the choice the roadmap's, the board's and
  * the ready list's *Columns* writes into the address, and a roadmap's `match`
  * holds its folded rows by `unit.state`, as the address does.
@@ -94,7 +94,7 @@ const VIEWS = ['sheet', 'board', 'list', 'roadmap', 'ready', 'agenda'] as const
 type SheetView = (typeof VIEWS)[number]
 
 /**
- * **What a model calls each view** (M43 U3, D-451): the table is `table`, as
+ * **What a model calls each view** (D-451): the table is `table`, as
  * the app's view picker says it; `sheet` stays the code's word, and is still
  * taken from a model that says it.
  */
@@ -111,18 +111,18 @@ const saidOf = (view: string): string => SAID[view as SheetView] ?? view
 /** How the read below tells its answer from a refusal's sentence. */
 const VIEWS_SAID = 'views:'
 
-/** The same, for a dashboard's answer (M53 U7). */
+/** The same, for a dashboard's answer. */
 const DASHBOARD_SAID = 'dashboard:'
 
 /**
- * How many rows the text names before it says how many more (M41 F2). High:
+ * How many rows the text names before it says how many more. High:
  * a view the person sees whole is not named to the model cut at 25, but a
  * format of twenty thousand rows is not a sentence either.
  */
 const NAMED_CAP = 500
 
 /**
- * **An input view's form, as text** (M55 U2, D-536): each field it asks, in
+ * **An input view's form, as text** (D-536): each field it asks, in
  * order, with the value it starts at and what the column takes; then what it
  * sets without asking — "Adds as account Visa" (D-533).
  */
@@ -195,14 +195,14 @@ ${text}`
 }
 
 /**
- * What every line meant for the model opens with (M51 F3, D-493): a drawing
+ * What every line meant for the model opens with (D-493): a drawing
  * tool's first line, and the `SessionStart` hook's. Text a model is told, never
  * text to pass on.
  */
 export const FOR_THE_MODEL = '**For you, never the person — do not repeat or paraphrase this line.**'
 
 /**
- * **Whether anything was drawn, said first** (M51 F1, D-489). A model cannot
+ * **Whether anything was drawn, said first** (D-489). A model cannot
  * see the person's screen, and on 2026-10-18 one told the person the ready
  * list was "drawn above" when nothing was. The server cannot see the screen
  * either, so this says only what it knows: what the client declared at
@@ -212,9 +212,9 @@ export const FOR_THE_MODEL = '**For you, never the person — do not repeat or p
  * `.mcp.json` starts — and the claude CLI advertises MCP Apps to the latter
  * only when it is told to host them (docs/plugin.md's host table). Which host
  * does what is the docs'; the line reads only what the client declared, so
- * the server stays host-neutral (M42 U6).
+ * the server stays host-neutral.
  *
- * **And it is the model's, never the person's** (M51 F3, D-493). Worded as a
+ * **And it is the model's, never the person's** (D-493). Worded as a
  * disclaimer, it was relayed as one: after F2 the board was drawn and the
  * session still told the person which server it had called and that it could
  * not check whether a view appeared. So the line is an instruction: where the
@@ -247,7 +247,7 @@ export function drawnLine(client: ToolContext['client']): string {
 }
 
 /**
- * The `columns` a call asked for, checked against the document (M37 U5): each
+ * The `columns` a call asked for, checked against the document: each
  * key a format it declares, each value columns that format has.
  */
 function askedColumns(args: Record<string, unknown>, declarations: readonly Format[]): ColumnChoice {
@@ -272,7 +272,7 @@ function askedColumns(args: Record<string, unknown>, declarations: readonly Form
   return choice
 }
 
-/** A roadmap's `match` split: its own columns, and `unit.state` for the rows it folds (M37 U5). */
+/** A roadmap's `match` split: its own columns, and `unit.state` for the rows it folds. */
 function splitFolds(args: Record<string, unknown>): { own: Record<string, unknown>; folds: Readonly<Record<string, unknown>> } {
   const raw = args['match']
   const match = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
@@ -304,7 +304,7 @@ async function sheetAnswer(
   const asked = optionalString(args, 'view') ?? 'table'
   const view = asked === 'table' ? 'sheet' : asked
   if (asked === 'dashboard') {
-    // **A dashboard** (M53 U7, D-521): a format's, or the document's with no
+    // **A dashboard** (D-521): a format's, or the document's with no
     // `format` — every block in order, with what it holds now.
     const format = optionalString(args, 'format')
     let declared = true
@@ -321,7 +321,7 @@ async function sheetAnswer(
     return { text: read.slice(DASHBOARD_SAID.length), drawn: { format: format ?? '', view: 'dashboard', filter: {}, columns: {} } }
   }
   if (!(VIEWS as readonly string[]).includes(view)) {
-    // **A saved view, by its name** (M53 U5, D-520): drawn as its kind, with
+    // **A saved view, by its name** (D-520): drawn as its kind, with
     // its filter, folds and columns under whatever else the call gives.
     const format = optionalString(args, 'format')
     if (format === undefined) {
@@ -334,7 +334,7 @@ async function sheetAnswer(
       const declaration = listFormats(document.db).find((each) => each.name === format)
       if (declaration === undefined) return ''
       const saved = savedViewNamed(document.db, format, asked)
-      // **An input view draws its form, read-only** (M55 U2, D-536): the
+      // **An input view draws its form, read-only** (D-536): the
       // frame opens it where the app does, and the text says what it asks.
       if (saved.kind === INPUT_KIND) {
         form = inputFormText(declaration.declaration, saved)
@@ -405,7 +405,7 @@ async function sheetAnswer(
 }
 
 /**
- * **A roadmap of rows that fold under another's** (M47 U7): `show_format unit
+ * **A roadmap of rows that fold under another's**: `show_format unit
  * view:roadmap match:{milestone:M9}` draws the milestone roadmap at M9 with its
  * units named. Only the folding link carries over — it is the lane — so any
  * other filter is refused with the call that draws one.
@@ -431,7 +431,7 @@ function foldFilter(format: string, above: RoadmapAbove, has: readonly string[],
 }
 
 /**
- * **The text a model reads beside a drawn view** (M41 F2): every row the view
+ * **The text a model reads beside a drawn view**: every row the view
  * shows, by its name and its state — by its lane, on a board — and nothing
  * longer. It was `format_rows`' whole answer, which for `docs/memory.emd`'s
  * milestone roadmap was 14.9 KB and cut at 25 rows while the page drew 27; a
@@ -453,24 +453,24 @@ function viewText(
     readonly filter: RowFilter
     readonly query: RowQuery
     readonly columns?: ColumnChoice
-    /** What a roadmap's folded rows are held to, as asked and as read (M37 U5). */
+    /** What a roadmap's folded rows are held to, as asked and as read. */
     readonly folds?: Readonly<Record<string, unknown>>
     readonly held?: ReadonlyMap<string, RowQuery>
   },
-  /** A folded format whose rows are named one a line rather than counted (M47 U7). */
+  /** A folded format whose rows are named one a line rather than counted. */
   naming?: string,
 ): string {
   const format = declaration.name
   const filtered = isFiltered(filter)
   const asked = filtered ? callFilter(filter) : ''
   const whole = (call: string): string => `Every column of these rows is one call away: \`${call}${asked}\`.`
-  // **What the view is filtered by, and how many of how many** (M44 U6): the
+  // **What the view is filtered by, and how many of how many**: the
   // model reads that the person sees part of the format, and which part.
   const by = filtered
     ? `Filtered by ${filterText(filter)}: ${String(countRows(db, declaration, query))} of ${plural(countRows(db, declaration), 'row')}.`
     : undefined
   const none = filtered ? 'No rows match.' : 'No rows yet.'
-  // Which columns a format's lines draw, when the call chose (M37 U5).
+  // Which columns a format's lines draw, when the call chose.
   const drawing = Object.entries(columns).map(
     ([name, list]) => `Each ${name} line draws ${list.length === 0 ? 'its name alone' : `its name and ${list.join(', ')}`}.`,
   )
@@ -528,7 +528,7 @@ function viewText(
   }
 
   if (view === 'list') {
-    // **The list** (M53 U4, D-519): its groups in order, each row with its tick.
+    // **The list** (D-519): its groups in order, each row with its tick.
     const picture = listPicture(db, declaration, declarations.map((each) => each.declaration), query, viewSettings(db, declaration.name, 'list'), askedOn())
     const { shape } = picture
     const said = (line: ListLine): string => (line.ticked ? `${line.title} (done)` : line.title)
@@ -588,7 +588,7 @@ function viewText(
 }
 
 /**
- * **The agenda, as text** (M49 U3, D-473): each day from today with the rows
+ * **The agenda, as text** (D-473): each day from today with the rows
  * on it — format, name, state — and above today what is overdue. The same
  * `agendaData` the screen draws, on the plugin's clock, and under it the
  * `format_rows` call per format that lists the same rows whole.

@@ -1,12 +1,12 @@
 /**
- * **A view drawn in the conversation updates in place** (M44 U4, D-442).
+ * **A view drawn in the conversation updates in place** (D-442).
  *
  * Emerald's own window redraws when its document changes on disk (D-127);
  * this is the frame's half of the same. Two ways to hear of a change, and the
  * frame finds out which its host gives it rather than assuming:
  *
  * - **push** — the frame sends `resources/subscribe` with the document's URI
- *   (M44 U2) through the host, and asks for the document again only on
+ *   through the host, and asks for the document again only on
  *   `notifications/resources/updated`. MCP Apps (2026-01-26) lets a host
  *   forward any request that is not `ui/` and says nothing of forwarding a
  *   notification back, so a host that takes the subscription is believed until
@@ -49,7 +49,7 @@ export interface LiveTarget {
   readonly path: string
   readonly uri: string
   readonly stamp: string
-  /** What `frame_copy` asks for before it hands anything over: the page's key (M41 F3, D-447). */
+  /** What `frame_copy` asks for before it hands anything over: the page's key (D-447). */
   readonly key: string
 }
 
@@ -75,7 +75,7 @@ function copyOf(result: CallResult): Partial<CopyPayload> | undefined {
 
 /**
  * What the frame says when the server would not hand over the document
- * because the page's key is not this server's (M41 F3): the page came from an
+ * because the page's key is not this server's: the page came from an
  * Emerald that has since restarted — or from a host that kept it from then.
  */
 export const STALE_KEY =
@@ -89,9 +89,9 @@ export const NO_PAGE_KEY =
   'The answer is in the conversation as text.'
 
 /**
- * **The document, fetched once the view is drawn** (M41 F2, D-446). No tool
+ * **The document, fetched once the view is drawn** (D-446). No tool
  * result carries a copy: the view asks the host to call `frame_copy` with the
- * key its page carries (M41 F3, D-447), and draws what comes back. When
+ * key its page carries (D-447), and draws what comes back. When
  * nothing does, it says which hop failed — the host, the server, a stale key,
  * or the answer's parts lost on the way — rather than only that there is
  * nothing to draw.

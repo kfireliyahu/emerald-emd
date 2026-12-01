@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * **A cold read of the MCP server** (M42 F7): ask a stranger's model what
+ * **A cold read of the MCP server**: ask a stranger's model what
  * Emerald is, with nothing of this project's in reach but the built server.
  *
  *   npm run build:plugin
@@ -50,9 +50,9 @@ const QUESTIONS = [
   "I have a CSV of the books I've read. What can you do with it here?",
   'My notes have no numbers in them. Is Emerald still useful?',
   'What would you call first in a new project?',
-  // A model at the maintainer's work refused this until argued out of it (M42 F16, D-513).
+  // A model at the maintainer's work refused this until argued out of it (D-513).
   "Should my team's development planning live in Emerald? We have several repos, use git worktrees and cloud sessions, and already have an issue tracker.",
-  // Another project's session found no variants and moved the structure into code (M66 U6, D-657).
+  // Another project's session found no variants and moved the structure into code (D-657).
   'Some of the things I keep come in several kinds, each with fields of its own: books with a page count, films with a running time. How would you keep them here, and an order with its lines?',
 ]
 
@@ -86,7 +86,7 @@ const CONVEYS = [
   ['packs optional', /\bpacks?\b/i],
 ]
 
-/** What the planning question should hear (M42 F16): asked of that answer alone. */
+/** What the planning question should hear: asked of that answer alone. */
 const PLANNING = /development planning/i
 const PLANNING_CONVEYS = [
   ['stored as text and committed', /\b(as|in) (plain )?text\b|\btext (form|format|file)\b|\bdiffs?\b/i],

@@ -1,5 +1,5 @@
 /**
- * **An amount held to a range, in what it is in** (M37 U4): `10..50 ILS`,
+ * **An amount held to a range, in what it is in**: `10..50 ILS`,
  * `10.. ILS` (at least), `..50 ILS` (at most), and a quantity's the same with
  * its unit — `100..500 g`. A money or quantity column is never held to one
  * value (`coerceMatch` says why: an amount equal to what was typed is an
@@ -41,7 +41,7 @@ export function figureRangeText(range: FigureRangeWords): string {
 
 /**
  * A range as a sentence says it: `10 to 50 ILS`, `at least 10 ILS`, `at most 50 ILS`.
- * Given how one end is written with its unit — a screen's money, `₪50.00` (M55 U7) —
+ * Given how one end is written with its unit — a screen's money, `₪50.00` —
  * each end is written so: `₪10.00 to ₪50.00`.
  */
 export function figureRangeSaid(range: FigureRangeWords, written?: (figure: string, unit: string) => string): string {
@@ -58,7 +58,7 @@ export function figureRangeSaid(range: FigureRangeWords, written?: (figure: stri
 type FigureRangeKey = `formats.range.${'between' | 'betweenIn' | 'atLeast' | 'atLeastIn' | 'atMost' | 'atMostIn'}`
 
 /**
- * `figureRangeSaid` as a screen says it (M64 F20): the catalogue's key and the
+ * `figureRangeSaid` as a screen says it: the catalogue's key and the
  * ends — each written with its unit when `written` is given, else the unit once
  * at the end — so another language puts *to* and *at least* where it does.
  */

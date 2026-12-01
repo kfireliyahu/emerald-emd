@@ -1,5 +1,5 @@
 /**
- * **What the demo documents' builders share** (M67 U8, DUP-21): the seeded
+ * **What the demo documents' builders share** (DUP-21): the seeded
  * generator, the money helpers, the call that stops on any refusal, and the
  * rules written before any statement is read. `demo-showcase.mjs` and
  * `demo-year.mjs` each copied these from the other.

@@ -7,7 +7,7 @@ export interface Change {
 }
 
 /**
- * Which keyed things changed since the last render — M27 U8, D-306: the motion
+ * Which keyed things changed since the last render — D-306: the motion
  * that explains a change, and nothing else.
  *
  * D-167's rule, for the same reason: **nothing changes on the first

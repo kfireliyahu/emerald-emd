@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { arrowStep, pageIsRtl } from './direction.ts'
 
 /**
- * **In Hebrew the layout mirrors, and English is unchanged** — M60 U3 (D-586).
+ * **In Hebrew the layout mirrors, and English is unchanged** (D-586).
  *
  * Every class that names a side is a logical one (`ms-`, `pe-`, `start-`,
  * `border-s`, `rounded-e`, `text-end`), so `<html dir="rtl">` mirrors the screen

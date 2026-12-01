@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { backupsRoot } from './copies.ts'
 
 /**
- * **The Windows uninstaller takes Emerald's folder of earlier copies** (M45 F3, D-457).
+ * **The Windows uninstaller takes Emerald's folder of earlier copies** (D-457).
  * electron-builder includes `build/installer.nsh` by name — `directories.buildResources` is
  * `build`, and a file called `installer.nsh` there is its default `nsis.include` — and the
  * uninstaller inserts `customUnInstall`. This holds the script to the folder `backupsRoot`

@@ -5,7 +5,7 @@ import { useT } from '@/i18n/current.ts'
 import { startEdge } from '@/ui/direction.ts'
 
 /**
- * **A screen's own menu: the ⋯ beside its title** (M36 U11) — what Funds and Debts
+ * **A screen's own menu: the ⋯ beside its title** — what Funds and Debts
  * already had, for the screens that kept a *Show archived* box in their body. A
  * view setting is a menu item, not a control on the page: it is asked rarely,
  * and the page reads the same with it gone.

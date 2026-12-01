@@ -1,5 +1,5 @@
 /**
- * The write rules as guards under `claude plugin test hosts/claude` (M56 U3):
+ * The write rules as guards under `claude plugin test hosts/claude`:
  * each refuses its case and lets the plain case through. The engine is played
  * by the test's hooks: a main checkout and a linked worktree of it in memory,
  * `git` answering from what the test says is staged or changed, and the tools

@@ -43,7 +43,7 @@ import type { Language } from './language.ts'
 
 /**
  * **The app's words, one catalogue per language and one file per area** —
- * M60 U1 (D-583, D-584).
+ * D-583, D-584:
  *
  * **English is the source**: `en/<area>.ts`, and its keys are the type
  * `MessageKey`, so a word asked for by a key that is not there is a type error

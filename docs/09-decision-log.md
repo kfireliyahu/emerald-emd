@@ -713,6 +713,14 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Alternatives rejected.** `useSheetData`-style hooks (the brief's words): a second way for a screen to read the document, against the rule, for no change in what renders. Leaving the memos in place: they were half the body.
 
+## D-726 · 2026-12-01 · A comment's names are checked against the code, the configuration and the live notes; a tag goes only where a script can take it out cleanly <a id="d-726"></a>
+
+**Context.** M67 U12, D-668's first step: a stale-name check in `docs:check`, and the mechanical cuts. A name in a comment can be true without the code spelling it — a ledger field `docs/packs/ledger/04-data-model.md` lists and the model leaves out on purpose, a library's type, a file a build writes — and 561 of the ~4,800 comment lines with a milestone tag carry it in a sentence (*since M28 F10*) that no pattern can rewrite.
+
+**Decision.** `scripts/lib/stale-names.mjs` checks a backticked camelCase or two-hump PascalCase identifier, a backticked file name and any `docs/`, `src/`, `electron/`, `scripts/` or `hosts/` path in the comments of the tracked source under those four folders. A name passes when code there, `package.json`, `tsconfig.json`, `vite.config.ts` or a note under `docs/` spells it — not `docs/archive/` or `docs/history/`, since a name only history spells is gone — and a path when it exists or a file in its folder starts with it (`docs/packs/ledger/f06`). A true name nothing can spell goes in its `ALLOWED`. Tags left comments wherever a pattern could take them without a person: a parenthetical of refs keeps its `D-xxx` and loses the rest, a tag before a decision or after a dash goes, a line that opened with one starts after it. A tag in running prose stays for the folder-by-folder judgment units (U13 to U16), which rewrite those sentences anyway. The parity test's count history went with `server.test.ts`'s, the same changelog in another file.
+
+**Alternatives rejected.** Checking names against the code alone: forty true ledger-field names would have needed rewording or an allow list longer than the check. Failing `docs:check` on any milestone tag: 561 prose lines to rewrite by hand in a unit the brief keeps mechanical. Deleting tagged sentences outright: a judgment cut, which the brief keeps out of this diff.
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)

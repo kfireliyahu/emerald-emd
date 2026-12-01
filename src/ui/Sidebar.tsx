@@ -52,7 +52,7 @@ import { toggleSidebar, useSidebarCollapsed } from '@/ui/hooks/useSidebar.ts'
  *
  * `navigable` is false during onboarding and while an import is in progress:
  * navigating mid-review would strand staged rows behind a screen with no way
- * back, and onboarding is a flow with its own way out (docs/06). The *bar*
+ * back, and onboarding is a flow with its own way out (docs/packs/ledger/06). The *bar*
  * stays either way, narrowed to its icons — the theme control lived in the
  * header before this, and an onboarding flow you cannot change the theme from
  * is a state the header never had.
@@ -64,20 +64,20 @@ export function Sidebar({ navigable }: { navigable: boolean }) {
   // **Off the filtered list, and the active section off the whole one** (M20
   // U0, D-227). A staged place still expands and still marks its child when a
   // bookmark lands you in it; what it does not do is take a line in the rail.
-  // A kept pack that declares views is drawn from them (M27 U7), and the
+  // A kept pack that declares views is drawn from them, and the
   // section a path is in is asked of the rail first: `/formats/unit/board` is
   // the development pack's, not `Formats`'.
   const kept = useKeptPacks()
-  // **A ledger document holds back what it has nothing in** (M59 U6, D-582):
+  // **A ledger document holds back what it has nothing in** (D-582):
   // the place you stand on keeps its line, and the palette still lists all.
   const sections = holdBack(railSections(showingOf(kept), useFormatPlaces(), packRails(kept)), useHeldBack(), pathname)
   const current = railSectionFor(sections, pathname)
   const busy = useBusyPlaces()
   const document = useDeclarations()
-  // **The title names the document and the screen** (M54 F5, WCAG 2.4.2): the
+  // **The title names the document and the screen** (WCAG 2.4.2): the
   // page lit in the rail, else its section — the rail is what knows which it is.
   const pages = current === undefined ? [] : pagesOf(current)
-  // In the language the app is in (M60 U1): a place the app names by its word.
+  // In the language the app is in: a place the app names by its word.
   const t = useT()
   const titled = (pages.length > 0 ? lit(pages, pathname) : undefined) ?? current
   useDocumentTitle(titled === undefined ? undefined : placeName(titled, t))
@@ -85,9 +85,9 @@ export function Sidebar({ navigable }: { navigable: boolean }) {
   return (
     <nav
       aria-label={t('chrome.rail.sections')}
-      // The probe finds the rail by this, whatever language names it (M60 U5, D-590).
+      // The probe finds the rail by this, whatever language names it (D-590).
       data-rail
-      // The rail's two widths are measures of the layout, not steps (M54 F5).
+      // The rail's two widths are measures of the layout, not steps.
       className={`flex shrink-0 flex-col border-e border-hairline bg-surface py-2 transition-[width] duration-[var(--duration-base)] ease-[var(--ease-out)] ${
         collapsed ? 'w-[56px]' : 'w-[200px]'
       }`}
@@ -104,7 +104,7 @@ export function Sidebar({ navigable }: { navigable: boolean }) {
         {navigable &&
           sections.map((section, index) => (
             <Fragment key={section.to}>
-              {/* **Two groups, each under its word** (M64 U4, D-614): the
+              {/* **Two groups, each under its word** (D-614): the
                   ledger's places under *Money*, the engine's under *Document*
                   once a pack's places come before them; collapsed, a hairline. */}
               {groupStart(sections, index) !== undefined &&
@@ -163,7 +163,7 @@ function Section({
   busy: boolean
   document: ReturnType<typeof useDeclarations>
 }) {
-  // **A section's pages sit under it** (M28 U4, navigation A): its
+  // **A section's pages sit under it** (navigation A): its
   // children, or, for a section that has none, the views that were a tab strip
   // above the screen. Either way no strip sits over a screen whose pages the
   // rail already lists.
@@ -182,13 +182,13 @@ function Section({
     <>
       <Link
         to={section.to}
-        // The demo's tour finds a place in the rail by this (M33 U2): `nav-formats`.
+        // The demo's tour finds a place in the rail by this: `nav-formats`.
         data-tour={`nav${section.to === '/' ? '-home' : section.to.replace(/\//g, '-')}`}
         aria-current={marked ? 'page' : undefined}
         // The label is the tooltip only when it is not also the text: a title
         // on every item makes a tooltip appear over the thing you just read.
         {...(collapsed ? { title: name } : {})}
-        // A section arrives like a row (M39 F1): a document opening, or a pack kept.
+        // A section arrives like a row: a document opening, or a pack kept.
         className={`fc-row-enter ${item(marked, on || current, collapsed)}`}
       >
         {/* A rail of words (D-614): the glyph only where the words do not fit. */}
@@ -206,14 +206,14 @@ function Section({
       {expanded &&
         pages.map((child, index) => (
           <Fragment key={child.to}>
-            {/* **A pack's formats under the pack's name** (M33 F3): a heading
+            {/* **A pack's formats under the pack's name**: a heading
                 where a group starts, not a link — the pack is not a place. */}
             {child.group !== undefined && child.group !== pages[index - 1]?.group && (
               <span className="fc-row-enter flex h-7 min-w-0 items-end pe-5 pb-1 ps-8 text-caption text-ink-secondary">
                 <Bidi className="min-w-0 truncate">{child.group}</Bidi>
               </span>
             )}
-            {/* **A format is a folder of its entries** (M37 U2, D-475): an arrow
+            {/* **A format is a folder of its entries** (D-475): an arrow
                 beside its name, which amends this file's no-disclosure rule for
                 formats only — the sections still expand by route. */}
             {child.format !== undefined ? (
@@ -228,13 +228,13 @@ function Section({
             ) : (
             /* A plain `Link`: `NavLink`'s own match is the child's path, and a
                 child is also active for every tab of it (D-157). Only the deepest
-                is lit: a pack's `Unit board` is inside its `Unit` (M27 U7). */
+                is lit: a pack's `Unit board` is inside its `Unit`. */
             <Link
               to={child.to}
               aria-current={child === litPage ? 'page' : undefined}
-              // A page arrives like a row: a section opening, or a format just made (M39 F1).
+              // A page arrives like a row: a section opening, or a format just made.
               className={`fc-row-enter ${childItem(child === litPage, child.group !== undefined)}`}
-              // The tour's anchor (M33 U2): `nav-formats-receipt`, as a section's is `nav-formats`.
+              // The tour's anchor: `nav-formats-receipt`, as a section's is `nav-formats`.
               data-tour={`nav${child.to.replace(/\//g, '-')}`}
             >
               <Bidi className="truncate">{placeName(child, t)}</Bidi>
@@ -260,7 +260,7 @@ function linkActive(section: NavSection, pathname: string): boolean {
 
 /**
  * A section's places beneath it: its children only. **A section's views are
- * its tab strip, never rows in the rail** (M64 U4, D-614, D-615): Home's month
+ * its tab strip, never rows in the rail** (D-614, D-615): Home's month
  * and year, Paychecks' deduction types, Categories' rules are `ViewTabs` above
  * the screen, so the rail stays an index of places.
  */
@@ -307,7 +307,7 @@ function lit(pages: readonly NavChild[], pathname: string): NavChild | undefined
 
 /**
  * **The place you are on is its word in ink and semibold, with a small
- * `accent` square at the row's end** (M64 U4, D-614 from A): a rail of words
+ * `accent` square at the row's end** (D-614 from A): a rail of words
  * marks its place typographically, and the square is the one `accent` in it
  * (D-125: it marks where you can act). No plane, no bar.
  */
@@ -328,7 +328,7 @@ function item(marked: boolean, inked: boolean, collapsed: boolean): string {
 
 /**
  * A page, indented under its section, 28px, and lit the way a section is — and
- * once more under a pack's name when it is one of the pack's formats (M33 F3).
+ * once more under a pack's name when it is one of the pack's formats.
  */
 function childItem(active: boolean, grouped: boolean): string {
   return [
@@ -341,7 +341,7 @@ function childItem(active: boolean, grouped: boolean): string {
 }
 
 /**
- * **Guide me, in the chrome** (M28 F16). Help › Guide me and the palette are
+ * **Guide me, in the chrome**. Help › Guide me and the palette are
  * out of sight, and Home's line can be put away, so the guide had no place you
  * could see from every screen. The compass is the dialog's own mark; the look
  * is the collapse button's beside it. It only opens the guide, where it stopped.
@@ -369,7 +369,7 @@ function CollapseButton({ collapsed }: { collapsed: boolean }) {
     <button
       type="button"
       onClick={toggleSidebar}
-      // A stable name, the state in `aria-pressed` (M54 F5): pressed, the sidebar is collapsed.
+      // A stable name, the state in `aria-pressed`: pressed, the sidebar is collapsed.
       aria-pressed={collapsed}
       aria-keyshortcuts="Control+B"
       title={t('chrome.rail.collapseTitle')}

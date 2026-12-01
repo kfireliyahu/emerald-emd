@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **The engine's views, in Hebrew** (M64 U14, D-626): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **The engine's views, in Hebrew** (D-626): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const views: Translation<'views'> = {
   part: '{count} {member}',
   and: '{rest} ו{last}',

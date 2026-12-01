@@ -1,4 +1,4 @@
-/** `delete_format`: a declared format and its table removed. Split from tools/formats.ts (M67 U9). */
+/** `delete_format`: a declared format and its table removed. Split from tools/formats.ts. */
 
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
 import { deleteFormat, formatsPointingAt, rowCountOf } from '@/data/repositories/formatRepository.ts'
@@ -11,7 +11,7 @@ import { Format } from '@/domain/format/format.ts'
 // --- delete_format ----------------------------------------------------------
 
 /**
- * **Take a format away** — M24 U3, D-254. The widest destructive act the engine
+ * **Take a format away** — D-254. The widest destructive act the engine
  * has, and D-251 left open whether a conversation may do it at all. It may, on
  * the terms the screen already sets: **refused while another format links to it
  * or folds it** (`formatsPointingAt`, the screen's own guard — nothing here is

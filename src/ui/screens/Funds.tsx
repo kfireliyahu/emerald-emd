@@ -52,7 +52,7 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Funds, answered first** (M64 U10, D-622): *are my pension and study funds
+ * **Funds, answered first** (D-622): *are my pension and study funds
  * doing what they should, and what do their fees cost me?* One sentence says
  * what they hold and what the fees take a year; the total is the one display
  * figure; what needs a call — a missing deposit, a dormant fund still
@@ -63,9 +63,9 @@ import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
  * fund itself (D-130's pane, beside this list); its fee opens what the fee
  * costs over the years (`FeeImpact`), its deposits the deposit check, both in
  * the side panel. `#/wealth/fees` and `#/wealth/deposits` still open this
- * screen with that panel open, as they did (M28 U8, M36 U10).
+ * screen with that panel open, as they did.
  *
- * **Dormant funds still say their fee** (docs/f13): a balance from a job three
+ * **Dormant funds still say their fee** (docs/packs/ledger/f13): a balance from a job three
  * years ago is still paying a management fee every year, and it is the one line
  * here that exists to make someone pick up the phone.
  */
@@ -84,7 +84,7 @@ export function Funds() {
   const { write, problem, setProblem } = useDocumentWrite()
   const [showArchived, setShowArchived] = useState(false)
   const [menu, setMenu] = useState<Menu | undefined>()
-  // The paths that name a panel open this screen with it open (M28 U8, M36 U10).
+  // The paths that name a panel open this screen with it open.
   const [panel, setPanel] = useState<Panel | undefined>(() =>
     pathname.endsWith('/fees') ? { kind: 'fees', fund: landing?.fund } : pathname.endsWith('/deposits') ? { kind: 'deposits' } : undefined,
   )
@@ -120,7 +120,7 @@ export function Funds() {
   }
 
 
-  // A form with several fields opens beside the page, the funds behind it (D-617, M64 F3):
+  // A form with several fields opens beside the page, the funds behind it (D-617):
   // saving or leaving closes the panel on the screen it was opened from.
   const readingOwner = editingSnapshot === undefined ? undefined : entries.find((entry) => entry.fund.id === editingSnapshot.snapshot.fundAccountId)
   const form =
@@ -356,7 +356,7 @@ export function Funds() {
                 ? t(countKey('wealth.funds.sentenceNone', totals.funds), { count: totals.funds })
                 : t(countKey('wealth.funds.sentence', read), { count: read, total: wholeMoney(totals.total), fees: wholeMoney(yearly) })}
             </p>
-            {/* No reading anywhere is not a balance of zero (docs/f13). */}
+            {/* No reading anywhere is not a balance of zero (docs/packs/ledger/f13). */}
             <HeadlineFigure
               size="display"
               label={t('wealth.funds.figure')}

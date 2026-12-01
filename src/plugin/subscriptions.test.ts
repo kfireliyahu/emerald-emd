@@ -15,8 +15,8 @@ import { watchDocument, watchedDocumentCount } from './watch.ts'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A subscription is proved against a real directory and another process**
- * (M44 U2): the save that matters is somebody else's, made the way every
+ * **A subscription is proved against a real directory and another process**:
+ * the save that matters is somebody else's, made the way every
  * writer here makes one — a sibling written, then renamed over the document —
  * which is exactly the save a watch on the file itself goes deaf to (D-127).
  */

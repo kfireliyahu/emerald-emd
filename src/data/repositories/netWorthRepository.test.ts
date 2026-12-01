@@ -19,7 +19,7 @@ const ils = (minor: number) => ({ minor, currency: 'ILS' as const })
 const usd = (minor: number) => ({ minor, currency: 'USD' as const })
 
 /**
- * M30 F1: In the bank counted the money a goal holds at a broker, because a goal
+ * In the bank counted the money a goal holds at a broker, because a goal
  * fed by a holding there (D-357) is liquid goal money — and F10 added every
  * liquid goal holding to the statements. An account with holdings is not the bank.
  */
@@ -62,7 +62,7 @@ describe('goal money outside the bank', () => {
     addDeposit(db, { goalId: goal.id, holdingId: fund.id, date: localDate(2026, 5, 3), amount: ils(90_000), sourceKind: 'FROM_TRANSACTION' }, NOW)
 
     const read = netWorth(db, AS_OF, 'ILS')
-    // No bank account has a statement balance, so the 10,000 set aside is inside none (M36 U07).
+    // No bank account has a statement balance, so the 10,000 set aside is inside none.
     expect(read.inBank.minor).toBe(40_000)
     expect(read.held.minor).toBe(90_000)
   })
@@ -75,7 +75,7 @@ describe('goal money outside the bank', () => {
 })
 
 /**
- * M36 U07: the one net worth reads the funds and the debts as the document
+ * the one net worth reads the funds and the debts as the document
  * declares them — a fund's latest `balance`, a debt's `outstanding` — and names
  * what it cannot sum.
  */

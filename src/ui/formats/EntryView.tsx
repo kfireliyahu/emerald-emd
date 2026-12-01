@@ -34,10 +34,9 @@ interface EntryPager {
 }
 
 /**
- * **One entry, the one view of a row** — M35 U2, D-401, direction A of the
- * approved mockup (`docs/mockups/m35/entry.html`). It was `RowEditor` (M20 U1,
- * D-227), then a page of headings over inputs (M26 U6, D-294) beside a
- * read-only page of links (M27 U4, D-302); those were two views of one row,
+ * **One entry, the one view of a row** — D-401, direction A of the
+ * approved mockup (`docs/mockups/m35/entry.html`). It was the row editor (D-227), then a page of headings over inputs (D-294) beside a
+ * read-only page of links (D-302); those were two views of one row,
  * each with half of it, and this is both.
  *
  * **The page's shape is the format's** (`entryLayout`): the title, then the
@@ -120,9 +119,9 @@ export function EntryView({
   places: ReadonlyMap<string, number>
   /** The columns the view puts in the header line beyond their type's. */
   headers: ReadonlySet<string>
-  /** The columns this entry view keeps off the page (M53 U2) — never the title or a required one. */
+  /** The columns this entry view keeps off the page — never the title or a required one. */
   hidden: ReadonlySet<string>
-  /** The columns a new entry asks for beside the required ones (M53 U2; U3 reads it). */
+  /** The columns a new entry asks for beside the required ones (U3 reads it). */
   asked: ReadonlySet<string>
   /** The text columns that read as markdown by default (`readsAsMarkdown`). */
   long: ReadonlySet<string>
@@ -135,7 +134,7 @@ export function EntryView({
   /** Today, `YYYY-MM-DD`, for a day said against it. */
   today: string
   /**
-   * Why the draft is not yet a row (M55 U5, D-545): every problem at once,
+   * Why the draft is not yet a row (D-545): every problem at once,
    * each at its field — or about the row, when it names none — said on a new
    * entry once Add is pressed.
    */
@@ -160,14 +159,14 @@ export function EntryView({
   locked: string | undefined
   pager: EntryPager | undefined
   /**
-   * The format's list beside the entry (M37 U2b, D-475): whether the viewer
+   * The format's list beside the entry (D-475): whether the viewer
    * hid it, and the bar's button that does. Shown, it holds the count, and the
    * pager goes from the bar — unless the window is too narrow to show it.
    */
   list?: { readonly hidden: boolean; readonly onToggle: () => void } | undefined
   /** When this visit last wrote, as `09:41`. */
   written: string | undefined
-  /** *Deleted · Undo* for the entry just deleted from here (M64 U13, D-625), or nothing. */
+  /** *Deleted · Undo* for the entry just deleted from here (D-625), or nothing. */
   deleted?: ReactNode
   /** Delete, naming the entry: `Delete Book Nook`. */
   deleteLabel?: string | undefined
@@ -186,11 +185,11 @@ export function EntryView({
   /** Have a new entry ask for a column, or not. */
   onAsk: (column: string, asked: boolean) => void
   onBack: () => void
-  /** What the back link says: the view the entry was opened from — `List`, `Board` — or the format's title for its table (M53 U5). */
+  /** What the back link says: the view the entry was opened from — `List`, `Board` — or the format's title for its table. */
   backLabel?: string | undefined
   onAdd: () => void
   /**
-   * Delete this entry at once (M64 U13, D-625, after D-617) — the next one opens
+   * Delete this entry at once (D-625, after D-617) — the next one opens
    * and the bar says *Deleted · Undo* — or the refusal, said at the button.
    */
   onDelete: (() => DeleteRefusal | undefined) | undefined
@@ -198,7 +197,7 @@ export function EntryView({
   onOpen: (format: string, id: string) => void
 }) {
   const t = useT()
-  // The Fields list (M53 U2): this view's order, what it shows, and what a new
+  // The Fields list: this view's order, what it shows, and what a new
   // entry asks for — where the Arrange mode was.
   const [fieldsOpen, setFieldsOpen] = useState(false)
   // "N hidden" pressed: the hidden fields drawn in place, dimmed, until the
@@ -213,7 +212,7 @@ export function EntryView({
   // a hand-edited `hidden` on one is read as nothing.
   const hideable = (column: ColumnDeclaration): boolean => column.required !== true && column !== layout.title
   const isHidden = (column: ColumnDeclaration): boolean => hidden.has(column.name) && hideable(column)
-  // **The fields opened from the Empty line, or being typed in** (M53 U3): drawn
+  // **The fields opened from the Empty line, or being typed in**: drawn
   // until they are left empty, when they fold back into the line.
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
   // The field just opened from the Empty line — or a new entry's title — focused once it is drawn.
@@ -228,7 +227,7 @@ export function EntryView({
   useLayoutEffect(() => {
     if (focusing === undefined) return
     setFocusing(undefined)
-    // The first field a problem is said at, in the page's order (M55 U5).
+    // The first field a problem is said at, in the page's order.
     const at = page.current?.querySelector(focusing === FIRST_PROBLEM ? '.fc-problem' : `[data-field="${CSS.escape(focusing)}"]`)
     const control = at?.querySelector<HTMLElement>('input, textarea, select, button:not([data-more]), [tabindex="0"]')
     if (control === null || control === undefined) return
@@ -332,7 +331,7 @@ export function EntryView({
       }),
   )
 
-  // **What is wrong, at its field** (M55 U5, D-545): what a field left was
+  // **What is wrong, at its field** (D-545): what a field left was
   // refused for, and — once Add is pressed on a new entry — every problem the
   // draft has, so a person puts them all right in one round.
   const shownProblems = fresh && tried ? problems : []
@@ -406,7 +405,7 @@ export function EntryView({
   const hasFigures = figures.length > 0 || workedOut.length > 0 || folded.length > 0 || verdicts.length > 0
   // **Add says what is missing only once it is pressed**, and Enter in a new
   // entry's title presses it — every problem at once, each at its field, and
-  // the first of them focused (M55 U5, D-545).
+  // the first of them focused (D-545).
   const add = (): void => {
     setTried(true)
     if (problems.length === 0) onAdd()
@@ -501,7 +500,7 @@ export function EntryView({
       <div ref={page} className="@container min-h-0 flex-1 overflow-auto">
         <div className="flex flex-col gap-7 px-6 pt-7 pb-16">
           <header className="flex flex-col gap-2.5 border-b border-hairline pb-5">
-            {/* No label naming the format: the bar's way back and the list beside already do (M64 U13). */}
+            {/* No label naming the format: the bar's way back and the list beside already do. */}
             {layout.title !== undefined && field(layout.title, 'title')}
             {header.length > 0 && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -548,9 +547,9 @@ export function EntryView({
               )}
               {texts.map((column) => field(column, 'text'))}
               {emptyLine && (
-                // **The Empty line** (M53 U3, U1's choice a): one line of names at
+                // **The Empty line** (U1's choice a): one line of names at
                 // the foot, after a hairline — each opens its field where it
-                // belongs, focused — and "N hidden" at its end (U2).
+                // belongs, focused — and "N hidden" at its end.
                 <div className="flex flex-wrap items-center gap-1 border-t border-hairline pt-3.5" aria-label={t('formats.entry.emptyLine')}>
                   {!readOnly && shown.empty.length > 0 && (
                     <>
@@ -585,7 +584,7 @@ export function EntryView({
                   )}
                 </div>
               )}
-              {/* **Add under the fields** (M64 F10, D-627): where the eye already is,
+              {/* **Add under the fields** (D-627): where the eye already is,
                   never a band at the foot of the window. */}
               {fresh && !readOnly && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -597,7 +596,7 @@ export function EntryView({
                   </Button>
                   {tried && problems.length > 0 && (
                     // The fields say their own; the foot counts them and says what is
-                    // about the row as a whole (M55 U5, D-545).
+                    // about the row as a whole (D-545).
                     <span className="text-caption text-negative" role="alert" data-tour="refusal">
                       {[
                         ...(fieldProblems === 0

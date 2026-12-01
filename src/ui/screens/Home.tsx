@@ -46,7 +46,7 @@ import { UNCATEGORIZED_OPTION } from '@/ui/transactions/FilterBar.tsx'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * **Home · Month** — the report (M64 U5, D-616; the direction D-614, the
+ * **Home · Month** — the report (D-616; the direction D-614, the
  * language D-615). One question: *what happened to my money this month?*
  *
  * **It answers first, in words**: the month said as one sentence, then left
@@ -106,7 +106,7 @@ export function Home() {
     const budgets = categoryBudgets(db, asOf, currency, period)
     if (budgets.size === 0) return []
     const names = new Map(listCategories(db, { includeArchived: true }).map((one) => [one.id, one.path]))
-    // A budget on a category counts everything under it, as Plan's bucket does (M28 F29, D-348).
+    // A budget on a category counts everything under it, as Plan's bucket does (D-348).
     const observations = categoryObservations(db, period, { currency })
     const tree = categoryTree(db)
     return budgetLines(
@@ -116,7 +116,7 @@ export function Home() {
       currency,
     )
   }, [db, revision, period, report, currency])
-  // The rows went out counts, and no other (M30 F1): not a bank row that pays a card.
+  // The rows went out counts, and no other: not a bank row that pays a card.
   const largest = useMemo(
     () => (db === undefined || period === undefined ? [] : largestCharges(db, period, 5, { currency })),
     [db, revision, period, currency],
@@ -173,7 +173,7 @@ export function Home() {
           onDo: () => (item.kind === 'UNCATEGORIZED' ? void navigate(item.to) : open({ kind: 'waiting', item: item.kind })),
         }))}
       />
-      {/* Getting started is the guide's line (M28 U9, D-330), in the same strip. */}
+      {/* Getting started is the guide's line (D-330), in the same strip. */}
       <GuideLine />
     </>
   )
@@ -198,7 +198,7 @@ export function Home() {
             />
           )}
         </div>
-        {/* One door per kind, never one that looks like the other (M64 F16, D-636): the month is
+        {/* One door per kind, never one that looks like the other (D-636): the month is
             made of both. Drop a file anywhere and it is read as what it is (the window's drop). */}
         <span className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" icon={READ_GLYPH.paychecks} onClick={slips.open} title={t('home.month.readPaychecksTitle')}>
@@ -225,7 +225,7 @@ export function Home() {
         </div>
       )}
 
-      {/* Before anything is read: one sentence, the strip, and Read files above (M59 U6, D-582). */}
+      {/* Before anything is read: one sentence, the strip, and Read files above (D-582). */}
       {summary.isEmpty || period === undefined || report === undefined || shown === undefined ? (
         <>
           <EmptyState say={t('home.month.empty')} />

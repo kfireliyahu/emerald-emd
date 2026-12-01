@@ -1,10 +1,10 @@
 /**
- * **What a session has already been told** (M51 U6).
+ * **What a session has already been told**.
  *
  * The `UserPromptSubmit` hook printed every inbox row in state `new` before
  * every prompt, so one untriaged row entered one conversation four times, and
  * every later turn re-read every copy — the turns-times-context bill the usage
- * study measured (M47). The hook's input carries the session's id, so the hook
+ * study measured. The hook's input carries the session's id, so the hook
  * remembers, per session, which rows it printed in full and the last count it
  * said, in `<document>.told`: a small file beside the writers' lock, and
  * **never in the document**, which holds what the project knows and not what a

@@ -81,7 +81,7 @@ export function ReadStatements() {
   const picker = useFilePicker(readFiles)
   const t = useT()
 
-  // In the batch's order, each sheet against the ones before it (M28 F15): an
+  // In the batch's order, each sheet against the ones before it: an
   // account a file above is about to make is where a file below can land, and
   // its rows are rows a file below already has.
   const verdicts = useMemo((): ReadonlyMap<string, SheetVerdict> => {
@@ -90,7 +90,7 @@ export function ReadStatements() {
   }, [db, revision, batch.files, batch.ticks, batch.forced])
 
   // A file holding two cards or more says so on its first row, before anything
-  // is written: `2 cards: ••1234 · 41 rows, ••5678 · 17 rows` (M59 U2, D-578).
+  // is written: `2 cards: ••1234 · 41 rows, ••5678 · 17 rows` (D-578).
   const cardLines = useMemo((): ReadonlyMap<string, React.ReactNode> => {
     const byFile = new Map<string, { first: string; sheets: StatementSheet[] }>()
     for (const file of batch.files) {
@@ -314,7 +314,7 @@ export function ReadStatements() {
                   ? t('reading.files.noneTicked')
                   : t(countKey('reading.files.ticked', toWrite.length), { count: toWrite.length })}
               </span>
-              {/* Filled only when it writes something (*One primary action per screen*, M54 F13). */}
+              {/* Filled only when it writes something (*One primary action per screen*). */}
               <Button
                 variant={reading === 0 && toWrite.length > 0 ? 'primary' : 'secondary'}
                 size="sm"
@@ -508,11 +508,11 @@ function FileRow({
       if (verdict.state === 'same') chip = <span className="fc-state">{t('reading.chip.same')}</span>
       else if (verdict.state === 'elsewhere' && verdict.elsewhere !== undefined) {
         // The same bank read by a second reader, about to become a second
-        // account (M28 F11): say where its rows already are, and offer that first.
+        // account: say where its rows already are, and offer that first.
         chip = <Tone tone="warn">{t('reading.chip.elsewhere')}</Tone>
         figure =
           verdict.elsewhere.accountId === undefined && verdict.elsewhere.madeBy !== undefined ? (
-            // An account a file above is about to make (M28 F15): its rows are
+            // An account a file above is about to make: its rows are
             // not written yet, so they are *in that file*, not in the account.
             <Phrase text={t('reading.row.alsoIn')} parts={{
               rows: verdict.elsewhere.rows,
@@ -556,7 +556,7 @@ function FileRow({
 
   // A file written anyway is ticked, and can be unticked like any other.
   const tickable = file.kind === 'sheet' && verdict !== undefined && (verdict.state === 'ok' || ticked)
-  // Every row comes out before Write, whatever it came to (M28 F12): its ×, or
+  // Every row comes out before Write, whatever it came to: its ×, or
   // Delete with the row focused.
   const removable = removableRow(onRemove)
   return (
@@ -633,7 +633,7 @@ function Tone({ tone, children }: { tone: 'positive' | 'negative' | 'warn'; chil
 function describe(t: Translate, verdict: SheetVerdict): string {
   if (verdict.parsed === 0) return t('reading.verdict.none')
   if (verdict.state === 'same') return t('reading.verdict.same', { count: verdict.parsed })
-  // A row skipped from this read in the mapper is said here too (M55 U9, D-540).
+  // A row skipped from this read in the mapper is said here too (D-540).
   const skipped = verdict.rows.filter((row) => row.outcome.kind === 'skipped' && row.outcome.reason === LEFT_OUT).length
   const counts =
     (verdict.duplicates === 0

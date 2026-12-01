@@ -6,10 +6,10 @@ import { DISPLAYS } from '@/ui/charts/kit.ts'
 import { SPECIMENS } from './specimens.tsx'
 
 /**
- * **The specimen page** (M64 U16, D-611): `#/specimen`, one place where every
+ * **The specimen page** (D-611): `#/specimen`, one place where every
  * component and every way of showing data is seen in every state, light and
- * dark side by side — so the redesign (M64) judges the look on one page rather
- * than on twenty screens, and the contact sheet (U2) has one picture of it.
+ * dark side by side — so the redesign judges the look on one page rather
+ * than on twenty screens, and the contact sheet has one picture of it.
  *
  * **U16 built the frame; U4 filled it** (`specimens.tsx`, D-615). A specimen is a name, a line on what it is for, and its
  * states; each state is drawn twice, in a `.fc-theme-light` pane and a

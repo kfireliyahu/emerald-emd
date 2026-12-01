@@ -1,5 +1,5 @@
 /**
- * **Many files read in one call** — M34 U2, D-395.
+ * **Many files read in one call** — D-395.
  *
  * The done-test, against `fixtures/synthetic/linked/`: three CSVs — the
  * ingredients, the recipes, and the lines that name one of each — read in one
@@ -82,7 +82,7 @@ async function kitchen(): Promise<{ path: string; directory: string }> {
   return { path, directory }
 }
 
-/** The mapping a person confirmed — the same as the guess since a link is guessed by its header (M34 U7). */
+/** The mapping a person confirmed — the same as the guess since a link is guessed by its header. */
 const LINE_COLUMNS = { 0: 'recipe', 1: 'ingredient', 2: 'grams' }
 
 /** Children first, so the order the links need is the tool's to find. */

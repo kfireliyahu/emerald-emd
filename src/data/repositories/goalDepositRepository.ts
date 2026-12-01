@@ -18,12 +18,12 @@ import { findHolding } from './holdingRepository.ts'
 import { listHoldingReadings } from './holdingReadingRepository.ts'
 
 /**
- * **A goal is fed by one source, and only one** (M28 U8, D-324; M30 U4, D-357).
+ * **A goal is fed by one source, and only one** (D-324, D-357).
  *
  * - **A Money moved category**: a transaction filed under it is a
  *   `FROM_TRANSACTION` deposit — the bank's side of money that left for the goal.
  * - **Its holding's own rows**: every row that names the goal's default holding
- *   — a buy or a sale inside an account with holdings (M30 U2) — is one.
+ *   — a buy or a sale inside an account with holdings — is one.
  *   The transfer that brought the cash to that account feeds nothing: it is the
  *   same money, and the buys are where it became the goal's.
  *
@@ -31,7 +31,7 @@ import { listHoldingReadings } from './holdingReadingRepository.ts'
  * into one goal at most: a category feed reads no held row (D-355), and a
  * holding feed reads nothing else.
  *
- * **Filing is the only step, and nothing is stored** (M36 U05, D-381). What a
+ * **Filing is the only step, and nothing is stored** (D-381). What a
  * feed brings — a row filed under the category, a buy, a transfer, a payslip's
  * line, a reading's growth — is worked out on read by `fedDeposits`, and
  * `listDeposits` hands it out beside what a person typed. A row re-filed
@@ -87,7 +87,7 @@ export function goalDepositCategories(db: Database): ReadonlyMap<string, string>
 }
 
 /**
- * Goal id to the account whose confirmed transfers feed it (M30 F4): the account whose own
+ * Goal id to the account whose confirmed transfers feed it: the account whose own
  * Cash is the goal's default holding. One goal per account: should two ever say so (a
  * hand-edited file — the write refuses it), the first by id is fed, so a transfer is still
  * never counted twice. Only a bank or cash account's (D-355: a broker's cash is no feed).
@@ -113,7 +113,7 @@ export function goalTransferFeeds(db: Database): ReadonlyMap<string, string> {
 }
 
 /**
- * Goal id to the holding whose rows feed it (M30 U4). One goal per holding: should two
+ * Goal id to the holding whose rows feed it. One goal per holding: should two
  * ever say so (a hand-edited file — the write refuses it), the first by id is fed and the
  * second is not, so a row is still never counted twice.
  */
@@ -133,8 +133,8 @@ export function goalHoldingFeeds(db: Database): ReadonlyMap<string, string> {
 }
 
 /**
- * **Which goals real money already feeds**, and what feeds each — the one "has a feed" check
- * (M28 F27). A goal in this map takes no deposit from a plan: its month's money arrives through
+ * **Which goals real money already feeds**, and what feeds each — the one "has a feed" check.
+ * A goal in this map takes no deposit from a plan: its month's money arrives through
  * the feed, and a planned deposit beside it would count the same money twice.
  */
 export function goalFeeds(db: Database): ReadonlyMap<string, GoalFeed> {
@@ -215,7 +215,7 @@ export function holdingFeedProblem(db: Database, goal: SavingGoal): Error | unde
 }
 
 /**
- * Why a goal cannot be fed by the transfers into its account (M30 F4); undefined when it can.
+ * Why a goal cannot be fed by the transfers into its account; undefined when it can.
  * Its money has to be a bank or cash account's own Cash (D-362) — a broker's cash is no feed
  * (D-355), since the buys there are its holdings' — and one goal per account.
  */
@@ -307,7 +307,7 @@ function rowsOf(db: Database, feed: GoalFeed, claimed: ReadonlySet<string>): rea
 }
 
 /**
- * **The transfers a goal reads** (M30 F4): every confirmed pair (D-356) with an end on the
+ * **The transfers a goal reads**: every confirmed pair (D-356) with an end on the
  * goal's account — arriving there is a deposit, leaving it a withdrawal — dated after the
  * latest *Was already there* the goal holds there, since that figure already counts every
  * transfer before it. Turned around so `wantedDeposit` turns them back: what arrived is put in.
@@ -357,7 +357,7 @@ const FED_PREFIX = 'fed:'
 
 /**
  * **The deposits a build before M36 U05 stored for a feed, removed** (D-381):
- * the rows `syncGoalFeeds` and `syncPayrollDeposits` kept, which `fedDeposits`
+ * the rows the goal-feed and payroll syncs kept, which `fedDeposits`
  * works out on read now and which would otherwise count twice. Nothing a person
  * typed is touched — a growth row typed by hand has no reading's key. Run on
  * every open (`bringUpToDate`); a document that has none changes nothing.
@@ -374,8 +374,8 @@ export function dropStoredFeeds(db: Database): number {
 }
 
 /**
- * **Every deposit a feed brings, worked out on read** (M36 U05, D-381) — what
- * `syncGoalFeeds` and `syncPayrollDeposits` stored after every write until then:
+ * **Every deposit a feed brings, worked out on read** (D-381) — what
+ * what the goal-feed and payroll syncs stored after every write until then:
  *
  * - **a goal's one feed** — the rows filed under its category, the rows naming
  *   its holding, the confirmed transfers into its account — one `FROM_TRANSACTION`
@@ -456,7 +456,7 @@ export function fedDeposits(db: Database): readonly SavingDeposit[] {
 }
 
 /**
- * **Growth is a reading less what went in by its day** (M30 U5, D-358): one per
+ * **Growth is a reading less what went in by its day** (D-358): one per
  * reading of the holding a goal is fed by. What went in is the goal's deposits
  * there — what a person typed and what the feeds bring — and the currency is the
  * one they are in, else the latest reading's: a goal is one currency (D-003).
@@ -505,7 +505,7 @@ export interface HoldingPutIn {
   readonly putIn: Money
   /**
    * The latest reading that printed a cost, and what the rows put in by its day — the
-   * figure the check compares (M30 U5). Absent until a reading prints a cost.
+   * figure the check compares. Absent until a reading prints a cost.
    */
   readonly reading?: { readonly asOf: string; readonly rows: number; readonly putIn: Money }
   readonly check: CostBasisCheck

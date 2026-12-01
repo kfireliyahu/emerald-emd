@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Plan's words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2). */
+/** **Plan's words, in Hebrew** (D-590), from the glossary. */
 export const plan: Translation<'plan'> = {
   bar: {
     nothing: 'עוד אין מה לחלק',

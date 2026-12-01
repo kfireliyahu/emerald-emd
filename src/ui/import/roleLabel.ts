@@ -6,7 +6,7 @@ import { useT } from '@/i18n/current.ts'
 import { reading } from '@/i18n/en/reading.ts'
 
 /**
- * What each role is called on screen. The identifiers are for code; docs/f01
+ * What each role is called on screen. The identifiers are for code; docs/packs/ledger/f01
  * calls these "charge date", "original amount", "provider category", and so
  * should anything the user reads.
  *
@@ -19,7 +19,7 @@ import { reading } from '@/i18n/en/reading.ts'
 const ROLE_LABEL: Readonly<Record<ColumnRole, string>> = reading.roles
 
 /**
- * The roles' labels in the language now (M60 U4, D-589): the catalogue's
+ * The roles' labels in the language now (D-589): the catalogue's
  * `reading.roles`, which `ROLE_LABEL` is the English of.
  */
 export function useRoleLabels(): Readonly<Record<ColumnRole, string>> {

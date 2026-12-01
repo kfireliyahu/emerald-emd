@@ -1,5 +1,5 @@
 /**
- * **How the app is laid out inside the frame** (M33 U3), from the frame's own
+ * **How the app is laid out inside the frame**, from the frame's own
  * width and the height left under the strip — kept out of `Frame.tsx` so a test
  * can hold it, and so the check lays the app out the way a visitor gets it.
  *
@@ -9,7 +9,7 @@
  * height follows the same scale, so the app always fills what the strip
  * leaves, whatever the embed's height.
  *
- * **Below it, a crop** (M33 F1, D-415): a movie — watched, never taken over
+ * **Below it, a crop** (D-415): a movie — watched, never taken over
  * (P6) — that no longer draws the whole app shrunk, which at 375 was a third of
  * its size and unreadable (2026-10-07). The app is still laid out
  * at desktop width and height, and the frame shows a window of it at
@@ -18,7 +18,7 @@
 
 /**
  * The narrowest the app is laid out at; narrower frames draw it scaled.
- * Measured (M33 F1): the receipt's sheet is 904 px of fixed columns — the row
+ * Measured: the receipt's sheet is 904 px of fixed columns — the row
  * number, the four the tour declares, `holds`, the row icons and the `+` — and
  * the app beside it is the **200 px** sidebar, expanded because the tour clicks
  * a format under Formats, plus the 10 px scrollbar of the screen. U3 had 960,
@@ -45,7 +45,7 @@ export const MOVIE_BELOW = 690
 export const BESIDE_WIDTH = 260
 
 /**
- * **The papers a tour shows beside the app** (M54 F12), as `scripts/make-demo-receipt.cjs`
+ * **The papers a tour shows beside the app**, as `scripts/make-demo-receipt.cjs`
  * draws them: what each shows, said for a screen reader, and its size in CSS
  * pixels, so the column keeps its height before the picture arrives. Each has
  * a `-dark` version, its own paper rather than an inversion, shown in dark.
@@ -124,7 +124,7 @@ interface Area {
 }
 
 /**
- * **Where a crop's window sits on the app** (M33 F1): its top-left corner, in
+ * **Where a crop's window sits on the app**: its top-left corner, in
  * the app's own pixels. The window is the viewport's size over `scale`; the box
  * the eye should be on is centred in it, or, when it is wider or taller than the
  * window (a whole sheet row), its start is kept in view a margin from the edge,
@@ -132,14 +132,14 @@ interface Area {
  * under what holds the window's right: `held` is viewport pixels there that
  * something covers (the paper's card), the box is placed in what is left, and
  * the app's right edge may come to the card's edge so a box at it is not under
- * the card (M33 F4). With no box it stays where it was.
+ * the card. With no box it stays where it was.
  *
- * **The ring wins** (M33 F4): `ring` is where the ring is going, and the window
+ * **The ring wins**: `ring` is where the ring is going, and the window
  * moves as little as it takes to hold it `RING_ROOM` inside its edge. An
  * outline was held while the ring went on to the next click — the ledger
  * tour's Write button, right of and under the panel it outlines — and a window
  * kept on the outline alone left the ring off the phone
- * (2026-10-07). A row that acts lets go of the outline now (M33 F6); the ring
+ * (2026-10-07). A row that acts lets go of the outline now; the ring
  * still wins wherever both are on screen.
  */
 export function cropAt(

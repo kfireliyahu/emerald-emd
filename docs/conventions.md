@@ -57,17 +57,13 @@ on-ramp, the demo, and the whole evidence base.
 finance code. Its notes describe a real, working, thirty-table application — they are accurate, and
 they are not the plan.
 
-**A code comment that cites `docs/fNN` or `docs/04-data-model.md` for a ledger table means
-`docs/packs/ledger/`.** Those citations were written before the pack existed and were left alone
-rather than rewritten across two hundred files; the note is here so nobody reads one as a missing
-file.
-
-**A code comment that cites `docs/conventions.md` for a rule** — *every import is idempotent*, *nothing is
-auto-accepted*, *routing is hash-based* — **means the `rule` rows** (D-435): the lists moved out of
-this note and the comments were left alone, for the same reason. **One that cites `docs/11` for a
-rule means the `scope: ui` rows** (D-437). **One that cites `docs/05` means
-[`packs/ledger/05`](./packs/ledger/05-domain-rules-and-calculations.md), and one that cites
-`docs/07-roadmap.md` or `docs/review.md` means the `milestone` and `review_entry` rows** (D-438).
+**A code comment that cites `docs/04-data-model.md` for a ledger table means
+[`packs/ledger/04`](./packs/ledger/04-data-model.md)**, written before the pack existed.
+**One that cites `docs/conventions.md` for a rule** — *every import is idempotent*, *nothing is
+auto-accepted*, *routing is hash-based* — **means the `rule` rows** (D-435), and **one that cites
+`docs/11` for a rule means the `scope: ui` rows** (D-437): the lists moved out of the notes and the
+comments were left alone. Any other path or backticked name a comment gives must exist:
+`npm run docs:check` fails on one that does not (D-668).
 
 ## The rules
 

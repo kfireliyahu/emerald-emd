@@ -1,7 +1,7 @@
 /**
  * A repository's cells: a stored value read defensively — JSON text in a
  * column, or a number that should be whole — and the few helpers every
- * repository decoding its rows wrote out again (M67 U8, DUP-11).
+ * repository decoding its rows wrote out again (DUP-11).
  *
  * The document is a real SQLite database a person can edit in any tool, so a
  * value may be anything. Every reader here answers with the empty shape — no

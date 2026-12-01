@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 /**
  * The plugin's own SessionStart hook, run as a host runs it: a second emerald
  * server registered beside the plugin's is said once, with how to remove it,
- * and nothing is written (M58 U2, D-569, D-571).
+ * and nothing is written (D-569, D-571).
  */
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'no-server.mjs')
 

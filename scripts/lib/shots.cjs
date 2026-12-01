@@ -1,5 +1,5 @@
 /**
- * **What the demo's picture-takers share** (M67 U8, DUP-21): a server for the
+ * **What the demo's picture-takers share** (DUP-21): a server for the
  * built demo folder on a loopback port. `make-demo-poster.cjs` and
  * `make-demo-shots.cjs` each wrote it out.
  */

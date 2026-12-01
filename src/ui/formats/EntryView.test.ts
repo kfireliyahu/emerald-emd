@@ -9,8 +9,7 @@ import { EntryView } from './EntryView.tsx'
 
 /**
  * **A filled entry shows what it holds, and a new one asks for what is
- * needed** — M53 U3, D-518, U1's approved mockup (`docs/mockups/m53-u1/tasks.html`,
- * choice 1 as A). The page is rendered as markup and read for what it draws: the
+ * needed** (D-518). The page is rendered as markup and read for what it draws: the
  * fields (`data-field`), the Empty line's names, and the words around them.
  */
 

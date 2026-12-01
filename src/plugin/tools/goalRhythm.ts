@@ -1,6 +1,6 @@
 /**
  * `pause_goals`, `settle_set_aside` and `suggest_goal_amounts` — the three writes
- * Goals makes beyond a typed amount (M28 U8, S7, S5, S3), each with its dry run.
+ * Goals makes beyond a typed amount (S7, S5, S3), each with its dry run.
  *
  * Each names one thing and refuses what the screen refuses: a goal is paused for
  * a number of months and never deleted, a set-aside amount is said to be still
@@ -262,7 +262,7 @@ export const settleSetAsideTool: PluginTool = {
   }),
 }
 
-// --- close_goals (M64 F72) -----------------------------------------------------
+// --- close_goals -----------------------------------------------------
 
 interface ClosePlan {
   readonly goalId: string | undefined
@@ -443,7 +443,7 @@ interface AmountPlan {
 }
 
 /**
- * What Goals' and Debts' amount field does (M28 F10): set the Plan bucket that points at a goal,
+ * What Goals' and Debts' amount field does: set the Plan bucket that points at a goal,
  * or a debt's extra, taking the difference from Plan's *Everything else*. A thing with no bucket
  * gets one ahead of *What's left*. The screen and this tool write through `setBucketMonthly`.
  */

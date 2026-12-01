@@ -13,7 +13,7 @@ import { PAYMENT_SOURCE_LABEL } from './labels.ts'
 /**
  * What the app found and has not been told it got right.
  *
- * docs/06's rule for everything inferred: a confirmation queue with the same
+ * docs/packs/ledger/06's rule for everything inferred: a confirmation queue with the same
  * accept / edit / dismiss shape as the import review and the fixed-expense
  * candidates. Three lists rather than one, because they are three different
  * questions and only the first has an obvious answer:
@@ -92,7 +92,7 @@ export function PaymentReview({
                 onDismiss(item)
                 // The offer to narrow the pattern only makes sense for the
                 // mechanism a pattern belongs to, and only right after a
-                // dismissal — docs/f08 asks for it there and nowhere else.
+                // dismissal — docs/packs/ledger/f08 asks for it there and nowhere else.
                 if (item.debt.tracking.kind === 'MERCHANT_PATTERN') setDismissed(item.debt)
               }}
             />
@@ -235,7 +235,7 @@ function describeProvenance(provenance: PaymentProvenance): string {
   }
 }
 
-/** One found payment, with Yes, Edit and Not a payment — here and in Home's waiting list (M31 U1). */
+/** One found payment, with Yes, Edit and Not a payment — here and in Home's waiting list. */
 export function PaymentLine({
   item,
   onConfirm,

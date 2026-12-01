@@ -1,5 +1,5 @@
 /**
- * **A format being edited** — M19 U2a, D-219.
+ * **A format being edited** — D-219.
  *
  * ## Why this file exists at all
  *
@@ -62,17 +62,17 @@ export interface ColumnDraft {
   /** The format a `link` points at, as picked. Empty for every other type. */
   readonly target: string
   readonly unit: string
-  /** The other half of a ratio — this column is `unit` per `per` (U4c, D-225). */
+  /** The other half of a ratio — this column is `unit` per `per` (D-225). */
   readonly per: string
   readonly required: boolean
   /**
-   * Carried rather than edited (M24 U4, D-255): the form has no control for it
+   * Carried rather than edited (D-255): the form has no control for it
    * until M26, and a draft that dropped it would make saving an unrelated edit
    * quietly take a declared constraint away.
    */
   readonly unique: boolean
   /**
-   * The places a `decimal` keeps, as typed (M24 U6, D-257). **No control draws
+   * The places a `decimal` keeps, as typed (D-257). **No control draws
    * it until M26**: a column re-typed to decimal on screen takes 2, and one
    * declared by a tool keeps the scale it was given through any edit here.
    */
@@ -83,7 +83,7 @@ export interface ColumnDraft {
   readonly maximum: string
   readonly note: string
   /**
-   * How a `link` is filled while it is empty (M29 F8, D-350) — set on the
+   * How a `link` is filled while it is empty (D-350) — set on the
    * Connections panel and carried through every edit here, so saving an
    * unrelated change does not quietly take it away. Optional so a draft
    * written before it needs none.
@@ -92,7 +92,7 @@ export interface ColumnDraft {
 }
 
 /**
- * One identity, as typed (U3, D-222).
+ * One identity, as typed (D-222).
  *
  * The tolerance is two fields rather than one because it is two questions —
  * how far apart, and whether that is an amount or a percentage — and a single
@@ -116,7 +116,7 @@ export interface IdentityDraft {
 }
 
 /**
- * One aggregate, as typed (U4b, D-224).
+ * One aggregate, as typed (D-224).
  *
  * `over` is two fields rather than the artefact's one `recipe_line.recipe`,
  * because in a form they are two choices and the second depends on the first —
@@ -128,13 +128,13 @@ interface AggregateDraft {
   readonly name: string
   readonly kind: AggregateKind
   readonly overFormat: string
-  /** Its link pointing back here — empty for every row of it (M34 U4, D-397). */
+  /** Its link pointing back here — empty for every row of it (D-397). */
   readonly overColumn: string
   readonly expression: string
   readonly unit: string
   readonly note: string
   /**
-   * The filter (M24 U8, D-260), **carried and not shown** — as the row
+   * The filter (D-260), **carried and not shown** — as the row
    * constraints are. No screen says `where` before M26, and a form that
    * dropped what it could not show would widen a figure on the next save.
    */
@@ -149,7 +149,7 @@ interface AggregateDraft {
 
 /** One format, as typed. */
 /**
- * A derived column being written (M29 U3b, D-334) — a name and what it works
+ * A derived column being written (D-334) — a name and what it works
  * out, declared from a column's header in the same panel as a stored one.
  */
 export interface DerivedDraft {
@@ -169,7 +169,7 @@ export interface FormatDraft {
   /** Columns worked out rather than typed (D-334). Optional: most drafts have none. */
   readonly derived?: readonly DerivedDraft[]
   /**
-   * The row constraints (M24 U7, D-259), **carried and not shown** — the form
+   * The row constraints (D-259), **carried and not shown** — the form
    * has no control for one until M26, so an edit made on screen keeps them as
    * they were, and one that renames a column they name is refused at the
    * format rather than quietly dropping the rule.
@@ -309,7 +309,7 @@ export function draftOf(format: Format): FormatDraft {
       name: each.name,
       kind: each.kind,
       overFormat: each.over.format,
-      // Empty for every row of the source (M34 U4, D-397).
+      // Empty for every row of the source (D-397).
       overColumn: each.over.column ?? '',
       expression: each.expression,
       unit: each.unit ?? '',
@@ -372,7 +372,7 @@ export function declarationOf(draft: FormatDraft): FormatDeclaration {
             note: each.note,
           })),
         }),
-    // **A draft with no identity says nothing has to add up** (M29 F4, D-345).
+    // **A draft with no identity says nothing has to add up** (D-345).
     // The editor asked for it out loud — a *Nothing does* button — and the
     // verdict was *"why do we need the nothing does add up button?
     // just let the user continue"*. Pressing Create or Save on a format with
@@ -387,7 +387,7 @@ function aggregateOf(draft: AggregateDraft): AggregateDeclaration {
   return aggregate(
     draft.name.trim(),
     draft.kind,
-    // An empty column is every row of the source (M34 U4, D-397) — chosen as
+    // An empty column is every row of the source (D-397) — chosen as
     // such on Connections, the one place a total is made on a screen.
     draft.overColumn.trim() === ''
       ? { format: draft.overFormat.trim() }
@@ -478,7 +478,7 @@ export function retype(draft: ColumnDraft, type: ColumnType): ColumnDraft {
     minimum: acceptsBounds(type) ? draft.minimum : '',
     maximum: acceptsBounds(type) ? draft.maximum : '',
     target: isLinkType(type) ? draft.target : '',
-    // A list cannot be required (M27 U2, D-300; M34 U5, D-398).
+    // A list cannot be required (D-300, D-398).
     required: isListType(type) ? false : draft.required,
     unique: UNIQUE_TYPES.has(type) ? draft.unique : false,
     scale: type === 'decimal' ? (draft.scale === '' ? DEFAULT_SCALE : draft.scale) : '',
@@ -518,7 +518,7 @@ export function acceptsUnit(type: ColumnType): boolean {
 
 /**
  * Whether this type can be *one unit per another* — a density, what one of them
- * weighs (U4c, D-225).
+ * weighs (D-225).
  *
  * A ratio is a plain number, so it is the two types that hold one. The control
  * is only on the screen for those, which is the same rule bounds and members
@@ -603,7 +603,7 @@ export function draftProblems(
 }
 
 /**
- * **What a change to one format breaks in the others** (M26 U3).
+ * **What a change to one format breaks in the others**.
  *
  * A column renamed, retyped or removed may be one another format reads —
  * `ingredient.kcal` in an identity, a total folded over it — and the edit is
@@ -639,7 +639,7 @@ function neighbourProblems(
 
 /**
  * The columns a draft renamed, **new name to old** — what `adoptFormat` takes
- * so a column keeps its values under its new name (M26 U3).
+ * so a column keeps its values under its new name.
  *
  * `origin` is each column's name by the key `draftOf` gave it, taken when the
  * draft was opened. A key that was not there is a new column and a key that is
@@ -661,7 +661,7 @@ export function renamesOf(
 
 /**
  * The draft with what it says about a renamed column following the rename —
- * every identity's expression (M26 U3). A rename that left `grams` in an
+ * every identity's expression. A rename that left `grams` in an
  * identity would turn a rename into a refusal for a reason nobody typed.
  */
 export function followingRenames(
@@ -690,7 +690,7 @@ export function followingRenames(
 
 /**
  * `followingRenames` for a declaration rather than a draft — what a rename a
- * conversation asks for follows (M38 U6, D-412), so the two halves rewrite the
+ * conversation asks for follows (D-412), so the two halves rewrite the
  * same things: a link's `found_by` date, each identity, each derived column.
  */
 export function declarationFollowingRenames(
@@ -717,8 +717,7 @@ export function declarationFollowingRenames(
 
 /**
  * What changing `before` into `declaration` breaks in the other formats, each
- * sentence naming the one it breaks — the screen's check, for a conversation
- * (M38 U6, D-412).
+ * sentence naming the one it breaks — the screen's check, for a conversation (D-412).
  */
 export function neighbourBreaks(
   format: Format,
@@ -766,8 +765,7 @@ export function columnIsBlank(column: ColumnDraft): boolean {
 }
 
 /**
- * The draft without the columns nobody filled in — what Create declares
- * (M29 U1, D-331).
+ * The draft without the columns nobody filled in — what Create declares (D-331).
  *
  * Applied on the way to the document rather than as you type, so a column
  * you are halfway through is never taken away from under you. Moved here from
@@ -779,7 +777,7 @@ export function pruned(draft: FormatDraft): FormatDraft {
 }
 
 /**
- * **A column moved** — M29 U2, D-332. `key` lands just before the column whose
+ * **A column moved** — D-332. `key` lands just before the column whose
  * key is `before`, or last when `before` is `undefined` or names no column of
  * the draft. Moving a column onto itself, or to where it already is, hands
  * back the same draft, so a drop that changed nothing is not a change to save.
@@ -879,7 +877,7 @@ export function problemsOfIdentity(
   return problems.filter((each) => each.where.kind === 'IDENTITY' && each.where.key === key)
 }
 
-/** The problems belonging to one aggregate, in order (U4b). */
+/** The problems belonging to one aggregate, in order. */
 export function problemsOfAggregate(
   problems: readonly DraftProblem[],
   key: string,

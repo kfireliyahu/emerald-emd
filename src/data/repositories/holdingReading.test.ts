@@ -113,7 +113,7 @@ describe('a reading of what a holding is worth (M30 U5)', () => {
     // Other figures for a day that has a reading are refused by name, unless they correct it.
     const other = { ...june, value: ils(6_400_00) }
     expect(() => recordHoldingReading(db, other, {}, NOW)).toThrow(HoldingReadingError)
-    // …as a code and its parts the screen says, never decided by the English (M64 F48).
+    // …as a code and its parts the screen says, never decided by the English.
     try {
       recordHoldingReading(db, other, {}, NOW)
     } catch (error) {

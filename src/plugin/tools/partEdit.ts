@@ -1,5 +1,5 @@
 /**
- * **Part of a field** (M66 U1, D-660): what `update_format_rows` takes beside
+ * **Part of a field** (D-660): what `update_format_rows` takes beside
  * `values` when a session means to change part of a cell rather than all of it.
  *
  * - `append` — text added to the end of a text column, **joined by one new
@@ -261,8 +261,8 @@ function visible(value: string): string {
 }
 
 /**
- * **Where two values of a text column differ, shown the way a part edit is**
- * (M66 U4, D-663): the stretch that changed with 40 characters either side, so
+ * **Where two values of a text column differ, shown the way a part edit is** (D-663):
+ * the stretch that changed with 40 characters either side, so
  * a long note that gained a sentence reads as that sentence, not as the field twice.
  */
 export function differingPassage(was: string, is: string): { readonly was: string; readonly is: string } {

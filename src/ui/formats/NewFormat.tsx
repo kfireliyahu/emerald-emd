@@ -26,11 +26,11 @@ import { useT } from '@/i18n/current.ts'
 const NOTHING = new Map<string, never>()
 
 /**
- * **A new format is the editor on an empty one** — M29 U1, D-331.
+ * **A new format is the editor on an empty one** — D-331.
  *
  * From a new-user run: *"creating a format is the old view, edit is
  * much better, and can be used instead, i don't think two separate views are
- * needed."* So the walk (T1, D-237) and the blank sheet (M23 U2, D-248) went,
+ * needed."* So the walk (T1, D-237) and the blank sheet (D-248) went,
  * and this is the format's own screen before it has a table: its name where
  * the title sits, the sheet's headers with the `+` after the last one, what
  * has to add up as a band of its own, and `ShapePanel` underneath — open the
@@ -43,7 +43,7 @@ const NOTHING = new Map<string, never>()
  * The title can be Hebrew, and then no table name can be read off it; the
  * name is asked for beside it then and only then, as the walk did.
  *
- * **The name comes first, alone** (M29 F4, D-345). Asked: *"when creating
+ * **The name comes first, alone** (D-345). Asked: *"when creating
  * a format, first let the user fill the table name"* — the sheet, the band and
  * the panel all asked at once, and the panel took the cursor from the title.
  * So an unnamed format is one question until it has a name, and the columns
@@ -66,7 +66,7 @@ export function NewFormat({
   /** Every format already in the document. */
   others: readonly FormatDeclaration[]
   units: UnitTable
-  /** The document's currency, asked beside a money column (M29 F3, D-344). */
+  /** The document's currency, asked beside a money column (D-344). */
   currency?: DocumentCurrency | undefined
   /** The problems worth drawing — `creationOf`'s `shown`. */
   problems: readonly DraftProblem[]
@@ -124,7 +124,7 @@ export function NewFormat({
     if (name !== '' && ![...drawn.values()].includes(name)) drawn.set(each.key, name)
   }
   // And the other way, for the sheet's motion: a header being typed keeps its
-  // draft's key, so a keystroke moves nothing (M39 F1).
+  // draft's key, so a keystroke moves nothing.
   const columnKeys = new Map<string, string>([...drawn].map(([key, name]) => [name, key]))
   for (const each of draft.derived ?? []) {
     const name = each.name.trim()
@@ -182,7 +182,7 @@ export function NewFormat({
   )
 
   // Each step is keyed, so going on to the columns fades it in rather than
-  // swapping the same element's contents (M39 F1).
+  // swapping the same element's contents.
   if (naming) {
     return (
       <div key="naming" className="fc-view-enter flex h-full flex-col">
@@ -258,7 +258,7 @@ export function NewFormat({
           const key = draft.derived?.find((each) => each.name.trim() === name)?.key
           if (key !== undefined) onShape({ draft, focus: { kind: 'DERIVED', key } })
         }}
-        // A header moved (M29 U2, D-332): the panel stays on what it was open
+        // A header moved (D-332): the panel stays on what it was open
         // on, so the arrows keep the grip.
         onMove={(column, before) => {
           const keyOf = (name: string): string | undefined =>

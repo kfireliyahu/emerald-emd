@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { buildMenuTemplate } from '../../electron/menu.ts'
 
 /**
- * **Nothing is reachable only behind Alt** (M46 U1, D-458).
+ * **Nothing is reachable only behind Alt** (D-458).
  *
  * The shell's menu bar hides until Alt is pressed (`autoHideMenuBar`), and
  * Help › About could not be found because of it. The palette has a button
@@ -138,7 +138,7 @@ describe('every item in the shell menu is a palette command', () => {
   })
 
   /**
-   * **One name per command** (M54 F7, D-531): the palette row says what the
+   * **One name per command** (D-531): the palette row says what the
    * menu item says, word for word — not *New document* beside *New*.
    */
   it('calls each command what the menu calls it', () => {

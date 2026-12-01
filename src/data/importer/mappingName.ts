@@ -1,6 +1,6 @@
 /**
  * A default name for a mapping the user is about to save — "Cal – Visa 1234",
- * in the shape docs/f01-card-statement-import.md asks for.
+ * in the shape docs/packs/ledger/f01-card-statement-import.md asks for.
  *
  * A suggestion, nothing more: it lands in an editable field, and the user is
  * the one who knows what to call their own card. What it has to be is
@@ -90,7 +90,7 @@ export function defaultMappingName(input: MappingNameInput): string {
 
   // The footer too, for the provider only: one bank's report names itself
   // nowhere above its header and only in the address line under its rows. The
-  // card number is never looked for there (M28 F11).
+  // card number is never looked for there.
   const provider = firstMatch(PROVIDERS, text) ?? firstMatch(PROVIDERS, footerText(input.table))
   const brand = firstMatch(BRANDS, text) ?? 'Card'
   const last4 = input.cardLast4 ?? findLast4(text)
@@ -126,7 +126,7 @@ function firstMatch(tokens: readonly Token[], text: string): string | undefined 
 /**
  * The card number a line of text states — `כרטיס 1234`, `Visa ending 1234` —
  * the same reading the preamble gets. A card line between two sections of one
- * sheet is read with it (M59 U2, D-578).
+ * sheet is read with it (D-578).
  */
 export function statedLast4In(text: string): string | undefined {
   const clean = cleanText(text)
@@ -163,7 +163,7 @@ export function statedCardLast4(input: Omit<MappingNameInput, 'cardLast4'>): str
 
 /**
  * The file's name without what changes every month — its dates, a date range,
- * an export's running number (M28 F11). A reader named
+ * an export's running number. A reader named
  * `דוח תנועות בחשבון 01.01.26-01.03.26` named the bank account after one export,
  * and the next export's account after another.
  */

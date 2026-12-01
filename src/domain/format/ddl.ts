@@ -1,6 +1,5 @@
 /**
- * A declaration becomes SQL — real columns, real storage classes, real `CHECK`s
- * (M19 U1, D-214).
+ * A declaration becomes SQL — real columns, real storage classes, real `CHECK`s (D-214).
  *
  * **Every string this file produces is built from a validated declaration and
  * nothing else.** Names are matched against `NAME_PATTERN` before they get here
@@ -255,14 +254,14 @@ export function dropColumnSql(
  * on a table that already holds rows — it is not re-verified against them, which
  * is worth knowing and is exactly why the reconciler refuses a *type* change
  * rather than adding a constraint over data it never saw. What each type
- * compiles to is its own (`columnType.ts`, M67 U10).
+ * compiles to is its own (`columnType.ts`).
  */
 export function columnClauses(column: ColumnDeclaration): readonly string[] {
   return typeOf(column).clauses(column)
 }
 
 /**
- * The table a `links` column keeps its members in (M27 U2, D-300): one row per
+ * The table a `links` column keeps its members in (D-300): one row per
  * member, the row it belongs to, the row it names, and its place in the list.
  *
  * **A table and not a delimited cell**, for the two things a cell cannot do: a
@@ -278,7 +277,7 @@ export function createMemberTableSql(format: Format, column: ColumnDeclaration):
   const row = quoteIdentifier(MEMBER_COLUMNS.row)
   const member = quoteIdentifier(memberColumnOf(column))
   const position = quoteIdentifier(MEMBER_COLUMNS.position)
-  // **Several of a list** (M34 U5, D-398): the member is the word itself, and
+  // **Several of a list** (D-398): the member is the word itself, and
   // the `CHECK` names the list — so every member is checked by SQLite as an
   // enum's one value is, and never a word inside a delimited cell.
   if (column.type === 'enums') {
@@ -327,7 +326,7 @@ export function undecidable(filter: AggregateFilter): boolean {
 }
 
 /**
- * One filter as a condition on `sql`, the cell it reads (M36 U04, D-380).
+ * One filter as a condition on `sql`, the cell it reads (D-380).
  * `members` are the member literals or placeholders, already in SQL.
  *
  * `keepUndecided` is a rollup's: a row with nothing where D-260's `is` reads is
@@ -366,8 +365,8 @@ export function filterConditionSql(
 
 /**
  * A rollup's filters as one condition on a table aliased `alias`, members as
- * literals — **what a query outside the rollup reads to see the same rows**
- * (M36 U04): the ledger's statistics read `transaction.spending`'s, so which
+ * literals — **what a query outside the rollup reads to see the same rows**:
+ * the ledger's statistics read `transaction.spending`'s, so which
  * rows count is said once, in the declaration. A hop is a subquery on the
  * linked row's id rather than a join, so the condition drops into any `WHERE`.
  *

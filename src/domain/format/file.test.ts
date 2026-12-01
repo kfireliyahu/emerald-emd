@@ -7,7 +7,7 @@ import { fileNameOf, fileValueFor, fileWhere, parseFile, withFilesPlaced } from 
 import { coerceValue } from './row.ts'
 import { Format } from './format.ts'
 
-/** A file on this computer, in a cell — M37 U6. Every path here is made up. */
+/** A file on this computer, in a cell. Every path here is made up. */
 
 const SCAN: ColumnDeclaration = column('scan', 'file')
 

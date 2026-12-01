@@ -7,7 +7,7 @@ import { arrowStep, pageIsRtl } from '@/ui/direction.ts'
  * The app's context menu (D-173), as the Transactions and Categories screens
  * use it since M28 U6 (D-315).
  *
- * **The first one decided the pattern**, which docs/08 B9 flagged before there
+ * **The first one decided the pattern**, which docs/packs/ledger/08 B9 flagged before there
  * was one to decide, so the rules are here rather than in the screen that
  * happens to be first: it opens where you asked for it, Escape and a click
  * outside close it, the arrows walk it, and **there is a keyboard way to open
@@ -128,7 +128,7 @@ export function ContextMenu({
     }
   }
 
-  // The point is the menu's start edge: its left, or in right-to-left its right (M60 U5, D-590).
+  // The point is the menu's start edge: its left, or in right-to-left its right (D-590).
   const rtl = pageIsRtl()
   const left = rtl
     ? Math.max(0, Math.min(at.x, window.innerWidth) - menuWidth())

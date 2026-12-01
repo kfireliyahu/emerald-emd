@@ -10,7 +10,7 @@ export type DocumentWork = (database: Database, now: number) => void
 export type GuardedWrite = (work: DocumentWork) => boolean
 
 /**
- * **A write that says why it was refused** (M67 U7): the problem cleared, the
+ * **A write that says why it was refused**: the problem cleared, the
  * work run inside the document's `mutate`, and a refusal caught into words
  * rather than thrown at the screen — the closure thirteen screens and flows
  * each wrote out. A refusal is information, not a crash: it is how a person

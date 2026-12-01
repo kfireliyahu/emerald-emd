@@ -29,14 +29,14 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 export type { ShapeFocus } from '@/ui/formats/shape.ts'
 
 /**
- * **A format changed where its entries are** — M26 U3.
+ * **A format changed where its entries are**.
  *
  * Asked of the declaration panel: *"the declaration is what? what does it
  * do, why is it all over the place and why do we need it?"* — and then, on the
  * separate Edit screen the brief planned: *"won't the user edit directly on the
  * sheet? … perhaps no need for a separate edit."* So there is neither. A
- * column's header opens this beside the sheet on that column (M64 U13; a new format's editor still has it under); the `+` after
- * the last header opens it on a new one; the *Claims* band opens it on the claims (M29 U1, M33 U3a).
+ * column's header opens this beside the sheet on that column (a new format's editor still has it under); the `+` after
+ * the last header opens it on a new one; the *Claims* band opens it on the claims.
  *
  * **It writes nothing until Save, and says first what Save would do to the
  * entries already there** (D-140): the reconciler's plan, in sentences that
@@ -78,7 +78,7 @@ export function ShapePanel({
   /** Every other format — what a link may point at, and what an identity may reach. */
   others: readonly FormatDeclaration[]
   units: UnitTable
-  /** The document's currency, asked beside a money column (M29 F3, D-344). */
+  /** The document's currency, asked beside a money column (D-344). */
   currency?: DocumentCurrency | undefined
   /** How many entries the format holds now. */
   entries: number
@@ -91,18 +91,18 @@ export function ShapePanel({
   /** What the change does to the columns' order, and to what the entries are called by (D-332). */
   order?: OrderChange | undefined
   /**
-   * Set while the format does not exist yet (M29 U1): what Create still waits
+   * Set while the format does not exist yet: what Create still waits
    * on. Save becomes Create, and Cancel leaves the format unmade.
    */
   creating?: { readonly waiting: readonly string[] } | undefined
-  /** The draft and the focus, always handed back together (M26 F3). */
+  /** The draft and the focus, always handed back together. */
   onShape: (shape: Shape) => void
   onSave: () => void
   onCancel: () => void
   /** Copy the declaration as a `.format.md`, for a diff or a conversation. */
   onCopy?: (() => void) | undefined
   /**
-   * Drawn inside the `SidePanel` beside a format's rows (M64 U13, D-625), which
+   * Drawn inside the `SidePanel` beside a format's rows (D-625), which
    * is its frame — no band of its own at the foot of the screen. A new format's
    * editor still draws it under its sheet.
    */
@@ -115,7 +115,7 @@ export function ShapePanel({
   const derived =
     focus.kind === 'DERIVED' ? draft.derived?.find((each) => each.key === focus.key) : undefined
   // A column's own problems are drawn on its card, and an identity's on its
-  // own while the panel is on them and something is typed in it (M29 F5);
+  // own while the panel is on them and something is typed in it;
   // everything else is here.
   const drawnOnCard = new Set(
     focus.kind === 'ADDS_UP' ? draft.identities.filter((each) => !identityIsBlank(each)).map((each) => each.key) : [],
@@ -183,7 +183,7 @@ export function ShapePanel({
             })
           }
           onDerive={origin.has(column.key) ? undefined : () => onShape(deriveInstead({ draft, focus }, origin))}
-          // Why a saved column's tiles grey out *worked out* (M29 F4, D-345).
+          // Why a saved column's tiles grey out *worked out* (D-345).
           underived={origin.has(column.key) ? t('formats.shape.underived') : undefined}
         />
       )}
@@ -233,7 +233,7 @@ export function ShapePanel({
 
       {focus.kind === 'ADDS_UP' && (
         <div className="fc-pop-enter">
-          {/* Claims and Computed head their own sections (M33 U3a). */}
+          {/* Claims and Computed head their own sections. */}
           <AddsUp
             draft={draft}
             others={others}
@@ -405,7 +405,7 @@ function PlanSentences({
         return said(t('formats.shape.plan.unique'))
       case 'DROP_INDEX':
         return said(t('formats.shape.plan.repeats'))
-      // A constraint taken down and put back around a rebuild is held throughout (M48 U1).
+      // A constraint taken down and put back around a rebuild is held throughout.
       case 'ADD_CHECK':
         return step.kept === true ? [] : said(t('formats.shape.plan.held'))
       case 'DROP_CHECK':
@@ -427,7 +427,7 @@ function PlanSentences({
 }
 
 /**
- * **What the entries are called by, when a change moves it** (M29 U2, D-332).
+ * **What the entries are called by, when a change moves it** (D-332).
  * The first `text` column names a format's entries wherever they are read
  * back — a link, a picker, a row's heading in a text document — so moving one
  * ahead of it, or retyping it, renames them all. Said in ordinary ink: it is

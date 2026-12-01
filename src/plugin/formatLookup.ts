@@ -1,8 +1,8 @@
 /**
- * **The one way the plugin finds a format by name, and refuses** (M67 U8, DUP-8).
+ * **The one way the plugin finds a format by name, and refuses** (DUP-8).
  *
  * Every tool that names a format goes through here — as `document.format(name)`,
- * the plugin `Document`'s method (M67 U10, D-667) — so every one refuses the same
+ * the plugin `Document`'s method (D-667) — so every one refuses the same
  * three things: a name the document does not declare, a format this build cannot
  * read, and a table that does not match its declaration — which the app reconciles
  * on open and this plugin deliberately never does. Written five times before, and

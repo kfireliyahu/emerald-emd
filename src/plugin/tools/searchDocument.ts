@@ -1,6 +1,6 @@
 /**
  * **`search_document`: every row and column that holds a term, across the
- * whole document** — M47 U6.
+ * whole document**.
  *
  * Two forms of one call. With `terms`, it is a search: what a person or a
  * conversation is looking for, each hit named by its format, its row and the
@@ -16,7 +16,7 @@
  * is that, and it is said rather than missed.
  *
  * The repository is `documentSearchRepository`, which the palette's search
- * across the document shares (M37 U2c), so the two find the same rows (D-227).
+ * across the document shares, so the two find the same rows (D-227).
  */
 
 import { existsSync, readFileSync } from 'node:fs'

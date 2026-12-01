@@ -1,6 +1,6 @@
 /**
  * `record_holding_readings` — the conversation half of a dated reading of what a
- * holding is worth (M30 U5, D-358).
+ * holding is worth (D-358).
  *
  * A statement prints what each holding was worth on a day, and often its
  * quantity, its cost and a price; a conversation reads the statement and writes
@@ -225,7 +225,7 @@ function describeEntries(entries: readonly EntryPlan[]): string {
   )
 }
 
-/** Why a check could not run, in the conversation's English — the domain hands back a code (M64 F38). */
+/** Why a check could not run, in the conversation's English — the domain hands back a code. */
 export function uncheckedText(why: Unchecked): string {
   switch (why.code) {
     case 'NO_COST_RECORDED':

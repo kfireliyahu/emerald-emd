@@ -1,5 +1,5 @@
 /**
- * **A dashboard, to a conversation** — M53 U7, D-514, D-521.
+ * **A dashboard, to a conversation** — D-514, D-521.
  *
  * Parity (D-227): `arrange_views` with `view: dashboard` adds, sizes (M53 F4,
  * D-527), orders and removes a dashboard's blocks as the screen does — a format's with its
@@ -93,7 +93,7 @@ function blockHolds(db: Database, block: DashboardBlock, declarations: readonly 
   }
   const view = savedView(db, block.format, block.name)
   if (view === undefined) return 'not drawn'
-  // An input view's block is a form (M55 U4, D-535): what it adds, and how a conversation adds through it.
+  // An input view's block is a form (D-535): what it adds, and how a conversation adds through it.
   if (view.kind === INPUT_KIND) {
     return `a form. ${blockSentence(declaration, inputShapeOf(view.address, declaration.name))}; \`record_format_rows view:"${view.name}"\` adds through it.`
   }

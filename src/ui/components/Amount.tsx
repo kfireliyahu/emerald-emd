@@ -9,7 +9,7 @@ import { useAnimatedMoney } from '@/ui/hooks/useAnimatedNumber.ts'
  * problems — a reconciliation gap, an over-allocated split — and spending is
  * not a problem, it is the content. The minus sign carries the meaning.
  *
- * **Its sign stays before its figure in a Hebrew window** (M64 F2): the figure
+ * **Its sign stays before its figure in a Hebrew window**: the figure
  * is isolated left-to-right (`dir="ltr"`), so `-₪120.00` never reads `₪120.00-`.
  */
 export function Amount({ value, className }: { value: Money; className?: string | undefined }) {

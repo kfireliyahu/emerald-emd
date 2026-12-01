@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Categories' words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2). */
+/** **Categories' words, in Hebrew** (D-590), from the glossary. */
 export const categories: Translation<'categories'> = {
   noDocument: 'כדי לערוך קטגוריות, יש לפתוח מסמך או ליצור מסמך חדש.',
   title: 'קטגוריות',

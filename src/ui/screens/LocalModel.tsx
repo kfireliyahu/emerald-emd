@@ -52,7 +52,7 @@ import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
  * machine preference belongs and never in the document; `@/data/runtime/provider.ts`
  * carries that reasoning.
  *
- * **The report** (M64 U12, D-624): the answer first — which model is in use,
+ * **The report** (D-624): the answer first — which model is in use,
  * or that none is — with *Look for a runtime* as the page's one action beside
  * its name, and what a look found under the answer.
  */
@@ -82,7 +82,7 @@ export function LocalModel() {
 
   if (state.kind === 'unsupported') {
     return (
-      // The screen's title, one sentence and one text action (M54 F4).
+      // The screen's title, one sentence and one text action.
       <SettingsPage
         title={t('rail.localModel')}
         answer={

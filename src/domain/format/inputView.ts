@@ -1,5 +1,5 @@
 /**
- * **An input view** — M55 U2, D-533, D-536.
+ * **An input view** — D-533, D-536.
  *
  * A saved view of kind `input` (D-520's table, `format_saved_view`, widened by
  * 066): **its address's columns are the fields it asks, in order, and its

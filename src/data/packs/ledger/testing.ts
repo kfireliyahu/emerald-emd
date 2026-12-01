@@ -1,5 +1,5 @@
 /**
- * A document that keeps the ledger, for tests — M25 U2.
+ * A document that keeps the ledger, for tests.
  *
  * Every ledger repository reads the pack's `fmt_` tables from U2 on, so a test
  * of one needs a document the pack has been installed into and converted.
@@ -9,7 +9,7 @@
  *
  * `builtInRules: false` is a ledger whose built-in rules have been taken out —
  * for a test whose every rule is one it wrote, now that the built-ins are rows
- * a `listRules` reads (M25 U2).
+ * a `listRules` reads.
  */
 
 import type { Database } from 'sql.js'
@@ -44,7 +44,7 @@ async function build(dropRules: boolean): Promise<Uint8Array> {
 
 /**
  * One transaction, for a fixture. The app writes them a statement at a time
- * (`insertTransactions`, M25 U3); a test that wants one row should not have to
+ * (`insertTransactions`); a test that wants one row should not have to
  * build a list for it.
  */
 export function insertTransaction(db: Database, row: InsertableTransaction, now: number): void {

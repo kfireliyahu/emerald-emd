@@ -115,15 +115,15 @@ import { joinedMaqaf } from '@/i18n/joined.ts'
 /** The bar snaps a size to this much, in minor units — ₪50. A divider is a gesture, not a typed figure. */
 const SNAP = 5000
 
-/** What Plan's side panel holds: one place for each thing that moved one click behind what it explains (M64 U9). */
+/** What Plan's side panel holds: one place for each thing that moved one click behind what it explains. */
 type Panel =
   | { readonly kind: 'months' | 'basis' | 'cushion' | 'candidates' | 'newBill' | 'ended' | 'newBucket' | 'suggest' }
   | { readonly kind: 'bill'; readonly id: string }
   | { readonly kind: 'bucket'; readonly id: string }
 
 /**
- * **Plan** — where next month's money goes (M28 U7, D-319; the report since
- * M64 U9, D-621).
+ * **Plan** — where next month's money goes (D-319; the report since
+ * D-621).
  *
  * **It answers first, in words**: net pay, what the bills take first and what
  * is left to split, said as one sentence with whether every shekel has a job,
@@ -142,7 +142,7 @@ type Panel =
  * **Every edit is written as it is made**, as the splitter always did: a plan is
  * something you fiddle with. A divider drag is previewed and written once, when
  * the pointer comes up. **The screen never normalizes**: shares summing to 130%
- * stay at 130% and the answer says what that means (docs/f05). A conversation
+ * stay at 130% and the answer says what that means (docs/packs/ledger/f05). A conversation
  * does all of it too (`set_plan`, `set_fixed_expense_roles`, `plan_month`).
  */
 export function Plan() {
@@ -156,7 +156,7 @@ export function Plan() {
   const [planView, choosePlanView] = usePlanView()
   const [month, setMonth] = useState<YearMonth>(() => yearMonthOf(today()))
   const [panel, setPanel] = useState<Panel | undefined>()
-  /** The month under *Against* once one is chosen; until then the last whole month (M31 U4). */
+  /** The month under *Against* once one is chosen; until then the last whole month. */
   const [againstPick, setVersus] = useState<YearMonth | undefined>()
   const [windowMonths, setWindowMonths] = useState<number>(DEFAULT_WINDOW_MONTHS)
   const { write, problem, setProblem } = useDocumentWrite()
@@ -166,14 +166,14 @@ export function Plan() {
     { readonly bucket: SplitBucket; readonly at: { readonly x: number; readonly y: number } } | undefined
   >()
   const [planMenu, setPlanMenu] = useState<{ readonly x: number; readonly y: number } | undefined>()
-  /** Where the plan's menu opened, so its delete asks at the same button (M64 U9). */
+  /** Where the plan's menu opened, so its delete asks at the same button. */
   const menuAt = useRef<{ readonly x: number; readonly y: number }>({ x: 0, y: 0 })
   const [deletingPlan, setDeletingPlan] = useState(false)
   const [renamingPlan, setRenamingPlan] = useState<string | undefined>()
   const [compareId, setCompareId] = useState<string | undefined>()
   const [customText, setCustomText] = useState<string | undefined>()
   const [newBucket, setNewBucket] = useState('')
-  /** The 50 / 30 / 20 starter's answers while its proposal is open; undefined while it is not (M59 U4). */
+  /** The 50 / 30 / 20 starter's answers while its proposal is open; undefined while it is not. */
   const [starterAnswers, setStarterAnswers] = useState<ReadonlyMap<string, StarterAnswer> | undefined>()
 
   const asOf = useMemo(() => today(), [])
@@ -185,7 +185,7 @@ export function Plan() {
     () => (db === undefined ? undefined : planMonth(db, { planId, month, asOf })),
     [db, revision, planId, month, asOf],
   )
-  /** The 50 / 30 / 20 starter, shown before it is made (M59 U4, D-580): read only while it is open and there is no plan. */
+  /** The 50 / 30 / 20 starter, shown before it is made (D-580): read only while it is open and there is no plan. */
   const proposal = useMemo(
     () =>
       db === undefined || pm !== undefined || starterAnswers === undefined
@@ -229,7 +229,7 @@ export function Plan() {
     }
   }, [db, revision, versus])
 
-  // The comparison is always on the screen (M31 U4): the bar's fills and each bucket's line.
+  // The comparison is always on the screen: the bar's fills and each bucket's line.
   const against = useMemo(
     () => (db === undefined || pm === undefined ? undefined : planAgainstActual(db, pm, versus, asOf)),
     [db, revision, versus, pm, asOf],
@@ -358,7 +358,7 @@ export function Plan() {
           return left === undefined ? undefined : { text: `${left.bucket.name} ${formatMoney(left.amount)}`, at: dragging.at }
         })()
 
-  // Under Needs, Wants and Saving, in the bar's order (M31 U4).
+  // Under Needs, Wants and Saving, in the bar's order.
   const sections = sectionBuckets(result.allocations, (entry) => entry.bucket)
   const shares = sections.some((section) => section.share !== undefined)
 
@@ -368,7 +368,7 @@ export function Plan() {
     CATEGORY: categories.filter((one) => !one.isArchived).map((one) => ({ id: one.id, name: one.path })),
     FUND: funds.map((one) => ({ id: one.id, name: one.name })),
     ACCOUNT: accounts.map((one) => ({ id: one.id, name: one.name })),
-    // The goal form's one question, in its words (M30 F3): each holding by one name, and none
+    // The goal form's one question, in its words: each holding by one name, and none
     // another goal already follows.
     holdings: whereChoices(db, currency)
       .filter((one) => one.followedBy === undefined)
@@ -380,7 +380,7 @@ export function Plan() {
 
   /**
    * Make a goal, debt, category, fund or account right here and point the bucket at
-   * it, in one write so one undo takes both back (M28 U8). Through the same
+   * it, in one write so one undo takes both back. Through the same
    * repository functions the Goals, Debts, Categories and Funds screens call; a
    * name taken or an amount that is not one is refused where it would be there.
    */
@@ -391,11 +391,11 @@ export function Plan() {
         let id: string
         switch (kind) {
           case 'SAVING_GOAL': {
-            // Name, target, date and where it is kept, as the mockup's form asks (M28 F10).
+            // Name, target, date and where it is kept, as the mockup's form asks.
             const parsed = draft.target === undefined ? undefined : parseAmountText(draft.target)
             if (draft.target !== undefined && parsed === undefined) throw new Error(t('plan.screen.targetNotAmount'))
             const by = draft.by === undefined ? undefined : parseISODate(`${draft.by}-01`)
-            // The goal form's one write (M30 F3), so a holding a broker's rows buy is followed here too.
+            // The goal form's one write, so a holding a broker's rows buy is followed here too.
             id = saveGoalAnswer(
               database,
               {
@@ -952,7 +952,7 @@ export function Plan() {
         const entry = result.allocations.find((one) => one.bucket.id === panel.id)
         if (entry === undefined) return null
         const bucket = entry.bucket
-        // Up and down within its heading, as the page shows it (M28 F25).
+        // Up and down within its heading, as the page shows it.
         const within =
           sections.find((section) => section.rows.some((row) => row.bucket.id === bucket.id))?.rows.map((row) => row.bucket.id) ?? []
         const position = within.indexOf(bucket.id)
@@ -1028,7 +1028,7 @@ export function Plan() {
                     { allocations: [...allocations.map(toNewAllocation), { bucketId: created.id, mode: 'PERCENTAGE' as const, basisPoints: 0 }] },
                     now,
                   )
-                  // *What's left* stays the last word: a new bucket goes in before it (M28 F10).
+                  // *What's left* stays the last word: a new bucket goes in before it.
                   const rest = result.allocations.find((entry) => entry.allocation.mode === 'REMAINDER')
                   if (rest !== undefined) {
                     const ids = result.allocations.map((entry) => entry.bucket.id)
@@ -1085,7 +1085,7 @@ export function Plan() {
       <div className="h-full min-w-0 flex-1 overflow-auto">{page}</div>
       {side}
       {planMenu !== undefined && <ContextMenu at={planMenu} items={planItems} onClose={() => setPlanMenu(undefined)} />}
-      {/* A delete asks at the button that asked, naming the plan (M64 U9). */}
+      {/* A delete asks at the button that asked, naming the plan. */}
       {deletingPlan && (
         <ContextMenu
           at={menuAt.current}
@@ -1159,7 +1159,7 @@ function Suggest({
   )
 }
 
-/** What net pay is (M36 U10): its basis, and the amount, months or paycheck the basis needs. */
+/** What net pay is: its basis, and the amount, months or paycheck the basis needs. */
 function BasisFields({
   plan,
   currency,
@@ -1258,7 +1258,7 @@ function basisLine(
 }
 
 /**
- * **Against a month, in a line** (M31 U4): what went out of what the plan said, in words — or why
+ * **Against a month, in a line**: what went out of what the plan said, in words — or why
  * there is nothing to say.
  */
 function AgainstLine({ against }: { readonly against: PlanActual | undefined }) {
@@ -1358,15 +1358,15 @@ function matchedHistory(
 }
 
 /**
- * The first plan, and the one decision docs/f05 left open about it: 50/30/20
+ * The first plan, and the one decision docs/packs/ledger/f05 left open about it: 50/30/20
  * ships as a starting point because an empty splitter is the hardest screen in
- * the app to begin. **It lands on the person's categories** (M31 U3) and **is
- * shown before it is made** (M59 U4, D-580): one sentence and the two ways in.
+ * the app to begin. **It lands on the person's categories** and **is
+ * shown before it is made** (D-580): one sentence and the two ways in.
  */
 function EmptyState({ onStart, onEmpty }: { onStart: () => void; onEmpty: () => void }) {
   const t = useT()
   return (
-    // **Both of the guide's Plan places, until there is a plan** (M28 U9).
+    // **Both of the guide's Plan places, until there is a plan**.
     <div
       className="fc-view-enter mx-auto flex h-full max-w-md flex-col items-center justify-center gap-4 px-6 text-center"
       data-guide="plan.split plan.fixed"

@@ -1,7 +1,7 @@
 import type { Translation } from '../catalogue.ts'
 
 /**
- * **Month names in Hebrew** (M60 U1, D-583): the Gregorian months, never the
+ * **Month names in Hebrew** (D-583): the Gregorian months, never the
  * Hebrew calendar's, and Western digits. A short name ends in a geresh where it
  * is cut, as a Hebrew calendar prints it.
  */

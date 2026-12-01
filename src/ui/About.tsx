@@ -15,7 +15,7 @@ import { answer, useUpdateState } from '@/ui/hooks/useUpdates.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **Help › About Emerald** (M45 F3, D-457) — the page's, no longer the native
+ * **Help › About Emerald** (D-457) — the page's, no longer the native
  * panel, because it shows one thing the panel cannot hold: Emerald's own folder
  * of earlier copies, where it is and how large, with a button that opens it.
  * A person who asked whether those copies pile up on their computer can see
@@ -25,7 +25,7 @@ import { errorText } from '@/core/errorText.ts'
  * than advises, where the source is — comes from `electron/about.ts` through the
  * bridge, so the two never say different things.
  *
- * **It holds the one setting the app has** (M42 U8, D-502): updates, off by
+ * **It holds the one setting the app has** (D-502): updates, off by
  * default, beside the version they are about, with Check now — and the rule
  * they change, said where the person switches it.
  *
@@ -33,7 +33,7 @@ import { errorText } from '@/core/errorText.ts'
  * nothing reaches this there, and the palette offers it only when the bridge
  * has the call.
  *
- * **A modal that holds focus** (M54 F6): Tab stays inside, and closing it
+ * **A modal that holds focus**: Tab stays inside, and closing it
  * gives focus back; opening it closes Earlier copies, so one dialog is open at
  * a time (`useModalDialog`). The license and the notices are buttons here,
  * since Help sits behind Alt on Windows (D-458).
@@ -196,8 +196,8 @@ function AboutDialog() {
 }
 
 /**
- * **Updates, if you turn them on** (M42 U8, D-502). The words say exactly what the switch does on
- * this platform: on Windows it downloads too, and installs on Install and restart (M42 U9, D-503);
+ * **Updates, if you turn them on** (D-502). The words say exactly what the switch does on
+ * this platform: on Windows it downloads too, and installs on Install and restart (D-503);
  * on macOS it only says so, until the installers are signed.
  */
 function UpdatesSection() {

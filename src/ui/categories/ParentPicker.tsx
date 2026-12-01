@@ -11,7 +11,7 @@ import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /**
  * Where a new category goes: type to filter the parents by path, arrows and
- * Enter to choose (M28 F9); any category with room under it (M28 F29). "Top
+ * Enter to choose; any category with room under it. "Top
  * level" is the first row, always, because it is the default and the answer
  * to most categories. Paths are bidi-isolated.
  *
@@ -53,7 +53,7 @@ export function ParentPicker({
 
   useEffect(() => setHighlighted(0), [search])
 
-  // A press outside closes it, and so does Escape from anywhere (M45 F1); the
+  // A press outside closes it, and so does Escape from anywhere; the
   // search input's own Escape still closes and hands focus back to the button.
   const t = useT()
   const dismissKey = useDismiss(open, containerRef, () => close())

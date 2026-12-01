@@ -60,7 +60,7 @@ export function twinOf(
 }
 
 /**
- * What the picker's create form asks `createCategory` for (M28 F28): the form
+ * What the picker's create form asks `createCategory` for: the form
  * holds the top level as `''`, as a select's value must be. Under a parent the
  * kind is the parent's — `createCategory` enforces it whatever it is sent.
  */

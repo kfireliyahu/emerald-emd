@@ -11,7 +11,7 @@ import { insertRows, updateRow } from './formatRowRepository.ts'
 import { restoreViewSettings, setEntryOrder, viewSettings } from './formatViewRepository.ts'
 
 /**
- * The roadmap and the page (M27 U4, D-302): rows of X in order with the Ys
+ * The roadmap and the page (D-302): rows of X in order with the Ys
  * that name each, and one row with its links read one hop each way.
  */
 

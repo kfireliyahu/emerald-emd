@@ -5,7 +5,7 @@ import { CONNECTION_SAID_ENGLISH } from '@/domain/format/connections.ts'
 import { connections } from './en/connections.ts'
 
 /**
- * **The connections' sentences say one English** (M64 F35): the engine builds
+ * **The connections' sentences say one English**: the engine builds
  * them by key for a screen and in English for a conversation, so the
  * catalogue's English and the engine's must be the same words.
  */

@@ -14,7 +14,7 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
- * Talking to this document from an assistant (M26 U7, D-295).
+ * Talking to this document from an assistant (D-295).
  *
  * **A place in the rail and not a setting** — by choice: what an
  * assistant can do here is a way into the document, the same kind of answer
@@ -23,14 +23,14 @@ import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
  * cannot quietly say something else.
  *
  * A pack's tools are shown when the document keeps the pack — the same
- * question the rail asks (M27 U7) — and the snippet drops `--engine-only` when
+ * question the rail asks — and the snippet drops `--engine-only` when
  * it keeps the ledger, the one pack with a half of the server of its own. The
  * development pack has none: its rows are written by the engine's tools.
  *
  * **One h1, buttons named for what they copy, and an effect in words** (M54
  * F6): *removes* is not a warning (D-531), so it is ink, not negative.
  *
- * **The report** (M64 U12, D-624): the answer first — how many tools an
+ * **The report** (D-624): the answer first — how many tools an
  * assistant reaches this document through — then the way to connect one, and
  * the tools as a short list of their groups, **each opening its tools beside
  * the page** (the `SidePanel`) rather than eleven lists down five windows.
@@ -103,7 +103,7 @@ export function Mcp() {
         <h2 id="assistants-tools" className="m-0 mb-2 text-heading font-medium">
           {t('settings.assistants.canDo')}
         </h2>
-        {/* A short list of the groups, each opening its tools beside the page (M64 U12). */}
+        {/* A short list of the groups, each opening its tools beside the page. */}
         <ul className="m-0 list-none border-t border-hairline p-0" data-block>
           {groups.map((group) => {
             const key = keyOf(group)
@@ -141,7 +141,7 @@ function keyOf(group: ToolGroup): string {
 /**
  * A snippet to copy. `folded`, a tall one shows its first lines until *Show it*:
  * copying needs none of it read, and it kept what an assistant can do below
- * the first screen (M64 U12).
+ * the first screen.
  */
 function Snippet({ label, copy: copyLabel, text, folded = false }: { label: string; copy: string; text: string; folded?: boolean }) {
   const t = useT()

@@ -4,7 +4,7 @@
  *
  * **This is one of the two files in `electron/` that `src/` imports** — the
  * other is `copies.ts`, a document's copies named and swept, which the plugin
- * shares (M67 U9, D-710). The direction is deliberate and it is the only
+ * shares (D-710). The direction is deliberate and it is the only
  * exception to "`src/` never imports the shell": the renderer has to be able to
  * name the capabilities it is offered, and a contract both sides read is how the
  * two stay in step. It imports nothing that runs, so importing it from `src/`
@@ -58,7 +58,7 @@ export interface RecentDocument {
 }
 
 /**
- * Each recent document's folder, cut to the end that tells it apart (M54 F7):
+ * Each recent document's folder, cut to the end that tells it apart:
  * the last folder alone, and as many more as it takes when two entries share a
  * name — `2025.emd` in `…/old` and in `…/k`, not twice `2025.emd`. A tail is
  * marked with `…` and the path's own separator; a folder shown whole is not.
@@ -89,7 +89,7 @@ export function recentFolders(recents: readonly { readonly path: string; readonl
 }
 
 /**
- * What the page tells the shell about the document it holds (M54 F7).
+ * What the page tells the shell about the document it holds.
  * `name` is absent with no document open.
  */
 export interface ShellDocumentState {
@@ -119,11 +119,11 @@ export type ShellCommand =
   | { readonly kind: 'toggle-sidebar' }
   /** View › Commands…, the same split: the shell shows the key, the page binds it. */
   | { readonly kind: 'command-palette' }
-  /** Help → Guide me (M28 U9, D-330): the guide's walk, picked up where it stopped. */
+  /** Help → Guide me (D-330): the guide's walk, picked up where it stopped. */
   | { readonly kind: 'guide' }
-  /** File → Earlier copies of this document (M45 U4, D-455): the list, with Restore. */
+  /** File → Earlier copies of this document (D-455): the list, with Restore. */
   | { readonly kind: 'earlier-copies' }
-  /** Help → About Emerald (M45 F3, D-457): the page's About, with the folder of earlier copies. */
+  /** Help → About Emerald (D-457): the page's About, with the folder of earlier copies. */
   | { readonly kind: 'about' }
 
 /**
@@ -145,7 +145,7 @@ export interface EmeraldDocuments {
    */
   recents(): Promise<readonly RecentDocument[]>
   /**
-   * File › Open recent › Clear recent documents, from the palette too (M46 U1). Missing from
+   * File › Open recent › Clear recent documents, from the palette too. Missing from
    * a shell older than M46.
    */
   clearRecents?(): Promise<void>
@@ -171,7 +171,7 @@ export interface EmeraldDocuments {
   write(path: string, bytes: Uint8Array): Promise<void>
   /**
    * Keep a copy of a document as it was, as `<name>.<label>.emd`, in its folder
-   * of earlier copies (M25 U2; there since M48 U4, D-470). The main process
+   * of earlier copies (there since D-470). The main process
    * names the file from a path it already granted, so the page chooses no path;
    * `undefined` when that copy already exists, which is never overwritten — the
    * first copy is the one worth keeping.
@@ -180,8 +180,8 @@ export interface EmeraldDocuments {
   mark(path: string): Promise<DocumentMarkReading>
   /**
    * The copies taken of this document before a write, newest first, from
-   * Emerald's own folder (M45 U4, D-455) — the rolling ones and the named ones,
-   * marked by `before` (M48 U4, D-470). Empty when there are none.
+   * Emerald's own folder (D-455) — the rolling ones and the named ones,
+   * marked by `before` (D-470). Empty when there are none.
    */
   earlierCopies(path: string): Promise<readonly EarlierCopy[]>
   /**
@@ -209,7 +209,7 @@ export interface EmeraldDocuments {
    * an answer here: in Electron a `beforeunload` that objects cancels the close
    * with **no dialog at all**, which is a window that silently refuses to shut.
    * The name is what the close question names, and the rest is what the File
-   * and Help menus grey out by (M54 F7).
+   * and Help menus grey out by.
    */
   setState(state: ShellDocumentState): void
   /** Close the window without asking again — the renderer has just saved. */
@@ -253,7 +253,7 @@ export interface EmeraldWindow {
    */
   setTheme(theme: 'light' | 'dark'): void
   /**
-   * Say which language the page settled on (M60 U7, D-588), whenever that changes. The choice is in
+   * Say which language the page settled on (D-588), whenever that changes. The choice is in
    * the page's `localStorage` too, so the shell keeps the last one it was told in its own settings,
    * draws its menu, dialogs and windows' titles in it, and opens in it next time.
    */
@@ -323,7 +323,7 @@ export type RuntimeProbe =
     }
 
 /**
- * A provider is a local runtime and a model name (M10), and this is the whole
+ * A provider is a local runtime and a model name, and this is the whole
  * of it.
  *
  * The seam used to be justified by making a local runtime and a remote API the
@@ -448,7 +448,7 @@ export interface EmeraldRuntimes {
   onProgress(listener: (tokens: number) => void): () => void
 }
 
-/** What Help › About says (M45 F3, D-457): what the native panel said, and where the earlier copies are. */
+/** What Help › About says (D-457): what the native panel said, and where the earlier copies are. */
 export interface AboutFacts {
   readonly applicationName: string
   readonly version: string
@@ -464,8 +464,8 @@ export interface EmeraldApp {
   /** Open Emerald's folder of earlier copies in the system's file manager — the one folder, never a path the page names. */
   openBackupsFolder(): Promise<void>
   /**
-   * Help › License and Help › Third-party notices, from the palette as well as the menu
-   * (M46 U1): the text, from `dist/`, in a window of its own. Missing from a shell older
+   * Help › License and Help › Third-party notices, from the palette as well as the menu:
+   * the text, from `dist/`, in a window of its own. Missing from a shell older
    * than M46, which the palette treats as no such command.
    */
   openText?(text: 'license' | 'notices'): Promise<void>
@@ -474,7 +474,7 @@ export interface EmeraldApp {
 }
 
 /**
- * **Updates, if you turn them on** (M42 U8, D-502). The main process asks and decides; the page
+ * **Updates, if you turn them on** (D-502). The main process asks and decides; the page
  * shows the one notice and holds the setting's switch. The page names no address and reaches
  * nothing: the check runs in a session of its own (`electron/updates.ts`, `network.ts`).
  */
@@ -483,12 +483,12 @@ export type UpdateNotice =
   | { readonly kind: 'checking' }
   /**
    * A newer release: `<version> is out`, with Download and Later. On Windows with the setting on it
-   * is said only when the download could not be made, and `unfetched` says why (M42 U9).
+   * is said only when the download could not be made, and `unfetched` says why.
    */
   | { readonly kind: 'available'; readonly version: string; readonly unfetched?: string }
-  /** Windows, after a press with the setting on (M42 U9): the newer installer is on its way. */
+  /** Windows, after a press with the setting on: the newer installer is on its way. */
   | { readonly kind: 'downloading'; readonly version: string }
-  /** Windows (M42 U9): downloaded and checked, `<version> is ready`, with Install and restart and Later. */
+  /** Windows: downloaded and checked, `<version> is ready`, with Install and restart and Later. */
   | { readonly kind: 'ready'; readonly version: string }
   /** Only after a press: this is the newest. */
   | { readonly kind: 'latest'; readonly version: string }
@@ -501,7 +501,7 @@ export interface UpdateState {
   /** This app's version. */
   readonly version: string
   /**
-   * Whether this app downloads a newer version itself with the setting on (Windows, M42 U9) or only
+   * Whether this app downloads a newer version itself with the setting on (Windows) or only
    * says so (macOS until its installers are signed). About's words follow it.
    */
   readonly downloads: boolean
@@ -518,7 +518,7 @@ export interface EmeraldUpdates {
   /** Download: the newest release's page in the person's own browser. The page names no address. */
   openReleasePage(): Promise<void>
   /**
-   * Install and restart (M42 U9): close the window the ordinary way — the unsaved-work question
+   * Install and restart: close the window the ordinary way — the unsaved-work question
    * included, and Cancel cancels the install — then run the downloaded installer and open Emerald
    * again on `reopen`, the document open now, which the shell takes only if it handed it out.
    * Optional because a shell older than M42 U9 has no such thing.
@@ -528,7 +528,7 @@ export interface EmeraldUpdates {
 }
 
 /**
- * **A file a cell points at** (M37 U6) — the `file` column, opened from the page.
+ * **A file a cell points at** — the `file` column, opened from the page.
  *
  * The one place the page names a path the person did not pick in a dialog of
  * ours (D-128 otherwise): a document holds paths, and a click on one asks the
@@ -551,7 +551,7 @@ export interface EmeraldFiles {
 
 /**
  * **The addresses a `file` cell may hold besides a path: a local app's own**,
- * handed to the system to open in that app (M37 U6). An allowlist and not a
+ * handed to the system to open in that app. An allowlist and not a
  * denylist, because an `http:` address is a request and every scheme left off
  * this list might be one too (D-124, D-308). One so far — a note app's — and
  * the list grows by a decision. The engine keeps the same list
@@ -561,7 +561,7 @@ export const LOCAL_SCHEMES: readonly string[] = ['obsidian']
 
 /**
  * **Kinds of file that are programs**, which the shell will show in their
- * folder and never run from a cell (M37 U6): a document arrives from elsewhere,
+ * folder and never run from a cell: a document arrives from elsewhere,
  * and a click on a cell is not consent to run what it names.
  */
 export const PROGRAM_EXTENSIONS: readonly string[] = [
@@ -581,7 +581,7 @@ export interface FolderPaths {
 
 /**
  * **A file named relative to a document, held to the document's folder** (M63
- * U3, D-601; here since M63 U4, D-605): the path to write, or `undefined` when
+ * U3, D-601; here since D-605): the path to write, or `undefined` when
  * it leaves that folder or the folders under it. One rule for every writer of a
  * saved export — the command line, the tool (`src/plugin/exportCommand.ts`) and
  * the shell's main process (`exportFiles.ts`) — so a document someone sends
@@ -596,7 +596,7 @@ export function inDocumentFolder(paths: FolderPaths, documentPath: string, file:
 }
 
 /**
- * **One saved export's bytes, as the app worked them out** (M63 U4, D-605): the
+ * **One saved export's bytes, as the app worked them out** (D-605): the
  * file as the `export` row names it, relative to the document's folder, and the
  * text the export would write there. The page sends what it worked out; the
  * main process decides where that is, and refuses anywhere outside the folder.
@@ -689,7 +689,7 @@ export const APP_CHANNELS = {
   openSource: 'emerald:app/open-source',
 } as const
 
-/** Updates (M42 U8, U9): six questions, and `changed` runs main → page. */
+/** Updates: six questions, and `changed` runs main → page. */
 export const UPDATE_CHANNELS = {
   state: 'emerald:updates/state',
   setAutomatic: 'emerald:updates/set-automatic',
@@ -700,7 +700,7 @@ export const UPDATE_CHANNELS = {
   changed: 'emerald:updates/changed',
 } as const
 
-/** A `file` cell's channels (M37 U6): every one a question, and `open` the only one that acts. */
+/** A `file` cell's channels: every one a question, and `open` the only one that acts. */
 export const FILE_CHANNELS = {
   choose: 'emerald:files/choose',
   present: 'emerald:files/present',
@@ -708,7 +708,7 @@ export const FILE_CHANNELS = {
   show: 'emerald:files/show',
 } as const
 
-/** Saved exports (M63 U4): both name the open document, and the main process holds every file to its folder. */
+/** Saved exports: both name the open document, and the main process holds every file to its folder. */
 export const EXPORT_CHANNELS = {
   check: 'emerald:exports/check',
   write: 'emerald:exports/write',

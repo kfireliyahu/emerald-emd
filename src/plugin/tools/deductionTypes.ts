@@ -1,6 +1,5 @@
 /**
- * `set_deduction_types` — the conversation half of the deduction types screen
- * (M36 F1, D-391; M36 F2, D-392).
+ * `set_deduction_types` — the conversation half of the deduction types screen (D-391, D-392).
  *
  * **This link is how a fund finds its payslip lines.** A pension line is a
  * deposit into a fund only because its deduction type names the fund
@@ -356,7 +355,7 @@ function planBatch(document: Document, batch: readonly Requested[], order: reado
     }
     const target = matches[0] as Target
     const paysThen = `${target.kind}: ${target.name}`
-    // The screen's two gates, as refusals by name (M36 U10, U11).
+    // The screen's two gates, as refusals by name.
     if (target.kind === 'debt' && kind !== 'LOAN_REPAYMENT') {
       return {
         ...base,

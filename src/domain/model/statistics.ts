@@ -1,13 +1,13 @@
 /**
- * Statistics — the shapes. docs/f10-statistics-and-reports.md, with every
- * definition coming from docs/05's "Statistics definitions" rather than being
+ * Statistics — the shapes. docs/packs/ledger/f10-statistics-and-reports.md, with every
+ * definition coming from docs/packs/ledger/05's "Statistics definitions" rather than being
  * re-decided here.
  *
  * Shapes only; the arithmetic is `@/domain/statistics.ts`. Plain TypeScript: no
  * React, no sql.js, no DOM, no database (docs/conventions.md).
  *
  * **This module does not sum a ledger, and there is no signature here that would
- * let it.** docs/f10 is explicit that aggregation happens in SQL — with 60,000
+ * let it.** docs/packs/ledger/f10 is explicit that aggregation happens in SQL — with 60,000
  * transactions, folding in memory is not an option — so what arrives here is one
  * row per month, already grouped, and what leaves is the arithmetic that can be
  * *wrong*: the deltas, the averages, the shares, the rollups and the totals. The
@@ -18,7 +18,7 @@
  * Four rules hold across every shape below, each of them a way a chart can lie:
  *
  * - **Zero and unknown are different.** A month with no data is absent, never a
- *   zero — docs/f10's edge case, and the reason a year is twelve
+ *   zero — docs/packs/ledger/f10's edge case, and the reason a year is twelve
  *   `MonthSummary | undefined` slots rather than twelve numbers. A gap drawn as
  *   a zero says spending stopped; a gap drawn as a gap says nobody knows.
  * - **A partial month is not an average.** `isComplete` travels with every
@@ -26,7 +26,7 @@
  *   with no parameter to include them. A month in progress compared against
  *   three finished ones always looks like an improvement.
  * - **Saving is not spending.** It is never subtracted from a balance; it is its
- *   own figure beside one. docs/05 says so and the shapes make it awkward to do
+ *   own figure beside one. docs/packs/ledger/05 says so and the shapes make it awkward to do
  *   otherwise — there is no `expenses` field that anything saved could reach.
  * - **A comparison that cannot be made is a variant, not a zero delta.** No
  *   previous month, no year-ago month, fewer than three complete months to
@@ -42,7 +42,7 @@ import type { Cadence } from '@/domain/model/fixed.ts'
  * One month as SQL grouped it — the only thing this domain reads spending from.
  *
  * **The two halves of "saved" arrive separately**, and that is not tidiness. The
- * effective savings rate in docs/05 is `Σ payslip saving lines + Σ saving
+ * effective savings rate in docs/packs/ledger/05 is `Σ payslip saving lines + Σ saving
  * deposits`, and since D-077 a payslip line linked to a goal produces **both** —
  * a payroll saving line on one side and a `FROM_PAYCHECK_DEDUCTION` deposit on
  * the other. Summed by a caller, that money is counted twice. Splitting the
@@ -54,7 +54,7 @@ export interface MonthObservation {
   readonly period: YearMonth
   /**
    * `|Σ outflows|` on the configured date basis, transfers, rows excluded
-   * from statistics and money `moved` already dropped by the query. A magnitude, per docs/05's
+   * from statistics and money `moved` already dropped by the query. A magnitude, per docs/packs/ledger/05's
    * sign convention: spending is reported as a positive number.
    */
   readonly outflow: Money
@@ -84,7 +84,7 @@ export interface MonthObservation {
   readonly deposited: Money
   /**
    * Money moved to something the person owns: the transactions a row of a
-   * format they declared links, net (M28 U2, D-309). **Left out of `outflow`
+   * format they declared links, net (D-309). **Left out of `outflow`
    * and `inflow`** — a transfer to a broker is not spending and a sale is not
    * income — and saved instead, whatever the category says. Negative when more
    * came back out than went in.
@@ -95,16 +95,16 @@ export interface MonthObservation {
    * False while the month is unfinished: the calendar has not left it, or a card
    * statement covering it has not been read (D-607) — its purchases are not in
    * yet. Every average excludes it, and the screen labels it "month in
-   * progress" (docs/f10).
+   * progress" (docs/packs/ledger/f10).
    */
   readonly isComplete: boolean
 }
 
 /**
- * What a month came to — docs/05's four definitions and nothing else.
+ * What a month came to — docs/packs/ledger/05's four definitions and nothing else.
  *
  * `balance` is `income − expenses` and **`saved` is not subtracted from it**.
- * docs/05: saving is not spending. It sits beside the balance as "of which
+ * docs/packs/ledger/05: saving is not spending. It sits beside the balance as "of which
  * saved", which is a different sentence from "and then this left".
  */
 export interface MonthSummary {
@@ -141,7 +141,7 @@ export interface MonthSummary {
 /**
  * One comparison, or the reason there is not one.
  *
- * docs/f10 asks for three chips on the monthly summary — last month, the
+ * docs/packs/ledger/f10 asks for three chips on the monthly summary — last month, the
  * three-month average, the same month last year — and each of them can be
  * unanswerable in a way that is worth saying out loud. A document with two
  * months of history has no year-ago figure, and printing "0%" there is a claim
@@ -172,7 +172,7 @@ export type ComparisonGap =
 
 /** One category's month, as SQL grouped it. */
 export interface CategoryObservation {
-  /** Undefined is the uncategorized bucket, which is always shown (docs/f10). */
+  /** Undefined is the uncategorized bucket, which is always shown (docs/packs/ledger/f10). */
   readonly categoryId: string | undefined
   /** Its parent, for the rollup. Undefined on a top-level category. */
   readonly parentId: string | undefined
@@ -201,7 +201,7 @@ export interface CategoryLine {
   readonly children: readonly CategoryLine[]
 }
 
-/** One day of a month's running spend — docs/f10's cumulative curve. */
+/** One day of a month's running spend — docs/packs/ledger/f10's cumulative curve. */
 export interface CumulativePoint {
   readonly day: number
   /** Spending from the first of the month to the end of this day. */
@@ -211,7 +211,7 @@ export interface CumulativePoint {
 /**
  * The cumulative curve, its ghost, and where the month is heading.
  *
- * `projection` is docs/f10's open question settled the way it recommends: a
+ * `projection` is docs/packs/ledger/f10's open question settled the way it recommends: a
  * neutral figure on this chart and nowhere else. It is deliberately not a
  * verdict — no "you are overspending" — and it is absent entirely on a finished
  * month, where the total is not a projection but the answer.
@@ -239,7 +239,7 @@ export interface DayObservation {
  * A year, with its gaps intact.
  *
  * `months` is always twelve slots, January first, and a month nobody imported is
- * `undefined` rather than an empty summary — docs/f10's "zero and unknown are
+ * `undefined` rather than an empty summary — docs/packs/ledger/f10's "zero and unknown are
  * different", held by the type rather than by care.
  *
  * **Every total here is a sum of the same twelve slots the table prints**, which
@@ -264,7 +264,7 @@ export interface YearOverview {
   /** Averages over the complete months only. Undefined when there are none. */
   readonly averageIncome: Money | undefined
   readonly averageExpenses: Money | undefined
-  /** By balance, among complete months. docs/f10 asks for both. */
+  /** By balance, among complete months. docs/packs/ledger/f10 asks for both. */
   readonly bestMonth: MonthSummary | undefined
   readonly worstMonth: MonthSummary | undefined
 }
@@ -344,7 +344,7 @@ export interface IncomeLine extends IncomeObservation {
 }
 
 /**
- * docs/f10's income detail — "paychecks in the period plus non-salary inflows".
+ * docs/packs/ledger/f10's income detail — "paychecks in the period plus non-salary inflows".
  *
  * **`total` is `MonthSummary.income` reconstructed from its parts**, and that is
  * the whole reason this shape carries it: a detail that does not add up to the
@@ -419,12 +419,12 @@ export interface FixedLine {
   readonly cadence: Cadence
   /** Of the month's whole spending. Undefined when nothing was spent. */
   readonly shareBasisPoints: number | undefined
-  /** Fixed and cuttable are different axes (docs/08 B1). */
+  /** Fixed and cuttable are different axes (docs/packs/ledger/08 B1). */
   readonly isDiscretionary: boolean
   /**
    * What the ledger would have to be filtered by to show this line's charges —
    * a merchant or a category — so the line drills like every other figure on
-   * the screen (docs/f10's first non-negotiable). Absent on the two statuses
+   * the screen (docs/packs/ledger/f10's first non-negotiable). Absent on the two statuses
    * with no ledger rows behind them.
    */
   readonly on: 'MERCHANT' | 'CATEGORY' | undefined
@@ -432,7 +432,7 @@ export interface FixedLine {
 }
 
 /**
- * docs/f10's fixed-versus-variable split of a month's spending.
+ * docs/packs/ledger/f10's fixed-versus-variable split of a month's spending.
  *
  * **A split of what was actually charged, not of what was declared.** Every
  * shekel in `expenses` is on one side or the other and `fixed + variable` is
@@ -442,13 +442,13 @@ export interface FixedLine {
  * **A payroll deduction is not on either side.** It never touched the ledger, so
  * there is no charge to classify; it appears as an `OUT_OF_NET` line carrying
  * its declared share and it is *not* in `fixed`. This is `fixedExpenseBasis`'
- * rule arriving in a second caller: docs/f09 calls double-subtracting it the
+ * rule arriving in a second caller: docs/packs/ledger/f09 calls double-subtracting it the
  * most dangerous bug in the feature, and a screen that folded it into "fixed"
  * and then took a percentage of income would be that bug with a chart on it.
  *
  * `fixedShareBasisPoints` is measured against **this month's income** — the
  * figure in the headline directly above it — rather than against take-home.
- * docs/f09's "% of take-home" is on the fixed expenses screen, where net is the
+ * docs/packs/ledger/f09's "% of take-home" is on the fixed expenses screen, where net is the
  * basis of everything; a percentage here against a denominator this screen does
  * not print is the quiet disagreement one `monthlyReport` call exists to stop.
  */

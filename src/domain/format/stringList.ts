@@ -1,5 +1,5 @@
 /**
- * **One reader for a stored JSON list of strings** (M45 F1, S-043).
+ * **One reader for a stored JSON list of strings** (S-043).
  *
  * Four places keep a list of strings as JSON text — a staged row's raw cells, a
  * format intake's header cells, a text document's `links` line and a `links`

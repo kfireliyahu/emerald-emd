@@ -9,7 +9,7 @@ import { debtsSummary, type DebtRow } from './debtRepository.ts'
 import { planMonth, type PlanMonth } from './planMonthRepository.ts'
 
 /**
- * Debts as the deciding view reads them (M28 U8, D-325): each open debt with what
+ * Debts as the deciding view reads them (D-325): each open debt with what
  * it takes each month, what Plan puts on top, and where plain addition leaves it.
  *
  * **A read, and it owns no table**, as `goalsPlan` is: the extra is the Plan

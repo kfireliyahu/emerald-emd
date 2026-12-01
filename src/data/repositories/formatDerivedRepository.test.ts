@@ -1,5 +1,5 @@
 /**
- * Derived columns against a real table (M29 U3b, D-334) — and the proof the
+ * Derived columns against a real table (D-334) — and the proof the
  * unit owes: **the SQL the view is compiled to and the TypeScript evaluator
  * give one answer**, over a table of cases covering same-row arithmetic, a hop,
  * an aggregate with and without a filter, a unit conversion, a quantity, a
@@ -269,7 +269,7 @@ describe('a derived column', () => {
     // A filter column empty on one line empties the filtered fold in whole.
     expect(at('milk', 'only_a')).toMatchObject({ kind: 'EMPTY' })
     expect(at('refund', 'units_left')).toMatchObject({ kind: 'EMPTY' })
-    // A total over two currencies is no total (M29 F7), so the cell names it —
+    // A total over two currencies is no total, so the cell names it —
     // and the total's own column says which rows disagree.
     expect(at('milk', 'over_cost')).toEqual({ kind: 'EMPTY', reason: 'cost_total is empty here.' })
   })
@@ -307,7 +307,7 @@ describe('a derived column', () => {
     expect(db.exec(`SELECT double_qty FROM "${view}" WHERE ${ROW_ID_COLUMN} = 'milk'`)[0]?.values).toEqual([[14]])
 
     // A text document carries the declaration — its aggregates over a format
-    // that links back to it included (M29 F1, D-336) — and the open rebuilds
+    // that links back to it included (D-336) — and the open rebuilds
     // the view.
     const text = (await openEncoded(await encoded(db, 'text'))).db
     expect(readFormat(text, 'product')?.declaration.derived).toEqual([derived('double_qty', 'qty * 2')])
@@ -323,7 +323,7 @@ describe('a derived column', () => {
 
 /* ------------------------------------------------- a span between two points */
 
-// M29 U4, D-335 — a real case: a shift with a start and an end hour, and
+// D-335 — a real case: a shift with a start and an end hour, and
 // the hours between them worked out, past midnight too, then added up.
 
 const PERSON: FormatDeclaration = {
@@ -516,7 +516,7 @@ describe('a span between two points', () => {
 
 /* ------------------------------------- a document whose formats point both ways */
 
-// M29 F1, D-336. A person's shifts link to the person and the person folds the
+// D-336. A person's shifts link to the person and the person folds the
 // shifts; a recipe's lines link to the recipe and the recipe sums its lines. A
 // text document holding either once saved and would not open. Both are proved
 // here in both encodings, by everything worked out coming back the same.
@@ -682,7 +682,7 @@ describe('a document whose formats point at each other', () => {
   })
 })
 
-/* ---------------------------------- a total of a worked-out column (M29 F7) */
+/* ---------------------------------- a total of a worked-out column */
 
 const PAYCHECK: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,

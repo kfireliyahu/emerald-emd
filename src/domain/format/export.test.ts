@@ -4,7 +4,7 @@ import { column } from './declaration.ts'
 import { cellValue, childrenByParent, exportText } from './export.ts'
 import { decimalText } from './jsonValue.ts'
 
-/** The figures written from their digits, never through a float (M63 U1, D-601). */
+/** The figures written from their digits, never through a float (D-601). */
 describe('export values', () => {
   const row = (cells: Record<string, number | string>) => ({ id: 'r', cells })
 
@@ -34,7 +34,7 @@ describe('export values', () => {
   })
 })
 
-/** A child's rows under the parent each points at, in the order given (M63 U2). */
+/** A child's rows under the parent each points at, in the order given. */
 describe('childrenByParent', () => {
   it('keeps the order the rows came in, and puts a row a links cell names twice under that parent once', () => {
     const rows = [

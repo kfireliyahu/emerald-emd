@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **Where a file dropped on the window goes** (M54 F4, D-532): onto the format
+ * **Where a file dropped on the window goes** (D-532): onto the format
  * the screen shows, when a file may be read onto it; else the ledger's reading,
  * when the document keeps one; else Read files, its rows asking which format
  * each file goes onto; and with no format to read onto, the offer of a ledger.
@@ -60,7 +60,7 @@ export function useWindowFileDrop(onFiles: (files: readonly File[]) => void): bo
  * The listeners behind {@link useWindowFileDrop}, on any target, so a test can
  * drive them without a DOM. Returns the teardown.
  *
- * **What lets go of the overlay** (M28 F12). A screen's own drop zone — Home's
+ * **What lets go of the overlay**. A screen's own drop zone — Home's
  * band, Read files, Paychecks — stops its `drop` from reaching the window, so
  * the ledger's mapper does not read the same files twice. That stop also kept
  * the window from hearing the drop *at all*, and the overlay that says "drop

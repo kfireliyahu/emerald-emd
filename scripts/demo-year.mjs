@@ -1,5 +1,5 @@
 /**
- * **The synthetic year** (M64 U16, D-611): fourteen made-up months in
+ * **The synthetic year** (D-611): fourteen made-up months in
  * `.demo/year.emd`, from `fixtures/synthetic/demo/year/year.json`, standing in
  * for a real ledger now that no session reads the maintainer's own (D-608).
  *
@@ -360,7 +360,7 @@ export async function makeYear(target, source, ask, today) {
   await call('record_paychecks', { path: target, paychecks: slips.filter((one) => one.payment_date <= iso(today.year, today.month, today.day)), commit: true })
   // The funds: a reading at the end of every quarter the year has passed, each
   // after the first saying what the fund received since the one before — the
-  // report's "הפקדות" — so the deposit check has something to compare (M64 F39).
+  // report's "הפקדות" — so the deposit check has something to compare.
   // A deposit lands the month after the salary it was taken from (the check's
   // default lag of one month), so a reading at the end of month M received what
   // the slips of the previous reading's month up to M-1 sent it. The balance is

@@ -74,7 +74,7 @@ describe('migrations', () => {
   })
 
   it('019 rebuilds saving_deposit without losing a row, and then accepts the new kinds', async () => {
-    // The only kind of migration test that proves anything (docs/06.5): build a
+    // The only kind of migration test that proves anything: build a
     // file at the old schema, put a real row in it, and open it with the new
     // build. 019 is a table rebuild, which is the one shape that can silently
     // drop data — and the CHECK it exists to widen is what would have refused
@@ -172,7 +172,7 @@ describe('migrations', () => {
         WHERE p.is_liquid = 1`,
     )[0]?.['minor']
 
-    // To the last schema that kept these tables: 048 drops them (M25 U8).
+    // To the last schema that kept these tables: 048 drops them.
     migrate(db, 47)
 
     // Every goal balance, unchanged — including the one with a deposit sitting
@@ -249,7 +249,7 @@ describe('migrations', () => {
 /**
  * The two functions that exist so that something which is not the app can look
  * at a document without changing it. Both are load-bearing for the Claude
- * plugin's schema gate (docs/f14 trap 1), and both fail silently if they are
+ * plugin's schema gate, and both fail silently if they are
  * wrong: the damage is a file the user's own app can no longer open, discovered
  * long after the read that caused it.
  */
@@ -286,7 +286,7 @@ describe('reading a document without touching it', () => {
 
 describe('save and reopen', () => {
   it('everything is still there, and still correct', async () => {
-    // The done-when of step 3 in docs/13: close the browser, reopen the file,
+    // The done-when of saving: close the browser, reopen the file,
     // and it is all there.
     const { db } = await seeded()
     const saved = exportDatabase(db)

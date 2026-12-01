@@ -1,9 +1,9 @@
-/** A roadmap: rows in their order, folded under the row they belong to. Split from format/view.ts by job (M67 U9). */
+/** A roadmap: rows in their order, folded under the row they belong to. Split from format/view.ts by job. */
 
 import { type LineShape, lineShapeOf, linksNaming, type LinkViewColumn, orderColumns, type SettingsOf, type ViewFormat } from './links.ts'
 
 /**
- * **The roadmap and the page** — M27 U4, D-302.
+ * **The roadmap and the page** — D-302.
  *
  * Two more kinds of the one thing, and both read links rather than lanes: the
  * roadmap is *rows of X in order, with the Ys that name each*, and the page is

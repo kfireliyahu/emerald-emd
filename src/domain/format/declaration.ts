@@ -1,6 +1,6 @@
 /**
  * A **format**: a kind of thing, declared rather than hand-written, compiling
- * to a real table with real types and real `CHECK`s (M19 U1, D-214, D-215).
+ * to a real table with real types and real `CHECK`s (D-214, D-215).
  *
  * **This is the engine's spine and it touches none of the finance app.** Nothing
  * here imports a repository, a screen or a domain rule of the ledger, and
@@ -18,7 +18,7 @@
  * dataset that is not money.
  *
  * A declaration is **columns, identities, links and aggregates**. Not a reading:
- * how a document's columns reach these is `reading.ts` (U5, D-226), and it binds
+ * how a document's columns reach these is `reading.ts` (D-226), and it binds
  * the keys this file defines rather than adding anything to them. The
  * identities arrived in U3 (D-222) once there was an evaluator in front of them; links and the fold across one arrived in U4b (D-224), and
  * between them they are the parts of a declaration that become **no SQL at all**:
@@ -54,7 +54,7 @@
  * hold `19.99` as a float would break the rule by construction, in the one place
  * nobody would think to look.
  *
- * **`quantity` is the second** (U4c, D-225), and it is the same argument about
+ * **`quantity` is the second** (D-225), and it is the same argument about
  * a different pair: a figure and the unit it is in, in two columns, because a
  * recipe line is `150 g` on one row and `200 ml` on the next and a unit declared
  * once on the column cannot say that. A `real` with the unit kept in a `text`
@@ -89,7 +89,7 @@ import { type FoundBy } from './foundBy.ts'
  * understands is refused for those formats and left alone, exactly as
  * `SchemaTooNewError` refuses a newer file rather than corrupting it.
  *
- * **5 is a `unique` column** (M24 U4, D-255). A build that could not read it
+ * **5 is a `unique` column** (D-255). A build that could not read it
  * would write duplicates into a column somebody declared could have none, so a
  * declaration that says it is refused there rather than half-understood.
  */
@@ -106,14 +106,14 @@ export const UNIQUE_LANGUAGE = 5
 export const TIME_AND_SCALE_LANGUAGE = 6
 
 /**
- * The first language a row constraint may be written in (M24 U7, D-259). A
+ * The first language a row constraint may be written in (D-259). A
  * build that could not read one would write the rows it forbids, so it refuses
  * the format instead.
  */
 export const CONSTRAINT_LANGUAGE = 7
 
 /**
- * The first language an aggregate may say `where` in (M24 U8, D-260). A build
+ * The first language an aggregate may say `where` in (D-260). A build
  * that could not read the filter would fold every row — the paycheck's net
  * less the employer's pension too — and print that as the figure, so it
  * refuses the format instead.
@@ -166,21 +166,21 @@ export const OWNED_LANGUAGE = 13
 export const LINKS_LANGUAGE = 14
 
 /**
- * The first language a column may be `percent` (M29 U3, D-333). A build that
+ * The first language a column may be `percent` (D-333). A build that
  * did not know it would read `125000` as a figure rather than 12.5%, so it
  * refuses the format instead.
  */
 export const PERCENT_LANGUAGE = 15
 
 /**
- * The first language a format may declare a derived column (M29 U3b, D-334).
+ * The first language a format may declare a derived column (D-334).
  * A build that did not know them would read the format without its worked-out
  * figures, and a column somebody declared would go missing without a word.
  */
 export const DERIVED_LANGUAGE = 16
 
 /**
- * The first language a column may be a `time` of day (M29 U4, D-335). A build
+ * The first language a column may be a `time` of day (D-335). A build
  * that did not know it would hold `09:30` as text nobody can take a span of,
  * so it refuses the format instead.
  */
@@ -188,7 +188,7 @@ export const TIME_LANGUAGE = 17
 
 /**
  * The first language a link may say how it is found — `found by date in
- * period` (M29 F8, D-350). A build that did not know it would leave the link
+ * period` (D-350). A build that did not know it would leave the link
  * empty on every write a person expected filled, so it refuses the format
  * instead.
  */
@@ -196,7 +196,7 @@ export const FOUND_BY_LANGUAGE = 18
 
 /**
  * The first language a filter may say `is not`, `is one of` or — outside a
- * rule set, which had it from 12 — `is empty` (M36 U04, D-380). A build that
+ * rule set, which had it from 12 — `is empty` (D-380). A build that
  * read `category.kind is not TRANSFER` as D-260's one member would refuse it,
  * and one that skipped the filter would total every row; so it refuses the
  * format instead.
@@ -205,7 +205,7 @@ export const FILTER_TESTS_LANGUAGE = 19
 
 /**
  * The first language a worked-out column may name a `latest` or `earliest`
- * total (M36 U05, D-381) — a holding's worth is its latest reading. A build
+ * total (D-381) — a holding's worth is its latest reading. A build
  * that did not know it refused the column as something a derived column did not
  * read yet; the language says so before that build tries.
  */
@@ -213,14 +213,14 @@ export const LATEST_DERIVED_LANGUAGE = 20
 
 /**
  * The first language a total may fold **every row** of a format — `every
- * course` (M34 U4, D-397). A build that did not know it would read the source
+ * course` (D-397). A build that did not know it would read the source
  * as a link with no name and fold nothing, so it refuses the format instead.
  */
 export const EVERY_ROW_LANGUAGE = 21
 
 /**
  * The first language a column may hold **several members of its list** —
- * `enums` (M34 U5, D-398): a recipe's tags, a product's allergens. A build that
+ * `enums` (D-398): a recipe's tags, a product's allergens. A build that
  * did not know it would read the column as one it cannot store, so it refuses
  * the format instead.
  */
@@ -228,7 +228,7 @@ export const ENUMS_LANGUAGE = 22
 
 /**
  * The first language a column may be **a row in another document** —
- * `elsewhere` (M47 U4, D-461): an inbox row's `about`, which names the unit in
+ * `elsewhere` (D-461): an inbox row's `about`, which names the unit in
  * the sending project's document that it concerns. A build that did not know it
  * would read `F:/site/site.emd S1 U5` as text and never resolve it, so it
  * refuses the format instead.
@@ -236,8 +236,8 @@ export const ENUMS_LANGUAGE = 22
 export const ELSEWHERE_LANGUAGE = 23
 
 /**
- * The first language a column may be **a file on this computer** — `file`
- * (M37 U6): where a scan, a plan or a note is, opened from the cell. A build
+ * The first language a column may be **a file on this computer** — `file`:
+ * where a scan, a plan or a note is, opened from the cell. A build
  * that did not know it would show `scans/a.pdf` as text with nothing to open,
  * so it refuses the format instead.
  */
@@ -296,7 +296,7 @@ export const UNIQUE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
  * `columnType.ts` (D-667). The list is closed: it is handed to a model as an enum the same way a
  * column-role vocabulary is (D-114, D-212), and a model asked to use an app's
  * vocabulary unaided invents members of it. **It moves only with the language
- * integer**, which is what it did at the tenth (M24 U6, D-257).
+ * integer**, which is what it did at the tenth (D-257).
  *
  * - `text` — a string. A name, a brand, a source, an allergen list.
  * - `integer` — a whole number. `sodium_mg: 4`.
@@ -310,18 +310,18 @@ export const UNIQUE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
  *   another domain).
  * - `money` — minor units and a currency, in two columns. See the head of this
  *   file.
- * - `link` — the `id` of a row of another format (M19 U4b, D-224). The eighth,
+ * - `link` — the `id` of a row of another format (D-224). The eighth,
  *   and the first one whose meaning is outside the row it is in: `ingredient`
  *   on a recipe line is a *pointer*, and everything the engine can do across
  *   one — reach a column of the row it names, sum a column of every row that
  *   names this one — exists because this type does.
- * - `quantity` — a figure and the unit it is in, per row (M19 U4c, D-225).
+ * - `quantity` — a figure and the unit it is in, per row (D-225).
  *   `150 g` on one recipe line and `200 ml` on the next. Two columns, like
  *   `money`, and the ninth (three more came with language 6): it is `real` for the rows where a unit
  *   declared once on the column would have done, and the only type that can say
  *   what a line of a recipe actually says.
  * - `decimal` — a number with a declared count of places, **stored as a whole
- *   number** (M24 U6, D-257). `rate: 3.5` at scale 6 is the integer `3500000`.
+ *   number** (D-257). `rate: 3.5` at scale 6 is the integer `3500000`.
  *   Written and read as a decimal string, so no float ever carries it; the
  *   ledger's `quantity_micro`, `price_micro` and `rate_micro` are this type
  *   built by hand. A figure with more places than the scale is refused, never
@@ -338,7 +338,7 @@ export const UNIQUE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
  *   **no column of its own** — its members are rows of a table of their own,
  *   `fmt_<format>__<column>`, so a target that is deleted is a row a query can
  *   find rather than a name inside a delimited cell.
- * - `percent` — a share, entered and shown as `12.5%` (M29 U3, D-333). Stored
+ * - `percent` — a share, entered and shown as `12.5%` (D-333). Stored
  *   as millionths of the whole — `125000` — so it is exact, and so SQL integer
  *   arithmetic can multiply money by it. Four places of a percent, fixed; more
  *   is refused, never rounded. An identity reads it as its fraction, so
@@ -350,13 +350,13 @@ export const UNIQUE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
  *   check. Kept the way `links` is — a table of its own, one row per member —
  *   and that table's `CHECK` names the list, so every member is checked and a
  *   member is a row a query finds rather than a word inside a delimited cell.
- * - `time` — a time of day, `HH:MM` in twenty-four hours (M29 U4, D-335).
+ * - `time` — a time of day, `HH:MM` in twenty-four hours (D-335).
  *   `start: 09:00`. Stored as that text, so it sorts as it reads. With `date`
  *   and `instant` it is a *point*: the one arithmetic it takes is `end -
  *   start`, which is a span in hours, and two times wrap at midnight
  *   (`span.ts`).
  * - `elsewhere` — **a row in another document**, as that document's path and
- *   the row's name: `F:/projects/site/site.emd S1 U5` (M47 U4, D-461). The
+ *   the row's name: `F:/projects/site/site.emd S1 U5` (D-461). The
  *   seventeenth, and the one link the document cannot check: the other file
  *   may be closed, moved or on another machine, so a write never refuses one
  *   for being out of reach, and a read resolves it when the file is readable
@@ -415,7 +415,7 @@ export interface ColumnDeclaration {
   readonly unit: string | undefined
   /**
    * The *other* unit, for a column that holds a ratio — **this column is
-   * `unit` per `per`** (U4c, D-225).
+   * `unit` per `per`** (D-225).
    *
    * `density`: `unit` is `g`, `per` is `ml`. `egg_weight`: `g` per `each`.
    * Together they are the one thing `unit.ts` refuses to know — a factor that
@@ -432,7 +432,7 @@ export interface ColumnDeclaration {
   /** `NOT NULL`. */
   readonly required: boolean
   /**
-   * No two rows hold the same value here — a `UNIQUE` index (M24 U4, D-255).
+   * No two rows hold the same value here — a `UNIQUE` index (D-255).
    * Empty cells do not collide, so an optional unique column is a name that
    * some rows have and no two share.
    */
@@ -451,7 +451,7 @@ export interface ColumnDeclaration {
   readonly minimum: number | undefined
   readonly maximum: number | undefined
   /**
-   * The format this points at, for `link` and nothing else (U4b, D-224).
+   * The format this points at, for `link` and nothing else (D-224).
    *
    * A format name rather than a table name, because a declaration names
    * declarations: the table is `fmt_` plus this, and a reader who had to know
@@ -463,7 +463,7 @@ export interface ColumnDeclaration {
   readonly target: string | undefined
   /**
    * How a `link` is filled on a write while it is empty — this row's date
-   * falls in a month or on a day of the target (M29 F8, D-350). **Language
+   * falls in a month or on a day of the target (D-350). **Language
    * 18.** Stored as the link a person would have picked; never a search on
    * read. Optional because every column before it carries none.
    */
@@ -493,7 +493,7 @@ export interface FormatDeclaration {
   readonly notes: string
   readonly columns: readonly ColumnDeclaration[]
   /**
-   * What has to hold about one of these (M19 U3, D-222).
+   * What has to hold about one of these (D-222).
    *
    * **Language 2.** A declaration written before identities existed carries
    * none and reads exactly as it did; one written with them is refused by a
@@ -515,7 +515,7 @@ export interface FormatDeclaration {
    */
   readonly aggregates: readonly AggregateDeclaration[]
   /**
-   * What has to be true across the columns of one row (M24 U7, D-259) —
+   * What has to be true across the columns of one row (D-259) —
    * required when, at most one of, a sign when. **Language 7.** Compiled to a
    * trigger the reconciler owns, and refused at the write by `row.ts` first.
    *
@@ -536,7 +536,7 @@ export interface FormatDeclaration {
    */
   readonly ruleSets?: readonly RuleSetDeclaration[]
   /**
-   * Columns worked out from other columns rather than typed (M29 U3b, D-334).
+   * Columns worked out from other columns rather than typed (D-334).
    * **Language 16.** An expression in the identity grammar, compiled by the
    * engine into the format's view and never stored. Optional for the reason
    * `constraints` is.
@@ -577,21 +577,21 @@ export function tableNameFor(format: Pick<FormatDeclaration, 'name'>): string {
 
 export const TABLE_PREFIX = 'fmt_'
 
-/** A link to one row, or to several (M27 U2, D-300) — the two types with a target. */
+/** A link to one row, or to several (D-300) — the two types with a target. */
 export function isLinkType(type: ColumnType): type is 'link' | 'links' {
   return type === 'link' || type === 'links'
 }
 
 /**
  * **A column whose members are rows of a table of their own** — `links` (M27
- * U2, D-300) and `enums` (M34 U5, D-398). Neither has a cell in the format's
+ * U2, D-300) and `enums` (D-398). Neither has a cell in the format's
  * table; both are a list in a row as it is read and written.
  */
 export function isListType(type: ColumnType): type is 'links' | 'enums' {
   return type === 'links' || type === 'enums'
 }
 
-/** One of a list, or several of it (M34 U5, D-398) — the two types with `values`. */
+/** One of a list, or several of it (D-398) — the two types with `values`. */
 export function isChoiceType(type: ColumnType): type is 'enum' | 'enums' {
   return type === 'enum' || type === 'enums'
 }
@@ -614,7 +614,7 @@ export const MEMBER_COLUMNS = { row: 'row_id', member: 'member_id', position: 'p
 
 /**
  * The column a member table keeps its member in: a row's id for `links`, and
- * for `enums` the member itself (M34 U5, D-398) — `member`, since a word of the
+ * for `enums` the member itself (D-398) — `member`, since a word of the
  * list is not an id, and a person opening the file in another tool reads it.
  */
 export function memberColumnOf(column: Pick<ColumnDeclaration, 'type'>): string {
@@ -636,7 +636,7 @@ export function moneyColumnNames(column: Pick<ColumnDeclaration, 'name'>): {
 }
 
 /**
- * The two columns a `quantity` column becomes (U4c, D-225).
+ * The two columns a `quantity` column becomes (D-225).
  *
  * `amount` is the figure and `amount_unit` is what it is in. Exported for the
  * same reason `moneyColumnNames` is: the reconciler, the DDL and everything
@@ -664,7 +664,7 @@ export function quantityColumnNames(column: Pick<ColumnDeclaration, 'name'>): {
  * against a table.
  */
 export function storedColumnsOf(column: ColumnDeclaration): readonly string[] {
-  // Its members are rows of a table of their own (M27 U2, D-300; M34 U5, D-398).
+  // Its members are rows of a table of their own (D-300, D-398).
   if (isListType(column.type)) return []
   if (column.type === 'money') {
     const names = moneyColumnNames(column)
@@ -712,7 +712,7 @@ export function labelColumn(
 }
 
 /**
- * **The parent a name is a name within** (M48 U1): the link column of a format
+ * **The parent a name is a name within**: the link column of a format
  * whose rows are `one row per <link>, <naming column>` — a concept is one row
  * per course and name, so *Recursion* names a concept within one course and
  * not across the document. A link into such a format may be written by name
@@ -746,7 +746,7 @@ export interface OrderChange {
 }
 
 /**
- * **What a move does** — M29 U2, D-332.
+ * **What a move does** — D-332.
  *
  * The order is the declaration's, so a move changes no table and no entry. It
  * can change one thing a person minds: **the entries are called by their first
@@ -783,7 +783,7 @@ export function orderChange(
 }
 
 /**
- * **A declaration with its columns in the order given** — M29 U2, D-332, what
+ * **A declaration with its columns in the order given** — D-332, what
  * `extend_format`'s `order` asks for. Every column the format has, each once:
  * a list that leaves one out is refused rather than read as *the rest after*,
  * because a half-given order is a guess about where the others go.
@@ -827,8 +827,8 @@ const NAME_PATTERN = /^[a-z][a-z0-9_]*$/
 /**
  * The two words a column may not be called. See `identity.ts`.
  *
- * `in` asks for a conversion (U4a) and `via` names the column that bridges one
- * (U4c). Two reserved words is what the whole conversion syntax costs, and the
+ * `in` asks for a conversion and `via` names the column that bridges one.
+ * Two reserved words is what the whole conversion syntax costs, and the
  * price is paid here rather than by the tokenizer guessing which was meant.
  */
 const RESERVED_WORDS = ['in', 'via'] as const
@@ -836,7 +836,7 @@ const RESERVED_WORDS = ['in', 'via'] as const
 const MAX_NAME_LENGTH = 48
 
 /**
- * What one name in an expression refers to (U4b, D-224).
+ * What one name in an expression refers to (D-224).
  *
  * A plain name is a column of `self`. **A dotted name is one hop**:
  * `ingredient.kcal` is the `kcal` of whatever row this row's `ingredient`
@@ -875,7 +875,7 @@ export function resolveName(
   }
   // **One hop to one row** (D-224). A `links` column names several, so
   // `blocks.title` would be several titles and an expression reads one figure;
-  // an aggregate is what folds over a list (M27 U2, D-300).
+  // an aggregate is what folds over a list (D-300).
   if (link.type === 'links') {
     return {
       problem: `reaches through ${first}, which links several rows, so there is no one row to read. Fold over it with an aggregate instead.`,
@@ -907,7 +907,7 @@ export function nameRejection(
   name: string,
   kind: 'format' | 'column' | 'identity' | 'aggregate' | 'rollup' | 'rule set' | 'derived column',
 ): string | undefined {
-  // An aggregate is called a total wherever a person reads it (M29 F9): it is
+  // An aggregate is called a total wherever a person reads it: it is
   // printed on the connection dialog where one is authored, beside fields
   // that say *total*.
   const said = kind === 'aggregate' ? 'total' : kind === 'identity' ? 'claim' : kind === 'derived column' ? 'computed column' : kind
@@ -935,13 +935,13 @@ export function nameRejection(
   if ((kind === 'column' || kind === 'derived column') && name === ROW_ID_COLUMN) {
     return `${ROW_ID_COLUMN} is the column every declared table already has; call this one something else.`
   }
-  // `in` is the word an identity uses to ask for a conversion (U4a, D-223) and
-  // `via` is the word that names the fact it converts through (U4c, D-225). A
+  // `in` is the word an identity uses to ask for a conversion (D-223) and
+  // `via` is the word that names the fact it converts through (D-225). A
   // column called either would make `amount in g via density` mean two things.
   if ((kind === 'column' || kind === 'derived column') && (RESERVED_WORDS as readonly string[]).includes(name)) {
     return `${name} is a word a claim uses to convert a figure — \`amount in g via ingredient.density\`. Call this column something else.`
   }
-  // `today` is the day a question is asked on (M49 U2, D-472).
+  // `today` is the day a question is asked on (D-472).
   if ((kind === 'column' || kind === 'derived column') && name === TODAY) {
     return `${TODAY} is the word a question reads the day by — \`days_left = due - today\`. Call this column something else.`
   }

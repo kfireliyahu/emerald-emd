@@ -1,7 +1,7 @@
 import type { Translation } from '../catalogue.ts'
 
 /**
- * **The rail's place names, in Hebrew** (M60 U1), in the glossary's words since
+ * **The rail's place names, in Hebrew**, in the glossary's words since
  * M60 U5 (D-590): the `term` rows' `screen_hebrew`, a place's name in the plural.
  */
 export const rail: Translation<'rail'> = {

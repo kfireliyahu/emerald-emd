@@ -1,5 +1,5 @@
 /**
- * **Saved views** — M53 U5, D-514, D-520.
+ * **Saved views** — D-514, D-520.
  *
  * The done-test: *Due today* saved on the synthetic task format as the screen
  * saves it, listed with the format's views, and drawn by `show_format

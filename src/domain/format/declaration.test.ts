@@ -225,7 +225,7 @@ describe('a column called `in` or `via`', () => {
   })
 })
 
-/** **A quantity and a ratio** (U4c, D-225). */
+/** **A quantity and a ratio** (D-225). */
 describe('a quantity', () => {
   it('occupies two columns, the figure keeping the declared name', () => {
     // The opposite arrangement to money, which renames its figure because

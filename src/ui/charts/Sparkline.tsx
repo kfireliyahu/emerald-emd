@@ -1,5 +1,5 @@
 /**
- * **A sparkline** (M64 U4, D-615): the months behind a figure, drawn small —
+ * **A sparkline** (D-615): the months behind a figure, drawn small —
  * a 2px `ink-secondary` line and the last month an ink dot with a surface ring.
  * It shows a direction and no value, so it is hidden from a screen reader; the
  * figure beside it says what it is. Fewer than two drawn months draws nothing.

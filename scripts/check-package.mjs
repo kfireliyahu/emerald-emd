@@ -1,5 +1,5 @@
 /**
- * The npm package, run as a stranger runs it, on whatever `node` runs this (M42 F15, D-510): the
+ * The npm package, run as a stranger runs it, on whatever `node` runs this (D-510): the
  * proof behind `engines` in `scripts/npm-package.mjs`, so the range claims only a Node that CI ran.
  *
  *   npm run build:plugin && npm run check:package     # or node scripts/check-package.mjs [<folder>]
@@ -15,7 +15,7 @@
  *    rows …` with an empty npm cache, which installs the package and checks its `engines` on the way.
  *    On a Node below the range npm prints `npm warn EBADENGINE` before every hook (seen on a cloud
  *    host's Node 22, 2026-10-20); that warning fails the check.
- * 4. **`init` in an empty repository** (M50 U1) — `npx -y -p <tarball> emerald-mcp init`, then the
+ * 4. **`init` in an empty repository** — `npx -y -p <tarball> emerald-mcp init`, then the
  *    SessionStart hook it wrote printing start_here, then a second run that changes no file.
  *
  * It imports only Node's own modules — and `mcp-call.mjs`, the stdio client the scripts share, which
@@ -134,7 +134,7 @@ try {
   check(viaNpx.code === 0 && viaNpx.stdout.includes(SUBJECT), 'npx -p <tarball> emerald-hooks rows', viaNpx.stderr || viaNpx.stdout)
   check(!/EBADENGINE/.test(viaNpx.stderr), 'npm prints no EBADENGINE warning', viaNpx.stderr)
 
-  // 4. `npx emerald-mcp init` in an empty repository (M50 U1), from the tarball, with a Claude config
+  // 4. `npx emerald-mcp init` in an empty repository, from the tarball, with a Claude config
   // folder that enables no plugin: the hook it writes then prints start_here, and a second run
   // leaves every file it wrote byte-identical.
   const repo = join(work, 'repo')

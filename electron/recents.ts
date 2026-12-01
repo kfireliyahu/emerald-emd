@@ -54,8 +54,8 @@ export function withoutRecent(
 }
 
 /**
- * **A document that is not where the list remembers it, said in one sentence**
- * (M54 F7, D-532): `<name> is no longer at <folder>.` rather than the file
+ * **A document that is not where the list remembers it, said in one sentence** (D-532):
+ * `<name> is no longer at <folder>.` rather than the file
  * system's ENOENT behind Electron's "Error invoking remote method". The name and
  * the folder are each isolated (FSI…PDI), since either may be Hebrew. Any other
  * failure is handed back as it was.

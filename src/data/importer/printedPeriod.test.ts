@@ -1,5 +1,5 @@
 /**
- * A statement keeps the days it covers — M28 F26.
+ * A statement keeps the days it covers.
  *
  * Two synthetic exports shaped like real ones: August to October read
  * first, with its period printed above the header and a running balance that

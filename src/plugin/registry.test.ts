@@ -10,7 +10,7 @@ import { PLUGIN_VERSION } from './document.ts'
 import { SERVER_NAME } from './server.ts'
 
 /**
- * **The MCP Registry lists the server from `server.json`** (M42 U3, D-500), and
+ * **The MCP Registry lists the server from `server.json`** (D-500), and
  * accepts it only when the npm package it names, as published, carries the
  * same name as `mcpName`. So the listing, the package and the server must agree
  * on two things — the name and the version — and the version is the

@@ -1,5 +1,5 @@
 /**
- * **A conversation sets every view a screen can** — M48 U3.
+ * **A conversation sets every view a screen can**.
  *
  * The done-test: from a conversation alone — `declare_format`,
  * `record_format_rows`, `arrange_views` — a synthetic planner document gets a

@@ -147,7 +147,7 @@ export function orderGroups(
   })
 }
 
-/** One heading of By merchant's list grouped by what the provider called the rows (M59 U3). */
+/** One heading of By merchant's list grouped by what the provider called the rows. */
 export interface ProviderSection {
   /** The provider's category as printed — a rule's pattern — or nothing for the merchants with none. */
   readonly provider: string | undefined
@@ -158,7 +158,7 @@ export interface ProviderSection {
 }
 
 /**
- * **The groups under the provider's headings** (M59 U3, D-579): each merchant
+ * **The groups under the provider's headings** (D-579): each merchant
  * under the category its provider used most for its rows, the headings largest
  * first (by rows, ties by name), and the merchants the provider named nothing
  * last, under a heading with nothing to act on. Never mutates the input, and

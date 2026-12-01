@@ -33,7 +33,7 @@ import { ReconciliationSaid } from '@/ui/paychecks/ReconciliationStrip.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Adding a paycheck by hand is easy** (M64 F14, D-630). The maintainer,
+ * **Adding a paycheck by hand is easy** (D-630). The maintainer,
  * 2026-11-26: *"adding paychecks by hand is still the old ui? could it be maybe
  * easier?"* — so it takes the shape of Wealth's fund reading (D-629): **the few
  * fields a person must type first** (the salary month, the employer, gross and
@@ -89,7 +89,7 @@ export function PaycheckForm(props: PaycheckFormProps) {
 
 /**
  * The same form on a page of its own: a read slip confirmed in the reading
- * flow (D-166, M64 U7), where it is a step of a job with one way back.
+ * flow (D-166), where it is a step of a job with one way back.
  */
 export function PaycheckEditor({
   leaveLabel,

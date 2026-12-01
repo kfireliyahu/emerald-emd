@@ -34,15 +34,15 @@ import {
 import { categoryObservations, monthlySummaries } from './statisticsRepository.ts'
 
 /**
- * A category's target is its Plan bucket (M28 U11, D-327): one number, not two.
+ * A category's target is its Plan bucket (D-327): one number, not two.
  *
  * **A read and one write, and no table of its own.** The budget of a category is the sum of the
  * buckets that point at it in the plan in use for the month; setting it is the write Plan's own
  * field makes (`setBucketMonthly`), so the Categories panel, Plan and the tools cannot disagree.
- * The old `monthly_target` column is gone (M36 U09).
+ * The old `monthly_target` column is gone.
  */
 
-/** The plan in use for a month: the one the month was given on Plan, else the default (M31 U4). */
+/** The plan in use for a month: the one the month was given on Plan, else the default. */
 export function planInUse(db: Database, month: YearMonth): string | undefined {
   return planOnMonth(db, month)
 }
@@ -71,7 +71,7 @@ export function categoryBudgets(
 /**
  * Set (or, with 0, empty) a category's budget in the plan in use for its month.
  *
- * **With no plan at all, a budget makes one** (M31 U3): the default plan, holding
+ * **With no plan at all, a budget makes one**: the default plan, holding
  * this bucket and nothing else. It used to refuse and send the person to Plan to
  * make the thing a budget lives in, which was a step the app could take itself.
  */
@@ -95,8 +95,8 @@ export function setCategoryBudget(
 
 /**
  * The top-level categories, each with what went out under it over the last
- * three months the ledger holds: what the 50/30/20 starter shares its halves by
- * (M31 U3). A budget on a heading counts everything under it (D-348), so this
+ * three months the ledger holds: what the 50/30/20 starter shares its halves by.
+ * A budget on a heading counts everything under it (D-348), so this
  * does too.
  */
 export function starterHeadings(db: Database, asOf: LocalDate, currency: CurrencyCode): readonly StarterHeading[] {
@@ -121,7 +121,7 @@ function starterMonths(db: Database, asOf: LocalDate, currency: CurrencyCode): r
     .map((one) => one.period)
 }
 
-/** The starter as the screen and `start_plan` show it, before anything is made (M59 U4, D-580). */
+/** The starter as the screen and `start_plan` show it, before anything is made (D-580). */
 export interface StarterPlanProposal extends StarterProposal {
   readonly currency: CurrencyCode
   /** The months what went out was read over, oldest first; empty when the ledger holds none. */
@@ -154,7 +154,7 @@ function starterBasis(db: Database, currency: CurrencyCode): ResolvedBasis | und
 }
 
 /**
- * **The 50 / 30 / 20 starter, shown before it is made** (M59 U4, D-580): every top-level
+ * **The 50 / 30 / 20 starter, shown before it is made** (D-580): every top-level
  * category with its share, its part, what that comes to a month and why. `answers` is the
  * person's say about any of them; what is shown is exactly what `makeStarterPlan` writes.
  */
@@ -190,7 +190,7 @@ export function starterPlanProposal(
 
 /**
  * **Make the starter**: the default plan, one bucket per part of the proposal — a bucket already
- * on the category is the one used (M31 U3), and it takes the share it is made for — in the
+ * on the category is the one used, and it takes the share it is made for — in the
  * starter's order. Refused while a plan exists or a heading still waits for an answer. The plan's id.
  */
 export function makeStarterPlan(
@@ -224,7 +224,7 @@ export function makeStarterPlan(
       basisPoints: entry.basisPoints,
     }))
     updateSplitPlan(db, planId, { allocations }, now)
-    // A bucket already there takes the share it is used for now, and the starter's order (M31 U4).
+    // A bucket already there takes the share it is used for now, and the starter's order.
     for (const [index, entry] of allocations.entries()) {
       const share = proposal.buckets[index]?.share
       if (share !== undefined) updateSplitBucket(db, entry.bucketId, { share }, now)

@@ -22,7 +22,7 @@ import { errorText } from '@/core/errorText.ts'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * **Which packs this document keeps** — M20 U0 (D-227), per document since M25
+ * **Which packs this document keeps** (D-227), per document since M25
  * U8.
  *
  * Until U8 this was a switch that hid the ledger from the rail on this machine
@@ -32,8 +32,8 @@ import { joined } from '@/i18n/joined.ts'
  * formats are the document's, and a person who wants them gone deletes them
  * where every format is deleted.
  *
- * **Every pack is listed** (M27 U7), each with whether this document keeps it,
- * and **every pack has the button** (M38 U7, D-405): *Keep this pack here* (since M54 F6 *Keep the ledger here*, naming its pack), the
+ * **Every pack is listed**, each with whether this document keeps it,
+ * and **every pack has the button** (D-405): *Keep this pack here* (since M54 F6 *Keep the ledger here*, naming its pack), the
  * one write `keepPack`, which `keep_packs` and `create_document` share. Under
  * it, what keeping it does to formats the document already holds of it —
  * completes the ones that are the pack's, and refuses, naming the column, the
@@ -46,12 +46,12 @@ import { joined } from '@/i18n/joined.ts'
  * `accent` marks what you can act on and colours no figure (D-125); there are
  * none here, and the buttons are the actions.
  *
- * **One heading, one primary, and each button naming its pack** (M54 F6): the
+ * **One heading, one primary, and each button naming its pack**: the
  * first pack offered is the filled one and the rest are secondary, *Keep the
  * ledger here* rather than two alike; and the packs are sections between
  * hairlines, square and unboxed (No card borders by default).
  *
- * **The report** (M64 U12, D-624): the answer first — which packs this
+ * **The report** (D-624): the answer first — which packs this
  * document keeps — and then each pack, its button at its own heading.
  */
 const PLACE_LABEL: Record<PlaceKind, MessageKey> = {
@@ -70,7 +70,7 @@ function packObject(pack: Pick<PackDescription, 'id' | 'title'>, t: Translate): 
 }
 
 /**
- * A pack's title or summary in the language now, by its id (M60 U5, D-590);
+ * A pack's title or summary in the language now, by its id (D-590);
  * the pack's own words for one the catalogue does not name.
  */
 function packWord(pack: Pick<PackDescription, 'id'>, part: 'titles' | 'summaries', own: string, t: Translate): string {
@@ -98,9 +98,9 @@ export function Packs() {
     }
   }
 
-  // The first pack offered is this screen's one primary (M54 F6) — a pack to
+  // The first pack offered is this screen's one primary — a pack to
   // bring up to date, or any while the document keeps none: a document that
-  // keeps one is not asked to keep another as if it were the next step (M64 U12).
+  // keeps one is not asked to keep another as if it were the next step.
   let primaryTaken = false
 
   const keeps = PACKS.filter((pack) => kept.has(pack.id)).map((pack) => packObject(pack, t))

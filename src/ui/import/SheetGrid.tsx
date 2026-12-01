@@ -15,7 +15,7 @@ import { labelFor, useRoleLabels } from './roleLabel.ts'
  * column. Raw cells stay in a mono face so stray spaces and directional marks
  * remain visible.
  *
- * This is the screen docs/f01-card-statement-import.md calls the reason the app
+ * This is the screen docs/packs/ledger/f01-card-statement-import.md calls the reason the app
  * is desktop-first.
  */
 export function SheetGrid({
@@ -225,7 +225,7 @@ function Cell({
 
 /**
  * *The role is a small label* (D-531): no field's border at rest, a menu on
- * focus or a click — the ChoiceField every choice is (M54 U3) — so the header
+ * focus or a click — the ChoiceField every choice is — so the header
  * reads as the sheet's own, the raw cell under it. As the format intake grid's
  * (`IntakePanel.tsx`), M54 F13.
  */

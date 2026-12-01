@@ -43,10 +43,10 @@ describe('the navigation model', () => {
   it('resolves a section from any path inside it, however deep', () => {
     expect(sectionFor('/wealth/funds/3')?.label).toBe('Wealth')
     expect(sectionFor('/plan/splitter')?.label).toBe('Plan')
-    // Rules sit beside the categories they fill (M36 U10).
+    // Rules sit beside the categories they fill.
     expect(sectionFor('/categories/rules')?.label).toBe('Categories')
     expect(activeTab(tabsFor('/categories/rules') ?? [], '/categories/rules')?.label).toBe('Rules')
-    // Every reader is in one list beside Read files, and Month stays lit (M36 U10).
+    // Every reader is in one list beside Read files, and Month stays lit.
     expect(sectionFor('/read/readers')?.label).toBe('Home')
     expect(activeTab(tabsFor('/read/readers') ?? [], '/read/readers')?.label).toBe('Month')
   })
@@ -59,7 +59,7 @@ describe('the navigation model', () => {
     expect(sectionFor('/transactions')?.label).toBe('Transactions')
     // Paychecks is its own section since D-157: intake, not planning.
     expect(sectionFor('/paychecks')?.label).toBe('Paychecks')
-    // `/categorize` is only a redirect to By merchant now (M28 U6), so no section
+    // `/categorize` is only a redirect to By merchant now, so no section
     // owns it and nothing in the sidebar lights up for it.
     expect(sectionFor('/categorize')).toBeUndefined()
   })
@@ -72,7 +72,7 @@ describe('the navigation model', () => {
   it('points every child at a path under its own section', () => {
     for (const section of NAVIGATION) {
       for (const child of section.children ?? []) {
-        // Wealth's Overview is the section's own path (M28 U8); `end` is how it says so.
+        // Wealth's Overview is the section's own path; `end` is how it says so.
         expect(child.to.startsWith(`${section.to}/`) || (child.end === true && child.to === section.to)).toBe(true)
         expect(sectionFor(child.to)?.to).toBe(section.to)
       }
@@ -104,11 +104,11 @@ describe('the navigation model', () => {
     // Debts is a place of its own since M28 U8: no strip over it.
     expect(tabsFor('/wealth/debts')).toBeUndefined()
     expect(tabsFor('/year')?.map((tab) => tab.label)).toEqual(['Month', 'Year'])
-    // Reading files is the month's own screen (M28 U5): Month stays lit.
+    // Reading files is the month's own screen: Month stays lit.
     expect(activeTab(tabsFor('/read') ?? [], '/read')?.label).toBe('Month')
     expect(tabsFor('/wealth/worth')).toBeUndefined()
     expect(tabsFor('/settings/model')).toBeUndefined()
-    // All rows and By merchant are Transactions' strip (M64 U6, D-618), no longer a switch in each header.
+    // All rows and By merchant are Transactions' strip (D-618), no longer a switch in each header.
     expect(tabsFor('/transactions/merchants')?.map((tab) => tab.label)).toEqual(['All rows', 'By merchant'])
     expect(activeTab(tabsFor('/transactions') ?? [], '/transactions/merchants')?.label).toBe('By merchant')
   })
@@ -124,7 +124,7 @@ describe('the navigation model', () => {
    * to match exactly or the period control claims the whole app.
    */
   it('does not let the root tab claim every path', () => {
-    // Was `/plan/splitter`, until Plan took Month and Year as its own strip (M64 F12): a place with none.
+    // Was `/plan/splitter`, until Plan took Month and Year as its own strip: a place with none.
     expect(tabsFor('/dashboard')).toBeUndefined()
     expect(activeTab(tabsFor('/plan/year') ?? [], '/plan/year')?.label).toBe('Year')
     expect(activeTab(NAVIGATION[0]?.tabs ?? [], '/')?.label).toBe('Month')
@@ -178,7 +178,7 @@ describe('deduction types as a view of Paychecks', () => {
 })
 
 /**
- * **Staging the pack is a filter and nothing else** — M20 U0, D-227.
+ * **Staging the pack is a filter and nothing else** — D-227.
  *
  * The whole risk of hiding a screen is that something else quietly stops
  * working with it: the sidebar's expansion, a tab strip, a bookmark. So what
@@ -193,7 +193,7 @@ describe('the ledger, staged', () => {
   it('leaves the engine’s own places standing, and nothing of the pack', () => {
     // Connections joined them in M20 U5 (D-233): the third arrow is a place of
     // the engine's, so staging the pack does not touch it. The document's
-    // dashboard is first without the ledger (M53 U7, D-521).
+    // dashboard is first without the ledger (D-521).
     expect(staged.map((section) => section.label)).toEqual([
       'Dashboard',
       'Formats',
@@ -204,7 +204,7 @@ describe('the ledger, staged', () => {
   })
 
   it('shows the whole rail again when the pack is shown, in its own order', () => {
-    // The agenda is a place only while some format has a date (M49 U3).
+    // The agenda is a place only while some format has a date.
     expect(showing.map((section) => section.label)).toEqual(NAVIGATION.map((one) => one.label).filter((label) => label !== 'Agenda'))
     const dated = railSections({ ledger: true }, [{ name: 'assignment', title: 'Assignment', dated: true }])
     expect(dated.map((section) => section.label)).toContain('Agenda')
@@ -254,7 +254,7 @@ describe('the ledger, staged', () => {
 })
 
 /**
- * **A format's name is a place** — M20 U1, D-227.
+ * **A format's name is a place** — D-227.
  *
  * The declared formats are the one part of the rail the document decides, and
  * they arrive as an argument rather than as a read so that this file stays the
@@ -301,7 +301,7 @@ describe('the declared formats as places', () => {
 })
 
 /**
- * **A kept pack is drawn from its views** — M27 U7. No branch names the pack:
+ * **A kept pack is drawn from its views**. No branch names the pack:
  * the section is its views and its formats, and its formats leave `Formats`.
  */
 describe('a pack drawn from its views', () => {
@@ -358,7 +358,7 @@ describe('a pack drawn from its views', () => {
 })
 
 /**
- * **An entry page goes back to the table it was opened from** (M42 F12): a
+ * **An entry page goes back to the table it was opened from**: a
  * delete used to land on the bare table, every row showing, because the row
  * was gone before the address moved and the missing-row redirect dropped the
  * filter. Back, a delete and a missing row all go through `tablePath`.
@@ -375,7 +375,7 @@ describe('the table an entry goes back to keeps its filter', () => {
     expect(addressFilter(back.slice(back.indexOf('?')))).toEqual(filter)
   })
 
-  // M42 F14: the sort rides in the same address, so Back, a delete and a
+  // the sort rides in the same address, so Back, a delete and a
   // missing row come back to the table in the order it was in.
   it('keeps the sort the table was in', () => {
     const sorted = filterAddress(filter, { order: { column: 'raised', descending: true } })
@@ -450,7 +450,7 @@ describe('a line a read refused, added by hand (M55 U9)', () => {
   })
 })
 
-/** **Held back is hidden, not removed** — M59 U6 (D-582). */
+/** **Held back is hidden, not removed** (D-582). */
 describe('a ledger document’s held-back places', () => {
   const nothing = { severalMonths: false, paycheck: false, plan: false, wealth: false, dashboard: false }
   const held = heldPlaces(nothing, { ledgerOnly: true, own: false, ownDated: false })

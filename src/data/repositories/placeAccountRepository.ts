@@ -1,4 +1,4 @@
-/** A place's account (M30 U1, D-354), and deleting a place with what it holds. Split from savingsRepository.ts by section (M67 U9). */
+/** A place's account (D-354), and deleting a place with what it holds. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { type Holding } from '@/domain/model/savings.ts'
@@ -51,7 +51,7 @@ export interface PlaceAccountLink {
 
 /**
  * **A place names the account whose statements show its money** — or, with
- * `accountId` undefined, stops naming one (M30 U1, D-354).
+ * `accountId` undefined, stops naming one (D-354).
  *
  * A place *links* to an account and is never merged with one
  * (2026-10-04): a deposit or the cash at home has no statements and stays a
@@ -90,7 +90,7 @@ export function setPlaceAccount(
 
   // Unlinking clears the mark and keeps the holding where it is, with what is
   // in it (D-354): the place then holds money that is nobody's own cash. A bank
-  // account or cash is given its own again, in no place (M36 U08).
+  // account or cash is given its own again, in no place.
   if (accountId === undefined) {
     inTransaction(db, () => {
       for (const held of inPlace) {
@@ -122,7 +122,7 @@ export function setPlaceAccount(
     if (own !== undefined) {
       if (own.placeId === placeId) return own.id
       // The account's cash moves here, and the bare place an older build made
-      // for it, if that is where it was, goes (M30 F2).
+      // for it, if that is where it was, goes.
       const bare = own.placeId !== undefined && isBarePlace(db, own.placeId) ? own.placeId : undefined
       updateRow(db, holdings, own.id, { holding_place: placeId })
       if (bare !== undefined) deleteRows(db, declared(db, 'holding_place'), [bare], allDeclared(db).map((each) => each))
@@ -162,7 +162,7 @@ export function placeAccountProblem(
     return `${account.name} is a card, and a card holds no money of its own. A place names a bank account, cash, or an account with holdings.`
   }
   if (accountOfWhere(placeId) !== undefined && place.accountId !== accountId) return notAPlace(db, placeId)
-  // **A place is not re-pointed from one account to another in one step** (M30 F2):
+  // **A place is not re-pointed from one account to another in one step**:
   // the account it names would silently lose its place and its cash, and its
   // holdings would be read as the new one's.
   if (place.accountId !== undefined && place.accountId !== accountId) {

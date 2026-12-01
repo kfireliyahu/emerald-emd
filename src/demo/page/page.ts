@@ -1,24 +1,24 @@
 /**
- * **What Emerald's page may reach for, and does not yet** (M33 U8, D-459).
+ * **What Emerald's page may reach for, and does not yet** (D-459).
  *
  * The page may make the two requests the app never makes — a form post and a
  * visit count — and D-124 is the app's rule, unchanged: the shell blocks every
  * request that is not its own, and this page is not the shell. Each of the two
  * is added only once PRIVACY.md says who processes it, how long it is kept and
- * how to have it deleted (M43 U7, D-452), and only once the maintainer has picked
+ * how to have it deleted (D-452), and only once the maintainer has picked
  * the service. Until then both are off, which these two constants say: an
  * empty `FORM_ACTION` draws no form and offers the contact address instead, because a
  * form that posts nowhere is a lie; an empty `COUNT_SCRIPT` loads nothing.
  */
 
-/** The form service's endpoint; empty until the maintainer picks one (M33 U9). */
+/** The form service's endpoint; empty until the maintainer picks one. */
 export const FORM_ACTION = ''
 
-/** The privacy-respecting counter's script; empty until the maintainer picks one (M33 U9). */
+/** The privacy-respecting counter's script; empty until the maintainer picks one. */
 export const COUNT_SCRIPT = ''
 
 /**
- * **The recording for the development pack's section** (M33 F11): a
+ * **The recording for the development pack's section**: a
  * file served beside the page, named here once it exists (`development.mp4`,
  * say, put in `fixtures/synthetic/demo/` and copied by the demo build). Empty
  * draws nothing: the page names no file it does not have. It is recorded on the
@@ -30,7 +30,7 @@ export const DEVELOPMENT_RECORDING: string = 'development.mp4'
 export type ClaudeClip = 'pane' | 'terminal' | 'inbox' | 'format'
 
 /**
- * **The recordings of the project inside Claude** (M56 U6): the pane opening as
+ * **The recordings of the project inside Claude**: the pane opening as
  * a session starts (and the same in a terminal), a note from another project
  * arriving, and a format declared with its pane filling. Each is a file in
  * `fixtures/synthetic/demo/` with its poster frame beside it — the PNG of the
@@ -60,14 +60,14 @@ export const CONTACT = 'me@kfireliyahu.com'
  */
 export const SOURCE_URL = 'https://github.com/kfireliyahu/emerald-emd'
 
-/** The Claude plugin's own page in the repository: what it runs (M42 U4). */
+/** The Claude plugin's own page in the repository: what it runs. */
 export const PLUGIN_URL = `${SOURCE_URL}/blob/main/hosts/claude/README.md`
 
-/** The MCP server's package (M42 U2). */
+/** The MCP server's package. */
 export const NPM_URL = 'https://www.npmjs.com/package/emerald-mcp'
 
 /**
- * **The installers have no version in their names** (M42 U9, D-503), so the page
+ * **The installers have no version in their names** (D-503), so the page
  * links `releases/latest/download/<name>`, which GitHub answers with the newest
  * release's file — the page never names a version and never goes stale.
  * `rail.test.ts` fails when the names below stop being the ones the build writes.
@@ -94,7 +94,7 @@ export const README_INSTALL_URL = `${SOURCE_URL}#installing-it`
 
 /**
  * The installers and the checksums beside them, by the name each is linked under, and
- * the Claude desktop extension the same release carries (M42 F9, F13), which the page
+ * the Claude desktop extension the same release carries (F13), which the page
  * offers first to anyone with the Claude app.
  */
 export const INSTALLERS: Readonly<Record<'windows' | 'arm64' | 'x64' | 'sums' | 'extension', string>> = {

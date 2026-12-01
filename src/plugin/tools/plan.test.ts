@@ -214,7 +214,7 @@ describe('set_plan', () => {
     db.close()
   })
 
-  // No tool prints a goal's id, and every other tool takes a goal by name (M33 F12).
+  // No tool prints a goal's id, and every other tool takes a goal by name.
   it('points a bucket at a goal by its name as well as by its id', async () => {
     const f = await fixture()
     await setPlanTool.run(
@@ -336,7 +336,7 @@ describe('plan_month', () => {
     )
     expect(done).toContain('Used **Everyday** for')
     const db = await reopen(f.path)
-    // The default plan covers a month nobody gave another plan, so it needs no row (M31 U4).
+    // The default plan covers a month nobody gave another plan, so it needs no row.
     expect(planOnMonth(db, { year: 2026, month: 10 })).toBe(f.plan.id)
     expect(listDeposits(db)).toHaveLength(0)
     // A category's target is its bucket (D-327): using the plan copies nothing, the figure was in force already.

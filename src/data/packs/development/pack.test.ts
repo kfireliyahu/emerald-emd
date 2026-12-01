@@ -62,7 +62,7 @@ describe('the development pack (M27 U1)', () => {
     }
   })
 
-  // Any project keeps this pack, so its prose is for any project (M52 F2): it
+  // Any project keeps this pack, so its prose is for any project: it
   // names no file of this repository, none of its decisions, milestones or
   // open questions, and none of its history. Examples are neutral — `D-12`, `Q3`, `M2`.
   it('says what each format and column is for in general terms, naming nothing of this repository', () => {
@@ -135,7 +135,7 @@ describe('the development pack’s views (M27 U3, D-301)', () => {
   const BOARDS = [
     ['open_question', 'question', 'card'],
     ['open_question', 'state', 'lanes'],
-    // Who has a unit and on which branch, beside it (M51 U2).
+    // Who has a unit and on which branch, beside it.
     ['unit', 'branch', 'card'],
     ['unit', 'milestone', 'card'],
     ['unit', 'state', 'lanes'],
@@ -156,20 +156,20 @@ describe('the development pack’s views (M27 U3, D-301)', () => {
     const of = (view: string) =>
       views.value.filter((each) => each.view === view).map((each) => `${each.format}.${each.column}: ${each.setting}`)
     expect(of('roadmap')).toEqual([
-      // The goal under the title, as the approved timeline draws it (M27 U8).
+      // The goal under the title, as the approved timeline draws it.
       'milestone.goal: line',
       'milestone.position: order',
       'milestone.title: line',
-      // The branch a session took it on, beside who (M51 U2).
+      // The branch a session took it on, beside who.
       'unit.branch: line',
       'unit.decision: line',
       'unit.milestone: under',
-      // A session at work on a unit shows since when and who (M27 U6; `taken_by` since D-420).
+      // A session at work on a unit shows since when and who (`taken_by` since D-420).
       'unit.started: line',
       'unit.taken_by: line',
       'unit.title: line',
     ])
-    // The page's body and line, folded into the one entry view (M35 U2, D-401):
+    // The page's body and line, folded into the one entry view (D-401):
     // a body is markdown, a line is the header, and the title comes first.
     expect(views.value.some((each) => each.view === 'page')).toBe(false)
     expect(new Set(views.value.filter((each) => each.view === 'entry').map((each) => each.format))).toEqual(
@@ -179,7 +179,7 @@ describe('the development pack’s views (M27 U3, D-301)', () => {
       'unit.brief: markdown',
       'unit.files: markdown',
       'unit.milestone: header',
-      // One path per line, in the code face (M51 U4).
+      // One path per line, in the code face.
       'unit.paths: mono',
       'unit.ref: header',
       'unit.scope: header',
@@ -206,7 +206,7 @@ describe('the development pack’s views (M27 U3, D-301)', () => {
       const held = [...boardSettings(db, format)].map(([column, setting]) => [format, column, setting])
       expect(held.sort(), format).toEqual(BOARDS.filter((each) => each[0] === format))
     }
-    // Every view, not only the boards (M27 U4): the pack's text and the document's agree.
+    // Every view, not only the boards: the pack's text and the document's agree.
     const views = developmentViews()
     if (!views.ok) throw new Error(views.error)
     for (const view of ['entry', 'roadmap', 'ready', 'start'] as const) {
@@ -230,13 +230,13 @@ describe('where a session starts (M27 U5, D-303)', () => {
     const of = (view: string) =>
       views.value.filter((each) => each.view === view).map((each) => `${each.format}.${each.column}: ${each.setting}`)
     expect(of('ready')).toContain('unit.state: ready planned done built dropped')
-    // The milestone being built lists its units; one still planned is a count line (M67 U6, D-700).
+    // The milestone being built lists its units; one still planned is a count line (D-700).
     expect(of('ready')).toContain('unit.milestone: folds planned')
     expect(new Set(views.value.filter((each) => each.view === 'start').map((each) => each.format))).toEqual(
       new Set(['decision', 'inbox', 'milestone', 'open_question', 'review_entry']),
     )
-    // What another project handed this one and nobody has read yet (M44 U1),
-    // with what the row it is about holds now (M47 U4, D-461).
+    // What another project handed this one and nobody has read yet,
+    // with what the row it is about holds now (D-461).
     expect(of('start').filter((each) => each.startsWith('inbox.'))).toEqual([
       'inbox.about: line',
       'inbox.from: line',
@@ -264,7 +264,7 @@ describe('where a session starts (M27 U5, D-303)', () => {
     expect(answer).toContain('### milestone — state is open')
     expect(answer).toContain('### open_question — the 5 latest by opened_on, state is open')
     expect(answer).toContain('### review_entry — the 5 latest by opened_on, state is open')
-    // And what a row of each looks like, so the next call can write one (M47 U2).
+    // And what a row of each looks like, so the next call can write one.
     const shapes = answer.slice(answer.indexOf('### What a row looks like'))
     expect(shapes).toMatch(/^- `unit` — \*\*ref\*\*: unique · \*\*milestone\*\*: → milestone · /m)
     expect(shapes).toContain('**state**: planned|in_progress|built|dropped')

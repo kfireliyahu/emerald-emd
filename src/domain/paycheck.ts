@@ -96,7 +96,7 @@ export function reconciliationDelta(
   types: readonly DeductionType[],
 ): Money {
   // A stored slip's is the document's own figure — `paycheck.unexplained`, the
-  // signed side of the `net` identity (M36 U03). The sum below is a draft's,
+  // signed side of the `net` identity. The sum below is a draft's,
   // which has no row yet; and a stored slip's only when the document cannot
   // answer, which is a line whose type is gone and which the screen lists.
   const declared = entry.figures?.unexplained
@@ -107,7 +107,7 @@ export function reconciliationDelta(
 
 /**
  * Σ of the employer side of every line that has one. A stored slip's is the
- * document's `employer_paid` (M36 U04); the sum is a draft's.
+ * document's `employer_paid`; the sum is a draft's.
  */
 export function employerTotal(entry: PaycheckWithLines): Money {
   const declared = entry.figures?.employerPaid
@@ -151,7 +151,7 @@ export function payrollSavings(
 ): PayrollSavings {
   const currency = entry.paycheck.gross.currency
   const saving = (type: DeductionType): boolean => type.countsAsSaving
-  // A stored slip's employee side is the document's `saved_employee` (M36 U03);
+  // A stored slip's employee side is the document's `saved_employee`;
   // the sum is a draft's, as `reconciliationDelta`'s is.
   const employee = entry.figures?.savedEmployee ?? totalWhere(entry.lines, types, currency, saving)
   const employer = totalWhere(entry.lines, types, currency, saving, (line) => line.employerAmount)
@@ -167,7 +167,7 @@ interface PayrollSavingLine {
 
 /**
  * The lines `payrollSavings.employee` adds up, one per line — so a figure built
- * on it can say which pension or study fund the money went to (M30 F1). Same
+ * on it can say which pension or study fund the money went to. Same
  * predicate, same pick: they sum to `payrollSavings(entry, types).employee`.
  */
 export function payrollSavingLines(
@@ -185,8 +185,8 @@ export function payrollSavingLines(
 }
 
 /**
- * Σ of income tax, national insurance and health tax (docs/05). A stored slip's
- * is the document's `tax` (M36 U04); the sum is a draft's, and a stored slip's
+ * Σ of income tax, national insurance and health tax (docs/packs/ledger/05). A stored slip's
+ * is the document's `tax`; the sum is a draft's, and a stored slip's
  * only where the document cannot answer.
  */
 export function taxTotal(entry: PaycheckWithLines, types: readonly DeductionType[]): Money {
@@ -202,7 +202,7 @@ export function effectiveTaxRateBasisPoints(
   entry: PaycheckWithLines,
   types: readonly DeductionType[],
 ): number | undefined {
-  // The document's `tax_rate` when it has one (M36 U04); a gross of zero has none.
+  // The document's `tax_rate` when it has one; a gross of zero has none.
   const declared = entry.figures?.taxRate
   if (declared !== undefined) return shareBasisPoints(declared)
   return ratioBasisPoints(taxTotal(entry, types), entry.paycheck.gross)
@@ -210,11 +210,11 @@ export function effectiveTaxRateBasisPoints(
 
 /**
  * `(payroll savings + savings deposited in the period) ÷ total compensation`,
- * in basis points — docs/05's effective savings rate.
+ * in basis points — docs/packs/ledger/05's effective savings rate.
  *
  * `additionalSavings` is the deposits half, which lives in F07 and does not
  * exist yet. It is a parameter rather than an omission so that the definition
- * here is docs/05's whole definition, and M5 passes the deposits in rather than
+ * here is docs/packs/ledger/05's whole definition, and M5 passes the deposits in rather than
  * a second version of this function appearing beside it.
  */
 export function savingsRateBasisPoints(
@@ -240,7 +240,7 @@ export type PaycheckProblem =
  * Deliberately short. A non-zero reconciliation delta is **not** here: it is
  * information, not an error, and blocking on it would be the app arguing with
  * the slip. What is here is the set of things that cannot be true of any
- * payslip — a negative net is a typo (docs/f04), a net above gross means the
+ * payslip — a negative net is a typo (docs/packs/ledger/f04), a net above gross means the
  * two fields were swapped, and a line in another currency would make every sum
  * below throw rather than answer.
  */
@@ -279,7 +279,7 @@ export function sortByPeriodDescending(
  * The median net of a set of slips, or nothing if there are none.
  *
  * Median rather than mean, for the same reason fixed-expense detection uses one
- * (docs/05): one bonus month must not drag the figure that decides which months
+ * (docs/packs/ledger/05): one bonus month must not drag the figure that decides which months
  * are bonus months. An even count takes the lower of the two middles rather than
  * averaging them — it keeps the result an amount that actually occurred, and
  * halving an odd number of agorot would invent one that did not.
@@ -306,7 +306,7 @@ interface AverageNet {
  * over a different set than the one on screen is worse than a skewed one.
  *
  * Rounded half-up to the agora, in integers. The sample size comes back with
- * the amount because a missing month is information (docs/f04): the average of
+ * the amount because a missing month is information (docs/packs/ledger/f04): the average of
  * the three slips that exist is not the average of the last twelve months, and
  * the screen has to be able to say which it is showing.
  */
@@ -397,7 +397,7 @@ export interface WaterfallStep {
 }
 
 /**
- * Gross to net as the steps between them — the waterfall of docs/f04, which is
+ * Gross to net as the steps between them — the waterfall of docs/packs/ledger/f04, which is
  * the clearest presentation of a payslip there is and the reason that screen
  * exists.
  *
@@ -476,7 +476,7 @@ export function grossToNetSteps(
 
 interface NetPoint {
   readonly period: YearMonth
-  /** Nothing recorded for this month. A gap is information (docs/f04). */
+  /** Nothing recorded for this month. A gap is information (docs/packs/ledger/f04). */
   readonly net: Money | undefined
 }
 
@@ -487,7 +487,7 @@ interface NetPoint {
  * and named underneath, rather than the chart joining the two months either
  * side of it into a trend that never happened.
  *
- * **Two slips in one month are summed**, which is what docs/f04 says statistics
+ * **Two slips in one month are summed**, which is what docs/packs/ledger/f04 says statistics
  * do with a second job — and what a bonus month means too. Irregular months are
  * *not* excluded here: this is what happened, and it is the averages that leave
  * bonuses out.
@@ -529,7 +529,7 @@ export function netTrend(
   return first <= 0 ? points : points.slice(first)
 }
 
-/** Which salary months in a range have no slip at all — docs/f04's "a gap is information". */
+/** Which salary months in a range have no slip at all — docs/packs/ledger/f04's "a gap is information". */
 export function missingPeriods(
   paychecks: readonly Paycheck[],
   from: YearMonth,
@@ -587,7 +587,7 @@ export function unlinkedSavingTypes(
 }
 
 /**
- * **A slip in four parts** (M64 U8, D-620): the gross, what went to taxes, what
+ * **A slip in four parts** (D-620): the gross, what went to taxes, what
  * went to funds, everything else, and the net — so a screen can say where the
  * gross went without summing a thing. Taxes are `taxTotal`, funds the employee
  * side of `payrollSavings`, and *other* is what is left between them and the
@@ -617,13 +617,13 @@ interface TypeTotal {
   readonly employer: Money
 }
 
-/** Which lines are taxes: income tax, national insurance and health (docs/05). */
+/** Which lines are taxes: income tax, national insurance and health (docs/packs/ledger/05). */
 export function isTaxType(type: Pick<DeductionType, 'kind'>): boolean {
   return TAX_KINDS.includes(type.kind)
 }
 
 /**
- * **Each deduction type's total over the slips given** (M64 U8, D-620), in the
+ * **Each deduction type's total over the slips given** (D-620), in the
  * order of the types, for the types `pick` keeps — the taxes read by deduction
  * type (income tax, national insurance, health) for a month or a year. A type
  * no slip carries is left out; a line whose type is gone is not counted.

@@ -4,13 +4,13 @@ import { Bidi } from '@/ui/Bidi.tsx'
 
 /**
  * A labelled input in one of the money editors — debts, payments, goals,
- * funds, fund snapshots, deposits, payslips and fixed expenses (M45 F1), and a
- * format's column questions (M45 F2): the label above, the field, and a hint
+ * funds, fund snapshots, deposits, payslips and fixed expenses, and a
+ * format's column questions: the label above, the field, and a hint
  * under it when there is one.
  *
  * The label is isolated with `Bidi` always, which five of the nine copies this
  * replaced forgot: a label can carry a name that came out of a document. So is
- * the hint (M45 F2), which the first cut printed raw while the fixed-expense
+ * the hint, which the first cut printed raw while the fixed-expense
  * editor passed a merchant through it.
  */
 export function Field({

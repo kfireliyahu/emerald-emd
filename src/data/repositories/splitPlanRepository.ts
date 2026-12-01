@@ -104,7 +104,7 @@ interface SplitBucketEdit {
   readonly targetKind?: TargetKind | undefined
   readonly targetId?: string | undefined
   readonly color?: string | undefined
-  /** Which of 50 / 30 / 20 it counts as; undefined for none of them (M31 U4). */
+  /** Which of 50 / 30 / 20 it counts as; undefined for none of them. */
   readonly share?: BucketShare | undefined
 }
 
@@ -258,7 +258,7 @@ export function setDefaultPlan(db: Database, id: string, _now: number): void {
 }
 
 /**
- * Copy a plan and its allocations — docs/f05's "save as", and how "Bonus month"
+ * Copy a plan and its allocations — docs/packs/ledger/f05's "save as", and how "Bonus month"
  * starts life as a variation of "Default" rather than as six sliders retyped.
  *
  * The copy is never the default: two defaults is the state `setDefaultPlan`
@@ -306,7 +306,7 @@ export function deleteSplitPlan(db: Database, id: string, now: number): void {
   inTransaction(db, () => {
     removeAllocations(db, query(db, 'SELECT id FROM fmt_allocation WHERE plan = ?', [id]))
     removePlanRoles(db, id)
-    // Its months go back to the default (M31 U4).
+    // Its months go back to the default.
     const rows = query(db, 'SELECT id FROM fmt_plan_month WHERE plan = ?', [id]).map((row) => String(row['id']))
     if (rows.length > 0) deleteRows(db, declared(db, 'plan_month'), rows, allDeclared(db).map((each) => each))
     deleteRows(db, declared(db, 'split_plan'), [id], allDeclared(db).map((each) => each))
@@ -319,7 +319,7 @@ export function deleteSplitPlan(db: Database, id: string, now: number): void {
   })
 }
 
-// --- Which plan a month is on (M31 U4) ------------------------------------------
+// --- Which plan a month is on ------------------------------------------
 
 /**
  * **The months given a plan**, as `YYYY-MM` to the plan's id. A month that is not here is on the
@@ -340,7 +340,7 @@ export function planOnMonth(db: Database, month: YearMonth): string | undefined 
 
 /**
  * **Give months a plan, or put them back on the default** — the Plan screen's month checkboxes and
- * `plan_month`'s `months` (M31 U4). Giving a month the default plan is putting it back, since a
+ * `plan_month`'s `months`. Giving a month the default plan is putting it back, since a
  * month nobody gave a plan is on the default; taking a month off a plan only does so when it is that
  * plan's. The row is kept when the plan is edited: a month's plan is a choice, not a stamp.
  */
@@ -606,7 +606,7 @@ function decodeBuckets(rows: readonly Record<string, unknown>[]): readonly Split
 }
 
 /**
- * Count a bucket among the months of expenses the cushion holds, or stop counting it (M28 F10).
+ * Count a bucket among the months of expenses the cushion holds, or stop counting it.
  * A bucket is shared across plans, so this is a fact about the bucket and not about one plan.
  */
 export function setBucketInCushion(db: Database, bucketId: string, inCushion: boolean, now: number): void {
@@ -617,11 +617,11 @@ export function setBucketInCushion(db: Database, bucketId: string, inCushion: bo
   updateRow(db, declared(db, 'split_bucket'), bucketId, { in_cushion: inCushion ? 1 : 0 })
 }
 
-// --- Plan versus actual (docs/f05) ------------------------------------------
+// --- Plan versus actual (docs/packs/ledger/f05) ------------------------------------------
 
 /**
  * What each bucket's destination actually did in one month — the right-hand
- * column of docs/f05's plan-vs-actual, measured.
+ * column of docs/packs/ledger/f05's plan-vs-actual, measured.
  *
  * The arithmetic is `planVersusActual`; this is the four measurements it takes,
  * and the only interesting thing about them is **where each one comes from**:
@@ -703,7 +703,7 @@ export function bucketActuals(
     if (targetId === undefined) continue
 
     if (basis === 'CATEGORY_SPEND') {
-      // The category and everything under it (M28 F29, D-348): a bucket on
+      // The category and everything under it (D-348): a bucket on
       // Living counts Groceries and Electricity, filed two levels below it.
       const measured = spendUnder(observations, report.moved, subtreeOf(tree, targetId), currency)
       actuals.set(bucket.id, {
@@ -757,7 +757,7 @@ export function categoryTree(db: Database): readonly { readonly id: string; read
 }
 
 /**
- * **What a budget on a category measures** (M28 F29, D-348): what was spent in
+ * **What a budget on a category measures** (D-348): what was spent in
  * the category and in every category under it — `ids` is that subtree. A
  * category on the Money moved tab is moved and not spent (D-316), so it has no
  * outflow: what happened to it is the net that moved, never below nothing.

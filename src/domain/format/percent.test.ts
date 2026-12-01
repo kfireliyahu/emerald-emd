@@ -1,5 +1,5 @@
 /**
- * A percent column (M29 U3, D-333): entered and shown as `12.5%`, stored as
+ * A percent column (D-333): entered and shown as `12.5%`, stored as
  * millionths of the whole, and read by an identity as its fraction — exactly.
  */
 

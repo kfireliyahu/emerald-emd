@@ -24,7 +24,7 @@ const ils = (minor: number) => money(minor, 'ILS')
 const AS_OF = localDate(2026, 8, 12)
 
 /**
- * M30 U3: a transfer between two of the person's own accounts is one pair —
+ * a transfer between two of the person's own accounts is one pair —
  * matched by amount and date, suggested on import, answered once, and then in
  * neither income nor spending.
  */
@@ -115,7 +115,7 @@ describe('a transfer between two of your own accounts', () => {
     insertTransaction(db, row('bonus', broker.id, 100_00), NOW)
     suggestTransfers(db)
 
-    // Undecided, the bank's end is spending; nothing at the broker is ever income (M30 U5, D-358).
+    // Undecided, the bank's end is spending; nothing at the broker is ever income (D-358).
     const before = monthObservations(db, AS_OF)[0]
     expect(before?.outflow).toEqual(ils(5_020_00))
     expect(before?.inflow ?? ils(0)).toEqual(ils(0))
@@ -126,7 +126,7 @@ describe('a transfer between two of your own accounts', () => {
 
     const after = monthObservations(db, AS_OF)[0]
     expect(after?.outflow).toEqual(ils(20_00))
-    // The bonus is not a transfer: it is growth of the broker's cash, not income (M30 U5, D-358).
+    // The bonus is not a transfer: it is growth of the broker's cash, not income (D-358).
     expect(after?.inflow ?? ils(0)).toEqual(ils(0))
     // The end on the bank is moved, into saved; the end at the broker is held, so not taken back out.
     expect(after?.moved).toEqual(ils(5_000_00))

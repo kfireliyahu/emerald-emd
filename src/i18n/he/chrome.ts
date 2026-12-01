@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Chrome's words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2). */
+/** **Chrome's words, in Hebrew** (D-590), from the glossary. */
 export const chrome: Translation<'chrome'> = {
   notices: {
     unreadable: 'לא ניתן היה לקרוא את {name} במקום שבו היה — ייתכן שהועבר, ששמו שונה או שנמחק. {reason}',

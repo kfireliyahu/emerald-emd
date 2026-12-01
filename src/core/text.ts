@@ -21,7 +21,7 @@ const EXOTIC_SPACES = /[   -   　]/g
 /**
  * Trailing branch or terminal numbers, and the noise tokens that come with
  * them. Kept as data so the list can grow without touching the algorithm —
- * docs/05 calls for a maintained token list, and this is its first entry.
+ * docs/packs/ledger/05 calls for a maintained token list, and this is its first entry.
  */
 const TRAILING_NOISE = [
   /\s+(?:סניף|ס')\s*\d+$/u,
@@ -160,7 +160,7 @@ export function plural(
 
 /**
  * **A figure as a document writes one** — the one reader of written amounts
- * the importer and the engine share (M45 F1, S-055).
+ * the importer and the engine share (S-055).
  *
  * Thousands separators, accounting parentheses, and the leading or trailing
  * minus several exports here use. The caller passes what to strip first,

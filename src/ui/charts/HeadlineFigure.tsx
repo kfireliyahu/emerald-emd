@@ -4,7 +4,7 @@ import { moneyParts } from './kit.ts'
 import { Sparkline } from './Sparkline.tsx'
 
 /**
- * **A headline figure** (M64 U4, D-615): a label, one figure, its change
+ * **A headline figure** (D-615): a label, one figure, its change
  * against a named base, and, where the months behind it help, a sparkline.
  *
  * `size: 'display'` is the one figure a screen answers with (D-614: Home's
@@ -15,7 +15,7 @@ import { Sparkline } from './Sparkline.tsx'
  *
  * The figure is ink whatever it reports (D-614 retires the flows on figures);
  * a flow's colour, when a screen wants one, is the `mark` beside the label.
- * The one exception is `tone` (M64 F11, D-633): a figure that sums a period
+ * The one exception is `tone` (D-633): a figure that sums a period
  * up — left over, to split, net worth — is drawn in `positive` or `negative`
  * by its sign, and a statement's gap in `negative` whenever it is not nothing.
  * The minus sign and the label still say it; colour is never the only signal.

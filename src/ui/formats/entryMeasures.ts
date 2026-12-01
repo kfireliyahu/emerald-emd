@@ -1,4 +1,4 @@
-/** An entry's measures beside the sheet: its name, its verdicts folded, its linked rows, and where a problem is said. Moved out of screens/FormatRows.tsx (M67 U9, DUP-29). */
+/** An entry's measures beside the sheet: its name, its verdicts folded, its linked rows, and where a problem is said. Moved out of screens/FormatRows.tsx (DUP-29). */
 
 import { inputsWithAggregates } from '@/data/repositories/formatJoinRepository.ts'
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -107,7 +107,7 @@ export function linkedRows(
   return new Map([...lines].map(([id, line]) => [id, linkedRowOf(line, labels, t)]))
 }
 
-/** A problem with an entry, at its field — or about the row, when `column` is nothing (M55 U5, D-545). */
+/** A problem with an entry, at its field — or about the row, when `column` is nothing (D-545). */
 export interface EntryProblem {
   readonly column: string | undefined
   readonly reason: string
@@ -116,7 +116,7 @@ export interface EntryProblem {
 /**
  * A sentence said under its own field, without the field's name in front —
  * `milestone: no milestone is called "M9".` reads `No milestone is called "M9".`
- * there (M55 U5, D-545).
+ * there (D-545).
  */
 export function atItsField(reason: string, column: string | undefined): string {
   if (column === undefined || !reason.startsWith(`${column}: `)) return reason
@@ -129,7 +129,7 @@ export function joined(problems: readonly EntryProblem[]): string | undefined {
   return problems.length === 0 ? undefined : problems.map((each) => each.reason).join(' ')
 }
 
-/** A refusal as the screen says it: the conversation's keys and tool names left out (M33 U2). */
+/** A refusal as the screen says it: the conversation's keys and tool names left out. */
 export function spoken(reason: string | undefined, declaration: FormatDeclaration): string | undefined {
   return reason === undefined ? undefined : screenWords(reason, declaration)
 }

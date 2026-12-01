@@ -1,6 +1,6 @@
 /**
  * Fixed monthly expenses — `FixedExpense` and `FixedExpenseCandidate` in
- * docs/04-data-model.md, and docs/f09-fixed-monthly-expenses.md.
+ * docs/04-data-model.md, and docs/packs/ledger/f09-fixed-monthly-expenses.md.
  *
  * Shapes only; the math is `@/domain/fixedExpenses.ts`. Plain TypeScript: no
  * React, no sql.js, no DOM, no database (docs/conventions.md).
@@ -9,12 +9,12 @@
  * plan the splitter produces wrong:
  *
  * - **A candidate is not a fixed expense.** The detector's output is regenerated
- *   from the ledger on demand and never stored (docs/f09). Only the user
+ *   from the ledger on demand and never stored (docs/packs/ledger/f09). Only the user
  *   confirming one creates a row. That is why `FixedExpenseCandidate` has no
  *   `id`: there is nothing to address it by, because it does not persist.
  * - **`matchKind` decides whether an amount is subtracted at all.** A
  *   `PAYCHECK_DEDUCTION` is already out of net, so subtracting it from net again
- *   double-counts it — docs/f09 calls that the most dangerous bug in the
+ *   double-counts it — docs/packs/ledger/f09 calls that the most dangerous bug in the
  *   feature. The rule is enforced in one place, `fixedExpenseBasis`, and this
  *   enum is what it reads.
  */
@@ -95,7 +95,7 @@ export interface FixedExpense {
   readonly cadence: Cadence
   readonly dayOfMonthHint: number | undefined
   /**
-   * Fixed and necessary are different axes (docs/08 B1). A gym membership is
+   * Fixed and necessary are different axes (docs/packs/ledger/08 B1). A gym membership is
    * fixed and cuttable; rent is neither.
    */
   readonly isDiscretionary: boolean
@@ -118,12 +118,12 @@ export interface CandidateMonth {
   readonly period: YearMonth
   /** A magnitude. Outflows are stored signed and compared unsigned here. */
   readonly amount: Money
-  /** How many charges made it up. More than one is not disqualifying (docs/f09). */
+  /** How many charges made it up. More than one is not disqualifying (docs/packs/ledger/f09). */
   readonly charges: number
 }
 
 /**
- * Detector output awaiting an answer. **Never stored** (docs/f09) — regenerated
+ * Detector output awaiting an answer. **Never stored** (docs/packs/ledger/f09) — regenerated
  * from the ledger every time the screen asks, which is why it has no id.
  */
 export interface FixedExpenseCandidate {
@@ -164,7 +164,7 @@ export interface ExpenseObservation {
   readonly date: LocalDate
   /**
    * The day the shop charged it, when that is not `date` — a card line, whose
-   * `date` is the statement's charge date (M37 F2). A card charges every line
+   * `date` is the statement's charge date. A card charges every line
    * on one day, so the day of the month a bill keeps is read from here; the
    * month it counts in is still `date`'s.
    */
@@ -175,7 +175,7 @@ export interface ExpenseObservation {
 }
 
 /**
- * What one fixed expense does to one plan (M28 U7, D-319): it comes out of net
+ * What one fixed expense does to one plan (D-319): it comes out of net
  * before the split, it is one share of the split, or the plan leaves it out.
  * **The choice is per plan and per expense**, which is what replaced the two
  * plan-wide settings that could only say it for all of them at once. A bill

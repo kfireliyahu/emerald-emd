@@ -218,7 +218,7 @@ describe('money', () => {
   })
 })
 
-/** **A quantity and a ratio** (U4c, D-225). */
+/** **A quantity and a ratio** (D-225). */
 describe('a quantity', () => {
   it('adds both of its columns together', () => {
     const plan = planReconcile(

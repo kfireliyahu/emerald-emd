@@ -1,5 +1,5 @@
 /**
- * **A transfer between two of your own accounts is one pair** (M30 U3, D-356).
+ * **A transfer between two of your own accounts is one pair** (D-356).
  *
  * The bank↔card settlement reads a card's last four digits and a statement
  * total out of the bank line (D-060). A transfer to a broker has neither: the

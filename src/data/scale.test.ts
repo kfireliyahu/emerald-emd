@@ -76,7 +76,7 @@ const CATEGORIES = ['cat:rent', 'cat:utilities', 'cat:electricity', 'cat:municip
 const timings: { label: string; ms: number; pass?: number }[] = []
 
 /**
- * **A read is measured beside a pass over the whole table** (M29 F6). The
+ * **A read is measured beside a pass over the whole table**. The
  * ceiling below is a second on a quiet machine, and it failed under load: the
  * monthly report takes ~690ms alone and 851ms with the rest of the suite on
  * every core. One aggregation over all sixty thousand rows — ~85ms quiet —
@@ -287,7 +287,7 @@ describe('ten years of transactions', () => {
     // that is the trigger 02-architecture names for moving sql.js off the main
     // thread. Import and save are excluded: both are already explicit,
     // user-initiated waits with a progress affordance. **The second stretches
-    // with the machine** (M29 F6): twelve passes are a second here when it is
+    // with the machine**: twelve passes are a second here when it is
     // quiet, and more when the suite is running beside it — never fewer.
     const reads = timings.filter(
       (entry) =>

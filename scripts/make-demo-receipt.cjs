@@ -1,5 +1,5 @@
 /**
- * The papers the tours show beside the app (M33 U2, M54 F12): the grocery
+ * The papers the tours show beside the app: the grocery
  * receipt the custom tour types in, drawn from `fixtures/synthetic/demo/receipt.json`,
  * and the paper timesheet the timesheet tour types in, drawn from the `paper`
  * of `timesheet.json` — each as `<name>.png` and `<name>-dark.png` beside them.
@@ -12,7 +12,7 @@
  * the JSON — the PNGs are committed so a build needs no Electron, and the JSON
  * is what they say.
  *
- * **Drawn for the column they sit in** (M54 F12): at a 1024 px frame the column
+ * **Drawn for the column they sit in**: at a 1024 px frame the column
  * is about 160 px wide, so a paper is drawn narrow with large type — a figure
  * there is as tall as the app's own text beside it. **Dark is its own paper**,
  * not an inversion (the `ui` rule): a dim slip a step above the page, ink a

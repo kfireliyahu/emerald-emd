@@ -22,12 +22,12 @@ import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
  * underline", and `accent` on it is exactly what D-125 permits: it marks a
  * thing you can act on, and there is no figure here to colour.
  *
- * **A section's own views came back here** (M64 U4, D-614, D-615): M28 U4
+ * **A section's own views came back here** (D-614, D-615): M28 U4
  * listed them under the section in the rail, and the redesign's rail is an
  * index of places in words, so the strip draws a section's views and a
  * child's alike, whatever width the rail is.
  *
- * **And it is gone while a flow has the window** (D-163). docs/06 calls that
+ * **And it is gone while a flow has the window** (D-163). docs/packs/ledger/06 calls that
  * shape "outside the tabs" and it turns out to have meant it literally: a strip
  * offering to leave, above a form whose one way out is its own, is two answers
  * to the same question.
@@ -36,12 +36,12 @@ export function ViewTabs() {
   const { pathname } = useLocation()
   const taken = useWindowTaken()
   const declared = tabsFor(pathname)
-  // A held-back view stays out of the strip as out of the rail (M59 U6, D-582).
+  // A held-back view stays out of the strip as out of the rail (D-582).
   const held = useHeldBack()
   const t = useT()
   const tabs =declared === undefined ? undefined : holdTabs(declared, held, pathname)
   if (taken || declared === undefined || tabs === undefined || tabs.length < 2) return null
-  // **A section's views are always this strip** (M64 U4, D-614, D-615): the
+  // **A section's views are always this strip** (D-614, D-615): the
   // rail is an index of places, so Home's month and year, Paychecks' deduction
   // types and Categories' rules are tabs here and never rows beneath it.
 
@@ -59,7 +59,7 @@ export function ViewTabs() {
             key={tab.to}
             to={tab.to}
             aria-current={active ? 'page' : undefined}
-            // The tour's anchor, as it was when these were rows in the rail (M33 U2).
+            // The tour's anchor, as it was when these were rows in the rail.
             data-tour={`nav${tab.to.replace(/\//g, '-')}`}
             className={[
               'relative -mb-px flex h-8 items-center px-3 text-caption',

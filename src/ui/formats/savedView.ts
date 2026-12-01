@@ -19,7 +19,7 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **Saving the view on screen** — M53 U5, D-514, D-520.
+ * **Saving the view on screen** — D-514, D-520.
  *
  * A saved view is what the address holds — the filter, the folds, the columns
  * chosen and the sort — and the kind of view it is drawn in, under a name. The
@@ -57,7 +57,7 @@ export function useSavedViews(format: string | undefined): readonly SavedView[] 
 
 /**
  * The FilterBand's *Save this view*, for the view on screen — or nothing where
- * nothing is written (the frame, M41 U2), which saves no view either.
+ * nothing is written (the frame), which saves no view either.
  */
 export function useSaving(format: string | undefined, kind: SavedKind): Saving | undefined {
   const readOnly = useContext(ReadOnly)
@@ -74,7 +74,7 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
       const said = name.trim()
       const refusal = savedNameRefusal(said)
       if (refusal !== undefined) return refusal
-      // An input view is refused by the function the tool asks too (M55 U2, D-536).
+      // An input view is refused by the function the tool asks too (D-536).
       const declaration = db === undefined ? undefined : listDeclarations(db).find((each) => each.name === format)
       if (kind === INPUT_KIND && declaration !== undefined) {
         const reasons = inputViewRefusals(Format.of(declaration), inputShapeOf(search, format))

@@ -9,8 +9,8 @@ import { createStore } from '@/state/store.ts'
  * otherwise. `light` and `dark` are explicit overrides that persist.
  *
  * No Zustand here. The resolved theme is a single string that also has to be
- * applied before React mounts (see `applyThemeEarly`, called from the HTML
- * head) to avoid a flash of the wrong palette, so a plain store the early
+ * applied before React mounts (see `initTheme`, called from
+ * `main.tsx`) to avoid a flash of the wrong palette, so a plain store the early
  * script and the hook can share is simpler than a framework one.
  */
 
@@ -69,7 +69,7 @@ function choose(preference: ThemePreference): void {
  * OS-preference listener, so `system` tracks a change made while the app is
  * open, and the storage one, so a choice made in another document of this
  * origin reaches this one: a tour frame follows the page it is embedded in, and
- * a second window the first (M54 F8). A `storage` event never fires in the
+ * a second window the first. A `storage` event never fires in the
  * document that wrote the value, so this cannot loop.
  */
 export function initTheme(): void {

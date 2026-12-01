@@ -77,7 +77,7 @@ export function ReportIntake({
   onProblem: (problem: string | undefined) => void
   /** Where leaving goes, named. The fund screen's default; onboarding's is not. */
   leaveLabel?: string
-  /** Reports already chosen — dropped on Home's Read files (M36 U10) — read as the stack. */
+  /** Reports already chosen — dropped on Home's Read files — read as the stack. */
   files?: readonly File[] | undefined
 }) {
   const db = useDocumentStore((state) => state.db)

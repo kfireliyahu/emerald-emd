@@ -17,7 +17,7 @@ import { tempDir } from '../../testing/tempDir'
 
 /**
  * **A search across the whole document, and the scan before it is shared** —
- * M47 U6. A project's memory with a made-up address, a made-up note and a
+ * A project's memory with a made-up address, a made-up note and a
  * made-up account name spread over three formats and a format's own notes, the
  * way the real one was before it was committed: one call names every row.
  */

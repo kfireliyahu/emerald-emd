@@ -16,7 +16,7 @@ import { NO_CLIENT } from './tool.ts'
 import { documentFile } from '@/testing/documents'
 
 /**
- * **Claiming a unit** — M27 U6. A session addresses its unit by `ref`, never by
+ * **Claiming a unit**. A session addresses its unit by `ref`, never by
  * an id from an earlier call, and the write says what it expects, so of two
  * sessions claiming one unit exactly one gets it.
  */

@@ -1,7 +1,7 @@
 /**
- * The aggregates every statistics screen reads — docs/f10's query design.
+ * The aggregates every statistics screen reads — docs/packs/ledger/f10's query design.
  *
- * **Aggregation happens here, in SQL, and never in the domain.** docs/f10 is
+ * **Aggregation happens here, in SQL, and never in the domain.** docs/packs/ledger/f10 is
  * explicit about it: with 60,000 transactions, folding rows in memory is not an
  * option, and the acceptance criterion about rendering in under 200 ms is a
  * query problem rather than an arithmetic one. So this file groups and sums, and
@@ -14,7 +14,7 @@
  *
  * - **One date basis, in one place.** A card purchase in the month it was
  *   bought, an installment one payment a month (D-607), written once in
- *   `monthBasis.ts` and spelled here as `BASIS`. docs/f10 requires that
+ *   `monthBasis.ts` and spelled here as `BASIS`. docs/packs/ledger/f10 requires that
  *   changing the basis changes every screen together; a second spelling of it
  *   in one query is how that promise breaks.
  * - **"Saved" is assembled from sources that overlap.** Saved is what was put
@@ -103,16 +103,16 @@ import { billedIn, spentOn } from './monthBasis.ts'
 const BASIS = spentOn()
 
 /**
- * The rows a spending total is allowed to see, per docs/05 — **the ledger's
- * declared `transaction.spending` rule, read where it is declared** (M36 U04):
- * not left out by the person or by a card settlement, not held (M30 U2, D-358),
+ * The rows a spending total is allowed to see, per docs/packs/ledger/05 — **the ledger's
+ * declared `transaction.spending` rule, read where it is declared**:
+ * not left out by the person or by a card settlement, not held (D-358),
  * not filed under Money moved (D-316). Beside it, what only code can say: a row
  * a person's own format links or an answered transfer's end (D-309, D-356) —
  * `movedMonths` counts those as saved instead — and a salary a slip already
  * counts (D-317).
  *
  * A function of the table alias rather than a bare string, so a query that joins
- * gets the same clause instead of a hand-written copy of it. docs/f10: no query
+ * gets the same clause instead of a hand-written copy of it. docs/packs/ledger/f10: no query
  * hardcodes the definition of an expense, and two spellings of "which rows
  * count" is that rule broken quietly — which is why the spelling is now the
  * declaration's, and the Statistics screen and the rollup cannot disagree.
@@ -142,7 +142,7 @@ function coveredBySlip(db: Database, prefix: string): string {
  * saving twice what they do. Built from the domain's list rather than retyped,
  * so a fourth kind cannot arrive without passing through here.
  *
- * **And a deposit a goal's feed derived from a row** (M30 U4, D-357) is that row
+ * **And a deposit a goal's feed derived from a row** (D-357) is that row
  * read a second time: a row filed under a Money moved category is already in
  * `movedMonths`, and a buy inside an account with holdings is the transfer
  * that brought the cash there, which is moved at the bank's end (D-356). Counted
@@ -162,7 +162,7 @@ const NOT_THIS_MONTHS_SAVING: readonly string[] = [
  * A month appears if **anything** happened in it — a transaction, a payslip or a
  * deposit — so a month whose only event was a salary is a month, not a gap. What
  * is a gap is a month with none of the three, and that stays absent from the
- * result rather than arriving as a row of zeroes: docs/f10's "zero and unknown
+ * result rather than arriving as a row of zeroes: docs/packs/ledger/f10's "zero and unknown
  * are different", enforced by which months this query returns.
  */
 export function monthObservations(
@@ -243,7 +243,7 @@ interface FlowMonth {
  * Outflows and inflows per month, on the one basis.
  *
  * Rows in another currency are **left out rather than converted** — there is no
- * rate in this document (D-003) — and docs/f10 says the same in its own words:
+ * rate in this document (D-003) — and docs/packs/ledger/f10 says the same in its own words:
  * all reporting is in ILS at the charged amount, with foreign originals shown
  * only on the transaction detail.
  */
@@ -281,7 +281,7 @@ interface PayrollMonth {
  * Net and payroll saving per salary month, from the payslips themselves.
  *
  * Not SQL, and deliberately: what counts as saving is `countsAsSaving` on the
- * deduction type, and `payrollSavings` is the one function that knows it (M3). A
+ * deduction type, and `payrollSavings` is the one function that knows it. A
  * `SUM` here with its own idea of which lines are saving would be a second
  * definition, and the first thing to disagree with it would be the paycheck
  * screen. Payslips are a handful of rows a year; this is not the query that
@@ -352,7 +352,7 @@ interface SavedIntoGoal {
 }
 
 /**
- * **Where a month's saved came from, besides what moved** (M30 F1). Saved is the
+ * **Where a month's saved came from, besides what moved**. Saved is the
  * slips' saving lines, the goal deposits nobody else counted, and what moved
  * (`movedLines`); Home showed only the last, so a month that moved ₪12,000 said
  * it saved more and could not say why. Asked: *"from where is this
@@ -402,7 +402,7 @@ function savedFrom(db: Database, period: YearMonth, currency: CurrencyCode): Sav
 }
 
 /**
- * Money moved to something the person owns, per month, net (M28 U2, D-309).
+ * Money moved to something the person owns, per month, net (D-309).
  *
  * The transactions a declared format links, on the same date basis as every
  * other flow here and with the same rows excluded from statistics left out.
@@ -448,7 +448,7 @@ export function categoryObservations(
  *
  * `2026-06` is a month and `2026` is a year, and they are the same query because
  * the ISO date is a prefix of itself — which keeps "which rows count as
- * spending" written once. docs/f10: no query hardcodes the definition of an
+ * spending" written once. docs/packs/ledger/f10: no query hardcodes the definition of an
  * expense, and two copies of this one would be exactly that.
  */
 function categoryRows(
@@ -512,7 +512,7 @@ export function dayObservations(
 }
 
 /**
- * The month's biggest single charges, **of the rows went out counts** (M30 F1).
+ * The month's biggest single charges, **of the rows went out counts**.
  *
  * Home listed the five most negative rows of the month straight off the ledger,
  * so a bank row the person had said pays a card — excluded from every total,
@@ -560,22 +560,22 @@ export interface MonthlyReport {
   readonly income: MonthComparisons
   readonly categories: readonly CategoryLine[]
   readonly curve: CumulativeCurve
-  /** docs/f10's income detail: the headline's `income` shown as its parts. */
+  /** docs/packs/ledger/f10's income detail: the headline's `income` shown as its parts. */
   readonly detail: IncomeDetail
-  /** docs/f10's fixed-versus-variable split of the same month's spending. */
+  /** docs/packs/ledger/f10's fixed-versus-variable split of the same month's spending. */
   readonly split: SpendingSplit
   /**
-   * What moved this month, net per category (M28 F4, D-316): out of went out and
+   * What moved this month, net per category (D-316): out of went out and
    * into saved, and listed so a wrong filing is seen rather than quietly
    * shrinking what went out.
    */
   readonly moved: readonly MovedLine[]
-  /** The goal deposits, which with `moved` add to `summary.moved`, and the slips' saving lines, `summary.offPaycheck` (M30 F1, D-607). */
+  /** The goal deposits, which with `moved` add to `summary.moved`, and the slips' saving lines, `summary.offPaycheck` (D-607). */
   readonly savedFrom: SavedFrom
 }
 
 /**
- * Everything docs/f10's monthly summary shows, from one read of the document.
+ * Everything docs/packs/ledger/f10's monthly summary shows, from one read of the document.
  *
  * One call rather than six, for the reason `fundAnalysis` is one call (D-071)
  * and `debtsSummary` is (D-085): the headline, the chips, the breakdown and the
@@ -607,7 +607,7 @@ export function monthlyReport(
       // `cumulativeSpend` cannot tell "spent nothing" from "no data" — both
       // reach it as an empty list of days — and drawing a flat line along zero
       // for a month nobody imported is the zero-versus-unknown mistake in the
-      // one chart docs/f10 calls the most useful in the app. This is the only
+      // one chart docs/packs/ledger/f10 calls the most useful in the app. This is the only
       // layer that knows which it is, because `summary` is present exactly when
       // the month is in the document.
       daysElapsed: summary === undefined ? 0 : daysElapsedIn(period, asOf),
@@ -655,7 +655,7 @@ function monthSplit(
 // --- Income detail and the fixed split --------------------------------------
 
 /**
- * Everything that brought money into one month — docs/f10's income detail.
+ * Everything that brought money into one month — docs/packs/ledger/f10's income detail.
  *
  * **Two sources, counted from the two places `MonthSummary.income` counts
  * them.** The payslips come out of `paycheck`, the rest out of the ledger, and
@@ -782,7 +782,7 @@ function inflowContext(
 
 /**
  * This month's spending grouped by which fixed expense claims it — the left half
- * of docs/f10's fixed-versus-variable split.
+ * of docs/packs/ledger/f10's fixed-versus-variable split.
  *
  * **One scan, one bucket per row.** The `CASE` is built from `ledgerClaims` in
  * the order that function returns, so a charge two commitments could both claim
@@ -850,7 +850,7 @@ function placeholders(count: number): string {
   return Array.from({ length: count }, () => '?').join(', ')
 }
 
-/** docs/f10's yearly overview, from the same summaries the monthly one reads. */
+/** docs/packs/ledger/f10's yearly overview, from the same summaries the monthly one reads. */
 export function yearlyReport(
   db: Database,
   year: number,
@@ -862,7 +862,7 @@ export function yearlyReport(
 }
 
 /**
- * What the payslips say about a year — docs/f10's "gross, net, tax paid".
+ * What the payslips say about a year — docs/packs/ledger/f10's "gross, net, tax paid".
  *
  * Separate from `YearOverview` and deliberately: gross and tax are facts about
  * **payslips**, not about the ledger, and a year with no slips entered has none
@@ -911,7 +911,7 @@ export function payrollYear(
 }
 
 /**
- * **What the payslips took in tax, month by month** (M28 U5) — the fourth flow
+ * **What the payslips took in tax, month by month** — the fourth flow
  * on Home beside came in, went out and saved.
  *
  * Off the slips and nothing else, keyed by salary month, for the reason
@@ -934,12 +934,12 @@ export function monthlyTaxes(
 }
 
 /**
- * A whole year's spending per category — docs/f10's yearly category totals.
+ * A whole year's spending per category — docs/packs/ledger/f10's yearly category totals.
  *
  * The same shape and the same rules as the monthly one: uncategorized included,
  * the parent id carried so the rollup stays the domain's. The only difference is
  * the span, which is why the two share their SQL rather than being written
- * twice — a second spelling of "which rows are spending" is the thing docs/f10
+ * twice — a second spelling of "which rows are spending" is the thing docs/packs/ledger/f10
  * warns about when it says no query may hardcode the definition of an expense.
  */
 export function yearCategoryObservations(
@@ -952,7 +952,7 @@ export function yearCategoryObservations(
 }
 
 /**
- * Where the money actually goes, by merchant — docs/f10's leaderboard.
+ * Where the money actually goes, by merchant — docs/packs/ledger/f10's leaderboard.
  *
  * "Often more revealing than the category view", and the reason is that a
  * category is a judgement while a merchant is a fact. Six hundred shekels at

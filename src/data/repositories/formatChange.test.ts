@@ -1,5 +1,5 @@
 /**
- * **When each format last changed** (M47 U5, D-462): one mark per format, moved
+ * **When each format last changed** (D-462): one mark per format, moved
  * by every write to its rows and by nothing else, kept by a text document as
  * well as a binary one.
  */

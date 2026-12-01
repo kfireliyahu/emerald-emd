@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Rules' words, in Hebrew** (M60 U5, D-590), from the glossary (M60 U2). */
+/** **Rules' words, in Hebrew** (D-590), from the glossary. */
 export const rules: Translation<'rules'> = {
   noDocument: 'כדי לכתוב כללים, יש לפתוח מסמך או ליצור מסמך חדש.',
   title: 'כללים',

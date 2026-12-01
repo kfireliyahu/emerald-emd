@@ -1,5 +1,5 @@
 /**
- * The status line's entry point (M51 U6). `npm run build:plugin` bundles this,
+ * The status line's entry point. `npm run build:plugin` bundles this,
  * alone, to `dist-plugin/status-line.mjs` — a pass of its own beside `hooks.mjs`,
  * because a bundle holding the tools takes a third of a second to load and a
  * status line has a fifth (`statusLine.ts`):

@@ -32,7 +32,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
 
 /**
- * **What has to add up, asked one column at a time** — M20 T4, D-236.
+ * **What has to add up, asked one column at a time** — D-236.
  *
  * M19 asked for an equation in a box. M20 drew it as a balance. Both were
  * driven and called counterintuitive both times, and the split
@@ -65,10 +65,10 @@ import { FormulaField } from '@/ui/formats/FormulaField.tsx'
  *
  * **Nothing having to add up is not a step.** It was a checkbox, then a
  * sentence with a *Nothing does* button, and the verdict on the
- * button was *"just let the user continue"* (M29 F4, D-345): a format with no
+ * button was *"just let the user continue"* (D-345): a format with no
  * identity is one where nothing has to, and Create or Save is the saying.
  *
- * ## Two kinds, under two headings (M29 F5, D-346; M33 U3a)
+ * ## Two kinds, under two headings (D-346)
  *
  * From M29's review: *"i dont get how i add one thats automatically
  * derived and one that has to be checked?"* — and this section asked *"is
@@ -87,7 +87,7 @@ import { FormulaField } from '@/ui/formats/FormulaField.tsx'
  * it; `identity` stays the code's word.
  */
 /**
- * **A total is said as the total it is** (M29 F9). A real paycheck had a
+ * **A total is said as the total it is**. A real paycheck had a
  * part that was the sum of its work days, and the question around it asked
  * whether gross *"has to add up from the other columns"* — which a total from
  * another format is not. Each of this format's totals, by name, as the format
@@ -148,7 +148,7 @@ export function WhatAddsUp({
     // question — the shape panel's heading since the walk went (D-331). A
     // section heading under the question it repeats is the prose the whole tail is being judged on.
     <Totals.Provider value={totals}>
-    {/* **Claims under a heading of their own** (M33 U3a): a claim produces a
+    {/* **Claims under a heading of their own**: a claim produces a
         verdict, a computed column a value, and the two shared one heading
         until the verdict that it was confusing. Computed is
         `AddsUp`'s second section. */}
@@ -238,7 +238,7 @@ export function WhatAddsUp({
  * not this one. A guess, visible in a select, one click from being the right
  * one. `WhatAddsUp` only offers the question when there is one to pick.
  *
- * **A total of other rows comes first** (M33 U2): a receipt's total asked
+ * **A total of other rows comes first**: a receipt's total asked
  * whether it adds up, beside the sum of its lines, means the lines — not the
  * card charge one hop away, which the plain order offered.
  */
@@ -689,7 +689,7 @@ function YesNo({
   onNo,
 }: {
   label: string
-  /** The demo tour's anchor (M33 U2), on Yes. */
+  /** The demo tour's anchor, on Yes. */
   tour?: string | undefined
   yes: boolean
   onYes: () => void

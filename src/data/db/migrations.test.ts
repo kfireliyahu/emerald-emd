@@ -958,7 +958,7 @@ const SEEDS: readonly Seed[] = [
 
 /**
  * The last schema that kept the ledger's own tables. 048 drops every one of
- * them (M25 U8), so what the walk proves about them it proves up to here.
+ * them, so what the walk proves about them it proves up to here.
  */
 const LAST_WITH_LEDGER_TABLES = 47
 

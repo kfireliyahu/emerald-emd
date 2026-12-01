@@ -5,7 +5,7 @@ import { createStore } from '@/state/store.ts'
  * the palette's open state is (D-130): four things open it — Home's line, the
  * rail's compass, the palette and the shell's Help menu — none of them in the
  * dialog's tree, and every one of them a press: nothing opens it by itself
- * (M59 U5, D-581; `opens.test.ts`).
+ * (D-581; `opens.test.ts`).
  *
  * Not the document: where the guide *stopped* is written there when it is put
  * away (`saveGuideProgress`); which step is on screen right now is a view, and

@@ -1,11 +1,11 @@
-/** What is ready, stalled and closing, and start_here's questions — the shapes the development pack's views draw. Split from format/view.ts by job (M67 U9). */
+/** What is ready, stalled and closing, and start_here's questions — the shapes the development pack's views draw. Split from format/view.ts by job. */
 
 import type { BoardColumn } from './board.ts'
 import { isLink, type LineShape, lineShapeOf, type LinkViewColumn, type SettingsOf, type ViewFormat } from './links.ts'
 import { byName } from './roadmap.ts'
 
 /**
- * **What is ready** — M27 U5, D-303.
+ * **What is ready** — D-303.
  *
  * The rows of one format that are waiting to be started and wait on nothing
  * still open: a unit `planned` whose `blocks` names only units that are built
@@ -20,12 +20,12 @@ import { byName } from './roadmap.ts'
  *   says that `dropped` is finished — and a member added later (`in_progress`)
  *   holds a row up until somebody says it does not, which is the safe way round.
  * - `line` — a column shown on a row's line, as a roadmap's are.
- * - `stalls <days>` — on a date (M51 F4): when a row was taken. A row in a
+ * - `stalls <days>` — on a date: when a row was taken. A row in a
  *   member that is neither ready nor done — being worked — whose date is more
  *   than that many days ago, or that has none, is listed as stalled: a session
  *   that died leaves its unit `in_progress` for ever, and nothing else says so.
  * - `folds <members>` — on a link to another format, shown on the line as
- *   `line` is (M67 U6, D-700): in `start_here`, the rows under a row of it in
+ *   `line` is (D-700): in `start_here`, the rows under a row of it in
  *   one of those members — a unit under a milestone still `planned` — are
  *   one count line per row rather than listed, ready and held alike. The
  *   milestone being built lists its units; a parked one says how many it holds.
@@ -131,7 +131,7 @@ function daysBetween(from: string, to: string): number | undefined {
 
 /**
  * The rows being worked — in a member neither ready nor done — whose date is
- * more than `days` before `today`, or missing, in name order (M51 F4). A row
+ * more than `days` before `today`, or missing, in name order. A row
  * with no date is stalled: nobody can say it is not, and the date is the only
  * thing that would.
  */
@@ -162,7 +162,7 @@ interface Closing<P, R> {
 }
 
 /**
- * **What is ready to close** (M61 U1): the rows a ready view's rows fold
+ * **What is ready to close**: the rows a ready view's rows fold
  * under — a roadmap's milestones — that are not done themselves, have at least
  * one row folded under them, and every one of those in a done member. A row
  * with nothing under it is still being planned, never ready (the maintainer,
@@ -235,14 +235,14 @@ export function readyRows<R>(
 }
 
 /**
- * **Where a conversation starts** — M27 U5, D-303.
+ * **Where a conversation starts** — D-303.
  *
  * A `start` view is one question a pack wants answered first about one of its
  * formats, and `start_here` answers every one a document declares in a call.
  * Kept like the other views, and three words:
  *
  * - `is <member>` — on an enum: only rows at that member (`state: is open`);
- *   on a boolean, `is true` or `is false` (`is_confirmed: is false`, M36 U06) —
+ *   on a boolean, `is true` or `is false` (`is_confirmed: is false`) —
  *   an empty boolean is neither, so a row nobody answered is not counted as no.
  * - `latest <count>` — on a date, a month or a number: that many rows, the
  *   latest first.

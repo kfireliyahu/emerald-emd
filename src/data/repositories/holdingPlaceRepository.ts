@@ -1,4 +1,4 @@
-/** Holding places: listed, found, made, edited and archived, and the account row each one is (M36 U08). Split from savingsRepository.ts by section (M67 U9). */
+/** Holding places: listed, found, made, edited and archived, and the account row each one is. Split from savingsRepository.ts by section. */
 
 import type { Database } from 'sql.js'
 import { type HoldingPlace, type HoldingPlaceKind } from '@/domain/model/savings.ts'
@@ -68,9 +68,9 @@ export function notAPlace(db: Database, placeId: string): string | undefined {
  * **A real place for an account's own row** — made when something other than
  * its cash is put there, a deposit at the bank say: a place named as the
  * account, with the account's cash moved into it, so the account is still one
- * row and its holdings are in it (M36 U08). An account with holdings no
+ * row and its holdings are in it. An account with holdings no
  * statement has been read for yet has no row of its own; the same id names
- * it, and its place is made the same way (M36 U11). A place id is itself.
+ * it, and its place is made the same way. A place id is itself.
  */
 export function placeIdFor(db: Database, placeId: string): string {
   const accountId = accountOfWhere(placeId)
@@ -90,7 +90,7 @@ export function placeIdFor(db: Database, placeId: string): string {
     db.run('UPDATE fmt_holding SET holding_place = ? WHERE account = ? AND holding_place IS NULL', [id, accountId])
     // An account with holdings keeps no cash in no place (`ensureOwnCash`), so
     // its first holding by hand gives it its cash here, as a statement would:
-    // that is what makes this place the account's row and not one by hand (M36 U11).
+    // that is what makes this place the account's row and not one by hand.
     if (db.getRowsModified() === 0) insertRows(db, declared(db, 'holding'), [ownCashRow(id, accountId)])
     return id
   })
@@ -219,7 +219,7 @@ export function depositsIn(db: Database, holdingIds: readonly string[]): number 
   return Number(rows[0]?.['n'] ?? 0)
 }
 
-// --- A place's account (M30 U1, D-354) ---------------------------------------
+// --- A place's account (D-354) ---------------------------------------
 
 export class PlaceAccountError extends Error {
   constructor(message: string) {

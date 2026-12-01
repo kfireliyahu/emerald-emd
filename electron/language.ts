@@ -1,5 +1,5 @@
 /**
- * **The shell in the app's language** — M60 U7 (D-588, after D-583 and D-584).
+ * **The shell in the app's language** (D-588, after D-583 and D-584).
  *
  * The menu, the shell's dialogs and its windows' titles are words the shell writes itself, so it
  * has to have them before any page has loaded: on a first run on a Hebrew computer, and from the

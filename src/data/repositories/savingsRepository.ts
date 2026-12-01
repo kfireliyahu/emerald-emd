@@ -12,11 +12,11 @@
  *
  * - **No query here sums a balance.** There is no `SELECT SUM(amount_minor)`
  *   anywhere in this file, and that is deliberate rather than incidental: a
- *   total computed in SQL would be a second answer to the one question docs/f07
+ *   total computed in SQL would be a second answer to the one question docs/packs/ledger/f07
  *   says the feature cannot afford to be wrong about, and the two would disagree
  *   the first time either changed. The rows go to the domain and the domain adds
  *   them up (D-074).
- * - **A payroll deposit is never stored** (M36 U05, D-381). What the payslips
+ * - **A payroll deposit is never stored** (D-381). What the payslips
  *   say is worked out on read by `fedDeposits`, from the one domain function that
  *   knows the rule — so editing a paycheck moves the figure because there is no
  *   second row to leave behind. F07's second acceptance criterion, held by there
@@ -77,7 +77,7 @@ export function monthlyExpenses(
   const lastComplete = addMonths(yearMonthOf(asOf), -1)
 
   const fixed = fixedExpenseBasis(listFixedExpenses(db), lastComplete, currency)
-  // The buckets a person ticked count beside the fixed expenses (M28 F10): Groceries as
+  // The buckets a person ticked count beside the fixed expenses: Groceries as
   // unavoidable as the rent. Ticked and given nothing this month adds nothing.
   const alongside = cushionBuckets(db, asOf, currency)
     .filter((bucket) => bucket.included)
@@ -141,7 +141,7 @@ export function savingsSummary(
       currency,
       monthly,
       goalFigures: goalFigures(db, currency),
-      // A holding with a reading is worth it, whether or not a goal follows it (M30 F5).
+      // A holding with a reading is worth it, whether or not a goal follows it.
       valuations: holdingValuations(db, currency),
     }),
     monthly,
@@ -177,12 +177,12 @@ export function fundRows(db: Database, currency: CurrencyCode): readonly FundRow
  * `liquiditySplit`, so the two screens cannot report a different total.
  */
 export interface DocumentMoneyMap extends MoneyMap {
-  /** Each holding with a reading: the day, what it printed, and its growth (M30 F5). */
+  /** Each holding with a reading: the day, what it printed, and its growth. */
   readonly worths: ReadonlyMap<string, HoldingWorth>
 }
 
 export function documentMoneyMap(db: Database, currency: CurrencyCode): DocumentMoneyMap {
-  // **A holding with a reading is worth its latest reading** (M30 F5), whether or
+  // **A holding with a reading is worth its latest reading**, whether or
   // not a goal follows it: before, a holding was Σ goal deposits, so a broker's
   // positions with their readings in and no goal showed 0.
   const worths = holdingWorths(db, currency)
@@ -198,7 +198,7 @@ export function documentMoneyMap(db: Database, currency: CurrencyCode): Document
 }
 
 /**
- * **A bank or cash account's own place adds up to its statement** (M30 F7, D-376).
+ * **A bank or cash account's own place adds up to its statement** (D-376).
  *
  * Reported on a real document: *"everyday says reachable x and the cash in
  * everyday is 0. aren't they supposed to be the same?"* The place's Cash was the
@@ -263,9 +263,9 @@ export function staleHoldings(
   asOf: LocalDate,
   currency: CurrencyCode,
 ): readonly UnconfirmedHolding[] {
-  // A reading is somebody counting it (M30 F5): its day stands as the last check.
+  // A reading is somebody counting it: its day stands as the last check.
   const worths = holdingWorths(db, currency)
-  // A bank account's own Cash is what its statement leaves (M30 F7): the bank counts it, not a person.
+  // A bank account's own Cash is what its statement leaves: the bank counts it, not a person.
   const inStatement = new Set(
     accountBalances(db, currency).flatMap((one) => (one.statementBalance === undefined ? [] : [one.accountId])),
   )

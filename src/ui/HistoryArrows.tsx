@@ -5,10 +5,10 @@ import { useT } from '@/i18n/current.ts'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 
 /**
- * Where this entry sits in the window's history (M31 U9). React Router writes
+ * Where this entry sits in the window's history. React Router writes
  * `idx` into `history.state` on every entry it makes, counting from the entry
  * the app opened on; an entry it did not make has none — until `HistoryArrows`
- * counts it (M54 F5).
+ * counts it.
  */
 export function historyIndex(): number | undefined {
   const state: unknown = window.history.state
@@ -17,7 +17,7 @@ export function historyIndex(): number | undefined {
 }
 
 /**
- * **An entry the router did not make is counted** (M54 F5). A plain `#/` link
+ * **An entry the router did not make is counted**. A plain `#/` link
  * (the crash screen's way home) or an address typed into a browser tab makes
  * an entry with no index, and the redirect from `/` then replaces it keeping
  * none — so Back could not tell whether there was anywhere to go, and offered
@@ -40,7 +40,7 @@ function countEntry(before: { readonly at: number; readonly address: string } | 
 }
 
 /**
- * **Back and forward, by the document's name** (M31 U9). The mouse's side
+ * **Back and forward, by the document's name**. The mouse's side
  * buttons already move through the window's history; these are the same two
  * steps for a person without them, and they go exactly where the buttons go.
  *

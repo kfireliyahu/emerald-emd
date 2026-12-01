@@ -147,7 +147,7 @@ function readSalaryMonth(line: string): YearMonth | undefined {
  * Read one payslip through one template.
  *
  * Nothing here is written anywhere and nothing is decided: a `PayslipReading`
- * is what a confirm surface shows a person (M11). In particular **no deduction
+ * is what a confirm surface shows a person. In particular **no deduction
  * is given a kind** — the template says a line is a deduction and where; the
  * user says it is pension and what it pays into (D-132).
  */
@@ -261,8 +261,8 @@ function readResolved(
  * A reading's own two proofs, worked out again from the figures it now holds.
  *
  * **The reader is a proposer, so its verdict cannot be a fact it stated once**
- * (M16 U11, and `restateStatement` is the same function for a broker
- * statement). Every figure on the confirm surface is a field: a gross typed
+ * (`restateReport` is the same function for a
+ * fund report). Every figure on the confirm surface is a field: a gross typed
  * over changes `delta`, a deduction line typed over changes both proofs, and a
  * total the slip printed and the template missed turns the second proof from
  * absent into a check that runs. A screen whose strip still described the

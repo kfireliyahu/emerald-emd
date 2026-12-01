@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * **What only Claude reads lives in `hosts/claude/`, and the server imports
- * none of it** (M42 U6).
+ * none of it**.
  *
  * The MCP server is the same for every client that runs a local server; a hook,
  * a status line, a skill and a plugin manifest are Claude's alone. The line

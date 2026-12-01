@@ -45,10 +45,10 @@
  *   an empty cell.
  * - **One derived column may name another**, and a cycle is refused.
  *
- * A `latest` or `earliest` total is read too (M36 U05): the one row picked by
+ * A `latest` or `earliest` total is read too: the one row picked by
  * its order, empty on a tie, as `aggregate.ts` picks it.
  *
- * **A date moved by whole days is a computed date** (M49 U1, D-471):
+ * **A date moved by whole days is a computed date** (D-471):
  * `next_review = last_reviewed + 7 days` is `date(last_reviewed, '+7 days')`,
  * stored nowhere, `YYYY-MM-DD` like a typed date — so it sorts, filters and
  * prints as one, and an empty date gives an empty cell.
@@ -151,7 +151,7 @@ export interface CompiledDerived {
   /** Each view column and the SQL that computes it, over the row aliased `t`. */
   readonly select: readonly { readonly column: string; readonly sql: string }[]
   /**
-   * Whether it reads `today` (M49 U2, D-472): a question's column, worked out
+   * Whether it reads `today` (D-472): a question's column, worked out
    * by whoever asks with their own day, and so **never in the stored view**,
    * never folded by a total and never named by a claim.
    */
@@ -513,7 +513,7 @@ function leaf(name: string, scope: Scope): Figure | { readonly problem: string }
     if (folded !== undefined) return aggregateFigure(folded, scope)
   }
   if (!scope.aggregates && !name.includes('.')) {
-    // Inside a total, over the rows it gathers (M29 F7).
+    // Inside a total, over the rows it gathers.
     if (scope.self.aggregates.some((each) => each.name === name)) {
       return { problem: `folds ${name}, which is a total of ${scope.self.name} itself, and a total here does not fold another one.` }
     }
@@ -579,7 +579,7 @@ function reader(name: string, scope: Scope): (stored: string) => string {
 }
 
 /**
- * `end - start` over two points, as SQL (M29 U4, D-335) — or nothing when the
+ * `end - start` over two points, as SQL (D-335) — or nothing when the
  * expression is not two columns of which one is a point. A whole number over
  * the denominator that makes it hours or days, so the division is the last
  * step, as for every other figure here.
@@ -823,7 +823,7 @@ function aggregateFigure(folded: AggregateDeclaration, scope: Scope): Figure | {
 
   const table = quote(tableNameFor(source))
   const outer = `${scope.alias}.${quote(ROW_ID_COLUMN)}`
-  // Every row of the source names no link (M34 U4, D-397): the same fold
+  // Every row of the source names no link (D-397): the same fold
   // over the whole table, still a subquery the pick can add to.
   const from =
     over === undefined || link === undefined
@@ -840,7 +840,7 @@ function aggregateFigure(folded: AggregateDeclaration, scope: Scope): Figure | {
     const filter = filterSql(folded.where, inner)
     if ('problem' in filter) return { problem: `names ${folded.name}, whose filter ${filter.problem}` }
     // `is not` takes an empty cell and an empty test decides one; only D-260's
-    // `is` and `is one of` leave it undecided, and the fold with it (M36 U04).
+    // `is` and `is one of` leave it undecided, and the fold with it.
     take = filterConditionSql(filter.sql, folded.where, filter.members, false)
     if (folded.where.not !== true && !isEmptyTest(folded.where)) unknownFilter = `COUNT(*) <> COUNT(${filter.sql})`
   }
@@ -895,7 +895,7 @@ function aggregateFigure(folded: AggregateDeclaration, scope: Scope): Figure | {
 
 /**
  * **`latest` and `earliest`: the one row with the greatest (least) order, and
- * its figure** (M36 U05) — `aggregate.ts`'s `pick` in SQL, a correlated
+ * its figure** — `aggregate.ts`'s `pick` in SQL, a correlated
  * `ORDER BY … LIMIT 1`. Empty, as the pick is `unchecked`, when no row points
  * here, when a row the filter takes has nothing in the order column (it might
  * be the one), when two rows tie at the top (picking one would be a guess), or
@@ -950,7 +950,7 @@ function filterSql(
   if (isEmptyTest(filter) ? isListType(column.type) : column.type !== 'enum' && column.type !== 'boolean') {
     return { problem: `reads ${name}, which is not an enum or a boolean.` }
   }
-  // What is empty of a money column is its figure (M36 U04).
+  // What is empty of a money column is its figure.
   const stored = quote(storedColumnsOf(column)[0] ?? column.name)
   const parts = name.split('.')
   let sql = `${scope.alias}.${stored}`
@@ -1047,7 +1047,7 @@ export function evaluateDerived(
 }
 
 /**
- * A row's inputs with its worked-out figures beside its stored ones (M29 F7):
+ * A row's inputs with its worked-out figures beside its stored ones:
  * what a total over this format folds when it names a derived column.
  *
  * **The figure as the row shows it** — money already whole minor units with

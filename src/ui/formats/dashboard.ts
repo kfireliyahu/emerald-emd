@@ -25,7 +25,7 @@ import { addressView, canonicalAddress, filterAddress, inputShapeOf } from './ad
 import { blockSentence } from './inputBlock.ts'
 
 /**
- * **What a dashboard's blocks say** — M53 U7, D-514, D-521. Pure, and no
+ * **What a dashboard's blocks say** — D-514, D-521. Pure, and no
  * React: the dashboard's screen and `show_format view:dashboard` read the same
  * words and the same figures from here, so the person and the model are told
  * one thing.
@@ -37,7 +37,7 @@ import { blockSentence } from './inputBlock.ts'
  */
 
 /**
- * The helpers say their words with a `t` (M64 F36): the screen's, in the
+ * The helpers say their words with a `t`: the screen's, in the
  * language now; left out, English — what `show_format view:dashboard` reads.
  */
 const english: Translate = (key, parts) => translate('en', key, parts)
@@ -128,7 +128,7 @@ export function savedWords(view: SavedView, t: Translate = english): string {
 }
 
 /**
- * **What a filter holds, in a line, in the language now** (M64 F36) — the
+ * **What a filter holds, in a line, in the language now** — the
  * repository's `filterText` (`state is not done, search “bidi”`) with its
  * own words the catalogue's; the columns and the values held stay as the
  * document writes them.
@@ -194,7 +194,7 @@ export function blockWhat(
   if (block.kind === 'saved') {
     const view = savedView(db, block.format, block.name)
     if (view === undefined) return pre(t('dashboards.said.savedView'))
-    // An input view's line is what it adds, which names the format already (M55 U4, D-535).
+    // An input view's line is what it adds, which names the format already (D-535).
     if (view.kind === INPUT_KIND) return blockSentence(declaration, inputShapeOf(view.address, declaration.name), t)
     const kind = kindWords(view.kind, t)
     const group = view.kind === 'list' ? listOf(declaration.columns, viewSettings(db, declaration.name, 'list')).group : undefined
@@ -238,7 +238,7 @@ export function blockGone(
 }
 
 /**
- * **A rollup's name, as words** — M55 U7, as M53 U3 did for a column's label:
+ * **A rollup's name, as words** — as M53 U3 did for a column's label:
  * `landed_by_month` reads *Landed by month* wherever a person reads it (a
  * block's title, the format's tab, the rail, *Add a block*). Only the words:
  * the declaration, every tool and every key keep the name.
@@ -254,7 +254,7 @@ export function blockTitle(block: Pick<DashboardBlock, 'kind' | 'name'>): string
 }
 
 /**
- * **What a rollup counts, as a sentence** — M55 U7: `count by month of landed
+ * **What a rollup counts, as a sentence** — `count by month of landed
  * and milestone` reads *Count of units by month of landed, per milestone*, the
  * line under a block's title and above its tab's chart, where the rollup's own
  * text in mono stood.
@@ -335,7 +335,7 @@ export function conditionsAddress(ticked: readonly Condition[]): string {
   return canonicalAddress(filterAddress({ match: Object.fromEntries(ticked.map((each) => [each.column, each.value])) }))
 }
 
-/** A block's edge: the right sets its width, the bottom its height, the corner both (M53 F4, D-527). */
+/** A block's edge: the right sets its width, the bottom its height, the corner both (D-527). */
 export type Edge = 'right' | 'bottom' | 'corner'
 
 /** A size an edge sets: the width, the height, or both — what it leaves out stays as it was. */

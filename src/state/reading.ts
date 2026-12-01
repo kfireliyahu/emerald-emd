@@ -19,7 +19,7 @@ import { createStore } from './store.ts'
  * finally settles — the same stale-response guard any async screen needs, in
  * the one place all of them now share.
  *
- * **The trap named in docs/08 turns out not to apply here, and it is worth
+ * **The trap named in docs/packs/ledger/08 turns out not to apply here, and it is worth
  * saying why.** pdf.js draws through `requestAnimationFrame`, so a page nothing
  * is looking at never finishes — the fact `pdfText.ts` records and that cost an
  * afternoon. But `requestAnimationFrame` is a property of **the document's

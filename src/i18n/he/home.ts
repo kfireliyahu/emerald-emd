@@ -1,6 +1,6 @@
 import type { Translation } from '../catalogue.ts'
 
-/** **Home's words, with its Year tab and the Getting started line, in Hebrew** (M60 U4, D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
+/** **Home's words, with its Year tab and the Getting started line, in Hebrew** (D-589): the glossary's words (the `term` rows' `screen_hebrew`). */
 export const home: Translation<'home'> = {
   flows: {
     month: 'חודש',

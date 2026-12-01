@@ -1,5 +1,5 @@
 /**
- * The pack's own declarations, by name, for its repositories — M25 U2.
+ * The pack's own declarations, by name, for its repositories.
  *
  * **A write of a pack's row goes through the engine's row functions**
  * (`insertRows`, `updateRow`, `deleteRows`), never a bare `UPDATE`: those are

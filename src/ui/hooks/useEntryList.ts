@@ -2,7 +2,7 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **Whether an entry keeps its format's list beside it** — M37 U2b (D-475, 2B).
+ * **Whether an entry keeps its format's list beside it** (D-475, 2B).
  *
  * The viewer's, not the document's: one boolean kept the way the rail's
  * collapsed state is (`useSidebar`), so hiding the list once hides it on every

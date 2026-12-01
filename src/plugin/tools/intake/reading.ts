@@ -1,4 +1,4 @@
-/** The reading: a file's rows mapped onto a format's columns, coerced, and what each row was refused with. Split from tools/intake.ts (M67 U9, DUP-27). */
+/** The reading: a file's rows mapped onto a format's columns, coerced, and what each row was refused with. Split from tools/intake.ts (DUP-27). */
 
 import { formatsReadFrom, listReaders } from '@/data/repositories/formatIntakeRepository.ts'
 import { formatsNamed, indexOf } from '@/data/repositories/formatJoinRepository.ts'
@@ -21,9 +21,9 @@ export interface Resolved {
   readonly source: Source
   /** The reader a remembered reading came from, so the answer can name its file. */
   readonly from: Reader | undefined
-  /** A column that reader reads is elsewhere in this file, and was followed by name (M26 F1). */
+  /** A column that reader reads is elsewhere in this file, and was followed by name. */
   readonly moved: boolean
-  /** The reader that nearly fitted and was not used, and why (M26 F1). */
+  /** The reader that nearly fitted and was not used, and why. */
   readonly close: { readonly reader: Reader; readonly why: CloseWhy } | undefined
 }
 
@@ -34,7 +34,7 @@ export interface Resolved {
  * offers and the same list the grid's select is built from — one vocabulary,
  * so a key that works in a conversation works in a file (D-226).
  *
- * **`null` maps a column to nothing** (M38 U1): the guess bound a column the
+ * **`null` maps a column to nothing**: the guess bound a column the
  * person does not want read, and refusing `null` sent a model back with all
  * forty keys to drop one. A key is `null` only for its column.
  */
@@ -70,7 +70,7 @@ function columnsFrom(
 }
 
 /**
- * The caller's `columns` over the mapping it was shown (M38 U1): a column it
+ * The caller's `columns` over the mapping it was shown: a column it
  * names takes that key — off whichever column held it before — a column it
  * maps to `null` reads nothing, and a column it does not name keeps what the
  * dry run showed. A list the file wrote as a list is split as the file joined
@@ -100,7 +100,7 @@ function overMapping(
 
 /**
  * The `separators` argument: key → what splits one cell of its column into
- * members (M34 U5, D-398). Only an `enums` key is split, and only by what the
+ * members (D-398). Only an `enums` key is split, and only by what the
  * caller states; `readingProblems` refuses one on any other key.
  */
 function separatorsFrom(args: Args, declaration: FormatDeclaration): ReadonlyMap<string, string> | undefined {
@@ -150,8 +150,8 @@ function fixedFrom(args: Args, declaration: FormatDeclaration): readonly { key: 
 }
 
 /**
- * The `header` argument: the one row of another format this file also writes
- * (M24 U10, D-262). **Cells are positions** — `[row, column]`, a row below zero
+ * The `header` argument: the one row of another format this file also writes (D-262).
+ * **Cells are positions** — `[row, column]`, a row below zero
  * counting from the file's end — because a model says where the printed total
  * is and code reads it (D-137). The keys are checked by `headerProblems`, which
  * says what is wrong in a sentence rather than here in a throw.
@@ -222,7 +222,7 @@ function dateOrderFrom(args: Args): DateOrder | undefined {
  * Three rungs: what the caller sent, else a reading this document already has
  * for a file with **exactly** this header, else a guess. The middle rung is
  * `fitReader`'s: the same header cell for cell, with a column that moved
- * followed by its name (M26 F1) and a reader that cannot follow one named and
+ * followed by its name and a reader that cannot follow one named and
  * not taken.
  */
 /** The notes another file of the same call writes onto a format, by title — where a body link may resolve. */
@@ -238,11 +238,11 @@ export function resolveReading(
   parent?: string,
 ): Resolved {
   // A body's links are guessed onto the `links` column pointing where they
-  // resolve (M38 U2): rows the document holds, or notes another file writes.
+  // resolve: rows the document holds, or notes another file writes.
   const declarationFormat = Format.of(declaration)
   const mentioned = proseLinkNames(loaded.table)
   const into = mentioned.length === 0 ? undefined : formatsNamed(document.db, declaration, mentioned, formats, alongside)
-  // A folder's items go back to the format its notes are read onto (M38 U4).
+  // A folder's items go back to the format its notes are read onto.
   const guess = guessReading(declarationFormat, loaded.table, formats, into, parent ?? parentInDocument(document, declaration, loaded))
   const headerRow = optionalNumber(args, 'header_row')
   const columns = columnsFrom(args, declaration)
@@ -252,22 +252,22 @@ export function resolveReading(
   const separators = separatorsFrom(args, declaration)
 
   // Every reader the format has, the one that fits taken — the same
-  // `fitReader` the bulk reading screen picks with (M26 U5).
+  // `fitReader` the bulk reading screen picks with.
   const fit = fitReader(declarationFormat, listReaders(document.db, declaration.name), loaded.table, formats)
   const exact = fit.kind === 'FITS' ? fit : undefined
 
   // `columns` is applied over the mapping the caller was shown — the reading
-  // this document already has, else the guess — not instead of it (M38 U1).
+  // this document already has, else the guess — not instead of it.
   const base = exact !== undefined ? exact.reading : guess
   const source: Source = columns !== undefined ? 'given' : exact !== undefined ? 'remembered' : 'guessed'
-  // A remembered reading brings its header back with it (U10) — the printed
+  // A remembered reading brings its header back with it — the printed
   // total is where it was, counted from the end — unless the caller sent one.
   const withHeader = header ?? base.header
   const mapped = (columns === undefined ? base.columns : overMapping(base.columns, columns, declaration, loaded.table)).map((each) => {
     const separator = separators?.get(each.key)
     return separator === undefined ? each : { ...each, separator }
   })
-  // The guess's currency, read off the cells' sign (M54 F4), gives way to a column the caller maps onto it.
+  // The guess's currency, read off the cells' sign, gives way to a column the caller maps onto it.
   const kept = base.fixed.filter((each) => !mapped.some((column) => column.key === each.key))
 
   return {
@@ -288,7 +288,7 @@ export function resolveReading(
 
 /**
  * The format a folder's items go back to when its notes are not read in the
- * same call (M38 U4): the one this format links to that the folder was read
+ * same call: the one this format links to that the folder was read
  * onto before.
  */
 function parentInDocument(document: Document, declaration: FormatDeclaration, loaded: Loaded): string | undefined {
@@ -305,7 +305,7 @@ function parentInDocument(document: Document, declaration: FormatDeclaration, lo
   return targets.length === 1 ? targets[0] : undefined
 }
 
-/** A folder of notes' own titles, for a link between two of its notes (M38 U4). */
+/** A folder of notes' own titles, for a link between two of its notes. */
 export function ownNotes(declaration: FormatDeclaration, loaded: Loaded): Alongside {
   return loaded.notes === undefined || loaded.items !== undefined
     ? []

@@ -12,8 +12,8 @@ import { NO_CLIENT, ToolInputError } from './tools/tool.ts'
 import { documentFile } from '@/testing/documents'
 
 /**
- * **A ledger tool on a document that keeps no ledger refuses in a sentence**
- * (M36 U03). Since D-378 deleted the schema probes, the same call reached a
+ * **A ledger tool on a document that keeps no ledger refuses in a sentence**.
+ * Since D-378 deleted the schema probes, the same call reached a
  * `fmt_` table that is not there and came back as a raw SQL error.
  */
 async function formatsOnly(): Promise<string> {

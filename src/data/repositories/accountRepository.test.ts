@@ -27,7 +27,7 @@ import { listMappings, saveMapping } from './importMappingRepository.ts'
 import { listTransactions } from './transactionRepository.ts'
 
 /**
- * The account operations onboarding needs (docs/f12) and the merge that repairs
+ * The account operations onboarding needs (docs/packs/ledger/f12) and the merge that repairs
  * what D-033 left behind: a document written before it holds one card as two
  * accounts, with overlapping months in both.
  */

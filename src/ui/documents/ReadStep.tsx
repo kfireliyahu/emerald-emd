@@ -8,7 +8,7 @@ import { DocumentTextInput } from '@/ui/documents/DocumentTextInput.tsx'
 import { FormatPicker } from '@/ui/paychecks/FormatPicker.tsx'
 
 /**
- * **The read step of a document flow** (M67 U7): the frame, the document's text
+ * **The read step of a document flow**: the frame, the document's text
  * or its file, *Stop* while a model works, and — when nothing could read it —
  * the way to type it in by hand or to name a reader this document already has.
  * A fund report and a payslip each drew it; what they say is theirs, handed in.

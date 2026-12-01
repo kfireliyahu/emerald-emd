@@ -1,5 +1,5 @@
 /**
- * **An export read twice updates its rows by their unique key** — M50 U3.
+ * **An export read twice updates its rows by their unique key**.
  *
  * The done-test: the same csv read twice yields the same row count, under its
  * own name or another (next month's export); one changed cell in the second

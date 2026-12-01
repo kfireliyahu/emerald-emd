@@ -78,7 +78,7 @@ describe('the ledger pack', () => {
       'format_derived',
       'format_seed',
       'measurement_unit',
-      // The document's own settings — its currency (M29 F3, D-344).
+      // The document's own settings — its currency (D-344).
       'document_setting',
       'schema_version',
     ])
@@ -119,7 +119,7 @@ describe('the ledger pack', () => {
     const utilities = categories.find((row) => row.cells['name'] === 'Utilities')
     const water = categories.find((row) => row.cells['name'] === 'Water')
     expect(water?.cells['parent']).toBe(utilities?.id)
-    // And the groups are the top of it (M28 F29): Utilities is under Living.
+    // And the groups are the top of it: Utilities is under Living.
     const living = categories.find((row) => row.cells['name'] === 'Living')
     expect(utilities?.cells['parent']).toBe(living?.id)
     expect(living?.id).toBe('cat:living')
@@ -256,7 +256,7 @@ describe('the ledger pack', () => {
    * **The ledger's declared picks** (M25 E3, D-272): a holding's `reading` folds
    * its readings, which link the holding — a circle the link order cannot break,
    * so the install declares every format and then the figures. **A fund is a
-   * holding** (M36 U12, D-389), so a pension's balance is the same pick.
+   * holding** (D-389), so a pension's balance is the same pick.
    */
   it('declares a holding’s reading, and a fund reads its latest report', async () => {
     const db = await convertedDocument()
@@ -444,7 +444,7 @@ describe('the ledger pack', () => {
     })
 
     /**
-     * **A fund is a holding** (M36 U12, D-389): a document that kept funds the
+     * **A fund is a holding** (D-389): a document that kept funds the
      * old way opens — a deduction type's and a bucket's links to a fund go with
      * what they held, nothing is converted, an empty fund format is taken away
      * even though a deduction type pointed at it, and one holding rows is the

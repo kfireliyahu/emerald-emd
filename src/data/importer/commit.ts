@@ -1,6 +1,6 @@
 /**
  * Committing an import: pipeline step 14 of
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * The commit reads the staging area rather than a parse held in memory. Every
  * row the user accepted becomes a transaction, in one SQL transaction, so a
@@ -50,11 +50,11 @@ export interface CommitResult {
   /**
    * Transfers between two of the person's own accounts this import made
    * suggestable — a row leaving one and the same amount arriving in another
-   * within a few days (M30 U3, D-356). Answered on the accounts screen.
+   * within a few days (D-356). Answered on the accounts screen.
    */
   readonly transfersSuggested: number
   /**
-   * Repayments this import discovered, awaiting confirmation. docs/f08 runs the
+   * Repayments this import discovered, awaiting confirmation. docs/packs/ledger/f08 runs the
    * merchant, category and installment mechanisms at commit; this is what they
    * found.
    */
@@ -73,7 +73,7 @@ export interface CommitResult {
 /**
  * The running balance disagreed with the parse, so nothing was imported.
  *
- * docs/f06: a mismatch means a wrong mapping or a parsing bug, and it must block
+ * docs/packs/ledger/f06: a mismatch means a wrong mapping or a parsing bug, and it must block
  * the commit with the first diverging row named. Carrying the divergence on the
  * error rather than only a message is what lets the screen point at the row.
  */
@@ -92,10 +92,10 @@ interface CommitOptions {
    *
    * Offered rather than absolute, and only behind a second click that says what
    * it means. The check has never been run against a real Israeli bank export
-   * (docs/f06), so the first thing it refuses may well be a file shape nobody
+   * (docs/packs/ledger/f06), so the first thing it refuses may well be a file shape nobody
    * anticipated rather than a bad parse — and an unoverridable block on a guess
    * this new would be the app being confidently wrong at the user's expense.
-   * The default is still refusal, which is what docs/f06 asks for.
+   * The default is still refusal, which is what docs/packs/ledger/f06 asks for.
    */
   readonly ignoreBalanceCheck?: boolean | undefined
 }
@@ -213,13 +213,13 @@ export function commitSession(
   // succeeded down with it — the rows are in the ledger and the scan can be run
   // again, which is the whole point of it being a re-derivation.
   //
-  // It runs after **every** commit, card or bank. docs/f06 asks for a rescan
+  // It runs after **every** commit, card or bank. docs/packs/ledger/f06 asks for a rescan
   // when a card statement lands after the bank statement it explains; running
   // it unconditionally is what makes "order of import must not matter" a
   // property of the pipeline rather than a case someone has to spot (D-060).
   const scan = rescanSettlements(db, now)
 
-  // And the debts, for the same two reasons and in the same place. docs/f08 runs
+  // And the debts, for the same two reasons and in the same place. docs/packs/ledger/f08 runs
   // the merchant, category and installment mechanisms "at import commit, and on
   // demand via rescan", and running it unconditionally is what makes that a
   // property of the pipeline rather than a case someone has to remember: a
@@ -227,7 +227,7 @@ export function commitSession(
   // whichever import triggers it.
   const debts = syncDiscoveredPayments(db, now)
 
-  // And the transfers between the person's own accounts (M30 U3, D-356), after
+  // And the transfers between the person's own accounts (D-356), after
   // the settlements so a bank line that pays a card is never offered as one:
   // the broker's statement may land before or after the bank's, and either
   // order suggests the same pair.

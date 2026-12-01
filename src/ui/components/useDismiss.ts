@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type SetStateAction } from 'react'
 
 /**
- * **How a popover is dismissed — one way, for all of them** (M45 F1, S-071).
+ * **How a popover is dismissed — one way, for all of them** (S-071).
  *
  * Six popovers wrote this six times and differed in ways a person could feel:
  * three ignored Escape, two let it through to the editor behind, so one key
@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as React
  *
  * - **A press outside closes it** — on `pointerdown`, on the document, and
  *   outside by the event's `composedPath()`, so a target the press itself swapped
- *   out of the page is not outside (CategoryPicker's *+ New…*, M31 U6).
+ *   out of the page is not outside (CategoryPicker's *+ New…*).
  * - **Escape closes it, and only it.** From outside the popover it is caught in
  *   the capture phase on the document and stopped there, as WherePicker did, so
  *   an editor, a drawer or a frame behind it never hears the key. From inside, the
@@ -59,7 +59,7 @@ export function useDismiss(
 }
 
 /**
- * **A question asked where its button was** (M64 U15, the walk of D-617's
+ * **A question asked where its button was** (the walk of D-617's
  * conventions): *Delete Groceries? Delete · Keep* standing in the place of the
  * button that asked. It behaves as every popover does — its confirming button
  * has the focus, so Enter answers; Escape takes the question back and nothing
@@ -89,7 +89,7 @@ export function useAskHere<Box extends HTMLElement>(
 
 
 /**
- * **A popover anchored to the button that opened it** (M67 U7): whether it is
+ * **A popover anchored to the button that opened it**: whether it is
  * open, the box it lives in, and a close that hands focus back to the button —
  * with Esc and a press outside closing it (`useDismiss`). `ConfirmAtButton`
  * and `AskAtButton` each wrote this; their questions are their own.

@@ -1,5 +1,5 @@
 /**
- * **Transfers between two of your own accounts** (M30 U3, D-356) — the pairs,
+ * **Transfers between two of your own accounts** (D-356) — the pairs,
  * the scan that suggests them, and the one function that answers them.
  *
  * The bank↔card settlement (`cardSettlementRepository.ts`) generalised to any

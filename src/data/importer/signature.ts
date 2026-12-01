@@ -1,6 +1,6 @@
 /**
  * Recognising a file as one the user has already mapped: pipeline step 3 of
- * docs/f01-card-statement-import.md.
+ * docs/packs/ledger/f01-card-statement-import.md.
  *
  * A mapping stores a **header signature** — the normalized header cells, in
  * order. On import the file's own header is signed the same way and compared

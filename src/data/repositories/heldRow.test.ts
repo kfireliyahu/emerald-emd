@@ -28,7 +28,7 @@ const ils = (minor: number) => money(minor, 'ILS')
 const AS_OF = localDate(2026, 8, 12)
 
 /**
- * M30 U2: a row can name a holding and a quantity. Such a row is cash turning
+ * a row can name a holding and a quantity. Such a row is cash turning
  * into a holding inside one account, so it is neither in, out nor moved, and
  * the holding's quantity is the sum of its rows'.
  */

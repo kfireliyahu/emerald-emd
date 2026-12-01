@@ -13,7 +13,7 @@ import { useClaimWindow } from '@/ui/hooks/useFullWindow.ts'
  * paycheck form, arriving a second time; it was right the first time. So the
  * four flows that transcribe a document — *Add a reading*, *Read a report*, the
  * payslip reader and the paycheck form — get the shape onboarding and the
- * import flow already had (docs/06, "outside the tabs"): the whole content
+ * import flow already had (docs/packs/ledger/06, "outside the tabs"): the whole content
  * area, the sidebar not navigable, the tab strip gone, and the list gone.
  *
  * **One way out, and it is here.** Every one of the four had its own: a header

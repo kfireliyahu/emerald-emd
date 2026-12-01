@@ -1,5 +1,5 @@
 /**
- * **Files a person picked or dropped, sorted into folders of notes** — M34 U7.
+ * **Files a person picked or dropped, sorted into folders of notes**.
  *
  * A browser hands the screen files, never a folder: a multi-file pick, a
  * folder chosen with the folder picker (each file carrying the path under it),
@@ -68,7 +68,7 @@ export function inputFiles(files: readonly File[]): readonly PickedFile[] {
  * The notes among the files, by the folder each sits in, and the rest — the
  * spreadsheets, read as before. A non-note in a folder that holds notes is
  * that folder's skipped file; one picked loose is the caller's to refuse.
- * **A hidden file is read as nothing** (M38 U1) — the `._` copy a disk leaves
+ * **A hidden file is read as nothing** — the `._` copy a disk leaves
  * beside every file is binary — and is named: skipped in its folder of notes,
  * else among `hidden`.
  */

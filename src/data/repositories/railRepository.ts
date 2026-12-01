@@ -1,5 +1,5 @@
 /**
- * **What a ledger document holds, as the rail asks it** — M59 U6 (D-582, the
+ * **What a ledger document holds, as the rail asks it** (D-582, the
  * picks D-577 settled).
  *
  * A new ledger document shows the three workflows' places and holds the rest

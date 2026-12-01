@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * **Lands worktree children's branches on the milestone's branch** (M67 U5, ENV-18, D-666): what
+ * **Lands worktree children's branches on the milestone's branch** (ENV-18, D-666): what
  * run-milestone's step 3 did by hand.
  *
  *   node scripts/land-worktree.mjs <branch>…        # in the main checkout, on the milestone's branch

@@ -15,7 +15,7 @@ import { readStageText } from '@/ui/documents/openDocumentText.ts'
 import { openExampleText } from '@/ui/documents/openExampleText.ts'
 
 /**
- * **A format from an example** — M19 U2c, D-221.
+ * **A format from an example** — D-221.
  *
  * The third way into the editor, beside *New format* and *Import a
  * declaration*: a product label, a receipt, a note or a spreadsheet goes in, and

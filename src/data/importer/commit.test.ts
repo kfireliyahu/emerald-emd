@@ -30,7 +30,7 @@ const FIXTURE = fileURLToPath(new URL('../../../fixtures/synthetic/typed-cells.x
 
 /**
  * A decision and a category on staged rows, as the declared `staged_row` format holds them.
- * The review screen's per-row setters are gone (M45 U2); the commit still honours both columns.
+ * The review screen's per-row setters are gone; the commit still honours both columns.
  */
 function setDecision(db: Database, ids: readonly string[], decision: string): void {
   for (const id of ids) db.run('UPDATE fmt_staged_row SET user_decision = ? WHERE id = ?', [decision, id])
@@ -207,7 +207,7 @@ describe('staging and committing a real parse', () => {
     })
 
     it('importing the same file twice produces the same ledger as importing it once', () => {
-      // The invariant docs/05 singles out as unskippable.
+      // The invariant docs/packs/ledger/05 singles out as unskippable.
       const first = stageAndCommit('hash-1')
       const before = listTransactions(db)
 

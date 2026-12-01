@@ -1,4 +1,4 @@
-/** **Read files' and the import screen's words, in English** (M60 U4, D-589). The source `../he/reading.ts` translates. */
+/** **Read files' and the import screen's words, in English** (D-589). The source `../he/reading.ts` translates. */
 export const reading = {
   /** A column's role, as the mapper and the readers' screen name it (`src/ui/import/roleLabel.ts`). */
   roles: {
@@ -27,7 +27,7 @@ export const reading = {
     readers: 'Readers',
     empty: 'Nothing read yet. Drop card and bank statements, paychecks or fund reports anywhere in this window.',
     addFiles: 'Add files',
-    /** The answer, first (M64 U7, D-619): what the batch came to, in one sentence. */
+    /** The answer, first (D-619): what the batch came to, in one sentence. */
     answer: {
       reading: 'Reading {files}…',
       allReady: { one: '1 file read, ready to write.', other: '{count} files read, every one ready to write.' },
@@ -105,7 +105,7 @@ export const reading = {
     agrees: '{counts} · running balance agrees',
     noTotal: '{counts} · {parsed}, and the file prints no total',
   },
-  /** A file holding two cards or more: `2 cards: ••4821 · 4 rows, ••9356 · 3 rows` (M59 U2, D-578). */
+  /** A file holding two cards or more: `2 cards: ••4821 · 4 rows, ••9356 · 3 rows` (D-578). */
   cards: {
     line: '{cards}: {list}',
     count: { one: '1 card', other: '{count} cards' },
@@ -125,7 +125,7 @@ export const reading = {
     slipsRead: { one: '1 paycheck read', other: '{count} paychecks read' },
     stop: 'Stop',
   },
-  /** A statement that does not add up, beside Read files (M64 U7, D-619; was `#/read/<id>`). */
+  /** A statement that does not add up, beside Read files (D-619; was `#/read/<id>`). */
   gap: {
     gone: 'That file is not in the batch any more.',
     doesNot: "Doesn't add up",
@@ -154,7 +154,7 @@ export const reading = {
     shortBy: 'Write anyway and the month says it is {amount} short. Leave it out and the other files are still written.',
     short: 'Write anyway and the month says it is short. Leave it out and the other files are still written.',
   },
-  /** Readers, `#/read/readers` (M64 U7, D-619). */
+  /** Readers, `#/read/readers` (D-619). */
   readers: {
     title: 'Readers',
     back: 'Read files',
@@ -223,7 +223,7 @@ export const reading = {
       MANUAL: 'chosen by you',
     },
   },
-  /** Read paychecks, `#/paychecks/read` (M64 U7, D-619). */
+  /** Read paychecks, `#/paychecks/read` (D-619). */
   slips: {
     title: 'Read paychecks',
     empty: 'Nothing read yet. Drop paychecks here, any number of PDFs; nothing is written until you press Write.',

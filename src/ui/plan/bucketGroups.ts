@@ -25,7 +25,7 @@ export const SHARE_NAME: Readonly<Record<BucketShare, string>> = {
 export const OTHER = 'Other'
 
 /**
- * Plan's buckets **under Needs, Wants and Saving** (M31 U4) — the share each
+ * Plan's buckets **under Needs, Wants and Saving** — the share each
  * was made for, which the 50/30/20 starter writes and a bucket's *Counts as*
  * changes — then Other, last, for a bucket that is none of them. A plan where
  * no bucket has a share, one made by hand, has one section and no heading.
@@ -33,7 +33,7 @@ export const OTHER = 'Other'
  * **The plan's order stands, and the table follows the bar.** The starter puts
  * the shares in order and the biggest first inside each, once; after that the
  * order is the split's, and this only cuts it at the headings. It replaced the
- * top of the category tree as the heading (M28 F29), which after M31 U3 was one
+ * top of the category tree as the heading, which after M31 U3 was one
  * heading per bucket.
  */
 export function sectionBuckets<T>(rows: readonly T[], bucketOf: (row: T) => SplitBucket): readonly BucketSection<T>[] {

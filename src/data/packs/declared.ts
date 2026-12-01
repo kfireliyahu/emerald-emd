@@ -6,7 +6,7 @@
  * Give a document the pack's declarations it does not hold yet, in link order,
  * and the views of each one it declares. Idempotent.
  *
- * **A format the document already declares** (M38 U7) is completed when it is
+ * **A format the document already declares** is completed when it is
  * the pack's — given the optional columns it lacks, and nothing else, so a
  * person's own column on it stays and so does how they chose to look at it
  * (D-265) — and refused, whole and before anything is written, when it clashes
@@ -65,7 +65,7 @@ export function installDeclared(db: Database, now: number, pack: DeclaredPack): 
     if (held !== undefined && missing.length === 0 && renames.size === 0) continue
     const plan = adoptFormat(
       db,
-      // **The pack's language too, when it is newer** (M47 U4): a column the
+      // **The pack's language too, when it is newer**: a column the
       // pack grew in a later language — `inbox.about`, an `elsewhere` at 23 —
       // added under the held declaration's older number is a format no build
       // can read back.
@@ -89,7 +89,7 @@ export function installDeclared(db: Database, now: number, pack: DeclaredPack): 
   }
   // A format declared here takes the pack's views whole; one completed takes
   // them for the columns it grew and nothing else, so the document's own
-  // arrangement stands — the inbox's `about` comes with its line (M47 U4).
+  // arrangement stands — the inbox's `about` comes with its line.
   restoreViewSettings(
     db,
     pack.views.filter(

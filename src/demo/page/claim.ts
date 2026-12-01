@@ -2,7 +2,7 @@ import { EASING, MARK_MS, motionOn } from '@/ui/motion/motion.ts'
 import type { Copy } from './copy.ts'
 
 /**
- * **The claim, playing itself** (M33 F8): what the AI half's recording will
+ * **The claim, playing itself**: what the AI half's recording will
  * show, drawn until the recording exists — the receipt's four lines arriving
  * one by one as rows arrive in the app (`fc-row-enter`), the total and the
  * card charge after them, and the claim failing with the verdict's own mark

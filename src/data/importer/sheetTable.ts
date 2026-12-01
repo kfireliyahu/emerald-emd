@@ -1,7 +1,7 @@
 /**
  * SheetTable — the platform-neutral grid that a statement file becomes.
  *
- * This is step 2 of the import pipeline in docs/f01-card-statement-import.md.
+ * This is step 2 of the import pipeline in docs/packs/ledger/f01-card-statement-import.md.
  * Everything downstream of it — header detection, column-role guessing, the
  * mapper, row parsing — is plain TypeScript over this structure, with no
  * SheetJS and no browser in sight.
@@ -121,7 +121,7 @@ interface ZipModule {
 }
 
 /**
- * **An emoji written as a character reference survives the read** (M38 U1).
+ * **An emoji written as a character reference survives the read**.
  *
  * SheetJS 0.18.5, where this was found, decodes `&#x1F375;` with `String.fromCharCode`, which keeps
  * the low sixteen bits and turns 🍵 into an invisible private-use character —

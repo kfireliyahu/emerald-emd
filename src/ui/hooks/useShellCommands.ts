@@ -31,7 +31,7 @@ export function useShellCommands(): void {
           void store.requestNew()
           return
         case 'open':
-          // `requestOpenFile`: unsaved work is asked about before the picker (M38 U3).
+          // `requestOpenFile`: unsaved work is asked about before the picker.
           void store.requestOpenFile()
           return
         case 'save':
@@ -58,16 +58,16 @@ export function useShellCommands(): void {
           openCommandPalette()
           return
         case 'earlier-copies':
-          // File › Earlier copies of this document (M45 U4, D-455). The dialog
+          // File › Earlier copies of this document (D-455). The dialog
           // says so itself when no document is open from a file.
           openEarlierCopies()
           return
         case 'about':
-          // Help › About Emerald (M45 F3, D-457): the page's, with the folder of earlier copies.
+          // Help › About Emerald (D-457): the page's, with the folder of earlier copies.
           openAbout()
           return
         case 'guide':
-          // Help › Guide me: where it stopped (M28 U9). A document that keeps
+          // Help › Guide me: where it stopped. A document that keeps
           // no ledger has no guide yet, and the dialog shows nothing.
           openGuide()
           return
@@ -85,7 +85,7 @@ export function useShellCommands(): void {
    * asked for on close, because the close handler in `electron/main.ts` runs
    * synchronously and there is no way to ask the page a question from inside it.
    * The name is what that question names, and the rest is what the menu greys
-   * out by: Save with no document, Guide me with no ledger (M54 F7).
+   * out by: Save with no document, Guide me with no ledger.
    */
   useEffect(() => {
     const shell = shellDocuments()

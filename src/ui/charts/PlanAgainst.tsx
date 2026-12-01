@@ -17,13 +17,13 @@ export interface PlanLine {
   readonly unknown?: string | undefined
   /**
    * Said instead of what is left or over when going past the plan is no problem —
-   * a goal that has reached its target (M64 U10): the meter is full and never red.
+   * a goal that has reached its target: the meter is full and never red.
    */
   readonly note?: string | undefined
 }
 
 /**
- * **A plan against what happened** (M64 U4, D-615): a meter per line — the
+ * **A plan against what happened** (D-615): a meter per line — the
  * name, what happened of what was planned, the fill on its own track, and a
  * line that says what is left or how far over. Over is the one thing in red,
  * and it says *over* in words (*Never colour alone*). One line is a single
@@ -100,7 +100,7 @@ export function PlanAgainst({
 }
 
 /**
- * **The meter, and how far past its plan** (M64 F32): under the plan, the
+ * **The meter, and how far past its plan**: under the plan, the
  * track is the plan and the fill what happened. Past it, the track is what
  * happened and the plan a tick across it, so 105% and 213% no longer draw the
  * same full bar: the part within the plan is the usual fill, the part past it

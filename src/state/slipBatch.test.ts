@@ -1,5 +1,5 @@
 /**
- * The batch outlives the screen that started it (M28 F1): what a run writes is
+ * The batch outlives the screen that started it: what a run writes is
  * kept in the store, belongs to one document, and a Stop is heard between slips.
  */
 

@@ -16,7 +16,7 @@ import {
 } from '@/ui/formats/connectionLayout.ts'
 
 /**
- * **The one piece of this screen a browser check could not catch** — M20 U5.
+ * **The one piece of this screen a browser check could not catch**.
  *
  * The drop test is arithmetic, and the first version of it only answered for a
  * point within 28 pixels of an endpoint's dot or inside a bubble's head. A dot
@@ -126,7 +126,7 @@ describe('the curve', () => {
 })
 
 /**
- * **A canvas: a place a person left, and a pack folded** — M26 U4, D-291.
+ * **A canvas: a place a person left, and a pack folded** — D-291.
  */
 describe('the canvas', () => {
   const NODES = graphOf([RECIPE, LINE])

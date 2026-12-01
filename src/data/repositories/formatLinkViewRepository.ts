@@ -39,7 +39,7 @@ export interface ViewLine {
 export interface FoldedLines {
   readonly fold: Fold<FormatDeclaration, ColumnDeclaration>
   readonly lines: readonly ViewLine[]
-  /** How many fold there before the fold's filter held any back (M37 U5) — `lines.length` when none did. */
+  /** How many fold there before the fold's filter held any back — `lines.length` when none did. */
   readonly total: number
 }
 
@@ -66,7 +66,7 @@ export function roadmapData(
   declarations: readonly FormatDeclaration[],
   filter: RowQuery = {},
   /**
-   * **What each folded format's rows are held to** (M37 U5), by its name: a
+   * **What each folded format's rows are held to**, by its name: a
    * milestone shows only its planned units, and says how many of how many.
    */
   folds: ReadonlyMap<string, RowQuery> = new Map(),
@@ -77,7 +77,7 @@ export function roadmapData(
 
   const labels = new Map<string, string>()
   const rootRows = listRows(db, declaration, { limit: ROADMAP_CAP })
-  // **A filter names the rows drawn, not the ones folded against** (M44 U6):
+  // **A filter names the rows drawn, not the ones folded against**:
   // what folds under a row left out is still under a row, so it is not loose.
   const kept = keptIds(db, declaration, filter)
   addLabels(labels, db, rootRows, declaration, declarations)
@@ -126,7 +126,7 @@ export interface RoadmapAbove {
 }
 
 /**
- * **The roadmap a format without one is drawn in** (M47 U7): the first format
+ * **The roadmap a format without one is drawn in**: the first format
  * whose roadmap folds this one's rows — a unit, which has none of its own, is
  * drawn in its milestone's lane. Nothing when no roadmap folds it.
  */
@@ -146,14 +146,14 @@ export function roadmapAbove(
 }
 
 /**
- * **The rows a filter keeps, by id** — or nothing when it asks for nothing
- * (M44 U6). Read with `listRows`, the one filter every reader uses, so a view
+ * **The rows a filter keeps, by id** — or nothing when it asks for nothing.
+ * Read with `listRows`, the one filter every reader uses, so a view
  * that has to read every row to draw any (what folds where, what holds what)
  * shows the rows a `format_rows` with the same filter returns.
  */
 function keptIds(db: Database, declaration: FormatDeclaration, filter: RowQuery): ReadonlySet<string> | undefined {
   const { match, search, formats, windows, ranges, today } = filter
-  // A window around today and an amount's range hold rows back too (D-472, M37 U4).
+  // A window around today and an amount's range hold rows back too (D-472).
   if ((match?.size ?? 0) === 0 && (search ?? '') === '' && (windows?.size ?? 0) === 0 && (ranges?.size ?? 0) === 0) return undefined
   return new Set(
     listRows(db, declaration, {
@@ -176,8 +176,8 @@ export interface LinkedLines {
 }
 
 /**
- * **What names one row, read for its entry** — M35 U2, D-401. It was the
- * page's (M27 U4, D-302); the page and the entry are one view now, and what a
+ * **What names one row, read for its entry** — D-401. It was the
+ * page's (D-302); the page and the entry are one view now, and what a
  * row names is that view's own fields.
  *
  * Every link column, in any format, that names rows of this one has a group —
@@ -221,7 +221,7 @@ export function entryLinks(
 /**
  * **The rows this row's own links name**, each as a line its entry draws —
  * what a link shown as a card, and several shown as a list or as cards, need
- * beyond a name: the row's state and its line (M35 U3, D-402). By id; an id no
+ * beyond a name: the row's state and its line (D-402). By id; an id no
  * row answers to is left out, and is drawn by its name alone.
  */
 export function entryLinked(
@@ -273,13 +273,13 @@ export interface ReadyData {
   readonly ready: readonly ViewLine[]
   /** In a ready member, held up by rows still open. */
   readonly held: readonly HeldLines[]
-  /** Being worked and taken longer ago than the view's `stalls` (M51 F4); empty without one, or without a day to count from. */
+  /** Being worked and taken longer ago than the view's `stalls`; empty without one, or without a day to count from. */
   readonly stalled: readonly ViewLine[]
   readonly labels: ReadonlyMap<string, string>
 }
 
 /**
- * **What is ready** (M27 U5, D-303), or nothing when the format declares no
+ * **What is ready** (D-303), or nothing when the format declares no
  * ready view (`readyOf`). Read whole on every call and kept nowhere, as the
  * roadmap is: a unit built a moment ago lets the units waiting on it through on
  * the next render.
@@ -368,7 +368,7 @@ interface OwedData {
 }
 
 /**
- * **What a ready view's done rows still owe** (M61 U1) — another project's
+ * **What a ready view's done rows still owe** — another project's
  * document had every unit built and every review entry still open, and two
  * milestones open with nothing left under them, and nothing said so.
  *
@@ -468,10 +468,10 @@ function owedData(
 }
 
 /**
- * The views a format has, as the tab strip on its sheet offers them (M27 U3-U5; the View menu until M53 U4):
+ * The views a format has, as the tab strip on its sheet offers them (the View menu until M53 U4):
  * the sheet always, a board with an enum, a roadmap when `roadmapOf` finds
  * one, and a ready list when its views declare one. What `show_format` may
- * open the frame on (M41 U2).
+ * open the frame on.
  */
 export function formatViews(
   db: Database,
@@ -482,7 +482,7 @@ export function formatViews(
   return [
     'sheet',
     ...(declaration.columns.some((each) => each.type === 'enum') ? (['board'] as const) : []),
-    // Every format has a list (M53 U4, D-519).
+    // Every format has a list (D-519).
     'list' as const,
     ...(roadmapOf<ColumnDeclaration, FormatDeclaration>(declaration, declarations, settings) === undefined ? [] : (['roadmap'] as const)),
     ...(readyOf<ColumnDeclaration>(declaration, viewSettings(db, declaration.name, 'ready')) === undefined ? [] : (['ready'] as const)),
@@ -490,7 +490,7 @@ export function formatViews(
 }
 
 /**
- * **What `start_here` draws** (M41 U2): every format with a ready view, and
+ * **What `start_here` draws**: every format with a ready view, and
  * every roadmap those formats' rows fold under — so the development pack's
  * answer is the milestones in order with their units, the open one unfolded,
  * and then what can be started. Chosen by the document's views and by nothing
@@ -527,10 +527,10 @@ export interface StartAnswer {
   readonly total: number
   /** A ready view's held rows; empty for a start view. */
   readonly held: readonly HeldLines[]
-  /** A ready view's stalled rows (M51 F4), and the date they are counted from; empty for a start view. */
+  /** A ready view's stalled rows, and the date they are counted from; empty for a start view. */
   readonly stalled: readonly ViewLine[]
   readonly stalls: { readonly column: ColumnDeclaration; readonly days: number } | undefined
-  /** A ready view's done rows still owed, and the rows they fold under that may close (M61 U1); nothing for a start view. */
+  /** A ready view's done rows still owed, and the rows they fold under that may close; nothing for a start view. */
   readonly owed: OwedData | undefined
   /** A ready view's rows under a row its `folds` names, one count per row and left out of `lines` and `held` (D-700). */
   readonly counted: readonly CountedLine[]
@@ -550,7 +550,7 @@ export interface CountedLine {
 }
 
 /**
- * **What a parked row holds, counted** (M67 U6, D-700): the ready and held
+ * **What a parked row holds, counted** (D-700): the ready and held
  * lines under a row of the format `folds` points at whose state is one of its
  * members — a unit under a milestone still `planned` — taken out and counted
  * per row, in name order. Everything else is as it was.
@@ -607,7 +607,7 @@ function foldedAway(
 export const START_CAP = 25
 
 /**
- * **Every start-here answer a document declares** (M27 U5, D-303): each ready
+ * **Every start-here answer a document declares** (D-303): each ready
  * view, then each start view, in `startQuestions`'s order. Empty when the
  * document declares neither — the caller says so, and how to.
  */
@@ -679,7 +679,7 @@ export function startHere(db: Database, declarations: readonly FormatDeclaration
 }
 
 /**
- * **How many rows a format's start view finds** (M36 U06) — the count a screen
+ * **How many rows a format's start view finds** — the count a screen
  * shows for the same question `start_here` answers, so the two cannot disagree:
  * Home's waiting list reads its transfers, settlements and payments to confirm
  * here. Nothing when the document declares no start view on the format, which
@@ -739,7 +739,7 @@ function textIn(column: ColumnDeclaration | undefined, row: StoredRow): string {
 }
 
 /**
- * **The agenda** — M49 U3, D-473: every dated format's rows on one list of
+ * **The agenda** — D-473: every dated format's rows on one list of
  * days from today, and above today the rows a format says it still owes.
  *
  * **Its filter is `filterQuery`'s, format by format** — the one reading

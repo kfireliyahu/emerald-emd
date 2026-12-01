@@ -1,5 +1,5 @@
 /**
- * **A format's derived columns, read** — M29 U3b, D-334.
+ * **A format's derived columns, read** — D-334.
  *
  * The figures come out of SQL: the same `SELECT` the format's view is made of,
  * compiled by `derived.ts` from the parsed expression, run over the rows asked
@@ -46,14 +46,14 @@ export function derivedOf(
   units: UnitTable = SEEDED_UNITS,
   /**
    * The asking runtime's day, `YYYY-MM-DD` — the app's `ui/today.ts` or the
-   * plugin's — for a column that reads `today` (M49 U2, D-472). Without it
+   * plugin's — for a column that reads `today` (D-472). Without it
    * such a column is empty, saying so.
    */
   today?: string,
 ): ReadonlyMap<string, readonly RowDerived[]> {
   const out = new Map<string, readonly RowDerived[]>()
   if ((declaration.derived ?? []).length === 0 || rows.length === 0) return out
-  // The SQL half lives beside the join (M29 F7): a total over this format
+  // The SQL half lives beside the join: a total over this format
   // reads the same figures, so the two can never disagree about a row.
   const { compiled, figures } = derivedFiguresOf(db, declaration, rows, formats, units, today)
 

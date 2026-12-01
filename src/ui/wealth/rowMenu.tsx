@@ -13,7 +13,7 @@ export interface Menu {
 }
 
 /**
- * **A removal that cannot be undone asks where it was asked** (M64 U10, D-617,
+ * **A removal that cannot be undone asks where it was asked** (D-617,
  * D-622): Wealth's Delete is a row's menu item, and deleting a fund, a goal or
  * a debt also unaims Plan's buckets and unlinks deduction types, so there is no
  * honest Undo to offer. The question is the same menu again, at the same

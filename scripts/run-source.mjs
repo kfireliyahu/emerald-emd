@@ -6,7 +6,7 @@
 // entry sees `process.argv` as if it had been run directly: node, the entry,
 // then everything after `--`.
 //
-// It was `vite-node` until Vitest 4 stopped bringing it (M42 F3); this is the
+// It was `vite-node` until Vitest 4 stopped bringing it; this is the
 // same thing over Vite's own module runner, which is what Vitest 4 runs on.
 import { resolve } from 'node:path'
 import { createServer, createServerModuleRunner } from 'vite'

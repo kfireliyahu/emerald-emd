@@ -23,8 +23,7 @@ import { reopenedFrom, useGuide, type OpenGuide } from './useGuide.ts'
 import { arrowStep } from '@/ui/direction.ts'
 
 /**
- * **Guide me** — a small dialog that walks the real screens (M28 U9, D-330),
- * ported from `docs/mockups/m28-u9/guide.html`.
+ * **Guide me** — a small dialog that walks the real screens (D-330).
  *
  * It sits beside the place it explains, never over it, with an outline round
  * the place and no scrim (S6): the screen underneath stays live, and doing the
@@ -34,7 +33,7 @@ import { arrowStep } from '@/ui/direction.ts'
  * `enabled` is the window's own rule: nothing floats over an import or a flow
  * that has the window.
  *
- * **Put away, it leaves a note where it stood** (M64 U12, D-624): *Put away.
+ * **Put away, it leaves a note where it stood** (D-624): *Put away.
  * Continue from…* is said near where it happened and fades, the way an
  * ordinary app answers — never a bar at the foot of the window (D-617).
  */
@@ -55,7 +54,7 @@ export function Guide({ enabled }: { readonly enabled: boolean }) {
     </div>
   )
 
-  // **It never opens by itself** (M59 U5, D-581): a new document used to be
+  // **It never opens by itself** (D-581): a new document used to be
   // asked "Walk through where things go?" over Home, unasked. Only a press
   // opens it now — Help › Guide me, the palette, the rail's compass, Home's line.
   if (!enabled || open === undefined) return createPortal(toastNode, document.body)
@@ -145,7 +144,7 @@ function Walk({ guide, onToast: say }: { readonly guide: OpenGuide; readonly onT
     if (step === undefined) return
     guide.save({ ...progress, started: true, step: step.id })
     setGuideOpen(undefined)
-    // **Only the guide goes** (M28 F14): it used to take you Home as well, and
+    // **Only the guide goes**: it used to take you Home as well, and
     // Esc over Read files closed the files you were reading. You stay put.
     onToast(
       progress.lineAway ? t('guide.toast.putAwayAway', { where: reopenedFrom(t) }) : t('guide.toast.putAway'),
@@ -165,7 +164,7 @@ function Walk({ guide, onToast: say }: { readonly guide: OpenGuide; readonly onT
       const now = currentGuideOpen()
       const at = now?.kind === 'step' ? now.index : index
       if (event.key === 'Escape') {
-        // Ahead of the screen's own Esc, and instead of it (M28 F14): one press
+        // Ahead of the screen's own Esc, and instead of it: one press
         // puts one thing away, and the guide is on top.
         event.preventDefault()
         event.stopImmediatePropagation()
@@ -210,7 +209,7 @@ function Walk({ guide, onToast: say }: { readonly guide: OpenGuide; readonly onT
           </span>
           <CloseButton label={t('guide.dialog.putAway')} title={t('guide.dialog.putAwayTitle')} onClick={putAway} />
         </div>
-        {/* A row of their own, so each step is a 24px target (WCAG 2.5.8, M54 F6). */}
+        {/* A row of their own, so each step is a 24px target (WCAG 2.5.8). */}
         <div className="px-3.5 pt-1">
           <Dots steps={steps} checks={checks} index={index} onPick={go} t={t} />
         </div>
@@ -226,7 +225,7 @@ function Walk({ guide, onToast: say }: { readonly guide: OpenGuide; readonly onT
             </Button>
           )}
           <span className="flex-1" />
-          {/* Never filled: the screen under the guide has its own one primary (M64 U12). */}
+          {/* Never filled: the screen under the guide has its own one primary. */}
           <Button
             variant={strong ? 'secondary' : 'ghost'}
             size="sm"
@@ -397,7 +396,7 @@ function usePlacement(
       }
 
       const r = anchor.getBoundingClientRect()
-      // Beside the anchor on its end side: to its left in right-to-left (M60 U5, D-590).
+      // Beside the anchor on its end side: to its left in right-to-left (D-590).
       const rtl = pageIsRtl()
       let side: 'right' | 'left' | 'below' | 'above'
       let x: number

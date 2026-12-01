@@ -189,7 +189,7 @@ function findAccountFor(db: Database, account: { readonly name: string; readonly
 
 /**
  * The account `resolveAccountForImport` would answer with, **without creating
- * one** — `undefined` when the import would make a new account (M28 F11).
+ * one** — `undefined` when the import would make a new account.
  *
  * The read screen judges a sheet before anything is written, and judging it
  * against the bound account and the last-4 only, as it did, missed the third
@@ -240,19 +240,19 @@ export function setAccountKind(db: Database, id: string, kind: AccountKind, _now
   // A card holds no money (D-354): an account made a card lets go of its own
   // cash — gone while nothing is in it, kept where it is otherwise.
   if (kind === 'CREDIT_CARD') letGoOfOwnCash(db, id)
-  // A card made a bank account gets the cash any bank account has (M30 F2).
+  // A card made a bank account gets the cash any bank account has.
   else ensureOwnCash(db, id)
 }
 
 /**
  * **A place that holds nothing yet** — one an older build made with a bank
- * account or cash (M30 F2, D-362), named as the account, with only that
+ * account or cash (D-362), named as the account, with only that
  * account's own cash in it, no deposit, reading or row in that, and nothing
  * written on it. Since M36 U08 a bank account's own cash is in no place, so no
  * new one is made; the ones a document already has stay, and are still the
  * account's because its cash is in them. Naming the account from another place
  * moves its cash there and removes this one, and deleting or merging the
- * account takes it along (M30 F5).
+ * account takes it along.
  */
 export function isBarePlace(db: Database, placeId: string): boolean {
   const place = query(db, 'SELECT name, institution, note FROM fmt_holding_place WHERE id = ?', [placeId])[0]
@@ -297,7 +297,7 @@ export function ownCash(
 /**
  * **An account lets go of its own cash** — deleted, merged away, or made a card.
  * Its cash goes while nothing was ever put in it, with the bare place an older
- * build made for it (M30 F5). Otherwise it stays, as a holding that is nobody's
+ * build made for it. Otherwise it stays, as a holding that is nobody's
  * own cash: in the place it is in, or — a bank account's, which is in none — in
  * a place made now and named as the account, so the money in it stays
  * somewhere (D-354: nothing is auto-deleted).
@@ -331,7 +331,7 @@ function letGoOfOwnCash(db: Database, accountId: string): void {
 }
 
 /**
- * Correct a card's last 4 digits — docs/f12's "last-4 entered wrong", which is
+ * Correct a card's last 4 digits — docs/packs/ledger/f12's "last-4 entered wrong", which is
  * editable rather than permanent because settlement matching (F06) depends on it.
  *
  * Stored as `NULL` rather than an empty string when cleared: `findAccountByLast4`
@@ -367,7 +367,7 @@ export function setAccountInstitution(
  * This is the remembered answer only. It does not reach back and change
  * settlements already decided — `setSettlementDecision` and `decideAllForCard`
  * are what move those, and they carry the invariant that a decision and the
- * bank row's `counted_on_card` are written together (M36 U04).
+ * bank row's `counted_on_card` are written together.
  */
 export function setExcludeSettlementsFromStats(
   db: Database,
@@ -394,7 +394,7 @@ export function setAccountArchived(
   db.run('UPDATE fmt_account SET is_archived = ? WHERE id = ?', [archived ? 1 : 0, id])
 }
 
-// --- Every bank account has its own cash (M30 F2, M36 U08) ------------------
+// --- Every bank account has its own cash ------------------
 
 /**
  * The holding that is an account's own cash, as a row: what `ensureOwnCash`
@@ -421,11 +421,11 @@ export function ownCashRow(placeId: string | null, accountId: string): Readonly<
 }
 
 /**
- * **A bank account or cash has its own Cash holding** (M30 F2, D-362), made
+ * **A bank account or cash has its own Cash holding** (D-362), made
  * with the account — so a goal's money can be in it, and the Accounts screen,
  * Plan, every import and every tool get it with no call of their own.
  *
- * **It is in no place** (M36 U08): the holding names its account, and that is
+ * **It is in no place**: the holding names its account, and that is
  * enough. Before, every bank account was given a place named as it as well,
  * which every screen then showed beside the account it was. A place is for
  * money with no statements of its own — cash at home, a deposit — as D-354
@@ -502,7 +502,7 @@ export function deleteAccount(db: Database, id: string, _now: number): void {
   if (usage.transactions > 0) throw new AccountInUseError(account, usage)
 
   // A mapping bound here is unbound — "ask each time" — rather than bound to
-  // nothing (M25 U3b): a link names a row that is there (D-275).
+  // nothing: a link names a row that is there (D-275).
   db.run('UPDATE fmt_import_mapping SET account = NULL WHERE account = ?', [id])
   // A plan bucket pointed at it becomes free money (D-319).
   unaimBuckets(db, 'target_account', id)
@@ -608,7 +608,7 @@ export function mergeAccounts(db: Database, fromId: string, intoId: string, now:
     db.run('UPDATE fmt_transaction SET account = ? WHERE account = ?', [intoId, fromId])
     // A reader that has only ever read into the source found it by its own name
     // (a bank file states no number), and would make the source again on the
-    // next export. It is bound to the survivor instead (M28 F11).
+    // next export. It is bound to the survivor instead.
     if (source.last4 === undefined && target.last4 === undefined) {
       db.run(
         `UPDATE fmt_import_mapping SET account = ?
@@ -651,7 +651,7 @@ export function mergeAccounts(db: Database, fromId: string, intoId: string, now:
     // The source's own cash becomes the survivor's — and the place it is in with
     // it — unless the survivor has its own already: then the source's goes
     // while nothing is in it, and stays as a holding that is nobody's own cash
-    // otherwise (D-354, M30 F5). One own cash per account.
+    // otherwise (D-354). One own cash per account.
     if (ownCash(db, intoId) !== undefined) letGoOfOwnCash(db, fromId)
     else db.run('UPDATE fmt_holding SET account = ? WHERE account = ?', [intoId, fromId])
     deleteRows(db, declared(db, 'account'), [fromId], allDeclared(db).map((each) => each))

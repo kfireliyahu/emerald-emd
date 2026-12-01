@@ -1,5 +1,5 @@
 /**
- * **A stack of payslips, read in one go** — M28 U3.
+ * **A stack of payslips, read in one go**.
  *
  * From M26's review: bulk reading reached only declared formats and
  * only spreadsheets, and it was expected on the paychecks screen. So this is

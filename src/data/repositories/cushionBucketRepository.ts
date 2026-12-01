@@ -6,7 +6,7 @@ import { planMonth } from './planMonthRepository.ts'
 import { planOnMonth } from './splitPlanRepository.ts'
 
 /**
- * Which of Plan's buckets the cushion counts beside the fixed expenses (M28 F10).
+ * Which of Plan's buckets the cushion counts beside the fixed expenses.
  *
  * The question: *what if I want to enlarge the cushion, so that one of the buckets in the split is
  * included?* The cushion is n months of fixed expenses (D-324); a bucket a person ticks — Groceries,

@@ -20,7 +20,7 @@ import { bucketColour } from '@/ui/plan/planLook.ts'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Plan's Year: how much went to each bucket this year, out of what was planned** — M64 F12
+ * **Plan's Year: how much went to each bucket this year, out of what was planned**
  * (D-631). The maintainer, 2026-11-26: *"if i had a monthly bucket id like to see how much total in
  * the year went to the bucket out of planned."*
  *

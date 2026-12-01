@@ -1,5 +1,5 @@
 /**
- * **A format by its name, or the sentence naming the ones there are** (M67 U8, DUP-8).
+ * **A format by its name, or the sentence naming the ones there are** (DUP-8).
  *
  * Pure, so the app's export and the plugin's resolver find a format the same way
  * and say the same thing when it is not there. What else a caller checks — a
@@ -9,7 +9,7 @@
 
 import type { Format } from './format.ts'
 
-/** The format, built here where it is read in (M67 U19, D-667), or the sentence refusing the name. */
+/** The format, built here where it is read in (D-667), or the sentence refusing the name. */
 export type FormatNamed = { readonly format: Format } | { readonly refusal: string }
 
 export function formatNamed(declared: readonly Format[], name: string): FormatNamed {

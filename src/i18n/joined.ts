@@ -2,7 +2,7 @@ import type { Translate } from './current.ts'
 
 /**
  * **Words as a sentence lists them, in the language now**: `a`, `a and b`,
- * `a, b and c` (M67 U7) — `core/text.ts`'s `listed` for a screen, with the
+ * `a, b and c` — `core/text.ts`'s `listed` for a screen, with the
  * catalogue's *and*. One implementation where eight screens each wrote the
  * join under five keys that all said `{rest} and {last}` in English.
  *

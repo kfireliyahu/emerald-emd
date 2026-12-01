@@ -1,4 +1,4 @@
-/** The file a reading is made from: loaded from a path, sized, and told apart by its kind (csv, xlsx, json, a folder of notes). Split from tools/intake.ts (M67 U9, DUP-27). */
+/** The file a reading is made from: loaded from a path, sized, and told apart by its kind (csv, xlsx, json, a folder of notes). Split from tools/intake.ts (DUP-27). */
 
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { readTableOf } from '@/data/intake/sheetReading.ts'
@@ -39,7 +39,7 @@ export const PROBLEM_ROWS = 20
 /** Rows printed in full as they would be stored. Enough to catch a wrong column. */
 export const STORED_ROWS = 3
 
-/** Where a long text is cut in a dry run's rows, and in the mapping's first values (M38 U1). */
+/** Where a long text is cut in a dry run's rows, and in the mapping's first values. */
 export const LONG_TEXT = 200
 export const SAMPLE_TEXT = 60
 
@@ -63,11 +63,11 @@ export interface Loaded {
   readonly sheetName: string
   readonly sheets: readonly string[]
   readonly table: ReadTable
-  /** A folder of notes (M34 U7): each note, parsed — one row each. */
+  /** A folder of notes: each note, parsed — one row each. */
   readonly notes?: readonly ParsedNote[]
   /** What the folder held that is not a note, and was not read. */
   readonly skipped?: readonly string[]
-  /** The body links that named a file that is not a note — an image — left out and counted (M48 U2). */
+  /** The body links that named a file that is not a note — an image — left out and counted. */
   readonly fileLinks?: number
   /**
    * The notes' list items or table rows, read as a table of their own (M38
@@ -81,9 +81,9 @@ export interface Loaded {
 const NOTES_MAX = 5000
 
 /**
- * A Markdown note, or a folder of them, as one table (M34 U7) — `notesTable`
+ * A Markdown note, or a folder of them, as one table — `notesTable`
  * over every `.md` file directly in the folder. A folder inside it is a folder
- * of its own, read by naming it — or, with `recursive` (M48 U2), read with it:
+ * of its own, read by naming it — or, with `recursive`, read with it:
  * every note under it, each named by its path and carrying its folder, a
  * hidden folder never entered. Anything else is named as skipped, so every
  * file in the folder is accounted for.
@@ -141,7 +141,7 @@ async function loadNotes(path: string, folder: boolean, recursive = false): Prom
 }
 
 /**
- * A .json file of rows (M48 U2): an array of objects, or an object holding one
+ * A .json file of rows: an array of objects, or an object holding one
  * — read as a `.csv` is, its keys the header and an array under a key a sheet
  * named by it. Hashed over its bytes, as every file is.
  */
@@ -184,7 +184,7 @@ export function withNotesAcross<T extends { readonly loaded: Loaded }>(asked: re
 }
 
 /**
- * A folder's items as a file of their own (M38 U4): the same notes, the items
+ * A folder's items as a file of their own: the same notes, the items
  * table over them, named and hashed as which items they are. An `under` that
  * names no heading an item sits under is refused, naming the ones that do.
  */
@@ -252,7 +252,7 @@ async function isFolder(path: string): Promise<boolean> {
  * two sheets are two statements is still one file. Reading the second sheet of
  * a file whose first is already in therefore offers to supersede — which is
  * wrong, and is a smaller wrong than an engine inventing what makes two rows
- * the same row. It is in `review.md` rather than fixed here.
+ * the same row. It is an open review entry rather than fixed here.
  */
 export async function loadFile(file: string, sheetName: string | undefined, recursive = false): Promise<Loaded> {
   if (isNoteFileName(file)) return loadNotes(file, false)

@@ -82,7 +82,7 @@ describe('the window chrome', () => {
    * The caption buttons are painted by Chromium from literal colours, so these
    * two hexes are a copy of `--color-surface` and `--color-ink` living on the
    * other side of the process boundary. Nothing but a test notices when the
-   * tokens move and the buttons stay behind — so it reads the tokens (M54 F7).
+   * tokens move and the buttons stay behind — so it reads the tokens.
    */
   it('paints the caption buttons in the same plane the bar is drawn on', () => {
     for (const theme of ['light', 'dark'] as const) {
@@ -90,7 +90,7 @@ describe('the window chrome', () => {
     }
   })
 
-  /** The first paint, and Help's text windows (M54 F7): the page's background, read from the tokens. */
+  /** The first paint, and Help's text windows: the page's background, read from the tokens. */
   it('shows the page background before the page paints', () => {
     for (const theme of ['light', 'dark'] as const) expect(windowBackground(theme)).toBe(token('background', theme))
   })

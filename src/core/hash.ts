@@ -1,5 +1,5 @@
 /**
- * **The three FNV-1a hashes, in one file under honest names** (M67 U8, DUP-13).
+ * **The three FNV-1a hashes, in one file under honest names** (DUP-13).
  *
  * Each is stored somewhere — in an id, in a reread row's mark, in the name of a
  * folder of earlier copies — so none may change its output, and they are three

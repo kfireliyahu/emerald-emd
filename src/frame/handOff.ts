@@ -1,5 +1,5 @@
 /**
- * **What the frame hands the conversation, in words** (M51 U7): the line a
+ * **What the frame hands the conversation, in words**: the line a
  * ready row's *Start this unit* sends (`ui/message`), the line *Ask about this*
  * sends, and what the model is told the person selected
  * (`ui/update-model-context`).
@@ -62,7 +62,7 @@ const inDocument = (handed: Handed, where: Where): string =>
   `It is a row of ${handed.format.name} in ${where.name} (${where.path}).`
 
 /**
- * **Start this unit** (M51 U7): one message, as the person, naming the row and
+ * **Start this unit**: one message, as the person, naming the row and
  * what its entry says at length — so a session starts from the view with the
  * brief already in the conversation.
  */
@@ -70,13 +70,13 @@ export function startMessage(handed: Handed, where: Where): string {
   return [`Start ${rowName(handed)}.`, ...longText(handed), inDocument(handed, where)].join('\n\n')
 }
 
-/** **About this row** (M51 U7): the generic hand-off — the row named, for the model to read and talk about. */
+/** **About this row**: the generic hand-off — the row named, for the model to read and talk about. */
 export function aboutMessage(handed: Handed, where: Where): string {
   return `About ${rowName(handed)}. ${inDocument(handed, where)}`
 }
 
 /**
- * **What the model is told the person selected** (M51 U7): the rows, by name,
+ * **What the model is told the person selected**: the rows, by name,
  * so "these" in the chat means them, and the `format_rows` call that reads
  * them whole. No rows is empty content, which clears what was said before.
  */

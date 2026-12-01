@@ -1,5 +1,5 @@
 /**
- * **The gate a `file` cell's click goes through** (M37 U6).
+ * **The gate a `file` cell's click goes through**.
  *
  * A document holds paths, and the page asks the shell to open one — the one
  * place the page names a file nobody picked in a dialog of ours (D-128 is the

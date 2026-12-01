@@ -2,7 +2,7 @@
  * Institutions — the `Institution` of docs/04-data-model.md.
  *
  * Reference data, shipped as seed rows in migration 006 and extended by the user
- * through onboarding's "other". docs/f12 is explicit that this list is
+ * through onboarding's "other". docs/packs/ledger/f12 is explicit that this list is
  * convenience data and never a constraint: an account can exist with no
  * institution, and a provider that is not in the list must never block anybody.
  *
@@ -71,7 +71,7 @@ export function findInstitutionById(db: Database, id: string): Institution | und
 }
 
 /**
- * Add an institution the app does not ship — onboarding's "other", which docs/f12
+ * Add an institution the app does not ship — onboarding's "other", which docs/packs/ledger/f12
  * requires to always be present and always work.
  *
  * A name that already exists among the same kind returns that row instead of

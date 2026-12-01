@@ -1,5 +1,5 @@
 /**
- * **An action as an icon** — M26 U1, D-288 and docs/11's verb list.
+ * **An action as an icon** — D-288 and docs/11's verb list.
  *
  * Square, ghost until hovered, and named twice: `aria-label` for a screen
  * reader and `title` for a pointer that waits, so the word that used to be on
@@ -8,7 +8,7 @@
  * `ink-secondary` like its neighbours until a pointer is on it. Never `accent`
  * at rest: a row of green glyphs would be the accent spent as decoration.
  *
- * Shared since the style spread to a format's sheet (M26 U2).
+ * Shared since the style spread to a format's sheet.
  */
 export function IconAction({
   label,
@@ -19,7 +19,7 @@ export function IconAction({
 }: {
   label: string
   tone?: 'ink' | 'negative'
-  /** The demo tour's anchor (M33 U2), a `data-tour` on the button. */
+  /** The demo tour's anchor, a `data-tour` on the button. */
   tour?: string | undefined
   onClick: (event: React.MouseEvent) => void
   children: React.ReactNode
@@ -52,7 +52,7 @@ export function IconAction({
 }
 
 /**
- * **A row a person can take out with the keyboard** — M28 F12. Spread onto a
+ * **A row a person can take out with the keyboard**. Spread onto a
  * queued file on a batch read (Home's Read files, Paychecks, a format's read):
  * focused, `Delete` or `Backspace` removes it, the same as its ×. Focus moves
  * to the row after it (or before, at the end) first, so a run of Deletes walks

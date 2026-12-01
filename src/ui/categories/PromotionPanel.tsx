@@ -32,7 +32,7 @@ export interface BillPromotion {
 }
 
 /**
- * "What is this?" for one name in the labeling queue — docs/f06's two
+ * "What is this?" for one name in the labeling queue — docs/packs/ledger/f06's two
  * promotions, which have been prose since M5.
  *
  * The queue's whole premise is **one decision per counterparty, covering every
@@ -55,10 +55,10 @@ export interface BillPromotion {
  * **The debt half writes no payment**, and that is the part worth stating twice.
  * It sets `MERCHANT_PATTERN` tracking and runs discovery, so what appears is a
  * queue of *unconfirmed* payments on the debts screen — they count towards the
- * balance and wait for an answer. docs/f08 requires a debt told to track
+ * balance and wait for an answer. docs/packs/ledger/f08 requires a debt told to track
  * something to be told that; this is where the sentence goes.
  *
- * **Its words are the catalogue's** (`merchants.promotion`, en and he; M64 F2):
+ * **Its words are the catalogue's** (`merchants.promotion`, en and he):
  * a name, a pattern or a category path from the document sits in its sentence
  * through `Phrase`, isolated by `Bidi`.
  */
@@ -93,7 +93,7 @@ export function PromotionPanel({
   const dates = useDates()
   const [mode, setMode] = useState<'BILL' | 'DEBT'>('BILL')
 
-  // **A form beside the list** (M64 U6, D-617, D-618): several fields, so it
+  // **A form beside the list** (D-617, D-618): several fields, so it
   // opens in the side panel, the merchant its title and the panel's Close
   // (or Esc) the way out; it used to push the list down from above it.
   const waiting = t(countKey('merchants.promotion.waiting', group.count), { count: group.count })
@@ -151,7 +151,7 @@ export function PromotionPanel({
  * two answers are **one click apart**, so it says so before the second click
  * rather than after.
  *
- * **Enter saves it** (M64 F2): it is a form, and its button is its submit.
+ * **Enter saves it**: it is a form, and its button is its submit.
  */
 function BillForm({
   group,
@@ -312,7 +312,7 @@ function BillForm({
 /**
  * The debt half.
  *
- * A debt is chosen, never created: docs/f08 refuses a payment naming a debt that
+ * A debt is chosen, never created: docs/packs/ledger/f08 refuses a payment naming a debt that
  * does not exist rather than inventing one, and the same refusal is right here —
  * a debt has a principal and an opened date that no charge can supply.
  *

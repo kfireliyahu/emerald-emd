@@ -1,4 +1,4 @@
-/** `formats`: what a document declares, told to a conversation, compact or in full (M19 U2). Split from tools/formats.ts (M67 U9). */
+/** `formats`: what a document declares, told to a conversation, compact or in full. Split from tools/formats.ts. */
 
 import { planIsSettled } from '@/domain/format/reconcile.ts'
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
@@ -14,7 +14,7 @@ import { changedDay, compactColumn, describeFormat, unitsText } from './text.ts'
 import { updateFormatRowsTool } from './update.ts'
 
 /**
- * **What a row looks like, one line per format** (M47 U2, D-460) — what
+ * **What a row looks like, one line per format** (D-460) — what
  * `start_here` appends after its views, so that the first call of a session is
  * enough to write a row.
  *
@@ -72,7 +72,7 @@ function batchKeyOf(tool: PluginTool): { readonly key: string; readonly entry: r
 }
 
 /**
- * **What a write looks like, in one line** (M51 F4) — read off the two tools'
+ * **What a write looks like, in one line** — read off the two tools'
  * own schemas, so it cannot name a key they have not got: a driver took three
  * tries at an edit's shape, guessing `rows`, `match` and `set` before `edits`,
  * `where` and `values`. The row named is a declared format's own unique column.

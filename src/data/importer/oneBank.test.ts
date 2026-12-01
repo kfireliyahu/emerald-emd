@@ -21,7 +21,7 @@ import {
 } from './statementBatch.ts'
 
 /**
- * **Two exports of one bank are one account** — M28 F11.
+ * **Two exports of one bank are one account**.
  *
  * A bank's app export was read (a CSV, January to early August) and
  * then its website report (an xlsx, August to October). Same bank, same account,
@@ -275,7 +275,7 @@ describe('two exports of one bank', () => {
 })
 
 /**
- * **One batch makes its accounts once** — M28 F15.
+ * **One batch makes its accounts once**.
  *
  * Four exports were added at once — two of one bank in two layouts, two
  * months of another — and the accounts the first two were about to make were

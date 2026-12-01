@@ -1,5 +1,5 @@
 /**
- * **Telling whoever is listening that a document changed** (M44 U2) — a
+ * **Telling whoever is listening that a document changed** — a
  * listener, not a poll.
  *
  * The idea is the shell's (`electron/documents.ts`), rebuilt for plain Node
@@ -15,8 +15,8 @@
  *   compared with the last one, so a listener hears once per change and never
  *   for a touch that changed nothing.
  * - **One watch per document, however many listen.** `watchDocument` is
- *   reference-counted: the server's subscriptions (U2), the `watch` command and
- *   a format's own subscription (U3) and the drawn view (U4) each add a
+ *   reference-counted: the server's subscriptions, the `watch` command and
+ *   a format's own subscription and the drawn view each add a
  *   listener, and the last one to stop closes the watch.
  *
  * **It holds nothing of the document**: a path, a size, a modification time and
@@ -59,8 +59,8 @@ interface Watched {
 const watching = new Map<string, Watched>()
 
 /**
- * A file's mark, or `undefined` when there is none. Exported for `frame_copy`
- * (M44 U4), whose stamp is this same mark, so the frame's check and the watch
+ * A file's mark, or `undefined` when there is none. Exported for `frame_copy`,
+ * whose stamp is this same mark, so the frame's check and the watch
  * agree on what a change is.
  */
 export async function markOf(path: string): Promise<Mark | undefined> {

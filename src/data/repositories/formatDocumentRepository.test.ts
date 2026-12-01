@@ -1,7 +1,7 @@
 /**
  * **U4 against the only real document the engine has** — `docs/memory.emd`,
  * which is this project's own decisions, units, review entries and open
- * questions (M22 U1, D-240).
+ * questions (D-240).
  *
  * The whole unit is one claim — *the text is complete, deterministic and reads
  * back* — and the way to test a claim like that is not a fixture somebody wrote
@@ -64,7 +64,7 @@ describe("this project's own memory, serialized", () => {
       'term.format.md',
       'unit.format.md',
       'views.md',
-      // When each format last changed (M47 U5, D-462).
+      // When each format last changed (D-462).
       'changed.md',
     ])
     db.close()

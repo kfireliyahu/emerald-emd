@@ -14,7 +14,7 @@ import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Settings › Calendar** — M53 F6 (D-528). The day this document's weeks
+ * **Settings › Calendar** (D-528). The day this document's weeks
  * start on, which is what a filter's `this week`, `last week` and `next week`
  * name.
  *
@@ -24,7 +24,7 @@ import { today } from '@/ui/today.ts'
  * (D-227). Monday, ISO's, until one is chosen — and the line under it says
  * which days *this week* is now, so the choice is checked as it is made.
  *
- * **The report** (M64 U12, D-624): that line is the answer, said first — the
+ * **The report** (D-624): that line is the answer, said first — the
  * day weeks start on and which days this week is — and the choice under it.
  */
 export function Calendar() {

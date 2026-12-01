@@ -1,4 +1,4 @@
-/** **Paychecks' words, with Deduction types, in English** (M64 U8, D-620). The source `../he/paychecks.ts` translates. */
+/** **Paychecks' words, with Deduction types, in English** (D-620). The source `../he/paychecks.ts` translates. */
 export const paychecks = {
   /** The month's paycheck: the answer, the flow from gross to net, the months. */
   month: {
@@ -47,7 +47,7 @@ export const paychecks = {
     missing: { one: 'No paycheck for {count} month', other: 'No paycheck for {count} months' },
     missingWhy: 'A month with no slip, between the paychecks you have.',
   },
-  /** A paycheck typed by hand, or a read one confirmed: the few fields first, the slip's lines only if wanted (M64 F14, D-630). */
+  /** A paycheck typed by hand, or a read one confirmed: the few fields first, the slip's lines only if wanted (D-630). */
   entry: {
     newTitle: 'New paycheck',
     editTitle: 'Edit paycheck',
@@ -193,7 +193,7 @@ export const paychecks = {
       TARGET_MISSING: 'what this is for is no longer in the document',
     },
   },
-  /** M64 F43: which reader a slip or a report was read with (`FormatPicker.tsx`). */
+  /** which reader a slip or a report was read with (`FormatPicker.tsx`). */
   formatPicker: {
     readWith: 'Read with {choice}',
     noReader: 'no reader',

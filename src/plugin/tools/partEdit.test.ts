@@ -13,7 +13,7 @@ import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **Part of a field** (M66 U1, D-660): `append`, `replace`, `add` and `remove`
+ * **Part of a field** (D-660): `append`, `replace`, `add` and `remove`
  * on `update_format_rows`, each judged as `values` is, in both encodings, and
  * an answer that shows the passage rather than the field twice.
  */

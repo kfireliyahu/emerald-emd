@@ -2,7 +2,7 @@ import type { Tally } from '@/domain/format/row.ts'
 import { Button } from '@/ui/components/Button.tsx'
 
 /**
- * **Claims, as a place on the editor** — M29 U1, D-331; named *Claims* since M33 U3a.
+ * **Claims, as a place on the editor** — D-331; named *Claims* since M33 U3a.
  *
  * It was a 16px `=` icon among the toolbar's others, titled *Edit what adds
  * up*, and the verdict on a new-user run was that the button *"is
@@ -14,12 +14,12 @@ import { Button } from '@/ui/components/Button.tsx'
  * Two states: identities, listed as they are written; or **nothing has to**,
  * which is what a format with none says. There was a third, *not answered
  * yet*, that Create waited on until somebody pressed *Nothing does*; the
- * verdict was *"just let the user continue"* (M29 F4, D-345).
+ * verdict was *"just let the user continue"* (D-345).
  * The verdicts across the entries are reported in `positive` and `negative`;
  * the button is the only `accent` here (D-125).
  *
  * The panel it opens is `ShapePanel`'s `ADDS_UP` focus, the same one a column
- * header opens on a column. A column worked out from others (M29 U3b) is a
+ * header opens on a column. A column worked out from others is a
  * column, so it will be opened from its header; this band stays the one about
  * what has to agree.
  */
@@ -34,7 +34,7 @@ export function AddsUpPlace({
   proof?: Tally | undefined
   /** Whether the panel underneath is open on this. */
   open: boolean
-  /** Absent where the claims cannot be changed — the MCP App's frame (M41 U2). */
+  /** Absent where the claims cannot be changed — the MCP App's frame. */
   onOpen: (() => void) | undefined
 }) {
   const shown = identities.filter((each) => each.expression.trim() !== '')
@@ -55,7 +55,7 @@ export function AddsUpPlace({
         </ul>
       ) : (
         <span className="text-caption text-ink-secondary">
-          {/* Where there is no button, nothing invites a claim (M41 U2). */}
+          {/* Where there is no button, nothing invites a claim. */}
           {onOpen === undefined ? 'None.' : 'None. If something should agree — a total, a sum, a balance — claim it here.'}
         </span>
       )}

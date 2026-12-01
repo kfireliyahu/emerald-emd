@@ -1,5 +1,5 @@
 /**
- * **SQLite's quoting**, below everything that writes SQL text (M67 U10): the
+ * **SQLite's quoting**, below everything that writes SQL text: the
  * DDL, the column types (`columnType.ts`) and the repositories all quote here,
  * so none of them has to import another to name a column.
  */

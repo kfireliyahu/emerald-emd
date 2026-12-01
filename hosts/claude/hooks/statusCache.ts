@@ -1,5 +1,5 @@
 /**
- * **What the status line last knew, beside the document** (M51 U6).
+ * **What the status line last knew, beside the document**.
  *
  * A status line runs on every prompt and a person waits on it, so it cannot
  * open the document: a large text `.emd` takes over a second to open, and the

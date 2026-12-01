@@ -15,18 +15,18 @@
  *   document-based app a reload discards whatever is unsaved with no warning
  *   and no undo. DevTools stays, on the key D-126 already wired.
  * - **A website.** There is none to point at, and there is not going to be one
- *   (D-124). **Help holds Guide me** (M28 U9, D-330): the walk through the real
+ *   (D-124). **Help holds Guide me** (D-330): the walk through the real
  *   screens, picked up where it stopped — the in-app help this menu was missing.
  *
- * **What Help gained is what a downloader is owed** (M43 U7, D-452): the license
+ * **What Help gained is what a downloader is owed** (D-452): the license
  * and the third-party notices, each opened in a window of its own from the
  * app's own files, and the About. One item leaves the app — *Source code*, which
  * hands the repository's address, and only that one, to the system browser. It
  * is the source the AGPL promises, and a person asked for it by clicking. **Check for updates
- * now** (M42 U8, D-502) asks GitHub for the newest version once, with the setting on or off, and
+ * now** (D-502) asks GitHub for the newest version once, with the setting on or off, and
  * answers in the window's notice.
  *
- * **Nothing here is reachable only behind Alt** (M46 U1, D-458): every item is
+ * **Nothing here is reachable only behind Alt** (D-458): every item is
  * also a command in the palette, which has a button on every screen, and
  * `src/ui/menuParity.test.ts` fails when an item is added without one — or
  * without a reason written there why it needs none.
@@ -47,12 +47,12 @@ interface MenuActions {
   openText(text: BundledText): void
   /** The repository, in the system browser. Takes no address: there is only one. */
   openSource(): void
-  /** Help › Check for updates now (M42 U8): one check, with the setting on or off, answered in the window. */
+  /** Help › Check for updates now: one check, with the setting on or off, answered in the window. */
   checkForUpdates(): void
 }
 
 /**
- * What the window holds, as far as the menu greys out by it (M54 F7): an item
+ * What the window holds, as far as the menu greys out by it: an item
  * that has nothing to act on is disabled rather than clicked into silence —
  * Save, Save as… and Earlier copies with no document, Guide me with no ledger.
  */
@@ -72,12 +72,12 @@ export function menuText(text: string): string {
 }
 
 /**
- * **Every label is the command's one name, in sentence case** (M54 F7, D-531) —
+ * **Every label is the command's one name, in sentence case** (D-531) —
  * the same words the palette and the title bar use, never the platform's Title
  * Case: a person who learned *Save as…* in one place finds it by that name in
  * the others. The roles carry labels for the same reason; their own are Title Case.
  *
- * **The words are the app's language** (M60 U7, D-588): `words` is the shell's area of the
+ * **The words are the app's language** (D-588): `words` is the shell's area of the
  * catalogue, English unless the page said Hebrew. The order is not reversed for Hebrew: an OS that
  * lays its menus out right to left mirrors them itself, and one reversed here would be mirrored twice.
  */
@@ -105,7 +105,7 @@ export function buildMenuTemplate(
               (entry, index): MenuItemConstructorOptions => ({
                 // The folder in the label, cut to the end that differs: two years of
                 // `finances.emd` in different folders is the normal case, not the odd
-                // one, and a Windows menu shows no tooltip to tell them apart (M54 F7).
+                // one, and a Windows menu shows no tooltip to tell them apart.
                 label: menuText(`${entry.name} — ${folders[index] ?? ''}`),
                 click: () => actions.send({ kind: 'open-path', path: entry.path }),
               }),

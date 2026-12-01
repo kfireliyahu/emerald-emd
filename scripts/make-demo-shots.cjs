@@ -1,5 +1,5 @@
 /**
- * **The ledger's pictures** (M33 F12): four of its screens — the split, a
+ * **The ledger's pictures**: four of its screens — the split, a
  * paycheck, wealth and the year — taken from the made-up year in
  * `showcase.emd`, in the light scheme and the dark, for the ledger's section of
  * Emerald's page, which shows the pair matching its own theme:
@@ -49,7 +49,7 @@ const SCALE = 2
  * cropping the wrong thing.
  */
 const VIEWS = [
-  // Retaken on the redesigned screens (M64 U15): each from its answer to the end of the block that answers it.
+  // Retaken on the redesigned screens: each from its answer to the end of the block that answers it.
   {
     name: 'split',
     route: '#/plan',

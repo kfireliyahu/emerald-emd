@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/current.ts'
 import { asNext, isDone, move, type GuideChecks, type GuideStep } from '@/domain/guide.ts'
 
 /**
- * **A guide step's words, in the language now** — M60 U5 (D-590). The steps
+ * **A guide step's words, in the language now** (D-590). The steps
  * are a pack's list (`src/data/packs/ledger/guide.ts`) and stay English there,
  * for the plugin reads them too; the screen asks the catalogue by step id
  * (`guide.steps.<id>`), and a step the catalogue has no words for — another

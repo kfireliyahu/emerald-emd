@@ -1,6 +1,6 @@
 /**
  * Pension and hishtalmut math — expected contributions, deposit reconciliation,
- * fees and returns. docs/f13-pension-and-hishtalmut.md and
+ * fees and returns. docs/packs/ledger/f13-pension-and-hishtalmut.md and
  * docs/packs/ledger/05-domain-rules-and-calculations.md ("Fund math").
  *
  * Pure functions over plain values: no database, no clock, no React. Written and
@@ -16,7 +16,7 @@
  *   figure at all rather than a balance delta the caller can mistake for a
  *   return (D-066). Nothing in this file hands out a bare balance change.
  * - **"Not enough data" is a variant, not an `undefined`.** One snapshot gives
- *   `NEEDS_TWO_POINTS`, not a return of zero. docs/f13: say so, don't show
+ *   `NEEDS_TWO_POINTS`, not a return of zero. docs/packs/ledger/f13: say so, don't show
  *   zeros — and a discriminated union is the version of that a caller cannot
  *   forget to check.
  * - **A rate is not money.** Fees, returns and tolerances are integer basis
@@ -27,7 +27,7 @@
  *   between payslips and fund reports shifts the salary months back by a
  *   configurable lag and compares cumulative totals over the whole reported
  *   window, because a reconciliation that cries wolf every month is one the user
- *   stops reading (docs/f13).
+ *   stops reading (docs/packs/ledger/f13).
  */
 
 import { add, money, subtract, sum, zero, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -78,7 +78,7 @@ function addYears(date: LocalDate, years: number): LocalDate {
 /**
  * What the payslips say should have reached each fund.
  *
- * **Derived, never stored** (docs/f13). A line contributes only when its
+ * **Derived, never stored** (docs/packs/ledger/f13). A line contributes only when its
  * deduction type names a fund, which is `DeductionType.linkedFundId` and
  * not a list on the fund — the fact is already in the model from that side, and
  * a second copy is what D-037 removed from `CategoryRule`.
@@ -86,7 +86,7 @@ function addYears(date: LocalDate, years: number): LocalDate {
  * **Severance is its own component**, taken from a line whose type is of kind
  * `SEVERANCE` regardless of which of the two columns it was typed into. Its tax
  * and withdrawal rules differ from the other two enough that folding it into the
- * employer share would misstate what the user can actually reach (docs/f13's
+ * employer share would misstate what the user can actually reach (docs/packs/ledger/f13's
  * open question, decided in D-066).
  *
  * One record per fund per payslip, so two slips in one month — a second job, or
@@ -584,7 +584,7 @@ function monthStatus(
  * One, because that is what employers do: the deduction appears on the January
  * slip and the money lands in February. Configurable because some pay on time
  * and some do not, and the whole value of this check is that it stays quiet
- * until something is genuinely wrong (docs/f13).
+ * until something is genuinely wrong (docs/packs/ledger/f13).
  */
 const DEFAULT_DEPOSIT_LAG_MONTHS = 1
 
@@ -696,7 +696,7 @@ function depositMonths(
  * Compare what the payslips promised against what the fund says it received.
  *
  * **Cumulative over the longest run the fund reported**, not month by month:
- * docs/f13 asks for exactly this, because a one-month lag makes every single
+ * docs/packs/ledger/f13 asks for exactly this, because a one-month lag makes every single
  * month look wrong while the running total stays right. The run is the trailing
  * one — every snapshot from the most recent backwards for as long as each states
  * `depositsSincePrevious` — so the freshest continuous stretch of evidence is
@@ -799,7 +799,7 @@ export function reconcileDeposits(input: DepositReconciliationInput): DepositRec
 
 /**
  * One window between two readings, with what the payslips promised and what the
- * fund says arrived — docs/f13's expected-versus-actual table, by period.
+ * fund says arrived — docs/packs/ledger/f13's expected-versus-actual table, by period.
  *
  * The companion to `reconcileDeposits` rather than a replacement for it. That
  * one answers "is anything missing" over the longest run the fund reported,
@@ -914,7 +914,7 @@ function contributionBasisFor(
  * fee panel's entire argument.
  *
  * `basisPoints` is Modified Dietz with contributions assumed to arrive evenly —
- * `gain ÷ (opening balance + half the contributions)`. docs/f13 calls this an
+ * `gain ÷ (opening balance + half the contributions)`. docs/packs/ledger/f13 calls this an
  * approximation and requires it be labelled one, which is why the variant is
  * named `APPROXIMATE` rather than `RETURN`.
  */
@@ -1258,7 +1258,7 @@ export function annualFeeCost(balance: Money, fees: FundFees): Money | undefined
  * basis points: 3%, 5%, 7%.
  *
  * A range rather than a number, because any single assumed rate is a guess and
- * presenting one is a forecast the app has no business making (docs/f13's open
+ * presenting one is a forecast the app has no business making (docs/packs/ledger/f13's open
  * question). Exported so the screen's sliders start here and so a caller can
  * pass its own.
  */
@@ -1311,7 +1311,7 @@ interface FeeDragScenario {
 /**
  * The projection, with its assumptions attached.
  *
- * Every input comes back out. docs/f13 requires the assumptions to be on screen
+ * Every input comes back out. docs/packs/ledger/f13 requires the assumptions to be on screen
  * and to visibly change the answer, and a result that carried only numbers would
  * make that the screen's problem to remember.
  */
@@ -1389,8 +1389,8 @@ const FEE_EXPIRY_WARNING_MONTHS = 3
  * Whether the negotiated fee is still negotiated.
  *
  * Reverting to the default fee when an agreement expires is silent, common, and
- * expensive, so the date is worth more than it costs (docs/f13). `asOf` is a
- * parameter because the domain has no clock (docs/03).
+ * expensive, so the date is worth more than it costs (docs/packs/ledger/f13). `asOf` is a
+ * parameter because the domain has no clock.
  */
 export function feeAgreementStatus(fund: FundAccount, asOf: LocalDate): FeeAgreementStatus {
   const until = fund.feeNegotiatedUntil
@@ -1409,7 +1409,7 @@ export function feeAgreementStatus(fund: FundAccount, asOf: LocalDate): FeeAgree
  * A balance split into the three kinds of money it is made of.
  *
  * Severance comes out separately everywhere it appears, which is D-066's answer
- * to docs/f13's open question: its withdrawal and tax treatment differ enough
+ * to docs/packs/ledger/f13's open question: its withdrawal and tax treatment differ enough
  * that a single "balance" is a misleading answer to "what do I have". The
  * remainder that the stated components do not account for is named
  * `unattributed` rather than being folded into one of them.
@@ -1512,7 +1512,7 @@ export function longTermSavings(
 /**
  * How old a reading may be before the screen says so, in months.
  *
- * docs/08 lists "pension data goes stale" as a named risk — the balances here
+ * docs/packs/ledger/08 lists "pension data goes stale" as a named risk — the balances here
  * are transcribed by hand, so a fund's numbers can be a year old and look
  * exactly as current as one entered this morning. The mitigation it names is a
  * prominent as-of indicator, and that indicator needs a threshold that is the
@@ -1563,7 +1563,7 @@ interface StudyFundLiquidity {
  * When a study fund becomes withdrawable — six years from the first deposit,
  * three in the circumstances the law allows.
  *
- * A small feature people genuinely want and rarely know (docs/f13). Nothing
+ * A small feature people genuinely want and rarely know (docs/packs/ledger/f13). Nothing
  * without a `firstDepositDate` can answer it, and guessing from `openedDate`
  * would put a date on a screen that is wrong by however long the first deposit
  * took, so it returns nothing instead.
@@ -1592,10 +1592,10 @@ export type SnapshotProblem =
  * What makes a snapshot unenterable — docs/04's invariants, and nothing else.
  *
  * Deliberately short, in the shape of `validatePaycheck`. A **negative
- * `depositsSincePrevious` is not here**: docs/f13 records a severance withdrawal
+ * `depositsSincePrevious` is not here**: docs/packs/ledger/f13 records a severance withdrawal
  * as exactly that, a negative movement with a note.
  *
- * **Nor are the parts against the total** (M25 U6, D-280). That is the ledger
+ * **Nor are the parts against the total** (D-280). That is the ledger
  * pack's `parts` identity on `holding_reading`, judged by the engine, and
  * `snapshotProblems` in the repository adds `COMPONENTS_DISAGREE` when it
  * fails — a second sum here would be a second answer to the question.

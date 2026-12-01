@@ -12,7 +12,7 @@
  * - **Candidates are not stored.** `listExpenseObservations` hands the detector
  *   the ledger and the detector produces candidates every time. There is no
  *   candidate table and no cache, because a cached candidate is wrong the moment
- *   a statement is imported (docs/f09).
+ *   a statement is imported (docs/packs/ledger/f09).
  * - **A dismissal is a setting, not a row** (D-053). One `app_setting` key holds
  *   the set of merchants the user has said no to, with when they said it.
  * - **What an expense is matched by is one of three columns**, the kind saying
@@ -217,7 +217,7 @@ function expenseColumns(expense: ExpenseFields): Record<string, StoredValue> {
 /**
  * Stop projecting this one from a date, without losing what it was.
  *
- * docs/f09's "mark as ended" — a cancelled subscription. Separate from delete
+ * docs/packs/ledger/f09's "mark as ended" — a cancelled subscription. Separate from delete
  * because the history is still true: last March's Netflix charge happened.
  */
 export function endFixedExpense(db: Database, id: string, endedAt: LocalDate, _now: number): void {
@@ -244,7 +244,7 @@ export function deleteFixedExpense(db: Database, id: string, _now: number): void
  * possible and a constraint error is not something a user can act on.
  *
  * `overrides` is what the review screen let the user change before agreeing:
- * the amount and the cadence, per docs/f09.
+ * the amount and the cadence, per docs/packs/ledger/f09.
  */
 export function confirmCandidate(
   db: Database,
@@ -301,7 +301,7 @@ const DISMISSAL_KEY = 'fixedExpenses.dismissed'
  * Merchants the user has said no to, and when.
  *
  * One `app_setting` key rather than a table (D-053). A dismissal is respected
- * permanently until cleared (docs/f09), so the value is a set with a timestamp
+ * permanently until cleared (docs/packs/ledger/f09), so the value is a set with a timestamp
  * per member — enough to say "dismissed in June" on the screen that clears it,
  * and nothing more, because there is nothing more to say.
  */
@@ -368,7 +368,7 @@ export function listExpenseObservations(
 
 /**
  * One merchant's charges, over the whole ledger — what the labeling queue's
- * promotion proposes from (docs/f06).
+ * promotion proposes from (docs/packs/ledger/f06).
  *
  * **The same filters as the detector's read, and no window.** The same filters
  * because a card settlement is no more a bill when somebody points at it than
@@ -406,7 +406,7 @@ function decodeObservations(
     if (date === undefined) continue
 
     const categoryId = row['category_id'] == null ? undefined : String(row['category_id'])
-    // The day the shop charged, which a card line's charge date is not (M37 F2).
+    // The day the shop charged, which a card line's charge date is not.
     const transactionDate =
       row['transaction_date'] == null ? undefined : parseISODate(String(row['transaction_date']))
     observations.push({
@@ -466,14 +466,14 @@ export function actualsByMerchant(
  * The other half of what the ledger can answer (`isLedgerMatched`). Without it a
  * `CATEGORY` expense would have no actual to compare against and would be
  * reported missing every month — the alert that cries wolf, which is the one
- * thing docs/f09's variance tracking must not become.
+ * thing docs/packs/ledger/f09's variance tracking must not become.
  *
  * Rolled up to the category named, not through its children: a fixed expense
  * pointing at `Utilities → Electricity` means that category, and folding in its
  * siblings would compare a bill against a group total.
  *
  * **It is the ledger's declared `transaction.spending`, by month and category**
- * (M36 U04) — so what a bill is compared against is what the Statistics screen
+ * — so what a bill is compared against is what the Statistics screen
  * calls spent: not a card bill counted on the card, not a held line, not one
  * filed under Money moved. Whole months, from `from`'s to `to`'s, which is what
  * the Plan asks for.
@@ -554,7 +554,7 @@ function decode(row: Record<string, unknown>): FixedExpense | undefined {
 /**
  * The charges that look like a bill over the months ending `endingAt` — the
  * detector over the ledger, minus what is tracked or was said not to be one.
- * One reading for Plan and for Home's waiting list (M31 U1), so the two cannot
+ * One reading for Plan and for Home's waiting list, so the two cannot
  * disagree about what is waiting.
  */
 export function billCandidates(

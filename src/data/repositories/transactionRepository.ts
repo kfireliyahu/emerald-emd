@@ -65,11 +65,11 @@ export interface StoredTransaction {
     | undefined
   /** The original currency amount, when the charge was converted into one. */
   readonly foreign: { readonly amount: Money; readonly exchangeRate: number | undefined } | undefined
-  /** The person left this row out of every total — their answer and nothing else's (M36 U04). */
+  /** The person left this row out of every total — their answer and nothing else's. */
   readonly isExcludedFromStats: boolean
   /**
    * A bank line paying a card's bill, answered as already counted in the
-   * card's own rows (M36 U04): the settlement's answer, which leaves it out of
+   * card's own rows: the settlement's answer, which leaves it out of
    * every total as the person's does, and is taken back with the settlement.
    */
   readonly countedOnCard: boolean
@@ -92,7 +92,7 @@ export interface StoredTransaction {
   readonly matchedRuleId: string | undefined
   /**
    * The holding this row's cash turned into, inside its own account — a buy,
-   * or a sale back into cash (M30 U2). Such a row counts in no flow.
+   * or a sale back into cash. Such a row counts in no flow.
    */
   readonly holdingId: string | undefined
   /**
@@ -103,7 +103,7 @@ export interface StoredTransaction {
   readonly quantityMicro: number | undefined
 }
 
-/** A quantity's six places (M30 U2): the declared `decimal` stores the figure times ten to this. */
+/** A quantity's six places: the declared `decimal` stores the figure times ten to this. */
 export const QUANTITY_SCALE = 6
 
 /** A stored quantity as a person writes it: `8.5`, `-4`, never `8.500000`. */
@@ -144,7 +144,7 @@ export type InsertableTransaction = Omit<
 /**
  * What an import commits, all at once. One write of the pack's table for
  * the lot: resolving the declaration reads the format's tables, and a
- * statement's thousand rows should do that once (M25 U3).
+ * statement's thousand rows should do that once.
  */
 export function insertTransactions(db: Database, rows: readonly InsertableTransaction[], _now: number): void {
   if (rows.length === 0) return
@@ -207,7 +207,7 @@ export interface RowsHeld {
 }
 
 /**
- * **Which other accounts already hold these rows** — M28 F11.
+ * **Which other accounts already hold these rows**.
  *
  * The natural key is the file's row, not its layout's: a bank's app export and
  * its website report write one date, one amount and one description the same
@@ -294,7 +294,7 @@ export interface TransactionFilter {
   /**
    * Only these rows. For a read that decides *which* rows elsewhere — Home's
    * biggest charges are the ones a total counts, which statistics knows and this
-   * file does not (M30 F1) — and still wants them as the ledger shows them.
+   * file does not — and still wants them as the ledger shows them.
    */
   readonly ids?: readonly string[] | undefined
 }
@@ -472,20 +472,20 @@ interface TransactionSummary {
   readonly excluded: number
   /**
    * How many a declared format links — money moved to something the person
-   * owns (M28 U2, D-309) — and so, like an excluded row, counted and not summed:
+   * owns (D-309) — and so, like an excluded row, counted and not summed:
    * the statistics leave them out of what went out, and a total here that kept
    * them would not be the figure the report drilled from.
    */
   readonly moved: number
   /**
-   * Rows that name a holding (M30 U2): cash turning into a holding inside one
+   * Rows that name a holding: cash turning into a holding inside one
    * account, counted here and summed in neither total, like a moved row.
    */
   readonly held: number
   readonly totals: readonly CurrencyTotal[]
   /**
    * What went out in the rows left out of the totals, per currency — shown
-   * beside them and summed in none (M28 U6).
+   * beside them and summed in none.
    */
   readonly leftOut: readonly { readonly currency: string; readonly outflowMinor: number }[]
 }
@@ -507,7 +507,7 @@ export function summarizeTransactions(
   const held = heldCondition('t')
   const counts = countsCondition('t')
   const left = leftOutCondition('t')
-  // What went out is the ledger's declared rule for spending (M36 U04).
+  // What went out is the ledger's declared rule for spending.
   const spent = `${spendingRuleSql(db, 't')} AND NOT ${pointedAtCondition(db, 't')}`
   const rows = query(
     db,
@@ -567,10 +567,10 @@ interface MonthlyTotal {
 export function monthlyTotals(db: Database): readonly MonthlyTotal[] {
   // Money moved to something owned is not spent (D-309): the month keeps its
   // rows, and the totals leave them out the way the statistics do.
-  // A row that names a holding stayed in its account (M30 U2), and is neither.
+  // A row that names a holding stayed in its account, and is neither.
   const moved = movedCondition(db)
   const held = heldCondition()
-  // What went out is the ledger's declared rule for spending (M36 U04).
+  // What went out is the ledger's declared rule for spending.
   const spent = `${spendingRuleSql(db)} AND NOT ${pointedAtCondition(db)}`
   const rows = query(
     db,
@@ -598,7 +598,7 @@ export function monthlyTotals(db: Database): readonly MonthlyTotal[] {
  * Where a row came from — the file, the sheet, and the mapping that read it.
  *
  * The detail panel's job is to make a number answerable ("row 47 of
- * cal-2026-07.xlsx", docs/06), and this is the answer. Undefined for a row with
+ * cal-2026-07.xlsx", docs/packs/ledger/06), and this is the answer. Undefined for a row with
  * no session behind it, which today means one a test wrote directly.
  */
 interface TransactionProvenance {
@@ -692,7 +692,7 @@ export function setTransactionNote(
 
 /**
  * Keep a row in the ledger but out of the statistics — **the person's answer,
- * and only theirs** (M36 U04). A card settlement writes `counted_on_card`
+ * and only theirs**. A card settlement writes `counted_on_card`
  * instead (`setCountedOnCard`), so taking a settlement back never undoes this.
  * Excluding is not deleting — the row stays visible and marked, because a
  * number that vanished is a number nobody can check.
@@ -707,7 +707,7 @@ export function setExcludedFromStats(
 }
 
 /**
- * A settlement's answer about its bank line (M36 U04): the card's own rows are
+ * A settlement's answer about its bank line: the card's own rows are
  * its spending, so it is left out of every total — or it is not, and the
  * column is empty. Written only by `cardSettlementRepository`, beside the link.
  */

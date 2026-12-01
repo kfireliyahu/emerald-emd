@@ -1,5 +1,5 @@
 /**
- * A stack of payslips read in one go (M28 U3): each through the ladder, a
+ * A stack of payslips read in one go: each through the ladder, a
  * reader the batch worked out reused for the rest of it, and a slip ticked only
  * when its own arithmetic closes.
  */

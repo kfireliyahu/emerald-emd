@@ -45,7 +45,7 @@ import { isMac } from '@/ui/platform.ts'
  * saved has no path yet, so both keep the `Ctrl+S` nudge. Pretending otherwise
  * would be the one lie the storage layer has never told.
  *
- * **The title bar holds no primary** (M54 F6, D-531): it is chrome, and a
+ * **The title bar holds no primary** (D-531): it is chrome, and a
  * screen's own primary is the one filled button in the window. Save and New
  * are secondary here. While the file has changed on disk the status says so
  * and points at the notice below it, in words rather than a hover title on a
@@ -82,7 +82,7 @@ export function DocumentBar() {
   const requestOpenFile = useDocumentStore((state) => state.requestOpenFile)
   const save = useDocumentStore((state) => state.save)
 
-  // **The demo's document has a name and nothing else here** (M33 U1, D-413):
+  // **The demo's document has a name and nothing else here** (D-413):
   // no New, no Open…, no Save, no recents and no "unsaved", because a visitor
   // has no file for any of them to be about.
   if (isDemo()) {
@@ -90,7 +90,7 @@ export function DocumentBar() {
   }
 
   if (db === undefined) {
-    // Keyed both ways, so a document arriving or going fades its bar in (M39 F1).
+    // Keyed both ways, so a document arriving or going fades its bar in.
     return (
       <div key="none" className="fc-view-enter flex items-center gap-3">
         <span className="text-ink-secondary">{t('chrome.documentBar.noDocument')}</span>
@@ -107,7 +107,7 @@ export function DocumentBar() {
 
   return (
     // `min-w-0`, or the row's min-content is the whole name and a long one pushes
-    // the controls under the platform's caption buttons (M54 U6).
+    // the controls under the platform's caption buttons.
     <div key="open" className="fc-view-enter flex min-w-0 items-center gap-3">
       <span className="flex min-w-0" title={adapter.describe()}>
         <Bidi className="min-w-0 truncate">{documentName}</Bidi>
@@ -147,10 +147,10 @@ export function DocumentBar() {
       <Button size="sm" onClick={() => void save()} disabled={working || !isDirty || blocked}>
         {t('chrome.documentBar.save')}
       </Button>
-      {/* New, while a document is open (M38 F1): `requestNew`, so unsaved work
+      {/* New, while a document is open: `requestNew`, so unsaved work
           here is asked about rather than thrown away — the same path as
           Ctrl+N, the palette and the shell's File menu. Open… asks the same
-          before its picker (M38 U3). */}
+          before its picker. */}
       <Button size="sm" onClick={() => void requestNew()} disabled={working}>
         {t('chrome.documentBar.new')}
       </Button>
@@ -163,7 +163,7 @@ export function DocumentBar() {
 }
 
 /**
- * **Open recent, by the Open button** (M31 U9): the shell's recents list (D-128)
+ * **Open recent, by the Open button**: the shell's recents list (D-128)
  * in the app's own searchable list — the one a format's fields use — rather
  * than only behind the native File menu. Type to narrow by name or folder.
  *
@@ -183,7 +183,7 @@ function OpenRecent() {
   const others = recents.filter((entry) => entry.path !== here)
   if (shellDocuments() === undefined || others.length === 0) return null
   // The folder cut to the end that tells two of one name apart, as the File menu
-  // shows it (M54 F7): the whole path tail-truncated cut exactly that part off.
+  // shows it: the whole path tail-truncated cut exactly that part off.
   const folders = recentFolders(others)
   return (
     <ChoiceField
@@ -208,7 +208,7 @@ function OpenRecent() {
   )
 }
 
-/** `⌘S` on a Mac, `Ctrl+S` elsewhere — as the palette's own key is written (M54 F6). */
+/** `⌘S` on a Mac, `Ctrl+S` elsewhere — as the palette's own key is written. */
 function SaveKeys() {
   return isMac() ? (
     <>

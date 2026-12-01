@@ -28,7 +28,7 @@ interface Moved {
 }
 
 /**
- * **A board** — M27 U3, D-301.
+ * **A board** — D-301.
  *
  * One format's rows as cards in lanes, one lane per member of an enum column:
  * the first view a pack declares as data rather than a screen written for it,
@@ -49,7 +49,7 @@ interface Moved {
  * replaced the slide in from the side (D-306) because it shows the card's
  * whole path; nothing moves on first paint, and a search snaps.
  *
- * **Which columns a card draws is the address's too** (M37 U5, D-478):
+ * **Which columns a card draws is the address's too** (D-478):
  * `columns:unit=title`, chosen under *Columns* beside *Lanes by*. The name
  * heads every card, and the lane is the state.
  */
@@ -112,7 +112,7 @@ export function BoardView({
   const keys = uniqueCardKeys(rows.map((row) => (board.name === undefined ? row.id : cardText(board.name, row, labels, t))))
   const keyOf = new Map(rows.map((row, index) => [row.id, keys[index] ?? row.id]))
   /**
-   * **A move is made at once, with an Undo beside it** (M64 U14, D-626, after
+   * **A move is made at once, with an Undo beside it** (D-626, after
    * D-617): *Moved M2 U3 to built · Undo* stands in the bar above the lanes,
    * where it never pushes a card under the pointer, and Undo (Ctrl+Z too) moves
    * the card back by the same write. A refused move says why in the same place.
@@ -201,7 +201,7 @@ export function BoardView({
         role="list"
         aria-label={t('views.board.lanes')}
         // Which card is in which lane, in order: a move, an arrival or a card
-        // gone changes it, and the cards glide (M39, src/ui/motion/).
+        // gone changes it, and the cards glide (src/ui/motion/).
         flipKey={lanes.map((lane) => `${lane.member ?? ''}:${lane.rows.map((row) => keyOf.get(row.id) ?? row.id).join(',')}`).join('|')}
       >
         {lanes.map((lane) => {
@@ -249,14 +249,14 @@ export function BoardView({
                     // is not a link, so a unit's `title` heads it and its milestone does not.
                     const title = cards.find((column) => column.type !== 'link' && column.type !== 'links')
                     // A link the card's name already says (its milestone under its ref) is
-                    // left out unless it was chosen under Columns (M64 F19, D-632).
+                    // left out unless it was chosen under Columns (D-632).
                     const rest = cards.filter(
                       (column) => column !== title && (chose !== undefined || !namedByRow(column, cardText(column, row, labels, t), name)),
                     )
                     const titleText = title === undefined ? '' : cardText(title, row, labels, t)
                     return (
                       <li key={cardKey} data-motion-key={cardKey}>
-                        {/* **A board card is one link** (M54 F2, D-531, A card is one link):
+                        {/* **A board card is one link** (D-531, A card is one link):
                             the title's button is stretched over the card, so a click
                             anywhere opens the entry, the arrows raised above it stay
                             buttons, and the card still drags. */}
@@ -289,11 +289,11 @@ export function BoardView({
                           <button
                             type="button"
                             data-row={row.id}
-                            // The demo tour's anchor (M33 U6): `card-M2 U3`.
+                            // The demo tour's anchor: `card-M2 U3`.
                             data-tour={`card-${name}`}
                             className="fc-card-title line-clamp-3 text-start leading-snug font-medium after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                             onClick={(event) => {
-                              // Ctrl-click selects the card for the conversation (M51 U7).
+                              // Ctrl-click selects the card for the conversation.
                               if (format !== undefined && selects(event, conversation)) selection?.toggle(format, row)
                               else onOpen(row)
                             }}
@@ -387,7 +387,7 @@ function memberOf(column: ColumnDeclaration, row: StoredRow): string | undefined
 }
 
 /**
- * **The views' one strip of controls** (M64 F17, D-632): under the tab strip,
+ * **The views' one strip of controls** (D-632): under the tab strip,
  * the board's *Lanes by* and *Columns*, the roadmap's filters for what it folds,
  * *In the order of*, *Columns* and *Fold all*, and the ready list's *Columns* —
  * one row of the same classes on all three, so switching views moves nothing.
@@ -403,7 +403,7 @@ export function cardText(column: ColumnDeclaration, row: StoredRow, labels: Read
   return cellText(value, t)
 }
 
-/** **Where each thing stands**, the board's answer (M64 U14, D-626): how many cards in each lane. */
+/** **Where each thing stands**, the board's answer (D-626): how many cards in each lane. */
 export function boardAnswerOf(t: Translate, board: BoardShape<ColumnDeclaration>, rows: readonly StoredRow[]): string {
   return boardAnswer(t, lanesOf(board.lanes.values, rows, (row) => memberOf(board.lanes, row)))
 }

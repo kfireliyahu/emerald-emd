@@ -590,7 +590,7 @@ describe('record_deposits', () => {
 })
 
 /**
- * M30 F7: the tool lists a bank account's own Cash as what no goal has taken, and
+ * the tool lists a bank account's own Cash as what no goal has taken, and
  * an account with holdings' Cash as its cash line — its latest reading.
  */
 describe('savings lists each account’s own Cash as the account has it', () => {

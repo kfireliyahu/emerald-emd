@@ -6,7 +6,7 @@ import { compareSignatures, computeHeaderSignature, fitMapping } from './signatu
 import type { SheetCell, SheetTable } from './sheetTable.ts'
 
 /**
- * **A sheet that holds two cards is two sections** — M59 U2, D-578.
+ * **A sheet that holds two cards is two sections** — D-578.
  *
  * A card export can print every card of an account on one sheet: a line naming
  * the card (`כרטיס ויזה 1234`), its header, its rows, its total — and then the

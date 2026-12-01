@@ -11,7 +11,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **What a ledger screen shows in a document that keeps no ledger** — M25 U2.
+ * **What a ledger screen shows in a document that keeps no ledger**.
  *
  * The ledger is per document (D-266): its tables are in the file, and a
  * document that never kept one — a new one, `docs/memory.emd` — has none for
@@ -21,11 +21,11 @@ import { errorText } from '@/core/errorText.ts'
  * Adding it is a person's choice about *this* file, so it is a button here
  * rather than something the rail switch does to whatever is open.
  *
- * **And what a statement dropped on such a document is shown** (M31 U2): the
+ * **And what a statement dropped on such a document is shown**: the
  * same offer, naming the files that are waiting, and keeping the ledger reads
  * them — rather than the drop doing nothing at all.
  *
- * **The report** (M64 U12, D-624): the answer first — that this document keeps
+ * **The report** (D-624): the answer first — that this document keeps
  * no ledger, and what keeping it does — in the catalogue's words, set where
  * every screen sets its title rather than centred in the window, with the one
  * primary beside the title.
@@ -54,7 +54,7 @@ export function NoLedger({
     waiting?.read()
   }
 
-  // One name for the act, as Packs says it (M54 F13): Keep the ledger here.
+  // One name for the act, as Packs says it: Keep the ledger here.
   const keepButton = (
     <Button variant="primary" onClick={keep}>
       {t('chrome.noLedger.keep')}

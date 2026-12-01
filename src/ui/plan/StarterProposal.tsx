@@ -14,7 +14,7 @@ import { Button } from '@/ui/components/Button.tsx'
 const CHOICES: readonly StarterAnswer[] = ['NEEDS', 'WANTS', 'SAVING', 'NONE']
 
 /**
- * **The 50 / 30 / 20 starter, before anything is made** (M59 U4, D-580).
+ * **The 50 / 30 / 20 starter, before anything is made** (D-580).
  *
  * *Start with 50 / 30 / 20* used to make the plan at once, and a person who
  * opened it saw buckets without knowing why Transport was a need or why Health
@@ -181,7 +181,7 @@ export function StarterProposal({
 /**
  * The months what went out was read over, said once, in the language now — the
  * screen's own words for `starterWindow` and `starterWhy`, which stay English
- * for `start_plan` (D-583: what a model reads stays English; M60 U5, D-590).
+ * for `start_plan` (D-583: what a model reads stays English; D-590).
  */
 function leadWords(t: Translate, dates: DateWords, months: readonly YearMonth[]): string {
   const first = months[0]

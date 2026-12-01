@@ -1,5 +1,5 @@
 /**
- * **The category tree's shape** — M28 F29 (D-348).
+ * **The category tree's shape** (D-348).
  *
  * Groups and top-level categories were two names for one thing, a heading that
  * collects what is under it, so they are one tree now: **three levels at most**

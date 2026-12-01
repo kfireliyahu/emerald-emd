@@ -2,14 +2,14 @@ import { choiceOf, rowOf, selectorOf, type TourStep } from './steps.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
- * **The runner's hands** (M33 U2): find an anchor on the real app, bring it
+ * **The runner's hands**: find an anchor on the real app, bring it
  * into view, and do to it what a person would — a click is the pointer and
  * mouse events a click is made of, a key is a keydown, and typing goes through
  * the input's own value setter so React sees every character.
  *
  * **It never waits on the clock for the app.** Whether the next anchor exists
  * is answered by watching the document change, a render by the frames the app
- * paints, and a layout still moving (M39 U2: a row growing in, a panel making
+ * paints, and a layout still moving (a row growing in, a panel making
  * its room) by its animations finishing (`layoutSettled`); the clock paces only
  * the eye, in `player.ts`, and fast-forward has none of it. A missing anchor fails by name after `LOST_AFTER` rather than
  * hanging — the same failure U3's check reports.
@@ -58,20 +58,20 @@ export function findAnchor(doc: Document, anchor: string): HTMLElement | undefin
         : Array.from(doc.querySelectorAll<HTMLElement>('[role="option"], [role="menuitemradio"]')).filter(
             // The option's whole text, or its first line when it carries a detail
             // after it (`sum` over *adds them up*), or — a menu's item, after
-            // its tick — its last (M33 U6).
+            // its tick — its last.
             (each) =>
               (each.textContent ?? '').trim() === choice ||
               (each.firstChild?.textContent ?? '').trim() === choice ||
               (each.lastChild?.textContent ?? '').trim() === choice,
           )
   // An option that holds a button is chosen by its button: a list that listens
-  // on the button, as the category picker does, never hears the option (M33 U5).
+  // on the button, as the category picker does, never hears the option.
   return candidates.map((each) => (choice === undefined ? each : (each.querySelector<HTMLElement>('button') ?? each))).find(usable)
 }
 
 /**
  * **A box of the app that scrolls sideways** at the width the frame laid it out
- * at (M33 F1): what is past its edge is off the screen, and a click there
+ * at: what is past its edge is off the screen, and a click there
  * scrolls what the tour just typed out of view — the overlaps found at U3,
  * where the receipt's sheet was wider than the screen it sat in. Answered as
  * how much of how much shows, or `undefined`. A box drawn no taller than
@@ -94,7 +94,7 @@ export function sideways(doc: Document): string | undefined {
 export function onScreen(element: HTMLElement): boolean {
   if (!element.isConnected || element.getClientRects().length === 0) return false
   // A panel closing keeps what it showed, inert, while it goes, and a removed
-  // row leaves an inert copy shrinking out (M39 U2): neither is on the screen
+  // row leaves an inert copy shrinking out: neither is on the screen
   // to be acted on.
   return element.closest('[inert]') === null
 }
@@ -150,7 +150,7 @@ export function waitForAnchor(
  * the tour pausing with the tab rather than racing it. **A page that says it
  * is visible can paint nothing too** — a window not shown, an iframe scrolled
  * out of its host's view — so a frame that has not come in `FRAME_AT_MOST` is
- * taken as come (M33 U3: in a pane that said visible and painted nothing, the
+ * taken as come (in a pane that said visible and painted nothing, the
  * tour sat on one step for good).
  */
 function nextFrame(win: Window): Promise<void> {
@@ -181,7 +181,7 @@ function samePath(path: string): string {
 }
 
 /**
- * **The screen the address names, drawn** (M43 U10). React Router 7 renders a
+ * **The screen the address names, drawn**. React Router 7 renders a
  * navigation as a transition: for a frame or more after a click the screen
  * that is leaving is still the one in the tree, and an anchor or an outline
  * looked up then is found on it — the timesheet tour's first outline went to
@@ -218,7 +218,7 @@ export async function painted(doc: Document): Promise<void> {
  * would also scroll the page the frame is embedded in. Says whether it moved
  * anything: **a scroll's event arrives a frame later**, and an app that closes
  * an open list on scroll closes the one the next action opens unless the
- * runner lets that frame pass first (M33 U3, found by the check at phone size,
+ * runner lets that frame pass first (found by the check at phone size,
  * where the sheet scrolls sideways to its last column).
  */
 export function bringIntoView(element: HTMLElement): boolean {
@@ -247,7 +247,7 @@ export function bringIntoView(element: HTMLElement): boolean {
 }
 
 /**
- * **How far a box scrolls to bring an element well into view** (M54 F11): none
+ * **How far a box scrolls to bring an element well into view**: none
  * while it sits clear of both edges by its comfort — a margin, or an eighth of
  * the box, whichever is more — else it is centred, or its top put at the margin
  * when it is taller than the room. Nearest edge left every outlined box on the
@@ -268,7 +268,7 @@ export function verticalScroll(
 
 /**
  * A click as a pointer makes one: down, focus unless the app kept it, up, click —
- * at the element's middle, or at `point` (a visitor's click passed through the shield, M54 F11).
+ * at the element's middle, or at `point` (a visitor's click passed through the shield).
  */
 export function click(element: HTMLElement, point?: { readonly x: number; readonly y: number }): void {
   const win = element.ownerDocument.defaultView
@@ -319,7 +319,7 @@ export function startingText(element: HTMLElement, step: TourStep): string {
  * What a field holds after each keystroke a watched `type` step makes: `before`
  * and one more character of `value` each time, so a replace types over what
  * was there and the field is never empty on the way. Emptying it first is
- * what lost the timesheet tour (M54 U8): an empty End moved to the form's
+ * what lost the timesheet tour: an empty End moved to the form's
  * empty group, its anchor unmounted, and the next step found nothing. With no
  * `value`, one write of `before`, as fast-forward makes.
  */
@@ -329,7 +329,7 @@ export function keystrokes(before: string, value: string): string[] {
 }
 
 /**
- * **Typing moves nothing** (M39 F1): types `value` after `before` a character
+ * **Typing moves nothing**: types `value` after `before` a character
  * at a time, a frame apart, and names the first layout motion — a row, a
  * column or a panel growing or sliding (`LAYOUT_MOTION`) — that a keystroke
  * after the first one started, or `undefined`. A first character may make
@@ -373,7 +373,7 @@ function targetName(animation: Animation): string {
   const key = target.getAttribute('data-motion-col') ?? target.getAttribute('data-motion-key')
   return `a ${target.tagName.toLowerCase()}${key === null ? '' : ` (${key})`}`
 }
-/** A tour's `write` the engine refused (M33 F5): the step fails, and `check:tours` with it. */
+/** A tour's `write` the engine refused: the step fails, and `check:tours` with it. */
 export class TourRefused extends Error {
   constructor(
     readonly step: number,
@@ -383,7 +383,7 @@ export class TourRefused extends Error {
   }
 }
 
-/** An outline held over a box the screen no longer shows (M33 F6): the step fails, and `check:tours` with it. */
+/** An outline held over a box the screen no longer shows: the step fails, and `check:tours` with it. */
 export class OutlineOutlived extends Error {
   constructor(readonly step: number) {
     super(`Step ${String(step + 1)}: the outline is still held over a box that has left the screen.`)

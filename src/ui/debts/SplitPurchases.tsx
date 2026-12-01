@@ -13,7 +13,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 /**
  * Purchases split over several months, offered as debts.
  *
- * docs/f08 calls this the case most apps get wrong: twelve slices' worth of
+ * docs/packs/ledger/f08 calls this the case most apps get wrong: twelve slices' worth of
  * money is owed the moment the purchase is made, and only one slice appears in
  * each statement — so the ledger shows a small charge a month and nothing shows
  * the commitment. Promoting the group is what turns it into a balance that

@@ -25,7 +25,7 @@ import { FormatRows } from '@/ui/screens/FormatRows.tsx'
 import type { FrameView } from './contract.ts'
 
 /**
- * **What the frame draws, as data** (M41 U2): the app's own format pages, at
+ * **What the frame draws, as data**: the app's own format pages, at
  * the paths the app routes them at, so a link or a button inside them lands on
  * the same component it lands on in the app — and nothing snaps back to the
  * sheet, which is what failed on 2026-10-08 when Roadmap did.
@@ -45,11 +45,11 @@ export const FRAME_ROUTES: readonly { readonly path: string; readonly element: R
   { path: AGENDA_PATH, element: <Agenda /> },
   { path: '/formats/:name', element: <FormatRows /> },
   { path: '/formats/:name/entry/:entry', element: <FormatRows /> },
-  // An input view (M55 U3), drawn with its fields disabled and no Add.
+  // An input view, drawn with its fields disabled and no Add.
   { path: '/formats/:name/input/:view', element: <FormatRows input /> },
   { path: '/formats/:name/board', element: <FormatRows board /> },
   { path: '/formats/:name/list', element: <FormatRows list /> },
-  // A dashboard, a format's and the document's (M53 U7, D-521), read-only here as every page is.
+  // A dashboard, a format's and the document's (D-521), read-only here as every page is.
   { path: '/formats/:name/dashboard', element: <FormatRows dashboard /> },
   { path: DASHBOARD_PATH, element: <DocumentDashboard /> },
   { path: '/formats/:name/roadmap', element: <FormatRoadmap /> },
@@ -74,7 +74,7 @@ export const NOT_IN_FRAME: Readonly<Record<string, string>> = {
 
 /**
  * Where a tool's answer opens the frame: the view it asked for, of the format
- * it named — with the rows it asked for in the address (M44 U6), where the
+ * it named — with the rows it asked for in the address, where the
  * app's own views read a filter from, so the frame draws only those and every
  * other view of the format a click away keeps them.
  */
@@ -123,7 +123,7 @@ function Said({ children }: { children: ReactNode }) {
 }
 
 /**
- * **`start_here`, as a picture** (M41 U2): the roadmaps the ready rows fold
+ * **`start_here`, as a picture**: the roadmaps the ready rows fold
  * under, cut to the open milestone with its units, and then what is ready —
  * the app's own `RoadmapView` and `ReadyView`, one after the other, each
  * headed by a link to its whole view.

@@ -89,7 +89,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.ttf': 'font/ttf',
   '.wasm': 'application/wasm',
   '.map': 'application/json; charset=utf-8',
-  // The license and the third-party notices, which Help opens in a window (M43 U7). Served as
+  // The license and the third-party notices, which Help opens in a window. Served as
   // anything else they would be a download, which is not reading them.
   '.txt': 'text/plain; charset=utf-8',
 }

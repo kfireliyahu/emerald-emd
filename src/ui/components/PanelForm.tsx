@@ -10,7 +10,7 @@ import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 import { Field } from '@/ui/components/Field.tsx'
 
 /**
- * **A form with several fields opens in the side panel** (D-617; M64 F3, D-629):
+ * **A form with several fields opens in the side panel** (D-617, D-629):
  * the page stays behind it, Enter saves, Esc (the panel's) or Cancel leaves,
  * and saving finishes where it started — the panel closes on the page it was
  * opened from.
@@ -246,7 +246,7 @@ export function AmountInput({
 /**
  * **A day, typed or picked** — a text field holding the date as `2026-11-26`
  * (and taking `26/11/2026` or `26.11.2026`, the day first, as typed here),
- * whose click opens the platform's calendar under it (`NativePicker`, M29 F2),
+ * whose click opens the platform's calendar under it (`NativePicker`),
  * never the platform's own date box drawn in the page. What is typed is kept
  * while it is not yet a date; leaving the field puts back the date it holds.
  * Emptied, an optional date is cleared.
@@ -286,7 +286,7 @@ export function DateInput({
 }
 
 /**
- * **A month, typed or picked** — `DateInput`'s twin for a month (M64 F14): a
+ * **A month, typed or picked** — `DateInput`'s twin for a month: a
  * text field holding `2026-06` (and taking `06/2026` or `6.2026`, the month
  * first, as typed here), whose click opens the platform's month picker under
  * it. What is typed is kept while it is not yet a month; leaving the field puts

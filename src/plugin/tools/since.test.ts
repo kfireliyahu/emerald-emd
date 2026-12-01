@@ -21,7 +21,7 @@ import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
 
 /**
- * **The rows changed since a point** (M66 U4, D-663): `formats since:` — the last
+ * **The rows changed since a point** (D-663): `formats since:` — the last
  * git commit, or an earlier copy by its path — per format, added, changed with
  * the columns that changed, and removed, matched by a unique column.
  */

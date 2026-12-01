@@ -30,7 +30,7 @@ import {
  * That asymmetry is D-138 again, and the surface's job is to name it rather than
  * to let a passing sum reassure someone about a column it never touched.
  *
- * **And on the confirm surface every cell is a field** (M16 U11, D-205). Naming
+ * **And on the confirm surface every cell is a field** (D-205). Naming
  * the unchecked column was the whole of what this table could do about it;
  * `onRows` is what it can do now. The two places differ here on purpose and it
  * is the same argument: the correction belongs where the *document* is, and the

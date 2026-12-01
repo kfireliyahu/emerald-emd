@@ -1,6 +1,6 @@
 /**
- * **`export_format_rows`: the command line's `export`, from a conversation**
- * (M63 U1, D-601) — `exportCommand.ts` does the work, and this is its arguments
+ * **`export_format_rows`: the command line's `export`, from a conversation** (D-601)
+ * — `exportCommand.ts` does the work, and this is its arguments
  * as JSON.
  *
  * **It writes only inside the document's folder and the folders under it** (the
@@ -62,7 +62,7 @@ const ONE_EXPORT = ['to', 'match', 'search', 'order', 'descending', 'columns', '
 const NEST_KEYS = ['format', 'as', 'order', 'descending', 'columns']
 
 /**
- * **`nest`'s items** (M63 U2): an object of `format`, `as`, `order`,
+ * **`nest`'s items**: an object of `format`, `as`, `order`,
  * `descending` and `columns`, or the command line's one string,
  * `keyword.card as=keywords order=position`. One level only.
  */
@@ -167,7 +167,7 @@ export const exportFormatRowsTool: PluginTool = {
     const path = requireString(args, 'path')
     const check = optionalBoolean(args, 'check') === true
     if (args['format'] === undefined) {
-      // **Every saved export** (M63 U3, D-601): each row's file held to the
+      // **Every saved export** (D-601): each row's file held to the
       // document's folder, a refused one reported and the others written.
       const given = ONE_EXPORT.filter((key) => args[key] !== undefined)
       if (given.length > 0) {

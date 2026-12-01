@@ -1,8 +1,8 @@
 /**
- * **The development pack** — M27 U1.
+ * **The development pack**.
  *
  * The project's own memory, `docs/memory.emd`, as a pack: `decision`, `unit`,
- * `open_question`, `review_entry` (M22, D-240) and, since this unit,
+ * `open_question`, `review_entry` (D-240) and, since this unit,
  * `milestone` — and, since M44 U1, `inbox`: what another project's session
  * hands this document, written with `record_format_rows` like any other row. Built the way M25 built the ledger's (D-265): one `.format.md`
  * per format beside this file, each the text a document stored as text already
@@ -25,7 +25,7 @@
  * keep it: the Packs screen's *Keep … here*, `keep_packs` and
  * `create_document`'s `packs`, all through `installDevelopmentPack` below.
  *
- * ## Its views are a line each, beside the formats (M27 U3, D-301)
+ * ## Its views are a line each, beside the formats (D-301)
  *
  * `views.md` is the views part a text document carries (D-294), so what the
  * pack declares and what `docs/memory.emd` holds are the same text again: two
@@ -114,7 +114,7 @@ export function startHereTable(): Result<string, string> {
 /**
  * The table itself, for any document's questions: the pack's above, and the
  * section `emerald-mcp init` writes into a repository's CLAUDE.md from that
- * document's own views (M50 U1), so the two are one shape.
+ * document's own views, so the two are one shape.
  */
 export function startTableOf(questions: readonly StartQuestion[]): string {
   return [
@@ -174,7 +174,7 @@ function linkOrder(texts: ReadonlyMap<string, string>): readonly string[] {
 }
 
 /**
- * **The columns this pack renamed**, oldest first (M44 U5, D-443): keeping the
+ * **The columns this pack renamed**, oldest first (D-443): keeping the
  * pack again in a document that holds the old name renames it, values and all.
  */
 export const DEVELOPMENT_RENAMES: readonly PackRename[] = [{ format: 'unit', from: 'claimed_by', to: 'taken_by' }]

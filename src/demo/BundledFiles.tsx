@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /**
- * **The demo's file picker** (M33 U5, D-413): the one control the demo has
+ * **The demo's file picker** (D-413): the one control the demo has
  * that the app has not. Where the app opens the system's file picker, the demo
  * lists the synthetic files bundled beside its page (`bundled.json`, written by
  * `scripts/make-demo-document.mjs`) and hands the one picked to the same

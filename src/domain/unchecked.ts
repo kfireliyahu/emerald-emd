@@ -1,7 +1,7 @@
 import type { CurrencyCode } from '@/core/money.ts'
 
 /**
- * **Why a check of a holding could not run** — a code, never a sentence (M64 F38).
+ * **Why a check of a holding could not run** — a code, never a sentence.
  *
  * A check is three answers and never a silent fourth (D-149), and the third,
  * `UNCHECKED`, says why. It used to say so in English, made here in the domain,
