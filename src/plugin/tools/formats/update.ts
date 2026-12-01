@@ -21,6 +21,7 @@ import { danglingLinks } from './declareParse.ts'
 import { cellText } from './read.ts'
 import { batchOf, refusalText, type Refused, resolveWritable } from './record.ts'
 import { BATCH_MAX } from './resolve.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- update_format_rows -----------------------------------------------------
 
@@ -375,7 +376,7 @@ function unmetExpectations(
     `${rowLabel(declaration, before)} is not as this edit expected: ` +
     missed
       .map(([name]) => {
-        const column = declaration.columns.find((one) => one.name === name)
+        const column = Format.of(declaration).column(name)
         const now = column === undefined ? '' : cellText(column, before)
         return `${name} is ${now === '' ? 'empty' : now}, not ${offeredText(raw, name)}`
       })

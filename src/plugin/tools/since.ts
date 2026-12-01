@@ -39,6 +39,7 @@ import { lastCommit, type GitRunner } from '../git.ts'
 import { documentStore, localFileStore } from '../store.ts'
 import { cellText } from './formats/read.ts'
 import { differingPassage } from './partEdit.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** Rows listed per kind of change in one format, before the rest is counted. */
 const SHOWN_ROWS = 25
@@ -203,7 +204,7 @@ function formatChanges(
   const thenLabels = linkLabels(thenDb, thenRows, before, thenFormats)
   const shared = declaration.columns.filter((column) => before.columns.some((one) => one.name === column.name))
   const thenColumn = (column: ColumnDeclaration): ColumnDeclaration =>
-    before.columns.find((one) => one.name === column.name) ?? column
+    Format.of(before).column(column.name) ?? column
   const nowText = (row: StoredRow, column: ColumnDeclaration): string => cellText(column, row, nowLabels)
   const thenText = (row: StoredRow, column: ColumnDeclaration): string => cellText(thenColumn(column), row, thenLabels)
 

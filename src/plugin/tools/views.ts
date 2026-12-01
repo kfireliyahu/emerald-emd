@@ -92,6 +92,7 @@ import type { Document } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import { commitArg, PATH_PROP, ToolInputError, booleanProp, requireString, stringProp, type PluginTool } from './tool.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * The views a setting may name: every kind but the page, which the entry
@@ -347,7 +348,7 @@ function judge(
         if (target.worked) {
           return { reason: `\`${target.name}\` is computed; it is drawn with the figures and never typed, so it is neither hidden nor asked for.` }
         }
-        const stored = declaration.columns.find((each) => each.name === target.name)
+        const stored = Format.of(declaration).column(target.name)
         if (hidden !== undefined) {
           if (typeof hidden !== 'boolean') return { reason: '`hidden` is true or false.' }
           if (hidden && stored?.required === true) return { reason: `\`${target.name}\` is required, so ${format}’s entry always shows it.` }
@@ -450,10 +451,9 @@ function judgeWord(
   offered: unknown,
 ): { readonly changes: readonly Change[] } | { readonly reason: string } {
   const format = declaration.name
-  const target = declaration.columns.find((each) => each.name === column)
-  if (target === undefined) {
-    return { reason: `${format} has no column called ${String(column)}. It has ${namesOf(declaration.columns)}.` }
-  }
+  const found = Format.of(declaration).columnNamed(column)
+  if ('refusal' in found) return { reason: found.refusal }
+  const target = found.column
   if (offered === undefined) return { reason: `${capitalize(aView(view))} setting takes \`setting\`: ${VIEW_PARTS[view].join(', ')}, or null.` }
   if (offered !== null && typeof offered !== 'string') return { reason: '`setting` is a word, or null to clear it.' }
   const spaced = offered === null ? undefined : offered.trim().split(/\s+/).join(' ')
@@ -492,10 +492,9 @@ function judgeList(
   offered: unknown,
 ): { readonly changes: readonly Change[] } | { readonly reason: string } {
   const format = declaration.name
-  const target = declaration.columns.find((each) => each.name === column)
-  if (target === undefined) {
-    return { reason: `${format} has no column called ${String(column)}. It has ${namesOf(declaration.columns)}.` }
-  }
+  const found = Format.of(declaration).columnNamed(column)
+  if ('refusal' in found) return { reason: found.refusal }
+  const target = found.column
   if (offered === undefined) return { reason: `A list setting takes \`setting\`: ${VIEW_PARTS.list.join(', ')} — together, as \`group line\` — or null.` }
   if (offered !== null && typeof offered !== 'string') return { reason: '`setting` is a column’s words, or null to clear them.' }
   const read = offered === null ? undefined : readListSetting(offered)
@@ -841,7 +840,7 @@ function afterText(db: Database, declared: readonly FormatDeclaration[], changes
     words
       .filter((each) => each.view === 'roadmap')
       .flatMap((each) => {
-        const link = declared.find((one) => one.name === each.format)?.columns.find((one) => one.name === each.column)
+        const link = Format.of(declared.find((one) => one.name === each.format))?.column(each.column)
         return each.now === 'under' && link?.target !== undefined ? [link.target] : [each.format]
       }),
   )

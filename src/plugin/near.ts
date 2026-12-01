@@ -22,6 +22,7 @@ import { matchCells } from '@/data/repositories/formatFilterRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { columnValues } from '@/data/repositories/formatValuesRepository.ts'
 import { listed } from '@/core/text.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The most near values one column names. */
 const NEAR_MOST = 5
@@ -50,7 +51,7 @@ export function nearValues(
   const found: NearColumn[] = []
   for (const [name, asked] of Object.entries(raw)) {
     if (typeof asked !== 'string' || asked.trim() === '') continue
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     if (column === undefined || !NEAR_TYPES.has(column.type)) continue
     const alone = matchCells(db, declaration, { [name]: asked }, declarations)
     if (!alone.ok || countRows(db, declaration, { match: alone.value }) > 0) continue

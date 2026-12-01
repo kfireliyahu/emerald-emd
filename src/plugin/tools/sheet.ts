@@ -87,6 +87,7 @@ import {
   type ToolAnswer,
   type ToolContext,
 } from './tool.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The views a tool may open the frame on, as `show_format` names them. */
 const VIEWS = ['sheet', 'board', 'list', 'roadmap', 'ready', 'agenda'] as const
@@ -132,7 +133,7 @@ function inputFormText(declaration: FormatDeclaration, view: SavedView): string 
     return value === undefined ? undefined : Array.isArray(value) ? value.join(', ') : String(value)
   }
   const asked = fields.map((name) => {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     const start = started(name)
     return `- ${name}${column?.required === true ? ' (required)' : ''}: ${column?.type ?? 'not a column'}${start === undefined ? '' : `, starts at ${start}`}`
   })

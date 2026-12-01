@@ -17,6 +17,7 @@ import { paragraphs, plural, section, table } from '../../format.ts'
 import { figureText as numberText } from '@/domain/format/identity.ts'
 import { compileDerived, derived as derivedColumn, derivedViewNameFor, type DerivedDeclaration, type DerivedValue } from '@/domain/format/derived.ts'
 import { arrangementText } from '../views.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- formats ----------------------------------------------------------------
 
@@ -214,7 +215,7 @@ export function variantsText(declaration: FormatDeclaration): string {
   const deciders = [...new Set(claims.map((each) => each.when ?? ''))]
   return deciders
     .map((when) => {
-      const members = declaration.columns.find((column) => column.name === when)?.values ?? []
+      const members = Format.of(declaration).column(when)?.values ?? []
       const mine = claims.filter((each) => each.when === when)
       const names = (picked: readonly RowConstraint[]): string =>
         picked.length === 0 ? '-' : picked.map((each) => `\`${each.columns[0] ?? ''}\``).join(', ')

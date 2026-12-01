@@ -22,6 +22,7 @@ import { commitArg, ToolInputError, booleanProp, requireString, stringProp, PATH
 import { aggregateOf, columnOf, constraintOf, identityOf, problemText, renamedList, rollupOf, ruleSetOf, type Wrong, wrongText } from './declareParse.ts'
 import { COLUMNS_MAX } from './resolve.ts'
 import { columnRow, constraintsText, derivedOfOffered, derivedText, identitiesText, rollupsText, ruleSetsText } from './text.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- extend_format ----------------------------------------------------------
 
@@ -500,7 +501,7 @@ function describeExtension(plan: ExtendPlan, done: boolean): string {
     .filter((column) => had.has(column.name))
     .filter(
       (column) =>
-        column.unique && base.columns.find((each) => each.name === column.name)?.unique !== true,
+        column.unique && Format.of(base).column(column.name)?.unique !== true,
     )
     .map((column) => `\`${column.name}\``)
   const altered = plan.renames.size > 0 || plan.changed.length > 0 || plan.removed.length > 0

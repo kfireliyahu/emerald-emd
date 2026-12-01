@@ -25,6 +25,7 @@
 import { err, ok, type Result } from '@/core/result.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The keys of an edit that change part of a field. */
 const PART_KEYS = ['append', 'replace', 'add', 'remove'] as const
@@ -79,7 +80,7 @@ export function partValues(
   const taken = new Map<string, string>([...named].map((name) => [name, 'values']))
 
   const columnOf = (key: string, name: string): Result<ColumnDeclaration, string> => {
-    const column = declaration.columns.find((one) => one.name === name)
+    const column = Format.of(declaration).column(name)
     if (column === undefined) return err(`\`${key}\` names ${name}, which ${declaration.name} has no column called.`)
     const already = taken.get(name)
     // A list's `remove` and `add` together, and a `replace` then an `append`.

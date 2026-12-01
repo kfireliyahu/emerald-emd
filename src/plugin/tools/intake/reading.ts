@@ -9,6 +9,7 @@ import { offeredKeysOf } from '@/domain/format/row.ts'
 import { type Document } from '../../document.ts'
 import { ToolInputError, optionalNumber, optionalString, type Args } from '../tool.ts'
 import { DATE_ORDERS, type Loaded } from './file.ts'
+import { Format } from '@/domain/format/format.ts'
 
 // --- the reading ------------------------------------------------------------
 
@@ -87,7 +88,7 @@ function overMapping(
   const added = given.flatMap((each) => {
     if (each.key === null) return []
     const separator = table.separators?.[each.index]
-    const type = declaration.columns.find((column) => column.name === each.key)?.type
+    const type = Format.of(declaration).column(each.key)?.type
     return [
       separator !== undefined && (type === 'enums' || type === 'links')
         ? { index: each.index, key: each.key, separator }
