@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { setListSetting, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import { dueBucket, dueSaid, dueText, inDueOrder, listGroups, listOf, listSettingKept, readListSetting, tickValue, tickWords, writeListSetting } from '@/domain/format/view/list.ts'
@@ -232,9 +232,9 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
     // Nobody said what done is yet: no tick, here or in the conversation (D-524).
     expect(set).toContain('task’s list is grouped by `project`, with no tick')
     const plain = await read(path)
-    const untouched = listFormats(plain).find((each) => each.name === 'task')
+    const untouched = listDeclarations(plain).find((each) => each.name === 'task')
     if (untouched === undefined) throw new Error('no task')
-    const lines = listPicture(plain, untouched, listFormats(plain), {}, viewSettings(plain, 'task', 'list'), TODAY)
+    const lines = listPicture(plain, untouched, listDeclarations(plain), {}, viewSettings(plain, 'task', 'list'), TODAY)
     expect(lines.shape.done).toBeUndefined()
     expect(lines.groups.flatMap((each) => each.rows).some((line) => line.ticked)).toBe(false)
     plain.close()
@@ -244,7 +244,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
     )
     expect(ticks).toContain('task’s list is grouped by `project`, ticked when `state` is done')
     const db = await read(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const task = declarations.find((each) => each.name === 'task')
     if (task === undefined) throw new Error('no task')
     const picture = listPicture(db, task, declarations, {}, viewSettings(db, 'task', 'list'), TODAY)
@@ -278,7 +278,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
     const notDate = await arrangeViewsTool.run({ path, settings: [{ format: 'task', view: 'list', column: 'notes', setting: 'due' }] }, NO_CLIENT)
     expect(notDate).toContain('`due` names the date a row is due by; `notes` is text.')
     const dated = await read(path)
-    const late = listPicture(dated, task, listFormats(dated), {}, viewSettings(dated, 'task', 'list'), TODAY)
+    const late = listPicture(dated, task, listDeclarations(dated), {}, viewSettings(dated, 'task', 'list'), TODAY)
     expect(late.groups[0]?.rows[0]?.cells.at(-1)).toEqual({ kind: 'date', column: 'due', text: 'yesterday', said: { key: 'views.due.yesterday' }, late: true, long: '2026-10-21' })
     // The screen's Due moves it to another date, and the first stops saying late.
     setListSetting(dated, 'task', 'started', 'due')
@@ -299,7 +299,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
       NO_CLIENT,
     )
     const db = await read(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const task = declarations.find((each) => each.name === 'task')
     if (task === undefined) throw new Error('no task')
     const picture = listPicture(db, task, declarations, {}, viewSettings(db, 'task', 'list'), TODAY)
@@ -329,7 +329,7 @@ describe('the task list, in the app and in a conversation (M53 U4, D-519)', () =
     expect(stored).toHaveLength(1)
     expect(stored[0]?.cells['state']).toBe('inbox')
     expect(stored[0]?.cells['due']).toBe(TODAY)
-    const again = listPicture(after, task, listFormats(after), {}, viewSettings(after, 'task', 'list'), TODAY)
+    const again = listPicture(after, task, listDeclarations(after), {}, viewSettings(after, 'task', 'list'), TODAY)
     expect(again.groups.find((each) => each.name === 'Garden shed')?.rows.map((line) => line.title)).toContain('Measure the doorway')
     // A new entry's draft is drawn in the group it will land in.
     expect(groupKeyOf(again.shape, shed?.implies?.['project'], TODAY)).toBe(shed?.key)

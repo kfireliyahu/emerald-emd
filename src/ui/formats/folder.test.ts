@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { formatRowsTool } from '@/plugin/tools/formats/read.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
@@ -63,7 +63,7 @@ describe('a format as a folder in the rail', () => {
   it('draws the first twelve in the format’s order, as format_rows reads them', async () => {
     const path = await shelf()
     const db = await reopen(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('no book format')
 
@@ -93,7 +93,7 @@ describe('a format as a folder in the rail', () => {
   it('always holds the entry open, after the twelve when it is past them', async () => {
     const path = await shelf()
     const db = await reopen(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('no book format')
     const last = folderOf(db, book, declarations, 'Juniper')

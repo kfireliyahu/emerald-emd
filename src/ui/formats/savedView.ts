@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import type { Database } from 'sql.js'
 
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { defaultInputView, savedViews, saveView } from '@/data/repositories/formatViewRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { heldExactly, INPUT_KIND, inputDraft, inputViewRefusals } from '@/domain/format/inputView.ts'
@@ -75,7 +75,7 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
       const refusal = savedNameRefusal(said)
       if (refusal !== undefined) return refusal
       // An input view is refused by the function the tool asks too (M55 U2, D-536).
-      const declaration = db === undefined ? undefined : listFormats(db).find((each) => each.name === format)
+      const declaration = db === undefined ? undefined : listDeclarations(db).find((each) => each.name === format)
       if (kind === INPUT_KIND && declaration !== undefined) {
         const reasons = inputViewRefusals(Format.of(declaration), inputShapeOf(search, format))
         if (reasons.length > 0) return reasons.join(' ')
@@ -128,8 +128,9 @@ export function typedOf(
   draft: RowDraft,
   startsAt: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string | readonly string[]>> {
-  const start = offeredOf(Format.of(declaration), startsAt)
+  const format = Format.of(declaration)
+  const start = offeredOf(format, startsAt)
   return Object.fromEntries(
-    Object.entries(offeredOf(Format.of(declaration), draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key])),
+    Object.entries(offeredOf(format, draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key])),
   )
 }

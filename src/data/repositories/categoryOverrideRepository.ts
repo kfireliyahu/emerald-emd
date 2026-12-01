@@ -354,7 +354,7 @@ export function undoCorrections(
       restored.push(row.overrideId)
     }
     if (restored.length > 0) {
-      deleteRows(db, declared(db, 'category_override'), restored, allDeclared(db))
+      deleteRows(db, declared(db, 'category_override'), restored, allDeclared(db).map((each) => each))
     }
   })
   return restored.length

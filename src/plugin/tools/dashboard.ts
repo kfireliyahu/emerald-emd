@@ -31,6 +31,7 @@ import { listOrder, listPicture } from '@/ui/formats/listView.ts'
 import { plural } from '../format.ts'
 import { today } from '../today.ts'
 import type { Document } from '../document.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** Whose dashboard, as a sentence says it. */
 function dashboardTitle(dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
@@ -47,9 +48,9 @@ const NAMED = 5
  * rollup's figures by month. What `show_format view:dashboard` answers beside
  * the drawn page, so the model knows what the person sees.
  */
-export function dashboardText(db: Database, dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
+export function dashboardText(db: Database, dashboard: string | undefined, declarations: readonly Format[]): string {
   const blocks = dashboardBlocks(db, dashboard)
-  const title = dashboardTitle(dashboard, declarations)
+  const title = dashboardTitle(dashboard, declarations.map((each) => each.declaration))
   if (blocks.length === 0) {
     return (
       `Nothing is on ${title.charAt(0).toLowerCase()}${title.slice(1)} yet. \`arrange_views\` with \`view: dashboard\`` +
@@ -58,10 +59,10 @@ export function dashboardText(db: Database, dashboard: string | undefined, decla
   }
   const day = toISODate(today())
   const lines = blocks.map((block, at) => {
-    const what = blockWhat(db, block, declarations, dashboard === undefined)
+    const what = blockWhat(db, block, declarations.map((each) => each.declaration), dashboard === undefined)
     // A block given a size says it; one with none is drawn as before there were sizes.
     const size = block.width === undefined && block.height === undefined ? '' : ` (${blockSizeText(block)})`
-    return `${String(at + 1)}. **${block.name}** — ${what}${size}: ${blockHolds(db, block, declarations, day)}`
+    return `${String(at + 1)}. **${block.name}** — ${what}${size}: ${blockHolds(db, block, declarations.map((each) => each.declaration), day)}`
   })
   return [`**${title}** — ${plural(blocks.length, 'block')}, in order:`, '', ...lines].join('\n')
 }
@@ -79,7 +80,7 @@ function blockHolds(db: Database, block: DashboardBlock, declarations: readonly 
       (block.sum === undefined ? '.' : `, over ${plural(read.value.rows, 'row')}.`)
   }
   if (block.kind === 'rollup') {
-    const result = runRollup(db, declaration, block.name, declarations, { today: day })
+    const result = runRollup(db, declaration, block.name, declarations.map((each) => Format.of(each)), { today: day })
     if (result === undefined) return 'not drawn'
     if (result.groups.length === 0) return 'no row falls in it yet.'
     const moneyOf = (minor: number, currency: string): string => formatMoney(money(minor, currency))
@@ -151,7 +152,7 @@ export function judgeDashboard(
   const named = entry['format']
   if (named !== undefined && typeof named !== 'string') return { reason: '`format` is a format’s name, or left out for the document’s dashboard.' }
   if (named !== undefined) {
-    const resolved = document.format(named, declared)
+    const resolved = document.format(named, declared.map((each) => Format.of(each)))
     if ('refusal' in resolved) return { reason: resolved.refusal }
   }
   const db = document.db
@@ -262,7 +263,7 @@ function judgeBlock(
   if (asked === undefined) return { reason: `${name}: a block on the document’s dashboard names the \`format\` it reads.` }
   if (typeof asked !== 'string') return { reason: '`format` is a format’s name.' }
   if (dashboard !== undefined && asked !== dashboard) return { reason: `${dashboard}’s dashboard holds ${dashboard}’s own views; ${name} would read ${asked}.` }
-  const resolved = document.format(asked, declared)
+  const resolved = document.format(asked, declared.map((each) => Format.of(each)))
   if ('refusal' in resolved) return { reason: resolved.refusal }
   const declaration = resolved.format.declaration
   const db = document.db

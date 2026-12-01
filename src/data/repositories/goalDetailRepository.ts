@@ -130,7 +130,7 @@ export function deleteGoal(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
     unlinkDeductionTypes(db, 'linked_saving_goal', id)
     unaimBuckets(db, 'target_saving_goal', id)
-    deleteRows(db, declared(db, 'saving_goal'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'saving_goal'), [id], allDeclared(db).map((each) => each))
   })
 }
 

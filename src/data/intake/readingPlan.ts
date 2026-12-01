@@ -165,6 +165,7 @@ export function planReading(
   reading: Reading,
   formats: FormatIndex,
 ): ReadingPlan {
+  const declarationFormat = Format.of(declaration)
   const units = listUnits(db)
   const prior = priorIntake(db, declaration.name, file.hash)
   const none: SourceKey = { kind: 'NONE' }
@@ -191,20 +192,20 @@ export function planReading(
   const wanted = reading.header
   // The header row is written too, so a pack's header format is the pack's (D-269).
   const headerFormat = wanted === undefined ? undefined : formats.get(wanted.format)
-  const headerLocked = headerFormat === undefined ? undefined : rowWriteRefusal(Format.of(headerFormat))
+  const headerLocked = headerFormat === undefined ? undefined : rowWriteRefusal(headerFormat)
   if (headerLocked !== undefined) return { ...empty, blocked: headerLocked }
 
   const problems = [
-    ...readingProblems(Format.of(declaration), reading, table, formats),
+    ...readingProblems(declarationFormat, reading, table, formats),
     ...(wanted === undefined
       ? []
-      : headerProblems(Format.of(declaration), wanted, formats.get(wanted.format), table, formats)),
+      : headerProblems(declarationFormat, wanted, formats.get(wanted.format)?.declaration, table, formats)),
   ]
   if (problems.length > 0) return { ...empty, problems }
 
   // A link a column fills is a name, resolved here to the row it names or the
   // line refused, by line (M24 U9, D-261).
-  const raw = readRows(Format.of(declaration), reading, table, units)
+  const raw = readRows(declarationFormat, reading, table, units)
   // A note's items name their note by the file it was read from (M38 U4).
   const read = resolveReadLinks(db, declaration, reading, withParentLinks(db, declaration, reading, table, raw, formats), formats, table)
   const shown = new Map(stagedRows(withoutUnlinked(raw, read)).map((row) => [row.id, row]))
@@ -213,13 +214,13 @@ export function planReading(
   // **Each line's key, and the source read before** (M38 U3, D-408). A reading
   // that writes a header row is read again as before: its lines belong to a
   // statement, and a second statement is a second row of it.
-  const key = wanted === undefined ? sourceKeyOf(Format.of(declaration), reading, table) : none
+  const key = wanted === undefined ? sourceKeyOf(declarationFormat, reading, table) : none
   const everyKey = lineKeys(key, table, read)
   const keys = read.rows.flatMap((row, at) => (row.cells === undefined ? [] : [everyKey[at]]))
   const again =
     key.kind === 'NONE'
       ? undefined
-      : rereadingOf(db, declaration, file.name, key, staged, keys, read, everyKey, formats, readingFills(Format.of(declaration), reading))
+      : rereadingOf(db, declaration, file.name, key, staged, keys, read, everyKey, formats, readingFills(declarationFormat, reading))
 
   // A fixed value is the same on every row, so the first staged row answers for
   // the file — and a file with no rows has no link to dangle. The link to the
@@ -241,7 +242,7 @@ export function planReading(
     staged.map((_, at) => again?.matched[at]),
   ).map((each) => `${staged[each.row]?.id ?? ''}: ${each.message}`)
   const broken = staged.flatMap((row) =>
-    brokenConstraints(Format.of(declaration), row.cells).map((message) => `${row.id}: ${message}`),
+    brokenConstraints(declarationFormat, row.cells).map((message) => `${row.id}: ${message}`),
   )
 
   return {
@@ -253,7 +254,7 @@ export function planReading(
     read,
     lines: lineTally(table, reading, read),
     shown,
-    proof: tally(Format.of(declaration), staged, units),
+    proof: tally(declarationFormat, staged, units),
     failing: failingLines(declaration, staged, units),
     header: headerPlanOf(db, declaration, wanted, table, reading, staged, formats, units),
     units,
@@ -261,7 +262,7 @@ export function planReading(
     keys,
     key,
     again,
-    unkeyed: key.kind === 'NONE' && wanted === undefined ? unkeyedSentence(Format.of(declaration), reading) : undefined,
+    unkeyed: key.kind === 'NONE' && wanted === undefined ? unkeyedSentence(declarationFormat, reading) : undefined,
   }
 }
 
@@ -384,7 +385,7 @@ function withParentLinks(
   const found = keyed.map((each) => {
     const byKey = new Map<string, string>()
     for (const record of sourceRecords(db, each.target.name, each.source)) {
-      if (!byKey.has(record.key) && readRow(db, each.target, record.rowId) !== undefined) byKey.set(record.key, record.rowId)
+      if (!byKey.has(record.key) && readRow(db, each.target.declaration, record.rowId) !== undefined) byKey.set(record.key, record.rowId)
     }
     return { ...each, byKey }
   })
@@ -402,8 +403,8 @@ function withParentLinks(
             ...row,
             cells: undefined,
             problem:
-              `${value} is not a row of ${each.target.title} read from ${each.source}, so this item has no row to ` +
-              `belong to. Read the folder onto ${each.target.title} too — in the same call, or before.`,
+              `${value} is not a row of ${each.target.declaration.title} read from ${each.source}, so this item has no row to ` +
+              `belong to. Read the folder onto ${each.target.declaration.title} too — in the same call, or before.`,
           }
         }
         cells = { ...cells, [each.key]: id }
@@ -460,12 +461,12 @@ function headerPlanOf(
   const declaration = formats.get(header.format)
   if (declaration === undefined) return undefined
 
-  const raw = readHeader(Format.of(declaration), header, table, reading.dateOrder, units)
-  if (raw.cells === undefined) return { declaration, read: raw, dangling: [], verdicts: [] }
+  const raw = readHeader(declaration, header, table, reading.dateOrder, units)
+  if (raw.cells === undefined) return { declaration: declaration.declaration, read: raw, dangling: [], verdicts: [] }
 
   const asRead = resolveReadLinks(
     db,
-    declaration,
+    declaration.declaration,
     {
       format: header.format,
       headerRow: 0,
@@ -479,7 +480,7 @@ function headerPlanOf(
   const cells = asRead?.cells
   if (cells === undefined) {
     return {
-      declaration,
+      declaration: declaration.declaration,
       read: { ...raw, cells: undefined, problem: `The header row: ${asRead?.problem ?? 'a link names nothing.'}` },
       dangling: [],
       verdicts: [],
@@ -488,12 +489,12 @@ function headerPlanOf(
 
   const row = { id: 'header', cells }
   return {
-    declaration,
+    declaration: declaration.declaration,
     read: { ...raw, cells },
-    dangling: danglingLinks(db, declaration, cells, formats),
+    dangling: danglingLinks(db, declaration.declaration, cells, formats),
     verdicts: stagedHeaderVerdicts(
       db,
-      { declaration, row },
+      { declaration: declaration.declaration, row },
       { declaration: lines, link: header.link, rows: staged },
       formats,
       units,

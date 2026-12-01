@@ -69,12 +69,12 @@ describe('the sentence', () => {
 
 describe('the declaration', () => {
   it('is accepted against a month, and against a date by month or by day', () => {
-    expect(declarationProblems(Format.of(DAY), [PAYCHECK])).toEqual([])
+    expect(declarationProblems(Format.of(DAY), [Format.of(PAYCHECK)])).toEqual([])
     const byDay = format('work_day', [
       column('date', 'date'),
       column('paycheck', 'link', { target: 'paycheck', foundBy: { from: 'date', in: 'paid_on', grain: 'DAY' } }),
     ])
-    expect(declarationProblems(Format.of(byDay), [PAYCHECK])).toEqual([])
+    expect(declarationProblems(Format.of(byDay), [Format.of(PAYCHECK)])).toEqual([])
   })
 
   it('names what is wrong: no such date, not a date, a day on a month, an old language', () => {
@@ -88,7 +88,7 @@ describe('the declaration', () => {
           ]),
           ...extra,
         }),
-        [PAYCHECK],
+        [Format.of(PAYCHECK)],
       )
         .map((each) => each.message)
         .join(' ')

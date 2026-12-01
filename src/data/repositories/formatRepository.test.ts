@@ -147,7 +147,7 @@ describe('the ingredient format', () => {
     const db = await createDatabase()
     adoptFormat(db, PASTA, NOW)
 
-    expect(listFormats(db)[0]).toEqual(PASTA)
+    expect(listFormats(db)[0]?.declaration).toEqual(PASTA)
   })
 })
 
@@ -555,11 +555,11 @@ describe('identities in the document', () => {
     adoptFormat(db, PASTA, NOW)
 
     const [back] = listFormats(db)
-    expect(back?.identities).toEqual(PASTA.identities)
-    expect(back?.identities[0]?.expression).toBe(
+    expect(back?.declaration.identities).toEqual(PASTA.identities)
+    expect(back?.declaration.identities[0]?.expression).toBe(
       '4*protein_g + 4*(carbs_g - fiber_g) + 9*fat_g + 2*fiber_g = kcal',
     )
-    expect(back?.nothingMustHold).toBe(false)
+    expect(back?.declaration.nothingMustHold).toBe(false)
   })
 
   it('changes an identity without touching the table, because it compiles to no SQL', async () => {
@@ -581,7 +581,7 @@ describe('identities in the document', () => {
 
     adoptFormat(db, changed, NOW)
     expect(columnsOf(db, 'fmt_ingredient')).toEqual(before)
-    expect(listFormats(db)[0]?.identities[0]?.tolerance).toEqual({ kind: 'ABSOLUTE', amount: 5 })
+    expect(listFormats(db)[0]?.declaration.identities[0]?.tolerance).toEqual({ kind: 'ABSOLUTE', amount: 5 })
   })
 
   it('takes an identity away with the format it belonged to', async () => {
@@ -619,7 +619,7 @@ describe('row constraints in the document (M24 U7, D-259)', () => {
     expect(() => db.run("UPDATE fmt_thing SET track = 'NONE' WHERE id = 'a'")).toThrow(
       'track_ref is required only when',
     )
-    expect(listFormats(db)[0]?.constraints).toEqual([TRACKED])
+    expect(listFormats(db)[0]?.declaration.constraints).toEqual([TRACKED])
   })
 
   it('counts the rows a new one would break, and takes one away with its triggers', async () => {
@@ -640,7 +640,7 @@ describe('row constraints in the document (M24 U7, D-259)', () => {
       // The constraint's triggers, not the ones that mark a change (M47 U5).
       query(db, "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'fmt_thing' AND name LIKE '%check%'"),
     ).toEqual([])
-    expect(listFormats(db)[0]?.constraints).toBeUndefined()
+    expect(listFormats(db)[0]?.declaration.constraints).toBeUndefined()
   })
 
   it('keeps its triggers through a column rebuilt beside it', async () => {
@@ -663,7 +663,7 @@ describe('row constraints in the document (M24 U7, D-259)', () => {
     )
 
     const { db: back } = await openEncoded(encoded.value)
-    expect(listFormats(back)[0]?.constraints?.[0]?.note).toBe('a reference nothing reads is a lie')
+    expect(listFormats(back)[0]?.declaration.constraints?.[0]?.note).toBe('a reference nothing reads is a lie')
     expect(() => back.run("INSERT INTO fmt_thing (id, track) VALUES ('b', 'MANUAL')")).toThrow()
   })
 })
@@ -695,7 +695,7 @@ describe('one row per in the document (M25 E1, D-270)', () => {
       db.run("INSERT INTO fmt_thing (id, plan, bucket, mode) VALUES ('f', 'p', 'b3', 'REMAINDER')"),
     ).toThrow('UNIQUE')
     expect(observe(db, allocation([PER_BUCKET, ONE_REMAINDER]))?.checks).toHaveLength(2)
-    expect(listFormats(db)[0]?.constraints).toEqual([PER_BUCKET, ONE_REMAINDER])
+    expect(listFormats(db)[0]?.declaration.constraints).toEqual([PER_BUCKET, ONE_REMAINDER])
   })
 
   it('refuses a repeat at the write, against the table and the batch, naming the row', async () => {

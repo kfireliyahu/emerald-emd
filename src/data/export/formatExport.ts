@@ -105,10 +105,10 @@ export function filteredQuery(
   db: Database,
   declaration: FormatDeclaration,
   filter: RowFilter,
-  declarations: readonly FormatDeclaration[],
+  declarations: readonly Format[],
   on: string,
 ): RowQuery {
-  const query = filterQuery(db, declaration, filter, declarations, on)
+  const query = filterQuery(db, declaration, filter, declarations.map((each) => each.declaration), on)
   if (!query.ok) throw new ToolInputError(filterRefusalText('match', declaration, query.error))
   return query.value
 }
@@ -154,7 +154,7 @@ function linkedValues(
 }
 
 /** `--link`'s pairs held to the declaration: a link column, and a column of what it links to. */
-function checkedLinks(declaration: FormatDeclaration, formats: readonly FormatDeclaration[], chosen: Readonly<Record<string, string>>): void {
+function checkedLinks(declaration: FormatDeclaration, formats: readonly Format[], chosen: Readonly<Record<string, string>>): void {
   for (const [name, wanted] of Object.entries(chosen)) {
     const column = Format.of(declaration).column(name)
     if (column === undefined || (column.type !== 'link' && column.type !== 'links')) {
@@ -165,7 +165,7 @@ function checkedLinks(declaration: FormatDeclaration, formats: readonly FormatDe
       )
     }
     const target = formats.find((each) => each.name === column.target)
-    const shown = Format.of(target)?.column(wanted)
+    const shown = target?.column(wanted)
     if (target === undefined) throw new ToolInputError(`${name} links to ${column.target ?? 'a format'}, which this document no longer declares.`)
     if (shown === undefined) {
       throw new ToolInputError(`\`link\` asks ${name} as ${wanted}, which ${target.name} has not got. It has ${target.columns.map((each) => each.name).join(', ')}.`)
@@ -210,7 +210,7 @@ function shapeOf(
   const wantedComputed = (ask.columns ?? []).filter((name) => computed.includes(name))
   const figures = new Map<string, Map<string, ComputedValue>>()
   if (wantedComputed.length > 0) {
-    const index = indexOf(formats)
+    const index = indexOf(formats.map((each) => Format.of(each)))
     const units = listUnits(db)
     const derived = derivedOf(db, declaration, rows, index, units, on)
     const totals = declaration.aggregates.filter((each) => wantedComputed.includes(each.name))
@@ -277,7 +277,7 @@ function nestedOf(
   db: Database,
   parent: FormatDeclaration,
   parents: readonly StoredRow[],
-  formats: readonly FormatDeclaration[],
+  formats: readonly Format[],
   nest: NestAsk,
   ids: boolean,
   context: Required<ExportContext>,
@@ -287,7 +287,7 @@ function nestedOf(
   const resolved = context.resolve(name)
   if ('refusal' in resolved) throw new ToolInputError(resolved.refusal)
   const child = resolved.format.declaration
-  const via = linkBack(child, parent, formats, named)
+  const via = linkBack(child, parent, formats.map((each) => each.declaration), named)
   if (nest.columns?.includes(via) === true) {
     throw new ToolInputError(
       `\`nest\` asks ${child.name} for ${via}, its link back to ${parent.name}; it is left out of each row folded in, since the row it is folded into is that row.`,
@@ -305,7 +305,7 @@ function nestedOf(
   return {
     shape: {
       as: nest.as ?? child.name,
-      shape: shapeOf(db, child, rows, formats, { columns: nest.columns, ids, omit: via }, context.on),
+      shape: shapeOf(db, child, rows, formats.map((each) => each.declaration), { columns: nest.columns, ids, omit: via }, context.on),
       children: childrenByParent(via, rows),
     },
     rows: rows.length,
@@ -359,7 +359,7 @@ export function exportRows(db: Database, ask: ExportAsk, given: ExportContext): 
     const nests = (ask.nest ?? []).map((nest) => nestedOf(db, declaration, rows, formats, nest, ask.ids === true, context))
     const value = exportValue(
       {
-        ...shapeOf(db, declaration, rows, formats, { columns: ask.columns, link: chosen, ids: ask.ids }, context.on),
+        ...shapeOf(db, declaration, rows, formats.map((each) => each.declaration), { columns: ask.columns, link: chosen, ids: ask.ids }, context.on),
         nested: nests.map((each) => each.shape),
       },
       rows,

@@ -47,7 +47,7 @@ export function SavedExports({ bridge }: { readonly bridge: EmeraldExports }) {
     return worked.ok ? worked.value : []
   }, [db, revision])
   const files = useMemo(() => exportFiles(saved), [saved])
-  const formatTitle = useMemo(() => (db === undefined ? undefined : readFormat(db, EXPORT_FORMAT)?.title), [db, revision])
+  const formatTitle = useMemo(() => (db === undefined ? undefined : readFormat(db, EXPORT_FORMAT)?.declaration.title), [db, revision])
 
   const [states, setStates] = useState<ReadonlyMap<string, ExportFileState>>(new Map())
   const [busy, setBusy] = useState(false)

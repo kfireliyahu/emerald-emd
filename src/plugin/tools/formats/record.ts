@@ -6,7 +6,7 @@ import { inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import { companionKeyOf, type StoredValue } from '@/domain/format/row.ts'
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { FormatNamed } from '@/domain/format/named.ts'
-import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
+import { rowCountOf, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { stageFamily, type OfferedChildren } from '@/data/repositories/formatBatchRepository.ts'
 import { linksBack, NEST_ONE_LEVEL, parseNest, type NestAsk } from '@/domain/format/export.ts'
@@ -197,7 +197,7 @@ function childrenOf(
   parent: FormatDeclaration,
   nests: readonly WrittenNest[],
 ): Result<readonly (OfferedChildren & { readonly as: string })[], string> {
-  const listed = listFormats(document.db)
+  const listed = listDeclarations(document.db)
   const out: (OfferedChildren & { readonly as: string })[] = []
   for (const nest of nests) {
     const [name = '', named] = nest.format.split('.')

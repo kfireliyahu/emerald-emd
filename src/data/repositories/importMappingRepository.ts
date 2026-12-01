@@ -252,7 +252,7 @@ export function duplicateMapping(db: Database, id: string, now: number): SavedMa
 export function deleteMapping(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
     db.run('UPDATE fmt_statement SET mapping = NULL WHERE mapping = ?', [id])
-    deleteRows(db, declared(db, 'import_mapping'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'import_mapping'), [id], allDeclared(db).map((each) => each))
   })
 }
 

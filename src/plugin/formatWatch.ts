@@ -24,7 +24,7 @@ import { stat } from 'node:fs/promises'
 
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { labelColumn } from '@/domain/format/declaration.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts'
 
 import { openDocument, refusalText } from './document.ts'
@@ -63,7 +63,7 @@ export type RowMatch = ReadonlyMap<string, string>
 
 function rowsOf(declaration: FormatDeclaration, db: Parameters<typeof listRows>[0]): readonly WatchedRow[] {
   const stored = listRows(db, declaration)
-  const labels = linkLabels(db, stored, declaration, listFormats(db))
+  const labels = linkLabels(db, stored, declaration, listDeclarations(db))
   const naming = labelColumn(declaration)
   return stored.map((row) => {
     const cells: Record<string, string> = {}

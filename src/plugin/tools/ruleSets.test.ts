@@ -71,9 +71,9 @@ async function products(path: string): Promise<Record<string, Record<string, unk
   const db = await reopen(path)
   const formats = listFormats(db)
   const shelves = new Map(
-    listRows(db, formats.find((each) => each.name === 'shelf')!).map((row) => [row.id, row.cells['name']]),
+    listRows(db, formats.find((each) => each.name === 'shelf')!.declaration).map((row) => [row.id, row.cells['name']]),
   )
-  const rows = listRows(db, formats.find((each) => each.name === 'product')!)
+  const rows = listRows(db, formats.find((each) => each.name === 'product')!.declaration)
   db.close()
   return Object.fromEntries(
     rows.map((row) => [

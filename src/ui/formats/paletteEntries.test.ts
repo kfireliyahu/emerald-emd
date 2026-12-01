@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { searchDocumentTool } from '@/plugin/tools/searchDocument.ts'
@@ -102,7 +102,7 @@ async function notebook(): Promise<string> {
 
 async function opened(path: string) {
   const db = await reopen(path)
-  return { db, declarations: listFormats(db) }
+  return { db, declarations: listDeclarations(db) }
 }
 
 const ids = (groups: readonly PaletteEntryGroup[]): string[] =>

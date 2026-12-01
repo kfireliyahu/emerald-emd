@@ -247,7 +247,7 @@ export function recordHoldingReading(
 
 /** Remove one reading; its growth goes with it on the next sync. */
 export function deleteHoldingReading(db: Database, id: string, _now: number): void {
-  deleteRows(db, declared(db, 'holding_reading'), [id], allDeclared(db))
+  deleteRows(db, declared(db, 'holding_reading'), [id], allDeclared(db).map((each) => each))
 }
 
 // --- What a holding is worth (M30 F5; M36 U05) -------------------------------

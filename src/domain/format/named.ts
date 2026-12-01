@@ -7,15 +7,14 @@
  * checks after, against its own database.
  */
 
-import type { FormatDeclaration } from './declaration.ts'
-import { Format } from './format.ts'
+import type { Format } from './format.ts'
 
 /** The format, built here where it is read in (M67 U19, D-667), or the sentence refusing the name. */
 export type FormatNamed = { readonly format: Format } | { readonly refusal: string }
 
-export function formatNamed(declared: readonly FormatDeclaration[], name: string): FormatNamed {
-  const declaration = declared.find((one) => one.name === name)
-  if (declaration !== undefined) return { format: Format.of(declaration) }
+export function formatNamed(declared: readonly Format[], name: string): FormatNamed {
+  const format = declared.find((one) => one.name === name)
+  if (format !== undefined) return { format }
   return {
     refusal:
       declared.length === 0

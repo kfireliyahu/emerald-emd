@@ -306,12 +306,12 @@ function letGoOfOwnCash(db: Database, accountId: string): void {
   const cash = ownCash(db, accountId)
   if (cash === undefined) return
   if (cash.placeId !== undefined && isBarePlace(db, cash.placeId)) {
-    deleteRows(db, declared(db, 'holding'), [cash.id], allDeclared(db))
-    deleteRows(db, declared(db, 'holding_place'), [cash.placeId], allDeclared(db))
+    deleteRows(db, declared(db, 'holding'), [cash.id], allDeclared(db).map((each) => each))
+    deleteRows(db, declared(db, 'holding_place'), [cash.placeId], allDeclared(db).map((each) => each))
     return
   }
   if (cash.placeId === undefined && isUnusedHolding(db, cash.id)) {
-    deleteRows(db, declared(db, 'holding'), [cash.id], allDeclared(db))
+    deleteRows(db, declared(db, 'holding'), [cash.id], allDeclared(db).map((each) => each))
     return
   }
   let placeId = cash.placeId
@@ -510,7 +510,7 @@ export function deleteAccount(db: Database, id: string, _now: number): void {
   letGoOfOwnCash(db, id)
   // Through the engine, so a rule limited to this account refuses the delete
   // by name rather than being left limited to nothing.
-  deleteRows(db, declared(db, 'account'), [id], allDeclared(db))
+  deleteRows(db, declared(db, 'account'), [id], allDeclared(db).map((each) => each))
 }
 
 export class AccountMergeError extends Error {
@@ -603,7 +603,7 @@ export function mergeAccounts(db: Database, fromId: string, intoId: string, now:
     ).map((row) => ({ source: String(row['source']), target: String(row['target']) }))
     for (const twin of twins) repointTransaction(db, twin.source, twin.target)
     if (twins.length > 0) {
-      deleteRows(db, declared(db, 'transaction'), twins.map((twin) => twin.source), allDeclared(db))
+      deleteRows(db, declared(db, 'transaction'), twins.map((twin) => twin.source), allDeclared(db).map((each) => each))
     }
     db.run('UPDATE fmt_transaction SET account = ? WHERE account = ?', [intoId, fromId])
     // A reader that has only ever read into the source found it by its own name
@@ -654,7 +654,7 @@ export function mergeAccounts(db: Database, fromId: string, intoId: string, now:
     // otherwise (D-354, M30 F5). One own cash per account.
     if (ownCash(db, intoId) !== undefined) letGoOfOwnCash(db, fromId)
     else db.run('UPDATE fmt_holding SET account = ? WHERE account = ?', [intoId, fromId])
-    deleteRows(db, declared(db, 'account'), [fromId], allDeclared(db))
+    deleteRows(db, declared(db, 'account'), [fromId], allDeclared(db).map((each) => each))
   })
 }
 

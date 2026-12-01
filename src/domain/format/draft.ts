@@ -564,12 +564,13 @@ export function draftProblems(
   const neighbours = existing.filter((each) => each.name !== draft.revising)
   const declaration = declarationOf(draft)
   // A pack's format takes a person's own column and keeps the pack's (D-269).
+  const format = Format.of(declaration)
   const before = existing.find((each) => each.name === draft.revising)
   const owned = before === undefined ? undefined : declarationChangeRefusal(Format.of(before), declaration)
   const problems = [
-    ...declarationProblems(Format.of(declaration), neighbours, units),
+    ...declarationProblems(format, neighbours.map((each) => Format.of(each)), units),
     ...(owned === undefined ? [] : [{ columnIndex: undefined, about: 'COLUMNS' as const, message: owned }]),
-    ...(before === undefined ? [] : neighbourProblems(Format.of(declaration), before, neighbours, units)),
+    ...(before === undefined ? [] : neighbourProblems(format, before, neighbours, units)),
   ]
   return problems.map((problem) => {
     const columnKey =
@@ -620,12 +621,13 @@ function neighbourProblems(
   const rest = (other: FormatDeclaration): readonly FormatDeclaration[] =>
     neighbours.filter((each) => each.name !== other.name)
   return neighbours.flatMap((other) => {
+    const otherFormat = Format.of(other)
     const was = new Set(
-      declarationProblems(Format.of(other), [...rest(other), before], units).map(
+      declarationProblems(otherFormat, [...rest(other).map((each) => Format.of(each)), Format.of(before)], units).map(
         (each) => each.message,
       ),
     )
-    return declarationProblems(Format.of(other), [...rest(other), format.declaration], units)
+    return declarationProblems(otherFormat, [...rest(other).map((each) => Format.of(each)), format], units)
       .filter((each) => !was.has(each.message))
       .map((each) => ({
         columnIndex: undefined,

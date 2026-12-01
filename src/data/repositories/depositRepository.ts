@@ -160,7 +160,7 @@ export function deleteDeposit(db: Database, id: string, _now: number): void {
       : query(db, 'SELECT id FROM fmt_saving_deposit WHERE transfer_group_key = ?', [
           existing.transferGroupKey,
         ]).map((row) => String(row['id']))
-  deleteRows(db, declared(db, 'saving_deposit'), ids, allDeclared(db))
+  deleteRows(db, declared(db, 'saving_deposit'), ids, allDeclared(db).map((each) => each))
 }
 
 export interface NewTransfer {

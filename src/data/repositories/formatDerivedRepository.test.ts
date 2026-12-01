@@ -193,8 +193,8 @@ describe('a derived column', () => {
     const formats = indexOf(listFormats(db))
     const units = listUnits(db)
     const neighbours = [...formats.values()].filter((each) => each.name !== 'product')
-    const { compiled } = compileDerived(declaration, neighbours, units)
-    const select = derivedSelectSql(declaration, neighbours, false) ?? ''
+    const { compiled } = compileDerived(declaration.declaration, neighbours.map((each) => each.declaration), units)
+    const select = derivedSelectSql(declaration.declaration, neighbours.map((each) => each.declaration), false) ?? ''
     const sql = new Map(
       db.exec(select)[0]?.values.map((values) => {
         const names = db.exec(select)[0]?.columns ?? []
@@ -203,8 +203,8 @@ describe('a derived column', () => {
     )
 
     let compared = 0
-    for (const row of listRows(db, declaration)) {
-      const inputs = inputsWithAggregates(db, declaration, row, formats, units)
+    for (const row of listRows(db, declaration.declaration)) {
+      const inputs = inputsWithAggregates(db, declaration.declaration, row, formats, units)
       for (const each of compiled) {
         const fromTs = evaluateDerived(each, inputs, units)
         const cells = sql.get(row.id) ?? {}
@@ -239,7 +239,7 @@ describe('a derived column', () => {
     const declaration = readFormat(db, 'product')
     if (declaration === undefined) throw new Error('no product')
     const formats = indexOf(listFormats(db))
-    const values = derivedOf(db, declaration, listRows(db, declaration), formats, listUnits(db))
+    const values = derivedOf(db, declaration.declaration, listRows(db, declaration.declaration), formats, listUnits(db))
     const at = (row: string, name: string): unknown =>
       values.get(row)?.find((each) => each.compiled.declaration.name === name)?.value
 
@@ -302,7 +302,7 @@ describe('a derived column', () => {
     // Dropping a column no derived figure reads leaves the view standing.
     const before = readFormat(db, 'product')
     if (before === undefined) throw new Error('no product')
-    const plan = adoptFormat(db, { ...before, derived: [derived('double_qty', 'qty * 2')] }, NOW)
+    const plan = adoptFormat(db, { ...before.declaration, derived: [derived('double_qty', 'qty * 2')] }, NOW)
     expect(plan.refusals).toEqual([])
     expect(db.exec(`SELECT double_qty FROM "${view}" WHERE ${ROW_ID_COLUMN} = 'milk'`)[0]?.values).toEqual([[14]])
 
@@ -310,8 +310,8 @@ describe('a derived column', () => {
     // that links back to it included (M29 F1, D-336) — and the open rebuilds
     // the view.
     const text = (await openEncoded(await encoded(db, 'text'))).db
-    expect(readFormat(text, 'product')?.derived).toEqual([derived('double_qty', 'qty * 2')])
-    expect(readFormat(text, 'product')?.aggregates).toEqual(before.aggregates)
+    expect(readFormat(text, 'product')?.declaration.derived).toEqual([derived('double_qty', 'qty * 2')])
+    expect(readFormat(text, 'product')?.declaration.aggregates).toEqual(before.declaration.aggregates)
     reconcileFormats(text)
     expect(text.exec(`SELECT double_qty FROM "${view}" WHERE name = 'Milk'`)[0]?.values).toEqual([[14]])
 
@@ -428,8 +428,8 @@ describe('a span between two points', () => {
       const declaration = readFormat(db, name)
       if (declaration === undefined) throw new Error(`no ${name}`)
       const neighbours = [...formats.values()].filter((each) => each.name !== name)
-      const { compiled } = compileDerived(declaration, neighbours, units)
-      const select = derivedSelectSql(declaration, neighbours, false) ?? ''
+      const { compiled } = compileDerived(declaration.declaration, neighbours.map((each) => each.declaration), units)
+      const select = derivedSelectSql(declaration.declaration, neighbours.map((each) => each.declaration), false) ?? ''
       const result = db.exec(select)[0]
       const columns = result?.columns ?? []
       const sql = new Map(
@@ -438,8 +438,8 @@ describe('a span between two points', () => {
           Object.fromEntries(columns.map((column, index) => [column, values[index]])),
         ]),
       )
-      for (const row of listRows(db, declaration)) {
-        const inputs = inputsWithAggregates(db, declaration, row, formats, units)
+      for (const row of listRows(db, declaration.declaration)) {
+        const inputs = inputsWithAggregates(db, declaration.declaration, row, formats, units)
         for (const each of compiled) {
           const fromTs = evaluateDerived(each, inputs, units)
           const fromSql = sql.get(row.id)?.[each.declaration.name]
@@ -463,7 +463,7 @@ describe('a span between two points', () => {
     const shift = readFormat(db, 'shift')
     const person = readFormat(db, 'person')
     if (shift === undefined || person === undefined) throw new Error('no formats')
-    const values = derivedOf(db, shift, listRows(db, shift), formats, listUnits(db))
+    const values = derivedOf(db, shift.declaration, listRows(db, shift.declaration), formats, listUnits(db))
     const at = (row: string, name: string): unknown =>
       values.get(row)?.find((each) => each.compiled.declaration.name === name)?.value
 
@@ -483,7 +483,7 @@ describe('a span between two points', () => {
     expect(at('s4', 'hours')).toEqual({ kind: 'EMPTY', reason: 'end is empty here.' })
 
     // An aggregate folds the span on every line that names the person…
-    const people = derivedOf(db, person, listRows(db, person), formats, listUnits(db))
+    const people = derivedOf(db, person.declaration, listRows(db, person.declaration), formats, listUnits(db))
     const total = people.get('dana')?.[0]?.value
     expect(total).toMatchObject({ kind: 'NUMBER' })
     expect(total?.kind === 'NUMBER' ? total.value : NaN).toBeCloseTo(16.5 / 24, 12)
@@ -491,7 +491,7 @@ describe('a span between two points', () => {
     expect(people.get('avi')?.[0]?.value).toMatchObject({ kind: 'EMPTY' })
 
     // A rollup sums the worked-out hours by month and person.
-    const groups = runRollup(db, shift, 'monthly_hours', listFormats(db))?.groups ?? []
+    const groups = runRollup(db, shift.declaration, 'monthly_hours', listFormats(db))?.groups ?? []
     expect(groups[0]).toEqual({ period: '2026-10', by: 'dana', rows: 3, value: { kind: 'VALUE', figures: [{ value: 16.5 }] } })
     expect(groups[1]).toMatchObject({ period: '2026-11', by: 'avi', rows: 2, value: { kind: 'UNCHECKED' } })
   })
@@ -587,24 +587,24 @@ async function kitchen(): Promise<Database> {
 function workedOut(db: Database, name: string, key: string): Record<string, unknown> {
   const declaration = readFormat(db, name)
   if (declaration === undefined) throw new Error(`no ${name}`)
-  const rows = listRows(db, declaration)
-  const values = derivedOf(db, declaration, rows, indexOf(listFormats(db)), listUnits(db))
+  const rows = listRows(db, declaration.declaration)
+  const values = derivedOf(db, declaration.declaration, rows, indexOf(listFormats(db)), listUnits(db))
   const units = listUnits(db)
   const formats = indexOf(listFormats(db))
-  const view = (declaration.derived ?? []).length === 0
+  const view = (declaration.declaration.derived ?? []).length === 0
     ? undefined
     : db.exec(`SELECT * FROM "${derivedViewNameFor(declaration)}"`)[0]
   const columns = view?.columns ?? []
   return Object.fromEntries(
     rows.map((row) => {
-      const inputs = inputsWithAggregates(db, declaration, row, formats, units)
+      const inputs = inputsWithAggregates(db, declaration.declaration, row, formats, units)
       const sql = view?.values.find((values) => values[0] === row.id) ?? []
       return [
         String(row.cells[key]),
         {
           derived: (values.get(row.id) ?? []).map((each) => [each.compiled.declaration.name, each.value]),
-          aggregates: declaration.aggregates.map((each) => [each.name, inputs.numbers.get(each.name) ?? null]),
-          sql: (declaration.derived ?? []).map((each) => [each.name, sql[columns.indexOf(each.name)] ?? null]),
+          aggregates: declaration.declaration.aggregates.map((each) => [each.name, inputs.numbers.get(each.name) ?? null]),
+          sql: (declaration.declaration.derived ?? []).map((each) => [each.name, sql[columns.indexOf(each.name)] ?? null]),
         },
       ]
     }),
@@ -759,19 +759,19 @@ describe('a total of a worked-out column (M29 F7)', () => {
     const units = listUnits(db)
     const paycheck = readFormat(db, 'paycheck')
     if (paycheck === undefined) throw new Error('no paycheck')
-    const rows = new Map(listRows(db, paycheck).map((row) => [row.id, row]))
+    const rows = new Map(listRows(db, paycheck.declaration).map((row) => [row.id, row]))
     const of = (id: string): ReturnType<typeof inputsWithAggregates> => {
       const row = rows.get(id)
       if (row === undefined) throw new Error(`no ${id}`)
-      return inputsWithAggregates(db, paycheck, row, formats, units)
+      return inputsWithAggregates(db, paycheck.declaration, row, formats, units)
     }
     const total = (id: string): RowAggregate['value'] => {
       const row = rows.get(id)
       if (row === undefined) throw new Error(`no ${id}`)
-      return aggregatesOf(db, paycheck, row, formats, units)[0]?.value ?? { kind: 'UNCHECKED', reason: '' }
+      return aggregatesOf(db, paycheck.declaration, row, formats, units)[0]?.value ?? { kind: 'UNCHECKED', reason: '' }
     }
-    const proof = paycheck.identities[0]
-    const sum = paycheck.aggregates[0]
+    const proof = paycheck.declaration.identities[0]
+    const sum = paycheck.declaration.aggregates[0]
     if (proof === undefined || sum === undefined) throw new Error('no identity or total')
 
     // Rounded per row, as the rows display it — 2 × 283.31, not 566.61.
@@ -797,7 +797,7 @@ describe('a total of a worked-out column (M29 F7)', () => {
     const db = await payroll()
     const paycheck = readFormat(db, 'paycheck')
     if (paycheck === undefined) throw new Error('no paycheck')
-    const values = derivedOf(db, paycheck, listRows(db, paycheck), indexOf(listFormats(db)), listUnits(db))
+    const values = derivedOf(db, paycheck.declaration, listRows(db, paycheck.declaration), indexOf(listFormats(db)), listUnits(db))
     const at = (id: string): unknown => values.get(id)?.[0]?.value
     expect(at('oct')).toEqual({ kind: 'MONEY', minor: 0, currency: 'ILS' })
     expect(at('nov')).toEqual({ kind: 'MONEY', minor: -1, currency: 'ILS' })
@@ -910,17 +910,17 @@ describe('a latest or earliest total, worked out (M36 U05)', () => {
     const declaration = readFormat(db, 'thing')
     if (declaration === undefined) throw new Error('no thing')
     const neighbours = [...formats.values()].filter((each) => each.name !== 'thing')
-    const { compiled, problems } = compileDerived(declaration, neighbours, units)
+    const { compiled, problems } = compileDerived(declaration.declaration, neighbours.map((each) => each.declaration), units)
     expect(problems).toEqual([])
-    const select = derivedSelectSql(declaration, neighbours, false) ?? ''
+    const select = derivedSelectSql(declaration.declaration, neighbours.map((each) => each.declaration), false) ?? ''
     const result = db.exec(select)[0]
     const names = result?.columns ?? []
     const sql = new Map(
       result?.values.map((values) => [String(values[0]), Object.fromEntries(names.map((name, index) => [name, values[index]]))]) ?? [],
     )
     let compared = 0
-    for (const row of listRows(db, declaration)) {
-      const inputs = inputsWithAggregates(db, declaration, row, formats, units)
+    for (const row of listRows(db, declaration.declaration)) {
+      const inputs = inputsWithAggregates(db, declaration.declaration, row, formats, units)
       for (const each of compiled) {
         const fromTs = evaluateDerived(each, inputs, units)
         const fromSql = (sql.get(row.id) ?? {})[`${each.declaration.name}_minor`]

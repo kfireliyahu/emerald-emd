@@ -165,6 +165,7 @@ describe('notes as a table (M34 U7)', () => {
       aggregates: [],
       nothingMustHold: true,
     }
+    const INGREDIENTFormat = Format.of(INGREDIENT)
     const RECIPE: FormatDeclaration = {
       language: 5,
       name: 'recipe',
@@ -179,30 +180,31 @@ describe('notes as a table (M34 U7)', () => {
       aggregates: [],
       nothingMustHold: true,
     }
+    const RECIPEFormat = Format.of(RECIPE)
     const formats = new Map([
-      ['ingredient', INGREDIENT],
-      ['recipe', RECIPE],
+      ['ingredient', INGREDIENTFormat],
+      ['recipe', RECIPEFormat],
     ])
 
     const ingredients = notesTable(INGREDIENTS)
-    const reading = guessReading(Format.of(INGREDIENT), ingredients, formats)
+    const reading = guessReading(INGREDIENTFormat, ingredients, formats)
     expect(reading.headerRow).toBe(0)
     expect(reading.columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'kcal' },
       { index: 3, key: 'tags', separator: NOTE_LIST_SEPARATOR },
     ])
-    const read = readRows(Format.of(INGREDIENT), reading, ingredients)
+    const read = readRows(INGREDIENTFormat, reading, ingredients)
     expect(read.rows[0]?.cells?.['tags']).toEqual(['baking', 'staple'])
 
     const recipes = notesTable(RECIPES, noteIndex([...INGREDIENTS, ...RECIPES]))
-    expect(guessReading(Format.of(RECIPE), recipes, formats).columns).toEqual([
+    expect(guessReading(RECIPEFormat, recipes, formats).columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'main' },
       { index: 3, key: 'with', separator: NOTE_LIST_SEPARATOR },
     ])
     // Without the formats, no link can be judged fillable, so none is guessed.
-    expect(guessReading(Format.of(RECIPE), recipes).columns).toEqual([{ index: 0, key: 'name' }])
+    expect(guessReading(RECIPEFormat, recipes).columns).toEqual([{ index: 0, key: 'name' }])
   })
 
   it('hashes a folder the same whatever order its notes were listed in', () => {
@@ -266,9 +268,10 @@ describe('the small faults of a folder of notes (M38 U1)', () => {
       aggregates: [],
       nothingMustHold: true,
     }
-    const reading = guessReading(Format.of(MEAL), table)
+    const MEALFormat = Format.of(MEAL)
+    const reading = guessReading(MEALFormat, table)
     expect(reading.columns).toContainEqual({ index: 3, key: 'tags', separator: NOTE_LIST_SEPARATOR })
-    expect(readRows(Format.of(MEAL), reading, table).rows[0]?.cells?.['tags']).toEqual(['breakfast', 'quick'])
+    expect(readRows(MEALFormat, reading, table).rows[0]?.cells?.['tags']).toEqual(['breakfast', 'quick'])
   })
 })
 
@@ -324,26 +327,27 @@ describe("links in a note's body (M38 U2)", () => {
     title: 'Dish',
     columns: [column('name', 'text', { required: true, unique: true }), column('body', 'text'), ...links],
   })
-  const formats = (declaration: FormatDeclaration): ReadonlyMap<string, FormatDeclaration> =>
-    new Map([INGREDIENT, TOOL, declaration].map((each) => [each.name, each]))
+  const formats = (declaration: FormatDeclaration): ReadonlyMap<string, Format> =>
+    new Map([INGREDIENT, TOOL, declaration].map((each) => [each.name, Format.of(each)]))
   const table = notesTable([parseNote({ file: 'Crumble.md', text: 'Uses [[Flour]] and [[Whisk]].' })])
 
   it('guesses the one links column pointing where the links resolve, and leaves the body column to the body', () => {
     const DISH = dish(column('uses', 'links', { target: 'ingredient' }), column('needs', 'links', { target: 'tool' }))
-    const reading = guessReading(Format.of(DISH), table, formats(DISH), new Set(['ingredient']))
+    const DISHFormat = Format.of(DISH)
+    const reading = guessReading(DISHFormat, table, formats(DISH), new Set(['ingredient']))
     expect(reading.columns).toEqual([
       { index: 0, key: 'name' },
       { index: 2, key: 'uses', separator: NOTE_LIST_SEPARATOR },
       { index: 3, key: 'body' },
     ])
     // Two columns where the links go is a guess between them: none is made.
-    expect(guessReading(Format.of(DISH), table, formats(DISH), new Set(['ingredient', 'tool'])).columns.map((each) => each.key)).toEqual([
+    expect(guessReading(DISHFormat, table, formats(DISH), new Set(['ingredient', 'tool'])).columns.map((each) => each.key)).toEqual([
       'name',
       'body',
     ])
     // Nowhere found, nothing guessed; not told, only a format with one fillable links column.
-    expect(guessReading(Format.of(DISH), table, formats(DISH), new Set()).columns.some((each) => each.index === 2)).toBe(false)
-    expect(guessReading(Format.of(DISH), table, formats(DISH)).columns.some((each) => each.index === 2)).toBe(false)
+    expect(guessReading(DISHFormat, table, formats(DISH), new Set()).columns.some((each) => each.index === 2)).toBe(false)
+    expect(guessReading(DISHFormat, table, formats(DISH)).columns.some((each) => each.index === 2)).toBe(false)
     const ONE = dish(column('uses', 'links', { target: 'ingredient' }))
     expect(guessReading(Format.of(ONE), table, formats(ONE)).columns).toContainEqual({ index: 2, key: 'uses', separator: NOTE_LIST_SEPARATOR })
   })
@@ -441,17 +445,18 @@ describe('a note’s items (M38 U4)', () => {
       aggregates: [],
       nothingMustHold: true,
     }
+    const lineFormat = Format.of(line)
     const named = (name: string): FormatDeclaration => ({
       ...line,
       name,
       columns: [column('name', 'text', { required: true, unique: true })],
     })
     const all = new Map([
-      ['soup_line', line],
-      ['soup', named('soup')],
-      ['vegetable', named('vegetable')],
+      ['soup_line', lineFormat],
+      ['soup', Format.of(named('soup'))],
+      ['vegetable', Format.of(named('vegetable'))],
     ])
-    expect(guessReading(Format.of(line), table, all, undefined, 'soup').columns).toEqual([
+    expect(guessReading(lineFormat, table, all, undefined, 'soup').columns).toEqual([
       { index: 0, key: 'soup' },
       { index: 4, key: 'bought' },
       { index: 5, key: 'amount' },
@@ -460,7 +465,7 @@ describe('a note’s items (M38 U4)', () => {
       { index: 8, key: 'what' },
     ])
     // No parent named: the way back is the person's to map.
-    expect(guessReading(Format.of(line), table, all).columns.some((each) => each.index === 0)).toBe(false)
+    expect(guessReading(lineFormat, table, all).columns.some((each) => each.index === 0)).toBe(false)
   })
 })
 

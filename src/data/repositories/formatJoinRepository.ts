@@ -84,10 +84,10 @@ import { listRows, readRow, storedColumnsFor } from './formatRowRepository.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /** Every declaration in the document, by name — what a hop is resolved against. */
-export type FormatIndex = ReadonlyMap<string, FormatDeclaration>
+export type FormatIndex = ReadonlyMap<string, Format>
 
-export function indexOf(declarations: readonly FormatDeclaration[]): FormatIndex {
-  return new Map(declarations.map((each) => [each.name, each]))
+export function indexOf(formats: readonly Format[]): FormatIndex {
+  return new Map(formats.map((each) => [each.name, each]))
 }
 
 /**
@@ -143,7 +143,7 @@ export function inputsFor(
     }
     if (wanted.size === 0) continue
 
-    const reached = rowsByIdIn(db, target, [...wanted])
+    const reached = rowsByIdIn(db, target.declaration, [...wanted])
     for (const [index, row] of rows.entries()) {
       const id = row.cells[link.name]
       if (typeof id !== 'string') continue
@@ -221,7 +221,7 @@ export function foldAggregate(
   // `every course` gathers every row and names no link (M34 U4, D-397).
   const over = declaration.over.column
   if (over !== undefined) {
-    const link = Format.of(source).column(over)
+    const link = source.column(over)
     if (link === undefined || !isLinkType(link.type)) {
       return {
         kind: 'UNCHECKED',
@@ -231,11 +231,11 @@ export function foldAggregate(
   }
 
   if (isOrdered(declaration.kind) && declaration.by !== undefined) {
-    return foldLatest(db, declaration, declaration.kind, declaration.by, source, rowId, formats, units)
+    return foldLatest(db, declaration, declaration.kind, declaration.by, source.declaration, rowId, formats, units)
   }
 
-  const rows = over === undefined ? listRows(db, source) : listRows(db, source, { match: new Map([[over, rowId]]) })
-  return evaluateAggregate(declaration, gathered(db, declaration, source, rows, formats, units), units)
+  const rows = over === undefined ? listRows(db, source.declaration) : listRows(db, source.declaration, { match: new Map([[over, rowId]]) })
+  return evaluateAggregate(declaration, gathered(db, declaration, source.declaration, rows, formats, units), units)
 }
 
 /**
@@ -291,8 +291,8 @@ export function derivedFiguresOf(
   const figures = new Map<string, Record<string, unknown>>()
   if ((declaration.derived ?? []).length === 0 || rows.length === 0) return { compiled: [], figures }
   const neighbours = [...formats.values()].filter((each) => each.name !== declaration.name)
-  const { compiled, problems } = compileDerived(declaration, neighbours, units, today)
-  const select = derivedSelectSql(declaration, neighbours, false, today)
+  const { compiled, problems } = compileDerived(declaration, neighbours.map((each) => each.declaration), units, today)
+  const select = derivedSelectSql(declaration, neighbours.map((each) => each.declaration), false, today)
   if (select !== undefined && problems.length === 0) {
     const ids = rows.map((row) => row.id)
     for (let at = 0; at < ids.length; at += CHUNK) {
@@ -432,7 +432,7 @@ export function danglingLinks(
       if (format === declaration.name && pending.has(id)) return true
       if (elsewhere.get(format)?.has(id) === true) return true
       const target = formats.get(format)
-      return target !== undefined && readRow(db, target, id) !== undefined
+      return target !== undefined && readRow(db, target.declaration, id) !== undefined
     },
     (format) => {
       const target = formats.get(format)
@@ -443,9 +443,9 @@ export function danglingLinks(
     (format, name) => {
       const target = formats.get(format)
       if (target === undefined) return { holders: [], within: undefined }
-      const parent = parentOf(db, declaration, target, cells, formats)
+      const parent = parentOf(db, declaration, target.declaration, cells, formats)
       return {
-        holders: namesHeldBy(db, target, name, parent),
+        holders: namesHeldBy(db, target.declaration, name, parent),
         within: parent === undefined ? undefined : { column: parent.column, label: parent.label },
       }
     },
@@ -514,12 +514,12 @@ export function linksByName(
       // **Within its parent, when the target is one row per parent and name**
       // (M48 U1): the row's own link to that parent says which rows the name is
       // looked for among, and only those.
-      const parent = parentOf(db, declaration, target, resolved ?? cells, formats)
+      const parent = parentOf(db, declaration, target.declaration, resolved ?? cells, formats)
       // One value, resolved as an id, else a unique name, else left as it came.
       const resolve = (value: string): string => {
-        if ((self && pending.has(value)) || readRow(db, target, value) !== undefined) return value
-        if (parent !== undefined) return onlyHolder(namesHeldBy(db, target, value, parent)) ?? value
-        return (self ? batchNames.get(value) : undefined) ?? idNamed(db, target, value) ?? value
+        if ((self && pending.has(value)) || readRow(db, target.declaration, value) !== undefined) return value
+        if (parent !== undefined) return onlyHolder(namesHeldBy(db, target.declaration, value, parent)) ?? value
+        return (self ? batchNames.get(value) : undefined) ?? idNamed(db, target.declaration, value) ?? value
       }
       const value = cells[column.name]
       // **Each member of a list the same way** (M27 U2, D-300), so a list can
@@ -645,8 +645,8 @@ function resolveOnce(
         }
         const name = isList(written) ? (written[index] ?? member) : member
         const target = column.target === undefined ? undefined : formats.get(column.target)
-        const parent = target === undefined ? undefined : parentOf(db, declaration, target, cells, formats)
-        const holders = target === undefined ? [] : namesHeldBy(db, target, name, parent)
+        const parent = target === undefined ? undefined : parentOf(db, declaration, target.declaration, cells, formats)
+        const holders = target === undefined ? [] : namesHeldBy(db, target.declaration, name, parent)
         unlinked.push({
           key: column.name,
           name,
@@ -708,7 +708,7 @@ export function formatsNamed(
     const target = formats.get(name)
     const naming = target === undefined ? undefined : labelColumn(target)
     // A name within its parent is a name too (M48 U1), and the read says whether it found one.
-    if (target === undefined || naming === undefined || (naming.unique !== true && namingScope(target) === undefined)) continue
+    if (target === undefined || naming === undefined || (naming.unique !== true && namingScope(target.declaration) === undefined)) continue
     // In pages, so a vault's every link is a handful of queries, not one each.
     for (let from = 0; from < names.length && !found.has(name); from += 400) {
       const page = names.slice(from, from + 400)
@@ -745,7 +745,7 @@ function parentOf(
   const value = only === undefined ? undefined : cells[only.name]
   const parentFormat = formats.get(scope.target)
   if (typeof value !== 'string' || parentFormat === undefined) return undefined
-  const row = readRow(db, parentFormat, value)
+  const row = readRow(db, parentFormat.declaration, value)
   if (row === undefined) return undefined
   const naming = labelColumn(parentFormat)
   const label = naming === undefined ? undefined : row.cells[naming.name]
@@ -822,7 +822,7 @@ export function linksByColumns(
     const one = (by: Record<string, unknown>): Result<string, string> => {
       const match = new Map<string, StoredValue>()
       for (const [name, wanted] of Object.entries(by)) {
-        const named = Format.of(target).column(name)
+        const named = target.column(name)
         if (named === undefined) {
           return err(`${column.name} names its ${target.name} by ${name}, which ${target.name} has not got.`)
         }
@@ -831,7 +831,7 @@ export function linksByColumns(
         match.set(name, cell.value)
       }
       if (match.size === 0) return err(`${column.name} was given an empty object; name the row by its columns.`)
-      const found = listRows(db, target, { match, limit: 2 })
+      const found = listRows(db, target.declaration, { match, limit: 2 })
       const said = [...Object.entries(by)].map(([name, wanted]) => `${name} ${JSON.stringify(wanted)}`).join(', ')
       if (found.length === 1 && found[0] !== undefined) return ok(found[0].id)
       return err(
@@ -938,7 +938,7 @@ export function stagedHeaderVerdicts(
   // the evaluator the view is held to rather than from the view (M29 F7).
   const { compiled } = compileDerived(
     lines.declaration,
-    [...formats.values()].filter((each) => each.name !== lines.declaration.name),
+    [...formats.values()].filter((each) => each.name !== lines.declaration.name).map((each) => each.declaration),
     units,
   )
   const staged = inputsFor(db, lines.declaration, lines.rows, formats).map((each) =>

@@ -122,18 +122,18 @@ function connectMutation(args: ConnectArgs): Mutation<ConnectPlan> {
         foundBy,
       }
       const declared = listFormats(document.db)
-      const connected = connect(declared, request)
+      const connected = connect(declared.map((each) => each.declaration), request)
       if (!connected.ok) return nothing(connected.error)
       const revised = connected.value
       // Adding a link or a figure to a pack's format is a person's own column
       // (D-269), and the check says so rather than assuming it.
       for (const each of revised) {
         const was = declared.find((one) => one.name === each.name)
-        const owned = was === undefined ? undefined : declarationChangeRefusal(Format.of(was), each)
+        const owned = was === undefined ? undefined : declarationChangeRefusal(was, each)
         if (owned !== undefined) return nothing(owned)
       }
 
-      const merged = declared.map((each) => revised.find((one) => one.name === each.name) ?? each)
+      const merged = declared.map((each) => Format.of(revised.find((one) => one.name === each.name) ?? each.declaration))
       const units = listUnits(document.db)
       for (const declaration of revised) {
         const problems = declarationProblems(

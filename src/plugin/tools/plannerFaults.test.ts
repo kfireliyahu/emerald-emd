@@ -63,7 +63,7 @@ async function saved(
   const db = await createDatabase()
   for (const each of declarations) expect(adoptFormat(db, each, NOW).refusals).toEqual([])
   for (const [declaration, cells] of rows) {
-    const known = listFormats(db).find((each) => each.name === declaration.name) ?? declaration
+    const known = listFormats(db).find((each) => each.name === declaration.name)?.declaration ?? declaration
     insertRows(db, known, cells as never)
   }
   const dir = await tempDir('emerald-planner-')
@@ -75,7 +75,7 @@ async function saved(
 async function rowsOf(path: string, name: string): Promise<readonly { id: string; cells: Record<string, unknown> }[]> {
   const db = await reopen(path)
   const declaration = listFormats(db).find((each) => each.name === name)
-  const rows = declaration === undefined ? [] : listRows(db, declaration, { limit: 50 })
+  const rows = declaration === undefined ? [] : listRows(db, declaration.declaration, { limit: 50 })
   db.close()
   return rows as never
 }

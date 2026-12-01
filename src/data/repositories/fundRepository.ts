@@ -259,12 +259,12 @@ export function deleteFund(db: Database, id: string, _now: number): void {
       db,
       declared(db, 'reading_deposit'),
       ids('SELECT id FROM fmt_reading_deposit WHERE reading IN (SELECT id FROM fmt_holding_reading WHERE holding = ?)'),
-      formats,
+      formats.map((each) => each),
     )
-    deleteRows(db, declared(db, 'holding_reading'), ids('SELECT id FROM fmt_holding_reading WHERE holding = ?'), formats)
+    deleteRows(db, declared(db, 'holding_reading'), ids('SELECT id FROM fmt_holding_reading WHERE holding = ?'), formats.map((each) => each))
     unlinkDeductionTypes(db, 'linked_holding', id)
     unaimBuckets(db, 'target_holding', id)
-    deleteRows(db, declared(db, 'holding'), [id], formats)
+    deleteRows(db, declared(db, 'holding'), [id], formats.map((each) => each))
   })
 }
 
@@ -420,8 +420,8 @@ export function deleteSnapshot(db: Database, id: string, _now: number): void {
     const formats = allDeclared(db)
     // The deposit rows go with the reading that transcribed them. They are what
     // one report said, and a report nobody is keeping has nothing left to say.
-    deleteRows(db, declared(db, 'reading_deposit'), depositIdsOf(db, id), formats)
-    deleteRows(db, declared(db, 'holding_reading'), [id], formats)
+    deleteRows(db, declared(db, 'reading_deposit'), depositIdsOf(db, id), formats.map((each) => each))
+    deleteRows(db, declared(db, 'holding_reading'), [id], formats.map((each) => each))
   })
 }
 
@@ -559,7 +559,7 @@ export function replaceSnapshotDeposits(
 
   const deposits = declared(db, 'reading_deposit')
   inTransaction(db, () => {
-    deleteRows(db, deposits, depositIdsOf(db, snapshotId), allDeclared(db))
+    deleteRows(db, deposits, depositIdsOf(db, snapshotId), allDeclared(db).map((each) => each))
     insertRows(db, deposits, cells)
   })
 }

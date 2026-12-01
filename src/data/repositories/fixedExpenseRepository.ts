@@ -229,7 +229,7 @@ export function deleteFixedExpense(db: Database, id: string, _now: number): void
   // What plans said about it goes first, or the delete would be refused for a
   // link nobody can see (D-319).
   removeExpenseRoles(db, id)
-  deleteRows(db, declared(db, 'fixed_expense'), [id], allDeclared(db))
+  deleteRows(db, declared(db, 'fixed_expense'), [id], allDeclared(db).map((each) => each))
 }
 
 /**

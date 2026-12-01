@@ -41,7 +41,7 @@ function judged(
   const after: FormatDeclaration = { ...before, language: DECLARATION_LANGUAGE, rollups }
   const problems = declarationProblems(
     Format.of(after),
-    declarations.filter((each) => each.name !== before.name),
+    declarations.filter((each) => each.name !== before.name).map((each) => Format.of(each)),
     listUnits(db),
   )
   if (problems.length > 0) return err(problems.map((each) => each.message).join(' '))

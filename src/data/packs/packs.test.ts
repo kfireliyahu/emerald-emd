@@ -197,7 +197,7 @@ describe('keeping a pack (M38 U7, D-405)', () => {
     expect(keepPack(db, pack('development'), NOW).ok).toBe(true)
     const kept = readFormat(db, 'inbox')
     expect(kept?.columns.map((each) => each.name)).toContain('about')
-    expect(kept?.language).toBe(23)
+    expect(kept?.declaration.language).toBe(23)
     // With the line the pack's start view gives it, and the document's own view otherwise as it was.
     expect(viewSettings(db, 'inbox', 'start').get('about')).toBe('line')
   })
@@ -232,7 +232,7 @@ describe('keeping a pack (M38 U7, D-405)', () => {
     const names = unit.columns.map((each) => each.name)
     expect(names).toContain('taken_by')
     expect(names).not.toContain('claimed_by')
-    expect(listRows(fresh, unit).map((row) => row.cells['taken_by'])).toEqual(['the driver'])
+    expect(listRows(fresh, unit.declaration).map((row) => row.cells['taken_by'])).toEqual(['the driver'])
     const again = planKeep(fresh, pack('development'))
     if (!again.ok) throw new Error(again.error)
     expect(upToDate(again.value)).toBe(true)
@@ -292,7 +292,7 @@ describe('the exports pack (M63 U3, D-601)', () => {
     expect(keepPack(db, exports, NOW).ok).toBe(true)
     const declaration = readFormat(db, 'export')
     if (declaration === undefined) throw new Error('export is not declared')
-    insertRows(db, declaration, [
+    insertRows(db, declaration.declaration, [
       {
         file: 'site/cards.json',
         format: 'card',

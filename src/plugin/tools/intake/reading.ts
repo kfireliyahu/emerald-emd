@@ -239,10 +239,11 @@ export function resolveReading(
 ): Resolved {
   // A body's links are guessed onto the `links` column pointing where they
   // resolve (M38 U2): rows the document holds, or notes another file writes.
+  const declarationFormat = Format.of(declaration)
   const mentioned = proseLinkNames(loaded.table)
   const into = mentioned.length === 0 ? undefined : formatsNamed(document.db, declaration, mentioned, formats, alongside)
   // A folder's items go back to the format its notes are read onto (M38 U4).
-  const guess = guessReading(Format.of(declaration), loaded.table, formats, into, parent ?? parentInDocument(document, declaration, loaded))
+  const guess = guessReading(declarationFormat, loaded.table, formats, into, parent ?? parentInDocument(document, declaration, loaded))
   const headerRow = optionalNumber(args, 'header_row')
   const columns = columnsFrom(args, declaration)
   const fixed = fixedFrom(args, declaration)
@@ -252,7 +253,7 @@ export function resolveReading(
 
   // Every reader the format has, the one that fits taken — the same
   // `fitReader` the bulk reading screen picks with (M26 U5).
-  const fit = fitReader(Format.of(declaration), listReaders(document.db, declaration.name), loaded.table, formats)
+  const fit = fitReader(declarationFormat, listReaders(document.db, declaration.name), loaded.table, formats)
   const exact = fit.kind === 'FITS' ? fit : undefined
 
   // `columns` is applied over the mapping the caller was shown — the reading

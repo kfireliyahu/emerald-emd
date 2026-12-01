@@ -59,7 +59,7 @@ export const formatProblemsTool: PluginTool = {
       const formats = indexOf(declared)
       return paragraphs(
         auditText(
-          chosen.map((declaration) => auditFormat(document.db, declaration, formats)),
+          chosen.map((declaration) => auditFormat(document.db, declaration.declaration, formats)),
           false,
         ),
         'A rule only somebody knows — a project done while its tasks are not started — is not ' +

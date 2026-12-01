@@ -127,7 +127,7 @@ describe('one hop through a link', () => {
     const lines = formats.get('recipe_line')
     if (lines === undefined) throw new Error('recipe_line')
 
-    const inputs = inputsFor(db, lines, listRows(db, lines), formats)
+    const inputs = inputsFor(db, lines.declaration, listRows(db, lines.declaration), formats)
     expect(inputs).toHaveLength(2)
     // **Sorted rather than indexed.** `listRows` orders by the row id, which is
     // generated and not counted, so "the first line" is not a thing a test may
@@ -141,7 +141,7 @@ describe('one hop through a link', () => {
     const lines = formats.get('recipe_line')
     if (lines === undefined) throw new Error('recipe_line')
 
-    const inputs = inputsFor(db, lines, listRows(db, lines), formats)
+    const inputs = inputsFor(db, lines.declaration, listRows(db, lines.declaration), formats)
     const pastaLine = inputs.find((each) => each.numbers.get('ingredient.kcal') === 352)
     expect(pastaLine?.units?.get('ingredient.pack')).toBe('kg')
     // The pasta pack is 0.5 kg, and the identity asks for it in grams.
@@ -158,8 +158,8 @@ describe('one hop through a link', () => {
     const recipeLine = formats.get('recipe_line')
     if (lines === undefined || recipeLine === undefined) throw new Error('recipe_line')
 
-    const rows = listRows(db, lines)
-    const inputs = inputsFor(db, recipeLine, rows, formats)
+    const rows = listRows(db, lines.declaration)
+    const inputs = inputsFor(db, recipeLine.declaration, rows, formats)
     expect(inputs.every((each) => each.numbers.has('ingredient.kcal'))).toBe(true)
   })
 })
@@ -170,10 +170,10 @@ describe('an aggregate across one', () => {
     const { db, recipeId, formats } = await kitchen()
     const recipe = formats.get('recipe')
     if (recipe === undefined) throw new Error('recipe')
-    const row = listRows(db, recipe)[0]
+    const row = listRows(db, recipe.declaration)[0]
     if (row === undefined) throw new Error('row')
 
-    const folded = aggregatesOf(db, recipe, row, formats)
+    const folded = aggregatesOf(db, recipe.declaration, row, formats)
     const total = folded.find((each) => each.aggregate.name === 'total_kcal')?.value
     expect(total?.kind).toBe('VALUE')
     if (total?.kind !== 'VALUE') return
@@ -186,9 +186,9 @@ describe('an aggregate across one', () => {
     const { db, formats } = await kitchen()
     const recipe = formats.get('recipe')
     if (recipe === undefined) throw new Error('recipe')
-    const row = listRows(db, recipe)[0]
+    const row = listRows(db, recipe.declaration)[0]
     if (row === undefined) throw new Error('row')
-    const lines = aggregatesOf(db, recipe, row, formats).find(
+    const lines = aggregatesOf(db, recipe.declaration, row, formats).find(
       (each) => each.aggregate.name === 'lines',
     )
     expect(lines?.value).toMatchObject({ value: 2 })
@@ -203,12 +203,12 @@ describe('an aggregate across one', () => {
     const { db, formats } = await kitchen()
     const recipe = formats.get('recipe')
     if (recipe === undefined) throw new Error('recipe')
-    const row = listRows(db, recipe)[0]
+    const row = listRows(db, recipe.declaration)[0]
     if (row === undefined) throw new Error('row')
 
-    const inputs = inputsWithAggregates(db, recipe, row, formats)
+    const inputs = inputsWithAggregates(db, recipe.declaration, row, formats)
     expect(inputs.numbers.get('total_kcal')).toBeDefined()
-    const verdict = evaluateIdentity(recipe.identities[0] ?? never(), inputs)
+    const verdict = evaluateIdentity(recipe.declaration.identities[0] ?? never(), inputs)
     expect(verdict.kind).toBe('PROVED')
   })
 
@@ -216,10 +216,10 @@ describe('an aggregate across one', () => {
     const { db, formats } = await kitchen()
     const recipe = formats.get('recipe')
     if (recipe === undefined) throw new Error('recipe')
-    const row = listRows(db, recipe)[0]
+    const row = listRows(db, recipe.declaration)[0]
     if (row === undefined) throw new Error('row')
 
-    const wrong = { ...recipe, identities: [identity('per_serving', 'total_kcal / servings = 300')] }
+    const wrong = { ...recipe.declaration, identities: [identity('per_serving', 'total_kcal / servings = 300')] }
     const inputs = inputsWithAggregates(db, wrong, row, formats)
     expect(evaluateIdentity(wrong.identities[0] ?? never(), inputs).kind).toBe('FAILED')
   })
@@ -228,15 +228,15 @@ describe('an aggregate across one', () => {
     const { db, formats } = await kitchen()
     const recipe = formats.get('recipe')
     if (recipe === undefined) throw new Error('recipe')
-    const [empty] = insertRows(db, recipe, [
+    const [empty] = insertRows(db, recipe.declaration, [
       { name: 'Nothing yet', servings: 2, printed_per_serving: 300 },
     ])
-    const row = listRows(db, recipe).find((each) => each.id === empty)
+    const row = listRows(db, recipe.declaration).find((each) => each.id === empty)
     if (row === undefined) throw new Error('row')
 
-    const inputs = inputsWithAggregates(db, recipe, row, indexOf(listFormats(db)))
+    const inputs = inputsWithAggregates(db, recipe.declaration, row, indexOf(listFormats(db)))
     expect(inputs.numbers.get('total_kcal')).toBe(0)
-    expect(evaluateIdentity(recipe.identities[0] ?? never(), inputs)).toEqual({
+    expect(evaluateIdentity(recipe.declaration.identities[0] ?? never(), inputs)).toEqual({
       kind: 'UNCHECKED',
       reason: 'No row of recipe_line points at this one, so total_kcal adds up nothing yet and there is nothing to prove.',
     })
@@ -254,20 +254,20 @@ describe('an aggregate across one', () => {
     const lines = formats.get('recipe_line')
     if (recipe === undefined || lines === undefined) throw new Error('formats')
 
-    const [ingredientId] = listRows(db, formats.get('ingredient') ?? never()).map((each) => each.id)
-    insertRows(db, lines, [{ recipe: recipeId, ingredient: ingredientId ?? '', amount_g: null }])
+    const [ingredientId] = listRows(db, (formats.get('ingredient') ?? never()).declaration).map((each) => each.id)
+    insertRows(db, lines.declaration, [{ recipe: recipeId, ingredient: ingredientId ?? '', amount_g: null }])
 
-    const row = listRows(db, recipe)[0]
+    const row = listRows(db, recipe.declaration)[0]
     if (row === undefined) throw new Error('row')
-    const total = aggregatesOf(db, recipe, row, formats).find(
+    const total = aggregatesOf(db, recipe.declaration, row, formats).find(
       (each) => each.aggregate.name === 'total_kcal',
     )?.value
     expect(total?.kind).toBe('UNCHECKED')
     expect(total?.kind === 'UNCHECKED' && total.reason).toContain('amount_g')
 
-    const inputs = inputsWithAggregates(db, recipe, row, formats)
+    const inputs = inputsWithAggregates(db, recipe.declaration, row, formats)
     expect(inputs.numbers.has('total_kcal')).toBe(false)
-    expect(evaluateIdentity(recipe.identities[0] ?? never(), inputs).kind).toBe('UNCHECKED')
+    expect(evaluateIdentity(recipe.declaration.identities[0] ?? never(), inputs).kind).toBe('UNCHECKED')
   })
 })
 
@@ -384,8 +384,8 @@ describe('a total over lines that are not in one unit', () => {
     const { db, formats } = await measuredKitchen()
     const line = formats.get('recipe_line')
     if (line === undefined) throw never()
-    const rows = listRows(db, line, { limit: 10 })
-    const inputs = inputsFor(db, line, rows, formats)
+    const rows = listRows(db, line.declaration, { limit: 10 })
+    const inputs = inputsFor(db, line.declaration, rows, formats)
 
     // Sorted, because what is asserted is that each row carried its own unit
     // rather than the column's, not what order the table hands them back in.
@@ -496,45 +496,45 @@ describe('an aggregate over only the rows that match (U8)', () => {
 
   function slipOf(db: Database, formats: ReturnType<typeof indexOf>) {
     const paycheck = formats.get('paycheck') ?? never()
-    return { paycheck, row: listRows(db, paycheck)[0] ?? never() }
+    return { paycheck, row: listRows(db, paycheck.declaration)[0] ?? never() }
   }
 
   it('folds only the lines that reduce net, and the net proves', async () => {
     const { db, formats } = await payslip()
     const { paycheck, row } = slipOf(db, formats)
 
-    const folded = aggregatesOf(db, paycheck, row, formats)
+    const folded = aggregatesOf(db, paycheck.declaration, row, formats)
     expect(folded.map((each) => each.value)).toEqual([
       { kind: 'VALUE', value: 460_000, unit: undefined, rows: 3, currency: 'ILS' },
       { kind: 'VALUE', value: 3, unit: undefined, rows: 3 },
     ])
-    const inputs = inputsWithAggregates(db, paycheck, row, formats)
-    expect(evaluateIdentity(paycheck.identities[0] ?? never(), inputs).kind).toBe('PROVED')
+    const inputs = inputsWithAggregates(db, paycheck.declaration, row, formats)
+    expect(evaluateIdentity(paycheck.declaration.identities[0] ?? never(), inputs).kind).toBe('PROVED')
   })
 
   it('is the difference between a proved net and a failed one', async () => {
     const { db, formats } = await payslip(null)
     const { paycheck, row } = slipOf(db, formats)
-    const inputs = inputsWithAggregates(db, paycheck, row, formats)
+    const inputs = inputsWithAggregates(db, paycheck.declaration, row, formats)
     expect(inputs.numbers.get('deducted')).toBe(590_000)
-    expect(evaluateIdentity(paycheck.identities[0] ?? never(), inputs).kind).toBe('FAILED')
+    expect(evaluateIdentity(paycheck.declaration.identities[0] ?? never(), inputs).kind).toBe('FAILED')
   })
 
   it('will not fold a line with no type, because nobody can say whether it reduces net', async () => {
     const { db, formats } = await payslip(REDUCING, true)
     const { paycheck, row } = slipOf(db, formats)
-    const [deducted] = aggregatesOf(db, paycheck, row, formats)
+    const [deducted] = aggregatesOf(db, paycheck.declaration, row, formats)
     expect(deducted?.value.kind).toBe('UNCHECKED')
     expect(deducted?.value).toMatchObject({
       reason: expect.stringContaining('has nothing in deduction_type.reduces_net') as unknown,
     })
-    const inputs = inputsWithAggregates(db, paycheck, row, formats)
-    expect(evaluateIdentity(paycheck.identities[0] ?? never(), inputs).kind).toBe('UNCHECKED')
+    const inputs = inputsWithAggregates(db, paycheck.declaration, row, formats)
+    expect(evaluateIdentity(paycheck.declaration.identities[0] ?? never(), inputs).kind).toBe('UNCHECKED')
   })
 
   it('keeps the filter through the document', async () => {
     const { formats } = await payslip()
-    expect(formats.get('paycheck')?.aggregates.map((each) => each.where)).toEqual([
+    expect(formats.get('paycheck')?.declaration.aggregates.map((each) => each.where)).toEqual([
       REDUCING,
       REDUCING,
     ])
@@ -600,7 +600,7 @@ describe('the latest by an order (M25 E3)', () => {
       { fund: other ?? never(), as_of: '2027-01-01', total_balance_minor: 1, total_balance_currency: 'ILS', source: 'REPORT' },
     ])
     const formats = indexOf(listFormats(db))
-    return { db, formats, fund: formats.get('fund') ?? never() }
+    return { db, formats, fund: (formats.get('fund') ?? never()).declaration }
   }
 
   function balanceOf(db: Database, fund: FormatDeclaration, formats: ReturnType<typeof indexOf>) {

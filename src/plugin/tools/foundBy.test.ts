@@ -81,9 +81,9 @@ async function slipOf(path: string): Promise<Map<string, string>> {
   const day = formats.find((each) => each.name === 'work_day')
   const slip = formats.find((each) => each.name === 'paycheck')
   if (day === undefined || slip === undefined) throw new Error('formats missing')
-  const labels = new Map(listRows(db, slip).map((row) => [row.id, String(row.cells['label'])]))
+  const labels = new Map(listRows(db, slip.declaration).map((row) => [row.id, String(row.cells['label'])]))
   const found = new Map(
-    listRows(db, day).map((row) => [String(row.cells['date']), labels.get(String(row.cells['paycheck'])) ?? '']),
+    listRows(db, day.declaration).map((row) => [String(row.cells['date']), labels.get(String(row.cells['paycheck'])) ?? '']),
   )
   db.close()
   return found
@@ -99,7 +99,7 @@ describe('a link found by a date', () => {
       in: 'period',
       grain: 'MONTH',
     })
-    expect(day?.language).toBe(DECLARATION_LANGUAGE)
+    expect(day?.declaration.language).toBe(DECLARATION_LANGUAGE)
     db.close()
   })
 
@@ -200,7 +200,7 @@ describe('a link found by a date', () => {
     const day = listFormats(db).find((each) => each.name === 'work_day')
     if (day === undefined) throw new Error('work_day missing')
     // The screen's paste and Add go through the same batch.
-    const batch = stageRows(db, day, [{ date: '2026-09-02' }])
+    const batch = stageRows(db, day.declaration, [{ date: '2026-09-02' }])
     expect(batch.refusals).toEqual([])
     const september = listRows(db, PAYCHECK).find((row) => row.cells['label'] === 'September')?.id
     expect(batch.accepted[0]?.cells['slip']).toBe(september)
@@ -289,7 +289,7 @@ describe('a found-by rule applied to the rows already there', () => {
     const db = await reopen(path)
     const day = listFormats(db).find((each) => each.name === 'work_day')
     if (day === undefined) throw new Error('work_day missing')
-    const plan = planFoundLink(db, day, 'paycheck')
+    const plan = planFoundLink(db, day.declaration, 'paycheck')
     if (typeof plan === 'string') throw new Error(plan)
     expect(plan.rows).toBe(6)
     expect(plan.empty).toBe(5)
@@ -298,9 +298,9 @@ describe('a found-by rule applied to the rows already there', () => {
     const many = plan.unplaced.find((each) => each.kind === 'MANY')
     expect(many?.kind === 'MANY' ? many.names : []).toEqual(['November', 'November bonus'])
     // Nothing written by asking.
-    expect(listRows(db, day).filter((row) => row.cells['paycheck'] !== null).length).toBe(1)
-    applyFoundLink(db, day, 'paycheck')
-    expect(listRows(db, day).filter((row) => row.cells['paycheck'] !== null).length).toBe(4)
+    expect(listRows(db, day.declaration).filter((row) => row.cells['paycheck'] !== null).length).toBe(1)
+    applyFoundLink(db, day.declaration, 'paycheck')
+    expect(listRows(db, day.declaration).filter((row) => row.cells['paycheck'] !== null).length).toBe(4)
     db.close()
   })
 })

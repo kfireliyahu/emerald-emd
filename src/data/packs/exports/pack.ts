@@ -58,7 +58,7 @@ export function documentHasExports(db: Database): boolean {
   const held = readFormat(db, EXPORT_FORMAT)
   const formats = exportsFormats()
   const declaration = formats.ok ? formats.value[0]?.declaration : undefined
-  return held !== undefined && declaration !== undefined && fitOf(held, declaration).clashes.length === 0
+  return held !== undefined && declaration !== undefined && fitOf(held.declaration, declaration).clashes.length === 0
 }
 
 /** Keep it in a document: declare `export`, or complete the one it holds. Idempotent. */

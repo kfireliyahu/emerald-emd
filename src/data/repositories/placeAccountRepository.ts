@@ -35,7 +35,7 @@ export function deleteHoldingPlace(db: Database, id: string, now: number): void 
 
   inTransaction(db, () => {
     for (const holding of holdings) removeHolding(db, holding.id, now)
-    deleteRows(db, declared(db, 'holding_place'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'holding_place'), [id], allDeclared(db).map((each) => each))
   })
 }
 
@@ -125,7 +125,7 @@ export function setPlaceAccount(
       // for it, if that is where it was, goes (M30 F2).
       const bare = own.placeId !== undefined && isBarePlace(db, own.placeId) ? own.placeId : undefined
       updateRow(db, holdings, own.id, { holding_place: placeId })
-      if (bare !== undefined) deleteRows(db, declared(db, 'holding_place'), [bare], allDeclared(db))
+      if (bare !== undefined) deleteRows(db, declared(db, 'holding_place'), [bare], allDeclared(db).map((each) => each))
       return own.id
     }
     created = true

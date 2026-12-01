@@ -44,7 +44,7 @@ export interface DeclaredInstall {
 export function installDeclared(db: Database, now: number, pack: DeclaredPack): Result<DeclaredInstall, string> {
   const heldOf = (name: string) => {
     const held = readFormat(db, name)
-    return held === undefined ? undefined : followingRenames(held, pack.renames)
+    return held === undefined ? undefined : followingRenames(held.declaration, pack.renames)
   }
   const clashes = pack.formats.flatMap(({ declaration }) => {
     const held = heldOf(declaration.name)

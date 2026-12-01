@@ -16,10 +16,11 @@ import { drawnValue, type ChartKind } from '@/ui/charts/chart.ts'
 import { rollupSentence, rollupWords } from '@/ui/formats/dashboard.ts'
 import { rollupChart } from '@/ui/formats/rollupChart.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { changeRollup, rollupDeleted } from '@/ui/formats/rollupInPlace.ts'
 import { today } from '@/ui/today.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A rollup, as a view on its format's page** (M25 E2, D-271) — the screen's
@@ -53,7 +54,7 @@ export function RollupView({
 }) {
   const t = useT()
   const result = useMemo(
-    () => runRollup(db, declaration, name, formats, { today: toISODate(today()) }),
+    () => runRollup(db, declaration, name, formats.map((each) => Format.of(each)), { today: toISODate(today()) }),
     // `revision` is what says the rows moved underneath.
     [db, declaration, name, formats, revision],
   )
@@ -224,7 +225,7 @@ function DeleteChart({ format, name, said }: { format: string; name: string; sai
           onClick={() => {
             try {
               mutate((db) => {
-                const judged = rollupDeleted(db, listFormats(db), format, name)
+                const judged = rollupDeleted(db, listDeclarations(db), format, name)
                 if (!judged.ok) throw new Error(judged.error)
                 changeRollup(db, judged.value)
               })

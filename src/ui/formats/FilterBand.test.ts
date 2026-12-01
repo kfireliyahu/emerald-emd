@@ -5,7 +5,7 @@ import type { Database } from 'sql.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { filterQuery } from '@/data/repositories/formatFilterRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
 
@@ -46,13 +46,13 @@ describe('holding a column to a value on the format screen (M44 U7)', () => {
   afterAll(() => db.close())
 
   const format = (name: string) => {
-    const found = listFormats(db).find((each) => each.name === name)
+    const found = listDeclarations(db).find((each) => each.name === name)
     if (found === undefined) throw new Error(`docs/memory.emd declares ${name}`)
     return found
   }
 
   it('offers an enum its members, and a link the names of the rows it holds — names the filter resolves', () => {
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const unit = format('unit')
     const state = unit.columns.find((each) => each.name === 'state')
     const milestone = unit.columns.find((each) => each.name === 'milestone')
@@ -71,7 +71,7 @@ describe('holding a column to a value on the format screen (M44 U7)', () => {
   })
 
   it('reads the address the screen writes into the rows format_rows returns', () => {
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const finding = format('finding')
     const filter = addressFilter('?action=maintainer&state=open')
     const read = filterQuery(db, finding, filter, declarations)

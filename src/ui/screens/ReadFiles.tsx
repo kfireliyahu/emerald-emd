@@ -31,7 +31,7 @@ import {
   type Intake,
 } from '@/data/repositories/formatIntakeRepository.ts'
 import { formatsNamed, indexOf, type FormatIndex } from '@/data/repositories/formatJoinRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations, listFormats } from '@/data/repositories/formatRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { verdictSentence } from '@/domain/format/identity.ts'
 import { keySentence } from '@/domain/format/reread.ts'
@@ -190,7 +190,7 @@ export function ReadFiles() {
 
   const context = useMemo(() => {
     if (db === undefined || name === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const declaration = declarations.find((each) => each.name === name)
     if (declaration === undefined) return { declaration: undefined }
     // Every format a file may be read onto — a pack's own is the pack's (D-269).
@@ -199,7 +199,7 @@ export function ReadFiles() {
       declaration,
       declarations,
       writable,
-      formats: indexOf(declarations),
+      formats: indexOf(declarations.map((each) => Format.of(each))),
       readers: listReaders(db, declaration.name),
       readersOf: new Map(writable.map((each) => [each.name, listReaders(db, each.name)])),
     }
@@ -399,7 +399,7 @@ export function ReadFiles() {
         // The last read first, so a line goes before the row it names.
         for (const intake of [...intakes].reverse()) {
           const format = all.get(intake.format)
-          if (format !== undefined) supersedeIntake(database, intake.id, format, all)
+          if (format !== undefined) supersedeIntake(database, intake.id, format.declaration, all)
         }
       }),
     )
@@ -836,7 +836,7 @@ function review(
     const mine = made.get(file.id)
     const asked = onto.get(file.id)
     const fallback =
-      (asked === undefined ? undefined : formats.get(asked)) ??
+      (asked === undefined ? undefined : formats.get(asked)?.declaration) ??
       (file.items === undefined ? formatNamedBy(file.name, writable) : linking(parent)) ??
       route
 
@@ -846,7 +846,7 @@ function review(
     let reading: Reading | undefined
 
     if (mine !== undefined) {
-      declaration = formats.get(mine.format) ?? fallback
+      declaration = formats.get(mine.format)?.declaration ?? fallback
       sheet = mine.sheet
       how = { kind: 'MADE' }
       reading = mine.reading
@@ -1788,7 +1788,7 @@ function Written({
     each.again === undefined ? each.rowCount : each.again.changed + each.again.added
   const rows = intakes.reduce((sum, each) => sum + writtenBy(each), 0)
   const again = intakes.some((each) => each.again !== undefined)
-  const title = (intake: Intake): string => formats.get(intake.format)?.title ?? intake.format
+  const title = (intake: Intake): string => formats.get(intake.format)?.declaration.title ?? intake.format
   const titles = [...new Set(intakes.map(title))]
   return (
     <div className="fc-view-enter max-w-prose">

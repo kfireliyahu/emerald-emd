@@ -65,7 +65,7 @@ async function rowsOf(path: string): Promise<readonly StoredRow[]> {
   const { db } = await openEncoded(new Uint8Array(await readFile(path)))
   const declaration = listFormats(db).find((each) => each.name === 'ingredient')
   if (declaration === undefined) throw new Error('no format')
-  const rows = listRows(db, declaration)
+  const rows = listRows(db, declaration.declaration)
   db.close()
   return rows
 }
@@ -155,9 +155,9 @@ describe('read_onto_format, reading the same folder again (M38 U3)', () => {
     // The person corrects Sugar's body in the document.
     const { db } = await openEncoded(new Uint8Array(await readFile(path)))
     const declaration = listFormats(db).find((each) => each.name === 'ingredient')
-    const sugar = declaration === undefined ? undefined : listRows(db, declaration).find((row) => row.cells['name'] === 'Sugar')
+    const sugar = declaration === undefined ? undefined : listRows(db, declaration.declaration).find((row) => row.cells['name'] === 'Sugar')
     if (declaration === undefined || sugar === undefined) throw new Error('no sugar')
-    updateRow(db, declaration, sugar.id, { body: 'Caster, not granulated.' })
+    updateRow(db, declaration.declaration, sugar.id, { body: 'Caster, not granulated.' })
     const saved = await exportEncoded(db, 'text')
     if (!saved.ok) throw new Error(saved.error)
     await writeFile(path, saved.value)

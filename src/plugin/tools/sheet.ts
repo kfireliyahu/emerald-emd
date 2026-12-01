@@ -51,7 +51,7 @@ import {
   type RoadmapAbove,
   type ViewLine,
 } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listFormats, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { countRows, linkLabels, listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import { boardSettings, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -250,7 +250,7 @@ export function drawnLine(client: ToolContext['client']): string {
  * The `columns` a call asked for, checked against the document (M37 U5): each
  * key a format it declares, each value columns that format has.
  */
-function askedColumns(args: Record<string, unknown>, declarations: readonly FormatDeclaration[]): ColumnChoice {
+function askedColumns(args: Record<string, unknown>, declarations: readonly Format[]): ColumnChoice {
   const raw = args['columns']
   if (raw === undefined || raw === null) return {}
   if (typeof raw !== 'object' || Array.isArray(raw)) {
@@ -337,7 +337,7 @@ async function sheetAnswer(
       // **An input view draws its form, read-only** (M55 U2, D-536): the
       // frame opens it where the app does, and the text says what it asks.
       if (saved.kind === INPUT_KIND) {
-        form = inputFormText(declaration, saved)
+        form = inputFormText(declaration.declaration, saved)
         return 'ok'
       }
       said = `The saved view ${saved.name}: ${savedViewSaid(saved)}.\n\n`
@@ -366,10 +366,10 @@ async function sheetAnswer(
     columns = askedColumns(args, declarations)
     const declaration = declarations.find((each) => each.name === format)
     if (declaration === undefined) return ''
-    const has = formatViews(document.db, declaration, declarations)
+    const has = formatViews(document.db, declaration.declaration, declarations.map((each) => each.declaration))
     const said = `${VIEWS_SAID}${has.join(' ')}\n`
     if (!(has as readonly string[]).includes(view)) {
-      const above = view === 'roadmap' ? roadmapAbove(document.db, declaration, declarations) : undefined
+      const above = view === 'roadmap' ? roadmapAbove(document.db, declaration.declaration, declarations.map((each) => each.declaration)) : undefined
       if (above === undefined) return said
       const filter = foldFilter(format, above, has, args)
       const { query } = filterArgs(document.db, above.format, { ...filter }, declarations)
@@ -380,19 +380,19 @@ async function sheetAnswer(
       )
     }
     if (view !== 'roadmap') {
-      const { filter, query } = filterArgs(document.db, declaration, args, declarations)
-      return said + viewText(document.db, declaration, declarations, view as SheetView, { filter, query, columns })
+      const { filter, query } = filterArgs(document.db, declaration.declaration, args, declarations)
+      return said + viewText(document.db, declaration.declaration, declarations, view as SheetView, { filter, query, columns })
     }
     const { own, folds } = splitFolds(args)
-    const { filter, query } = filterArgs(document.db, declaration, own, declarations)
+    const { filter, query } = filterArgs(document.db, declaration.declaration, own, declarations)
     const held = new Map<string, RowQuery>()
     for (const key of Object.keys(folds)) {
       const name = key.slice(0, key.indexOf('.'))
       const folded = declarations.find((each) => each.name === name)
       if (folded === undefined) throw new ToolInputError(`\`match\` names ${key}, and this document declares no ${name}.`)
-      if (!held.has(name)) held.set(name, filterArgs(document.db, folded, { match: foldHeld(folds, name).match }, declarations).query)
+      if (!held.has(name)) held.set(name, filterArgs(document.db, folded.declaration, { match: foldHeld(folds, name).match }, declarations).query)
     }
-    return said + viewText(document.db, declaration, declarations, 'roadmap', { filter, query, columns, folds, held })
+    return said + viewText(document.db, declaration.declaration, declarations, 'roadmap', { filter, query, columns, folds, held })
   })
   if (!read.startsWith(VIEWS_SAID)) return { text: await formatRowsTool.run({ path, format }, {}) }
   const newline = read.indexOf('\n')
@@ -441,7 +441,7 @@ function foldFilter(format: string, above: RoadmapAbove, has: readonly string[],
 function viewText(
   db: Database,
   declaration: FormatDeclaration,
-  declarations: readonly FormatDeclaration[],
+  declarations: readonly Format[],
   view: SheetView,
   {
     filter,
@@ -476,7 +476,7 @@ function viewText(
   )
 
   if (view === 'roadmap') {
-    const data = roadmapData(db, declaration, declarations, query, held)
+    const data = roadmapData(db, declaration, declarations.map((each) => each.declaration), query, held)
     if (data !== undefined) {
       const lines = data.rows.map(({ line, folds }) => {
         const under = folds
@@ -510,7 +510,7 @@ function viewText(
   }
 
   if (view === 'ready') {
-    const data = readyData(db, declaration, declarations, query)
+    const data = readyData(db, declaration, declarations.map((each) => each.declaration), query)
     if (data !== undefined) {
       const ready = data.ready.map((line) => lineName(line, data.labels))
       const held = data.held.map(
@@ -529,7 +529,7 @@ function viewText(
 
   if (view === 'list') {
     // **The list** (M53 U4, D-519): its groups in order, each row with its tick.
-    const picture = listPicture(db, declaration, declarations, query, viewSettings(db, declaration.name, 'list'), askedOn())
+    const picture = listPicture(db, declaration, declarations.map((each) => each.declaration), query, viewSettings(db, declaration.name, 'list'), askedOn())
     const { shape } = picture
     const said = (line: ListLine): string => (line.ticked ? `${line.title} (done)` : line.title)
     const grouped = picture.groups.flatMap((group) => {
@@ -553,7 +553,7 @@ function viewText(
 
   const name = labelColumn(declaration)
   const rows = listRows(db, declaration, name === undefined ? query : { ...query, order: name.name })
-  const labels = linkLabels(db, rows, declaration, declarations)
+  const labels = linkLabels(db, rows, declaration, declarations.map((each) => each.declaration))
   const nameOf = (row: StoredRow): string => (name === undefined ? row.id : textOf(name, row, labels) || row.id)
 
   if (view === 'board') {
@@ -594,7 +594,7 @@ function viewText(
  * `format_rows` call per format that lists the same rows whole.
  */
 function agendaText(db: Database, filter: RowFilter): string {
-  const declarations = listFormats(db)
+  const declarations = listDeclarations(db)
   const today = askedOn()
   const data = agendaData(db, declarations, today, filter)
   if (data.formats.length === 0 && data.left.length === 0) {

@@ -203,6 +203,7 @@ describe('a reading that writes its own header row (M24 U10, D-262)', () => {
     identities: [identity('adds_up', 'lines_total = printed_total')],
     nothingMustHold: false,
   }
+  const STATEMENTFormat = Format.of(STATEMENT)
   const CHARGE: FormatDeclaration = {
     language: 5,
     name: 'charge',
@@ -217,7 +218,8 @@ describe('a reading that writes its own header row (M24 U10, D-262)', () => {
     aggregates: [],
     nothingMustHold: true,
   }
-  const formats = indexOf([STATEMENT, CHARGE])
+  const CHARGEFormat = Format.of(CHARGE)
+  const formats = indexOf([STATEMENTFormat, CHARGEFormat])
 
   const sheet = (total: string): ReadTable => ({
     rows: [
@@ -258,8 +260,8 @@ describe('a reading that writes its own header row (M24 U10, D-262)', () => {
 
   function staged(total: string) {
     const table = sheet(total)
-    const header = readHeader(Format.of(STATEMENT), reading.header ?? { format: '', link: '', cells: [], fixed: [] }, table, 'dmy')
-    const lines = stagedRows(readRows(Format.of(CHARGE), reading, table))
+    const header = readHeader(STATEMENTFormat, reading.header ?? { format: '', link: '', cells: [], fixed: [] }, table, 'dmy')
+    const lines = stagedRows(readRows(CHARGEFormat, reading, table))
     return { table, header, lines }
   }
 

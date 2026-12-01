@@ -63,7 +63,7 @@ async function rowsOf(path: string): Promise<readonly StoredRow[]> {
   const { db } = await openEncoded(new Uint8Array(await readFile(path)))
   const declaration = listFormats(db).find((each) => each.name === 'task')
   if (declaration === undefined) throw new Error('no format')
-  const rows = listRows(db, declaration)
+  const rows = listRows(db, declaration.declaration)
   db.close()
   return rows
 }

@@ -82,14 +82,26 @@ import {
 } from './formatViewRepository.ts'
 import { Format } from '@/domain/format/format.ts'
 
-/** Every declaration in the document, in the order they were created. */
-export function listFormats(db: Database): readonly FormatDeclaration[] {
+/**
+ * Every format in the document, in the order they were created — each built
+ * here, where it is read in (M67 U21, D-667); `.declaration` is the plain form.
+ */
+export function listFormats(db: Database): readonly Format[] {
+  return readFormats(db).readable.map((declaration) => Format.of(declaration))
+}
+
+/**
+ * Every declaration in the plain form, as `listFormats` reads them: what the
+ * app's screens hold and hand on as props, building the `Format` where they
+ * read one (M67 U21).
+ */
+export function listDeclarations(db: Database): readonly FormatDeclaration[] {
   return readFormats(db).readable
 }
 
-/** One declaration by name, or nothing. */
-export function readFormat(db: Database, name: string): FormatDeclaration | undefined {
-  return readFormats(db, name).readable[0]
+/** One format by name, or nothing. */
+export function readFormat(db: Database, name: string): Format | undefined {
+  return Format.of(readFormats(db, name).readable[0])
 }
 
 /**
@@ -290,7 +302,7 @@ export function planFor(
   /** Columns the owning pack vouches may be rebuilt over what they hold (M36 U09). */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
-  return planReconcile(Format.of(declaration), readFormat(db, declaration.name), observe(db, declaration, renames), renames, vouched)
+  return planReconcile(Format.of(declaration), readFormat(db, declaration.name)?.declaration, observe(db, declaration, renames), renames, vouched)
 }
 
 /**
@@ -322,8 +334,8 @@ export function adoptFormat(
     dropDerivedViews(db)
     apply(db, plan)
     saveFormat(db, declaration, now)
-    if (before !== undefined && renames.size > 0) followRenames(db, before, plan)
-    if (before !== undefined) followRollups(db, before, declaration, renames)
+    if (before !== undefined && renames.size > 0) followRenames(db, before.declaration, plan)
+    if (before !== undefined) followRollups(db, before.declaration, declaration, renames)
     buildDerivedViews(db)
     keepChangeMarks(db)
   })
@@ -408,7 +420,7 @@ export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
   for (const declaration of listFormats(db)) {
     // On open the stored declaration is both sides of the comparison: nothing is
     // being adopted, so only the table can disagree.
-    const plan = planReconcile(Format.of(declaration), declaration, observe(db, declaration))
+    const plan = planReconcile(declaration, declaration.declaration, observe(db, declaration.declaration))
     if (plan.refusals.length > 0) {
       refused.push(plan)
       continue
@@ -429,7 +441,7 @@ export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
  */
 export function pendingPlans(db: Database): readonly ReconcilePlan[] {
   return listFormats(db)
-    .map((declaration) => planReconcile(Format.of(declaration), declaration, observe(db, declaration)))
+    .map((declaration) => planReconcile(declaration, declaration.declaration, observe(db, declaration.declaration)))
     .filter((plan) => plan.steps.length > 0 || plan.refusals.length > 0)
 }
 
@@ -449,9 +461,9 @@ export function formatsPointingAt(db: Database, name: string): readonly string[]
       (declaration) =>
         declaration.name !== name &&
         (declaration.columns.some((column) => column.type === 'link' && column.target === name) ||
-          declaration.aggregates.some((each) => each.over.format === name) ||
+          declaration.declaration.aggregates.some((each) => each.over.format === name) ||
           // A rule set over a deleted format would set nothing forever (D-273).
-          (declaration.ruleSets ?? []).some((each) => each.target === name)),
+          (declaration.declaration.ruleSets ?? []).some((each) => each.target === name)),
     )
     .map((declaration) => declaration.name)
 }
@@ -463,7 +475,7 @@ export function deleteFormat(db: Database, name: string): void {
     if (declaration !== undefined) {
       db.run(`DROP TABLE IF EXISTS ${quoteIdentifier(tableNameFor(declaration))}`)
       for (const column of declaration.columns) {
-        if (isListType(column.type)) db.run(dropMemberTableSql(Format.of(declaration), column))
+        if (isListType(column.type)) db.run(dropMemberTableSql(declaration, column))
       }
     }
     db.run('DELETE FROM format_column_value WHERE format_name = ?', [name])
@@ -729,10 +741,10 @@ export function dropDerivedViews(db: Database): void {
 export function buildDerivedViews(db: Database): void {
   const formats = listFormats(db)
   for (const declaration of formats) {
-    if ((declaration.derived ?? []).length === 0) continue
+    if ((declaration.declaration.derived ?? []).length === 0) continue
     const sql = createDerivedViewSql(
-      declaration,
-      formats.filter((each) => each.name !== declaration.name),
+      declaration.declaration,
+      formats.filter((each) => each.name !== declaration.name).map((each) => each.declaration),
     )
     if (sql === undefined) continue
     try {
@@ -751,7 +763,7 @@ export function buildDerivedViews(db: Database): void {
  * nothing is missing — it runs on every open and every adopt.
  */
 export function keepChangeMarks(db: Database): void {
-  const wanted = new Map(listFormats(db).flatMap((declaration) => changeTriggersFor(Format.of(declaration)).map((each) => [each.name, each])))
+  const wanted = new Map(listFormats(db).flatMap((declaration) => changeTriggersFor(declaration).map((each) => [each.name, each])))
   const tables = new Set(
     query(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ?", [`${TABLE_PREFIX}%`]).map((row) =>
       String(row['name'] ?? ''),

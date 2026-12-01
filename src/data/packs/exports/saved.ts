@@ -53,7 +53,7 @@ export function savedExports(db: Database): Result<readonly SavedExport[], strin
     )
   }
   return ok(
-    listRows(db, declaration, { order: 'file' }).map((row) => ({
+    listRows(db, declaration.declaration, { order: 'file' }).map((row) => ({
       id: row.id,
       file: textOf(row.cells['file']),
       ask: askOf(row.cells),

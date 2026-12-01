@@ -47,14 +47,15 @@ export function runRollup(
   db: Database,
   declaration: FormatDeclaration,
   name: string,
-  formats: readonly FormatDeclaration[],
+  formats: readonly Format[],
   range: RollupRange = {},
 ): RollupResult | undefined {
+  const format = Format.of(declaration)
   const rollup = (declaration.rollups ?? []).find((each) => each.name === name)
   if (rollup === undefined) return undefined
 
   // A week starts on the document's day unless the caller said (D-528).
-  const { sql, params } = rollupQuerySql(Format.of(declaration), rollup, formats, { weekStart: documentWeekStart(db), ...range })
+  const { sql, params } = rollupQuerySql(format, rollup, formats.map((each) => each.declaration), { weekStart: documentWeekStart(db), ...range })
   const queried: RollupQueryRow[] = query(db, sql, [...params]).map((row) => ({
     period: textOrNull(row['period']),
     by: textOrNull(row['by']),
@@ -65,15 +66,15 @@ export function runRollup(
     silent_row: textOrNull(row['silent_row']),
   }))
 
-  const figure = Format.of(declaration).column(rollup.of)
+  const figure = format.column(rollup.of)
   const groups = assembleRollup(rollup, declaration.name, queried, {
     money: figure?.type === 'money',
     scale: figure?.type === 'decimal' ? figure.scale : undefined,
   })
 
-  const link = Format.of(declaration).column(rollup.by)
+  const link = format.column(rollup.by)
   const target =
-    link?.target === declaration.name ? declaration : formats.find((each) => each.name === link?.target)
+    link?.target === declaration.name ? declaration : formats.find((each) => each.name === link?.target)?.declaration
   return { rollup, groups, labels: labelsOf(db, target, groups), target }
 }
 

@@ -6,7 +6,7 @@ import { toISODate } from '@/core/time.ts'
 import { filterQuery } from '@/data/repositories/formatFilterRepository.ts'
 import { danglingLinks, indexOf } from '@/data/repositories/formatJoinRepository.ts'
 import { readyData } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import {
   countRows,
@@ -145,7 +145,7 @@ export function DashboardView({
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     return { declarations, blocks: dashboardBlocks(db, dashboard) }
     // `revision` is the dependency that matters: every write bumps it.
   }, [db, dashboard, revision])
@@ -396,7 +396,8 @@ function tick(
   value: string,
   mutate: (work: (db: Database) => void) => void,
 ): string | undefined {
-  if (rowWriteRefusal(Format.of(declaration)) !== undefined) return rowWriteRefusal(Format.of(declaration))
+  const format = Format.of(declaration)
+  if (rowWriteRefusal(format) !== undefined) return rowWriteRefusal(format)
   const before = readRow(db, declaration, row.id)
   if (before === undefined) return undefined
   const asked = { [column.name]: column.type === 'boolean' ? (value === 'true' ? 1 : 0) : value }
@@ -404,8 +405,8 @@ function tick(
   const standing = { ...before.cells, ...ruled.cells }
   const refused = [
     ...ruled.refusals.map((each) => each.reason),
-    ...danglingLinks(db, declaration, ruled.cells, indexOf(declarations)),
-    ...brokenConstraints(Format.of(declaration), standing),
+    ...danglingLinks(db, declaration, ruled.cells, indexOf(declarations.map((each) => Format.of(each)))),
+    ...brokenConstraints(format, standing),
     ...repeatedValues(db, declaration, [standing], [row.id]).map((each) => each.message),
   ]
   if (refused.length > 0) return refused.join(' ')
@@ -962,7 +963,7 @@ function RollupBody({
   readonly height: number | undefined
 }) {
   const t = useT()
-  const result = runRollup(db, declaration, name, declarations, { today: toISODate(today()) })
+  const result = runRollup(db, declaration, name, declarations.map((each) => Format.of(each)), { today: toISODate(today()) })
   if (result === undefined) {
     return (
       <Nothing>

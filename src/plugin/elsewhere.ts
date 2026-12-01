@@ -30,6 +30,7 @@ import type { Database } from 'sql.js'
 
 import { openDocument } from './document.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The `elsewhere` values these rows hold, in the columns that hold them. */
 export function elsewhereValues(declaration: FormatDeclaration, rows: readonly StoredRow[]): readonly string[] {
@@ -99,12 +100,12 @@ async function readElsewhere(values: Iterable<string>, holder: string): Promise<
 }
 
 /** Every row of every format called `name` — by its naming column, as a person writes it. */
-function rowsNamed(db: Database, formats: readonly FormatDeclaration[], name: string): readonly NamedRow[] {
+function rowsNamed(db: Database, formats: readonly Format[], name: string): readonly NamedRow[] {
   return formats.flatMap((format) => {
     const naming = labelColumn(format)
     if (naming === undefined) return []
     const state = format.columns.find((column) => column.type === 'enum')
-    return listRows(db, format, { match: new Map([[naming.name, name]]), limit: 3 }).map((row) => {
+    return listRows(db, format.declaration, { match: new Map([[naming.name, name]]), limit: 3 }).map((row) => {
       const said = state === undefined ? undefined : readValue(state, row)
       const called = readValue(naming, row)
       return {

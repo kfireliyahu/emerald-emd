@@ -277,7 +277,7 @@ export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, 
       declares.push(declaration.name)
       continue
     }
-    const { held: following, renames: due } = followingRenames(read, pack.renames ?? [])
+    const { held: following, renames: due } = followingRenames(read.declaration, pack.renames ?? [])
     renames.push(...due)
     const fit = fitOf(following, declaration)
     // A pack the document keeps already is its own business: the ledger
@@ -291,8 +291,8 @@ export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, 
     // declared before.
     const past = pack.past
     if (past === undefined || views === undefined) continue
-    if (read.notes !== declaration.notes) {
-      ;(notesWereThePacks(past, declaration.name, read.notes) ? notes : notesKept).push(declaration.name)
+    if (read.declaration.notes !== declaration.notes) {
+      ;(notesWereThePacks(past, declaration.name, read.declaration.notes) ? notes : notesKept).push(declaration.name)
     }
     // Each column's note the same way (M52 F4), by the name the pack uses; a
     // column keeping it grows arrives with this build's note already.
@@ -452,12 +452,12 @@ export function keepPack(
     const held = readFormat(db, name)
     const declaration = declarations.value.find((each) => each.declaration.name === name)?.declaration
     if (held === undefined || declaration === undefined) continue
-    const notes = plan.value.notes.includes(name) ? declaration.notes : held.notes
+    const notes = plan.value.notes.includes(name) ? declaration.notes : held.declaration.notes
     const columns = held.columns.map((column) => {
       const note = Format.of(declaration).column(column.name)?.note
       return note !== undefined && columnNotes.has(`${name}.${column.name}`) ? { ...column, note } : column
     })
-    const adopted = adoptFormat(db, { ...held, notes, columns }, now)
+    const adopted = adoptFormat(db, { ...held.declaration, notes, columns }, now)
     if (adopted.refusals.length > 0) return err(adopted.refusals.map((each) => each.detail).join(' '))
   }
   writeViewSettings(

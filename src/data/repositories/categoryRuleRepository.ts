@@ -100,7 +100,7 @@ export function findRule(db: Database, id: string): CategoryRule | undefined {
  */
 export function createRule(db: Database, input: NewRule | DeletedRule, now: number): CategoryRule {
   if ('deleted' in input) {
-    restoreRows(db, declared(db, 'category_rule'), input.deleted, allDeclared(db))
+    restoreRows(db, declared(db, 'category_rule'), input.deleted, allDeclared(db).map((each) => each.declaration))
     const back = input.deleted.rows[0]?.id
     const rule = back === undefined ? undefined : findRule(db, back)
     if (rule === undefined) throw new Error('the deleted rule did not come back')
@@ -176,9 +176,9 @@ export function deleteRule(db: Database, id: string, _now: number): DeletedRule 
     const formats = allDeclared(db)
     const rules = declared(db, 'category_rule')
     // Read before `forgetRules` clears the rows that name it, so Undo can name it again.
-    const deleted = takeRows(db, rules, [id], formats)
+    const deleted = takeRows(db, rules, [id], formats.map((each) => each.declaration))
     forgetRules(db, [id])
-    deleteRows(db, rules, [id], formats)
+    deleteRows(db, rules, [id], formats.map((each) => each))
     return { deleted }
   })
 }

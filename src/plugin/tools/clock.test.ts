@@ -79,9 +79,9 @@ async function onScreen(path: string, match: Record<string, unknown>): Promise<r
   const declarations = listFormats(db)
   const assignment = declarations.find((each) => each.name === 'assignment')
   if (assignment === undefined) throw new Error('no assignment')
-  const { query, refusal } = filteredQuery(db, assignment, { match }, declarations)
+  const { query, refusal } = filteredQuery(db, assignment.declaration, { match }, declarations.map((each) => each.declaration))
   expect(refusal).toBeUndefined()
-  const names = listRows(db, assignment, { ...query, order: 'due' }).map((row) => String(row.cells['name']))
+  const names = listRows(db, assignment.declaration, { ...query, order: 'due' }).map((row) => String(row.cells['name']))
   db.close()
   return names
 }

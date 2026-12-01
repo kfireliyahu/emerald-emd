@@ -138,7 +138,7 @@ interface IntakeAgain {
   /** Rows of the source whose line is gone, to take away — only when asked. */
   readonly remove: readonly string[]
   /** The document's formats, which a row taken away is checked against. */
-  readonly formats: ReadonlyMap<string, FormatDeclaration>
+  readonly formats: ReadonlyMap<string, Format>
   readonly counts: RereadCounts
 }
 
@@ -515,7 +515,7 @@ export function supersedeIntake(
    * one (M24 U10). Without it such a reading is refused whole rather than half
    * taken back — the lines gone and their statement left standing.
    */
-  formats: ReadonlyMap<string, FormatDeclaration> = new Map(),
+  formats: ReadonlyMap<string, Format> = new Map(),
 ): number {
   return inTransaction(db, () => {
     const recorded = query(
@@ -535,7 +535,7 @@ export function supersedeIntake(
       if (header === undefined) {
         throw new Error(`This reading wrote a header row into ${name}, which is not a format given here.`)
       }
-      deleteRows(db, header, [String(row['row_id'])], formats.values())
+      deleteRows(db, header.declaration, [String(row['row_id'])], formats.values())
     }
 
     db.run(`DELETE FROM format_intake_row WHERE intake_id = ?`, [intakeId])

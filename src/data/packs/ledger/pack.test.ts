@@ -4,7 +4,7 @@ import type { Database } from 'sql.js'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { column, moneyColumnNames, storedColumnsOf, tableNameFor } from '@/domain/format/declaration.ts'
 import { createDatabase } from '../../db/database.ts'
-import { adoptFormat, listFormats } from '../../repositories/formatRepository.ts'
+import { adoptFormat, listFormats, listDeclarations } from '../../repositories/formatRepository.ts'
 import { aggregatesOf } from '../../repositories/formatJoinRepository.ts'
 import { insertRows, listRows } from '../../repositories/formatRowRepository.ts'
 import { rulesSetting, withRules } from '../../repositories/formatRuleRepository.ts'
@@ -106,7 +106,7 @@ describe('the ledger pack', () => {
     }
 
     const index = new Map(listFormats(db).map((each) => [each.name, each]))
-    const count = (name: string): number => listRows(db, index.get(name) as FormatDeclaration).length
+    const count = (name: string): number => listRows(db, index.get(name)?.declaration as FormatDeclaration).length
     expect(index.has('category_group')).toBe(false)
     expect(count('category')).toBe(54)
     expect(count('institution')).toBe(28)
@@ -115,7 +115,7 @@ describe('the ledger pack', () => {
     expect(count('category_rule')).toBeGreaterThan(100)
 
     // The tree is linked by name, so a subcategory lands under its parent.
-    const categories = listRows(db, index.get('category') as FormatDeclaration)
+    const categories = listRows(db, index.get('category')?.declaration as FormatDeclaration)
     const utilities = categories.find((row) => row.cells['name'] === 'Utilities')
     const water = categories.find((row) => row.cells['name'] === 'Water')
     expect(water?.cells['parent']).toBe(utilities?.id)
@@ -142,12 +142,12 @@ describe('the ledger pack', () => {
     installLedgerPack(db, NOW)
     const held = listFormats(db).find((each) => each.name === 'allocation')
     if (held === undefined) throw new Error('no allocation')
-    const { owner: _unlocked, ...unowned } = held
+    const { owner: _unlocked, ...unowned } = held.declaration
     const older = {
       ...unowned,
       language: 8,
       columns: [...held.columns, column('mine', 'text')],
-      constraints: (held.constraints ?? []).filter((each) => each.kind !== 'ONE_PER'),
+      constraints: (held.declaration.constraints ?? []).filter((each) => each.kind !== 'ONE_PER'),
     }
     expect(adoptFormat(db, older, NOW).refusals).toEqual([])
 
@@ -156,11 +156,11 @@ describe('the ledger pack', () => {
     const grown = listFormats(db).find((each) => each.name === 'allocation')
     // 13 and not 9: the lock came with it (M25 E5, D-269), and says the
     // column somebody added is theirs rather than the pack's.
-    expect(grown?.language).toBe(13)
-    expect(grown?.constraints?.filter((each) => each.kind === 'ONE_PER')).toHaveLength(2)
+    expect(grown?.declaration.language).toBe(13)
+    expect(grown?.declaration.constraints?.filter((each) => each.kind === 'ONE_PER')).toHaveLength(2)
     expect(grown?.columns.some((each) => each.name === 'mine')).toBe(true)
-    expect(grown?.owner?.pack).toBe('ledger')
-    expect(grown?.owner?.columns).not.toContain('mine')
+    expect(grown?.declaration.owner?.pack).toBe('ledger')
+    expect(grown?.declaration.owner?.columns).not.toContain('mine')
   })
 
   it('opens a document from before a bank account’s cash was in no place (M36 U08)', async () => {
@@ -174,21 +174,21 @@ describe('the ledger pack', () => {
     // M30's shape: a place names its account, and a holding is always in a place.
     const place = held('holding_place')
     expect(
-      adoptFormat(db, { ...place, columns: [...place.columns, column('account', 'link', { target: 'account', unique: true })] }, NOW).refusals,
+      adoptFormat(db, { ...place.declaration, columns: [...place.columns, column('account', 'link', { target: 'account', unique: true })] }, NOW).refusals,
     ).toEqual([])
     const holding = held('holding')
     expect(
       adoptFormat(
         db,
-        { ...holding, columns: holding.columns.map((each) => (each.name === 'holding_place' ? { ...each, required: true } : each)) },
+        { ...holding.declaration, columns: holding.columns.map((each) => (each.name === 'holding_place' ? { ...each, required: true } : each)) },
         NOW,
       ).refusals,
     ).toEqual([])
-    const [accountId = ''] = insertRows(db, held('account'), [{ name: 'Everyday Bank', kind: 'BANK', is_archived: 0 }])
-    const [placeId = ''] = insertRows(db, held('holding_place'), [
+    const [accountId = ''] = insertRows(db, held('account').declaration, [{ name: 'Everyday Bank', kind: 'BANK', is_archived: 0 }])
+    const [placeId = ''] = insertRows(db, held('holding_place').declaration, [
       { name: 'Everyday Bank', kind: 'CHECKING', is_archived: 0, account: accountId },
     ])
-    insertRows(db, held('holding'), [
+    insertRows(db, held('holding').declaration, [
       { name: 'Cash', kind: 'CASH', provenance: 'RECORDED', is_liquid: 1, is_archived: 0, holding_place: placeId, account: accountId },
     ])
 
@@ -197,13 +197,13 @@ describe('the ledger pack', () => {
 
     // The link is gone, and nothing it said is: the place's cash still names the account.
     expect(held('holding_place').columns.some((each) => each.name === 'account')).toBe(false)
-    expect(listRows(db, held('holding')).map((row) => [row.cells['holding_place'], row.cells['account']])).toEqual([
+    expect(listRows(db, held('holding').declaration).map((row) => [row.cells['holding_place'], row.cells['account']])).toEqual([
       [placeId, accountId],
     ])
     // And a holding may be in no place now, with every one that was kept.
     expect(held('holding').columns.find((each) => each.name === 'holding_place')?.required).toBe(false)
     expect(() =>
-      insertRows(db, held('holding'), [{ name: 'Loose', kind: 'CASH', provenance: 'RECORDED', is_liquid: 1, is_archived: 0 }]),
+      insertRows(db, held('holding').declaration, [{ name: 'Loose', kind: 'CASH', provenance: 'RECORDED', is_liquid: 1, is_archived: 0 }]),
     ).not.toThrow()
     expect(installLedgerPack(db, NOW + 2).ok).toBe(true)
   })
@@ -222,7 +222,7 @@ describe('the ledger pack', () => {
       adoptFormat(
         db,
         {
-          ...account,
+          ...account.declaration,
           columns: [
             ...account.columns.map((each) => (each.name === 'kind' ? { ...each, values: ['CREDIT_CARD', 'BANK', 'CASH'] } : each)),
             column('holds_things', 'boolean'),
@@ -232,7 +232,7 @@ describe('the ledger pack', () => {
       ).refusals,
     ).toEqual([])
     const plan = held('split_plan')
-    expect(adoptFormat(db, { ...plan, columns: [...plan.columns, column('fixed_in_split', 'boolean', { required: true })] }, NOW).refusals).toEqual([])
+    expect(adoptFormat(db, { ...plan.declaration, columns: [...plan.columns, column('fixed_in_split', 'boolean', { required: true })] }, NOW).refusals).toEqual([])
     db.run(`INSERT INTO fmt_account (id, name, kind, is_archived, holds_things) VALUES ('a1', 'Broker', 'CASH', 0, 1), ('a2', 'Bank', 'BANK', 0, NULL)`)
     db.run(`INSERT INTO fmt_split_plan (id, name, basis_kind, currency, is_default, fixed_in_split) VALUES ('p1', 'Everyday', 'LAST_PAYCHECK', 'ILS', 1, 0)`)
 
@@ -264,10 +264,10 @@ describe('the ledger pack', () => {
     if (!installed.ok) throw new Error(installed.error)
     const index = new Map(listFormats(db).map((each) => [each.name, each]))
     expect(index.has('fund_account')).toBe(false)
-    const holding = index.get('holding') as FormatDeclaration
+    const holding = index.get('holding')?.declaration as FormatDeclaration
     expect(holding.aggregates.find((each) => each.name === 'reading')).toMatchObject({ kind: 'LATEST', by: 'as_of' })
 
-    const readings = index.get('holding_reading') as FormatDeclaration
+    const readings = index.get('holding_reading')?.declaration as FormatDeclaration
     const [pension] = insertRows(db, holding, [
       { name: 'Pension', kind: 'FUND', provenance: 'TRANSCRIBED', is_liquid: 0, fund_type: 'PENSION', is_archived: 0 },
     ])
@@ -299,8 +299,8 @@ describe('the ledger pack', () => {
     const installed = installLedgerPack(db, NOW)
     if (!installed.ok) throw new Error(installed.error)
     const index = new Map(listFormats(db).map((each) => [each.name, each]))
-    const rules = index.get('category_rule') as FormatDeclaration
-    const transaction = index.get('transaction') as FormatDeclaration
+    const rules = index.get('category_rule')?.declaration as FormatDeclaration
+    const transaction = index.get('transaction')?.declaration as FormatDeclaration
     expect(rules.ruleSets?.map((each) => each.name)).toEqual(['categories'])
 
     const ledger = listRules(db).filter((rule) => ['EXACT_MERCHANT', 'CONTAINS', 'REGEX'].includes(rule.kind))
@@ -351,14 +351,14 @@ describe('the ledger pack', () => {
     const held = listFormats(db).find((each) => each.name === 'debt')
     if (held === undefined) throw new Error('no debt')
     expect(
-      adoptFormat(db, { ...held, language: 8, aggregates: [], identities: [], derived: [], nothingMustHold: true }, NOW).refusals,
+      adoptFormat(db, { ...held.declaration, language: 8, aggregates: [], identities: [], derived: [], nothingMustHold: true }, NOW).refusals,
     ).toEqual([])
 
     const again = installLedgerPack(db, NOW + 1)
     if (!again.ok) throw new Error(again.error)
     const grown = listFormats(db).find((each) => each.name === 'debt')
-    expect(grown?.language).toBe(held.language)
-    expect(grown?.aggregates.map((each) => each.name)).toEqual(held.aggregates.map((each) => each.name))
+    expect(grown?.declaration.language).toBe(held.declaration.language)
+    expect(grown?.declaration.aggregates.map((each) => each.name)).toEqual(held.declaration.aggregates.map((each) => each.name))
   })
 
   /**
@@ -383,8 +383,8 @@ describe('the ledger pack', () => {
     }
     expect(adoptFormat(db, groups, NOW).refusals).toEqual([])
     const held = new Map(listFormats(db).map((each) => [each.name, each]))
-    insertRows(db, held.get('category_group') as FormatDeclaration, [{ name: 'Living', sort_order: 10 }], ['grp:living'])
-    const category = held.get('category') as FormatDeclaration
+    insertRows(db, held.get('category_group')?.declaration as FormatDeclaration, [{ name: 'Living', sort_order: 10 }], ['grp:living'])
+    const category = held.get('category')?.declaration as FormatDeclaration
     expect(
       adoptFormat(db, { ...category, columns: [...category.columns, column('group', 'link', { target: 'category_group' })] }, NOW)
         .refusals,
@@ -396,9 +396,9 @@ describe('the ledger pack', () => {
     // Holding rows, it is handed to the document rather than taken away.
     expect(again.value.released).toEqual(['category_group'])
     const index = new Map(listFormats(db).map((each) => [each.name, each]))
-    expect(index.get('category_group')?.owner).toBeUndefined()
+    expect(index.get('category_group')?.declaration.owner).toBeUndefined()
     // The categories still read and still take a new one; nothing reads the column.
-    expect(listRows(db, index.get('category') as FormatDeclaration).length).toBe(54)
+    expect(listRows(db, index.get('category')?.declaration as FormatDeclaration).length).toBe(54)
     createCategory(db, { name: 'Pottery', kind: 'EXPENSE', parentId: 'cat:living' }, NOW + 2)
     expect(listCategories(db).find((one) => one.name === 'Pottery')?.path).toBe('Living → Pottery')
   })
@@ -422,7 +422,7 @@ describe('the ledger pack', () => {
       for (const [name, title] of [['fx_rate', 'Exchange rate'], ['security', 'Security']] as const) {
         expect(adoptFormat(db, packOwned(name, title), NOW).refusals).toEqual([])
       }
-      const security = listFormats(db).find((each) => each.name === 'security') as FormatDeclaration
+      const security = listFormats(db).find((each) => each.name === 'security')?.declaration as FormatDeclaration
       insertRows(db, security, [{ key: 'TEVA', value: '{}' }])
 
       const again = installLedgerPack(db, NOW + 1)
@@ -433,7 +433,7 @@ describe('the ledger pack', () => {
       const index = new Map(listFormats(db).map((each) => [each.name, each]))
       expect(index.has('fx_rate')).toBe(false)
       expect(db.exec("SELECT 1 FROM sqlite_master WHERE name = 'fmt_fx_rate'")).toHaveLength(0)
-      const released = index.get('security') as FormatDeclaration
+      const released = index.get('security')?.declaration as FormatDeclaration
       expect(released.owner).toBeUndefined()
       expect(listRows(db, released).map((row) => row.cells['key'])).toEqual(['TEVA'])
 
@@ -455,8 +455,8 @@ describe('the ledger pack', () => {
         const db = await convertedDocument()
         installLedgerPack(db, NOW)
         expect(adoptFormat(db, packOwned('fund_account', 'Fund'), NOW).refusals).toEqual([])
-        if (kept) insertRows(db, listFormats(db).find((each) => each.name === 'fund_account') as FormatDeclaration, [{ key: 'Pension', value: '{}' }])
-        const held = (name: string): FormatDeclaration => listFormats(db).find((each) => each.name === name) as FormatDeclaration
+        if (kept) insertRows(db, listFormats(db).find((each) => each.name === 'fund_account')?.declaration as FormatDeclaration, [{ key: 'Pension', value: '{}' }])
+        const held = (name: string): FormatDeclaration => listFormats(db).find((each) => each.name === name)?.declaration as FormatDeclaration
         const withOld = (name: string, old: string): FormatDeclaration => ({
           ...held(name),
           columns: [...held(name).columns, column(old, 'link', { target: 'fund_account' })],
@@ -487,7 +487,7 @@ describe('the ledger pack', () => {
       const again = installLedgerPack(db, NOW + 1)
       if (!again.ok) throw new Error(again.error)
       expect(again.value.retired).toBeUndefined()
-      expect(listFormats(db).find((each) => each.name === 'fx_rate')?.title).toBe('My rates')
+      expect(listFormats(db).find((each) => each.name === 'fx_rate')?.declaration.title).toBe('My rates')
     })
   })
 
@@ -652,7 +652,7 @@ describe('the ledger’s start views (M36 U06)', () => {
     const db = await convertedDocument()
     expect(installLedgerPack(db, NOW).ok).toBe(true)
     expect(viewSettings(db, 'transfer_pair', 'start').get('user_decision')).toBe('is PENDING')
-    expect(startHere(db, listFormats(db)).map((each) => [each.question.format, each.question.what])).toEqual([
+    expect(startHere(db, listDeclarations(db)).map((each) => [each.question.format, each.question.what])).toEqual([
       ['card_settlement_link', 'user_decision is PENDING'],
       ['debt_payment', 'is_confirmed is false'],
       ['transfer_pair', 'user_decision is PENDING'],

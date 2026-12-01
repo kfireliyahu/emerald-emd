@@ -261,7 +261,7 @@ export function deleteDebt(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
     unlinkDeductionTypes(db, 'linked_debt', id)
     unaimBuckets(db, 'target_debt', id)
-    deleteRows(db, declared(db, 'debt'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'debt'), [id], allDeclared(db).map((each) => each))
   })
 }
 
@@ -366,7 +366,7 @@ export function deletePayment(db: Database, id: string, _now: number): void {
 
 function deletePayments(db: Database, ids: readonly string[]): void {
   if (ids.length === 0) return
-  deleteRows(db, declared(db, 'debt_payment'), ids, allDeclared(db))
+  deleteRows(db, declared(db, 'debt_payment'), ids, allDeclared(db).map((each) => each))
 }
 
 // --- The ledger as discovery reads it ---------------------------------------

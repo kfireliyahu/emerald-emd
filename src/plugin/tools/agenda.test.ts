@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
 import { agendaData } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 
 import { declareFormatTool } from './formats/declare.ts'
 import { formatRowsTool } from './formats/read.ts'
@@ -150,7 +150,7 @@ describe('the agenda (M49 U3)', () => {
 
     // The screen's reading is the same function, on the app's day.
     const db = await reopen(path)
-    const data = agendaData(db, listFormats(db), '2026-10-14', { match: { date: 'within 14 days' } })
+    const data = agendaData(db, listDeclarations(db), '2026-10-14', { match: { date: 'within 14 days' } })
     expect(data.days.flatMap((day) => day.rows.map((line) => String(line.row.cells['name'] ?? line.row.cells['course'] ?? line.row.cells['topic'])))).toEqual([
       'Lab report',
       'Algebra review',

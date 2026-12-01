@@ -62,6 +62,7 @@ import { compactDeclarations } from './tools/formats/describe.ts'
 import { startHereTool } from './tools/startHere.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 import { createDocumentFile } from './write.ts'
+import { Format } from '@/domain/format/format.ts'
 
 interface InitArgs {
   /** The repository's folder: where the command runs. */
@@ -185,7 +186,7 @@ async function chooseDocument(args: InitArgs): Promise<Result<string, string>> {
 }
 
 /** What the section says, from the open document. */
-function sectionOf(shown: string, declared: readonly FormatDeclaration[], questions: ReturnType<typeof startQuestions>): string {
+function sectionOf(shown: string, declared: readonly Format[], questions: ReturnType<typeof startQuestions>): string {
   const names = declared.map((each) => `\`${each.name}\``).join(', ')
   return paragraphs(
     `${SECTION_BEGIN} written by \`npx emerald-mcp init\`; a run writes it again, so edit outside the two markers -->`,
@@ -195,7 +196,7 @@ function sectionOf(shown: string, declared: readonly FormatDeclaration[], questi
       'hook makes it before you do. Every tool takes the document’s absolute path; recording, updating, ' +
       'claiming and landing rows write on the first call, and deleting is a dry run until `commit: true`.',
     questions.length === 0 ? 'The document declares no start-here questions yet.' : startTableOf(questions),
-    compactDeclarations(declared),
+    compactDeclarations(declared.map((each) => each.declaration)),
     SECTION_END,
   )
 }
@@ -378,7 +379,7 @@ export async function runInit(args: InitArgs, place: InitPlace, output: InitOutp
   try {
     const declared = listFormats(opened.value.db)
     const questions = startQuestions<ColumnDeclaration, FormatDeclaration>(
-      declared,
+      declared.map((each) => each.declaration),
       (format) => viewSettings(opened.value.db, format, 'ready'),
       (format) => viewSettings(opened.value.db, format, 'start'),
     )

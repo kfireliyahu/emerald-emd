@@ -40,7 +40,7 @@ async function fixture() {
     { title: 'Dune', pages: 412 },
     { title: 'Emma', pages: 474 },
   ])
-  const declaration = readFormat(db, 'export')
+  const declaration = readFormat(db, 'export')?.declaration
   if (declaration === undefined) throw new Error('export is not declared')
   insertRows(db, declaration, [
     { file: 'books.json', format: 'book' },

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { agendaData, AGENDA_DATE } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { setAgendaDate } from '@/data/repositories/formatViewRepository.ts'
 import { toISODate } from '@/core/time.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
@@ -41,7 +41,7 @@ export function Agenda() {
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     // The app's clock, read at the edge (D-472).
     const day = toISODate(today())
     const drawn = agendaData(db, declarations, day, filter)

@@ -386,7 +386,7 @@ export function readingProblems(
    * against (M24 U9). Without them no column may fill a link, which is the
    * answer a caller that cannot look gets.
    */
-  formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
+  formats?: ReadonlyMap<string, Format>,
 ): readonly ReadingProblem[] {
   const problems: ReadingProblem[] = []
 
@@ -526,7 +526,7 @@ export function readingProblems(
 
 function linkColumnProblem(
   column: ColumnDeclaration,
-  formats: ReadonlyMap<string, Pick<FormatDeclaration, 'columns' | 'constraints'>> | undefined,
+  formats: ReadonlyMap<string, Format> | undefined,
   /**
    * The formats this reading names a parent row of — a link held fixed or read
    * from a column (M48 U1). A target that is one row per parent and name is
@@ -548,7 +548,7 @@ function linkColumnProblem(
     )
   }
   if (naming.unique !== true) {
-    const scope = namingScope(declared)
+    const scope = namingScope(declared.declaration)
     if (scope !== undefined && parents.has(scope.target)) return undefined
     const within =
       scope === undefined
@@ -610,7 +610,7 @@ export function headerProblems(
   header: ReadingHeader,
   headerDeclaration: FormatDeclaration | undefined,
   table: ReadTable | undefined,
-  formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
+  formats?: ReadonlyMap<string, Format>,
 ): readonly ReadingProblem[] {
   const problems: ReadingProblem[] = []
   const at = (message: string, key?: string): void => {
@@ -1037,7 +1037,7 @@ const HEADER_SEARCH_DEPTH = 20
 export function guessReading(
   format: Format,
   table: ReadTable,
-  formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
+  formats?: ReadonlyMap<string, Format>,
   /**
    * The formats the table's prose links name rows of, as the caller found them
    * (`proseLinkNames`) — absent when it could not look, and then a prose column
@@ -1199,7 +1199,7 @@ function itemGuess(
   table: ReadTable,
   width: number,
   taken: Set<string>,
-  formats: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>> | undefined,
+  formats: ReadonlyMap<string, Format> | undefined,
   parent: string | undefined,
 ): readonly ReadingColumn[] {
   const at = (part: ItemPart): number => (table.parts ?? []).indexOf(part)
@@ -1327,7 +1327,7 @@ export function matchKey(
   format: Format,
   header: string,
   taken: ReadonlySet<string>,
-  formats?: ReadonlyMap<string, Pick<FormatDeclaration, 'columns'>>,
+  formats?: ReadonlyMap<string, Format>,
 ): string | undefined {
   const text = normalizeHeader(header)
   if (text === '') return undefined

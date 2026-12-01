@@ -251,6 +251,7 @@ describe('a date typed as a word, and every problem at once (M55 U5)', () => {
     title: 'Card charge',
   }
 
+  const CHARGEFormat = Format.of(CHARGE)
   it('reads today, yesterday and tomorrow as the day each names, and nothing else', () => {
     expect(dayOfWord('tomorrow', '2026-11-03')).toBe('2026-11-04')
     expect(dayOfWord(' Yesterday ', '2026-11-01')).toBe('2026-10-31')
@@ -263,16 +264,16 @@ describe('a date typed as a word, and every problem at once (M55 U5)', () => {
   })
 
   it('offers a date word as its day when today is given, and leaves every other column as typed', () => {
-    const offered = offeredOf(Format.of(CHARGE), { date: 'tomorrow', merchant: 'today', amount: '' }, '2026-11-03')
+    const offered = offeredOf(CHARGEFormat, { date: 'tomorrow', merchant: 'today', amount: '' }, '2026-11-03')
     expect(offered['date']).toBe('2026-11-04')
     expect(offered['merchant']).toBe('today')
-    expect(offeredOf(Format.of(CHARGE), { date: 'tomorrow', merchant: 'x', amount: '' })['date']).toBe('tomorrow')
+    expect(offeredOf(CHARGEFormat, { date: 'tomorrow', merchant: 'x', amount: '' })['date']).toBe('tomorrow')
   })
 
   it('names every column a row gets wrong, not the first', () => {
-    const problems = coerceProblems(Format.of(CHARGE), { date: '', merchant: '', amount: 'abc', amount_currency: 'ILS' })
+    const problems = coerceProblems(CHARGEFormat, { date: '', merchant: '', amount: 'abc', amount_currency: 'ILS' })
     expect(problems.map((each) => each.column)).toEqual(['date', 'merchant', 'amount'])
-    expect(coerceProblems(Format.of(CHARGE), { date: '2026-11-03', merchant: 'Shop', amount: '' })).toEqual([])
-    expect(coerceProblems(Format.of(CHARGE), { nope: 'x' })).toEqual([{ column: undefined, reason: expect.any(String) }])
+    expect(coerceProblems(CHARGEFormat, { date: '2026-11-03', merchant: 'Shop', amount: '' })).toEqual([])
+    expect(coerceProblems(CHARGEFormat, { nope: 'x' })).toEqual([{ column: undefined, reason: expect.any(String) }])
   })
 })

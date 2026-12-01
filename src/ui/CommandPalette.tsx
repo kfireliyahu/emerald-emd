@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { MessageKey } from '@/i18n/catalogue.ts'
 import { useT } from '@/i18n/current.ts'
@@ -96,7 +96,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
   }, [open])
 
   const declarations = useMemo(
-    () => (open && db !== undefined ? listFormats(db) : []),
+    () => (open && db !== undefined ? listDeclarations(db) : []),
     // `revision` is the dependency that matters: every write bumps it.
     [open, db, revision],
   )

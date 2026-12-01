@@ -14,7 +14,7 @@ import type { Database } from 'sql.js'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations, listFormats } from '@/data/repositories/formatRepository.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { dashboardBlocks, savedViews } from '@/data/repositories/formatViewRepository.ts'
@@ -78,7 +78,7 @@ describe('New view, in Add a block (M53 F2)', () => {
     expect(savedViews(db, 'task')).toEqual([{ format: 'task', name: 'Due today', kind: 'list', address: DUE_TODAY.address }])
     const blocks = dashboardBlocks(db, 'task')
     expect(blocks).toEqual([{ dashboard: 'task', format: 'task', kind: 'saved', name: 'Due today', address: '' }])
-    expect(blockGone(db, blocks[0]!, listFormats(db))).toBeUndefined()
+    expect(blockGone(db, blocks[0]!, listDeclarations(db))).toBeUndefined()
   })
 
   it('places it after the blocks already there, on the document’s dashboard too', async () => {
@@ -111,11 +111,11 @@ describe('New chart, in Add a block (M53 F2)', () => {
 
   it('declares the rollup on its format and places its chart in one step', async () => {
     const db = await withTasks()
-    const plan = chartPlan(db, listFormats(db), [], DONE_BY_MONTH)
+    const plan = chartPlan(db, listDeclarations(db), [], DONE_BY_MONTH)
     if (!plan.ok) throw new Error(plan.error)
     makeChart(db, [], plan.value)
 
-    const task = listFormats(db).find((each) => each.name === 'task')!
+    const task = listDeclarations(db).find((each) => each.name === 'task')!
     const rollup = (task.rollups ?? []).find((each) => each.name === 'done_by_month')!
     expect(rollupText(rollup)).toBe('count by month of done_on where state is done')
     expect(dashboardBlocks(db, 'task')).toEqual([{ dashboard: 'task', format: 'task', kind: 'rollup', name: 'done_by_month', address: '' }])
@@ -128,16 +128,16 @@ describe('New chart, in Add a block (M53 F2)', () => {
 
   it('sums a number column, and refuses what a rollup would refuse, writing nothing', async () => {
     const db = await withTasks()
-    const summed = chartPlan(db, listFormats(db), [], { ...DONE_BY_MONTH, sum: 'estimate', period: 'due', filter: {}, name: 'Hours by month' })
+    const summed = chartPlan(db, listDeclarations(db), [], { ...DONE_BY_MONTH, sum: 'estimate', period: 'due', filter: {}, name: 'Hours by month' })
     expect(summed.ok && rollupText(summed.value.rollup)).toBe('sum of estimate by month of due')
 
-    const searched = chartPlan(db, listFormats(db), [], { ...DONE_BY_MONTH, filter: { search: 'bank' } })
+    const searched = chartPlan(db, listDeclarations(db), [], { ...DONE_BY_MONTH, filter: { search: 'bank' } })
     expect(searched.ok ? '' : searched.error).toMatch(/does not search/)
-    const dated = chartPlan(db, listFormats(db), [], { ...DONE_BY_MONTH, filter: { match: { title: 'Call the bank' } } })
+    const dated = chartPlan(db, listDeclarations(db), [], { ...DONE_BY_MONTH, filter: { match: { title: 'Call the bank' } } })
     expect(dated.ok ? '' : dated.error).toMatch(/title is a text/)
-    const unnamed = chartPlan(db, listFormats(db), [], { ...DONE_BY_MONTH, name: '' })
+    const unnamed = chartPlan(db, listDeclarations(db), [], { ...DONE_BY_MONTH, name: '' })
     expect(unnamed.ok).toBe(false)
-    expect(listFormats(db).find((each) => each.name === 'task')?.rollups ?? []).toEqual([])
+    expect(listDeclarations(db).find((each) => each.name === 'task')?.rollups ?? []).toEqual([])
     expect(dashboardBlocks(db, 'task')).toEqual([])
   })
 
@@ -157,7 +157,7 @@ describe('New chart asks once and reads in words (M55 U7)', () => {
   const UNSAID: ChartMaking = { what: 'chart', format: 'task', sum: undefined, period: undefined, by: undefined, filter: {}, name: 'Landed by month' }
 
   function form(making: ChartMaking, db: Database): string {
-    const formats = listFormats(db)
+    const formats = listDeclarations(db)
     return renderToStaticMarkup(
       createElement(
         MemoryRouter,
@@ -201,7 +201,7 @@ describe('New chart asks once and reads in words (M55 U7)', () => {
     expect(blockTitle({ kind: 'rollup', name: 'landed_by_month' })).toBe('Landed by month')
     expect(blockTitle({ kind: 'saved', name: 'due_soon' })).toBe('due_soon')
     const db = await withTasks()
-    const plan = chartPlan(db, listFormats(db), [], {
+    const plan = chartPlan(db, listDeclarations(db), [], {
       dashboard: 'task',
       format: 'task',
       sum: 'estimate',
@@ -214,7 +214,7 @@ describe('New chart asks once and reads in words (M55 U7)', () => {
     expect(plan.value.rollup.name).toBe('landed_by_month')
     expect(rollupSentence(plan.value.rollup, TASK)).toBe('Sum of estimate by month of due, where state is done')
     makeChart(db, [], plan.value)
-    expect(blockWhat(db, plan.value.block, listFormats(db), true)).toBe('Task · Sum of estimate by month of due, where state is done')
+    expect(blockWhat(db, plan.value.block, listDeclarations(db), true)).toBe('Task · Sum of estimate by month of due, where state is done')
     // The screen says it in the language now (M64 F36); the column and the rule are the document's.
     const hebrew: Translate = (key, parts) => translate('he', key, parts)
     expect(rollupSentence(plan.value.rollup, TASK, hebrew)).toBe('סכום של estimate לפי החודש של due, כאשר state is done')

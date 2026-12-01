@@ -97,7 +97,7 @@ export interface RowQuery {
    * The document's formats, so a search can read a link by what the row it
    * names is called. Without them a link column is not searched.
    */
-  readonly formats?: readonly FormatDeclaration[]
+  readonly formats?: readonly Format[]
   /**
    * A stored column to order by — or a computed one (M49 U1, D-471), in the
    * SQL its view is, which needs `formats` when it reads across a link.
@@ -683,7 +683,7 @@ export function rowsLinkingTo(
   db: Database,
   declaration: FormatDeclaration,
   ids: readonly string[],
-  formats: Iterable<FormatDeclaration>,
+  formats: Iterable<Format>,
 ): readonly LinkingRows[] {
   const going = new Set(ids)
   const found: LinkingRows[] = []
@@ -716,7 +716,7 @@ export function rowsLinkingTo(
           counts.set(target, (counts.get(target) ?? 0) + 1)
         }
       }
-      if (counts.size > 0) found.push({ format, column: column.name, counts })
+      if (counts.size > 0) found.push({ format: format.declaration, column: column.name, counts })
     }
   }
   return found
@@ -782,7 +782,7 @@ export function deleteRows(
   declaration: FormatDeclaration,
   ids: readonly string[],
   /** Every format in the document; the ones whose links could dangle. */
-  formats: Iterable<FormatDeclaration>,
+  formats: Iterable<Format>,
 ): readonly string[] {
   const linking = rowsLinkingTo(db, declaration, ids, formats)
   if (linking.length > 0) {
@@ -1100,7 +1100,7 @@ function whereClause(
   const search = query_.search?.trim()
   if (search !== undefined && search !== '') {
     const searchable = declaration.columns
-      .map((column) => searchedText(column, query_.formats ?? [], declaration))
+      .map((column) => searchedText(column, (query_.formats ?? []).map((each) => each.declaration), declaration))
       .filter((expression): expression is string => expression !== undefined)
     if (searchable.length === 0) {
       // Nothing to look in is not the same as nothing matching, and answering
@@ -1273,7 +1273,7 @@ function orderClause(declaration: FormatDeclaration, query_: RowQuery): string {
 function computedSql(declaration: FormatDeclaration, name: string, query_: RowQuery): string | undefined {
   if (!(declaration.derived ?? []).some((each) => each.name === name)) return undefined
   const neighbours = (query_.formats ?? []).filter((each) => each.name !== declaration.name)
-  return derivedValueSql(declaration, neighbours, name, undefined, query_.today)?.sql
+  return derivedValueSql(declaration, neighbours.map((each) => each.declaration), name, undefined, query_.today)?.sql
 }
 
 function columnOf(declaration: FormatDeclaration, name: string): ColumnDeclaration | undefined {

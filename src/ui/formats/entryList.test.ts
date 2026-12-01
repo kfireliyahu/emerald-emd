@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { labelColumn } from '@/domain/format/declaration.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
@@ -60,7 +60,7 @@ async function library(): Promise<string> {
   const authors = Array.from({ length: 30 }, (_, at) => ({ name: `Author ${String(at).padStart(2, '0')}` }))
   await recordFormatRowsTool.run({ path, format: 'author', rows: authors, commit: true }, NO_CLIENT)
   const opened = await reopen(path)
-  const author = listFormats(opened).find((each) => each.name === 'author')
+  const author = listDeclarations(opened).find((each) => each.name === 'author')
   if (author === undefined) throw new Error('author is declared')
   const ids = heldIds(opened, author, {})
   opened.close()
@@ -102,7 +102,7 @@ describe('the list beside an entry (M37 U2b)', () => {
   it('holds the rows format_rows answers for the same match, search and order', async () => {
     const path = await library()
     const db = await reopen(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')
     const order = { column: labelColumn(book)?.name ?? 'title', descending: false }
@@ -139,7 +139,7 @@ describe('the list beside an entry (M37 U2b)', () => {
   it('holds the rows in the order the address carries, as format_rows answers them', async () => {
     const path = await library()
     const db = await reopen(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')
 
@@ -163,7 +163,7 @@ describe('the list beside an entry (M37 U2b)', () => {
   it('heads a row with its title over the first two columns of its header line', async () => {
     const path = await library()
     const db = await reopen(path)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')
     const { title, line } = listColumns(book, SHAPE)

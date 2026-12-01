@@ -9,6 +9,7 @@ import {
 import { createDatabase, setQueryOnly } from '../db/database.ts'
 import { stageRows } from './formatBatchRepository.ts'
 import { adoptFormat, planFor, readFormat, reconcileFormats, saveFormat } from './formatRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 import { countRows, insertRows, listRows, tableRefusals } from './formatRowRepository.ts'
 
 /**
@@ -126,7 +127,7 @@ describe('a search reads every column as it is shown', () => {
     return db
   }
 
-  const found = (db: Database, search: string, formats?: readonly FormatDeclaration[]) =>
+  const found = (db: Database, search: string, formats?: readonly Format[]) =>
     listRows(db, BUY, { search, ...(formats === undefined ? {} : { formats }) }).length
 
   it('finds money as major units and by its code, in the currency’s own digits', async () => {
@@ -147,7 +148,7 @@ describe('a search reads every column as it is shown', () => {
 
   it('finds a link by what the row it names is called, given the formats', async () => {
     const db = await stocked()
-    expect(found(db, 'corner', [SHOP, BUY])).toBe(1)
+    expect(found(db, 'corner', [Format.of(SHOP), Format.of(BUY)])).toBe(1)
     // Without the formats a link is not searched, rather than searched as an id.
     expect(found(db, 'corner')).toBe(0)
   })
@@ -225,7 +226,7 @@ describe('a table that disagrees with its declaration (M29 F2)', () => {
     expect(adoptFormat(db, asDates, NOW).refusals).toEqual([])
     insertRows(db, asDates, [{ start_hour: '2026-10-04' }])
     saveFormat(db, { ...asTimes, columns: asTimes.columns.map((each) => ({ ...each, required: false })) }, NOW)
-    const plan = planFor(db, readFormat(db, 'timesheet') ?? asTimes)
+    const plan = planFor(db, readFormat(db, 'timesheet')?.declaration ?? asTimes)
     expect(plan.steps.filter((step) => step.column === 'start_hour')).toEqual([])
     expect(plan.refusals).toEqual([])
   })

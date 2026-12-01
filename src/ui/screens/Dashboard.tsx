@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { dashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { countKey } from '@/i18n/count.ts'
 import { useT } from '@/i18n/current.ts'
@@ -27,7 +27,7 @@ export function DocumentDashboard() {
   const revision = useDocumentStore((state) => state.revision)
   const read = useMemo(() => {
     if (db === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const blocks = dashboardBlocks(db, undefined)
     const reading = [...new Set(blocks.map((each) => each.format))]
     return { blocks: blocks.length, formats: reading.map((format) => declarations.find((each) => each.name === format)?.title ?? format) }

@@ -668,7 +668,7 @@ export function judgeDeclaration(
     )
   }
 
-  const problems = declarationProblems(Format.of(declaration), [...declared, ...others], listUnits(document.db))
+  const problems = declarationProblems(Format.of(declaration), [...declared, ...others.map((each) => Format.of(each))], listUnits(document.db))
   if (problems.length > 0) return nothing(problemText(declaration, problems))
 
   // **The last gate, and it is checked rather than assumed.** With the two

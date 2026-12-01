@@ -150,7 +150,7 @@ describe('the sentence', () => {
 
 describe('what a declaration may say', () => {
   const problems = (set: RuleSetDeclaration): string[] =>
-    declarationProblems(Format.of({ ...RULES, ruleSets: [set] }), [SHELF, PRODUCT]).map((each) => each.message)
+    declarationProblems(Format.of({ ...RULES, ruleSets: [set] }), [Format.of(SHELF), Format.of(PRODUCT)]).map((each) => each.message)
 
   it('takes the one above', () => {
     expect(problems(ruleSet())).toEqual([])
@@ -163,7 +163,7 @@ describe('what a declaration may say', () => {
   it('refuses an order a rule may leave empty', () => {
     expect(problems({ ...ruleSet(), order: ['only_brand'] }).join(' ')).toContain('which is a text')
     const optional = { ...RULES, columns: RULES.columns.map((each) => (each.name === 'priority' ? { ...each, required: false } : each)) }
-    const said = declarationProblems(Format.of({ ...optional, ruleSets: [ruleSet()] }), [SHELF, PRODUCT]).map((each) => each.message)
+    const said = declarationProblems(Format.of({ ...optional, ruleSets: [ruleSet()] }), [Format.of(SHELF), Format.of(PRODUCT)]).map((each) => each.message)
     expect(said.join(' ')).toContain('Make priority required')
   })
 
@@ -178,7 +178,7 @@ describe('what a declaration may say', () => {
   })
 
   it('refuses a rule set on a language that cannot say one', () => {
-    const said = declarationProblems(Format.of({ ...RULES, language: 11 }), [SHELF, PRODUCT]).map((each) => each.message)
+    const said = declarationProblems(Format.of({ ...RULES, language: 11 }), [Format.of(SHELF), Format.of(PRODUCT)]).map((each) => each.message)
     expect(said.join(' ')).toContain('format language 12')
   })
 })

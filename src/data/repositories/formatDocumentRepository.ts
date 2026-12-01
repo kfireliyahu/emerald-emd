@@ -83,9 +83,9 @@ import { Format } from '@/domain/format/format.ts'
 export function serializeDocument(db: Database): Result<readonly DocumentPart[], string> {
   return writeDocument({
     units: listUnits(db),
-    formats: listFormats(db).map((declaration) => ({
-      declaration,
-      rows: listRows(db, declaration),
+    formats: listFormats(db).map((format) => ({
+      declaration: format.declaration,
+      rows: listRows(db, format.declaration),
     })),
     seeds: listSeeds(db),
     widths: listColumnWidths(db),

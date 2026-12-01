@@ -116,7 +116,7 @@ export function waitingItems(db: Database, asOf: LocalDate, currency: CurrencyCo
  */
 export function waitingIn(db: Database, format: string): number {
   const declaration = readFormat(db, format)
-  return declaration === undefined ? 0 : (startCount(db, declaration) ?? 0)
+  return declaration === undefined ? 0 : (startCount(db, declaration.declaration) ?? 0)
 }
 
 /**

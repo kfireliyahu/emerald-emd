@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
 import { formatViews, readyData } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { countRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { filterQuery } from '@/data/repositories/formatFilterRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
@@ -134,7 +134,7 @@ describe('the frame’s pages over the development pack: docs/memory.emd', () =>
 
   it('opens on only the rows a tool asked for, says so, and counts them as format_rows does (M44 U6)', () => {
     open(db)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const unit = declarations.find((each) => each.name === 'unit')
     if (unit === undefined) throw new Error('docs/memory.emd declares unit')
     const filter = { match: { milestone: 'M44', state: 'built' } }
@@ -178,7 +178,7 @@ describe('the frame’s pages over the development pack: docs/memory.emd', () =>
 
   it('offers Start this unit on each ready row, and selection, only where the host takes them (M51 U7)', () => {
     open(db)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const unit = declarations.find((each) => each.name === 'unit')
     const ready = unit === undefined ? undefined : readyData(db, unit, declarations)
     if (unit === undefined || ready === undefined) throw new Error('docs/memory.emd declares unit with a ready view')
@@ -203,7 +203,7 @@ describe('the frame’s pages over the development pack: docs/memory.emd', () =>
   })
 
   it('draws every view of every format, and an entry of each, with no way to write and none to nowhere', () => {
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     expect(declarations.length).toBeGreaterThan(0)
     open(db)
     for (const declaration of declarations) {
@@ -223,7 +223,7 @@ describe('the frame’s pages over a ledger', () => {
   it('draws a ledger format’s sheet and entry read-only', async () => {
     const db = await createLedgerDatabase()
     open(db)
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     expect(declarations.length).toBeGreaterThan(0)
     for (const declaration of declarations) {
       expect(problemsOn(page(formatPath(declaration.name))), declaration.name).toEqual([])

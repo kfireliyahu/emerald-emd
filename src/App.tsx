@@ -76,7 +76,6 @@ import { useDiskWatch } from '@/ui/hooks/useDiskWatch.ts'
 import { useSaveShortcuts } from '@/ui/hooks/useSaveShortcuts.ts'
 import { useShellCommands } from '@/ui/hooks/useShellCommands.ts'
 import { errorText } from '@/core/errorText.ts'
-import { Format } from '@/domain/format/format.ts'
 
 export function App() {
   const navigate = useNavigate()
@@ -89,7 +88,7 @@ export function App() {
   const writable = useMemo(() => {
     if (db === undefined) return []
     const grouped = formatsByPack(
-      listFormats(db).filter((each) => rowWriteRefusal(Format.of(each)) === undefined),
+      listFormats(db).filter((each) => rowWriteRefusal(each) === undefined),
       kept,
       (each) => each.name,
     )
@@ -325,7 +324,7 @@ export function App() {
           <div className="border-2 border-dashed border-ink px-12 py-8 text-heading">
             {target.kind === 'format' ? (
               <>
-                Drop to read onto <Bidi>{writable.find((each) => each.name === target.name)?.title ?? ''}</Bidi>, any number
+                Drop to read onto <Bidi>{writable.find((each) => each.name === target.name)?.declaration.title ?? ''}</Bidi>, any number
               </>
             ) : target.kind === 'ask' ? (
               'Drop to read onto a format, any number'

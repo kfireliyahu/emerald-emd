@@ -182,14 +182,15 @@ describe('in an identity', () => {
       { nothingMustHold: false, identities: [identity('adds', 'a + b = sum')] },
     )
     // 0.1 + 0.2 is 0.30000000000000004 as doubles.
-    const inputs = identityInputsOf(Format.of(rates), row({ a: 100000, b: 200000, sum: 300000 }))
+    const ratesFormat = Format.of(rates)
+    const inputs = identityInputsOf(ratesFormat, row({ a: 100000, b: 200000, sum: 300000 }))
     expect(evaluateIdentity(identity('adds', 'a + b = sum'), inputs)).toMatchObject({
       kind: 'PROVED',
       difference: 0,
     })
     // A tolerance on a percent identity is in its fraction: a hundredth of a
     // point is 0.0001.
-    const off = identityInputsOf(Format.of(rates), row({ a: 100000, b: 200000, sum: 300100 }))
+    const off = identityInputsOf(ratesFormat, row({ a: 100000, b: 200000, sum: 300100 }))
     expect(
       evaluateIdentity(identity('adds', 'a + b = sum', { tolerance: { kind: 'ABSOLUTE', amount: 0.0001 } }), off),
     ).toMatchObject({ kind: 'PROVED' })

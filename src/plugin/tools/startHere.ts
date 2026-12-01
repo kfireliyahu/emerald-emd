@@ -25,8 +25,8 @@ import {
   type ViewLine,
 } from '@/data/repositories/formatLinkViewRepository.ts'
 import { PACKS, packsKeptBy } from '@/data/packs/packs.ts'
-import { changeMarks, listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
-import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
+import { changeMarks, listFormats, rowCountOf, listDeclarations } from '@/data/repositories/formatRepository.ts'
+import type { ColumnDeclaration } from '@/domain/format/declaration.ts'
 import { documentNameOf, parseElsewhere } from '@/domain/format/elsewhere.ts'
 import { SHEET_URI } from '@/frame/contract.ts'
 
@@ -42,6 +42,7 @@ import { compactDeclarations } from './formats/describe.ts'
 import { lastChanged } from './formats/text.ts'
 import { drawnLine, withView } from './sheet.ts'
 import { PATH_PROP, requireString, type PluginTool } from './tool.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * Where new work begins (M34 U1). A ledger's views answer only the ledger's
@@ -65,10 +66,10 @@ const UNTOUCHED_SHOWN = 3
  * written before there were marks cannot say when, and that is the longest
  * anybody could have left it.
  */
-function untouchedText(db: Parameters<typeof changeMarks>[0], declared: readonly FormatDeclaration[]): string | undefined {
+function untouchedText(db: Parameters<typeof changeMarks>[0], declared: readonly Format[]): string | undefined {
   const kept = packsKeptBy(db)
   const packs = new Set(PACKS.filter((pack) => kept.has(pack.id)).flatMap((pack) => [...pack.formats()]))
-  const own = declared.filter((each) => each.owner === undefined && !packs.has(each.name))
+  const own = declared.filter((each) => each.declaration.owner === undefined && !packs.has(each.name))
   if (own.length === 0) return undefined
   const marks = changeMarks(db)
   const oldest = [...own]
@@ -77,7 +78,7 @@ function untouchedText(db: Parameters<typeof changeMarks>[0], declared: readonly
   return (
     '**Untouched longest:** ' +
     oldest
-      .map((each) => `\`${each.name}\` · ${plural(rowCountOf(db, each), 'row')} · ${lastChanged(marks.get(each.name))}`)
+      .map((each) => `\`${each.name}\` · ${plural(rowCountOf(db, each.declaration), 'row')} · ${lastChanged(marks.get(each.name))}`)
       .join('; ') +
     '. Every format: `formats`.'
   )
@@ -266,7 +267,7 @@ export const startHereTool: PluginTool = {
     const path = requireString(args, 'path')
     // A copy only when the views draw something; otherwise the text is all.
     const drawn = await readDocument(path, (document) => {
-      const picture = startPicture(document.db, listFormats(document.db))
+      const picture = startPicture(document.db, listDeclarations(document.db))
       return picture.roadmaps.length + picture.ready.length > 0 ? 'yes' : ''
     })
     // Whether it was drawn is said first (M51 F1, D-489), as `show_format` says it.
@@ -278,7 +279,7 @@ ${text}`, path, '', 'start') : { text, meta: {} }
     const path = requireString(args, 'path')
     return readDocument(path, async (document) => {
       const declared = listFormats(document.db)
-      const answers = startHere(document.db, declared, askedOn())
+      const answers = startHere(document.db, declared.map((each) => each.declaration), askedOn())
       // **What a row elsewhere holds now** (M47 U4, D-461): an inbox row about
       // a unit in the sender's document is listed with that unit's state.
       const shown = answers.flatMap((answer) => [
@@ -292,8 +293,8 @@ ${text}`, path, '', 'start') : { text, meta: {} }
       )
       // What a row looks like, after the views (M47 U2, D-460): the first call
       // is then enough to write one.
-      const shapes = compactDeclarations(declared)
-      const due = dueText(document.db, declared)
+      const shapes = compactDeclarations(declared.map((each) => each.declaration))
+      const due = dueText(document.db, declared.map((each) => each.declaration))
       if (answers.length === 0 && due === undefined) {
         return paragraphs(
           'This document declares no start-here questions.',

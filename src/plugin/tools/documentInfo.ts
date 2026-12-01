@@ -91,7 +91,7 @@ export async function documentInfo(path: string): Promise<string> {
         ? 'No formats declared yet — `declare_format` makes one, and `read_onto_format` reads a ' +
           'spreadsheet or a folder of notes onto one.'
         : `Declared formats: ${formats
-            .map((format) => `${format.name} (${plural(rowCountOf(document.db, format), 'row')})`)
+            .map((format) => `${format.name} (${plural(rowCountOf(document.db, format.declaration), 'row')})`)
             .join(', ')}. ` +
           'Their columns belong to this document rather than to this build — `formats` is ' +
           'what says what a row of one looks like.',

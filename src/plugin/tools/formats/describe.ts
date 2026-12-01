@@ -146,7 +146,7 @@ export const formatsTool: PluginTool = {
 
       const marks = changeMarks(document.db)
       const unsettledNames = declared
-        .filter((declaration) => !planIsSettled(planFor(document.db, declaration)))
+        .filter((declaration) => !planIsSettled(planFor(document.db, declaration.declaration)))
         .map((declaration) => declaration.name)
 
       return paragraphs(
@@ -156,11 +156,11 @@ export const formatsTool: PluginTool = {
           : table(
               ['Format', 'Name', 'Table', 'Columns', 'Rows', 'Last changed'],
               declared.map((declaration) => [
-                declaration.title,
+                declaration.declaration.title,
                 declaration.name,
                 tableNameFor(declaration),
                 count(declaration.columns.length),
-                count(rowCountOf(document.db, declaration)),
+                count(rowCountOf(document.db, declaration.declaration)),
                 // M47 U5 (D-462): a format nobody writes says so.
                 changedDay(marks.get(declaration.name)),
               ]),

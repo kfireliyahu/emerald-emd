@@ -270,7 +270,7 @@ export function deleteDeductionType(db: Database, id: string, _now: number): voi
   const usage = deductionTypeUsage(db, id)
   if (existing.isBuiltIn || usage > 0) throw new DeductionTypeInUseError(usage, existing.isBuiltIn)
 
-  deleteRows(db, declared(db, 'deduction_type'), [id], allDeclared(db))
+  deleteRows(db, declared(db, 'deduction_type'), [id], allDeclared(db).map((each) => each))
 }
 
 /**

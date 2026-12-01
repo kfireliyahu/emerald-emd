@@ -5,7 +5,7 @@ import '@/ui/theme/tokens.css'
 import './frame.css'
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { addressView, filterAddress, type ColumnChoice } from '@/ui/formats/addressFilter.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { readRow } from '@/data/repositories/formatRowRepository.ts'
 import { savedView, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -211,7 +211,7 @@ function begin(): void {
     // A format the document does not declare: the server answered with
     // `format_rows`' own sentence and named nothing to draw, which a frame
     // drawing from the input finds out here.
-    const missing = error === undefined && sheet.format !== '' && db !== undefined && !listFormats(db).some((each) => each.name === sheet.format)
+    const missing = error === undefined && sheet.format !== '' && db !== undefined && !listDeclarations(db).some((each) => each.name === sheet.format)
     update(
       error !== undefined
         ? { kind: 'FAILED', reason: error }
@@ -494,7 +494,7 @@ function Handing({ where, children }: { where: Where; children: ReactNode }) {
       const name = at?.params['name']
       const id = at?.params['entry']
       if (name === undefined || id === undefined) continue
-      const format = listFormats(db).find((each) => each.name === name)
+      const format = listDeclarations(db).find((each) => each.name === name)
       const row = format === undefined ? undefined : readRow(db, format, id)
       return format === undefined || row === undefined ? undefined : { format, row }
     }

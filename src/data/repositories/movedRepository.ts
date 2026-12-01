@@ -80,7 +80,7 @@ function movedTransactionsSql(db: Database): string | undefined {
   const selects: string[] = []
   for (const declaration of listFormats(db)) {
     for (const column of declaration.columns) {
-      if (!movesMoney(declaration, column)) continue
+      if (!movesMoney(declaration.declaration, column)) continue
       if (column.type === 'links') {
         selects.push(
           `SELECT ${quoteIdentifier(MEMBER_COLUMNS.member)} FROM ${quoteIdentifier(memberTableNameFor(declaration, column))}`,
@@ -181,18 +181,19 @@ export function countsCondition(alias = ''): string {
  */
 export function spendingRuleSql(db: Database, alias = ''): string {
   const transaction = declared(db, 'transaction')
+  const transactionFormat = Format.of(transaction)
   const spending = (transaction.rollups ?? []).find((each) => each.name === SPENDING)
   if (spending === undefined) throw new Error(`The ledger’s transaction declares no ${SPENDING} rollup.`)
   // Only the formats a filter hops to are read, rather than every declaration.
   const targets = new Set(
     spending.where.flatMap((filter) => {
       const [link, hop] = filter.column.split('.')
-      const column = Format.of(transaction).column(link)
+      const column = transactionFormat.column(link)
       return hop === undefined || column?.target === undefined ? [] : [column.target]
     }),
   )
   const neighbours = [...targets].map((name) => declared(db, name))
-  return rollupFilterSql(Format.of(transaction), spending, neighbours, alias === '' ? 'fmt_transaction' : alias, ['direction'])
+  return rollupFilterSql(transactionFormat, spending, neighbours, alias === '' ? 'fmt_transaction' : alias, ['direction'])
 }
 
 /** The rollup the ledger declares its rule for spending as. */

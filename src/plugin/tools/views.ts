@@ -25,7 +25,7 @@
 import type { Database } from 'sql.js'
 
 import { capitalize, listed } from '@/core/text.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listFormats, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import {
   boardSettings,
   columnWidths,
@@ -207,7 +207,7 @@ function namesOf(columns: readonly { readonly name: string }[]): string {
 /** One setting, judged against the document as it is: its changes, or why it is refused. */
 function judge(
   document: Document,
-  declared: readonly FormatDeclaration[],
+  declared: readonly Format[],
   offered: unknown,
   working: Map<string, readonly DashboardBlock[]>,
 ): { readonly changes: readonly Change[] } | { readonly reason: string } {
@@ -219,14 +219,15 @@ function judge(
   if (unknown.length > 0) return { reason: `Unknown ${unknown.join(', ')}; a setting takes ${KEYS.join(', ')}.` }
 
   // **A dashboard** (M53 U7, D-521): a format's, or the document's with no `format`.
-  if (entry['view'] === 'dashboard') return judgeDashboard(document, declared, entry, working)
+  if (entry['view'] === 'dashboard') return judgeDashboard(document, declared.map((each) => each.declaration), entry, working)
 
   const name = entry['format']
   if (name === undefined) return { reason: '`format` names the format; only a dashboard takes none, for the document’s own.' }
-  const resolved = document.format(String(name), declared)
+  const resolved = document.format(String(name), declared.map((each) => each))
   if ('refusal' in resolved) return { reason: resolved.refusal }
   const declaration = resolved.format.declaration
   // `sheet` was the table's name to a model until M43 U3 (D-451), and is still taken.
+  const declarationFormat = Format.of(declaration)
   const view = entry['view'] === 'sheet' ? 'table' : entry['view']
   if (typeof view !== 'string' || !(VIEWS as readonly string[]).includes(view)) {
     return { reason: `\`view\` is one of ${VIEWS.join(', ')}.` }
@@ -250,7 +251,7 @@ function judge(
     case 'saved': {
       const wrong = extra(['name', 'kind', 'match', 'search', 'order', 'descending', 'columns', 'rename', 'delete', 'fields', 'defaults', 'default', 'widths'])
       if (wrong !== undefined) return { reason: wrong }
-      return judgeSaved(db, declaration, declared, entry)
+      return judgeSaved(db, declaration, declared.map((each) => each.declaration), entry)
     }
 
     case 'list': {
@@ -274,7 +275,7 @@ function judge(
     case 'table': {
       const wrong = extra(['column', 'width'])
       if (wrong !== undefined) return { reason: wrong }
-      const shown = shownColumns(db, declaration, declared)
+      const shown = shownColumns(db, declaration, declared.map((each) => each.declaration))
       if (column === undefined || !shown.some((each) => each.name === column)) {
         return { reason: `${format} has no column called ${String(column)}. It has ${namesOf(shown)}.` }
       }
@@ -290,7 +291,7 @@ function judge(
     }
 
     case 'entry': {
-      const locked = rowWriteRefusal(Format.of(declaration))
+      const locked = rowWriteRefusal(declarationFormat)
       if (locked !== undefined) return { reason: `${locked} Its entry is read-only, as on the screen.` }
 
       if (entry['order'] !== undefined) {
@@ -314,7 +315,7 @@ function judge(
 
       const wrong = extra(['column', 'show_as', 'header', 'hidden', 'new_entry'])
       if (wrong !== undefined) return { reason: wrong }
-      const shown = shownColumns(db, declaration, declared)
+      const shown = shownColumns(db, declaration, declared.map((each) => each.declaration))
       const target = shown.find((each) => each.name === column)
       if (target === undefined) {
         return { reason: `${format} has no column called ${String(column)}. It has ${namesOf(shown)}.` }
@@ -348,7 +349,7 @@ function judge(
         if (target.worked) {
           return { reason: `\`${target.name}\` is computed; it is drawn with the figures and never typed, so it is neither hidden nor asked for.` }
         }
-        const stored = Format.of(declaration).column(target.name)
+        const stored = declarationFormat.column(target.name)
         if (hidden !== undefined) {
           if (typeof hidden !== 'boolean') return { reason: '`hidden` is true or false.' }
           if (hidden && stored?.required === true) return { reason: `\`${target.name}\` is required, so ${format}’s entry always shows it.` }
@@ -795,7 +796,7 @@ function savedText(view: SavedView | undefined): string {
  * or why it has none yet. Read from the settings as they will be, so the dry
  * run says what `start_here` and `show_format` will answer.
  */
-function afterText(db: Database, declared: readonly FormatDeclaration[], changes: readonly Change[]): readonly string[] {
+function afterText(db: Database, declared: readonly Format[], changes: readonly Change[]): readonly string[] {
   const lists = changes.filter((each): each is Extract<Change, { kind: 'LIST' }> => each.kind === 'LIST')
   const listed = [...new Set(lists.map((each) => each.format))].flatMap((format) => {
     const declaration = declared.find((each) => each.name === format)
@@ -806,7 +807,7 @@ function afterText(db: Database, declared: readonly FormatDeclaration[], changes
       if (each.now === undefined) map.delete(each.column)
       else map.set(each.column, each.now)
     }
-    return [listText(declaration, map)]
+    return [listText(declaration.declaration, map)]
   })
   const words = changes.filter((each): each is Extract<Change, { kind: 'WORD' }> => each.kind === 'WORD')
   if (words.length === 0) return listed
@@ -823,7 +824,7 @@ function afterText(db: Database, declared: readonly FormatDeclaration[], changes
     }
   const lines: string[] = []
   const asking = new Set(words.filter((each) => each.view === 'ready' || each.view === 'start').map((each) => each.format))
-  const questions = startQuestions<ColumnDeclaration, FormatDeclaration>(declared, settingsOf('ready'), settingsOf('start'))
+  const questions = startQuestions<ColumnDeclaration, FormatDeclaration>(declared.map((each) => each.declaration), settingsOf('ready'), settingsOf('start'))
   for (const format of asking) {
     const asked = questions.filter((each) => each.format === format)
     lines.push(
@@ -840,7 +841,7 @@ function afterText(db: Database, declared: readonly FormatDeclaration[], changes
     words
       .filter((each) => each.view === 'roadmap')
       .flatMap((each) => {
-        const link = Format.of(declared.find((one) => one.name === each.format))?.column(each.column)
+        const link = declared.find((one) => one.name === each.format)?.column(each.column)
         return each.now === 'under' && link?.target !== undefined ? [link.target] : [each.format]
       }),
   )
@@ -860,7 +861,7 @@ function afterText(db: Database, declared: readonly FormatDeclaration[], changes
   for (const format of reached) {
     const declaration = declared.find((each) => each.name === format)
     if (declaration === undefined) continue
-    const shape = roadmapOf<ColumnDeclaration, FormatDeclaration>(declaration, declared, settingsOf('roadmap'))
+    const shape = roadmapOf<ColumnDeclaration, FormatDeclaration>(declaration.declaration, declared.map((each) => each.declaration), settingsOf('roadmap'))
     lines.push(
       shape === undefined
         ? `${format} draws no roadmap: it needs a number column, and another format whose link names its rows.`
@@ -1033,7 +1034,7 @@ function viewMutation(settings: readonly unknown[]): Mutation<ViewPlan> {
 export function arrangementText(document: Document, declaration: FormatDeclaration): string {
   const db = document.db
   const format = declaration.name
-  const shown = shownColumns(db, declaration, listFormats(db))
+  const shown = shownColumns(db, declaration, listDeclarations(db))
   const ways = entryInputs(db, format)
   const places = entryPlaces(db, format)
   const headers = entryHeaders(db, format)

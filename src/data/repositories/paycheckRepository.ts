@@ -306,7 +306,7 @@ export function deletePaycheck(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
     unbasePlans(db, id)
     removeLines(db, id)
-    deleteRows(db, declared(db, 'paycheck'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'paycheck'), [id], allDeclared(db).map((each) => each))
   })
 }
 
@@ -340,7 +340,7 @@ function removeLines(db: Database, paycheckId: string): void {
   const ids = query(db, 'SELECT id FROM fmt_paycheck_line WHERE paycheck = ?', [paycheckId]).map(
     (row) => String(row['id']),
   )
-  if (ids.length > 0) deleteRows(db, declared(db, 'paycheck_line'), ids, allDeclared(db))
+  if (ids.length > 0) deleteRows(db, declared(db, 'paycheck_line'), ids, allDeclared(db).map((each) => each))
 }
 
 /**

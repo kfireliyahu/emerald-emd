@@ -205,7 +205,7 @@ export const searchDocumentTool: PluginTool = {
     const { terms, scan } = termsFrom(args)
     return withDocument(args, (document) => {
       const formats = listFormats(document.db)
-      const search = searchDocument(document.db, terms, formats)
+      const search = searchDocument(document.db, terms, formats.map((each) => each.declaration))
       const raw = scan === undefined ? undefined : readFileSync(document.path).toString('utf8')
       return answerText(search, terms, scan, raw, formats.length)
     })

@@ -36,6 +36,7 @@ import {
   viewRefusal,
   type MadeKind,
 } from './madeInPlace.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **New view and New chart, in Add a block** — M53 F2, D-525. Each is made in
@@ -566,7 +567,7 @@ export function InputViewForm({
           <InputFields
             declaration={declaration}
             shape={making.shape}
-            links={linkChoices(db, declaration, indexOf(declarations))}
+            links={linkChoices(db, declaration, indexOf(declarations.map((each) => Format.of(each))))}
             onChange={(shape) => set({ shape })}
           />
         </div>

@@ -97,18 +97,19 @@ describe('an existing format, opened and closed again', () => {
     ],
   }
 
+  const ingredientFormat = Format.of(ingredient)
   it('round-trips through the editor unchanged, but always in this build’s language', () => {
     // The one field that is deliberately not preserved: a declaration opened and
     // saved is written in the language this build speaks (2 since U3), which is
     // what the integer is for. Everything a person typed survives.
-    expect(declarationOf(draftOf(Format.of(ingredient)))).toEqual({
+    expect(declarationOf(draftOf(ingredientFormat))).toEqual({
       ...ingredient,
       language: DECLARATION_LANGUAGE,
     })
   })
 
   it('remembers what it is revising, so its own name is not a duplicate of itself', () => {
-    const opened = draftOf(Format.of(ingredient))
+    const opened = draftOf(ingredientFormat)
     expect(opened.revising).toBe('ingredient')
     expect(draftProblems(opened, [ingredient, { ...ingredient, name: 'recipe' }])).toEqual([])
     // A new format with the same name is still a duplicate.
@@ -361,6 +362,7 @@ describe('a format changed on its sheet (M26 U3)', () => {
     aggregates: [],
     nothingMustHold: true,
   }
+  const INGREDIENTFormat = Format.of(INGREDIENT)
   const LINE: FormatDeclaration = {
     language: DECLARATION_LANGUAGE,
     name: 'line',
@@ -384,7 +386,7 @@ describe('a format changed on its sheet (M26 U3)', () => {
   }
 
   it('knows a rename from a removal and an addition, by the key the column opened with', () => {
-    const draft = draftOf(Format.of(INGREDIENT))
+    const draft = draftOf(INGREDIENTFormat)
     const origin = originOf(draft)
     const [name, kcal] = draft.columns
     if (name === undefined || kcal === undefined) throw new Error('two columns')
@@ -397,7 +399,7 @@ describe('a format changed on its sheet (M26 U3)', () => {
   })
 
   it('says what a change would break in another format, by that format’s name', () => {
-    const draft = draftOf(Format.of(INGREDIENT))
+    const draft = draftOf(INGREDIENTFormat)
     const renamed: FormatDraft = {
       ...draft,
       columns: draft.columns.map((each) => (each.name === 'kcal' ? { ...each, name: 'energy' } : each)),

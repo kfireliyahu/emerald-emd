@@ -54,9 +54,10 @@ export function inputStart(
   previous?: StoredRow | undefined,
   currency?: string | undefined,
 ): RowDraft {
+  const format = Format.of(declaration)
   return {
-    ...blankDraft(Format.of(declaration), previous, currency),
-    ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(Format.of(declaration), shape.defaults, day), address: {} }),
+    ...blankDraft(format, previous, currency),
+    ...entryDefaults(declaration.columns, new Set(), { input: inputDraft(format, shape.defaults, day), address: {} }),
   }
 }
 
@@ -82,12 +83,13 @@ export function stageInput(
   t: Translate = english,
 ): { readonly row: StagedRow } | { readonly problems: readonly BlockProblem[] } {
   // `typedOf`'s test, here so the conversation's dashboard text can read this module without React's.
-  const start = offeredOf(Format.of(declaration), startsAt)
-  const typed = Object.entries(offeredOf(Format.of(declaration), draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key]))
+  const format = Format.of(declaration)
+  const start = offeredOf(format, startsAt)
+  const typed = Object.entries(offeredOf(format, draft)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(start[key]))
   if (typed.length === 0) {
     return { problems: [{ column: undefined, reason: t('dashboards.refuse.nothingFilled') }] }
   }
-  const batch = stageRows(db, declaration, [offeredOf(Format.of(declaration), draft, day)], declarations)
+  const batch = stageRows(db, declaration, [offeredOf(format, draft, day)], declarations.map((each) => Format.of(each)))
   if (batch.refusals.length > 0) {
     const problems: BlockProblem[] = []
     for (const each of batch.refusals) {
@@ -114,7 +116,7 @@ export function undoRefusal(
   declarations: readonly FormatDeclaration[],
   t?: Translate,
 ): string | undefined {
-  const linking = rowsLinkingTo(db, declaration, [id], declarations)
+  const linking = rowsLinkingTo(db, declaration, [id], declarations.map((each) => Format.of(each)))
   const count = linking.reduce((sum, each) => sum + [...each.counts.values()].reduce((a, b) => a + b, 0), 0)
   return count > 0 ? keptSentence(count, t) : undefined
 }

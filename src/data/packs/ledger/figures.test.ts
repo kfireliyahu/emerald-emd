@@ -234,12 +234,12 @@ describe('a document made before the pack declared these figures', () => {
     const strip = (name: string): void => {
       const held = readFormat(db, name)
       if (held === undefined) throw new Error(`no ${name}`)
-      const plan = adoptFormat(db, { ...held, aggregates: [], derived: [] }, NOW)
+      const plan = adoptFormat(db, { ...held.declaration, aggregates: [], derived: [] }, NOW)
       if (plan.refusals.length > 0) throw new Error(plan.refusals.map((one) => one.detail).join(' '))
     }
     strip('debt')
     strip('debt_payment')
-    expect(readFormat(db, 'debt')?.derived ?? []).toEqual([])
+    expect(readFormat(db, 'debt')?.declaration.derived ?? []).toEqual([])
     const installed = installLedgerPack(db, NOW)
     expect(installed.ok).toBe(true)
     expect(debtDetail(db, ids.loan ?? '', FROM)?.balance).toMatchObject({ outstanding: ils(777_000) })
@@ -256,15 +256,15 @@ describe('a document made before the pack declared these figures', () => {
     if (!older.ok) throw new Error(older.error)
     const plan = adoptFormat(
       db,
-      { ...held, language: 13, columns: held.columns.filter((one) => one.name !== 'counted_on_card'), rollups: [older.value] },
+      { ...held.declaration, language: 13, columns: held.columns.filter((one) => one.name !== 'counted_on_card'), rollups: [older.value] },
       NOW,
     )
     expect(plan.refusals).toEqual([])
     expect(installLedgerPack(db, NOW).ok).toBe(true)
     const now = readFormat(db, 'transaction')
     expect(now?.columns.some((one) => one.name === 'counted_on_card')).toBe(true)
-    expect(now?.rollups?.[0]?.where.map((one) => one.column)).toContain('category.kind')
+    expect(now?.declaration.rollups?.[0]?.where.map((one) => one.column)).toContain('category.kind')
     // And by the month a card purchase was bought, not the month it was charged (D-607).
-    expect(rollupText(now?.rollups?.[0] ?? older.value)).toContain('by month of transaction_date and category')
+    expect(rollupText(now?.declaration.rollups?.[0] ?? older.value)).toContain('by month of transaction_date and category')
   })
 })

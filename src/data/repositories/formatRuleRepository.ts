@@ -47,7 +47,7 @@ import {
 } from '@/domain/format/foundBy.ts'
 
 import { inTransaction } from '../db/database.ts'
-import { listFormats } from './formatRepository.ts'
+import { listDeclarations, listFormats } from './formatRepository.ts'
 import { listRows, updateRow } from './formatRowRepository.ts'
 import { Format } from '@/domain/format/format.ts'
 
@@ -55,12 +55,12 @@ import { Format } from '@/domain/format/format.ts'
 export function rulesSetting(
   db: Database,
   target: FormatDeclaration,
-  formats: readonly FormatDeclaration[] = listFormats(db),
+  formats: readonly Format[] = listFormats(db),
 ): readonly PreparedRules[] {
   return formats.flatMap((rules) =>
-    (rules.ruleSets ?? [])
+    (rules.declaration.ruleSets ?? [])
       .filter((each) => each.target === target.name)
-      .map((each) => prepareRules(each, rules.columns, listRows(db, rules))),
+      .map((each) => prepareRules(each, rules.columns, listRows(db, rules.declaration))),
   )
 }
 
@@ -71,11 +71,11 @@ export function rulesSetting(
 export function findersFor(
   db: Database,
   declaration: FormatDeclaration,
-  formats: readonly FormatDeclaration[] = listFormats(db),
+  formats: readonly Format[] = listFormats(db),
 ): readonly Finder[] {
   return foundColumns(Format.of(declaration)).flatMap((column) => {
     const target =
-      column.target === declaration.name ? declaration : formats.find((each) => each.name === column.target)
+      column.target === declaration.name ? declaration : formats.find((each) => each.name === column.target)?.declaration
     return target === undefined ? [] : [{ column, target, rows: listRows(db, target) }]
   })
 }
@@ -218,13 +218,13 @@ export function planFoundLink(
   db: Database,
   declaration: FormatDeclaration,
   column: string,
-  formats: readonly FormatDeclaration[] = listFormats(db),
+  formats: readonly FormatDeclaration[] = listDeclarations(db),
 ): FindPlan | string {
   const declared = Format.of(declaration).column(column)
   if (declared === undefined) {
     return `${declaration.name} has no column called ${column}.`
   }
-  const finder = findersFor(db, declaration, formats).find((each) => each.column.name === column)
+  const finder = findersFor(db, declaration, formats.map((each) => Format.of(each))).find((each) => each.column.name === column)
   if (finder === undefined) {
     return declared.type === 'link' && declared.foundBy !== undefined
       ? `${declaration.name}.${column} points at ${declared.target ?? 'a format'}, which this document no longer declares.`

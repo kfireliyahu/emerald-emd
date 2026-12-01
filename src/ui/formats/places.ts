@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { Database } from 'sql.js'
 
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import type { FormatPlace } from '@/ui/nav.ts'
 
@@ -17,7 +17,7 @@ import type { FormatPlace } from '@/ui/nav.ts'
  */
 export function formatPlacesOf(db: Database | undefined): readonly FormatPlace[] {
   if (db === undefined) return []
-  return listFormats(db).map((format) => ({
+  return listDeclarations(db).map((format) => ({
     name: format.name,
     title: format.title,
     dated: format.columns.some((column) => column.type === 'date'),

@@ -103,7 +103,7 @@ export function seedRows(
   const naming = labelColumn(declaration)
   if (naming?.unique !== true) {
     return err(
-      `${declaration.title} is named by ${naming?.name ?? 'no text column'}, which is not ` +
+      `${declaration.declaration.title} is named by ${naming?.name ?? 'no text column'}, which is not ` +
         'unique. A pack seeds rows only into a format whose naming column is, because the name ' +
         'is what tells its row from a person’s.',
     )
@@ -113,9 +113,9 @@ export function seedRows(
   for (const row of seed.rows) {
     const key = row.cells[naming.name]
     if (typeof key !== 'string' || key === '') {
-      return err(`A seed of ${declaration.title} has no ${naming.name}, which is what names it.`)
+      return err(`A seed of ${declaration.declaration.title} has no ${naming.name}, which is what names it.`)
     }
-    if (keys.includes(key)) return err(`${declaration.title} seeds “${key}” twice.`)
+    if (keys.includes(key)) return err(`${declaration.declaration.title} seeds “${key}” twice.`)
     keys.push(key)
   }
 
@@ -125,7 +125,7 @@ export function seedRows(
       .map((each) => [each.key, each.state]),
   )
   const existing = new Map<string, StoredRow>()
-  for (const row of listRows(db, declaration)) {
+  for (const row of listRows(db, declaration.declaration)) {
     const name = row.cells[naming.name]
     if (typeof name === 'string') existing.set(name, row)
   }
@@ -135,14 +135,14 @@ export function seedRows(
   const ids = keys.map((key) => existing.get(key)?.id ?? idOf?.(key) ?? newId())
   const resolved = linksByName(
     db,
-    declaration,
+    declaration.declaration,
     seed.rows.map((row) => ({ ...row.cells, ...row.links })),
     formats,
     ids,
   )
   const pending = new Set(ids)
   for (const [at, cells] of resolved.entries()) {
-    const dangling = danglingLinks(db, declaration, cells, formats, pending)
+    const dangling = danglingLinks(db, declaration.declaration, cells, formats, pending)
     if (dangling.length > 0) return err(`${keys[at] ?? ''}: ${dangling.join(' ')}`)
   }
 
@@ -174,7 +174,7 @@ export function seedRows(
         toAdd.push({ id: ids[at] ?? newId(), cells })
         added.push(key)
       } else if (Object.entries(cells).some(([name, value]) => row.cells[name] !== value)) {
-        updateRow(db, declaration, row.id, cells)
+        updateRow(db, declaration.declaration, row.id, cells)
         // The edit just released it, as any edit does; this one is the pack's.
         record(db, declaration.name, key, 'SEEDED')
         corrected.push(key)
@@ -183,7 +183,7 @@ export function seedRows(
 
     insertRows(
       db,
-      declaration,
+      declaration.declaration,
       toAdd.map((each) => each.cells),
       toAdd.map((each) => each.id),
     )

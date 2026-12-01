@@ -43,12 +43,12 @@ import {
   type DocumentEncoding,
 } from '@/data/storage/encoding.ts'
 
-import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { resolve, type Resolved } from './formatLookup.ts'
 import { documentStore } from './store.ts'
 import { requireString, type Args } from './tools/tool.ts'
 import { errorText } from '@/core/errorText.ts'
+import type { Format } from '@/domain/format/format.ts'
 
 /** The plugin's own version, which is not the schema version. */
 export const PLUGIN_VERSION = '0.5.0'
@@ -88,7 +88,7 @@ export class Document {
    * (`formatLookup.ts`, M67 U8). `declared` is the document's formats when the
    * caller has them already.
    */
-  format(name: string, declared?: readonly FormatDeclaration[]): Resolved {
+  format(name: string, declared?: readonly Format[]): Resolved {
     return resolve(this, name, declared)
   }
 }

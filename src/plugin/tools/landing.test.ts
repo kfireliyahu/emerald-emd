@@ -79,7 +79,7 @@ async function rowsOf(path: string, format: string): Promise<readonly { id: stri
   const { db } = await openEncoded(readFileSync(path))
   const declaration = listFormats(db).find((each) => each.name === format)
   if (declaration === undefined) throw new Error(`no ${format}`)
-  const rows = listRows(db, declaration)
+  const rows = listRows(db, declaration.declaration)
   db.close()
   return rows
 }

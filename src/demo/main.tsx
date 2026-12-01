@@ -4,7 +4,7 @@ import { HashRouter, useNavigate } from 'react-router-dom'
 import '@/ui/theme/tokens.css'
 import { App } from '@/App.tsx'
 import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
-import { adoptFormat, listFormats, readFormat } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations, readFormat } from '@/data/repositories/formatRepository.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { setColumnWidth } from '@/data/repositories/formatViewRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
@@ -114,7 +114,7 @@ const handle: DemoHandle = {
   record(format, rows) {
     const store = useDocumentStore.getState()
     if (store.db === undefined) throw new Error('No document is open.')
-    const declaration = readFormat(store.db, format)
+    const declaration = readFormat(store.db, format)?.declaration
     if (declaration === undefined) throw new Error(`The document declares no ${format}.`)
     const batch = stageRows(store.db, declaration, rows)
     if (batch.refusals.length > 0) {
@@ -133,10 +133,10 @@ const handle: DemoHandle = {
     const store = useDocumentStore.getState()
     const db = store.db
     if (db === undefined) throw new Error('No document is open.')
-    const held = readFormat(db, input.format)
+    const held = readFormat(db, input.format)?.declaration
     const made = declarationFrom(input, held)
     if (!made.ok) throw new Error(made.error)
-    const neighbours = listFormats(db).filter((each) => each.name !== input.format)
+    const neighbours = listDeclarations(db).filter((each) => each.name !== input.format)
     const refused =
       declarationRejection(Format.of(made.value), neighbours, listUnits(db)) ??
       (held === undefined ? undefined : declarationChangeRefusal(Format.of(held), made.value))

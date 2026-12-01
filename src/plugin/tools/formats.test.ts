@@ -466,7 +466,7 @@ describe('removing a row something links to (M24 U11, D-263)', () => {
     )
     const db = await reopen(path)
     const decision = listFormats(db).find((each) => each.name === 'decision')!
-    const ids = new Map(listRows(db, decision).map((row) => [String(row.cells['ref']), row.id]))
+    const ids = new Map(listRows(db, decision.declaration).map((row) => [String(row.cells['ref']), row.id]))
     db.close()
     return { path, ids }
   }
@@ -478,7 +478,7 @@ describe('removing a row something links to (M24 U11, D-263)', () => {
   async function count(path: string): Promise<number> {
     const db = await reopen(path)
     const decision = listFormats(db).find((each) => each.name === 'decision')!
-    const rows = listRows(db, decision).length
+    const rows = listRows(db, decision.declaration).length
     db.close()
     return rows
   }
@@ -606,7 +606,7 @@ describe('declare_format', () => {
     // rather than in the declaration alone. Read through `observe`, which is
     // what the reconciler itself asks — src/plugin/ writes no SQL, tests
     // included, and that rule has no exemptions (D-095).
-    const stored = (declared === undefined ? undefined : observe(db, declared))?.columns.map(
+    const stored = (declared === undefined ? undefined : observe(db, declared.declaration))?.columns.map(
       (each) => each.name,
     )
     expect(stored).toContain('paid_minor')
@@ -1406,13 +1406,13 @@ describe('connect_formats (M24 U2)', () => {
     expect(dry).toContain('`recipe.total_g`')
     expect(dry).toContain('Nothing has been written')
     const before = await reopen(path)
-    expect(listFormats(before).find((each) => each.name === 'recipe')?.aggregates).toEqual([])
+    expect(listFormats(before).find((each) => each.name === 'recipe')?.declaration.aggregates).toEqual([])
     before.close()
 
     const done = await connectRun({ ...args, commit: true })
     expect(done).toContain('Connected')
     const after = await reopen(path)
-    expect(listFormats(after).find((each) => each.name === 'recipe')?.aggregates).toMatchObject([
+    expect(listFormats(after).find((each) => each.name === 'recipe')?.declaration.aggregates).toMatchObject([
       {
         name: 'total_g',
         kind: 'SUM',
@@ -1453,7 +1453,7 @@ describe('connect_formats (M24 U2)', () => {
     const after = await reopen(path)
     const recipe = listFormats(after).find((each) => each.name === 'recipe')
     expect(recipe?.columns.map((each) => each.name)).toContain('menu')
-    expect(listFormats(after).find((each) => each.name === 'menu')?.aggregates[0]?.name).toBe(
+    expect(listFormats(after).find((each) => each.name === 'menu')?.declaration.aggregates[0]?.name).toBe(
       'recipes',
     )
     after.close()
@@ -1561,8 +1561,8 @@ describe('extend_format (M24 U3)', () => {
     })
     const after = await reopen(path)
     const ingredient = listFormats(after).find((each) => each.name === 'ingredient')
-    expect(ingredient?.identities.map((each) => each.name)).toEqual(['label_agrees'])
-    expect(ingredient?.nothingMustHold).toBe(false)
+    expect(ingredient?.declaration.identities.map((each) => each.name)).toEqual(['label_agrees'])
+    expect(ingredient?.declaration.nothingMustHold).toBe(false)
     after.close()
   })
 
@@ -1640,14 +1640,14 @@ describe('changing a format from a conversation (M38 U6, D-412)', () => {
   }
   async function ingredient(path: string): Promise<FormatDeclaration | undefined> {
     const db = await reopen(path)
-    const found = listFormats(db).find((each) => each.name === 'ingredient')
+    const found = listFormats(db).find((each) => each.name === 'ingredient')?.declaration
     db.close()
     return found
   }
   async function idsOf(path: string): Promise<ReadonlyMap<string, string>> {
     const db = await reopen(path)
     const declaration = listFormats(db).find((each) => each.name === 'ingredient')
-    const rows = declaration === undefined ? [] : listRows(db, declaration)
+    const rows = declaration === undefined ? [] : listRows(db, declaration.declaration)
     db.close()
     return new Map(rows.map((row) => [String(row.cells['name']), row.id]))
   }
@@ -1853,7 +1853,7 @@ describe('a unique column (M24 U4, D-255)', () => {
     const db = await reopen(path)
     const decision = listFormats(db).find((each) => each.name === 'decision')
     if (decision === undefined) throw new Error('decision was not declared')
-    expect(observe(db, decision)?.columns.find((each) => each.name === 'ref')?.unique).toBe(true)
+    expect(observe(db, decision.declaration)?.columns.find((each) => each.name === 'ref')?.unique).toBe(true)
     db.close()
   })
 
@@ -1886,7 +1886,7 @@ describe('a unique column (M24 U4, D-255)', () => {
     )
     expect(answer).toContain('row 1 of the same batch')
     const db = await reopen(path)
-    expect(listRows(db, listFormats(db).find((each) => each.name === 'decision') ?? PASTA)).toEqual([])
+    expect(listRows(db, listFormats(db).find((each) => each.name === 'decision')?.declaration ?? PASTA)).toEqual([])
     db.close()
   })
 
@@ -1997,7 +1997,7 @@ describe('a unique column (M24 U4, D-255)', () => {
     const db = await reopen(path)
     const declared = listFormats(db).find((each) => each.name === 'recipe')
     expect(declared?.columns.find((each) => each.name === 'name')?.unique).toBe(true)
-    expect(declared?.language).toBeGreaterThanOrEqual(5)
+    expect(declared?.declaration.language).toBeGreaterThanOrEqual(5)
     db.close()
   })
 })
@@ -2027,7 +2027,7 @@ describe('a link written by its target’s name (M24 U5, D-256)', () => {
     const db = await reopen(path)
     const decision = listFormats(db).find((each) => each.name === 'decision')
     if (decision === undefined) throw new Error('decision was not declared')
-    const rows = listRows(db, decision)
+    const rows = listRows(db, decision.declaration)
     db.close()
     return new Map(
       rows.map((row) => [String(row.cells['ref']), { id: row.id, supersedes: row.cells['supersedes'] }]),
@@ -2202,9 +2202,9 @@ describe('a figure to fixed places, a month and a moment (M24 U6, D-257)', () =>
 
     const db = await reopen(path)
     const declaration = listFormats(db).find((each) => each.name === 'fee')
-    expect(declaration?.language).toBe(DECLARATION_LANGUAGE)
+    expect(declaration?.declaration.language).toBe(DECLARATION_LANGUAGE)
     expect(declaration?.columns.find((each) => each.name === 'rate')?.scale).toBe(4)
-    const [row] = declaration === undefined ? [] : listRows(db, declaration)
+    const [row] = declaration === undefined ? [] : listRows(db, declaration.declaration)
     expect(row?.cells['rate']).toBe(3500)
     expect(row?.cells['fee_bp']).toBe(3500)
     expect(row?.cells['read_at']).toBe('2026-09-23T14:05:00.000Z')
@@ -2329,7 +2329,7 @@ describe('row constraints, through the tools (M24 U7, D-259)', () => {
     expect(answer).toContain('at most one of goal, fund')
     expect(answer).toContain('amount is at most 0 when direction is OUTFLOW')
     const db = await reopen(path)
-    expect(listRows(db, listFormats(db)[0]!)).toHaveLength(0)
+    expect(listRows(db, listFormats(db)[0]!.declaration)).toHaveLength(0)
     db.close()
   })
 
@@ -2375,8 +2375,8 @@ describe('row constraints, through the tools (M24 U7, D-259)', () => {
     )
     expect(added).toContain('track_ref is required only when track is MANUAL')
     const db = await reopen(path)
-    expect(listFormats(db)[0]?.constraints).toHaveLength(1)
-    expect(listFormats(db)[0]?.language).toBe(DECLARATION_LANGUAGE)
+    expect(listFormats(db)[0]?.declaration.constraints).toHaveLength(1)
+    expect(listFormats(db)[0]?.declaration.language).toBe(DECLARATION_LANGUAGE)
     db.close()
   })
 })
@@ -2446,8 +2446,8 @@ describe('an aggregate over only the rows that match, through the tools (M24 U8,
     await connectFormatsTool.run({ ...args, commit: true }, NO_CLIENT)
     const after = await reopen(path)
     const recipe = listFormats(after).find((each) => each.name === 'recipe')
-    expect(recipe?.aggregates[0]?.where).toEqual({ column: 'ingredient.vegan', is: 'true' })
-    expect(recipe?.language).toBeGreaterThanOrEqual(8)
+    expect(recipe?.declaration.aggregates[0]?.where).toEqual({ column: 'ingredient.vegan', is: 'true' })
+    expect(recipe?.declaration.language).toBeGreaterThanOrEqual(8)
     after.close()
 
     const rows = await formatRowsTool.run({ path, format: 'recipe' }, NO_CLIENT)
@@ -2521,8 +2521,8 @@ describe('the latest by an order, through the tools (M25 E3, D-272)', () => {
     await connectFormatsTool.run({ ...args, commit: true }, NO_CLIENT)
     const after = await reopen(path)
     const recipe = listFormats(after).find((each) => each.name === 'recipe')
-    expect(recipe?.aggregates[0]).toMatchObject({ kind: 'LATEST', by: 'step' })
-    expect(recipe?.language).toBe(DECLARATION_LANGUAGE)
+    expect(recipe?.declaration.aggregates[0]).toMatchObject({ kind: 'LATEST', by: 'step' })
+    expect(recipe?.declaration.language).toBe(DECLARATION_LANGUAGE)
     after.close()
 
     // Ten after nine: an integer orders as a number, not as text.
@@ -2686,7 +2686,7 @@ describe('a link to several rows, through the tools (M27 U2, D-300)', () => {
     const db = await reopen(path)
     const unit = listFormats(db).find((each) => each.name === 'unit')
     if (unit === undefined) throw new Error('unit was not declared')
-    const ids = new Map(listRows(db, unit).map((row) => [String(row.cells['ref']), row.id]))
+    const ids = new Map(listRows(db, unit.declaration).map((row) => [String(row.cells['ref']), row.id]))
     db.close()
 
     const updated = await updateFormatRowsTool.run(
@@ -2739,7 +2739,7 @@ describe('a percent column (M29 U3, D-333)', () => {
 
     const db = await reopen(path)
     const declaration = listFormats(db).find((each) => each.name === 'item')
-    const rows = declaration === undefined ? [] : listRows(db, declaration)
+    const rows = declaration === undefined ? [] : listRows(db, declaration.declaration)
     expect(rows.map((each) => each.cells['vat']).sort()).toEqual([150000, 170000])
     db.close()
 
@@ -2868,7 +2868,7 @@ describe('several of a list in one column (M34 U5, D-398)', () => {
 
     const db = await reopen(path)
     const recipe = listFormats(db).find((each) => each.name === 'recipe')!
-    const soup = listRows(db, recipe).find((row) => row.cells['name'] === 'Lentil soup')
+    const soup = listRows(db, recipe.declaration).find((row) => row.cells['name'] === 'Lentil soup')
     expect(soup?.cells['tags']).toEqual(['vegan', 'one pot'])
     db.close()
   })

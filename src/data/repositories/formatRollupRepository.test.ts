@@ -185,16 +185,16 @@ describe('runRollup', () => {
     ])
     expect(figure('nowhere')).toEqual([{ kind: 'VALUE', figures: [{ value: 1 }] }])
     expect(figure('somewhere')).toEqual([{ kind: 'VALUE', figures: [{ value: 2 }] }])
-    expect(readFormat(db, 'spend')?.rollups).toEqual(wider.rollups)
+    expect(readFormat(db, 'spend')?.declaration.rollups).toEqual(wider.rollups)
   })
 
   it('is kept by the document, as bytes and as text', async () => {
     const db = await shops()
-    expect(readFormat(db, 'spend')?.rollups).toEqual(SPEND.rollups)
+    expect(readFormat(db, 'spend')?.declaration.rollups).toEqual(SPEND.rollups)
     const encoded = await exportEncoded(db, 'text')
     if (!encoded.ok) throw new Error(encoded.error)
     const { db: reopened } = await openEncoded(encoded.value)
-    expect(readFormat(reopened, 'spend')?.rollups).toEqual(SPEND.rollups)
+    expect(readFormat(reopened, 'spend')?.declaration.rollups).toEqual(SPEND.rollups)
   })
 })
 
@@ -255,9 +255,9 @@ describe('the ledger’s month by category, as a declaration', () => {
     }
 
     const transaction = readFormat(db, 'transaction')
-    expect(transaction?.rollups?.map((each) => each.name)).toEqual(['spending'])
+    expect(transaction?.declaration.rollups?.map((each) => each.name)).toEqual(['spending'])
     if (transaction === undefined) return
-    const result = runRollup(db, transaction, 'spending', listFormats(db))
+    const result = runRollup(db, transaction.declaration, 'spending', listFormats(db))
     if (result === undefined) throw new Error('no spending rollup')
 
     let compared = 0
@@ -340,7 +340,7 @@ describe('the ledger’s month by category, as a declaration', () => {
 
     const transaction = readFormat(db, 'transaction')
     if (transaction === undefined) throw new Error('no transaction')
-    const groups = runRollup(db, transaction, 'spending', listFormats(db))?.groups ?? []
+    const groups = runRollup(db, transaction.declaration, 'spending', listFormats(db))?.groups ?? []
     const declared = groups.flatMap((group) =>
       group.value.kind === 'VALUE' ? [[group.by ?? null, -(group.value.figures[0]?.value ?? 0)] as const] : [],
     )

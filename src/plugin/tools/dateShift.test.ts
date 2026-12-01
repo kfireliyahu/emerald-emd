@@ -73,8 +73,8 @@ describe('a date moved by whole days (M49 U1)', () => {
     const declarations = listFormats(db)
     const review = declarations.find((each) => each.name === 'review')
     if (review === undefined) throw new Error('no review')
-    const rows = listRows(db, review, { order: 'name' })
-    const worked = derivedOf(db, review, rows, indexOf(declarations))
+    const rows = listRows(db, review.declaration, { order: 'name' })
+    const worked = derivedOf(db, review.declaration, rows, indexOf(declarations))
     const cell = (value: DerivedValue | undefined): unknown =>
       value === undefined || value.kind === 'EMPTY' ? null : value.kind === 'DATE' ? value.date : value.kind === 'NUMBER' ? value.value : value.minor
     const found = rows.map((row) => [row.cells['name'], ...(worked.get(row.id) ?? []).map((each) => cell(each.value))])
@@ -117,12 +117,12 @@ describe('a date moved by whole days (M49 U1)', () => {
     const declarations = listFormats(db)
     const review = declarations.find((each) => each.name === 'review')
     if (review === undefined) throw new Error('no review')
-    const empty = filterQuery(db, review, { match: { next_review: null } }, declarations)
+    const empty = filterQuery(db, review.declaration, { match: { next_review: null } }, declarations.map((each) => each.declaration))
     if (!empty.ok) throw new Error('refused')
-    expect(listRows(db, review, empty.value).map((row) => row.cells['name'])).toEqual(['Charlie'])
-    const all = filterQuery(db, review, {}, declarations)
+    expect(listRows(db, review.declaration, empty.value).map((row) => row.cells['name'])).toEqual(['Charlie'])
+    const all = filterQuery(db, review.declaration, {}, declarations.map((each) => each.declaration))
     if (!all.ok) throw new Error('refused')
-    expect(listRows(db, review, { ...all.value, order: 'reminder' }).map((row) => row.cells['name'])).toEqual([
+    expect(listRows(db, review.declaration, { ...all.value, order: 'reminder' }).map((row) => row.cells['name'])).toEqual([
       'Charlie',
       'Bravo',
       'Alpha',

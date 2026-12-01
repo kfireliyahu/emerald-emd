@@ -40,7 +40,6 @@
  * stayed, so it is close too, and making it again is one *Use*.
  */
 
-import type { FormatDeclaration } from './declaration.ts'
 import {
   findHeaderRow,
   headerProblems,
@@ -165,7 +164,7 @@ export function fitReader(
   format: Format,
   readers: readonly Reader[],
   table: ReadTable,
-  formats?: ReadonlyMap<string, FormatDeclaration>,
+  formats?: ReadonlyMap<string, Format>,
 ): ReaderFit {
   const guessed = findHeaderRow(table)
   let closest: { reader: Reader; overlap: number; why: CloseWhy } | undefined
@@ -265,14 +264,14 @@ function problemsOf(
   format: Format,
   reading: Reading,
   table: ReadTable,
-  formats: ReadonlyMap<string, FormatDeclaration> | undefined,
+  formats: ReadonlyMap<string, Format> | undefined,
 ): number {
   const header = reading.header
   return (
     readingProblems(format, reading, table, formats).length +
     (header === undefined
       ? 0
-      : headerProblems(format, header, formats?.get(header.format), table, formats).length)
+      : headerProblems(format, header, formats?.get(header.format)?.declaration, table, formats).length)
   )
 }
 

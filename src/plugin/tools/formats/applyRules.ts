@@ -1,6 +1,6 @@
 /** `apply_rules`: a format's rules run over its rows, and links found by a key. Split from tools/formats.ts (M67 U9). */
 
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { applyFoundLink, applyRuleSet, findRuleSet, planFoundLink, planRuleSet, type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
 import { ruleSetText } from '@/domain/format/rule.ts'
 import { foundByText, matchedOn, type FindPlan, type Unplaced } from '@/domain/format/foundBy.ts'
@@ -54,7 +54,7 @@ function applyRulesMutation(name: string, setName: string | undefined): Mutation
     plan: (document) => {
       const resolved = document.format(name)
       if ('refusal' in resolved) return { blocked: resolved.refusal, plan: undefined }
-      const found = findRuleSet(listFormats(document.db), resolved.format.declaration, setName)
+      const found = findRuleSet(listDeclarations(document.db), resolved.format.declaration, setName)
       if (typeof found === 'string') return { blocked: found, plan: undefined }
       // What a rule set writes is the target's rows, so a pack's target is
       // the pack's to sort (D-269) — on its write, where the rules run by

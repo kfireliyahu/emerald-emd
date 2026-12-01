@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { dashboardBlocks, setDashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
@@ -20,6 +20,7 @@ import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/f
 import { blockGone } from './dashboard.ts'
 import { chartPlan, makeChart, makeView, type ChartMade } from './madeInPlace.ts'
 import { changeRollup, rollupDeleted, rollupRenamed } from './rollupInPlace.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 22)
 
@@ -57,7 +58,7 @@ async function withChart() {
     { title: 'Book the dentist', state: 'done', done_on: '2026-10-02' },
     { title: 'Call the bank', state: 'open' },
   ])
-  const plan = chartPlan(db, listFormats(db), [], DONE)
+  const plan = chartPlan(db, listDeclarations(db), [], DONE)
   if (!plan.ok) throw new Error(plan.error)
   makeChart(db, [], plan.value)
   setDashboardBlocks(db, 'task', [{ dashboard: 'task', format: 'task', kind: 'rollup', name: 'x', address: '' }])
@@ -65,8 +66,8 @@ async function withChart() {
   return db
 }
 
-const rollupsOf = (db: Parameters<typeof listFormats>[0]): readonly string[] =>
-  (listFormats(db).find((each) => each.name === 'task')?.rollups ?? []).map((each) => each.name)
+const rollupsOf = (db: Parameters<typeof listDeclarations>[0]): readonly string[] =>
+  (listDeclarations(db).find((each) => each.name === 'task')?.rollups ?? []).map((each) => each.name)
 
 describe('a chart in the rail (M53 F3)', () => {
   it('is listed under its format, and a block’s Remove leaves it there', async () => {
@@ -79,38 +80,38 @@ describe('a chart in the rail (M53 F3)', () => {
 
   it('is deleted there, and takes its blocks on every dashboard with it', async () => {
     const db = await withChart()
-    const change = rollupDeleted(db, listFormats(db), 'task', 'x')
+    const change = rollupDeleted(db, listDeclarations(db), 'task', 'x')
     if (!change.ok) throw new Error(change.error)
     changeRollup(db, change.value)
     expect(rollupsOf(db)).toEqual([])
     expect(dashboardBlocks(db, undefined)).toEqual([])
     // The saved view's block beside it stays.
     expect(dashboardBlocks(db, 'task').map((each) => each.name)).toEqual(['Open'])
-    expect(rollupDeleted(db, listFormats(db), 'task', 'x')).toEqual({ ok: false, error: 'Task has no rollup called x any more.' })
+    expect(rollupDeleted(db, listDeclarations(db), 'task', 'x')).toEqual({ ok: false, error: 'Task has no rollup called x any more.' })
   })
 
   it('is renamed there, folded as New chart folds it, and its blocks follow', async () => {
     const db = await withChart()
-    const change = rollupRenamed(db, listFormats(db), 'task', 'x', 'Done by month')
+    const change = rollupRenamed(db, listDeclarations(db), 'task', 'x', 'Done by month')
     if (!change.ok || change.value === undefined) throw new Error('not renamed')
     changeRollup(db, change.value)
     expect(rollupsOf(db)).toEqual(['done_by_month'])
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const blocks = [...dashboardBlocks(db, undefined), ...dashboardBlocks(db, 'task')]
     expect(blocks.map((each) => each.name)).toEqual(['done_by_month', 'done_by_month', 'Open'])
     expect(blocks.map((each) => blockGone(db, each, declarations))).toEqual([undefined, undefined, undefined])
-    expect(runRollup(db, declarations.find((each) => each.name === 'task')!, 'done_by_month', declarations, { today: '2026-10-22' })?.groups.length).toBe(2)
+    expect(runRollup(db, declarations.find((each) => each.name === 'task')!, 'done_by_month', declarations.map((each) => Format.of(each)), { today: '2026-10-22' })?.groups.length).toBe(2)
   })
 
   it('refuses a name that is no change, a bad one, or one a dashboard holding it already uses', async () => {
     const db = await withChart()
-    expect(rollupRenamed(db, listFormats(db), 'task', 'x', ' x ')).toEqual({ ok: true, value: undefined })
-    expect(rollupRenamed(db, listFormats(db), 'task', 'x', '   ')).toEqual({ ok: false, error: 'Give it a name.' })
+    expect(rollupRenamed(db, listDeclarations(db), 'task', 'x', ' x ')).toEqual({ ok: true, value: undefined })
+    expect(rollupRenamed(db, listDeclarations(db), 'task', 'x', '   ')).toEqual({ ok: false, error: 'Give it a name.' })
     // A column's name is taken.
-    expect(rollupRenamed(db, listFormats(db), 'task', 'x', 'state').ok).toBe(false)
+    expect(rollupRenamed(db, listDeclarations(db), 'task', 'x', 'state').ok).toBe(false)
     // The format's dashboard holds both the chart and a view called `late`.
     makeView(db, dashboardBlocks(db, 'task'), { dashboard: 'task', format: 'task', kind: 'list', name: 'late', address: '?state=open' })
-    expect(rollupRenamed(db, listFormats(db), 'task', 'x', 'late')).toEqual({
+    expect(rollupRenamed(db, listDeclarations(db), 'task', 'x', 'late')).toEqual({
       ok: false,
       error: 'A dashboard holding this chart has a block called late already.',
     })

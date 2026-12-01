@@ -59,9 +59,10 @@ describe('reconciling on open', () => {
   // only the table can disagree.
   const pasta = declaration([column('name', 'text'), column('kcal', 'real', { unit: 'kcal' })])
 
+  const pastaFormat = Format.of(pasta)
   it('does nothing when the table already matches', () => {
     const plan = planReconcile(
-      Format.of(pasta),
+      pastaFormat,
       pasta,
       observed([{ name: 'name' }, { name: 'kcal', storageClass: 'REAL' }]),
     )
@@ -69,7 +70,7 @@ describe('reconciling on open', () => {
   })
 
   it('adds a column the table has not got', () => {
-    const plan = planReconcile(Format.of(pasta), pasta, observed([{ name: 'name' }]))
+    const plan = planReconcile(pastaFormat, pasta, observed([{ name: 'name' }]))
 
     expect(plan.refusals).toEqual([])
     expect(plan.steps.map((step) => [step.kind, step.column])).toEqual([['ADD_COLUMN', 'kcal']])
@@ -77,7 +78,7 @@ describe('reconciling on open', () => {
 
   it('is idempotent — running it twice is running it once', () => {
     const after = observed([{ name: 'name' }, { name: 'kcal', storageClass: 'REAL' }])
-    expect(planIsSettled(planReconcile(Format.of(pasta), pasta, after))).toBe(true)
+    expect(planIsSettled(planReconcile(pastaFormat, pasta, after))).toBe(true)
   })
 })
 
@@ -286,8 +287,9 @@ describe('a unique column (M24 U4, D-255)', () => {
   const plain = declaration([column('ref', 'text'), column('title', 'text')])
   const unique = declaration([column('ref', 'text', { unique: true }), column('title', 'text')])
 
+  const uniqueFormat = Format.of(unique)
   it('is created with its index', () => {
-    const plan = planReconcile(Format.of(unique), undefined, undefined)
+    const plan = planReconcile(uniqueFormat, undefined, undefined)
     const sql = plan.steps[0]?.sql ?? []
     expect(sql).toHaveLength(2)
     expect(sql[1]).toBe(
@@ -296,13 +298,13 @@ describe('a unique column (M24 U4, D-255)', () => {
   })
 
   it('becomes unique by an index alone, when nothing repeats', () => {
-    const plan = planReconcile(Format.of(unique), plain, observed([{ name: 'ref', filled: 3, distinct: 3 }, { name: 'title' }], 3))
+    const plan = planReconcile(uniqueFormat, plain, observed([{ name: 'ref', filled: 3, distinct: 3 }, { name: 'title' }], 3))
     expect(plan.refusals).toEqual([])
     expect(plan.steps.map((step) => [step.kind, step.column])).toEqual([['ADD_INDEX', 'ref']])
   })
 
   it('refuses to become unique over values that repeat, saying how many', () => {
-    const plan = planReconcile(Format.of(unique), plain, observed([{ name: 'ref', filled: 3, distinct: 2 }, { name: 'title' }], 3))
+    const plan = planReconcile(uniqueFormat, plain, observed([{ name: 'ref', filled: 3, distinct: 2 }, { name: 'title' }], 3))
     expect(plan.steps).toEqual([])
     expect(plan.refusals).toMatchObject([{ column: 'ref', reason: 'NOT_UNIQUE' }])
     expect(plan.refusals[0]?.detail).toContain('1 row')
@@ -315,7 +317,7 @@ describe('a unique column (M24 U4, D-255)', () => {
   })
 
   it('is settled when the index is already there', () => {
-    const plan = planReconcile(Format.of(unique), unique, observed([{ name: 'ref', unique: true }, { name: 'title' }]))
+    const plan = planReconcile(uniqueFormat, unique, observed([{ name: 'ref', unique: true }, { name: 'title' }]))
     expect(planIsSettled(plan)).toBe(true)
   })
 

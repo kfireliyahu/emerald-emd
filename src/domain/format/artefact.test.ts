@@ -100,12 +100,13 @@ describe('writing', () => {
     ],
   }
 
+  const format = Format.of(declaration)
   it('pads nothing, so renaming one column does not re-space every row', () => {
     // The property that keeps a diff honest. Aligned columns would make
     // `fat_g` → `total_fat_g` show twenty-five changed lines for one changed
     // word, and "a person can diff it" is one of the three reasons this
     // artefact is markdown at all.
-    const text = write(Format.of(declaration))
+    const text = write(format)
     expect(text).toContain('| rating | integer |  |  |  | no |  | 1 | 5 | Out of five |')
 
     const renamed = write(Format.of({
@@ -122,7 +123,7 @@ describe('writing', () => {
     // The dataset that picked declare-and-compile over map-only: a product you
     // tried, whose whole value is one link into the ledger. Under map-only
     // there is no table for it to land on and the case is simply impossible.
-    const back = read(write(Format.of(declaration)))
+    const back = read(write(format))
     if (!back.ok) throw new Error(back.error)
     expect(back.value).toEqual(declaration)
   })
@@ -323,15 +324,16 @@ describe('a file with a quantity and a ratio in it', () => {
     nothingMustHold: true,
   }
 
+  const RECIPE_LINEFormat = Format.of(RECIPE_LINE)
   it('round-trips both halves of the ratio and the quantity', () => {
-    const back = read(write(Format.of(RECIPE_LINE)))
+    const back = read(write(RECIPE_LINEFormat))
     if (!back.ok) throw new Error(back.error)
     expect(back.value).toEqual(RECIPE_LINE)
   })
 
   it('writes `per` beside `unit`, because the two are one fact', () => {
-    expect(write(Format.of(RECIPE_LINE))).toContain('| column | type | points at | unit | per |')
-    expect(write(Format.of(RECIPE_LINE))).toContain('| density | real |  | g | ml | no |')
+    expect(write(RECIPE_LINEFormat)).toContain('| column | type | points at | unit | per |')
+    expect(write(RECIPE_LINEFormat)).toContain('| density | real |  | g | ml | no |')
   })
 
   it('reads a file written before `per` existed, as what it is', () => {
@@ -462,6 +464,7 @@ describe('an aggregate that says where (M24 U8, D-260)', () => {
   }
 
   // The source and the format one hop out, so the reader can judge the filter.
+  const paycheckFormat = Format.of(paycheck)
   const NEIGHBOURS: readonly FormatDeclaration[] = [
     {
       ...paycheck,
@@ -484,14 +487,14 @@ describe('an aggregate that says where (M24 U8, D-260)', () => {
   ]
 
   it('writes the filter into the over cell, and reads it back', () => {
-    const text = write(Format.of(paycheck))
+    const text = write(paycheckFormat)
     expect(text).toContain('| paycheck_line.paycheck where deduction_type.reduces_net is true |')
     const back = read(text, undefined, NEIGHBOURS)
     expect(back.ok ? back.value.aggregates : back.error).toEqual(paycheck.aggregates)
   })
 
   it('refuses a filter it cannot read, by line', () => {
-    const text = write(Format.of(paycheck)).replace('reduces_net is true', 'reduces_net = true')
+    const text = write(paycheckFormat).replace('reduces_net is true', 'reduces_net = true')
     const back = read(text)
     expect(back.ok).toBe(false)
     expect(!back.ok && back.error).toMatch(/^Line \d+: .* is not a filter/)

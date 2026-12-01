@@ -34,7 +34,7 @@ async function memory(encoding: DocumentEncoding, note?: string): Promise<string
   if (note !== undefined) {
     const milestone = listFormats(db).find((each) => each.name === 'milestone')
     if (milestone === undefined) throw new Error('no milestone format')
-    saveFormat(db, { ...milestone, notes: `${milestone.notes ?? ''}${note}` }, NOW)
+    saveFormat(db, { ...milestone.declaration, notes: `${milestone.declaration.notes ?? ''}${note}` }, NOW)
   }
   const path = `${(await tempDir('emerald-search-')).replace(/\\/g, '/')}/memory.emd`
   await saveDocument(path, db, encoding)

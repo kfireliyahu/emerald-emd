@@ -10,7 +10,7 @@ import {
   changeMarks,
   deleteFormat,
   formatsPointingAt,
-  listFormats,
+  listDeclarations,
   observe,
   orphanedTables,
   pendingPlans,
@@ -109,12 +109,12 @@ export function DeclaredFormats() {
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
-    const formats = listFormats(db)
+    const formats = listDeclarations(db)
     // **The document's units, not the build's** (U4a, D-223). A conversion is
     // resolved against what this file knows, so a person who corrected `tbsp`
     // to 20 ml sees their own answer here rather than this build's opinion.
     const units = listUnits(db)
-    const index = indexOf(formats)
+    const index = indexOf(formats.map((each) => Format.of(each)))
     const marks = changeMarks(db)
     return {
       // What a new amount starts in (M29 F3, D-344).

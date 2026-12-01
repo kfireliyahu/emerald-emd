@@ -76,12 +76,13 @@ describe('a value offered for a declared column', () => {
       column('brand', 'text'),
     )
 
-    expect(coerceRow(Format.of(declaration), { name: 'Pasta' })).toEqual({
+    const format = Format.of(declaration)
+    expect(coerceRow(format, { name: 'Pasta' })).toEqual({
       ok: true,
       value: { name: 'Pasta', brand: null },
     })
 
-    const missing = coerceRow(Format.of(declaration), { brand: 'Osem' })
+    const missing = coerceRow(format, { brand: 'Osem' })
     expect(missing.ok).toBe(false)
     expect(!missing.ok && missing.error).toContain('name is required')
   })
@@ -96,13 +97,14 @@ describe('a value offered for a declared column', () => {
       column('organic', 'boolean'),
     )
 
-    expect(coerceRow(Format.of(declaration), { grams: '12.5', basis: 'Dry', organic: 'yes' })).toEqual({
+    const format = Format.of(declaration)
+    expect(coerceRow(format, { grams: '12.5', basis: 'Dry', organic: 'yes' })).toEqual({
       ok: true,
       // Stored as the declaration spells it, not as the caller sent it.
       value: { grams: 12.5, basis: 'dry', organic: 1 },
     })
 
-    const vague = coerceRow(Format.of(declaration), { grams: 'about four' })
+    const vague = coerceRow(format, { grams: 'about four' })
     expect(vague.ok).toBe(false)
     expect(!vague.ok && vague.error).toContain('grams is a real')
   })
@@ -110,9 +112,10 @@ describe('a value offered for a declared column', () => {
   it('checks a bound here rather than leaving it to the CHECK', () => {
     const declaration = declaring(column('grams', 'real', { minimum: 0, maximum: 1000 }))
 
-    const low = coerceRow(Format.of(declaration), { grams: -1 })
+    const format = Format.of(declaration)
+    const low = coerceRow(format, { grams: -1 })
     expect(!low.ok && low.error).toBe('grams is -1, below its minimum of 0.')
-    const high = coerceRow(Format.of(declaration), { grams: 1001 })
+    const high = coerceRow(format, { grams: 1001 })
     expect(!high.ok && high.error).toBe('grams is 1001, above its maximum of 1000.')
   })
 
@@ -138,19 +141,20 @@ describe('a value offered for a declared column', () => {
 describe('money in a declared table', () => {
   const declaration = declaring(column('price', 'money'))
 
+  const format = Format.of(declaration)
   it('stores minor units beside a currency, and never a float', () => {
-    const coerced = coerceRow(Format.of(declaration), { price: 12.9, price_currency: 'ils' })
+    const coerced = coerceRow(format, { price: 12.9, price_currency: 'ils' })
     expect(coerced.ok && coerced.value).toEqual({ price_minor: 1290, price_currency: 'ILS' })
   })
 
   it('names both keys when the currency is missing', () => {
-    const coerced = coerceRow(Format.of(declaration), { price: 12.9 })
+    const coerced = coerceRow(format, { price: 12.9 })
     expect(coerced.ok).toBe(false)
     expect(!coerced.ok && coerced.error).toContain('price_currency')
   })
 
   it('is two nulls when nothing was given and the column is optional', () => {
-    expect(coerceRow(Format.of(declaration), {})).toEqual({
+    expect(coerceRow(format, {})).toEqual({
       ok: true,
       value: { price_minor: null, price_currency: null },
     })
@@ -166,7 +170,7 @@ describe('money in a declared table', () => {
 
   it('names its currency key after the column SQLite actually has', () => {
     expect(currencyKeyOf({ name: 'price' })).toBe('price_currency')
-    expect(offeredKeysOf(Format.of(declaration))).toEqual(['price', 'price_currency'])
+    expect(offeredKeysOf(format)).toEqual(['price', 'price_currency'])
   })
 
   it('is not something a row can be matched on', () => {
@@ -185,37 +189,38 @@ describe('money in a declared table', () => {
  */
 describe('a quantity in a declared table', () => {
   const declaration = declaring(column('amount', 'quantity'))
+  const format = Format.of(declaration)
   const first = declaration.columns[0]!
 
   it('stores the figure beside the unit that row is in', () => {
-    const coerced = coerceRow(Format.of(declaration), { amount: 200, amount_unit: 'ml' })
+    const coerced = coerceRow(format, { amount: 200, amount_unit: 'ml' })
     expect(coerced.ok && coerced.value).toEqual({ amount: 200, amount_unit: 'ml' })
   })
 
   it('takes a different unit on the very next row, which is the whole point', () => {
-    const coerced = coerceRow(Format.of(declaration), { amount: 150, amount_unit: 'g' })
+    const coerced = coerceRow(format, { amount: 150, amount_unit: 'g' })
     expect(coerced.ok && coerced.value).toEqual({ amount: 150, amount_unit: 'g' })
   })
 
   it('names both keys when the unit is missing', () => {
-    const coerced = coerceRow(Format.of(declaration), { amount: 200 })
+    const coerced = coerceRow(format, { amount: 200 })
     expect(coerced.ok).toBe(false)
     expect(!coerced.ok && coerced.error).toContain('amount_unit')
   })
 
   it('refuses a symbol this document does not know, naming what it does have', () => {
-    const coerced = coerceRow(Format.of(declaration), { amount: 1, amount_unit: 'dollop' })
+    const coerced = coerceRow(format, { amount: 1, amount_unit: 'dollop' })
     expect(coerced.ok).toBe(false)
     expect(!coerced.ok && coerced.error).toContain('dollop')
     expect(!coerced.ok && coerced.error).toContain('not a unit this document knows')
   })
 
   it('forgives no case, because mg and Mg are a thousand apart', () => {
-    expect(coerceRow(Format.of(declaration), { amount: 1, amount_unit: 'G' }).ok).toBe(false)
+    expect(coerceRow(format, { amount: 1, amount_unit: 'G' }).ok).toBe(false)
   })
 
   it('is two nulls when nothing was given and the column is optional', () => {
-    expect(coerceRow(Format.of(declaration), {})).toEqual({
+    expect(coerceRow(format, {})).toEqual({
       ok: true,
       value: { amount: null, amount_unit: null },
     })
@@ -233,7 +238,7 @@ describe('a quantity in a declared table', () => {
 
   it('names its unit key after the column SQLite actually has', () => {
     expect(unitKeyOf({ name: 'amount' })).toBe('amount_unit')
-    expect(offeredKeysOf(Format.of(declaration))).toEqual(['amount', 'amount_unit'])
+    expect(offeredKeysOf(format)).toEqual(['amount', 'amount_unit'])
   })
 
   it('is not something a row can be matched on', () => {
@@ -243,7 +248,7 @@ describe('a quantity in a declared table', () => {
   })
 
   it('puts the row’s own unit into what an identity is judged against', () => {
-    const inputs = identityInputsOf(Format.of(declaration), {
+    const inputs = identityInputsOf(format, {
       id: 'r',
       cells: { amount: 200, amount_unit: 'ml' },
     })
@@ -285,23 +290,24 @@ describe('an edit names the columns it changes', () => {
     column('price', 'money'),
   )
 
+  const format = Format.of(declaration)
   it('touches only what it names', () => {
-    expect(coerceEdit(Format.of(declaration), { grams: 90 })).toEqual({ ok: true, value: { grams: 90 } })
+    expect(coerceEdit(format, { grams: 90 })).toEqual({ ok: true, value: { grams: 90 } })
   })
 
   it('carries both money cells when either is named', () => {
-    const coerced = coerceEdit(Format.of(declaration), { price: 3.5, price_currency: 'ILS' })
+    const coerced = coerceEdit(format, { price: 3.5, price_currency: 'ILS' })
     expect(coerced.ok && coerced.value).toEqual({ price_minor: 350, price_currency: 'ILS' })
   })
 
   it('still refuses to empty a required column', () => {
-    const emptied = coerceEdit(Format.of(declaration), { name: '' })
+    const emptied = coerceEdit(format, { name: '' })
     expect(emptied.ok).toBe(false)
     expect(!emptied.ok && emptied.error).toContain('name is required')
   })
 
   it('refuses an edit that names nothing', () => {
-    const nothing = coerceEdit(Format.of(declaration), {})
+    const nothing = coerceEdit(format, {})
     expect(nothing.ok).toBe(false)
     expect(!nothing.ok && nothing.error).toContain('nothing to change')
   })
@@ -322,10 +328,11 @@ describe('what a row proves', () => {
     nothingMustHold: false,
   }
 
+  const labelFormat = Format.of(label)
   const row = (cells: Record<string, string | number | null>) => ({ id: 'r1', cells })
 
   it('puts the row through every identity the format declares', () => {
-    const verdicts = verdictsOf(Format.of(label), row({ protein_g: 10, kcal: 40 }))
+    const verdicts = verdictsOf(labelFormat, row({ protein_g: 10, kcal: 40 }))
     expect(verdicts).toHaveLength(1)
     expect(verdicts[0]?.verdict.kind).toBe('PROVED')
   })
@@ -333,13 +340,13 @@ describe('what a row proves', () => {
   it('hands money to the arithmetic as minor units, with its currency beside it', () => {
     // The oldest rule has no exception for arithmetic somebody declared: what
     // the column stores is an integer, and that is what an identity sees.
-    const inputs = identityInputsOf(Format.of(label), row({ price_minor: 1290, price_currency: 'ILS' }))
+    const inputs = identityInputsOf(labelFormat, row({ price_minor: 1290, price_currency: 'ILS' }))
     expect(inputs.numbers.get('price')).toBe(1290)
     expect(inputs.currencies.get('price')).toBe('ILS')
   })
 
   it('leaves out what is not a number, so an identity naming it is unchecked', () => {
-    const inputs = identityInputsOf(Format.of(label), row({ name: 'tahini', kcal: 40 }))
+    const inputs = identityInputsOf(labelFormat, row({ name: 'tahini', kcal: 40 }))
     expect(inputs.numbers.has('name')).toBe(false)
     expect(inputs.numbers.get('kcal')).toBe(40)
   })
@@ -378,9 +385,10 @@ describe('what a row proves', () => {
 describe('a refusal in a screen’s words (M33 U2)', () => {
   const declaration = declaring(column('price', 'money'), column('receipt', 'link', { target: 'receipt' }))
 
+  const format = Format.of(declaration)
   it('says the currency beside the cell, not the key a conversation sends', () => {
-    const amount = coerceRow(Format.of(declaration), { price: 'about 80', price_currency: 'ILS' })
-    const currency = coerceRow(Format.of(declaration), { price: 5 })
+    const amount = coerceRow(format, { price: 'about 80', price_currency: 'ILS' })
+    const currency = coerceRow(format, { price: 5 })
     if (amount.ok || currency.ok) throw new Error('both were meant to be refused')
     expect(amount.error).toContain('price_currency')
     expect(screenWords(amount.error, declaration)).toBe('price is money: an amount such as 12.90, in the currency beside it.')
@@ -389,7 +397,7 @@ describe('a refusal in a screen’s words (M33 U2)', () => {
   })
 
   it('says a link that found nothing as the name typed, with no tool and no JSON', () => {
-    const [problem] = missingTargets(Format.of(declaration), { receipt: 'Nowhere' }, () => false, () => ({ name: 'shop', unique: false }))
+    const [problem] = missingTargets(format, { receipt: 'Nowhere' }, () => false, () => ({ name: 'shop', unique: false }))
     expect(problem).toContain('format_rows')
     expect(screenWords(problem ?? '', declaration)).toBe('receipt: no receipt is called "Nowhere". Pick one from the list.')
   })

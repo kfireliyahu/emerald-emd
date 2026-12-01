@@ -13,7 +13,8 @@ import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
 import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
-import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations, listFormats } from '@/data/repositories/formatRepository.ts'
+import type { Format } from '@/domain/format/format.ts'
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { withField } from '@/domain/format/rowDraft.ts'
@@ -58,11 +59,11 @@ async function project(): Promise<Database> {
   return db
 }
 
-const formatsOf = (db: Database): Map<string, FormatDeclaration> => new Map(listFormats(db).map((each) => [each.name, each]))
+const formatsOf = (db: Database): Map<string, Format> => new Map(listFormats(db).map((each) => [each.name, each]))
 
 /** Made as a link field makes it: planned, staged, inserted. */
 function make(db: Database, made: NewLinked): string {
-  const staged = stageLinked(db, made, DAY, listFormats(db))
+  const staged = stageLinked(db, made, DAY, listDeclarations(db))
   if ('refusals' in staged) throw new Error(staged.refusals.map((each) => each.reason).join(' '))
   insertRows(db, made.format, [staged.row.cells], [staged.row.id])
   return staged.row.id
@@ -71,7 +72,7 @@ function make(db: Database, made: NewLinked): string {
 function milestone(db: Database, ref: string, title: string, position: string): string {
   const format = formatsOf(db).get('milestone')
   if (format === undefined) throw new Error('no milestone')
-  let made = newLinked(db, format, ref, DAY)
+  let made = newLinked(db, format.declaration, ref, DAY)
   for (const [key, value] of [['title', title], ['goal', `${title}, done.`], ['position', position]] as const) {
     made = { ...made, draft: withField(made.draft, key, value) }
   }
@@ -100,7 +101,7 @@ describe('a link field’s choices (M55 U6, D-550)', () => {
     const db = await project()
     const tag = formatsOf(db).get('tag')
     if (tag === undefined) throw new Error('no tag')
-    for (const name of ['T10', 'T2', 'T1']) make(db, newLinked(db, tag, name, DAY))
+    for (const name of ['T10', 'T2', 'T1']) make(db, newLinked(db, tag.declaration, name, DAY))
     const choices = linkChoices(db, NOTE, formatsOf(db)).get('tag') ?? []
     expect(choices.map((each) => each.label)).toEqual(['T1', 'T2', 'T10'])
     expect(choices.every((each) => each.title === undefined)).toBe(true)
@@ -112,7 +113,7 @@ describe('+ New from a link field (M55 U6, D-550)', () => {
     const db = await project()
     const tag = formatsOf(db).get('tag')
     if (tag === undefined) throw new Error('no tag')
-    const made = newLinked(db, tag, ' urgent ', DAY)
+    const made = newLinked(db, tag.declaration, ' urgent ', DAY)
     expect(made.asks).toEqual([])
     expect(made.draft).toMatchObject({ name: 'urgent', kind: 'topic' })
     const id = make(db, made)
@@ -124,13 +125,13 @@ describe('+ New from a link field (M55 U6, D-550)', () => {
     milestone(db, 'M1', 'First', '10')
     const format = formatsOf(db).get('milestone')
     if (format === undefined) throw new Error('no milestone')
-    const made = newLinked(db, format, 'M9', DAY)
+    const made = newLinked(db, format.declaration, 'M9', DAY)
     // State starts at its first member, as a new entry does (D-518); the rest are asked.
     expect(made.named?.name).toBe('ref')
     expect(made.asks.map((each) => each.name)).toEqual(['title', 'goal', 'position'])
 
     // Add with nothing filled: every asked field refused, each at its own column.
-    const refused = stageLinked(db, made, DAY, listFormats(db))
+    const refused = stageLinked(db, made, DAY, listDeclarations(db))
     if (!('refusals' in refused)) throw new Error('should have been refused')
     expect(refused.refusals.map((each) => each.column).sort()).toEqual(['goal', 'position', 'title'])
 

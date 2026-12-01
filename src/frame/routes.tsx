@@ -9,7 +9,7 @@ import {
   type ViewLine,
 } from '@/data/repositories/formatLinkViewRepository.ts'
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { readValue } from '@/domain/format/row.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
@@ -133,7 +133,7 @@ function StartPicture() {
   const revision = useDocumentStore((state) => state.revision)
   const drawn = useMemo(() => {
     if (db === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const picture = startPicture(db, declarations)
     const named = (name: string) => declarations.find((each) => each.name === name)
     return {

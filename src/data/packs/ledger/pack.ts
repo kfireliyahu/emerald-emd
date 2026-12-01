@@ -364,9 +364,9 @@ export interface Installation {
  */
 function retire(db: Database, now: number): Result<{ retired: string[]; released: string[] }, string> {
   const owned = RETIRED_FORMATS.map((name) => readFormat(db, name)).filter(
-    (each): each is FormatDeclaration => each !== undefined && each.owner?.pack === 'ledger',
+    (each): each is Format => each !== undefined && each.declaration.owner?.pack === 'ledger',
   )
-  const empty = new Set(owned.filter((each) => rowCountOf(db, each) === 0).map((each) => each.name))
+  const empty = new Set(owned.filter((each) => rowCountOf(db, each.declaration) === 0).map((each) => each.name))
   for (let changed = true; changed; ) {
     changed = false
     for (const name of [...empty]) {
@@ -384,7 +384,7 @@ function retire(db: Database, now: number): Result<{ retired: string[]; released
       retired.push(declaration.name)
       continue
     }
-    const { owner: _gone, ...theirs } = declaration
+    const { owner: _gone, ...theirs } = declaration.declaration
     const plan = adoptFormat(db, theirs, now)
     if (plan.refusals.length > 0) {
       return err(`The ledger could not hand ${declaration.name} over: ${plan.refusals.map((each) => each.detail).join(' ')}`)
@@ -422,7 +422,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       // column among them — is left as it is.
       // A rollup the pack added since is the same kind of growth (M25 E2,
       // D-271), and adding one changes no table at all.
-      const keys = new Set((held.constraints ?? []).map(constraintKey))
+      const keys = new Set((held.declaration.constraints ?? []).map(constraintKey))
       // A constraint that reads a column the document does not hold yet waits
       // for the step that brings the whole declaration up — U5's drop, for
       // `debt_payment.transaction` (D-279) — or its trigger would read a
@@ -452,7 +452,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       const retiredHere = new Set(rebuilt.filter((each) => each.change === 'RETIRED').map((each) => each.column))
       const relisted = new Map(
         rebuilt.flatMap((each) => {
-          const was = Format.of(held).column(each.column)
+          const was = held.column(each.column)
           const theirs = Format.of(declaration).column(each.column)
           return each.change === 'RELISTED' && was !== undefined && theirs !== undefined && was.values.join() !== theirs.values.join()
             ? [[each.column, { ...was, values: theirs.values }] as const]
@@ -465,20 +465,20 @@ export function installLedgerPack(db: Database, now: number, language: Language 
           !keys.has(constraintKey(each)) &&
           [...each.columns, ...(each.when === undefined ? [] : [each.when])].every((name) => holds.has(name)),
       )
-      const rolled = new Set((held.rollups ?? []).map((each) => each.name))
+      const rolled = new Set((held.declaration.rollups ?? []).map((each) => each.name))
       const newRollups = (declaration.rollups ?? []).filter((each) => !rolled.has(each.name))
       // And a rollup the pack has reworded since (M36 U04): the pack owns the
       // format (D-269), a rollup changes no table, and the statistics read its
       // filters — so an older sentence would be an older rule for what counts.
       const theirs = new Map((declaration.rollups ?? []).map((each) => [each.name, rollupText(each)]))
-      const reworded = (held.rollups ?? []).some((each) => {
+      const reworded = (held.declaration.rollups ?? []).some((each) => {
         const now = theirs.get(each.name)
         return now !== undefined && now !== rollupText(each)
       })
       // And the lock (M25 E5, D-269): a document declared before the pack
       // said it owns its formats takes it now, and a sentence the pack has
       // since reworded is the pack's to reword.
-      const owned = sameOwner(held.owner, declaration.owner)
+      const owned = sameOwner(held.declaration.owner, declaration.owner)
       if (
         missing.length === 0 &&
         newRollups.length === 0 &&
@@ -492,20 +492,20 @@ export function installLedgerPack(db: Database, now: number, language: Language 
         continue
       }
       const grown = {
-        ...held,
-        language: Math.max(held.language, declaration.language),
+        ...held.declaration,
+        language: Math.max(held.declaration.language, declaration.language),
         columns: [
           ...held.columns
             .filter((each) => !retiredHere.has(each.name))
             .map((each) => relisted.get(each.name) ?? loosened.get(each.name) ?? each),
           ...newColumns,
         ],
-        constraints: [...(held.constraints ?? []).filter((each) => each.columns.every((name) => !retiredHere.has(name))), ...missing],
+        constraints: [...(held.declaration.constraints ?? []).filter((each) => each.columns.every((name) => !retiredHere.has(name))), ...missing],
         ...(newRollups.length === 0 && !reworded
           ? {}
           : {
               rollups: [
-                ...(held.rollups ?? []).map(
+                ...(held.declaration.rollups ?? []).map(
                   (each) => (declaration.rollups ?? []).find((one) => one.name === each.name) ?? each,
                 ),
                 ...newRollups,
@@ -572,29 +572,29 @@ export function installLedgerPack(db: Database, now: number, language: Language 
     }
     const held = readFormat(db, declaration.name)
     if (held === undefined) continue
-    const folded = new Set(held.aggregates.map((each) => each.name))
+    const folded = new Set(held.declaration.aggregates.map((each) => each.name))
     const grown = declaration.aggregates.filter((each) => !folded.has(each.name))
-    const ruled = new Set((held.ruleSets ?? []).map((each) => each.name))
+    const ruled = new Set((held.declaration.ruleSets ?? []).map((each) => each.name))
     const newRules = (declaration.ruleSets ?? []).filter((each) => !ruled.has(each.name))
     const holds = new Set(held.columns.map((each) => each.name))
     const whole = declaration.columns.every((each) => holds.has(each.name))
-    const known = new Set(held.identities.map((each) => each.name))
+    const known = new Set(held.declaration.identities.map((each) => each.name))
     const newIdentities = whole ? identities.filter((each) => !known.has(each.name)) : []
     // Worked-out columns come with the totals they may name (M36 U03), and onto
     // a whole declaration only, for the reason an identity does.
-    const derivedHeld = new Set((held.derived ?? []).map((each) => each.name))
+    const derivedHeld = new Set((held.declaration.derived ?? []).map((each) => each.name))
     const newDerived = whole ? worked.filter((each) => !derivedHeld.has(each.name)) : []
     if (grown.length === 0 && newRules.length === 0 && newIdentities.length === 0 && newDerived.length === 0) continue
     const plan = adoptFormat(
       db,
       {
-        ...held,
-        language: Math.max(held.language, declaration.language),
-        aggregates: [...held.aggregates, ...grown],
-        identities: [...held.identities, ...newIdentities],
+        ...held.declaration,
+        language: Math.max(held.declaration.language, declaration.language),
+        aggregates: [...held.declaration.aggregates, ...grown],
+        identities: [...held.declaration.identities, ...newIdentities],
         ...(newIdentities.length === 0 ? {} : { nothingMustHold: false }),
-        ...(newRules.length === 0 ? {} : { ruleSets: [...(held.ruleSets ?? []), ...newRules] }),
-        ...(newDerived.length === 0 ? {} : { derived: [...(held.derived ?? []), ...newDerived] }),
+        ...(newRules.length === 0 ? {} : { ruleSets: [...(held.declaration.ruleSets ?? []), ...newRules] }),
+        ...(newDerived.length === 0 ? {} : { derived: [...(held.declaration.derived ?? []), ...newDerived] }),
       },
       now,
     )
@@ -719,7 +719,7 @@ export function ledgerLanguageOf(db: Database): Language | undefined {
   const recorded = answer(listSeeds(db).filter((each) => each.format === 'category').map((each) => each.key))
   if (recorded !== undefined) return recorded
   const category = readFormat(db, 'category')
-  return category === undefined ? undefined : answer(listRows(db, category).map((row) => String(row.cells['name'])))
+  return category === undefined ? undefined : answer(listRows(db, category.declaration).map((row) => String(row.cells['name'])))
 }
 
 function isSeededFormat(format: string): format is keyof typeof SEEDED_IDS {
@@ -737,7 +737,7 @@ function liveBuiltIns(db: Database, declaration: FormatDeclaration, language: La
   if (!seeds.ok) return seeds
   const category = readFormat(db, 'category')
   const names = new Set(
-    category === undefined ? [] : listRows(db, category).map((row) => String(row.cells['name'])),
+    category === undefined ? [] : listRows(db, category.declaration).map((row) => String(row.cells['name'])),
   )
   return ok({ ...seeds.value, rows: seeds.value.rows.filter((row) => names.has(String(row.links['target'] ?? ''))) })
 }

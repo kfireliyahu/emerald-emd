@@ -17,7 +17,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { deleteFormat, listFormats } from '@/data/repositories/formatRepository.ts'
+import { deleteFormat, listFormats, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { dashboardBlocks, deleteSavedView, renameSavedView, setDashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
 import { readViews } from '@/domain/format/document.ts'
@@ -241,7 +241,7 @@ describe('dashboards (M53 U7)', () => {
     expect((await blocksIn(path, undefined)).map((each) => each.name)).toEqual(['Reading now', 'done_by_month'])
 
     const { db } = await openEncoded(readFileSync(path))
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const [hours] = dashboardBlocks(db, 'task')
     expect(hours !== undefined && headline(db, hours, declarations, '2026-10-22')).toMatchObject({ ok: true, value: { figure: '7', unit: 'h', rows: 3 } })
     renameSavedView(db, 'task', 'Due today', 'Today')
@@ -277,7 +277,7 @@ describe('dashboards (M53 U7)', () => {
     expect((await blocksIn(path, undefined)).map((each) => each.name)).toEqual(['done_by_month'])
     const listed = async (): Promise<readonly string[]> => {
       const { db } = await openEncoded(readFileSync(path))
-      const rollups = (listFormats(db).find((each) => each.name === 'task')?.rollups ?? []).map((each) => each.name)
+      const rollups = (listFormats(db).find((each) => each.name === 'task')?.declaration.rollups ?? []).map((each) => each.name)
       db.close()
       return rollups
     }

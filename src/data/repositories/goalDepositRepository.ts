@@ -369,7 +369,7 @@ export function dropStoredFeeds(db: Database): number {
       WHERE source_kind IN ('FROM_TRANSACTION', 'FROM_PAYCHECK_DEDUCTION')
          OR (source_kind = 'GROWTH' AND COALESCE(source_key, '') LIKE '${READING_GROWTH_PREFIX}%')`,
   ).map((row) => String(row['id']))
-  if (ids.length > 0) deleteRows(db, declared(db, 'saving_deposit'), ids, allDeclared(db))
+  if (ids.length > 0) deleteRows(db, declared(db, 'saving_deposit'), ids, allDeclared(db).map((each) => each))
   return ids.length
 }
 

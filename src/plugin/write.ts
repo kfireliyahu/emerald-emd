@@ -384,7 +384,7 @@ export function writeRun<T>(
 
 /** Whether no format of this document — a pack's included — holds a single row. */
 function holdsNoRows(document: Document): boolean {
-  return listFormats(document.db).every((format) => rowCountOf(document.db, format) === 0)
+  return listFormats(document.db).every((format) => rowCountOf(document.db, format.declaration) === 0)
 }
 
 /** `{ what: 'reading tasks.csv', rows: 300 }` — what the copy is named for, and the size that decides it. */

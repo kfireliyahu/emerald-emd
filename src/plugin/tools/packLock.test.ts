@@ -33,7 +33,7 @@ async function categories(path: string) {
   const db = await reopen(path)
   const category = listFormats(db).find((each) => each.name === 'category')
   if (category === undefined) throw new Error('no category')
-  const rows = listRows(db, category)
+  const rows = listRows(db, category.declaration)
   db.close()
   return rows
 }
@@ -43,7 +43,7 @@ describe('a pack’s formats, through the generic tools (M25 E5, D-269)', () => 
     const db = await createLedgerDatabase()
     const formats = listFormats(db)
     expect(formats).toHaveLength(34)
-    expect(formats.every((each) => each.owner?.pack === 'ledger')).toBe(true)
+    expect(formats.every((each) => each.declaration.owner?.pack === 'ledger')).toBe(true)
     db.close()
   })
 
@@ -82,7 +82,7 @@ describe('a pack’s formats, through the generic tools (M25 E5, D-269)', () => 
     const db = await reopen(path)
     const category = listFormats(db).find((each) => each.name === 'category')
     expect(category?.columns.some((each) => each.name === 'budget_note')).toBe(true)
-    expect(category?.owner?.columns).not.toContain('budget_note')
+    expect(category?.declaration.owner?.columns).not.toContain('budget_note')
     db.close()
   })
 
@@ -116,10 +116,10 @@ describe('a pack’s formats, through the generic tools (M25 E5, D-269)', () => 
     const db = await createLedgerDatabase()
     const category = listFormats(db).find((each) => each.name === 'category')
     if (category === undefined) throw new Error('no category')
-    const top = listRows(db, category).find((each) => each.cells['parent'] === null)
+    const top = listRows(db, category.declaration).find((each) => each.cells['parent'] === null)
     if (top === undefined) throw new Error('no top level')
     const id = createCategory(db, { name: 'Coffee beans', kind: 'EXPENSE', parentId: top.id }, 0)
-    expect(listRows(db, category).find((each) => each.id === id)?.cells['parent']).toBe(top.id)
+    expect(listRows(db, category.declaration).find((each) => each.id === id)?.cells['parent']).toBe(top.id)
     db.close()
   })
 

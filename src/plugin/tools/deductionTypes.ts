@@ -278,7 +278,7 @@ function planBatch(document: Document, batch: readonly Requested[], order: reado
         return { ...base, note: `${plural(lines, 'stored paycheck line')} ${lines === 1 ? 'names' : 'name'} ${type.name}; remove those lines first` }
       }
       const declaration = declared(db, 'deduction_type')
-      const linking = rowsLinkingTo(db, declaration, [type.id], allDeclared(db))
+      const linking = rowsLinkingTo(db, declaration, [type.id], allDeclared(db).map((each) => each))
       if (linking.length > 0) return { ...base, note: linkingSentences(db, declaration, linking).join(' ') }
       return { ...base, note: undefined }
     }

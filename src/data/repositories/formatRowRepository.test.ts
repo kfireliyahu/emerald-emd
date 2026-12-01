@@ -221,7 +221,7 @@ describe('correcting and removing rows', () => {
     const db = await withIngredients()
     const ids = insertRows(db, PASTA, [cells(PASTA, PASTA_ROW), cells(PASTA, YOGURT_ROW)])
 
-    const gone = deleteRows(db, PASTA, [ids[0]!, 'not-an-id'], [PASTA])
+    const gone = deleteRows(db, PASTA, [ids[0]!, 'not-an-id'], [PASTA].map((each) => Format.of(each)))
     expect(gone).toEqual([ids[0]])
     expect(countRows(db, PASTA)).toBe(1)
     expect(readRow(db, PASTA, ids[1]!)).toBeDefined()
@@ -257,7 +257,7 @@ describe('removing a row another format links to (M24 U11, D-263)', () => {
 
   it('counts, per linking column, the rows naming each row that would go', async () => {
     const { db, pasta, yogurt } = await linked()
-    const linking = rowsLinkingTo(db, PASTA, [pasta, yogurt], [PASTA, LINE])
+    const linking = rowsLinkingTo(db, PASTA, [pasta, yogurt], [PASTA, LINE].map((each) => Format.of(each)))
     expect(linking).toHaveLength(1)
     expect(linking[0]!.column).toBe('ingredient')
     expect([...linking[0]!.counts]).toEqual([
@@ -271,16 +271,16 @@ describe('removing a row another format links to (M24 U11, D-263)', () => {
 
   it('refuses the whole delete, and removes nothing', async () => {
     const { db, pasta, yogurt } = await linked()
-    expect(() => deleteRows(db, PASTA, [yogurt, pasta], [PASTA, LINE])).toThrow(LinkedRowsError)
+    expect(() => deleteRows(db, PASTA, [yogurt, pasta], [PASTA, LINE].map((each) => Format.of(each)))).toThrow(LinkedRowsError)
     expect(countRows(db, PASTA)).toBe(2)
   })
 
   it('removes the row once nothing links to it', async () => {
     const { db, pasta, yogurt } = await linked()
     const lines = listRows(db, LINE).filter((row) => row.cells['ingredient'] === yogurt)
-    deleteRows(db, LINE, lines.map((row) => row.id), [PASTA, LINE])
-    expect(deleteRows(db, PASTA, [yogurt], [PASTA, LINE])).toEqual([yogurt])
-    expect(rowsLinkingTo(db, PASTA, [pasta], [PASTA, LINE])).toHaveLength(1)
+    deleteRows(db, LINE, lines.map((row) => row.id), [PASTA, LINE].map((each) => Format.of(each)))
+    expect(deleteRows(db, PASTA, [yogurt], [PASTA, LINE].map((each) => Format.of(each)))).toEqual([yogurt])
+    expect(rowsLinkingTo(db, PASTA, [pasta], [PASTA, LINE].map((each) => Format.of(each)))).toHaveLength(1)
   })
 })
 

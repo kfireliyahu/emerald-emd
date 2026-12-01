@@ -240,7 +240,7 @@ describe('the declared spending rollup beside Statistics', () => {
 
     const transaction = readFormat(db, 'transaction')
     if (transaction === undefined) throw new Error('no transaction format')
-    const groups = runRollup(db, transaction, 'spending', listFormats(db))?.groups ?? []
+    const groups = runRollup(db, transaction.declaration, 'spending', listFormats(db))?.groups ?? []
     const june = groups
       .filter((group) => group.period === '2026-06')
       .map((group) => {

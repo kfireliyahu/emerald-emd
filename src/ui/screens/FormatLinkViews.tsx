@@ -2,7 +2,7 @@ import { useContext, useMemo, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { readyData, roadmapData } from '@/data/repositories/formatLinkViewRepository.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { setRoadmapOrder } from '@/data/repositories/formatViewRepository.ts'
 import { orderColumns } from '@/domain/format/view/links.ts'
 import { countRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
@@ -69,7 +69,7 @@ export function FormatRoadmap() {
 
   const data = useMemo(() => {
     if (db === undefined || name === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const declaration = declarations.find((each) => each.name === name)
     if (declaration === undefined) return { declaration: undefined, declarations, roadmap: undefined }
     const { query, refusal } = filteredQuery(db, declaration, filter, declarations)
@@ -180,7 +180,7 @@ export function FormatReady() {
 
   const data = useMemo(() => {
     if (db === undefined || name === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const declaration = declarations.find((each) => each.name === name)
     if (declaration === undefined) return { declaration: undefined, declarations, ready: undefined }
     const { query, refusal } = filteredQuery(db, declaration, filter, declarations)

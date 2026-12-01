@@ -58,7 +58,7 @@ async function unitRow(path: string, ref: string): Promise<Readonly<Record<strin
   const { db } = await openEncoded(readFileSync(path))
   const unit = listFormats(db).find((each) => each.name === 'unit')
   if (unit === undefined) throw new Error('no unit format')
-  const row = listRows(db, unit).find((each) => each.cells['ref'] === ref)
+  const row = listRows(db, unit.declaration).find((each) => each.cells['ref'] === ref)
   db.close()
   if (row === undefined) throw new Error(`no ${ref}`)
   return row.cells

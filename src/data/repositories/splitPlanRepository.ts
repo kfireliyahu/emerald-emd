@@ -308,8 +308,8 @@ export function deleteSplitPlan(db: Database, id: string, now: number): void {
     removePlanRoles(db, id)
     // Its months go back to the default (M31 U4).
     const rows = query(db, 'SELECT id FROM fmt_plan_month WHERE plan = ?', [id]).map((row) => String(row['id']))
-    if (rows.length > 0) deleteRows(db, declared(db, 'plan_month'), rows, allDeclared(db))
-    deleteRows(db, declared(db, 'split_plan'), [id], allDeclared(db))
+    if (rows.length > 0) deleteRows(db, declared(db, 'plan_month'), rows, allDeclared(db).map((each) => each))
+    deleteRows(db, declared(db, 'split_plan'), [id], allDeclared(db).map((each) => each))
     // The default went: the first plan left, by name, takes over, so there is always one
     // to open (D-322). None left is a document with no plan, which Plan offers to start.
     if (wasDefault) {
@@ -374,7 +374,7 @@ export function setPlanMonths(
       const row = held.get(toYearMonthString(month))
       if (row !== undefined && row.plan === planId) remove.push(row.id)
     }
-    if (remove.length > 0) deleteRows(db, format, remove, allDeclared(db))
+    if (remove.length > 0) deleteRows(db, format, remove, allDeclared(db).map((each) => each))
   })
 }
 
@@ -448,7 +448,7 @@ export function reorderSplitBuckets(
 export function deleteSplitBucket(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
     removeAllocations(db, query(db, 'SELECT id FROM fmt_allocation WHERE bucket = ?', [id]))
-    deleteRows(db, declared(db, 'split_bucket'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'split_bucket'), [id], allDeclared(db).map((each) => each))
   })
 }
 
@@ -529,7 +529,7 @@ function removeAllocations(db: Database, rows: readonly Record<string, unknown>[
     db,
     declared(db, 'allocation'),
     rows.map((row) => String(row['id'])),
-    allDeclared(db),
+    allDeclared(db).map((each) => each),
   )
 }
 

@@ -37,6 +37,7 @@ import {
   type InputMade,
 } from './inputBlock.ts'
 import { listPicture, quickAdd, quickFieldsOf } from './listView.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 10, 3)
 const DAY = '2026-11-03'
@@ -134,7 +135,7 @@ describe('an input view as a dashboard block (M55 U4)', () => {
     expect(written(db)).toEqual(['Bakery · 9 ILS · 2026-11-03 · Visa', 'Bookshop · 62 ILS · 2026-11-03 · Visa', 'Corner cafe · 4.5 ILS · 2026-11-03 · Visa'])
 
     expect(undoRefusal(db, CHARGE, ids[2] ?? '', [ACCOUNT, CHARGE])).toBeUndefined()
-    deleteRows(db, CHARGE, [ids[2] ?? ''], [ACCOUNT, CHARGE])
+    deleteRows(db, CHARGE, [ids[2] ?? ''], [ACCOUNT, CHARGE].map((each) => Format.of(each)))
     expect(written(db)).toHaveLength(2)
     // A row another names is kept, and says why.
     const visa = listRows(db, ACCOUNT).find((row) => row.cells['name'] === 'Visa')?.id ?? ''

@@ -263,8 +263,8 @@ export function createCategory(db: Database, category: NewCategory | DeletedCate
     const back = category.deleted.rows[0]?.id
     if (back === undefined) throw new Error('the deleted category did not come back')
     inTransaction(db, () => {
-      restoreRows(db, declared(db, 'category'), category.deleted, formats)
-      restoreRows(db, declared(db, 'category_rule'), category.rules, formats)
+      restoreRows(db, declared(db, 'category'), category.deleted, formats.map((each) => each.declaration))
+      restoreRows(db, declared(db, 'category_rule'), category.rules, formats.map((each) => each.declaration))
     })
     return back
   }
@@ -591,7 +591,7 @@ export function deleteCategory(
     }
     inTransaction(db, () => {
       moveEverything(db, id, moveTo)
-      deleteRows(db, declared(db, 'category'), [id], allDeclared(db))
+      deleteRows(db, declared(db, 'category'), [id], allDeclared(db).map((each) => each))
     })
     return undefined
   }
@@ -604,12 +604,12 @@ export function deleteCategory(
     const rules = declared(db, 'category_rule')
     // Read before anything is forgotten, so Undo can put all of it back.
     const deleted: DeletedCategory = {
-      deleted: takeRows(db, categories, [id], formats),
-      rules: takeRows(db, rules, builtIns, formats),
+      deleted: takeRows(db, categories, [id], formats.map((each) => each.declaration)),
+      rules: takeRows(db, rules, builtIns, formats.map((each) => each.declaration)),
     }
     forgetCategory(db, id, builtIns)
-    if (builtIns.length > 0) deleteRows(db, rules, builtIns, formats)
-    deleteRows(db, categories, [id], formats)
+    if (builtIns.length > 0) deleteRows(db, rules, builtIns, formats.map((each) => each))
+    deleteRows(db, categories, [id], formats.map((each) => each))
     return deleted
   })
 }
@@ -682,7 +682,7 @@ export function mergeCategories(db: Database, fromId: string, intoId: string, _n
 
   inTransaction(db, () => {
     moveEverything(db, fromId, intoId)
-    deleteRows(db, declared(db, 'category'), [fromId], allDeclared(db))
+    deleteRows(db, declared(db, 'category'), [fromId], allDeclared(db).map((each) => each))
   })
 }
 

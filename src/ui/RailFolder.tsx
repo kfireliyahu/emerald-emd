@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { Database } from 'sql.js'
 
 import type { Result } from '@/core/result.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { countKey } from '@/i18n/count.ts'
@@ -57,7 +57,7 @@ const GROUPED = { arrow: 'ms-8', entry: 'ps-16', field: 'ms-16' } as const
 export function useDeclarations(): { readonly db: Database | undefined; readonly declarations: readonly FormatDeclaration[] } {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const declarations = useMemo(() => (db === undefined ? [] : listFormats(db)), [db, revision])
+  const declarations = useMemo(() => (db === undefined ? [] : listDeclarations(db)), [db, revision])
   return { db, declarations }
 }
 
@@ -308,8 +308,8 @@ function RollupRow({ format, name, left }: { format: string; name: string; left:
       title={t('chrome.rail.folder.chart', { name: rollupWords(name) })}
       here={false}
       left={left}
-      onRename={(to) => change((db) => rollupRenamed(db, listFormats(db), format, name, to))}
-      onDelete={() => change((db) => rollupDeleted(db, listFormats(db), format, name))}
+      onRename={(to) => change((db) => rollupRenamed(db, listDeclarations(db), format, name, to))}
+      onDelete={() => change((db) => rollupDeleted(db, listDeclarations(db), format, name))}
     />
   )
 }

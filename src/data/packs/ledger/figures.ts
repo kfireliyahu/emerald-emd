@@ -71,8 +71,8 @@ export function declaredFigures(
     column.set(name, `${READ}${name}`)
   }
   const shape: FormatDeclaration = { ...declaration, derived: [...(declaration.derived ?? []), ...asked] }
-  const { compiled, problems } = compileDerived(shape, neighbours)
-  const select = derivedSelectSql(shape, neighbours, false)
+  const { compiled, problems } = compileDerived(shape, neighbours.map((each) => each.declaration))
+  const select = derivedSelectSql(shape, neighbours.map((each) => each.declaration), false)
   if (select === undefined || problems.length > 0) {
     throw new Error(`The ledger’s ${format} figures do not work out: ${problems[0]?.message ?? 'nothing to read.'}`)
   }
@@ -105,7 +105,7 @@ export function declaredFigures(
 export function latestOf(db: Database, format: string, name: string, rowId: string): AggregateValue {
   const aggregate = declared(db, format).aggregates.find((each) => each.name === name)
   if (aggregate === undefined) throw new Error(`The ledger’s ${format} declares no total called ${name}.`)
-  return foldAggregate(db, aggregate, rowId, indexOf(allDeclared(db)))
+  return foldAggregate(db, aggregate, rowId, indexOf(allDeclared(db).map((each) => each)))
 }
 
 /**
@@ -115,7 +115,7 @@ export function latestOf(db: Database, format: string, name: string, rowId: stri
  */
 export function workedOutSql(db: Database, format: string): string {
   const declaration = declared(db, format)
-  const select = derivedSelectSql(declaration, allDeclared(db).filter((each) => each.name !== format), false)
+  const select = derivedSelectSql(declaration, allDeclared(db).filter((each) => each.name !== format).map((each) => each.declaration), false)
   if (select === undefined) throw new Error(`The ledger’s ${format} works nothing out.`)
   return select
 }

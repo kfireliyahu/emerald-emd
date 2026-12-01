@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toISODate } from '@/core/time.ts'
 import { aggregatesOf, danglingLinks, indexOf, inputsFor } from '@/data/repositories/formatJoinRepository.ts'
 import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
-import { adoptFormat, listFormats, planFor } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations, planFor } from '@/data/repositories/formatRepository.ts'
 import {
   countRows,
   deleteRows,
@@ -341,7 +341,7 @@ export function FormatRows({
   const putBack = (deleted: JustDeleted): void => {
     takeDeleted(deleted)
     if (db === undefined || deleted.db !== db) return
-    const format = listFormats(db).find((each) => each.name === deleted.format)
+    const format = listDeclarations(db).find((each) => each.name === deleted.format)
     if (format === undefined) return
     try {
       mutate((database) => {
@@ -372,11 +372,11 @@ export function FormatRows({
 
   const data = useMemo(() => {
     if (db === undefined || name === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     const declaration = declarations.find((each) => each.name === name)
     if (declaration === undefined) return { declaration: undefined }
 
-    const formats = indexOf(declarations)
+    const formats = indexOf(declarations.map((each) => Format.of(each)))
     const units = listUnits(db)
     const sort = sortOf(declaration, order)
     const { query: asked, refusal } = filteredQuery(db, declaration, filter, declarations)
@@ -741,7 +741,7 @@ export function FormatRows({
     const row = readRow(db, declaration, id)
     if (row === undefined) return undefined
     const called = rowName(declaration, row)
-    const linking = rowsLinkingTo(db, declaration, [id], data.declarations)
+    const linking = rowsLinkingTo(db, declaration, [id], data.declarations.map((each) => Format.of(each)))
     const count = linking.reduce((sum, each) => sum + [...each.counts.values()].reduce((a, b) => a + b, 0), 0)
     if (count > 0) {
       return {
@@ -751,7 +751,7 @@ export function FormatRows({
       }
     }
     try {
-      mutate((database) => deleteRows(database, declaration, [id], data.declarations))
+      mutate((database) => deleteRows(database, declaration, [id], data.declarations.map((each) => Format.of(each))))
     } catch (error) {
       return { say: describeTableError(declaration, error).reason }
     }
@@ -905,7 +905,7 @@ export function FormatRows({
       navigate(entryPath(declaration.name, NEW_ENTRY) + address, list ? { state: { from: 'list' } } : along)
       return false
     }
-    const batch = stageRows(db, declaration, [offeredOf(Format.of(declaration), draft, toISODate(today()))], data.declarations)
+    const batch = stageRows(db, declaration, [offeredOf(Format.of(declaration), draft, toISODate(today()))], data.declarations.map((each) => Format.of(each)))
     const [first] = batch.refusals
     if (first !== undefined) {
       setMoveRefusal(t('formats.rows.notAdded', { reason: first.reason }))
@@ -1051,11 +1051,11 @@ export function FormatRows({
           lineOf={lineOf}
           undo={(id) => {
             // Refused while another row names it, as a delete is (M27 U2, D-300).
-            const linking = rowsLinkingTo(db, declaration, [id], data.declarations)
+            const linking = rowsLinkingTo(db, declaration, [id], data.declarations.map((each) => Format.of(each)))
             const count = linking.reduce((sum, each) => sum + [...each.counts.values()].reduce((a, b) => a + b, 0), 0)
             if (count > 0) return keptSentence(count, t)
             try {
-              mutate((database) => deleteRows(database, declaration, [id], data.declarations))
+              mutate((database) => deleteRows(database, declaration, [id], data.declarations.map((each) => Format.of(each))))
             } catch (error) {
               return describeTableError(declaration, error).reason
             }
@@ -1428,7 +1428,7 @@ export function FormatRows({
         db,
         declaration,
         typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
-        data.declarations,
+        data.declarations.map((each) => Format.of(each)),
       ).refusals
       for (const each of refusals) {
         found.push({ row: typed[each.index] ?? 0, column: each.column, reason: each.reason })
@@ -1458,7 +1458,7 @@ export function FormatRows({
       db,
       declaration,
       typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
-      data.declarations,
+      data.declarations.map((each) => Format.of(each)),
     )
     const refuse = (refusals: FootState['refusals']): void => {
       const held = group === undefined ? others : [...others, group]

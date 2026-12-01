@@ -44,7 +44,7 @@ const NATURAL = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base
 export function linkChoices(
   db: Database,
   declaration: Pick<FormatDeclaration, 'columns'>,
-  formats: ReadonlyMap<string, FormatDeclaration>,
+  formats: ReadonlyMap<string, Format>,
 ): ReadonlyMap<string, readonly LinkChoice[]> {
   const choices = new Map<string, readonly LinkChoice[]>()
   for (const column of declaration.columns) {
@@ -52,7 +52,7 @@ export function linkChoices(
     if (choices.has(column.target)) continue
     const target = formats.get(column.target)
     if (target === undefined) continue
-    choices.set(column.target, linkChoicesOf(db, target))
+    choices.set(column.target, linkChoicesOf(db, target.declaration))
   }
   return choices
 }
@@ -140,7 +140,7 @@ export function stageLinked(
   day: string,
   declarations: readonly FormatDeclaration[],
 ): { readonly row: StagedRow } | { readonly refusals: readonly LinkedRefusal[] } {
-  const batch = stageRows(db, made.format, [offeredOf(Format.of(made.format), made.draft, day)], declarations)
+  const batch = stageRows(db, made.format, [offeredOf(Format.of(made.format), made.draft, day)], declarations.map((each) => Format.of(each)))
   const [row] = batch.accepted
   if (batch.refusals.length > 0 || row === undefined) {
     return { refusals: batch.refusals.map((each) => ({ column: each.column, reason: each.reason })) }

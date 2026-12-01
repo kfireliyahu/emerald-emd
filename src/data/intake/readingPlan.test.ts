@@ -20,6 +20,7 @@ import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { identity } from '@/domain/format/identity.ts'
 import type { ReadCell, ReadTable, Reading } from '@/domain/format/reading.ts'
 import { intakeRequestOf, lineCounts, planReading, planWrites, reconciles } from './readingPlan.ts'
+import { Format } from '@/domain/format/format.ts'
 
 const NOW = Date.UTC(2026, 9, 1)
 
@@ -51,7 +52,7 @@ const CHARGE: FormatDeclaration = {
   nothingMustHold: true,
 }
 
-const formats = indexOf([STATEMENT, CHARGE])
+const formats = indexOf([Format.of(STATEMENT), Format.of(CHARGE)])
 
 function text(value: string): ReadCell {
   return value === '' ? { kind: 'empty', text: '' } : { kind: 'text', text: value }
@@ -178,7 +179,7 @@ describe('which lines do not add up (M26 F1)', () => {
       ],
       fixed: [],
     }
-    const plan = planReading(db, PACKED, table, { name: 'p', hash: 'p' }, reading, indexOf([PACKED]))
+    const plan = planReading(db, PACKED, table, { name: 'p', hash: 'p' }, reading, indexOf([Format.of(PACKED)]))
     expect(plan.proof?.failed).toBe(1)
     expect(plan.failing.map((each) => each.id)).toEqual(['line 3'])
     expect(plan.failing[0]?.sentences.join(' ')).toContain('adds_up')

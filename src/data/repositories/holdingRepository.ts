@@ -177,7 +177,7 @@ export function removeHolding(db: Database, id: string, _now: number): void {
     for (const row of query(db, 'SELECT id FROM fmt_saving_goal WHERE default_holding = ?', [id])) {
       updateRow(db, goals, String(row['id']), { default_holding: null })
     }
-    deleteRows(db, declared(db, 'holding'), [id], allDeclared(db))
+    deleteRows(db, declared(db, 'holding'), [id], allDeclared(db).map((each) => each))
   })
 }
 

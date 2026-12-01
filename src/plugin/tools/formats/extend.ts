@@ -380,10 +380,11 @@ function extendMutation(
       if (!ordered.ok) return nothing(ordered.error)
       const after = ordered.value
 
+      const afterFormat = Format.of(after)
       const declared = listFormats(document.db)
       const units = listUnits(document.db)
       const problems = declarationProblems(
-        Format.of(after),
+        afterFormat,
         declared.filter((each) => each.name !== after.name),
         units,
       )
@@ -393,7 +394,7 @@ function extendMutation(
       const owned = declarationChangeRefusal(Format.of(before), after)
       if (owned !== undefined) return nothing(owned)
       // Another format reading what this changes is the sheet's refusal too (D-290).
-      const breaks = neighbourBreaks(Format.of(after), before, declared, units)
+      const breaks = neighbourBreaks(afterFormat, before, declared.map((each) => each.declaration), units)
       if (breaks.length > 0) {
         return nothing(paragraphs('Nothing was written. This change would break another format:', breaks.map((each) => `- ${each}`).join('\n')))
       }

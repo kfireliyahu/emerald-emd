@@ -137,7 +137,7 @@ export function matchCells(
         asked.push({ name: column.name, at })
       })
     }
-    const resolved = linksByName(db, declaration, rows, indexOf(declarations))
+    const resolved = linksByName(db, declaration, rows, indexOf(declarations.map((each) => Format.of(each))))
     asked.forEach(({ name, at }, index) => {
       const values = held.get(name)?.values
       if (values !== undefined) values[at] = resolved[index]?.[name] ?? values[at] ?? null
@@ -241,7 +241,7 @@ export function filterQuery(
     ...(ranges.size === 0 ? {} : { ranges }),
     ...(search === '' ? {} : { search }),
     ...(today === undefined ? {} : { today }),
-    formats: declarations,
+    formats: declarations.map((each) => Format.of(each)),
   })
 }
 

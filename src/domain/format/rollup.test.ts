@@ -109,9 +109,9 @@ describe('the rollup sentence', () => {
 
   it('is language 10, and shares a name with nothing else the format declares', () => {
     const rollup = parsed('sum of amount by period', 'amount')
-    const problems = declarationProblems(Format.of({ ...SPEND, rollups: [rollup] }), [CATEGORY])
+    const problems = declarationProblems(Format.of({ ...SPEND, rollups: [rollup] }), [Format.of(CATEGORY)])
     expect(problems.map((each) => each.message).join(' ')).toContain('same thing as a column')
-    const older = declarationProblems(Format.of({ ...SPEND, language: 9, rollups: [parsed('count by period')] }), [CATEGORY])
+    const older = declarationProblems(Format.of({ ...SPEND, language: 9, rollups: [parsed('count by period')] }), [Format.of(CATEGORY)])
     expect(older.some((each) => each.rollupIndex === 0 && each.message.includes('language 10'))).toBe(true)
   })
 

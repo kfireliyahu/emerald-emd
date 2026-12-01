@@ -2,7 +2,7 @@
 
 import { brokenConstraints, coerceEdit, selfLinks, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
 import { type ColumnDeclaration, type FormatDeclaration, moneyColumnNames } from '@/domain/format/declaration.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listFormats, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { isHeldTo, linkLabels, listRows, readRow, repeatedValues, updateRow } from '@/data/repositories/formatRowRepository.ts'
 import { findersFor, rulesSetting, withRules } from '@/data/repositories/formatRuleRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
@@ -85,6 +85,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
       }
       const declaration = resolved.format.declaration
 
+      const declarationFormat = Format.of(declaration)
       const edits: Edit[] = []
       const refusals: Refused[] = []
       const listed = listFormats(document.db)
@@ -126,7 +127,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           resolve: (column, members) => listMembers(document.db, declaration, column, members, formats),
           names: (column, members) => {
             const row = { id, cells: { [column.name]: members } }
-            return cellText(column, row, linkLabels(document.db, [row], declaration, listed))
+            return cellText(column, row, linkLabels(document.db, [row], declaration, listed.map((each) => each.declaration)))
           },
         })
         if (!parts.ok) {
@@ -134,13 +135,13 @@ export function updateMutation(name: string, offered: readonly Record<string, un
           return
         }
         const offeredValues = { ...(values as Record<string, unknown>), ...parts.value.values }
-        const [placed = {}] = withFilesPlaced(Format.of(declaration), [offeredValues], document.path)
+        const [placed = {}] = withFilesPlaced(declarationFormat, [offeredValues], document.path)
         const byColumns = linksByColumns(document.db, declaration, placed, formats)
         if (!byColumns.ok) {
           refusals.push({ index, reason: byColumns.error.reason })
           return
         }
-        const coerced = coerceEdit(Format.of(declaration), byColumns.value, listUnits(document.db))
+        const coerced = coerceEdit(declarationFormat, byColumns.value, listUnits(document.db))
         if (!coerced.ok) {
           refusals.push({ index, reason: coerced.error })
           return
@@ -167,7 +168,7 @@ export function updateMutation(name: string, offered: readonly Record<string, un
         }
         // Judged on the row as it would stand: an edit naming one column of a
         // constraint over two is still held to both (D-259).
-        const broken = brokenConstraints(Format.of(declaration), { ...before.cells, ...cells })
+        const broken = brokenConstraints(declarationFormat, { ...before.cells, ...cells })
         if (broken.length > 0) {
           refusals.push({ index, reason: broken.join(' ') })
           return
@@ -344,7 +345,7 @@ function namedCells(
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return err(`\`${field}\` must be an object of column name to value.`)
   }
-  const cells = matchCells(db, declaration, raw as Record<string, unknown>, listFormats(db))
+  const cells = matchCells(db, declaration, raw as Record<string, unknown>, listDeclarations(db))
   if (!cells.ok) return err(filterRefusalText(field, declaration, cells.error))
   // One row is named by one value a column holds; several, or `not`, is a filter's (M37 U3).
   const one = new Map<string, StoredValue>()

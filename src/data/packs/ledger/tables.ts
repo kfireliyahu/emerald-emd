@@ -13,6 +13,7 @@ import type { Database } from 'sql.js'
 
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { listFormats, readFormat } from '../../repositories/formatRepository.ts'
+import type { Format } from '@/domain/format/format.ts'
 
 export class LedgerMissingError extends Error {
   constructor(readonly format: string) {
@@ -23,13 +24,13 @@ export class LedgerMissingError extends Error {
 
 /** The document's declaration of one of the pack's formats. */
 export function declared(db: Database, format: string): FormatDeclaration {
-  const declaration = readFormat(db, format)
+  const declaration = readFormat(db, format)?.declaration
   if (declaration === undefined) throw new LedgerMissingError(format)
   return declaration
 }
 
 /** Every declaration the document has — what a delete checks links against. */
-export function allDeclared(db: Database): readonly FormatDeclaration[] {
+export function allDeclared(db: Database): readonly Format[] {
   return listFormats(db)
 }
 

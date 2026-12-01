@@ -37,7 +37,7 @@ import {
 import { incomeDetail, lastFinishedMonth, monthSummary } from '@/domain/statistics.ts'
 import { read } from '@/domain/format/artefact.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
-import { adoptFormat, listFormats } from './formatRepository.ts'
+import { adoptFormat, listDeclarations } from './formatRepository.ts'
 import { insertRows } from './formatRowRepository.ts'
 import {
   setExcludedFromStats,
@@ -827,7 +827,7 @@ describe('fixedMatches and the split', () => {
 describe('money moved to something owned (M28 U2, D-309)', () => {
   /** Read against the document's own formats, so `transaction` resolves, and adopted. */
   function declare(db: Database, text: string): FormatDeclaration {
-    const result = read(text, undefined, listFormats(db))
+    const result = read(text, undefined, listDeclarations(db))
     if (!result.ok) throw new Error(result.error)
     expect(adoptFormat(db, result.value, NOW).refusals).toEqual([])
     return result.value
@@ -1049,7 +1049,7 @@ A thing I own.
 | transaction | link | transaction |  |  | no | no |  |  |  |  |
 `,
       undefined,
-      listFormats(db),
+      listDeclarations(db),
     )
     if (!parsed.ok) throw new Error(parsed.error)
     expect(adoptFormat(db, parsed.value, NOW).refusals).toEqual([])
@@ -1297,7 +1297,7 @@ describe('the month as a person reads it (D-607)', () => {
     expect(months.map((one) => [one.period.month, one.outflow.minor, one.isComplete])).toEqual([[6, 450_00, true]])
     expect(schema()).toEqual(before)
     // Its declared spending is by the month bought too: the pack's reworded rule reached it on open.
-    const spending = readFormat(db, 'transaction')?.rollups?.find((one) => one.name === 'spending')
+    const spending = readFormat(db, 'transaction')?.declaration.rollups?.find((one) => one.name === 'spending')
     expect(spending === undefined ? '' : rollupText(spending)).toContain('by month of transaction_date and')
   })
 })

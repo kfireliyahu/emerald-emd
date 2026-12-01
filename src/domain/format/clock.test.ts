@@ -69,8 +69,9 @@ describe('a window around today', () => {
     const rollup = parseRollup('soon', 'sum of hours by month of due where due is within 14 days')
     if (!rollup.ok) throw new Error(rollup.error)
     const declared = { ...ASSIGNMENT, rollups: [rollup.value] }
-    expect(declarationRejection(Format.of(declared))).toBeUndefined()
-    expect(rollupQuerySql(Format.of(declared), rollup.value, [], { today: TODAY }).sql).toContain("'2026-10-28'")
+    const declaredFormat = Format.of(declared)
+    expect(declarationRejection(declaredFormat)).toBeUndefined()
+    expect(rollupQuerySql(declaredFormat, rollup.value, [], { today: TODAY }).sql).toContain("'2026-10-28'")
     const wrong = parseRollup('soon', 'sum of hours by month of due where hours is within 14 days')
     if (!wrong.ok) throw new Error(wrong.error)
     expect(declarationRejection(Format.of({ ...ASSIGNMENT, rollups: [wrong.value] }))).toMatch(/hours is an integer\. A window around today is a date's/)

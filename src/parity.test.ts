@@ -1204,14 +1204,14 @@ describe('a filter, asked by the address and by a call (M37 U3, D-476)', () => {
       for (const { address, match, call = match } of ASKED) {
         const filter = addressFilter(address)
         expect(filter.match, address).toEqual(match)
-        const read = filterQuery(db, unit, filter, declarations)
+        const read = filterQuery(db, unit.declaration, filter, declarations.map((each) => each.declaration))
         if (!read.ok) throw new Error(`${address}: ${JSON.stringify(read.error)}`)
-        const shown = countRows(db, unit, read.value)
+        const shown = countRows(db, unit.declaration, read.value)
         expect(shown, address).toBeGreaterThan(0)
         const rows = await said('format_rows', { match: call, columns: ['ref'], limit: 1 })
         expect(Number(/^(\d+) rows? of/m.exec(rows)?.[1]), `${address}\n${rows.slice(0, 300)}`).toBe(shown)
         const sheet = await said('show_format', { match: call })
-        expect(sheet, address).toContain(`: ${String(shown)} of ${String(countRows(db, unit))} rows.`)
+        expect(sheet, address).toContain(`: ${String(shown)} of ${String(countRows(db, unit.declaration))} rows.`)
       }
     } finally {
       await client.close()
@@ -1244,7 +1244,7 @@ describe('a new ledger in the person’s language (M60 U6, D-587)', () => {
     const names = (db: Awaited<ReturnType<typeof createDatabase>>): readonly (readonly [string, unknown])[] => {
       const category = readFormat(db, 'category')
       if (category === undefined) throw new Error('no category')
-      return listRows(db, category)
+      return listRows(db, category.declaration)
         .map((row) => [row.id, row.cells['name']] as const)
         .sort(([one], [other]) => one.localeCompare(other))
     }

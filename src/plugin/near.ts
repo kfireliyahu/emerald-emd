@@ -46,16 +46,16 @@ export function nearValues(
   db: Database,
   declaration: FormatDeclaration,
   raw: Readonly<Record<string, unknown>>,
-  declarations: readonly FormatDeclaration[],
+  declarations: readonly Format[],
 ): readonly NearColumn[] {
   const found: NearColumn[] = []
   for (const [name, asked] of Object.entries(raw)) {
     if (typeof asked !== 'string' || asked.trim() === '') continue
     const column = Format.of(declaration).column(name)
     if (column === undefined || !NEAR_TYPES.has(column.type)) continue
-    const alone = matchCells(db, declaration, { [name]: asked }, declarations)
+    const alone = matchCells(db, declaration, { [name]: asked }, declarations.map((each) => each.declaration))
     if (!alone.ok || countRows(db, declaration, { match: alone.value }) > 0) continue
-    const held = columnValues(db, declaration, name, {}, declarations)
+    const held = columnValues(db, declaration, name, {}, declarations.map((each) => each.declaration))
     if (!held.ok || held.value.kind !== 'VALUES') continue
     const near = held.value.values
       .filter((each) => each.count > 0)

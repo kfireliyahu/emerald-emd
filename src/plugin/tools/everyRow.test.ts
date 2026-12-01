@@ -109,7 +109,7 @@ describe('a total over every row of a format (M34 U4)', () => {
     await readOntoFormatTool.run({ path, files: FILES, commit: true }, NO_CLIENT)
     const db = await reopen(path)
     const course = listFormats(db).find((each) => each.name === 'course')
-    const writing = course === undefined ? undefined : listRows(db, course).find((row) => row.cells['name'] === 'Writing')
+    const writing = course === undefined ? undefined : listRows(db, course.declaration).find((row) => row.cells['name'] === 'Writing')
     db.close()
     expect(writing).toBeDefined()
 

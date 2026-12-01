@@ -30,7 +30,7 @@ if (LEDGER === undefined) throw new Error('no ledger pack')
 function categories(db: Database): Map<string, { name: unknown; parent: unknown }> {
   const category = readFormat(db, 'category')
   if (category === undefined) throw new Error('no category')
-  return new Map(listRows(db, category).map((row) => [row.id, { name: row.cells['name'], parent: row.cells['parent'] }]))
+  return new Map(listRows(db, category.declaration).map((row) => [row.id, { name: row.cells['name'], parent: row.cells['parent'] }]))
 }
 
 /** Everything a reopen could change: every row of the pack's seeded formats, and the seed records. */
@@ -38,7 +38,7 @@ function snapshot(db: Database): unknown {
   return {
     rows: ['category', 'category_rule', 'institution', 'deduction_type', 'institution_alias'].map((name) => {
       const declared = readFormat(db, name)
-      return declared === undefined ? [] : listRows(db, declared).map((row) => [row.id, row.cells])
+      return declared === undefined ? [] : listRows(db, declared.declaration).map((row) => [row.id, row.cells])
     }),
     seeds: listSeeds(db),
   }
@@ -86,7 +86,7 @@ describe('a new ledger made in Hebrew', () => {
     const targets = (db: Database): unknown => {
       const rules = readFormat(db, 'category_rule')
       if (rules === undefined) throw new Error('no category_rule')
-      return listRows(db, rules).map((row) => [row.id, row.cells['target']]).sort()
+      return listRows(db, rules.declaration).map((row) => [row.id, row.cells['target']]).sort()
     }
     const hebrew = targets(await made('he'))
     expect(hebrew).toEqual(targets(await made('en')))

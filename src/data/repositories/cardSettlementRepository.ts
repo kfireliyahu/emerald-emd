@@ -351,7 +351,7 @@ export function syncSettlementLinks(
       // could not tell a settlement's from a hand answer, and since U04 the
       // settlement's is a column of its own (`counted_on_card`).
       setCountedOnCard(db, id, false)
-      deleteRows(db, links, [existing.id], allDeclared(db))
+      deleteRows(db, links, [existing.id], allDeclared(db).map((each) => each))
       dropped += 1
     }
   })

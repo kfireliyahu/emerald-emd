@@ -15,7 +15,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listFormats, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { columnWidths, defaultInputView, savedViews, saveView } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
 import { entryDefaults } from '@/domain/format/view/entry.ts'
@@ -255,18 +255,18 @@ describe('input views (M55 U2)', () => {
     const filter = { match: { state: 'cleared' } }
     // The rule itself: the input view's defaults, then the address's exact values, then a first member.
     const rule = entryDefaults(declaration.columns, new Set(), {
-      input: inputDefaults(db, declaration, day),
+      input: inputDefaults(db, declaration.declaration, day),
       address: { state: 'cleared' },
     })
     expect(rule).toEqual({ date: '2026-11-02', account: 'Visa', state: 'cleared' })
     // The blank row and entry/new both start from `newRowDefaults`.
-    expect(newRowDefaults(db, declaration, filter, day)).toEqual(rule)
+    expect(newRowDefaults(db, declaration.declaration, filter, day)).toEqual(rule)
     // Quick add's draft carries the same values.
-    const picture = listPicture(db, declaration, listFormats(db), {}, new Map(), day)
-    const asked = quickAdd(declaration, picture.shape, {}, filter, day, picture.names, undefined, undefined, inputDefaults(db, declaration, day))
+    const picture = listPicture(db, declaration.declaration, listDeclarations(db), {}, new Map(), day)
+    const asked = quickAdd(declaration.declaration, picture.shape, {}, filter, day, picture.names, undefined, undefined, inputDefaults(db, declaration.declaration, day))
     for (const [column, value] of Object.entries(rule)) expect(asked.draft[column]).toBe(value)
     // Off the filter, a required enum the view leaves to be asked starts at its first member.
-    expect(newRowDefaults(db, declaration, {}, day)).toEqual({ date: '2026-11-02', account: 'Visa', state: 'pending' })
+    expect(newRowDefaults(db, declaration.declaration, {}, day)).toEqual({ date: '2026-11-02', account: 'Visa', state: 'pending' })
     db.close()
   })
 })

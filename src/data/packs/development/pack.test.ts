@@ -89,7 +89,7 @@ describe('the development pack (M27 U1)', () => {
       const mine = held.get(declaration.name)
       expect(mine, declaration.name).toBeDefined()
       expect(mine?.columns, declaration.name).toEqual(declaration.columns)
-      expect(mine?.notes, declaration.name).toEqual(declaration.notes)
+      expect(mine?.declaration.notes, declaration.name).toEqual(declaration.notes)
     }
     db.close()
   })
@@ -101,8 +101,8 @@ describe('the development pack (M27 U1)', () => {
     const milestone = listFormats(db).find((each) => each.name === 'milestone')
     if (unit === undefined || milestone === undefined) throw new Error('memory.emd lacks unit or milestone')
     expect(unit.columns.find((each) => each.name === 'milestone')?.target).toBe('milestone')
-    const ids = new Set(listRows(db, milestone).map((row) => row.id))
-    const units = listRows(db, unit)
+    const ids = new Set(listRows(db, milestone.declaration).map((row) => row.id))
+    const units = listRows(db, unit.declaration)
     expect(units.length).toBeGreaterThan(0)
     for (const row of units) {
       expect(ids.has(String(row.cells['milestone'])), String(row.cells['ref'])).toBe(true)
@@ -353,8 +353,8 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
     const unit = readFormat(db, 'unit')
     const milestone = readFormat(db, 'milestone')
     if (unit === undefined || milestone === undefined) throw new Error('no unit')
-    const [m1] = insertRows(db, milestone, [{ ref: 'M1', title: 'A milestone', goal: 'One.', state: 'open', position: 1 }])
-    insertRows(db, unit, [{ ref: 'M1 U1', milestone: m1 ?? null, scope: 'engine', title: 'A unit', state: 'planned' }])
+    const [m1] = insertRows(db, milestone.declaration, [{ ref: 'M1', title: 'A milestone', goal: 'One.', state: 'open', position: 1 }])
+    insertRows(db, unit.declaration, [{ ref: 'M1 U1', milestone: m1 ?? null, scope: 'engine', title: 'A unit', state: 'planned' }])
     return db
   }
 
@@ -381,7 +381,7 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
     const kept = keepPack(db, pack, NOW)
     if (!kept.ok) throw new Error(kept.error)
     const after = listFormats(db)
-    expect(after.find((each) => each.name === 'unit')?.notes).toBe('A newer build says this about units. (unit)')
+    expect(after.find((each) => each.name === 'unit')?.declaration.notes).toBe('A newer build says this about units. (unit)')
     for (const format of after.filter((each) => each.name !== 'unit' && each.name !== 'decision')) {
       expect(format, format.name).toEqual(before.formats.find((each) => each.name === format.name))
     }
@@ -394,7 +394,7 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
     expect(viewSettings(db, 'unit', 'entry').get('brief')).toBe('line')
     expect(viewSettings(db, 'unit', 'roadmap').get('branch')).toBe('under')
     const unit = after.find((each) => each.name === 'unit')
-    expect(unit === undefined ? [] : listRows(db, unit).map((row) => row.cells['ref'])).toEqual(['M1 U1'])
+    expect(unit === undefined ? [] : listRows(db, unit.declaration).map((row) => row.cells['ref'])).toEqual(['M1 U1'])
 
     // And once it has, keeping it again changes nothing.
     const again = planKeep(db, pack)
@@ -409,7 +409,7 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
     setEntryInput(db, 'unit', 'brief', 'figure')
     const decision = readFormat(db, 'decision')
     if (decision === undefined) throw new Error('no decision')
-    adoptFormat(db, { ...decision, notes: 'My own notes.' }, NOW)
+    adoptFormat(db, { ...decision.declaration, notes: 'My own notes.' }, NOW)
     setBoardLanes(db, 'unit', undefined)
 
     const pack = newer()
@@ -432,10 +432,10 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
 
     const kept = keepPack(db, pack, NOW)
     if (!kept.ok) throw new Error(kept.error)
-    expect(readFormat(db, 'decision')?.notes).toBe('My own notes.')
+    expect(readFormat(db, 'decision')?.declaration.notes).toBe('My own notes.')
     expect(viewSettings(db, 'unit', 'entry').get('brief')).toBe('figure')
     expect(boardSettings(db, 'unit').get('state')).toBeUndefined()
-    expect(readFormat(db, 'unit')?.notes).toBe('A newer build says this about units. (unit)')
+    expect(readFormat(db, 'unit')?.declaration.notes).toBe('A newer build says this about units. (unit)')
     // What is left is the person's alone, so the pack is up to date and still says it kept them.
     const again = planKeep(db, pack)
     if (!again.ok) throw new Error(again.error)
@@ -507,7 +507,7 @@ describe('keeping the pack again brings its columns’ notes (M52 F4)', () => {
           older.value.declaration.columns.find((each) => each.name === column.name)?.note ??
           column.note,
       }))
-      adoptFormat(db, { ...held, notes: older.value.declaration.notes, columns }, NOW)
+      adoptFormat(db, { ...held.declaration, notes: older.value.declaration.notes, columns }, NOW)
     }
     return db
   }
@@ -534,7 +534,7 @@ describe('keeping the pack again brings its columns’ notes (M52 F4)', () => {
     expect(planParts(kept.value, true)).toContain(`brought the notes of the columns ${older.join(', ')} to this build’s`)
     expect(notesOf(db, 'decision')).toEqual(thisBuilds('decision'))
     expect(notesOf(db, 'open_question')).toEqual(thisBuilds('open_question'))
-    expect(readFormat(db, 'decision')?.notes).toBe(formats().find((each) => each.name === 'decision')?.notes)
+    expect(readFormat(db, 'decision')?.declaration.notes).toBe(formats().find((each) => each.name === 'decision')?.notes)
     db.close()
   })
 
@@ -591,7 +591,7 @@ describe('a decision names the files it makes wrong (M58 U4, D-569)', () => {
     adoptFormat(db, older.value.declaration, NOW)
     const held = readFormat(db, 'decision')
     if (held === undefined) throw new Error('no decision')
-    insertRows(db, held, [
+    insertRows(db, held.declaration, [
       { ref: 'D-1', date: '2026-01-02', milestone: 'M1', scope: 'api', title: 'One', question: 'Q?', answer: 'A.', state: 'live' },
     ])
 
@@ -605,7 +605,7 @@ describe('a decision names the files it makes wrong (M58 U4, D-569)', () => {
     const after = readFormat(db, 'decision')
     if (after === undefined) throw new Error('no decision')
     expect(after.columns.map((each) => each.name)).toContain('affects')
-    insertRows(db, after, [
+    insertRows(db, after.declaration, [
       {
         ref: 'D-2',
         date: '2026-01-03',
@@ -618,7 +618,7 @@ describe('a decision names the files it makes wrong (M58 U4, D-569)', () => {
         affects: 'guide/install.md\n~/notes/setup.md',
       },
     ])
-    const rows = listRows(db, after).map((row) => [String(row.cells['ref']), row.cells['affects'] ?? null] as const)
+    const rows = listRows(db, after.declaration).map((row) => [String(row.cells['ref']), row.cells['affects'] ?? null] as const)
     expect([...rows].sort(([a], [b]) => a.localeCompare(b))).toEqual([
       ['D-1', null],
       ['D-2', 'guide/install.md\n~/notes/setup.md'],
@@ -650,14 +650,14 @@ describe('a decision names the decisions it amends (M66 U5, D-658)', () => {
       if (!kept.ok) throw new Error(kept.error)
       const current = readFormat(made, 'decision')
       if (current === undefined) throw new Error('no decision')
-      adoptFormat(made, { ...current, language: 13, columns: current.columns.filter((each) => each.name !== 'amends') }, NOW)
+      adoptFormat(made, { ...current.declaration, language: 13, columns: current.columns.filter((each) => each.name !== 'amends') }, NOW)
       const before = readFormat(made, 'decision')
       if (before === undefined) throw new Error('no decision')
       expect(before.columns.some((each) => each.name === 'amends')).toBe(false)
-      const [one] = insertRows(made, before, [
+      const [one] = insertRows(made, before.declaration, [
         { ref: 'D-1', date: '2026-01-02', milestone: 'M1', scope: 'api', title: 'One', question: 'Q?', answer: 'A.', state: 'live' },
       ])
-      insertRows(made, before, [
+      insertRows(made, before.declaration, [
         { ref: 'D-2', date: '2026-01-03', milestone: 'M1', scope: 'api', title: 'Two', question: 'Q?', answer: 'A.', state: 'live', supersedes: one ?? null },
       ])
       const saved = await exportEncoded(made, encoding)
@@ -675,7 +675,7 @@ describe('a decision names the decisions it amends (M66 U5, D-658)', () => {
       if (after === undefined) throw new Error('no decision')
       expect(after.columns.map((each) => each.name)).toContain('amends')
       const byRef = (rows: ReturnType<typeof listRows>) => new Map(rows.map((row) => [String(row.cells['ref']), row] as const))
-      const held = byRef(listRows(db, after))
+      const held = byRef(listRows(db, after.declaration))
       expect(held.get('D-2')?.cells['supersedes']).toBe(held.get('D-1')?.id)
       const idOf = (ref: string): string => {
         const id = held.get(ref)?.id
@@ -684,7 +684,7 @@ describe('a decision names the decisions it amends (M66 U5, D-658)', () => {
       }
 
       // A later decision amends both, and the list survives a save in the same encoding.
-      insertRows(db, after, [
+      insertRows(db, after.declaration, [
         {
           ref: 'D-3',
           date: '2026-01-04',
@@ -703,7 +703,7 @@ describe('a decision names the decisions it amends (M66 U5, D-658)', () => {
       const reopened = await openEncoded(resaved.value)
       const decision = readFormat(reopened.db, 'decision')
       if (decision === undefined) throw new Error('no decision')
-      const rows = byRef(listRows(reopened.db, decision))
+      const rows = byRef(listRows(reopened.db, decision.declaration))
       expect(rows.get('D-3')?.cells['amends']).toEqual([rows.get('D-1')?.id, rows.get('D-2')?.id])
       expect(rows.get('D-1')?.cells['amends'] ?? []).toEqual([])
       expect(planKeep(reopened.db, development)).toMatchObject({ ok: true, value: { completes: [] } })

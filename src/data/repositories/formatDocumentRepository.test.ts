@@ -100,7 +100,7 @@ describe("this project's own memory, serialized", () => {
       listFormats(source).map((each) => each.name).sort(),
     )
     for (const declaration of listFormats(source)) {
-      expect(countRows(rebuilt, declaration)).toBe(countRows(source, declaration))
+      expect(countRows(rebuilt, declaration.declaration)).toBe(countRows(source, declaration.declaration))
     }
 
     // The links resolved, rather than having quietly become null: the chain of
@@ -108,10 +108,10 @@ describe("this project's own memory, serialized", () => {
     // here dropped a pointer nothing else in the suite would notice.
     const decision = listFormats(source).find((each) => each.name === 'decision')
     if (decision === undefined) throw new Error('memory.emd declares no decision format')
-    const before = listRows(source, decision).filter(
+    const before = listRows(source, decision.declaration).filter(
       (row) => typeof row.cells['supersedes'] === 'string',
     ).length
-    const after = listRows(rebuilt, decision).filter(
+    const after = listRows(rebuilt, decision.declaration).filter(
       (row) => typeof row.cells['supersedes'] === 'string',
     ).length
     expect(after).toBe(before)

@@ -86,7 +86,7 @@ export function removeExpenseRoles(db: Database, fixedExpenseId: string): void {
 function removeWhere(db: Database, column: 'plan' | 'fixed_expense', id: string): void {
   const ids = query(db, `SELECT id FROM ${TABLE} WHERE ${column} = ?`, [id]).map((row) => String(row['id']))
   if (ids.length === 0) return
-  deleteRows(db, declared(db, FORMAT), ids, allDeclared(db))
+  deleteRows(db, declared(db, FORMAT), ids, allDeclared(db).map((each) => each))
 }
 
 /** A copy of a plan starts with the roles of the plan it was copied from. */

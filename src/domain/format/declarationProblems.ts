@@ -89,11 +89,13 @@ export interface DeclarationProblem {
  */
 export function declarationProblems(
   format: Format,
-  neighbours: readonly FormatDeclaration[] = [],
+  neighbours: readonly Format[] = [],
   units: UnitTable = SEEDED_UNITS,
 ): readonly DeclarationProblem[] {
   const problems: DeclarationProblem[] = []
   const existingNames = neighbours.map((each) => each.name)
+  // What the rules below judge against is the plain form (M67 U21).
+  const declared = neighbours.map((each) => each.declaration)
   const wrong = (message: string, columnIndex?: number): void => {
     problems.push({ columnIndex, message })
   }
@@ -231,7 +233,7 @@ export function declarationProblems(
       const pointed =
         column.target === format.name
           ? format.declaration
-          : neighbours.find((each) => each.name === column.target)
+          : neighbours.find((each) => each.name === column.target)?.declaration
       const found = foundByRejection(column, column.foundBy, format.declaration, pointed)
       if (found !== undefined) {
         wrong(found, index)
@@ -258,7 +260,7 @@ export function declarationProblems(
   // identity naming a column three lines below it is the ordinary case.
   const named = new Set<string>()
   format.declaration.identities.forEach((each, index) => {
-    const problem = identityRejection(each, format.declaration, neighbours, units, format.declaration.aggregates)
+    const problem = identityRejection(each, format.declaration, declared, units, format.declaration.aggregates)
     if (problem !== undefined) {
       wrongIdentity(problem, index)
       return
@@ -303,7 +305,7 @@ export function declarationProblems(
       )
       return
     }
-    const problem = aggregateRejection(each, format.declaration, neighbours, units)
+    const problem = aggregateRejection(each, format.declaration, declared, units)
     if (problem !== undefined) {
       wrongAggregate(problem, index)
       return
@@ -374,7 +376,7 @@ export function declarationProblems(
       )
       return
     }
-    const problem = rollupRejection(each, format.declaration, neighbours)
+    const problem = rollupRejection(each, format.declaration, declared)
     if (problem !== undefined) {
       wrongRollup(problem, index)
       return
@@ -416,7 +418,7 @@ export function declarationProblems(
       )
       return
     }
-    const problem = ruleSetRejection(each, format.declaration, neighbours)
+    const problem = ruleSetRejection(each, format.declaration, declared)
     if (problem !== undefined) {
       wrongRuleSet(problem, index)
       return
@@ -486,7 +488,7 @@ export function declarationProblems(
         })
       })
     }
-    for (const problem of derivedProblems(format.declaration, neighbours, units)) {
+    for (const problem of derivedProblems(format.declaration, declared, units)) {
       problems.push({ columnIndex: undefined, derivedIndex: problem.index, message: problem.message })
     }
   }
@@ -1096,7 +1098,7 @@ export function declarationRejection(
   neighbours: readonly FormatDeclaration[] = [],
   units: UnitTable = SEEDED_UNITS,
 ): string | undefined {
-  return declarationProblems(format, neighbours, units)[0]?.message
+  return declarationProblems(format, neighbours.map((each) => Format.of(each)), units)[0]?.message
 }
 
 /** One column's own rules, which are the ones that become `CHECK`s. */

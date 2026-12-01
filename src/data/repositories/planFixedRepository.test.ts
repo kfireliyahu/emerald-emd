@@ -149,9 +149,9 @@ describe('bringing a document up (D-319, D-378)', () => {
     if (held === undefined) throw new Error('the ledger lost split_bucket')
     const newer = (columns: readonly string[]): boolean => columns.some((one) => one === 'target_holding' || one === 'target_account')
     const older = {
-      ...held,
+      ...held.declaration,
       columns: held.columns.filter((one) => !newer([one.name])),
-      constraints: (held.constraints ?? []).map((one) =>
+      constraints: (held.declaration.constraints ?? []).map((one) =>
         one.kind === 'AT_MOST_ONE' ? { ...one, columns: one.columns.filter((name) => !newer([name])) } : one,
       ),
     }

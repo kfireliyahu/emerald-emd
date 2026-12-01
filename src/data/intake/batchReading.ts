@@ -198,6 +198,6 @@ export function auditWritten(
   )
   return [...names].flatMap((name) => {
     const declaration = formats.get(name)
-    return declaration === undefined ? [] : [auditFormat(db, declaration, formats)]
+    return declaration === undefined ? [] : [auditFormat(db, declaration.declaration, formats)]
   })
 }

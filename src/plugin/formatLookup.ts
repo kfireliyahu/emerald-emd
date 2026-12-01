@@ -13,6 +13,7 @@
 import type { Database } from 'sql.js'
 
 import { listFormats, planFor, unreadableFormats } from '@/data/repositories/formatRepository.ts'
+import type { Format } from '@/domain/format/format.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { formatNamed, type FormatNamed } from '@/domain/format/named.ts'
 import { planIsSettled, type ReconcilePlan } from '@/domain/format/reconcile.ts'
@@ -30,7 +31,7 @@ export type Resolved = FormatNamed
 export function resolve(
   document: { readonly db: Database; readonly path: string },
   name: string,
-  declared: readonly FormatDeclaration[] = listFormats(document.db),
+  declared: readonly Format[] = listFormats(document.db),
 ): Resolved {
   if (!declared.some((one) => one.name === name)) {
     const unreadable = unreadableFormats(document.db).find((one) => one.name === name)

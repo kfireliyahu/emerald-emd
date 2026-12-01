@@ -7,7 +7,7 @@ import { constraintText, type RowConstraint } from '@/domain/format/constraint.t
 import { rollupText } from '@/domain/format/rollup.ts'
 import { instantDay } from '@/core/instant.ts'
 import { formatMoney, money as moneyAmount } from '@/core/money.ts'
-import { changeMarks, listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
+import { changeMarks, rowCountOf, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { ruleSetText } from '@/domain/format/rule.ts'
 import { foundByText } from '@/domain/format/foundBy.ts'
 import { DIMENSIONS, unitsOf, word, type UnitTable } from '@/domain/format/unit.ts'
@@ -125,7 +125,7 @@ export function describeFormat(document: Document, declaration: FormatDeclaratio
     variantsText(declaration),
     rollupsText(declaration),
     ruleSetsText(declaration),
-    derivedText(declaration, listFormats(document.db)),
+    derivedText(declaration, listDeclarations(document.db)),
     declaration.notes.trim() === ''
       ? undefined
       : section('What the declaration says about this format', declaration.notes.trim()),

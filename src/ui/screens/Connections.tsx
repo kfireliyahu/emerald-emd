@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { adoptFormat, listFormats, planFor } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, listDeclarations, planFor } from '@/data/repositories/formatRepository.ts'
 import { applyFoundLink, planFoundLink } from '@/data/repositories/formatRuleRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
 import {
@@ -95,7 +95,7 @@ export function Connections() {
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
-    const declarations = listFormats(db)
+    const declarations = listDeclarations(db)
     return {
       declarations,
       nodes: graphOf(declarations),
@@ -328,7 +328,7 @@ export function Connections() {
           offerApply={open.offerApply}
           onApplyFound={(format, column) =>
             mutate((database) => {
-              const declaration = listFormats(database).find((each) => each.name === format)
+              const declaration = listDeclarations(database).find((each) => each.name === format)
               if (declaration !== undefined) applyFoundLink(database, declaration, column)
             })
           }
@@ -343,7 +343,7 @@ export function Connections() {
             // A link just set to match by date fills only the rows saved from
             // now on (D-350), so the ones already there are offered at once
             // (M29 F11): the window stays open on that question.
-            const after = listFormats(db)
+            const after = listDeclarations(db)
             setOpen(
               offerFor(drafts, data.declarations, after, (format, column) => {
                 if (rowWriteRefusal(Format.of(format)) !== undefined) return false

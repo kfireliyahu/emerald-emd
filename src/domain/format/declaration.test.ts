@@ -525,7 +525,7 @@ describe('an aggregate', () => {
 
   it('is drawn beside the aggregate that caused it', () => {
     const wrong = { ...total, over: { format: 'pantry_line', column: 'recipe' } }
-    const problems = declarationProblems(Format.of(withAggregate(wrong)), [line, ingredient])
+    const problems = declarationProblems(Format.of(withAggregate(wrong)), [Format.of(line), Format.of(ingredient)])
     expect(problems).toHaveLength(1)
     expect(problems[0]?.aggregateIndex).toBe(0)
   })
@@ -601,7 +601,7 @@ describe('an aggregate that says where (M24 U8, D-260)', () => {
     ],
   })
   const problem = (where: AggregateFilter, language = 8): string | undefined =>
-    declarationProblems(Format.of(account(where, language)), [transaction, category])[0]?.message
+    declarationProblems(Format.of(account(where, language)), [Format.of(transaction), Format.of(category)])[0]?.message
 
   it('takes an enum member or a boolean of the source row', () => {
     expect(problem({ column: 'direction', is: 'OUTFLOW' })).toBeUndefined()
@@ -690,7 +690,7 @@ describe('an aggregate that picks the latest by an order (M25 E3, D-272)', () =>
     by: string | undefined,
     language = 11,
   ): string | undefined =>
-    declarationProblems(Format.of(security(kind, by, language)), [security_price])[0]?.message
+    declarationProblems(Format.of(security(kind, by, language)), [Format.of(security_price)])[0]?.message
 
   it('picks by a date, a month, an instant or an integer of the source row', () => {
     expect(problem('LATEST', 'as_of')).toBeUndefined()

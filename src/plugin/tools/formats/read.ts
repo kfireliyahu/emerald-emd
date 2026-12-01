@@ -6,7 +6,7 @@ import { savedViewArgs, savedViewSaid, shownViewNamed } from '../saved.ts'
 import { verdictSentence } from '@/domain/format/identity.ts'
 import { isList, readValue, verdictsOf, type StoredRow } from '@/domain/format/row.ts'
 import { type ColumnDeclaration, type FormatDeclaration, labelColumn } from '@/domain/format/declaration.ts'
-import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'
+import { listFormats, rowCountOf, listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { countRows, linkLabels, listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
 import { aggregatesOf, foldAggregate, indexOf, inputsWithAggregates, type FormatIndex, type RowAggregate } from '@/data/repositories/formatJoinRepository.ts'
@@ -68,7 +68,7 @@ export function filterArgs(
   db: Database,
   declaration: FormatDeclaration,
   args: Args,
-  declarations: readonly FormatDeclaration[] = listFormats(db),
+  declarations: readonly Format[] = listFormats(db),
 ): { readonly filter: RowFilter; readonly query: RowQuery } {
   const raw = args['match']
   if (raw !== undefined && raw !== null && (typeof raw !== 'object' || Array.isArray(raw))) {
@@ -339,7 +339,7 @@ export const formatRowsTool: PluginTool = {
         // A row in another document is read there, and what it holds now goes
         // beside it (M47 U4, D-461) — the shown rows only, each file once.
         const labels = new Map([
-          ...linkLabels(document.db, rows, declaration, listFormats(document.db)),
+          ...linkLabels(document.db, rows, declaration, listDeclarations(document.db)),
           ...(await elsewhereLabels(elsewhereValues(declaration, rows), path)),
           ...fileLabels(declaration, rows, path),
         ])
@@ -420,7 +420,7 @@ export const formatRowsTool: PluginTool = {
  * column's own hold set aside, so the counts are what is left to narrow by.
  */
 function valuesText(db: Database, declaration: FormatDeclaration, name: string, filter: RowFilter): string {
-  const read = columnValues(db, declaration, name, filter, listFormats(db), askedOn())
+  const read = columnValues(db, declaration, name, filter, listDeclarations(db), askedOn())
   if (!read.ok) throw new ToolInputError(filterRefusalText(read.error.kind === 'NO_COLUMN' ? 'values' : 'match', declaration, read.error))
   const found = read.value
   const lead = `${plural(found.rows, 'row')} of ${declaration.title}${filter.match === undefined && filter.search === undefined ? '' : ' under the other filters'}.`

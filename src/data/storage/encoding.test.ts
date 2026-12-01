@@ -79,14 +79,14 @@ function decode(bytes: Uint8Array): string {
  */
 function shapeOf(db: Database): readonly (readonly [string, number])[] {
   return [...listFormats(db)]
-    .map((format) => [format.name, countRows(db, format)] as const)
+    .map((format) => [format.name, countRows(db, format.declaration)] as const)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
 }
 
 /** Every declared row's id, sorted — the identity a conversation is handed. */
 function idsOf(db: Database): readonly string[] {
   return listFormats(db)
-    .flatMap((format) => listRows(db, format).map((row) => row.id))
+    .flatMap((format) => listRows(db, format.declaration).map((row) => row.id))
     .sort()
 }
 
@@ -135,7 +135,7 @@ describe("this project's own memory, as a text file", () => {
     // links were rewired to freshly minted ids.
     const decision = listFormats(rebuilt).find((each) => each.name === 'decision')
     if (decision === undefined) throw new Error('the text declares no decision format')
-    const rows = listRows(rebuilt, decision)
+    const rows = listRows(rebuilt, decision.declaration)
     expect(rows.length).toBeGreaterThan(15)
     rebuilt.close()
   })

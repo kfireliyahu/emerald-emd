@@ -114,7 +114,7 @@ describe('keep_packs', () => {
     setBoardLanes(db, 'unit', undefined)
     const decision = readFormat(db, 'decision')
     if (decision === undefined) throw new Error('no decision')
-    adoptFormat(db, { ...decision, notes: 'My own notes.' }, Date.now())
+    adoptFormat(db, { ...decision.declaration, notes: 'My own notes.' }, Date.now())
     await saveDocument(path, db)
 
     const dry = await keepPacksTool.run({ path, packs: ['development'] }, NO_CLIENT)
@@ -129,7 +129,7 @@ describe('keep_packs', () => {
     const after = await reopen(path)
     expect(boardSettings(after, 'unit').get('taken_by')).toBe('card')
     expect(boardSettings(after, 'unit').get('state')).toBeUndefined()
-    expect(readFormat(after, 'decision')?.notes).toBe('My own notes.')
+    expect(readFormat(after, 'decision')?.declaration.notes).toBe('My own notes.')
     after.close()
 
     const again = await keepPacksTool.run({ path, packs: ['development'] }, NO_CLIENT)

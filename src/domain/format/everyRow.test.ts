@@ -128,9 +128,9 @@ describe('a total over every row of a format (M34 U4)', () => {
 
   it('needs the language that can say it', () => {
     const older = { ...DEGREE, language: EVERY_ROW_LANGUAGE - 1 }
-    const problems = declarationProblems(Format.of(older), [COURSE]).map((each) => each.message)
+    const problems = declarationProblems(Format.of(older), [Format.of(COURSE)]).map((each) => each.message)
     expect(problems.join(' ')).toContain(`folds every row of course, which format language ${String(EVERY_ROW_LANGUAGE)} says`)
-    expect(declarationProblems(Format.of(DEGREE), [COURSE])).toEqual([])
+    expect(declarationProblems(Format.of(DEGREE), [Format.of(COURSE)])).toEqual([])
   })
 
   it('draws its curve to the whole bubble, and says every course', () => {

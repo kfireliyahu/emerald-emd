@@ -129,14 +129,14 @@ describe('on the project’s own memory', () => {
     const unit = declarations.find((each) => each.name === 'unit')
     if (unit === undefined) throw new Error('docs/memory.emd declares unit')
     const count = (filter: RowFilter): number => {
-      const asked = filterQuery(db, unit, filter, declarations)
+      const asked = filterQuery(db, unit.declaration, filter, declarations.map((each) => each.declaration))
       if (!asked.ok) throw new Error(JSON.stringify(asked.error))
-      return countRows(db, unit, asked.value)
+      return countRows(db, unit.declaration, asked.value)
     }
     const planned = count({ match: { state: 'planned' } })
     const going = count({ match: { state: 'in_progress' } })
     expect(count({ match: { state: ['planned', 'in_progress'] } })).toBe(planned + going)
-    expect(count({ match: { state: { not: 'built' } } })).toBe(countRows(db, unit) - count({ match: { state: 'built' } }))
+    expect(count({ match: { state: { not: 'built' } } })).toBe(countRows(db, unit.declaration) - count({ match: { state: 'built' } }))
     // A link by its rows' names, several of them.
     const m44 = count({ match: { milestone: 'M44' } })
     const m37 = count({ match: { milestone: 'M37' } })

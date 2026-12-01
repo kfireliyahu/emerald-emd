@@ -29,6 +29,7 @@ import { dayWordOf, fieldWidthOf, inputFormOf, withWidth } from './inputForm.ts'
 import { FOCUSABLE, NARROW } from './InputView.tsx'
 import { linkChoices } from './linkTargets.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 /** A row of *Just added*, as a block's list draws a line. */
 const LINE = 32
@@ -100,7 +101,7 @@ export function InputBlock({
     [db, declaration, asks, day],
   )
   const { units, links } = useMemo(
-    () => ({ units: listUnits(db), links: linkChoices(db, declaration, indexOf(declarations)) }),
+    () => ({ units: listUnits(db), links: linkChoices(db, declaration, indexOf(declarations.map((each) => Format.of(each)))) }),
     // `revision` is the dependency that matters: a row added elsewhere is a link's choice here.
     [db, declaration, declarations, revision],
   )
@@ -179,7 +180,7 @@ export function InputBlock({
       return
     }
     try {
-      mutate((database) => deleteRows(database, declaration, [id], declarations))
+      mutate((database) => deleteRows(database, declaration, [id], declarations.map((each) => Format.of(each))))
     } catch (error) {
       setKept((was) => ({ ...was, [id]: describeTableError(declaration, error).reason }))
       return

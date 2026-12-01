@@ -129,7 +129,7 @@ export function holdingQuantity(db: Database, holdingId: string): HoldingQuantit
   if (aggregate === undefined) {
     throw new Error('The ledger’s holding declares no quantity to add up.')
   }
-  const folded = foldAggregate(db, aggregate, holdingId, indexOf(allDeclared(db)))
+  const folded = foldAggregate(db, aggregate, holdingId, indexOf(allDeclared(db).map((each) => each)))
   if (folded.kind === 'UNCHECKED') return folded
   // The engine folds a decimal as a double; six places back is the integer stored.
   return { kind: 'VALUE', quantityMicro: Math.round(folded.value * 10 ** QUANTITY_SCALE), rows: folded.rows }

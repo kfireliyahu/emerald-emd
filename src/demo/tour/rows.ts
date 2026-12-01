@@ -29,8 +29,8 @@ const SPEAKERS: readonly Speaker[] = ['person', 'model']
 
 /** Every tour the document holds, its steps in order — or a sentence saying why not. */
 function toursIn(db: Database): readonly Tour[] {
-  const tourFormat = readFormat(db, 'tour')
-  const stepFormat = readFormat(db, 'tour_step')
+  const tourFormat = readFormat(db, 'tour')?.declaration
+  const stepFormat = readFormat(db, 'tour_step')?.declaration
   if (tourFormat === undefined || stepFormat === undefined) {
     throw new Error(`${TOURS_DOCUMENT} declares no tour and tour_step formats.`)
   }

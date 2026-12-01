@@ -126,7 +126,7 @@ interface FormatChanges {
 function compared(now: Document, earlier: Earlier, wanted: string | undefined): string {
   const nowFormats = listFormats(now.db)
   const thenFormats = listFormats(earlier.document.db)
-  const named = (declaration: FormatDeclaration): boolean =>
+  const named = (declaration: Format): boolean =>
     wanted === undefined || declaration.name.toLowerCase() === wanted.toLowerCase()
   const nows = nowFormats.filter(named)
   const thens = thenFormats.filter(named)
@@ -140,14 +140,14 @@ function compared(now: Document, earlier: Earlier, wanted: string | undefined): 
     const before = thens.find((one) => one.name === declaration.name)
     const block =
       before === undefined
-        ? newFormat(now.db, declaration, nowFormats)
-        : formatChanges(now.db, declaration, nowFormats, earlier.document.db, before, thenFormats)
+        ? newFormat(now.db, declaration.declaration, nowFormats)
+        : formatChanges(now.db, declaration.declaration, nowFormats, earlier.document.db, before.declaration, thenFormats)
     if (block === undefined) unchanged += 1
     else blocks.push(block)
   }
   for (const before of thens) {
     if (nows.some((one) => one.name === before.name)) continue
-    const rows = listRows(earlier.document.db, before).length
+    const rows = listRows(earlier.document.db, before.declaration).length
     blocks.push({
       name: before.name,
       line: `**${before.name}** is no longer declared; it held ${plural(rows, 'row')} then.`,
@@ -173,10 +173,10 @@ function compared(now: Document, earlier: Earlier, wanted: string | undefined): 
 function newFormat(
   db: Database,
   declaration: FormatDeclaration,
-  formats: readonly FormatDeclaration[],
+  formats: readonly Format[],
 ): FormatChanges | undefined {
   const rows = listRows(db, declaration)
-  const labels = linkLabels(db, rows, declaration, formats)
+  const labels = linkLabels(db, rows, declaration, formats.map((each) => each.declaration))
   const naming = labelColumn(declaration)
   return {
     name: declaration.name,
@@ -193,15 +193,15 @@ function newFormat(
 function formatChanges(
   nowDb: Database,
   declaration: FormatDeclaration,
-  nowFormats: readonly FormatDeclaration[],
+  nowFormats: readonly Format[],
   thenDb: Database,
   before: FormatDeclaration,
-  thenFormats: readonly FormatDeclaration[],
+  thenFormats: readonly Format[],
 ): FormatChanges | undefined {
   const nowRows = listRows(nowDb, declaration)
   const thenRows = listRows(thenDb, before)
-  const nowLabels = linkLabels(nowDb, nowRows, declaration, nowFormats)
-  const thenLabels = linkLabels(thenDb, thenRows, before, thenFormats)
+  const nowLabels = linkLabels(nowDb, nowRows, declaration, nowFormats.map((each) => each.declaration))
+  const thenLabels = linkLabels(thenDb, thenRows, before, thenFormats.map((each) => each.declaration))
   const shared = declaration.columns.filter((column) => before.columns.some((one) => one.name === column.name))
   const thenColumn = (column: ColumnDeclaration): ColumnDeclaration =>
     Format.of(before).column(column.name) ?? column
