@@ -49,7 +49,8 @@ describe('the engine’s screens ask nothing at the foot of the screen', () => {
       expect(source).not.toContain('shrink-0 border-t border-hairline bg-elevated')
     }
     expect(rows).toContain('<DeletedNote')
-    expect(rows).toContain('<SidePanel')
+    // Beside the rows, in the panel out of FormatRows since M67 U18.
+    expect(readFileSync('src/ui/formats/FormatRowsPanel.tsx', 'utf8')).toContain('<SidePanel')
     expect(formats).toContain('<ConfirmAtButton')
   })
 })

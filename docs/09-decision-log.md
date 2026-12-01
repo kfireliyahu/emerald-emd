@@ -705,6 +705,14 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Alternatives rejected.** The screens holding formats (the brief keeps the wire form there). The row repositories taking a `Format` (measured above). Keeping `listFormats` plain and adding a second reader that builds formats (two names for the one read either way; the one the engine wants is the one called `listFormats`).
 
+## D-725 · 2026-12-01 · A screen's memos move out as plain functions it calls, never as hooks of their own <a id="d-725"></a>
+
+**Context.** M67 U18 split `FormatRows.tsx`'s component body (DUP-29's remainder). Its brief said *the data/editing memos as hooks*; the live rule *A component is one file* says a screen reads its data in a `useMemo` keyed on the document's `revision`, not a hook of its own.
+
+**Decision.** The memos' bodies move out as plain functions of what they read — `sheetDataOf` and `shapedOf` (`sheetData.ts`), `entryEditingOf` and `judgeDraft` (`entryEditing.ts`) — and the screen keeps each `useMemo`, with the same dependencies, calling them. A hook is extracted only for what is not a read (`useUndoKey`, a key listener). The foot's writes (`footOf`) and the link field's maker (`linkMakerOf`) are plain functions too, its state staying the screen's; the header, the tab strip, the foot's refusals and the side panels are components.
+
+**Alternatives rejected.** `useSheetData`-style hooks (the brief's words): a second way for a screen to read the document, against the rule, for no change in what renders. Leaving the memos in place: they were half the body.
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)

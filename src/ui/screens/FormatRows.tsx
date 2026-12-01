@@ -1,148 +1,118 @@
-import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toISODate } from '@/core/time.ts'
-import { aggregatesOf, danglingLinks, indexOf, inputsFor } from '@/data/repositories/formatJoinRepository.ts'
+import { danglingLinks } from '@/data/repositories/formatJoinRepository.ts'
 import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
-import { adoptFormat, listDeclarations, planFor } from '@/data/repositories/formatRepository.ts'
+import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import {
-  countRows,
   deleteRows,
   describeTableError,
   insertRows,
   linkingSentences,
-  linkLabels,
-  listRows,
   readRow,
   repeatedValues,
   rowsLinkingTo,
-  tableRefusals,
   updateRow,
 } from '@/data/repositories/formatRowRepository.ts'
+import { withRules, type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
 import {
-  applyRuleSet,
-  planRuleSet,
-  withRules,
-  type RuleSetPlan,
-} from '@/data/repositories/formatRuleRepository.ts'
-import { documentCurrency, listUnits, setDocumentCurrency } from '@/data/repositories/unitRepository.ts'
-import { listReaders } from '@/data/repositories/formatIntakeRepository.ts'
-import { columnWidths, entryAsked, entryHeaders, entryHidden, entryInputs, entryPlaces, setBoardLanes, setListSetting, viewSettings, setColumnWidth, setEntryAsked, setEntryHidden, setEntryInput, setEntryOrder, saveView, dashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
+  setBoardLanes,
+  setListSetting,
+  viewSettings,
+  setColumnWidth,
+  setEntryAsked,
+  setEntryHidden,
+  setEntryInput,
+  setEntryOrder,
+  saveView,
+} from '@/data/repositories/formatViewRepository.ts'
 import { INPUT_KIND, inputDraft, inputViewRefusals, type InputShape } from '@/domain/format/inputView.ts'
-import { isLinkType, orderChange, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { write } from '@/domain/format/artefact.ts'
-import { evaluateIdentity } from '@/domain/format/identity.ts'
-import { inputsWithTotals } from '@/domain/format/aggregate.ts'
-import { gridOf, pasted } from '@/domain/format/paste.ts'
+import { type FormatDeclaration } from '@/domain/format/declaration.ts'
 import {
   brokenConstraints,
-  coerceProblems,
-  coerceRow,
-  coerceValue,
   currencyKeyOf,
-  identityInputsOf,
-  readValue,
   screenWords,
-  selfLinks,
   unitKeyOf,
-  type RowVerdict,
   type StoredRow,
 } from '@/domain/format/row.ts'
 import {
-  declarationOf,
   draftOf,
-  draftProblems,
-  followingRenames,
   moveColumn,
   newColumn,
   originOf,
-  renamesOf,
   type FormatDraft,
 } from '@/domain/format/draft.ts'
-import {
-  blankDraft,
-  draftOfRow,
-  isEmpty,
-  offeredOf,
-  withField,
-  type RowDraft,
-} from '@/domain/format/rowDraft.ts'
+import { blankDraft, offeredOf, type RowDraft } from '@/domain/format/rowDraft.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
-import { Button } from '@/ui/components/Button.tsx'
-import { rowWriteRefusal, rowWriteRefusalOnScreen } from '@/domain/format/owner.ts'
-import { IconAction } from '@/ui/components/IconAction.tsx'
-import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
-import { FIELD } from '@/ui/components/fieldLook.ts'
+import { rowWriteRefusalOnScreen } from '@/domain/format/owner.ts'
 import { EntryView } from '@/ui/formats/EntryView.tsx'
 import { LinkMakerContext, type LinkMaker } from '@/ui/formats/Field.tsx'
-import { linkChoices, linkChoicesOf, newLinked, stageLinked } from '@/ui/formats/linkTargets.ts'
+import { linkChoicesOf } from '@/ui/formats/linkTargets.ts'
 import { RollupView } from '@/ui/formats/RollupView.tsx'
 import { RowSheet } from '@/ui/formats/RowSheet.tsx'
-import { derivedOf } from '@/data/repositories/formatDerivedRepository.ts'
-import { SavedTab, TAB_LABEL, TAB_OFF, TAB_ON } from '@/ui/formats/SavedTab.tsx'
-import { inputDefaults, newRowDefaults, typedOf, useSavedViews, useSaving } from '@/ui/formats/savedView.ts'
+import { inputDefaults, useSavedViews, useSaving } from '@/ui/formats/savedView.ts'
 import {
-  boardPath,
   dashboardBack,
-  dashboardPath,
   entryBack,
   entryCame,
   entryPath,
   formatPath,
-  listPath,
   NEW_ENTRY,
   readPath,
-  readyPath,
-  roadmapPath,
   savedViewPath,
   tablePath,
   inputPath,
 } from '@/ui/nav.ts'
 import { DashboardView } from '@/ui/formats/Dashboard.tsx'
-import { BoardView, boardAnswerOf } from '@/ui/formats/BoardView.tsx'
-import { dashboardAnswer, listAnswer } from '@/ui/formats/viewAnswers.ts'
-import { entryNeedsEach, entryOrder, readsAsMarkdown, entryDefaults } from '@/domain/format/view/entry.ts'
-import { readyOf } from '@/domain/format/view/ready.ts'
+import { BoardView } from '@/ui/formats/BoardView.tsx'
+import { entryDefaults } from '@/domain/format/view/entry.ts'
 import { readListSetting, writeListSetting, type ListGroup } from '@/domain/format/view/list.ts'
-import { roadmapOf } from '@/domain/format/view/roadmap.ts'
 import { savedNameRefusal } from '@/domain/format/view/saved.ts'
 import { choicesOf, InputView, type InputLine } from '@/ui/formats/InputView.tsx'
 import { draftShape, inputViewName, keptSentence } from '@/ui/formats/inputForm.ts'
-import { FormatPlus } from '@/ui/formats/FormatPlus.tsx'
-import { ChartForm, newChart, newView, ViewForm, type ChartMaking, type ViewMaking } from '@/ui/formats/MakeBlock.tsx'
+import { type ChartMaking, type ViewMaking } from '@/ui/formats/MakeBlock.tsx'
 import { ListPage, quickAddWords, type QuickChoice } from '@/ui/formats/ListView.tsx'
 import { groupKeyOf, listOrder, listPicture, quickAdd, quickFieldsOf, type ListLine, type ListPicture } from '@/ui/formats/listView.ts'
-import { entryLinks } from '@/data/repositories/formatLinkViewRepository.ts'
-import { type LinkedRow } from '@/ui/formats/LinkViews.tsx'
 import { today } from '@/ui/today.ts'
-import type { RowQuery } from '@/data/repositories/formatRowRepository.ts'
-import { ReadersLine } from '@/ui/formats/ReadersLine.tsx'
 import { DeletedNote, type DeleteRefusal } from '@/ui/formats/DeleteAtOnce.tsx'
 import { useJustDeleted, type JustDeleted } from '@/ui/formats/justDeleted.ts'
 import { useDates, useT } from '@/i18n/current.ts'
 import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
-import { SidePanel } from '@/ui/components/SidePanel.tsx'
-import { ShapePanel, type ShapeFocus } from '@/ui/formats/ShapePanel.tsx'
+import { type ShapeFocus } from '@/ui/formats/ShapePanel.tsx'
 import { inDraftOrder, sheetMark } from '@/ui/formats/shape.ts'
 import { WhatLooksWrong } from '@/ui/formats/WhatLooksWrong.tsx'
-import { auditFormat, joinedTally } from '@/data/repositories/formatAuditRepository.ts'
 import { AddsUpPlace } from '@/ui/formats/AddsUpPlace.tsx'
 import { ReadOnly } from '@/ui/formats/readOnly.ts'
-import { ColumnFilter, ColumnMenu, FilterBand, filteredQuery, useAddressFilter } from '@/ui/formats/FilterBand.tsx'
+import { ColumnMenu, FilterBand, useAddressFilter } from '@/ui/formats/FilterBand.tsx'
 import { isFiltered, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { EntryList } from '@/ui/formats/EntryList.tsx'
 import { heldIds, listColumns, listQuery } from '@/ui/formats/entryList.ts'
 import { filterAddress, inputAddress, inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import { toggleEntryList, useEntryListHidden } from '@/ui/hooks/useEntryList.ts'
-import { rollupWords } from '@/ui/formats/dashboard.ts'
 import { errorText } from '@/core/errorText.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { ApplyRulesPlan } from '../formats/ApplyRulesPlan.tsx'
-import { atItsField, entryMeasures, type EntryProblem, foldedVerdicts, joined, linkedRows, rowName, spoken } from '../formats/entryMeasures.ts'
-import { cellsToPutRight, EMPTY_FOOT, FOOT_ROWS, type FootProblem, type FootState, nextGroup } from '../formats/foot.ts'
-import { boardData, clockNow, type ImportedShape, PAGE, rollupAsked, type Shaping, sortOf } from '../formats/sheetData.ts'
+import { atItsField, foldedVerdicts, rowName, spoken } from '../formats/entryMeasures.ts'
+import { EMPTY_FOOT, type FootState } from '../formats/foot.ts'
+import {
+  clockNow,
+  type ImportedShape,
+  rollupAsked,
+  type Shaping,
+  sortOf,
+} from '../formats/sheetData.ts'
 import { Format } from '@/domain/format/format.ts'
+import { sheetDataOf, shapedOf } from '../formats/sheetData.ts'
+import { entryEditingOf, judgeDraft } from '../formats/entryEditing.ts'
+import { linkMakerOf } from '../formats/linkMaker.ts'
+import { footOf } from '../formats/footWrites.ts'
+import { sheetAnswer } from '../formats/sheetAnswer.ts'
+import { FormatRowsHeader } from '../formats/FormatRowsHeader.tsx'
+import { FormatRowsTabs } from '../formats/FormatRowsTabs.tsx'
+import { FootRefusals } from '../formats/FootRefusals.tsx'
+import { FormatRowsPanel } from '../formats/FormatRowsPanel.tsx'
+import { useUndoKey } from '@/ui/hooks/useUndoKey.ts'
 
 /**
  * **A format's rows, on the format's own screen** — M20 U1
@@ -232,7 +202,6 @@ export function FormatRows({
   // and this screen is drawn afresh between them.
   const { filter, address, set: setFilter, clear: clearFilter, columns, setColumns, order, setOrder } = useAddressFilter()
   const search = filter.search ?? ''
-  const setSearch = (text: string): void => setFilter({ ...filter, search: text }, true)
   const filtered = isFiltered(filter)
   // What the address holds, saved under a name from the FilterBand (M53 U5, D-520).
   const saving = useSaving(name, board ? 'board' : list ? 'list' : 'table')
@@ -254,7 +223,6 @@ export function FormatRows({
   const [applying, setApplying] = useState<RuleSetPlan | undefined>(undefined)
   // What is typed or pasted at the foot and not written yet (M26 U2).
   const [foot, setFoot] = useState<FootState>(EMPTY_FOOT)
-  const searchField = useRef<HTMLInputElement>(null)
   // The drafts a write last took. Enter writes a row and moves down, and the
   // move is a blur that asks again from the same render — so the second ask
   // sees the very array the first one wrote, and is not a second insert.
@@ -318,20 +286,6 @@ export function FormatRows({
     navigate(location.pathname, { replace: true, state: null })
   }, [location.state, name])
 
-  // **Ctrl+F is this page's search**, not the window's find bar — which the
-  // shell does not have, and which would find only the entries drawn.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent): void => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'f') return
-      const field = searchField.current
-      if (field === null) return
-      event.preventDefault()
-      field.focus()
-      field.select()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
   /**
    * **Undo puts the row back as it was** (M64 U13, D-625): its id and every
@@ -357,290 +311,30 @@ export function FormatRows({
   const deletedHere = justDeleted.filter((each) => each.db === db && each.format === name)
   const undoHere = deletedHere[deletedHere.length - 1]
   // Ctrl+Z (Cmd+Z) undoes the delete, as it does everywhere — never inside a field, where it undoes typing.
-  useEffect(() => {
-    if (undoHere === undefined) return
-    const onKey = (event: KeyboardEvent): void => {
-      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.key.toLowerCase() !== 'z') return
-      const target = event.target as HTMLElement | null
-      if (target !== null && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
-      event.preventDefault()
-      putBack(undoHere)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+  useUndoKey(undoHere === undefined ? undefined : () => putBack(undoHere))
 
-  const data = useMemo(() => {
-    if (db === undefined || name === undefined) return undefined
-    const declarations = listDeclarations(db)
-    const declaration = declarations.find((each) => each.name === name)
-    if (declaration === undefined) return { declaration: undefined }
-
-    const formats = indexOf(declarations.map((each) => Format.of(each)))
-    const units = listUnits(db)
-    const sort = sortOf(declaration, order)
-    const { query: asked, refusal } = filteredQuery(db, declaration, filter, declarations)
-    const query: RowQuery = {
-      ...asked,
-      ...(sort === undefined ? {} : { order: sort.column, descending: sort.descending }),
-    }
-    const total = countRows(db, declaration, query)
-    // The whole format, whatever the filter holds — a range too (M54 F2): the band's *3 of 5*.
-    const entries = countRows(db, declaration, {})
-    const rows = listRows(db, declaration, { ...query, limit: PAGE })
-    // The worked-out columns of the rows shown, out of the format's view (D-334).
-    const worked = derivedOf(db, declaration, rows, formats, units, toISODate(today()))
-    const measures = entryMeasures(declaration, rows, worked, units)
-
-    return {
-      declaration,
-      declarations,
-      formats,
-      units,
-      // What a new amount starts in when no entry above says (M29 F3, D-344).
-      currency: documentCurrency(db),
-      total,
-      entries,
-      refusal,
-      // Every row the filter holds, uncapped: what the entry's list reads (M37 U2b).
-      query,
-      rows: rows.map((row) => ({
-        row,
-        verdicts: foldedVerdicts(db, declaration, row, formats, units),
-        aggregates: aggregatesOf(db, declaration, row, formats, units),
-        derived: worked.get(row.id) ?? [],
-      })),
-      // Only the formats a `link` column of this one actually targets, and only
-      // once each: two columns pointing at `ingredient` are one list.
-      links: linkChoices(db, declaration, formats),
-      // **What the rows this page's links point at are called.** The picker
-      // above has had this since U1 and the table never did, so a column of
-      // uuids was the one thing on this screen nobody could read (M22 U1).
-      labels: linkLabels(db, rows, declaration, declarations),
-      widths: columnWidths(db, declaration.name),
-      // What this format is read from (M26 U5): its readers live on it, not in
-      // settings.
-      readers: listReaders(db, declaration.name),
-      // How each column is filled in on the entry page (M26 U6).
-      chosen: entryInputs(db, declaration.name),
-      // The columns its header line takes beyond their type's (M35 U2, D-401).
-      headers: entryHeaders(db, declaration.name),
-      // What its entry hides, and what a new entry asks for (M53 U2, D-517).
-      hidden: entryHidden(db, declaration.name),
-      asked: entryAsked(db, declaration.name),
-      // **A text reads as markdown** unless somebody chose (D-401): any value
-      // of it on the page of rows holding a line break, a line's worth, or
-      // inline markdown (D-402).
-      long: new Set(
-        declaration.columns
-          .filter((column) => column.type === 'text')
-          .filter((column) =>
-            readsAsMarkdown(
-              rows.map((row) => {
-                const value = readValue(column, row)
-                return typeof value === 'string' ? value : ''
-              }),
-            ),
-          )
-          .map((column) => column.name),
-      ),
-      // What a bar is measured against, and the one unit a quantity is shown
-      // in, over the page of rows (D-402).
-      largest: measures.largest,
-      oneUnit: measures.oneUnit,
-      // Where each column comes on it, if somebody moved one (M26 F2, D-296).
-      places: entryPlaces(db, declaration.name),
-      // The board, when it is the view (M27 U3, D-301): every row up to its
-      // own cap rather than the sheet's, since a lane is read whole.
-      board: board ? boardData(db, declaration, declarations, query) : undefined,
-      // The list, when it is the view (M53 U4, D-519): every row the filter
-      // holds, uncapped, as the list beside an entry reads them.
-      list: list
-        ? listPicture(db, declaration, declarations, query, viewSettings(db, declaration.name, 'list'), toISODate(today()))
-        : undefined,
-      // Whether the tab strip offers a roadmap (M27 U4, D-302): a number to
-      // run in, and another format naming this one.
-      hasRoadmap:
-        roadmapOf(declaration, declarations, (format) => viewSettings(db, format, 'roadmap')) !== undefined,
-      // And a ready view (M27 U5, D-303), when the format declares one.
-      hasReady: readyOf(declaration, viewSettings(db, declaration.name, 'ready')) !== undefined,
-      // What the identities say across every entry, for the band that names
-      // them (M29 U1) — the same tally the list of formats draws.
-      proof:
-        declaration.identities.length === 0
-          ? undefined
-          : joinedTally(db, declaration, formats, units),
-      // What the engine can see is wrong without being asked (M34 U3, D-396).
-      audit: auditFormat(db, declaration, formats, units),
-    }
+  const data = useMemo(
+    () => (db === undefined || name === undefined ? undefined : sheetDataOf(db, name, filter, order, board, list)),
     // `revision` is the dependency that matters: every mutation bumps it.
-  }, [db, name, revision, filter, order, board, list])
+    [db, name, revision, filter, order, board, list],
+  )
 
   /**
-   * **The entry the route names** (M26 U6), as a draft: what was typed on its
-   * page if anything was, and otherwise the stored row — or, for `new`, a blank
-   * one carrying the last entry's currency and unit, as the foot does. An id
-   * this format has no row for is `MISSING`, and the page goes back to the sheet.
+   * **The entry the route names** (M26 U6), as a draft (`entryEditingOf`): an
+   * id this format has no row for is `MISSING`, and the page goes back to the sheet.
    */
-  const editing = useMemo(() => {
-    if (db === undefined || entry === undefined || data?.declaration === undefined) return undefined
-    const declaration = data.declaration
-    const key = `${declaration.name}/${entry}`
-    if (entry === NEW_ENTRY) {
-      return {
-        key,
-        existing: undefined,
-        // **A required enum starts at its first member** (M53 U3, D-518): a
-        // default the view applies, drawn in its field, never a value a model makes.
-        draft:
-          typed?.key === key
-            ? typed.draft
-            : {
-                ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency),
-                // D-536's one defaults rule: the default input view's, the address's, a first member.
-                ...newRowDefaults(db, declaration, filter, toISODate(today())),
-                // **A line a read refused starts as what it held** (M55 U9, D-540).
-                ...(came?.from === 'read' ? came.prefill : {}),
-              },
-        stored: undefined,
-        aggregates: [],
-        derived: [],
-        named: undefined,
-        linked: new Map<string, LinkedRow>(),
-      }
-    }
-    const row = readRow(db, declaration, entry)
-    if (row === undefined) return 'MISSING' as const
-    return {
-      key,
-      existing: row.id,
-      draft: typed?.key === key ? typed.draft : draftOfRow(Format.of(declaration), row),
-      stored: draftOfRow(Format.of(declaration), row),
-      // Read for this row, not looked up among the ones the sheet drew: a row
-      // past the cap or outside a search has its totals too.
-      aggregates: aggregatesOf(db, declaration, row, data.formats, data.units),
-      derived: derivedOf(db, declaration, [row], data.formats, data.units, toISODate(today())).get(row.id) ?? [],
-      // What names it, one hop — the page's, before the two were one (D-401).
-      named: entryLinks(db, declaration, data.declarations, row.id),
-      // What its own links name, for a card or a list to draw (D-402).
-      linked: linkedRows(db, declaration, data.declarations, row, t),
-    }
+  const editing = useMemo(
+    () =>
+      db === undefined || entry === undefined || data?.declaration === undefined
+        ? undefined
+        : entryEditingOf(db, data, entry, typed, filter, t, came),
     // `came` is made again each render; what it prefills is the dependency.
-  }, [db, entry, data, typed, filter, t, came?.from === 'read' ? JSON.stringify(came.prefill) : ''])
+    [db, entry, data, typed, filter, t, came?.from === 'read' ? JSON.stringify(came.prefill) : ''],
+  )
 
-  /**
-   * The draft, coerced — on every keystroke, because a refusal is useful while
-   * it is being caused rather than after.
-   *
-   * The verdicts come off the same cells that would be stored, so what the panel
-   * says the row proves is what the row will prove.
-   */
-  const judgeEntry = (draft: RowDraft, fresh?: RowDraft) => {
-    if (db === undefined || data?.declaration === undefined) return undefined
-    // An input view's row (M55 U3) is a new one, judged against where its own form starts.
-    const current = fresh === undefined && editing !== undefined && editing !== 'MISSING' ? editing : undefined
-    if (fresh === undefined && current === undefined) return undefined
-    const existing = current?.existing
-    const aggregates = current?.aggregates ?? []
-    const declaration = data.declaration
-    const day = toISODate(today())
-    // **Every problem at once, each at its field** (M55 U5, D-545): what a new
-    // entry still needs, every value refused, every link that names no row —
-    // never the first, then the next once it is put right.
-    const problems: EntryProblem[] = []
-    const say = (column: string | undefined, reason: string): void => {
-      // One sentence a field: what it needs, before what it holds.
-      if (column !== undefined && problems.some((each) => each.column === column)) return
-      problems.push({ column, reason: atItsField(spoken(reason, declaration) ?? reason, column) })
-    }
-    const none = { verdicts: [] as readonly RowVerdict[] }
-    // A new entry says what it needs (M53 U3, D-518) — "A task needs a title."
-    // for every required column that holds nothing, said once Add is pressed.
-    if (existing === undefined) {
-      const needs = entryNeedsEach(declaration.title, entryOrder(declaration.columns, data.places), (column) => {
-        const text = (draft[column] ?? '').trim()
-        return text !== '' && text !== '[]'
-      })
-      for (const each of needs) say(each.column, each.reason)
-    }
-    // **An untouched row is refused before it is coerced.** A format with no
-    // required column would otherwise accept an entirely blank row, and no
-    // message about it would be useful — nothing is wrong with it, it is just a
-    // row nobody meant. Asked of the *offered* row, so a currency the form
-    // carried forward by itself does not count as having been typed — nor a
-    // member a new entry starts at (D-518).
-    const offered = offeredOf(Format.of(declaration), draft, day)
-    const touched = existing === undefined ? typedOf(declaration, draft, fresh ?? newRowDefaults(db, declaration, filter, day)) : offered
-    if (isEmpty(touched)) {
-      if (problems.length === 0) say(undefined, 'Nothing has been filled in yet.')
-      return { ...none, problems, problem: joined(problems) }
-    }
-    const typed = coerceRow(Format.of(declaration), offered, data.units)
-    if (!typed.ok) {
-      for (const each of coerceProblems(Format.of(declaration), offered, data.units)) say(each.column, each.reason)
-      // A link that names no row is said with the rest, though the row as a
-      // whole could not be read: each link is asked alone.
-      for (const column of declaration.columns.filter((each) => isLinkType(each.type))) {
-        const alone = coerceValue(column, offered[column.name], undefined, data.units)
-        if (!alone.ok) continue
-        for (const reason of danglingLinks(db, declaration, alone.value, data.formats)) say(column.name, reason)
-      }
-      return { ...none, problems, problem: joined(problems) }
-    }
-    // A rule set over this format sets what it matches, and a link a person
-    // changed here is theirs from now on (M25 E4, D-273).
-    const before = existing === undefined ? undefined : readRow(db, declaration, existing)
-    const ruled = withRules(db, declaration, typed.value, before?.cells)
-    const coerced = { value: ruled.cells }
-
-    // A link found by a date that found no row, or two (D-350).
-    for (const each of ruled.refusals) say(each.column, each.reason)
-    for (const column of declaration.columns.filter((each) => isLinkType(each.type))) {
-      const one = { [column.name]: coerced.value[column.name] ?? null }
-      for (const reason of danglingLinks(db, declaration, one, data.formats)) say(column.name, reason)
-      // A row may not name itself (M27 U5, D-303) — only an edit has an id to.
-      if (existing !== undefined) {
-        for (const reason of selfLinks(declaration, existing, one)) say(column.name, reason)
-      }
-    }
-    // A unique column the form has no control for yet (D-255) still refuses a
-    // repeat here, in words, rather than as SQLite's constraint error.
-    for (const each of repeatedValues(db, declaration, [coerced.value], [existing])) say(each.column, each.message)
-    // A row constraint (D-259) the form has no control for until M26.
-    for (const reason of brokenConstraints(Format.of(declaration), coerced.value)) say(undefined, reason)
-    // **And the table's own word** (M29 F2, D-343): the row written and taken
-    // back, so what SQLite would refuse is a sentence here before Add, rather
-    // than an exception after it.
-    if (problems.length === 0) {
-      const table = tableRefusals(
-        db,
-        declaration,
-        [coerced.value],
-        existing === undefined ? undefined : { existing: existing },
-      )
-      for (const each of table) say(each.column, each.reason)
-    }
-    const staged: StoredRow = { id: existing ?? '', cells: coerced.value }
-    // The draft's own figures, one hop through its links, and **its totals** —
-    // which fold other rows and not this one, so the stored row's are the
-    // draft's too. Without them an identity naming a total said `unchecked`
-    // here while the sheet beside it said `proved` (M29 F7).
-    const [hopped] = inputsFor(db, declaration, [staged], data.formats)
-    const inputs = inputsWithTotals(hopped ?? identityInputsOf(Format.of(declaration), staged), aggregates)
-    return {
-      problems,
-      problem: joined(problems),
-      verdicts: declaration.identities.map((identity) => ({
-        identity,
-        verdict: evaluateIdentity(identity, inputs, data.units),
-      })),
-      // The same row, as the numbers the verdicts came off — so the balance
-      // beside each one is a picture of that verdict rather than of another
-      // reading of the draft (D-232).
-      inputs,
-      cells: coerced.value,
-    }
-  }
+  /** The draft, coerced on every keystroke (`judgeDraft`): a refusal is useful while it is being caused. */
+  const judgeEntry = (draft: RowDraft, fresh?: RowDraft) =>
+    db === undefined || data?.declaration === undefined ? undefined : judgeDraft(db, data, editing, filter, draft, fresh)
   const judged = useMemo(
     () => (editing === undefined || editing === 'MISSING' ? undefined : judgeEntry(editing.draft)),
     [db, editing, data?.declaration, data?.formats, data?.units, revision],
@@ -693,26 +387,13 @@ export function FormatRows({
    * The changed shape, judged on every keystroke as a new format's is, and the
    * plan asked for only once it is a declaration the document would accept.
    */
-  const shaped = useMemo(() => {
-    if (db === undefined || shaping === undefined || data?.declaration === undefined) return undefined
-    const renames = renamesOf(shaping.draft, shaping.origin)
-    const followed = followingRenames(shaping.draft, renames)
-    const problems = draftProblems(followed, data.declarations, data.units)
-    const next = declarationOf(followed)
-    return {
-      problems,
-      renames,
-      next,
-      // The identities a rename rewrote, said under the plan.
-      followed: followed.identities
-        .filter((each, at) => each.expression !== shaping.draft.identities[at]?.expression)
-        .map((each) => each.name),
-      plan: problems.length > 0 ? undefined : planFor(db, next, renames),
-      // What a move does to the order, and to what the entries are called by (D-332).
-      order: orderChange(data.declaration, next, renames),
-      changed: JSON.stringify(next) !== JSON.stringify(declarationOf(draftOf(Format.of(data.declaration)))),
-    }
-  }, [db, shaping, data?.declaration, data?.declarations, data?.units, revision])
+  const shaped = useMemo(
+    () =>
+      db === undefined || shaping === undefined || data?.declaration === undefined
+        ? undefined
+        : shapedOf(db, shaping, data.declaration, data.declarations, data.units),
+    [db, shaping, data?.declaration, data?.declarations, data?.units, revision],
+  )
 
   if (db === undefined || data === undefined) {
     return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
@@ -770,47 +451,10 @@ export function FormatRows({
     (defaultInput === undefined ? entryPath(declaration.name, NEW_ENTRY) : inputPath(declaration.name, defaultInput.name)) + address
   // **Quick add asks its fields** in its order (M55 U4, D-535); without one, the title alone.
   const quickAsked = defaultInput === undefined ? [] : inputShapeOf(defaultInput.address, declaration.name).fields
-  // **A link field makes what is missing in place** (M55 U6, D-550): the row
-  // checked and written as `record_format_rows` writes it, so no new write.
+  // **A link field makes what is missing in place** (M55 U6, D-550).
   const targetOf = (name: string): FormatDeclaration | undefined => data.declarations.find((each) => each.name === name)
   const linkMaker: LinkMaker | undefined =
-    locked !== undefined
-      ? undefined
-      : {
-          one: (target) => (targetOf(target)?.title ?? target).toLowerCase(),
-          plan: (target, typed) => {
-            const format = targetOf(target)
-            // A pack's format is written only through the pack (D-269).
-            if (format === undefined || rowWriteRefusalOnScreen(Format.of(format)) !== undefined) return undefined
-            return newLinked(db, format, typed, toISODate(today()))
-          },
-          choices: (target) => {
-            const format = targetOf(target)
-            return format === undefined ? [] : linkChoicesOf(db, format)
-          },
-          make: (made) => {
-            const staged = stageLinked(db, made, toISODate(today()), data.declarations)
-            // Said as a screen says it, at its field (M55 U5).
-            if ('refusals' in staged) {
-              return {
-                refusals: staged.refusals.map((each) => ({
-                  column: each.column,
-                  reason: atItsField(screenWords(each.reason, made.format), each.column),
-                })),
-              }
-            }
-            try {
-              mutate((database) => {
-                insertRows(database, made.format, [staged.row.cells], [staged.row.id])
-              })
-            } catch (error) {
-              return { refusals: [{ column: undefined, reason: describeTableError(made.format, error).reason }] }
-            }
-            return { id: staged.row.id }
-          },
-          units: data.units,
-          today: toISODate(today()),
-        }
+    locked !== undefined ? undefined : linkMakerOf(db, data.declarations, data.units, mutate)
   // A view named by a rollup the format no longer declares falls back to the rows.
   const shownRollup =
     !board && !dashboard && (declaration.rollups ?? []).some((each) => each.name === view) ? view : undefined
@@ -926,17 +570,6 @@ export function FormatRows({
     }
     setMoveRefusal(undefined)
     return true
-  }
-
-  /** A view or a chart made from the +: its own write, and no block (M55 U3). */
-  const placeMade = (work: (database: NonNullable<typeof db>) => void): string | undefined => {
-    try {
-      mutate(work)
-    } catch (error) {
-      return errorText(error)
-    }
-    setMaking(undefined)
-    return undefined
   }
 
   /** Quick add's placeholder for a group, naming every value the row will take but those its fields ask. */
@@ -1377,168 +1010,20 @@ export function FormatRows({
     )
   }
 
-  // **The foot** (M26 U2). The drafts typed or pasted and not yet written,
-  // padded with empty rows so there are always a few to type into and one
-  // below the last that holds anything. A blank row carries the currency and
-  // unit of the last entry, as Add does (`blankDraft`), and **starts where Add
-  // and quick add start** (M55 U2, D-536): the one defaults rule, drawn in its
-  // cells and not counted as typed — so a row given only a title takes its
-  // state, as Add's does, rather than being refused for it (M54 U1).
-  const startsAt = newRowDefaults(db, declaration, filter, toISODate(today()))
-  const blank: RowDraft = { ...blankDraft(Format.of(declaration), data.rows[data.rows.length - 1]?.row, data.currency), ...startsAt }
-  const untyped = (draft: RowDraft): boolean => isEmpty(typedOf(declaration, draft, startsAt))
-  const lastTyped = foot.drafts.reduce(
-    (last, draft, at) => (untyped(draft) ? last : at),
-    -1,
-  )
-  const shownFoot = [
-    ...foot.drafts,
-    ...Array.from(
-      { length: Math.max(0, Math.max(FOOT_ROWS, lastTyped + 2) - foot.drafts.length) },
-      () => blank,
-    ),
-  ]
-
-  /**
-   * **What still stops the rows that were left and refused** (M29 F2). Every
-   * refused batch is held until it is written, and judged again as it now
-   * stands — so a cell stops being red the moment it holds what was missing,
-   * the mark moves to whatever still stops it, and **a row written after a
-   * refused one never wipes the refused one's sentence**, which is how a page
-   * of rows typed one after another used to leave a row behind unwritten with
-   * nothing saying so.
-   */
-  const judge = (
-    drafts: readonly RowDraft[],
-    groups: readonly number[],
-    held: readonly number[],
-    said?: { readonly group: number; readonly refusals: FootState['refusals'] },
-  ): FootState['refusals'] => {
-    const found: FootProblem[] = []
-    for (const group of held) {
-      if (said?.group === group) {
-        found.push(...said.refusals)
-        continue
-      }
-      const typed = groups
-        .flatMap((each, at) => (each === group ? [at] : []))
-        .filter((at) => !untyped(drafts[at] ?? blank))
-      if (typed.length === 0) continue
-      const refusals = stageRows(
-        db,
-        declaration,
-        typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
-        data.declarations.map((each) => Format.of(each)),
-      ).refusals
-      for (const each of refusals) {
-        found.push({ row: typed[each.index] ?? 0, column: each.column, reason: each.reason })
-      }
-    }
-    // Every cell at once, each said under it (M55 U5, D-545) — never the first
-    // and then the next once it is put right.
-    return [...found].sort((a, b) => a.row - b.row)
-  }
-
-  /** Write these foot rows as one batch, or write none of them and say why. */
-  const commit = (
-    drafts: readonly RowDraft[],
-    groups: readonly number[],
-    rows: readonly number[],
-    dropped = 0,
-  ): void => {
-    if (drafts === spent.current) return
-    const group = groups[rows[0] ?? -1]
-    const others = foot.held.filter((each) => each !== group && groups.includes(each))
-    const typed = rows.filter((at) => !untyped(drafts[at] ?? blank))
-    if (typed.length === 0) {
-      setFoot({ drafts, groups, held: others, refusals: judge(drafts, groups, others), dropped })
-      return
-    }
-    const batch = stageRows(
-      db,
-      declaration,
-      typed.map((at) => offeredOf(Format.of(declaration), drafts[at] ?? blank, toISODate(today()))),
-      data.declarations.map((each) => Format.of(each)),
-    )
-    const refuse = (refusals: FootState['refusals']): void => {
-      const held = group === undefined ? others : [...others, group]
-      setFoot({
-        drafts,
-        groups,
-        dropped,
-        held,
-        refusals: judge(drafts, groups, held, group === undefined ? undefined : { group, refusals }),
-      })
-    }
-    if (batch.refusals.length > 0) {
-      refuse(batch.refusals.map((each) => ({ row: typed[each.index] ?? 0, column: each.column, reason: each.reason })))
-      return
-    }
-    // A write the batch's checks passed and the document still refused is a
-    // refusal of the first row like any other, never an exception nobody sees.
-    try {
-      mutate((database) => {
-        insertRows(
-          database,
-          declaration,
-          batch.accepted.map((each) => each.cells),
-          batch.accepted.map((each) => each.id),
-        )
-      })
-    } catch (error) {
-      const said = describeTableError(declaration, error)
-      refuse([{ row: typed[0] ?? 0, column: said.column, reason: said.reason }])
-      return
-    }
-    spent.current = drafts
-    const written = new Set(typed)
-    const left = drafts.filter((_, at) => !written.has(at))
-    const leftGroups = groups.filter((_, at) => !written.has(at))
-    setFoot({
-      drafts: left,
-      groups: leftGroups,
-      held: others,
-      refusals: judge(left, leftGroups, others),
-      dropped,
-    })
-  }
-
-  const typeAt = (row: number, key: string, text: string): void => {
-    const drafts = [...foot.drafts]
-    const groups = [...foot.groups]
-    while (drafts.length <= row) {
-      drafts.push(blank)
-      groups.push(nextGroup())
-    }
-    drafts[row] = withField(drafts[row] ?? blank, key, text)
-    setFoot({
-      ...foot,
-      drafts,
-      groups,
-      refusals: foot.held.length === 0 ? [] : judge(drafts, groups, foot.held),
-    })
-  }
-
-  // A row typed alone is its own batch; a pasted block is one batch, and a
-  // fix to any row of it writes the whole block or none of it.
-  const leave = (row: number): void => {
-    const group = foot.groups[row]
-    if (group === undefined) return
-    commit(
-      foot.drafts,
-      foot.groups,
-      foot.groups.flatMap((each, at) => (each === group ? [at] : [])),
-    )
-  }
-
-  const paste = (row: number, column: number, text: string): void => {
-    const laid = pasted(foot.drafts, declaration.columns, gridOf(text), row, column, blank)
-    const group = nextGroup()
-    const groups = laid.drafts.map((_, at) =>
-      laid.touched.includes(at) ? group : (foot.groups[at] ?? nextGroup()),
-    )
-    commit(laid.drafts, groups, laid.touched, laid.dropped)
-  }
+  // **The foot** (M26 U2): the rows typed or pasted and not yet written, and
+  // what a cell typed, a row left and a block pasted write (`footOf`).
+  const { shown: shownFoot, typeAt, leave, paste } = footOf({
+    db,
+    declaration,
+    declarations: data.declarations,
+    last: data.rows[data.rows.length - 1]?.row,
+    currency: data.currency,
+    filter,
+    foot,
+    setFoot,
+    spent,
+    mutate,
+  })
 
   /**
    * Open the shape beside the sheet, or move it to another column — keeping
@@ -1550,214 +1035,51 @@ export function FormatRows({
     setShaping({ ...pick(base), origin })
   }
 
-  // **The answer, in words** (M64 U13, D-625): how many rows, and whether
-  // they are right — the claims' verdict over every row, a row counted once at
-  // its worst. A filter says how many of them it holds.
-  const proof = data.proof
   // The claims' band is drawn once there is a claim to list (M64 U13).
   const hasClaims = declaration.identities.some((each) => each.expression.trim() !== '')
-  const answer = [
-    // A board and a list answer their own question first (M64 U14, D-626):
-    // where each thing stands, and what is open and what is done.
-    dashboard
-      ? dashboardAnswer(t, dashboardBlocks(db, declaration.name).length)
-      : board && data.board !== undefined
-      ? boardAnswerOf(t, data.board.shape, data.board.rows)
-      : list && data.list !== undefined
-        ? listAnswer(t, data.list)
-        : filtered && data.refusal === undefined
-      ? t(countKey('formats.table.matching', data.total), { count: data.total, total: data.entries })
-      : data.entries === 0
-        ? t('formats.table.answerNone')
-        : t(countKey('formats.table.answer', data.entries), { count: data.entries }),
-    // What looks wrong without being asked (D-396) is part of *are they right?*
-    ...(dashboard || data.audit.findings.length === 0
-      ? []
-      : [t(countKey('formats.table.lookWrong', data.audit.findings.length), { count: data.audit.findings.length })]),
-    ...(data.entries === 0 || board || list || dashboard
-      ? []
-      : proof === undefined
-        ? [t('formats.table.noClaims')]
-        : proof.failed > 0
-        ? [t(countKey('formats.table.fails', proof.failed), { count: proof.failed })]
-        : proof.unchecked > 0
-          ? [t(countKey('formats.table.uncheckedSome', proof.unchecked), { count: proof.unchecked })]
-          : proof.proved > 0
-            ? [t('formats.table.holds')]
-            : []),
-  ].join(' ')
+  // **The answer, in words** (M64 U13, D-625).
+  const answer = sheetAnswer(t, db, data, { dashboard, board, list, filtered })
 
   return (
     <div className="flex h-full">
     <div className="fc-view-enter flex min-w-0 flex-1 flex-col">
-      <header className="flex shrink-0 flex-col gap-1.5 px-6 pt-5 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        {/* **The screen names itself with a heading** (M54 F2, WCAG 2.4.6), as
-            Roadmap and Ready to start do; its table's name is machinery, never
-            a person's (Words name the rule). */}
-        <h1 className="m-0 text-title leading-tight font-medium">
-          <Bidi>{declaration.title}</Bidi>
-        </h1>
-        <span className="flex flex-wrap items-center gap-2">
-          {(declaration.ruleSets ?? []).map((each) => {
-            const target = data.declarations.find((format) => format.name === each.target)
-            // A pack's target is sorted by the pack, on its own write (D-269).
-            // What it would change opens beside the rows, before it writes (D-273).
-            return target === undefined || rowWriteRefusal(Format.of(target)) !== undefined || readOnly !== undefined ? null : (
-              <Button
-                key={each.name}
-                variant="ghost"
-                aria-pressed={applying?.set.name === each.name}
-                onClick={() => setApplying(planRuleSet(db, declaration, each, target))}
-              >
-                {t('formats.table.applyRules', { name: each.name })}
-              </Button>
-            )
-          })}
-          {shownRollup === undefined && !dashboard && (
-            <ColumnFilter
-              db={db}
-              declaration={declaration}
-              declarations={data.declarations}
-              filter={filter}
-              onChange={setFilter}
-            />
-          )}
-          {shownRollup === undefined && !dashboard && (
-          // **The search is the box with the glass** (M64 F10, D-627), as the
-          // entry list's is; the filter beside it is not boxed.
-          <label className={`${FIELD} flex w-48 items-center gap-2 px-2 text-ink-secondary focus-within:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-accent`}>
-          <ActionGlyph name="search" size={14} />
-          <input
-            ref={searchField}
-            className="w-full min-w-0 border-0 bg-transparent p-0 text-body text-ink outline-none placeholder:text-ink-secondary"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('formats.rows.search')}
-            aria-label={t('formats.rows.search')}
-            title={t('formats.rows.searchHint')}
-          />
-          </label>
-          )}
-          {locked === undefined && (
-            <IconAction label={t('formats.rows.read')} onClick={() => navigate(readPath(declaration.name))}>
-              <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" />
-              <path d="M14 3v5h5" />
-              <path d="M12 11v6" />
-              <path d="m9 14 3 3 3-3" />
-            </IconAction>
-          )}
-          {locked === undefined && (
-          <Button
-            variant="primary"
-            icon="add"
-            onClick={() => navigate(addPath)}
-          >
-            {t('formats.rows.add')}
-          </Button>
-          )}
-        </span>
-        </div>
-        <p className="m-0 text-lede tabular-nums" aria-live="polite">
-          {answer}
-        </p>
-        {/* **One line that keeps its place** (M64 U6's, D-618): what the table
-            is — its columns, where it is read from — or, just after a delete,
-            what went and its Undo. It swaps its words and never pushes the rows
-            down under the pointer. */}
-        <p className="m-0 flex min-h-6 flex-wrap items-baseline gap-x-4 gap-y-1 text-caption text-ink-secondary tabular-nums">
-          {deletedNote ?? (
-            <>
-              <span>
-                {t(countKey('formats.table.columns', declaration.columns.length), { count: declaration.columns.length })}
-                {data.total > PAGE ? ` · ${t('formats.table.showing', { count: PAGE })}` : ''}
-              </span>
-              {locked === undefined && <ReadersLine readers={data.readers} />}
-              {locked !== undefined && readOnly === undefined && <span>{locked}</span>}
-              {/* With no claim yet, the band that lists them is one action here (M64 U13). */}
-              {!dashboard && !hasClaims && readOnly === undefined && (
-                <button
-                  type="button"
-                  className="fc-text-action"
-                  data-tour="claims"
-                  onClick={() => shape((draft) => ({ draft, focus: { kind: 'ADDS_UP' } }))}
-                >
-                  {t('formats.table.addClaim')}
-                </button>
-              )}
-            </>
-          )}
-        </p>
-      </header>
-      {/* **The format's one tab strip** (M53 U4, U1's mockup (a)): Table, Board
-          and List, then the views a format has only when it has them, then its
-          rollups — what the View menu held. A view of its own is a route, so it
-          can be bookmarked; a rollup is a choice on the table's. */}
-      {/* **A saved view is one of its tabs** (M54 F2): marked current while
-          the address is the one it saved, and then no other tab is. */}
-      <nav aria-label={t('formats.rows.views')} className="flex h-8 shrink-0 items-stretch gap-4 overflow-x-auto border-b border-hairline px-6">
-        {[
-          {
-            label: t('formats.rows.tabs.table'),
-            on: !board && !list && !dashboard && shownRollup === undefined && savedHere === undefined,
-            go: () => {
-              setView(undefined)
-              if (board || list || dashboard) navigate(formatPath(declaration.name) + address)
-            },
-          },
-          ...(hasBoard ? [{ label: t('formats.rows.tabs.board'), on: board && savedHere === undefined, go: () => navigate(boardPath(declaration.name) + address) }] : []),
-          { label: t('formats.rows.tabs.list'), on: list && savedHere === undefined, go: () => navigate(listPath(declaration.name) + address) },
-          ...(data.hasRoadmap ? [{ label: t('formats.rows.tabs.roadmap'), on: false, go: () => navigate(roadmapPath(declaration.name) + address) }] : []),
-          ...(data.hasReady ? [{ label: t('formats.rows.tabs.ready'), on: false, go: () => navigate(readyPath(declaration.name) + address) }] : []),
-          // An input view adds rows rather than showing them: the rail's, never a tab (D-535).
-          ...saved
-            .filter((each) => each.kind !== INPUT_KIND)
-            .map((each) => ({ label: each.name, on: savedHere === each.name, go: () => undefined, saved: each })),
-          ...(declaration.rollups ?? []).map((each) => ({
-            label: rollupWords(each.name),
-            on: shownRollup === each.name,
-            // **One click** (M54 F2): from another view the rollup rides the
-            // navigation, where setting it first was lost to the new route.
-            go: () => {
-              if (board || list || dashboard) navigate(formatPath(declaration.name) + address, { state: { rollup: each.name } })
-              else setView(each.name)
-            },
-          })),
-          // **Its dashboard, last** (M53 U7, D-521): the format still opens on Table.
-          // **The format's +** (M55 U3, D-535): one place to make its views, before Dashboard's hairline.
-          ...(readOnly === undefined ? [{ label: t('formats.rows.tabs.new'), on: false, go: () => undefined, plus: true }] : []),
-          { label: t('formats.rows.tabs.dashboard'), on: dashboard, go: () => navigate(dashboardPath(declaration.name)), apart: true },
-        ].map((tab) => (
-          <Fragment key={`${'apart' in tab ? 'apart ' : 'saved' in tab ? 'saved ' : ''}${tab.label}`}>
-            {'apart' in tab && <span aria-hidden className="my-2 w-px shrink-0 bg-hairline" />}
-            {'plus' in tab ? (
-              <FormatPlus
-                input={locked === undefined}
-                onPick={(pick) => {
-                  if (pick === 'input') navigate(inputPath(declaration.name, undefined) + address)
-                  else setMaking(pick === 'view' ? newView(declaration) : newChart(declaration))
-                }}
-              />
-            ) : 'saved' in tab && tab.saved !== undefined ? (
-              <SavedTab
-                view={tab.saved}
-                on={tab.on}
-                onGo={() => navigate(savedViewPath(declaration.name, tab.saved.kind, tab.saved.address, tab.saved.name))}
-              />
-            ) : (
-              <button
-                type="button"
-                aria-current={tab.on ? 'page' : undefined}
-                onClick={tab.on ? undefined : tab.go}
-                className={`${TAB_LABEL} ${tab.on ? TAB_ON : TAB_OFF}`}
-              >
-                <Bidi>{tab.label}</Bidi>
-              </button>
-            )}
-          </Fragment>
-        ))}
-      </nav>
+      <FormatRowsHeader
+        db={db}
+        declaration={declaration}
+        data={data}
+        readOnly={readOnly}
+        locked={locked}
+        applying={applying?.set.name}
+        onApplying={setApplying}
+        searching={shownRollup === undefined && !dashboard}
+        filter={filter}
+        onFilter={setFilter}
+        addPath={addPath}
+        answer={answer}
+        deletedNote={deletedNote}
+        onAddClaim={
+          !dashboard && !hasClaims && readOnly === undefined
+            ? () => shape((draft) => ({ draft, focus: { kind: 'ADDS_UP' } }))
+            : undefined
+        }
+      />
+      <FormatRowsTabs
+        declaration={declaration}
+        address={address}
+        board={board}
+        list={list}
+        dashboard={dashboard}
+        shownRollup={shownRollup}
+        savedHere={savedHere}
+        saved={saved}
+        hasBoard={hasBoard}
+        hasRoadmap={data.hasRoadmap}
+        hasReady={data.hasReady}
+        readOnly={readOnly !== undefined}
+        locked={locked !== undefined}
+        onView={setView}
+        onMaking={setMaking}
+      />
 
       {!dashboard && (
       <FilterBand
@@ -1953,137 +1275,27 @@ export function FormatRows({
         </LinkMakerContext.Provider>
       )}
 
-      {(foot.refusals.length > 0 || foot.dropped > 0) && shownRollup === undefined && (
-        <div className="fc-pop-enter shrink-0 border-t border-hairline px-6 py-2 text-caption" role="status">
-          {foot.refusals.length > 0 && (
-            // Each cell's sentence is under the cell (M55 U5, D-545); this line
-            // counts them, and says in full what is about a row as a whole.
-            <p className="text-negative" data-tour="refusal">
-              <span className="font-medium">{t('formats.rows.nothingWritten')}</span>
-              {cellsToPutRight(foot.refusals, t)}
-              {foot.refusals
-                .filter((each) => each.column === undefined)
-                .map((each, at) => (
-                  <span key={at}>
-                    {' '}
-                    <Phrase
-                      text={t('formats.rows.footRow')}
-                      parts={{
-                        row: String(data.rows.length + 1 + each.row),
-                        reason: <Bidi>{screenWords(each.reason, declaration)}</Bidi>,
-                      }}
-                    />
-                  </span>
-                ))}
-            </p>
-          )}
-          {foot.dropped > 0 && (
-            <p className="text-ink-secondary">
-              {t(countKey('formats.rows.dropped', foot.dropped), { count: foot.dropped })}
-            </p>
-          )}
-        </div>
-      )}
+      {shownRollup === undefined && <FootRefusals foot={foot} first={data.rows.length + 1} declaration={declaration} />}
 
     </div>
 
-      {/* **Beside the rows, never under them** (M64 U13, D-625, after D-617):
-          the shape being changed — a column, the claims, the order — the view
-          or chart being made from the +, and what applying a rule set would
-          change. One panel, replaced rather than stacked; the sheet stays where
-          it was, and the column being shaped stays in sight beside it. */}
-      {shaping !== undefined && shaped !== undefined ? (
-        <SidePanel
-          title={<Phrase text={t('formats.table.shapePanel')} parts={{ title: <Bidi>{declaration.title}</Bidi> }} />}
-          onClose={() => setShaping(undefined)}
-        >
-            <ShapePanel
-              docked
-            draft={shaping.draft}
-            focus={shaping.focus}
-            origin={shaping.origin}
-            others={data.declarations.filter((each) => each.name !== declaration.name)}
-            units={data.units}
-            currency={{
-              code: data.currency,
-              onChange: (code) => mutate((database) => void setDocumentCurrency(database, code)),
-            }}
-            entries={data.entries}
-            problems={shaped.problems}
-            plan={shaped.plan}
-            changed={shaped.changed}
-            followed={shaped.followed}
-            order={shaped.order}
-            onShape={(next) => setShaping((was) => (was === undefined ? was : { ...was, ...next }))}
-            onCancel={() => setShaping(undefined)}
-            // The one export a screen has had since the walk carried it (D-219).
-            onCopy={() => {
-              void navigator.clipboard?.writeText(write(Format.of(shaped.next)))
-            }}
-            onSave={() => {
-              const { next, renames } = shaped
-              setShaping(undefined)
-              // A column the order or a foot draft names may be gone or renamed.
-              setOrder(undefined)
-              setFoot(EMPTY_FOOT)
-              mutate((database) => {
-                adoptFormat(database, next, Date.now(), renames)
-              })
-            }}
-          />
-        </SidePanel>
-      ) : making !== undefined ? (
-        <SidePanel
-          title={t(making.what === 'view' ? 'formats.table.viewPanel' : 'formats.table.chartPanel')}
-          onClose={() => setMaking(undefined)}
-        >
-          {making.what === 'view' ? (
-            <ViewForm
-              db={db}
-              formats={[declaration]}
-              declarations={data.declarations}
-              blocks={[]}
-              document={false}
-              dashboard={declaration.name}
-              day={toISODate(today())}
-              making={making}
-              onMaking={setMaking}
-              onPlace={placeMade}
-              place={false}
-            />
-          ) : (
-            <ChartForm
-              db={db}
-              formats={[declaration]}
-              declarations={data.declarations}
-              blocks={[]}
-              document={false}
-              dashboard={declaration.name}
-              making={making}
-              onMaking={setMaking}
-              onPlace={placeMade}
-              place={false}
-            />
-          )}
-        </SidePanel>
-      ) : applying !== undefined ? (
-        <SidePanel
-          title={t('formats.table.applyPanel', { name: applying.set.name })}
-          onClose={() => setApplying(undefined)}
-        >
-          <ApplyRulesPlan
-            plan={applying}
-            onCancel={() => setApplying(undefined)}
-            onApply={() => {
-              const { set, target } = applying
-              setApplying(undefined)
-              mutate((database) => {
-                applyRuleSet(database, declaration, set, target)
-              })
-            }}
-          />
-        </SidePanel>
-      ) : null}
+      <FormatRowsPanel
+        db={db}
+        declaration={declaration}
+        data={data}
+        mutate={mutate}
+        shaping={shaping}
+        shaped={shaped}
+        onShaping={setShaping}
+        onShapeSaved={() => {
+          setOrder(undefined)
+          setFoot(EMPTY_FOOT)
+        }}
+        making={making}
+        onMaking={setMaking}
+        applying={applying}
+        onApplying={setApplying}
+      />
     </div>
   )
 }

@@ -137,6 +137,8 @@ interface Capability {
 
 const DECLARED_FORMATS = 'ui/screens/DeclaredFormats.tsx'
 const FORMAT_ROWS = 'ui/screens/FormatRows.tsx'
+// The panel beside its rows — the shape, the view being made, a rule set's dry run (M67 U18).
+const FORMAT_ROWS_PANEL = 'ui/formats/FormatRowsPanel.tsx'
 const INTAKE = 'ui/screens/ReadFiles.tsx'
 
 /**
@@ -167,7 +169,7 @@ const CAPABILITIES: readonly Capability[] = [
     writes: ['adoptFormat'],
     // M26 U3: on the format's own sheet — the `+` after the last column, and
     // what adds up, which closed `M23 U2 #1` — a named band since M29 U1 (D-331).
-    screen: FORMAT_ROWS,
+    screen: FORMAT_ROWS_PANEL,
     // M24 U3 (D-254).
     tool: 'extend_format',
   },
@@ -176,7 +178,7 @@ const CAPABILITIES: readonly Capability[] = [
     // saved from the panel; a conversation gives `extend_format` an `order`.
     does: 'Move a column — the order a format’s columns are shown in.',
     writes: ['adoptFormat'],
-    screen: FORMAT_ROWS,
+    screen: FORMAT_ROWS_PANEL,
     tool: 'extend_format',
   },
   {
@@ -185,7 +187,7 @@ const CAPABILITIES: readonly Capability[] = [
     // `remove`, judged by the same reconciler, and an identity goes the same way.
     does: 'Rename, retype or remove a column of a format, remove an identity, or change what it is held to.',
     writes: ['adoptFormat'],
-    screen: FORMAT_ROWS,
+    screen: FORMAT_ROWS_PANEL,
     tool: 'extend_format',
   },
   {
@@ -241,7 +243,7 @@ const CAPABILITIES: readonly Capability[] = [
     // `insertRows` and `updateRow`'s callers; this is the run on demand.
     does: 'Apply a rule set to every row of the format it sets.',
     writes: ['applyRuleSet'],
-    screen: FORMAT_ROWS,
+    screen: FORMAT_ROWS_PANEL,
     tool: 'apply_rules',
   },
   {
@@ -414,7 +416,7 @@ const CAPABILITIES: readonly Capability[] = [
     // M29 F3 (D-344): asked on a money column's panel, and beside the units.
     does: 'Choose the document’s currency — what a new amount starts in.',
     writes: ['setDocumentCurrency'],
-    screen: FORMAT_ROWS,
+    screen: FORMAT_ROWS_PANEL,
     tool: 'record_units',
   },
   {

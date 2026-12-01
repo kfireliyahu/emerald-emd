@@ -24,6 +24,14 @@ const REVIEWED = [
   'src/ui/formats/foot.ts',
   'src/ui/formats/ApplyRulesPlan.tsx',
   'src/ui/formats/entryMeasures.ts',
+  'src/ui/formats/FormatRowsHeader.tsx',
+  'src/ui/formats/FormatRowsTabs.tsx',
+  'src/ui/formats/FootRefusals.tsx',
+  'src/ui/formats/FormatRowsPanel.tsx',
+  'src/ui/formats/entryEditing.ts',
+  'src/ui/formats/footWrites.ts',
+  'src/ui/formats/linkMaker.ts',
+  'src/ui/formats/sheetAnswer.ts',
   'src/ui/screens/FormatLinkViews.tsx',
   'src/ui/formats/NewFormat.tsx',
   'src/ui/formats/EntryView.tsx',
@@ -422,6 +430,14 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
     'src/ui/formats/foot.ts',
     'src/ui/formats/ApplyRulesPlan.tsx',
     'src/ui/formats/entryMeasures.ts',
+    'src/ui/formats/FormatRowsHeader.tsx',
+    'src/ui/formats/FormatRowsTabs.tsx',
+    'src/ui/formats/FootRefusals.tsx',
+    'src/ui/formats/FormatRowsPanel.tsx',
+    'src/ui/formats/entryEditing.ts',
+    'src/ui/formats/footWrites.ts',
+    'src/ui/formats/linkMaker.ts',
+    'src/ui/formats/sheetAnswer.ts',
     'src/ui/formats/BoardView.tsx',
     'src/ui/formats/EntryView.tsx',
     'src/ui/formats/Field.tsx',
@@ -447,7 +463,8 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
   it('labels the format’s tabs in ink-secondary', () => {
     const tabs = readFileSync('src/ui/formats/SavedTab.tsx', 'utf8')
     expect(tabs).toMatch(/TAB_OFF =\s*'text-ink-secondary /)
-    const rows = readFileSync('src/ui/screens/FormatRows.tsx', 'utf8')
+    // The format's tab strip, out of FormatRows since M67 U18.
+    const rows = readFileSync('src/ui/formats/FormatRowsTabs.tsx', 'utf8')
     expect(rows).toContain('${tab.on ? TAB_ON : TAB_OFF}')
     expect(rows).not.toMatch(/text-ink-tertiary shadow-\[inset_0_-2px_0_transparent\]/)
   })
@@ -455,7 +472,8 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
   // *A screen names itself with a heading* (WCAG 2.4.6), and *Words name the rule*:
   // a format's table name is machinery, never on its page or its card.
   it('heads a format’s page with its title, and shows no table name', () => {
-    for (const path of ['src/ui/screens/FormatRows.tsx', 'src/ui/screens/DeclaredFormats.tsx']) {
+    // A format's page heads itself in its header, out of FormatRows since M67 U18.
+    for (const path of ['src/ui/formats/FormatRowsHeader.tsx', 'src/ui/screens/DeclaredFormats.tsx']) {
       const source = readFileSync(path, 'utf8')
       expect(source).toMatch(/<h1 className="m-0 text-title leading-tight font-medium/)
       expect(source).not.toContain('tableNameFor(')
