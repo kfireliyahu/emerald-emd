@@ -1,8 +1,4 @@
-/**
- * The ladder, with a deriver that is a function rather than a model — which is
- * the point of it being a parameter: every rung is testable on a machine with
- * nothing installed.
- */
+/** The ladder with a function for a deriver: every rung testable on a machine with no model. */
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

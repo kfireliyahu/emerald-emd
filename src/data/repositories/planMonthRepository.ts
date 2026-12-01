@@ -1,14 +1,8 @@
 /**
- * **One plan, one month, worked out** — what the Plan screen draws and what
- * `plan_month` answers (D-319), so the two cannot disagree about a
- * figure.
- *
- * It is a read. The splitter's arithmetic is `@/domain/splitter.ts` and the
- * fixed expenses' is `fixedPlanParts`; what is here is gathering what each of
- * them needs — the basis, the roles, the targets a bucket points at — and the
- * three measurements the screen shows beside a bucket: what it actually got
- * over the last three months, when a goal is reached at this rate, and whether
- * money sits in a bucket that points at nothing.
+ * One plan, one month, worked out — for the Plan screen and `plan_month` alike (D-319). A read:
+ * the arithmetic is `@/domain/splitter.ts` and `fixedPlanParts`; here are their inputs and three
+ * measurements per bucket — what it got over three months, when a goal is reached at this rate,
+ * and money in a bucket pointing at nothing.
  */
 
 import type { Database } from 'sql.js'
@@ -411,19 +405,10 @@ export function planMonth(
 }
 
 /**
- * **Use this plan for a month** — what the suggestions the plan made become
- * (D-319; the record line on Plan, M31 U4, and `plan_month` with `commit`).
- *
- * One transaction for the lot: the plan is stamped with the month, and a stamp
- * that landed while half the targets did not would be a lie the document tells
- * about itself. A deposit and a payment are upserted on the plan, the month and
- * the bucket, so applying twice moves them instead of doubling them (D-075,
- * D-190). The stamp is written even when nothing else is: it is what makes this the plan in use
- * for the month, which is where a category's budget is read from (D-327).
- *
- * **A goal real money already feeds takes no planned deposit** (D-341): `applyPlan` keeps it
- * out of `changes`, and this refuses it again for a caller that passes one anyway, so the guarantee
- * is the write's and not the screen's.
+ * Use this plan for a month (D-319), in one transaction: the stamp — written even when nothing
+ * else is, since budgets read the plan in use (D-327) — and each deposit and payment upserted on
+ * plan, month and bucket, so applying twice moves rather than doubles (D-075, D-190). A goal
+ * real money feeds takes no planned deposit (D-341), refused here too, whatever the caller passes.
  */
 export function applySuggestions(
   db: Database,

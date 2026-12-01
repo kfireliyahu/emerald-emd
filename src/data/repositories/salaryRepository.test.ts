@@ -1,10 +1,6 @@
 /**
- * A salary comes in once, and the slip and the deposit agree (D-317).
- *
- * A real case, synthesised: April's slip is paid on 5 May, May's on 8
- * June, and the deposit that arrived on 3 May was filed under Salary with the
- * clearing house's name on it. Home's May showed May's slip *and* that deposit,
- * which is April's pay: two salaries, a month apart, side by side.
+ * A salary counts once (D-317): April's slip paid on 3 May, filed under Salary, must not stand
+ * beside May's slip in May.
  */
 
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'

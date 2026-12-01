@@ -1,11 +1,6 @@
 /**
- * **A pack's seeded rows** (D-264), against real SQLite.
- *
- * The ledger's category tree in miniature: a format named by a unique column,
- * linking to itself for a parent, seeded from the same `.format.md` text a
- * document is stored as. What has to hold is the units' rule one level up — a
- * later build corrects its own rows and never a person's — and the two ways a
- * row becomes a person's: an edit, and a removal that stays removed.
+ * Seeded rows against real SQLite (D-264): a later build corrects its own rows, never a
+ * person's — made theirs by an edit, or by a removal that stays removed.
  */
 
 import { describe, expect, it } from 'vitest'

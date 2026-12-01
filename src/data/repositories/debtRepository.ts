@@ -1,39 +1,11 @@
 /**
- * Debts and the payments they come down by — `Debt` and `DebtPayment` in
- * docs/04-data-model.md, migration 020, docs/packs/ledger/f08-debts.md.
+ * Debts and their payments (docs/packs/ledger/f08-debts.md). The arithmetic — balances,
+ * projections, discovery — is `@/domain/debt.ts`'s; this file hands it rows and writes back.
  *
- * Owns its SQL and its row decoding, like every repository here. What it does
- * **not** own is any arithmetic: every balance, every projection, the obligation
- * basis and the whole of discovery come from `@/domain/debt.ts`, and this file's
- * job is to hand that domain the rows it needs and write back what it says.
- *
- * Four things are worth knowing before reading further:
- *
- * - **No query here sums a balance.** There is no `SELECT SUM(amount_minor)` in
- *   this file, for the reason there is none in `savingsRepository` (D-074): a
- *   total computed in SQL would be a second answer to the question docs/packs/ledger/f08
- *   inverts the whole feature to keep honest, and the two would disagree the
- *   first time either changed. Rows go to the domain; the domain adds them up.
- * - **Discovery is one pass, not four.** `syncDiscoveredPayments` calls
- *   `discoverPayments` once over every open debt, the whole ledger and every
- *   payslip, because ambiguity is a fact about the set — a row claimed by a
- *   merchant pattern on one debt and a category on another is only visible to
- *   something looking at both. Running the mechanisms separately would produce
- *   two confident answers and no way to notice they were about the same money.
- * - **Payroll payments are upserted; discovered ones are appended.** The two are
- *   not the same relationship and the difference is deliberate. A payroll
- *   payment is *derived* from a payslip that is still in the document, so an
- *   edited slip must move the figure rather than leave a second row behind, and
- *   an unlinked type must take its payments with it. A payment discovered from a
- *   transaction was found **once** and then stands on its own: its source row is
- *   immutable, and if the source disappears docs/packs/ledger/f08 asks for it to be surfaced
- *   as orphaned rather than deleted.
- * - **A dismissal is remembered, or the next scan asks again.** "This charge is
- *   not a payment on that loan" is an answer, and an answer the app forgets is
- *   an answer it will overrule at the next import. They live in one
- *   `app_setting`, the way `fixedExpenseRepository` remembers a dismissed
- *   merchant — not as rows, because a dismissal is about a payment that was
- *   never created.
+ * - No query sums a balance (D-074): a SQL total would be a second answer to disagree with.
+ * - Discovery is one pass over every debt, because ambiguity is a fact about the set.
+ * - Payroll payments are upserted (the slip is still the truth); discovered ones are appended
+ *   and then stand on their own. A dismissal is one `app_setting`, or the next scan asks again.
  */
 
 import type { Database } from 'sql.js'
@@ -134,12 +106,8 @@ export function findDebt(db: Database, id: string): Debt | undefined {
 }
 
 /**
- * Every debt with its payments attached — the shape the domain reads.
- *
- * Two queries rather than a join and a regroup: the payments are needed whole
- * anyway, and a debt with none has to come back with an empty list rather than
- * fall out of the result, which is what an inner join would do to a debt nobody
- * has paid yet.
+ * Every debt with its payments attached. Two queries rather than an inner join, which would
+ * drop a debt nobody has paid yet.
  */
 function listDebtsWithPayments(
   db: Database,
@@ -174,15 +142,9 @@ export function createDebt(db: Database, input: NewDebt, _now: number): Debt {
 }
 
 /**
- * Change a debt. Fields left out are left alone; fields named and set to
- * `undefined` are cleared — the edit's own key presence decides, so clearing an
- * expected end date is expressible.
- *
- * **The tracking pair moves together or not at all.** `debtColumns` writes
- * both columns from the one union, so there is no edit that can leave
- * `CATEGORY` beside a merchant pattern the user typed under the previous kind —
- * the state migration 020's CHECK refuses, refused one layer earlier and with a
- * reason rather than an exception.
+ * Change a debt. Fields left out are kept; fields present and `undefined` are cleared. The
+ * tracking pair is written from one union (`debtColumns`), so no edit can leave `CATEGORY`
+ * beside a merchant pattern — the state migration 020's CHECK refuses.
  */
 export function updateDebt(db: Database, id: string, edit: DebtEdit, _now: number): void {
   const existing = findDebt(db, id)
@@ -216,12 +178,8 @@ export function updateDebt(db: Database, id: string, edit: DebtEdit, _now: numbe
 }
 
 /**
- * Close a debt, or reopen it.
- *
- * Closing keeps every payment: docs/packs/ledger/f08 moves closed debts to a collapsed
- * section with their history intact, and a closed debt is skipped by discovery
- * rather than emptied — so reopening one finds the payments still there and the
- * next scan picks up whatever was charged meanwhile.
+ * Close a debt, or reopen it. Closing keeps every payment and only skips the debt in
+ * discovery, so reopening finds its history intact.
  */
 export function setDebtClosed(db: Database, id: string, isClosed: boolean, _now: number): void {
   updateRow(db, declared(db, 'debt'), id, { is_closed: isClosed ? 1 : 0 })
@@ -240,15 +198,9 @@ export class DebtHasPaymentsError extends Error {
 }
 
 /**
- * Remove a debt, refusing while it has payments — `deleteGoal`'s shape, whose
- * two alternatives the message names.
- *
- * **F08's third acceptance criterion lives here**: deleting a debt does not
- * delete the underlying transactions or paycheck lines, and it cannot, because
- * nothing in this function touches either table. What it does touch is
- * `deduction_type.linked_debt_id`, for the reason `deleteGoal` and `deleteFund`
- * clear their own links (D-067): a link to a debt that is gone would go on
- * discovering payroll payments for something nobody can see.
+ * Remove a debt, refusing while it has payments. Never touches the transactions or paycheck
+ * lines; clears `deduction_type.linked_debt_id` (D-067), or the link would go on discovering
+ * payroll payments for a debt nobody can see.
  */
 export function deleteDebt(db: Database, id: string, _now: number): void {
   const debt = findDebt(db, id)
@@ -287,14 +239,10 @@ interface NewPayment {
 type PaymentEdit = Partial<Omit<NewPayment, 'debtId'>> & { readonly debtId?: string }
 
 /**
- * A payment found in a transaction names it with a link; one from a payslip or
- * a plan names what it came from with a key, since neither is one row (D-279).
- * The domain reads either as its `sourceRefId`.
+ * A payment from a transaction names it with a link; one from a payslip or a plan with a key,
+ * since neither is one row (D-279). The domain reads either as its `sourceRefId`.
  */
-/**
- * The stored payment and the part of it that came off what is owed, which the
- * pack declares (`principal_part`) and the document works out.
- */
+/** The stored payment and its declared `principal_part`. */
 function paymentSelect(db: Database): string {
   return `SELECT p.id AS id, debt AS debt_id, date, amount_currency AS currency, amount_minor,
                  interest_minor, source_kind,
@@ -318,11 +266,8 @@ function findPayment(db: Database, id: string): DebtPayment | undefined {
 }
 
 /**
- * Record a payment.
- *
- * Confirmed by default, because the path into this function is a person typing
- * a figure. Discovery goes through `insertPayments` with `isConfirmed: false` —
- * the review queue exists for answers the app produced, not for the user's own.
+ * Record a payment a person typed, so confirmed. Discovery goes through `insertPayments`
+ * unconfirmed: the review queue is for the app's answers, not the user's.
  */
 export function addPayment(db: Database, input: NewPayment, _now: number): DebtPayment {
   const [id = ''] = insertPayments(db, [input])
@@ -345,9 +290,8 @@ export function updatePayment(db: Database, id: string, edit: PaymentEdit, _now:
     date: toISODate(edit.date ?? existing.date),
     amount_minor: amount.minor,
     amount_currency: amount.currency,
-    // The interest is stored in the payment's currency, so a portion handed in
-    // in another one is taken as the magnitude it states rather than converted
-    // (D-003). `validatePayment` is what stops that reaching the database.
+    // Stored in the payment's currency: a portion in another currency is taken at face value,
+    // never converted (D-003); `validatePayment` keeps that out of the database.
     interest_minor: interest.minor,
     interest_currency: amount.currency,
     is_confirmed: (edit.isConfirmed ?? existing.isConfirmed) ? 1 : 0,
@@ -372,20 +316,11 @@ function deletePayments(db: Database, ids: readonly string[]): void {
 // --- The ledger as discovery reads it ---------------------------------------
 
 /**
- * Every row that could be a repayment, in the shape the domain takes.
+ * Every outflow that could be a repayment, dated by charge date falling back to transaction
+ * date (D-006), as `listExpenseObservations` dates them.
  *
- * Outflows only and the installment fields carried along, on the same date basis
- * as everything else — charge date falling back to transaction date (D-006) — so
- * a payment's month and a month's spending total cannot disagree about which
- * month a row was in. `listExpenseObservations` reads the ledger the same way
- * for the detector, and the two deliberately look alike.
- *
- * **Rows excluded from statistics are still read.** That is the opposite of what
- * the detector does, and the difference is the point: a row excluded from stats
- * is usually a card settlement, which is the same money as the charges beneath
- * it — but a *loan repayment* the user excluded is still a repayment, and the
- * exclusion says nothing about whether the debt came down. What keeps the two
- * from double-counting is `debtObligationBasis`, not a filter here.
+ * Rows excluded from statistics are still read, unlike the detector: an excluded loan
+ * repayment is still a repayment. `debtObligationBasis` stops the double count, not a filter.
  */
 export function listPaymentObservations(
   db: Database,
@@ -428,9 +363,7 @@ export function listPaymentObservations(
               sequence: Number(sequence),
               total: Number(total),
               groupKey: String(groupKey),
-              // The currency is the transaction's own — migration 007 stores the
-              // minor units alone, because a total in another currency would be
-              // a conversion this document has no rate for.
+              // The transaction's own currency: migration 007 stores minor units alone.
               originalTotal:
                 originalTotal == null ? undefined : money(Number(originalTotal), currency),
             },
@@ -455,20 +388,10 @@ interface DiscoverySyncResult {
 }
 
 /**
- * Run all four mechanisms and write what they found.
- *
- * Called after every import commit and after every paycheck save, and safe to
- * call at any other time: **re-running it changes nothing**, which is F08's
- * first acceptance criterion and the reason it is affordable to run
- * unconditionally. Idempotency is `newPayments` plus the unique index migration
- * 020 defines, both reading `paymentSourceKey` — one definition of "the same
- * payment", so the code and the constraint cannot come to disagree.
- *
- * Payroll is the one mechanism that also *updates and removes*, and the comment
- * at the head of this file says why: the payslip is still in the document and is
- * still the truth about that payment, where a transaction was read once and the
- * reading stands. A slip's saving deposits made the same split for the same
- * reason (D-077), until M36 U05 worked them out on read instead (D-381).
+ * Run all four mechanisms and write what they found. Called after every import commit and
+ * paycheck save; re-running changes nothing, because `newPayments` and migration 020's unique
+ * index both key on `paymentSourceKey`. Payroll alone also updates and removes (see the head
+ * of this file).
  */
 export function syncDiscoveredPayments(db: Database, _now: number): DiscoverySyncResult {
   const debts = listDebts(db, { includeClosed: true })
@@ -526,18 +449,12 @@ const EMPTY_SYNC: DiscoverySyncResult = {
 }
 
 /**
- * Bring the payroll-discovered payments in line with what the payslips say.
+ * Bring payroll payments in line with the payslips: an upsert per `paycheckId:debtId`, so an
+ * edited slip moves the figure and an unlinked type takes its payments with it.
  *
- * An upsert per `paycheckId:debtId`, never an append — editing a slip moves the
- * figure instead of leaving a second row behind, and a type that no longer names
- * a debt takes its payments with it. That is the gap `syncSettlementLinks` had
- * until D-069, arriving in the one other place a link can be taken back.
- *
- * A payment already answered keeps its answer: confirming one and then editing
- * the slip corrects the amount without asking the user to agree twice. What it
- * cannot keep is an interest portion larger than the new amount — that would
- * make principal negative and push the balance *up* — so it is clamped, which is
- * the only figure in this file the app changes on the user's behalf.
+ * A confirmed payment keeps its confirmation. An interest portion larger than the new amount
+ * is clamped, since it would push the balance up — the only figure here the app changes on
+ * the user's behalf.
  */
 function syncPayrollPayments(
   db: Database,
@@ -603,43 +520,21 @@ function syncPayrollPayments(
 // --- Payments a plan proposes -----------------------------------------------
 
 /**
- * The ref a plan's payment is unique per: one per plan, per month, per bucket.
- *
- * The bucket rather than the debt, for `planDepositRef`'s reason and word for
- * word: two buckets in one plan may point at the same debt on purpose — "the
- * mortgage" and "the mortgage, extra out of the bonus" — and keying on the debt
- * would make the second overwrite the first.
+ * The ref a plan's payment is unique per: plan, month and bucket — not debt, since two buckets
+ * may point at one debt on purpose ("the mortgage", "the mortgage, extra").
  */
 export function planPaymentRef(planId: string, period: YearMonth, bucketId: string): string {
   return `${planId}:${toYearMonthString(period)}:${bucketId}`
 }
 
 /**
- * Record — or correct — the payment a split plan proposes for one bucket.
+ * Record or correct the payment a split plan proposes for one bucket, upserted on
+ * `planPaymentRef` like `applyPlanDeposit` on the savings side.
  *
- * Upserted on the ref above, so applying a plan twice moves a figure rather than
- * adding a second payment. That is the mechanism `applyPlanDeposit` uses on the
- * savings side, the one `syncPayrollPayments` uses on this one, and the one
- * migration 020's unique index enforces — which admits `FROM_PLAN` without
- * changing, because it excludes `MANUAL` and nothing else.
- *
- * **Confirmed, and that is the deliberate half.** Everything else that writes a
- * payment the user did not type starts unconfirmed, because the app inferred it
- * from a row and might have read the row wrong. This is not an inference: the
- * user pressed a button on a figure the panel printed, which is the same act as
- * typing it, and `addPayment` confirms that act for the same reason. A review
- * queue that filled up with the user's own decisions would be asking them to
- * agree twice.
- *
- * **All principal, and there is nothing to ask.** A plan says what leaves the
- * account, not how the lender splits it; `interest_minor` stays zero, which is
- * docs/04's all-principal default, and the payment editor is where a person
- * corrects it if they know better.
- *
- * **Dated the first of the month it plans**, not today — `applyPlanDeposit`'s
- * rule, and it matters more here: a September plan applied on the 28th of August
- * and dated today would land in August's payment total, where "How it went"
- * would compare it against the wrong month on both sides.
+ * - Confirmed: a person pressed a button on a printed figure, the same act as typing it.
+ * - All principal: a plan says what leaves the account, not how the lender splits it.
+ * - Dated the first of the planned month, not today, or a plan applied early lands in the
+ *   wrong month's total.
  */
 export function applyPlanPayment(
   db: Database,
@@ -663,9 +558,7 @@ export function applyPlanPayment(
   const amount = abs(input.amount)
 
   if (existing !== undefined) {
-    // The clamp `syncPayrollPayments` makes, for its reason: an interest portion
-    // larger than the payment would make principal negative and push the balance
-    // up. Zero unless a person has since typed one in.
+    // `syncPayrollPayments`' clamp: interest above the payment would push the balance up.
     const interest =
       existing.interestPortion.currency === amount.currency
         ? Math.min(existing.interestPortion.minor, amount.minor)
@@ -694,14 +587,9 @@ export function applyPlanPayment(
 }
 
 /**
- * What a plan has already paid towards each debt for one month, keyed by **debt
- * id** — the shape `applyPlan` diffs against.
- *
- * Keyed by debt because that is what a suggestion names; two buckets pointing at
- * one debt read as one figure here, which is the right answer to "how much of
- * this month's plan has already landed on this debt". `planDeposits` is the same
- * function on the savings side and the symmetry is the point: one screen calls
- * both and merges them into one map.
+ * What a plan has already paid towards each debt for one month, keyed by debt id — what a
+ * suggestion names, so two buckets on one debt read as one figure. `planDeposits` is the
+ * savings side; one screen merges both.
  */
 export function planPayments(
   db: Database,
@@ -732,12 +620,8 @@ export interface ReviewItem {
   readonly payment: DebtPayment
   readonly debt: Debt
   /**
-   * Regenerated by the scan rather than stored. F08's second acceptance
-   * criterion is that every payment can name where it came from, and the
-   * provenance carries the merchant, the payslip period or the "3 of 12" — facts
-   * that a screen looking them up later might find recategorized, edited, or
-   * gone. Undefined when the row no longer produces this payment, which is what
-   * `orphaned` says in the same breath.
+   * Regenerated by each scan, never stored: the merchant, slip period or "3 of 12" may since
+   * be recategorized, edited or gone. Undefined when the row no longer produces this payment.
    */
   readonly provenance: PaymentProvenance | undefined
   /** The source row is no longer in the document. Surfaced, never auto-deleted. */
@@ -757,13 +641,8 @@ export interface PaymentReview {
 }
 
 /**
- * What is waiting to be answered.
- *
- * The whole queue is **derived**, recomputed from the ledger and the payslips
- * every time it is read — the shape `fundDepositChecks` and the settlement queue
- * both take. Nothing about a question is stored, because the answer is what gets
- * stored, and a stored question would need keeping in step with a document that
- * has moved on.
+ * What is waiting to be answered — derived on every read, never stored: only the answers are,
+ * and a stored question would fall out of step with the document.
  */
 export function paymentReview(db: Database): PaymentReview {
   const debts = listDebts(db, { includeClosed: true })
@@ -790,10 +669,8 @@ export function paymentReview(db: Database): PaymentReview {
     ]),
   )
 
-  // A source row is live if the document still holds it. The test is the *row*,
-  // not whether it would still be discovered: narrowing a merchant pattern is a
-  // change of mind about future rows, not a claim that the payment never
-  // happened (`orphanedPayments`).
+  // Live if the document still holds the row — not if it would still be discovered: narrowing a
+  // pattern changes future rows, it does not unmake a payment (`orphanedPayments`).
   const liveRefs = new Set<string>(observations.map((observation) => observation.id))
   for (const paycheck of paychecks) {
     for (const debt of debts) liveRefs.add(`${paycheck.paycheck.id}:${debt.id}`)
@@ -832,12 +709,8 @@ export function paymentReview(db: Database): PaymentReview {
 }
 
 /**
- * Answer an ambiguity by naming the debt that was paid.
- *
- * One payment, confirmed, because the user has just said so — the alternative
- * claimants were never owed one. `unresolvedAmbiguities` stops the question
- * being asked again, and it stops on the payment's existence rather than on a
- * second record of the answer.
+ * Answer an ambiguity by naming the debt that was paid: one payment, confirmed. The question
+ * stops because the payment exists, not because the answer is stored twice.
  */
 export function resolveAmbiguity(
   db: Database,
@@ -847,9 +720,7 @@ export function resolveAmbiguity(
 ): DebtPayment | undefined {
   if (!match.debtIds.includes(debtId)) return undefined
 
-  // Payroll matches are exempt from ambiguity by construction — they are keyed
-  // per slip per debt and summed before they are emitted — so that branch exists
-  // to make the switch total, not because it can be reached.
+  // Payroll matches cannot be ambiguous (keyed per slip per debt); the branch keeps the switch total.
   const date =
     match.provenance.kind === 'PAYCHECK'
       ? monthStart(match.provenance.period)
@@ -871,17 +742,8 @@ export function resolveAmbiguity(
 }
 
 /**
- * "This is not a payment on that debt."
- *
- * The discovered payment is removed and the answer is remembered, or the next
- * import would create it again — which is the difference between a queue and a
- * nag. Remembered against `paymentSourceKey`, so it is specific to this row and
- * this debt: the same charge can still be found for another debt, and the same
- * debt can still be found in another row.
- *
- * docs/packs/ledger/f08 asks for the dismissal to offer to tighten the pattern too. That is
- * the screen's sentence; what it needs from here is `findDebt` and
- * `updateDebt`, which it already has.
+ * "This is not a payment on that debt": remove it and remember the answer against
+ * `paymentSourceKey`, or the next import creates it again. Specific to this row and this debt.
  */
 export function dismissPayment(db: Database, paymentId: string, now: number): void {
   const payment = findPayment(db, paymentId)
@@ -921,9 +783,7 @@ function readDismissalEntries(db: Database): readonly [string, number][] {
     if (keys === undefined || keys === null) return []
     return Object.entries(keys).map(([key, at]) => [key, Number(at)])
   } catch {
-    // A setting this app wrote and something else corrupted is not worth taking
-    // the screen down for: no dismissals is the safe reading, since it asks a
-    // question again rather than hiding one.
+    // A corrupted setting reads as no dismissals: that asks a question again rather than hiding one.
     return []
   }
 }
@@ -947,10 +807,8 @@ const DEBT_FIGURES = [
 ] as const
 
 /**
- * **What each debt has come down to, as the document works it out**
- * — its declared totals and worked-out columns in one query, never the payments
- * re-added here. A payment in another currency makes a debt's balance
- * `UNCHECKED` rather than a smaller figure (D-349).
+ * What each debt has come down to, as the document works it out — never re-added here. A
+ * payment in another currency makes the balance `UNCHECKED`, not smaller (D-349).
  */
 export function debtBalances(db: Database, debts: readonly Debt[]): ReadonlyMap<string, DebtBalance> {
   const out = new Map<string, DebtBalance>()
@@ -992,29 +850,16 @@ export interface DebtRow extends DebtWithPayments {
 interface DebtsSummary extends DebtsOverview {
   readonly rows: readonly DebtRow[]
   /**
-   * What is still to be charged on card installments across every group,
-   * promoted to a debt or not — docs/packs/ledger/f08 shows it on this screen "because that
-   * money is committed regardless". **Future slices only**: the ones already
-   * charged are in the spending totals, and counting them here would report the
-   * same money as both spent and owed.
+   * Still to be charged on card installments, promoted to a debt or not. Future slices only:
+   * charged ones are already in spending, and counting them would report money spent and owed.
    */
   readonly installmentCommitment: Money
 }
 
 /**
- * The debts screen's figures, from one read of the document.
- *
- * Every figure a row prints is computed here rather than by the row, so the
- * ring, the outstanding figure and the projection on one card cannot disagree
- * with each other or with the totals above them — `fundAnalysis`' rule (D-071)
- * applied to a list instead of a detail.
- *
- * The currency defaults to what the debts are actually denominated in rather
- * than to a constant, so a document whose only debt is in dollars gets a total
- * instead of an empty one with every row listed as "other currency".
- *
- * `from` is the month projections count forward from, passed in rather than read
- * off a clock (D-062).
+ * The debts screen's figures from one read, so a card's ring, outstanding figure and
+ * projection cannot disagree with the totals (D-071). The currency defaults to what the debts
+ * are in, not a constant; `from` is passed in, never read off a clock (D-062).
  */
 export function debtsSummary(
   db: Database,
@@ -1035,21 +880,10 @@ export function debtsSummary(
   }
 }
 
-/**
- * What the card installments already charged still commit the user to.
- *
- * Read off the ledger every time rather than stored, the way every candidate in
- * this app is: the slices are the record, and a stored figure would be a second
- * answer that goes stale the moment a statement lands.
- */
+/** What the installments already charged still commit the user to, read off the ledger each time. */
 function installmentCommitment(db: Database, currency: CurrencyCode): Money {
-  // Slices only, which is the whole reason `listPaymentObservations` takes an
-  // option at all. `outstandingInstallmentTotal` groups by `installment` and
-  // skips every row without one, so the wider read was building an object per
-  // outflow in the document to throw almost all of them away — 613ms of the
-  // home dashboard's second at 60k rows, on a document with no debts in it
-  // (`data/scale.test.ts`). This is the shape 02-architecture's "aggregations
-  // rather than loading rows into JS" rule is about.
+  // Slices only: the wider read built an object per outflow to discard nearly all of them —
+  // 613ms of the home dashboard at 60k rows (`data/scale.test.ts`).
   return outstandingInstallmentTotal(
     listPaymentObservations(db, { installmentSlicesOnly: true }),
     currency,
@@ -1059,12 +893,8 @@ function installmentCommitment(db: Database, currency: CurrencyCode): Money {
 // --- Promoting a split purchase ---------------------------------------------
 
 /**
- * What the app is willing to offer, and what it has been told not to.
- *
- * One `app_setting`, the way dismissals are: none of this is about a row that
- * exists. A threshold and a switch are the two controls docs/packs/ledger/f08 asks for —
- * "the user can decline, and can set the threshold or disable the prompt" — and
- * the declines sit beside them because they are the same kind of fact.
+ * The installment offer's threshold, switch and declines, in one `app_setting`: none of them
+ * is about a row that exists.
  */
 interface InstallmentPromotionSettings {
   /** Purchases split into **more** than this many payments are offered. */
@@ -1093,10 +923,8 @@ export function readInstallmentPromotion(db: Database): InstallmentPromotionSett
     } | null
     const threshold = Number(parsed?.threshold)
     return {
-      // A threshold of one would offer every two-payment split, and a negative
-      // one would offer rows that are not installments at all. The stored value
-      // is the user's, but it is read back through the same floor the control
-      // enforces rather than trusted because it was written once.
+      // Read back through the control's floor: a threshold of one would offer every two-payment
+      // split, and a negative one rows that are not installments.
       threshold:
         Number.isFinite(threshold) && threshold >= MIN_PROMOTION_THRESHOLD
           ? Math.floor(threshold)
@@ -1162,16 +990,9 @@ export function clearInstallmentDecline(db: Database, groupKey: string, now: num
 }
 
 /**
- * The split purchases worth offering as debts.
- *
- * Derived from the ledger every time, never stored — the shape every candidate
- * in this app takes (docs/packs/ledger/f09's fixed-expense candidates, D-053). What is
- * stored is only the **answers**: a group already promoted is found by looking
- * for a debt that tracks it, and a group declined is in the setting above.
- *
- * Both are handed to the domain as one set, because from where it stands they
- * are the same fact — do not offer this group — and keeping them apart there
- * would be a distinction with no consumer.
+ * The split purchases worth offering as debts, derived each time (D-053). Only the answers are
+ * stored — promoted (a debt tracks the group) or declined (the setting) — and the domain gets
+ * both as one "do not offer" set.
  */
 export function installmentCandidates(
   db: Database,
@@ -1194,27 +1015,13 @@ export function installmentCandidates(
 }
 
 /**
- * Turn one split purchase into a debt, with the slices already charged recorded
- * against it.
+ * Turn one split purchase into a debt, with the slices already charged recorded against it.
+ * The principal is the whole purchase: the printed total, else slice × count
+ * (`candidate.principal.basis`).
  *
- * docs/packs/ledger/f08 calls this the case most apps get wrong: twelve slices' worth of
- * money is owed the moment the purchase is made, and only one slice appears in
- * each statement. The principal is the whole purchase — the total the file
- * printed when it printed one, and slice × count when it did not, which is what
- * `candidate.principal.basis` says and what the offer shows before anyone
- * agrees to it.
- *
- * **The slices already charged are confirmed, not queued.** Promoting the group
- * *is* the confirmation: the user has just said this purchase is a debt, and
- * asking them again once per slice would be the app disbelieving an answer it
- * had just been given. Only this debt's payments are touched, and a debt created
- * one statement earlier has none of anybody else's.
- *
- * **No expected end date**, though the count implies one. The payoff projection
- * reads the rate the slices actually arrive at rather than a date, so a
- * calculated end date would be a second answer to a question already answered
- * from the ledger — and the one place it could disagree is a purchase whose
- * charges skipped a month.
+ * - Charged slices are confirmed: promoting the group is the confirmation.
+ * - No expected end date: the projection reads the rate slices arrive at, and a computed date
+ *   would disagree whenever a month was skipped.
  */
 export function promoteInstallmentGroup(
   db: Database,
@@ -1242,9 +1049,7 @@ export function promoteInstallmentGroup(
     if (!payment.isConfirmed) updateRow(db, payments, payment.id, { is_confirmed: 1 })
   }
 
-  // A group promoted after being declined is no longer declined: the answer the
-  // user just gave replaces the one they gave before, rather than sitting behind
-  // it waiting to suppress the offer if the debt is ever deleted.
+  // Promoting replaces an earlier decline, or it would suppress the offer if the debt is deleted.
   clearInstallmentDecline(db, candidate.groupKey, now)
 
   return debt
@@ -1259,12 +1064,8 @@ interface DebtDetail {
 }
 
 /**
- * One debt and every figure a screen prints about it, from one set of inputs —
- * so the balance, the ring and the projection cannot disagree with each other,
- * which is what `fundAnalysis` exists to guarantee for a fund (D-071).
- *
- * `from` is passed in rather than read off a clock: a projection is then a
- * function of the document and reads the same on any day (D-062).
+ * One debt and every figure a screen prints about it from one set of inputs, so they cannot
+ * disagree (D-071). `from` is passed in, never read off a clock (D-062).
  */
 export function debtDetail(db: Database, id: string, from: YearMonth): DebtDetail | undefined {
   const debt = findDebt(db, id)
@@ -1319,11 +1120,8 @@ function insertPayments(db: Database, inputs: readonly NewPayment[]): readonly s
 }
 
 /**
- * A debt's cells as the declaration names them, the tracking from the one
- * union: a pattern and a category are two columns, and the kind says which is
- * set (D-259) — so no edit can leave `CATEGORY` beside a merchant pattern
- * typed under the previous kind. The monthly payment is in the principal's
- * currency, as it always was.
+ * A debt's cells, the tracking from one union: pattern and category are two columns and the
+ * kind says which is set (D-259). The monthly payment is in the principal's currency.
  */
 function debtColumns(debt: NewDebt): Record<string, string | number | null> {
   const tracking = debt.tracking ?? { kind: 'NONE' }
@@ -1351,12 +1149,8 @@ function debtColumns(debt: NewDebt): Record<string, string | number | null> {
 }
 
 /**
- * The union back from the columns.
- *
- * A kind the enum does not know, or one whose ref went missing under a document
- * edited by hand, decodes as `NONE` — a debt that discovers nothing, rather than
- * a mechanism reading a ref it does not understand. Discovery is the one place
- * in this app where a wrong reading writes money figures.
+ * The tracking union back from the columns. An unknown kind, or one whose ref is missing,
+ * decodes as `NONE`: discovery is the one place a wrong reading writes money figures.
  */
 function decodeTracking(
   kind: string,
@@ -1452,18 +1246,9 @@ function decodePayments(rows: readonly Record<string, unknown>[]): readonly Debt
 }
 
 /**
- * The sentence a discovered payment arrives with.
- *
- * Written once, at discovery, from the provenance the domain produced — so the
- * row can still say where it came from after the transaction has been
- * recategorized or the payslip edited. The queue regenerates the full provenance
- * for the screen; this is what survives when it cannot.
- *
- * **No date in it.** The payment carries its own, every list that prints one of
- * these prints it in the column beside it, and a note repeating it reads as a
- * second fact rather than one — which is what driving the detail screen showed.
- * The payslip's period stays, because that is a different date from the day the
- * money moved.
+ * The sentence a discovered payment arrives with, written once at discovery so it survives
+ * recategorizing or editing the source. No date: the payment's own sits beside it. A payslip's
+ * period stays, since it is a different date from the day the money moved.
  */
 function provenanceNote(provenance: PaymentProvenance): string {
   switch (provenance.kind) {

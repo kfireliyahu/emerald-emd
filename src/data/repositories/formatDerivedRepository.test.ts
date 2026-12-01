@@ -1,10 +1,6 @@
 /**
- * Derived columns against a real table (D-334) — and the proof the
- * unit owes: **the SQL the view is compiled to and the TypeScript evaluator
- * give one answer**, over a table of cases covering same-row arithmetic, a hop,
- * an aggregate with and without a filter, a unit conversion, a quantity, a
- * derived column naming another, an empty input, a zero divisor and money's
- * rounding.
+ * Derived columns against a real table (D-334): the view's SQL and the TypeScript evaluator give
+ * one answer, over arithmetic, hops, aggregates, units, quantities, empties, zero and rounding.
  */
 
 import type { Database } from 'sql.js'

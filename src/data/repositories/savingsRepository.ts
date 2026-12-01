@@ -1,29 +1,9 @@
 /**
- * Saving goals, their deposits, the places money sits and what it sits **in** —
- * `SavingGoal`, `SavingDeposit`, `HoldingPlace` and `Holding` in
- * docs/04-data-model.md, migrations 018 and 024.
- *
- * Owns its SQL and its row decoding, like every repository here. What it does
- * **not** own is any arithmetic: every balance, every progress figure and the
- * projection come from `@/domain/savings.ts`, and
- * this file's job is to hand that domain the rows it needs.
- *
- * Three things are worth knowing before reading further:
- *
- * - **No query here sums a balance.** There is no `SELECT SUM(amount_minor)`
- *   anywhere in this file, and that is deliberate rather than incidental: a
- *   total computed in SQL would be a second answer to the one question docs/packs/ledger/f07
- *   says the feature cannot afford to be wrong about, and the two would disagree
- *   the first time either changed. The rows go to the domain and the domain adds
- *   them up (D-074).
- * - **A payroll deposit is never stored** (D-381). What the payslips
- *   say is worked out on read by `fedDeposits`, from the one domain function that
- *   knows the rule — so editing a paycheck moves the figure because there is no
- *   second row to leave behind. F07's second acceptance criterion, held by there
- *   being nothing to keep in step.
- * - **Deleting refuses rather than cascading**, the way `deleteCategory` does. A
- *   goal with deposits and a place holding money both have history to lose, and
- *   "you cannot delete this, here is why" is something a user can act on.
+ * Saving goals, their deposits, the places money sits and the holdings in them (migrations 018,
+ * 024). Every balance, progress figure and projection is `@/domain/savings.ts`'s; no query
+ * here sums a balance (D-074). A payroll deposit is never stored (D-381): `fedDeposits` works
+ * it out on read, so an edited paycheck moves it. Deleting refuses rather than cascades, as
+ * `deleteCategory` does.
  */
 
 import type { Database } from 'sql.js'

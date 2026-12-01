@@ -16,10 +16,7 @@ export type CategoryKind = 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'SAVING' | 'DEBT_
 /** Where a category assignment came from. `MANUAL` is never overwritten by anything (D-009). */
 export type CategorySource = 'MANUAL' | 'RULE' | 'AI' | 'INHERITED' | 'NONE'
 
-/**
- * Migration 002's id for it, which the conversion keeps (D-268): a
- * converted row keeps the id every transaction already names it by.
- */
+/** Migration 002's id, kept by the conversion (D-268): every transaction already names it. */
 export const UNCATEGORIZED_ID = 'cat:uncategorized'
 
 export interface Category {
@@ -32,16 +29,8 @@ export interface Category {
   readonly isSystem: boolean
   readonly isArchived: boolean
   /**
-   * The colour a chart draws this category in — a `--color-category-*` token
-   * name, not a hex value.
-   *
-   * A token rather than a colour because the app has two themes and a hex
-   * chosen in one of them is wrong in the other; the palette carries a lifted
-   * variant of every hue for the dark page (docs/11). Undefined means nobody has
-   * chosen, and `categoryPalette` picks a stable slot from the id.
-   *
-   * The column has existed since migration `002` and nothing read it until the
-   * donut needed one (D-088).
+   * A `--color-category-*` token name, not a hex: a hex chosen in one theme is wrong in the
+   * other (D-088). Undefined means unchosen, and `categoryPalette` picks a stable slot.
    */
   readonly color: string | undefined
   /** An emoji. Unread so far; the chips and the picker are where it lands. */
@@ -50,13 +39,7 @@ export interface Category {
   readonly path: string
 }
 
-/**
- * The live taxonomy, in the user's own order.
- *
- * Archived categories are out by default because that is what archiving is for
- * — every picker in the app calls this. The management screen is the one place
- * that asks for them, so it can bring one back.
- */
+/** The live taxonomy in the user's order; archived ones only on request (the management screen). */
 export function listCategories(
   db: Database,
   options: { readonly includeArchived?: boolean } = {},
@@ -121,23 +104,10 @@ export function listCategories(
 }
 
 /**
- * Set — or clear — how a category is drawn: its colour slot and its icon.
- *
- * Both columns have existed since migration 002 and neither had ever been
- * written. The colour is a **token name** (`category-3`), not a hex: the app has
- * two themes and the palette carries a lifted variant of every hue for the dark
- * page, so a hex chosen against the white theme is the wrong colour on the black
- * one (D-088). Which names are legal is the palette's business, not this
- * layer's — `ui/charts/categoryColor.ts` owns the list and falls back to the
- * hashed slot for anything it does not recognize, which is also what makes an
- * older document written by a future palette harmless.
- *
- * `undefined` clears: no colour is not
- * a colour, and the hashed slot is what "no colour" looks like on a chart.
- *
- * The two travel together because they are one decision on one popover — a
- * separate writer per column would take two mutations, and every mutation
- * snapshots the document to the crash cache (D-052).
+ * Set or clear a category's colour slot and icon together — one popover, one mutation (each
+ * snapshots to the crash cache, D-052). The colour is a token name (`category-3`), not a hex
+ * (D-088); `ui/charts/categoryColor.ts` owns the legal names and falls back to the hashed slot
+ * for any other. `undefined` clears.
  */
 export function setCategoryAppearance(
   db: Database,
@@ -151,13 +121,7 @@ export function setCategoryAppearance(
   })
 }
 
-/**
- * Assign a category by hand.
- *
- * Always recorded as `MANUAL`, which is what makes it permanent: no rule,
- * re-import, or AI pass may overwrite it (D-009). One instance of an override
- * being silently reverted destroys confidence in the whole system.
- */
+/** Assign a category by hand, as `MANUAL`: no rule, re-import or assistant may overwrite it (D-009). */
 export function setCategoryManually(
   db: Database,
   transactionId: string,
@@ -173,13 +137,9 @@ export function setCategoryManually(
 }
 
 /**
- * Assign a category because a rule said so, naming the rule.
- *
- * The rule id is not decoration: F03's second design commitment is that every
- * assignment names what made it, and `matched_rule_id` is what the detail
- * panel's provenance line and the "this rule never fires" view both read. A
- * `RULE` assignment is also the one kind that a later re-apply may revisit,
- * which is exactly why it must not be written as `MANUAL` (D-009).
+ * Assign a category because a rule said so, naming the rule: provenance and "this rule never
+ * fires" read `matched_rule_id`, and a `RULE` assignment is the kind a re-apply may revisit
+ * (D-009).
  */
 export function setCategoryFromRule(
   db: Database,
@@ -197,23 +157,12 @@ export function setCategoryFromRule(
 }
 
 /**
- * Assign a category because the assistant said so, through the Claude plugin.
+ * Assign a category because the assistant said so. `AI` records how the row got here, not a
+ * pending state (D-092): a batch stays findable and reversible with no queue.
  *
- * **`AI` is a label recording how the row got here, not a pending state** — the
- * meaning D-092 gave it when the plugin stopped parking its work in a review
- * queue. Nothing waits on it and nothing in the app treats it as unconfirmed;
- * what it buys is that a whole batch stays findable and reversible afterwards
- * without a queue to empty.
- *
- * Deliberately **not** written through `correctCategories`, which is the user's
- * own bulk path: that one writes `category_override` rows, and those are the
- * record of *a human correcting the machine*. Filling them with the machine's
- * own assignments would feed F03's learning offer its own output and invite it
- * to suggest rules from what it already did.
- *
- * The caller is responsible for never pointing this at a `MANUAL` row. That is
- * not politeness — "user overrides win" (docs/conventions.md, D-009) is the one
- * convention whose breach destroys confidence in every other assignment.
+ * Not through `correctCategories`: its `category_override` rows record a human correcting the
+ * machine, and the learning offer would suggest rules from its own output. The caller never
+ * points this at a `MANUAL` row (D-009).
  */
 export function setCategoryFromAssistant(
   db: Database,
@@ -238,24 +187,12 @@ export interface NewCategory {
 }
 
 /**
- * Create a category, placed last among its siblings.
+ * Create a category, last among its siblings — the order is the user's (docs/packs/ledger/f02).
+ * A subcategory inherits its parent's kind here, not in a caller, so "Food → Salary" cannot be
+ * made by any front end (D-097).
  *
- * Last rather than alphabetical: the sort order is the user's, used identically
- * in every picker and chart legend (docs/packs/ledger/f02), and quietly re-sorting the list
- * under them when they add one is not a thing a list should do.
- *
- * **A subcategory inherits its parent's kind**, and does so here rather than
- * in the caller. Letting them differ makes "Food → Salary" expressible, and
- * every statistic downstream then has to decide which one it meant. That rule
- * lived in the app's new-category form — correct, and in a React file, so the
- * second front end could not reach it and would have had to restate it. Same
- * find as the institution rules (D-097): a rule enforced by one caller is a
- * rule until a second caller exists.
- *
- * **Handed what `deleteCategory` took, it makes that category again, whole** (D-628):
- * its id, its place among its siblings, its colour and icon,
- * the built-in rules that went with it, and what named it — the Undo of a
- * delete, which is a create of what was there rather than a write of its own.
+ * Handed what `deleteCategory` took, it makes that category again whole (D-628): its id, place,
+ * colour and icon, its built-in rules and what named it.
  */
 export function createCategory(db: Database, category: NewCategory | DeletedCategory, _now: number): string {
   if ('deleted' in category) {
@@ -303,11 +240,8 @@ export function createCategory(db: Database, category: NewCategory | DeletedCate
 }
 
 /**
- * Renaming is free and history follows it, because history points at the id.
- *
- * **A name is one category's** since M25 U2 (D-268) — it is what a seed and a
- * text document name the row by — so a name another category has is refused
- * with that category named, rather than by SQLite's index.
+ * Rename; history follows the id. A name is one category's (D-268) — seeds and text documents
+ * name the row by it — so a taken name is refused naming its holder.
  */
 export function renameCategory(db: Database, id: string, name: string, _now: number): void {
   refuseTakenName(db, name, id)
@@ -347,16 +281,10 @@ function treeOf(db: Database): readonly { readonly id: string; readonly parentId
 }
 
 /**
- * **The tree is three levels at most** (D-348) — it was two, with
- * groups above it, until the groups became the top level. A category may not
- * go under itself or anything below it, and not so deep that it or what it
- * carries passes the third level. The old table held the two-level cap with
- * four triggers (migrations 002 and 005); a row constraint sees one row and
- * this compares several (D-259), so it is the pack's code, and every
- * write of a parent comes through here.
- *
- * And **a system category takes no children**: Uncategorized and Internal
- * Transfer are where the ledger puts things, not headings.
+ * The tree is three levels at most (D-348): a category may not go under itself or below it,
+ * nor so deep that it or what it carries passes the third level. Pack code, since a row
+ * constraint sees one row (D-259); every parent write comes through here. A system category
+ * takes no children.
  */
 function refuseDepth(db: Database, id: string | undefined, parentId: string): void {
   if (id === parentId) throw new CategoryDepthError('A category cannot be its own parent')
@@ -368,12 +296,9 @@ function refuseDepth(db: Database, id: string | undefined, parentId: string): vo
 }
 
 /**
- * Move a category under a different parent, or to the top level with `undefined`.
- *
- * The three-level cap is checked here (`refuseDepth`), and **a parent and its
- * children share a kind**: moving an INCOME category under an EXPENSE
- * one would roll it up into a parent that means the opposite, so it is refused
- * rather than silently re-kinded. What it carries comes with it.
+ * Move a category under another parent, or to the top with `undefined`, carrying its children.
+ * Within three levels (`refuseDepth`), and only under the same kind: an INCOME category under
+ * an EXPENSE one would roll up into its opposite.
  */
 export function reparentCategory(
   db: Database,
@@ -407,11 +332,7 @@ export interface CategoryUsage {
   readonly transactions: number
   readonly subcategories: number
   readonly isSystem: boolean
-  /**
-   * A person's rules that assign it. A rule is a row that links here
-   * now and cannot point at nothing, so these stand in the way of a delete the
-   * way transactions do; the built-in ones go with the category.
-   */
+  /** A person's rules that assign it; they block a delete as rows do. Built-in ones go with it. */
   readonly rules: number
   /** Plan buckets aimed at it — its budget, in whichever plan holds one (D-327). */
   readonly budgets: number
@@ -454,11 +375,9 @@ export function categoryUsage(db: Database, id: string): CategoryUsage {
 }
 
 /**
- * **In use** is anything a delete would lose (D-340): a row filed
- * there, a person's rule, a subcategory, a budget, a fixed expense, a debt's
- * tracking or a goal's deposits. What is history or in progress — corrections,
- * a re-apply's undo, a review not yet filed, the built-in rules — is not: it is
- * forgotten with the category, as it always was.
+ * In use is anything a delete would lose (D-340): a filed row, a person's rule, a subcategory,
+ * a budget, a fixed expense, a debt's tracking or a goal's deposits. Corrections, a re-apply's
+ * undo, an unfiled review and built-in rules are forgotten with it.
  */
 export function isCategoryInUse(usage: CategoryUsage): boolean {
   return (
@@ -493,15 +412,10 @@ function familyOf(kind: CategoryKind): 'SPENDING' | 'MOVED' | 'INCOME' {
 }
 
 /**
- * Where a category in use can send what uses it before it goes (M28 F18,
- * D-340): a live, non-system category **of the same kind** — the tab it is on —
- * that is not itself or one of its children. If it has subcategories, only a
- * top-level one, since they move under it and the tree is two levels. And not
- * one a saving goal already reads its deposits from, when this one feeds a
- * goal: a category feeds one goal.
- *
- * **Empty is the refusal**: nowhere to move means the delete is refused and
- * says what still uses it.
+ * Where a category in use can send what uses it before it goes (D-340): a live, non-system
+ * category of the same kind, not itself or below it, that can take its subcategories within
+ * three levels — and, if this one feeds a goal, not one already feeding another. Empty means
+ * the delete is refused.
  */
 export function categoryDeleteTargets(db: Database, id: string): readonly Category[] {
   const source = listCategories(db, { includeArchived: true }).find((one) => one.id === id)
@@ -545,20 +459,12 @@ export class CategoryInUseError extends Error {
 }
 
 /**
- * Delete a category (D-340).
+ * Delete a category (D-340). Unused, it goes; in use, it is refused unless `moveTo` names one
+ * of `categoryDeleteTargets` to take its rows, rules, subcategories, budgets, fixed expenses,
+ * debts' tracking and goals' deposits. A system category is never deletable.
  *
- * **Nothing uses it: it goes.** **Something does** (`isCategoryInUse`): it is
- * refused unless `moveTo` names where all of it goes — its rows, rules,
- * subcategories, budgets, fixed expenses, debts' tracking and goals' deposits —
- * and that has to be one of `categoryDeleteTargets`. With nowhere to move, it
- * is refused by what still uses it. A system category is never deletable, for
- * the reason it cannot be archived: the ledger relies on it.
- *
- * Moving is a merge's move, so `MANUAL` stays `MANUAL` (D-009) and history
- * follows the rows. **Removed, not soft-deleted**, since M25 U2: a declared row
- * is there or it is not (D-266). The built-in rules that assign a category
- * nothing uses go with it — through the engine, so they are recorded removed
- * and no later build brings them back.
+ * Moving is a merge's move, so `MANUAL` stays `MANUAL` (D-009). Removed, not soft-deleted
+ * (D-266); built-in rules go through the engine, recorded removed so no build brings them back.
  */
 export function deleteCategory(
   db: Database,
@@ -615,10 +521,8 @@ export function deleteCategory(
 }
 
 /**
- * What deleting a category nothing used took away — the category and the
- * built-in rules that went with it; `createCategory` given it puts them back
- * whole (D-628). A delete that moved what used the category has none:
- * the move is not undone.
+ * What deleting an unused category took — it and its built-in rules — for `createCategory` to
+ * put back (D-628). A delete that moved things has none: the move is not undone.
  */
 export interface DeletedCategory {
   readonly deleted: TakenRows
@@ -626,15 +530,9 @@ export interface DeletedCategory {
 }
 
 /**
- * What still names a category nothing is filed in, taken off it before it
- * goes (D-275) — a link names a row that is there.
- *
- * A correction *to* it teaches nothing now, so it goes; one *from* it keeps
- * what the person chose and forgets where the row was. A re-apply that would
- * put a row back into it would put it into nothing, so that one row is
- * dropped from the undo — no row is in the category, or the delete would
- * have been refused. And a transaction a built-in rule filed elsewhere, then
- * moved, names no rule once the rules go.
+ * What still names an empty category, taken off it before it goes (D-275). A correction to it
+ * goes; one from it keeps the person's choice. A re-apply's undo row back into it is dropped,
+ * and a transaction a built-in rule filed elsewhere names no rule once the rules go.
  */
 function forgetCategory(db: Database, id: string, rules: readonly string[]): void {
   db.run('DELETE FROM fmt_category_override WHERE new_category = ?', [id])
@@ -647,10 +545,8 @@ function forgetCategory(db: Database, id: string, rules: readonly string[]): voi
 }
 
 /**
- * A rule about to be removed, taken off every row that names it (M25 U3,
- * D-275). The category it gave stays, and a `RULE` assignment with no rule is
- * what the detail panel shows as a rule since deleted — the id it used to
- * keep for that was a link to nothing.
+ * A rule about to be removed, taken off every row that names it (D-275). The category stays; a
+ * `RULE` assignment with no rule shows as a rule since deleted.
  */
 export function forgetRules(db: Database, ids: readonly string[]): void {
   for (const id of ids) {
@@ -661,15 +557,8 @@ export function forgetRules(db: Database, ids: readonly string[]): void {
 }
 
 /**
- * Fold one category into another: every transaction repoints, the source is
- * deleted, and no history is lost.
- *
- * Everything that links to a category follows (`moveEverything`) — the
- * alternative, a cascade the database does silently, is how a merge quietly
- * drops a rule.
- *
- * `MANUAL` assignments survive as `MANUAL`: a merge changes what a category is
- * called, not the fact that a human chose it (D-009).
+ * Fold one category into another: everything that links to it follows (`moveEverything`) —
+ * never a silent cascade — and the source is deleted. `MANUAL` stays `MANUAL` (D-009).
  */
 export function mergeCategories(db: Database, fromId: string, intoId: string, _now: number): void {
   if (fromId === intoId) throw new Error('A category cannot be merged into itself')
@@ -700,9 +589,7 @@ function moveEverything(db: Database, fromId: string, intoId: string): void {
   // And a review in progress, whose rows are about to be filed.
   db.run('UPDATE fmt_staged_row SET suggested_category = ? WHERE suggested_category = ?', [intoId, fromId])
   db.run('UPDATE fmt_staged_row SET chosen_category = ? WHERE chosen_category = ?', [intoId, fromId])
-  // A fixed expense filed or matched here follows, and a split bucket aimed
-  // here, rather than naming a category that is removed below (M25 U2:
-  // removed, not soft-deleted; U7: through the engine).
+  // A fixed expense filed or matched here follows, and a split bucket aimed here.
   refileFixedExpenses(db, fromId, intoId)
   reaimBuckets(db, fromId, intoId)
   // A debt tracked by it and a goal fed by it follow too (D-340): a link names
@@ -747,12 +634,8 @@ function moveEverything(db: Database, fromId: string, intoId: string): void {
 }
 
 /**
- * Move a category one place up or down among its siblings — the categories
- * under the same parent — by swapping their sort orders.
- *
- * A swap rather than a renumber: it touches two rows instead of all of them,
- * and it cannot leave the list in a state where two categories share a position
- * and the order depends on which one SQLite happens to read first.
+ * Move a category one place among its siblings by swapping two sort orders — never a renumber,
+ * which could leave two at one position.
  */
 export function moveCategory(db: Database, id: string, direction: -1 | 1, _now: number): void {
   const rows = query(
@@ -783,11 +666,7 @@ interface CategoryTotal {
   readonly count: number
 }
 
-/**
- * Spend per category for a period, uncategorized included as its own visible
- * row. docs/packs/ledger/08 is emphatic about that: a hidden backlog is an abandoned
- * backlog, and hidden uncategorized spending is how these apps lose trust.
- */
+/** Spend per category for a period, uncategorized as its own visible row (docs/packs/ledger/08). */
 export function categoryTotals(db: Database, period: string): readonly CategoryTotal[] {
   const rows = query(
     db,
@@ -824,24 +703,11 @@ export interface CategoryActivity {
 }
 
 /**
- * How much each category is actually being used — the badge docs/packs/ledger/f02 asked for
- * in M1 and nothing ever drew.
+ * How much each category is used, for the whole taxonomy in one query — what to merge or
+ * archive. `categoryUsage` is the one-category version. `since` is an ISO date the caller
+ * computes; this layer knows no clock.
  *
- * **It is the figure that makes a taxonomy editable.** Forty-six rows all look
- * alike; the ones with nothing behind them are the ones to merge or archive, and
- * until this read existed there was no way to tell them apart without opening
- * the ledger forty-six times. `categoryUsage` answers the same question for one
- * category and is what the delete button asks; this is the whole screen in one
- * query, because forty-six round trips per render is the other way to do it.
- *
- * `since` is an ISO date the caller computes — the repository does not know what
- * day it is, and inventing "today" down here is how a test starts depending on
- * the clock.
- *
- * Excluded rows are out of the recent spend, exactly as they are out of every
- * other total (the card-charge row that is the same money as the statement it
- * paid for), but they still count as transactions filed here: the row exists,
- * and "nothing points at this" would be a lie.
+ * Excluded rows are out of the recent spend, as from every total, but still count as filed here.
  */
 export function categoryActivity(
   db: Database,
@@ -892,14 +758,8 @@ export function categoryActivity(
 }
 
 /**
- * The categories a person files into most — the six By merchant offers on its
- * number keys (S1).
- *
- * **By what is in them, not by what was filed lately**: a category earns the key
- * by holding the most rows, which is the one answer that needs no history of
- * filings and works on the first day a document has rows. System categories and
- * archived ones are never offered, and neither is a category with children and
- * no rows of its own (a heading is not somewhere to file).
+ * The categories a person files into most — By merchant's number keys. By rows held, not recent
+ * filings, so it works on day one. Never a system, archived or empty heading category.
  */
 export function usualCategories(db: Database, limit: number): readonly string[] {
   return query(
@@ -916,16 +776,9 @@ export function usualCategories(db: Database, limit: number): readonly string[] 
 }
 
 /**
- * Spend per category over `span` consecutive months ending at `end`
- * (`YYYY-MM`), oldest first — the line beside a category and the twelve bars in
- * its panel.
- *
- * One query for the whole taxonomy: forty-six reads per render is the other way
- * to do it. **One currency**, the document's, because a line adding shekels to
- * dollars is not a figure; excluded rows are out, as they are out of every other
- * total. A month with nothing is `0`, so the series is always `span` long.
- * `flow` is which way the money went: spending is `OUT`, an income category's
- * is `IN`.
+ * Spend per category over `span` months ending at `end` (`YYYY-MM`), oldest first, in one
+ * query. The document's currency only; excluded rows out; an empty month is `0`, so the series
+ * is always `span` long. `flow` is `OUT` for spending, `IN` for an income category.
  */
 export function categorySeries(
   db: Database,

@@ -1,24 +1,8 @@
 /**
- * **The figures the ledger declares, read rather than re-added**.
- *
- * The ledger's formats say what adds up — a debt's principal paid, a goal's
- * balance, a payslip's saving — as totals and worked-out columns, and the
- * engine folds them (D-224, D-334). Code that sums the same rows again in
- * TypeScript is a second answer to a question the document already answers,
- * and the two drift: a payment in another currency the code left out was a
- * total the engine calls `unchecked` (D-349). So the ledger reads them.
- *
- * Two shapes, and both are the engine's:
- *
- * - **`declaredFigures`** — a format's worked-out columns *and* its totals, for
- *   every row a `WHERE` takes, in **one query**: the `SELECT` the format's view
- *   is made of (D-334), with each total asked for read as a worked-out column
- *   that names it. The SQL is compiled from the parsed declaration, as the view
- *   is, so nothing here writes a fold by hand. A total of no rows is zero in no
- *   currency, which a reader gives the currency of the row it belongs to.
- * - **`latestOf`** — one row's total, folded by `foldAggregate` as
- *   `holdingQuantity` folds its sum (D-272). A worked-out column reads a
- *   `latest` since M36 U05, so `declaredFigures` takes one too.
+ * The figures the ledger declares, read rather than re-added in TypeScript, which drifts (D-349).
+ * `declaredFigures`: a format's worked-out columns and totals for every row a `WHERE` takes, in
+ * one query — its view's `SELECT` (D-334); a total of no rows is zero in no currency, given the
+ * row's. `latestOf`: one row's total, folded by `foldAggregate` (D-272).
  */
 
 import type { Database } from 'sql.js'

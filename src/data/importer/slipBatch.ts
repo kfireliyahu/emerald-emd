@@ -1,36 +1,9 @@
 /**
- * **A stack of payslips, read in one go**.
- *
- * From M26's review: bulk reading reached only declared formats and
- * only spreadsheets, and it was expected on the paychecks screen. So this is
- * `ReadFiles`' bargain (D-292) for the document that has no header row: every
- * file is read, each is **ticked when it reconciles**, and nothing is written
- * until Write.
- *
- * ## How a slip fits a reader when there is no header row
- *
- * A spreadsheet fits a reader when its header is the reader's, cell for cell. A
- * PDF payslip has no header — its rows change from month to month as a bonus or
- * a loan repayment comes and goes — so the header's two jobs are split:
- *
- * - **The labels stand in for the header.** A reader is chosen by its label
- *   signature, exactly or closely (`matchLabelTemplate`), which is what the
- *   ladder's first rung already did for one slip.
- * - **The slip's own arithmetic is the fit.** A reader *fits* when the reading it
- *   produces reconciles — gross less deductions is net, and the deductions sum to
- *   the printed total. A reader whose labels match and whose figures do not add
- *   up is **close**: named, never trusted, and the slip goes on to the model or to
- *   a person (F17). There is no third test, because a match by labels with
- *   arithmetic that closes to the agora is a stronger proof than any header.
- *
- * ## A reader worked out in the batch reads the rest of it
- *
- * Twelve months of an employer the document has never seen would otherwise be
- * twelve model calls and twelve readers. A slip the model read *and that
- * reconciled* becomes a candidate for every later slip in the same batch — not
- * stored, because nothing is written until Write, and not trusted on its say-so,
- * because the later slip has to reconcile under it too. On Write it is stored
- * once.
+ * A stack of payslips read in one go (D-292): each read, ticked when it reconciles, nothing
+ * written until Write. A slip has no header row, so a reader is chosen by label signature
+ * (`matchLabelTemplate`) and fits only when its reading reconciles — labels matching with
+ * figures that do not add up is close: named, never trusted. A reader the model worked out
+ * and that reconciled is tried on every later slip of the batch, and stored once on Write.
  */
 
 import type { CurrencyCode } from '@/core/money.ts'
@@ -91,15 +64,9 @@ export interface BatchSlip {
 }
 
 /**
- * What a slip's rows are named against on the screen: its reader, so a row
- * named on one slip is named on every slip that reader read — or, for a slip no
- * reader is kept from, the slip itself.
- *
- * **The second half is M28 F1's fault (3).** A slip the model read whose figures
- * do not add up has no reader (nothing is learned from it), and the screen
- * named its rows against `reader` only — so choosing a type for one of its rows
- * was dropped on the floor, and the picker sat on *Choose a deduction…* however
- * often it was changed. Every read slip has a key now.
+ * What a slip's rows are named against: its reader, so a row named on one slip is named on
+ * every slip it read — or the slip itself when no reader is kept (a model-read slip that does
+ * not add up), so its picker still takes a choice.
  */
 export function namingKey(slip: BatchSlip): string {
   return slip.reader ?? `slip:${slip.file.id}`

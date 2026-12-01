@@ -1,6 +1,6 @@
 /**
- * M64 F12 (D-631): a year of the plan against what happened — each bucket's total against the sum
- * of what each month's plan gave it, January through the last month that is over.
+ * A year of the plan against what happened (D-631): each bucket's total against the sum of each
+ * month's plan, January through the last month that is over.
  */
 import { describe, expect, it } from 'vitest'
 

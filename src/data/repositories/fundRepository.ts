@@ -1,30 +1,11 @@
 /**
- * Funds and their readings — **a fund is a holding** (D-389): a
- * `FundAccount` is a `holding` row whose `fund_type` is set, a
- * `FundBalanceSnapshot` one of its `holding_reading` rows, and a `FundDeposit` a
- * `reading_deposit` row of the reading that printed it. Before U12 they were
- * three formats of their own beside the holdings, and a pension entered both ways
- * counted twice; now there is one row for it, and every total reads that row.
+ * Funds and their readings. A fund is a holding (D-389): a `FundAccount` is a `holding` row
+ * with `fund_type` set, a snapshot one of its `holding_reading` rows, a deposit a
+ * `reading_deposit` row of the reading that printed it. The arithmetic is `@/domain/funds.ts`'s.
  *
- * Owns its SQL and its row decoding, like every repository here. What it does
- * **not** own is any arithmetic: the expected contributions, the reconciliation
- * and every fee and return figure come from `@/domain/funds.ts`, and this file's
- * job is to hand that domain the rows it needs and nothing else.
- *
- * Two things are worth knowing before reading further:
- *
- * - **Expected contributions are not stored and are not recomputed here.**
- *   `expectedContributionsFor` loads the payslips and calls the one domain
- *   function that knows the rule. A second implementation in SQL would be a
- *   second answer to "what should have reached this fund", and the two would
- *   disagree the first time the rule changed.
- * - **A snapshot belongs to its fund.** Deleting a fund removes its
- *   snapshots with it, the way deleting a paycheck takes its lines — nothing
- *   outside a fund addresses one.
- * - **Whether a reading's parts make its value is the pack's identity**, not
- *   code here (D-280). `snapshotProblems` asks the document's declaration and
- *   refuses a reading its `parts` identity fails; a reading that left a part
- *   out is `unchecked`, which refuses nothing.
+ * Expected contributions are never stored or written in SQL — `expectedContributionsFor` calls
+ * the one domain function. Whether a reading's parts make its value is the pack's identity
+ * (D-280), not code here.
  */
 
 import type { Database } from 'sql.js'
@@ -116,12 +97,8 @@ const FUND_SELECT = `SELECT id, name, fund_type, institution AS institution_id, 
                       WHERE fund_type IS NOT NULL`
 
 /**
- * Every fund, active first and dormant after — which is the funds screen's two
- * sections in one query.
- *
- * Archived funds are left out by default and are not a status: a closed fund is
- * a fact about the policy, and archiving is a fact about whether the user wants
- * to look at it (docs/04's soft-archive convention).
+ * Every fund, active first, dormant after — the screen's two sections. Archived is not a status
+ * (a closed fund is a fact about the policy) and is left out unless asked.
  */
 export function listFunds(
   db: Database,
@@ -156,13 +133,8 @@ export function createFund(db: Database, input: NewFundAccount, _now: number): F
 }
 
 /**
- * Change a fund in place. Fields left out are left alone; fields named and set
- * to `undefined` are cleared.
- *
- * The distinction matters most for the two fee columns and `feeNegotiatedUntil`:
- * "I do not know my fee" and "my fee is zero" are different claims, and a `??`
- * that coalesced the first into keeping the old value would make an expired
- * agreement uneditable.
+ * Change a fund in place. Fields left out are kept; present and `undefined` are cleared — "I do
+ * not know my fee" and "my fee is zero" differ, and an expired agreement must be clearable.
  */
 export function updateFund(
   db: Database,
@@ -237,17 +209,8 @@ export function setFundArchived(
 }
 
 /**
- * Remove a fund, its snapshots and their deposit rows, and every deduction-type
- * link that named it.
- *
- * The links go because a
- * payslip line pointing at a fund that is gone would keep producing expected
- * contributions for it — the reconciliation would then compare payslips against
- * a fund with no reports, forever. Clearing the link is the honest version of
- * "this money is no longer tracked here".
- *
- * The snapshots go because nothing outside a fund addresses one, exactly as a
- * paycheck's lines go with the paycheck.
+ * Remove a fund, its readings and their deposit rows, and every deduction-type link naming it —
+ * or the payslips would go on expecting contributions to a fund that is gone.
  */
 export function deleteFund(db: Database, id: string, _now: number): void {
   if (findFund(db, id) === undefined) return
@@ -307,10 +270,8 @@ export function findSnapshot(db: Database, id: string): FundBalanceSnapshot | un
 }
 
 /**
- * The most recent reading of one fund, which is what "current balance" means —
- * **the one the holding's `reading` picks** (D-272, D-381), read rather than
- * sorted for again here: the engine's `latest` by `as_of`, and the
- * reading of that day. None when the fund has no reading.
+ * A fund's current balance: the reading the holding's `reading` picks (D-272, D-381) — the
+ * engine's `latest` by `as_of` — never sorted for again here.
  */
 export function latestSnapshot(db: Database, fundAccountId: string): FundBalanceSnapshot | undefined {
   const balance = latestOf(db, 'holding', 'reading', fundAccountId)
@@ -330,14 +291,9 @@ export class DuplicateSnapshotError extends Error {
 }
 
 /**
- * Record a reading transcribed from a report.
- *
- * `one row per holding, as_of` would refuse a second reading for one date
- * anyway; this refuses it by name first, because "the fund already has a
- * reading for that date" is a sentence and a constraint violation is not.
- * docs/04's other two invariants — a non-negative balance, parts that make the
- * total — are `snapshotProblems` and belong to the form, which can show them
- * beside the field that caused them rather than as a failed save.
+ * Record a reading transcribed from a report. A second reading for one date is refused by name
+ * before `one row per holding, as_of` would. The other invariants are `snapshotProblems`',
+ * shown by the form beside the field.
  */
 export function addSnapshot(db: Database, input: NewSnapshot, _now: number): FundBalanceSnapshot {
   const clash = query(
@@ -360,13 +316,7 @@ export function addSnapshot(db: Database, input: NewSnapshot, _now: number): Fun
   return created
 }
 
-/**
- * Correct a reading. Fields left out are left alone; fields named and set to
- * `undefined` are cleared.
- *
- * Transcription from a paper report is what this table is for, so getting a
- * digit wrong is the expected case rather than the exceptional one.
- */
+/** Correct a reading — fields left out are kept, present and `undefined` cleared. */
 export function updateSnapshot(db: Database, id: string, edit: SnapshotEdit, _now: number): void {
   const existing = findSnapshot(db, id)
   if (existing === undefined) return
@@ -432,14 +382,9 @@ function depositIdsOf(db: Database, snapshotId: string): string[] {
 }
 
 /**
- * What stops a reading being entered: `validateSnapshot`'s invariants, and the
- * pack's `parts` identity failing (D-280).
- *
- * **The parts are the identity's verdict, not a sum here.** It is the same
- * judgement `format_rows` prints for the row, from the same declaration, so a
- * person who widened the tolerance on the Formats screen widened it here too.
- * A reading that left a part out is unchecked, which refuses nothing: a report
- * that broke out one part has claimed nothing about the sum.
+ * What stops a reading: `validateSnapshot`'s invariants, and the pack's `parts` identity
+ * failing (D-280) — the verdict `format_rows` prints, so a widened tolerance applies here too.
+ * A reading missing a part is unchecked and refuses nothing.
  */
 interface SnapshotJudgement {
   readonly problems: readonly SnapshotProblem[]
@@ -487,16 +432,9 @@ const DEPOSIT_SELECT = `SELECT d.id, r.holding AS fund_account_id, d.reading AS 
                          WHERE 1 = 1`
 
 /**
- * Every deposit row of one fund, oldest salary month first.
- *
- * **The tie is broken by the reading that transcribed the row**, oldest report
- * first, and that is not cosmetic. `distinctDeposits` keeps the *first*
- * statement of each deposit on the argument that the earliest report to state it
- * is the one closest to it in time — which was true only for as long as reports
- * were read in the order they arrived. A backfill is the opposite case: eight
- * years of quarterlies opened newest-first would have made every surviving row
- * cite the latest report that restated it. The order the documents were *read*
- * in is an accident of the afternoon; the order they were *written* in is not.
+ * Every deposit row of a fund, oldest salary month first, ties broken by the report's own date
+ * — not the order reports were read in. `distinctDeposits` keeps the first statement of each
+ * deposit, and a backfill read newest-first would otherwise cite the latest restatement.
  */
 export function listFundDeposits(db: Database, fundAccountId: string): readonly FundDeposit[] {
   return decodeDeposits(
@@ -510,14 +448,9 @@ export function listFundDeposits(db: Database, fundAccountId: string): readonly 
 }
 
 /**
- * Write a reading's deposit table, replacing whatever it held before.
- *
- * **Whole, never merged**, and that is the decision this function makes. A
- * reading's rows are one document's table; re-reading the same report with a
- * corrected format has to be able to *remove* a row that was never there, which
- * a merge cannot do. The rows of *other* readings are untouched — two reports
- * that overlap both keep their own tables, and `distinctDeposits` in the domain
- * is where the double-counting is resolved (D-153).
+ * Write a reading's deposit table whole, replacing what it held: a re-read must be able to
+ * remove a row that was never there. Other readings' rows are untouched; `distinctDeposits`
+ * resolves overlap (D-153).
  */
 export function replaceSnapshotDeposits(
   db: Database,
@@ -583,10 +516,7 @@ function decodeDeposit(row: Record<string, unknown>): FundDeposit {
     fundAccountId: String(row['fund_account_id']),
     snapshotId: String(row['snapshot_id']),
     employerName: text(row['employer_name']),
-    // A row whose month or date will not parse keeps the rest of itself. Unlike
-    // a snapshot, whose date is what every window is built on, a deposit with no
-    // readable month is still money that arrived — it counts towards the fund's
-    // total and towards no month, which is exactly what the surface says.
+    // An unparseable month keeps the row: it still counts towards the fund's total, just no month.
     depositDate: paid === undefined ? undefined : parseISODate(paid),
     salaryMonth: month === undefined ? undefined : parseYearMonth(month),
     employee: amount(row['employee_minor']),
@@ -600,12 +530,8 @@ function decodeDeposit(row: Record<string, unknown>): FundDeposit {
 
 
 /**
- * Record that the user chased the deposit gap ending at this reading and found
- * it explained.
- *
- * The one thing in F13 that is stored rather than derived (D-066), and it is
- * reversible: an acknowledgement made in March about a gap that has since grown
- * is one the user should be able to take back.
+ * Record that a deposit gap ending at this reading was chased and explained — stored, not
+ * derived (D-066), and reversible, since the gap may grow afterwards.
  */
 export function acknowledgeDepositGap(
   db: Database,
@@ -631,25 +557,14 @@ export function listFundsWithLatest(
   }))
 }
 
-/**
- * Which deduction types feed a fund — docs/packs/ledger/f13's `linkedDeductionTypeIds`, asked
- * of the side that actually stores it.
- *
- * The field docs/packs/ledger/f13 wanted on `FundAccount` is this query (D-066). Keeping it a
- * query rather than a column is what makes it impossible for the two directions
- * to disagree.
- */
+/** Which deduction types feed a fund — a query, not a column, so the two directions cannot disagree (D-066). */
 export function deductionTypesForFund(db: Database, fundAccountId: string): readonly DeductionType[] {
   return listDeductionTypes(db).filter((type) => type.linkedFundId === fundAccountId)
 }
 
 /**
- * What the payslips say should have reached a fund, or every fund.
- *
- * Loads the payslips and calls the domain. There is deliberately no SQL version
- * of this rule: the severance split, the two amount columns and the "one record
- * per fund per payslip" shape all live in `expectedContributions`, and a second
- * implementation would be a second answer.
+ * What the payslips say should have reached a fund, or every fund — loaded and handed to
+ * `expectedContributions`, the one implementation of the rule.
  */
 export function expectedContributionsFor(
   db: Database,
@@ -662,13 +577,8 @@ export function expectedContributionsFor(
 }
 
 /**
- * The deposit check for one fund, assembled from the three places its inputs
- * live.
- *
- * Here rather than in a screen for the reason `bankSpendingBasis` hands out a
- * total: a caller that gathered snapshots and contributions itself could pair a
- * fund's snapshots with another fund's payslips, or forget the lag, and the
- * result would look like an answer either way.
+ * The deposit check for one fund, assembled here so no caller pairs one fund's readings with
+ * another's payslips or forgets the lag.
  */
 export function fundDepositCheck(
   db: Database,
@@ -690,15 +600,9 @@ export function fundDepositCheck(
 }
 
 /**
- * Everything the fund detail screen derives, from one load of the payslips.
- *
- * Assembled here rather than in the screen for the reason `fundDepositCheck`
- * is (D-067): the reconciliation, the return series and the per-period table all
- * take the same three inputs, and a caller gathering them itself could pair one
- * fund's snapshots with another's payslips, use the lag in one place and not the
- * next, or hand `periodReturn` the wrong contributions — which is the one thing
- * D-066's signature exists to prevent. One function, one set of inputs, four
- * answers that cannot disagree with each other.
+ * Everything the fund detail screen derives, from one load of the payslips: the
+ * reconciliation, return series and per-period table take the same inputs, so they cannot
+ * disagree (D-066, D-067).
  */
 interface FundAnalysis {
   readonly fund: FundAccount
@@ -708,12 +612,8 @@ interface FundAnalysis {
   /** The working behind it, one row per window. */
   readonly periods: readonly DepositPeriod[]
   /**
-   * And the sharper working, one row per **salary month**, where the fund's
-   * reports printed a deposit table to build it from (D-153).
-   *
-   * Empty for a fund whose reports print only totals, which is why the windows
-   * above stay: this is a better answer where the document supports one, never a
-   * replacement for the one that always works.
+   * The sharper working, one row per salary month, where the reports printed a deposit table
+   * (D-153). Empty for a fund whose reports print only totals; the windows above still answer.
    */
   readonly months: readonly MonthlyDeposit[]
   /** The deposit rows themselves, deduplicated across overlapping reports. */
@@ -774,16 +674,8 @@ export function fundAnalysis(
 }
 
 /**
- * The deposit check for every fund at once — the funds screen's warning chip,
- * and the deposit-check screen's whole content.
- *
- * One pass over the payslips rather than one per fund: `expectedContributionsFor`
- * loads every paycheck with its lines, and a list of eight funds asking
- * individually would load them eight times on every render.
- *
- * Archived funds are included when asked for, because a fund can be archived
- * with a gap still open in it and hiding the gap is not the same as answering
- * it.
+ * The deposit check for every fund in one pass over the payslips, not one load per fund.
+ * Archived funds are included when asked: archiving does not answer an open gap.
  */
 export function fundDepositChecks(
   db: Database,
@@ -817,14 +709,9 @@ export function fundDepositChecks(
 }
 
 /**
- * **The months each fund's own deposit tables say fell short** (D-389)
- * — a payslip that put money in for a salary month whose rows show less, or show
- * none of a part it put in: an employer's deposit that never arrived. One load of
- * the payslips for every fund, as `fundDepositChecks` does.
- *
- * The windows above need two readings and judge a quarter; this needs one report
- * with a table, and names the month — so a list can say a deposit is missing
- * the day the first report is read.
+ * The months each fund's own deposit tables say fell short (D-389): a payslip paid in for a
+ * salary month whose rows show less, or none of a part. Needs one report with a table, not two
+ * readings, and names the month.
  */
 export function fundMissingMonths(
   db: Database,
@@ -868,12 +755,7 @@ function decodeFunds(rows: readonly Record<string, unknown>[]): readonly FundAcc
   return funds
 }
 
-/**
- * Defensive, as everywhere else here: a `.emd` file is a real SQLite
- * database the user can open in any tool. A fund type this build has not heard
- * of is skipped rather than thrown — it would have no fee benchmark and no place
- * on either section of the screen.
- */
+/** A fund type this build does not know is skipped: it has no fee benchmark and no section. */
 function decodeFund(row: Record<string, unknown>): FundAccount | undefined {
   const fundType = String(row['fund_type'])
   if (!VALID_TYPES.has(fundType)) return undefined
@@ -914,11 +796,7 @@ function decodeSnapshots(
   return snapshots
 }
 
-/**
- * A reading with no readable date is skipped: `asOfDate` is what every window,
- * every ordering and the uniqueness invariant are built on, and a snapshot that
- * cannot say when it was taken cannot participate in any of them.
- */
+/** A reading with no readable date is skipped: every window, ordering and uniqueness rule rests on it. */
 function decodeSnapshot(row: Record<string, unknown>): FundBalanceSnapshot | undefined {
   const asOfDate = date(row['as_of_date'])
   if (asOfDate === undefined) return undefined

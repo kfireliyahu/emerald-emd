@@ -8,15 +8,8 @@ import { tableNameFor } from '@/domain/format/declaration.ts'
 import { ledgerFormats } from './pack.ts'
 
 /**
- * **The fence on the ledger's SQL** — D-265.
- *
- * A pack may carry code, and its code writes SQL — only against the tables the
- * pack declares. This is the test that makes that a check and not a promise,
- * the SQL half of what `format/boundary.test.ts` is for imports (D-221).
- *
- * M25 moved the ledger table by table, with a list of the tables still waiting;
- * the list emptied at U8 and went in M45 U2. The ledger names no table it does
- * not declare.
+ * The fence on the ledger's SQL (D-265): pack code writes SQL only against tables the pack
+ * declares — the SQL half of `format/boundary.test.ts` (D-221).
  */
 
 /** The engine's own tables. Not the pack's to name — but reading `sqlite_master` is anybody's. */

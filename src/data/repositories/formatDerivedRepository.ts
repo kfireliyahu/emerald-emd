@@ -1,15 +1,7 @@
 /**
- * **A format's derived columns, read** — D-334.
- *
- * The figures come out of SQL: the same `SELECT` the format's view is made of,
- * compiled by `derived.ts` from the parsed expression, run over the rows asked
- * for. It is run here rather than read from the view so a document the
- * reconciler has not opened yet — a text `.emd` the plugin rebuilt a moment
- * ago — answers the same as one it has.
- *
- * An empty cell is given its reason by the TypeScript evaluator over the same
- * row, which names the input that is empty: the view says *nothing*, and the
- * screen says *why*.
+ * A format's derived columns, read (D-334) — the view's own `SELECT` from `derived.ts`, run here
+ * so a document not yet reconciled answers the same. An empty cell gets its reason from the
+ * TypeScript evaluator over the same row: the view says nothing, the screen says why.
  */
 
 import type { Database } from 'sql.js'

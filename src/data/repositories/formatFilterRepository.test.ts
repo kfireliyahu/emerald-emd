@@ -1,8 +1,6 @@
 /**
- * **A column held to several values, or turned round** (D-476): one
- * reading, `filterQuery`, compiled to one `IN` — any of a list, none of it with
- * an empty cell let through (D-380), the empty cell as `null` alone or among
- * several — over a text column, an enum, a list column and a link by its name.
+ * A column held to several values, or turned round (D-476, D-380): one `IN` — any of, none of,
+ * the empty cell as `null` — over text, enum, list and a link by name.
  */
 
 import { readFileSync } from 'node:fs'

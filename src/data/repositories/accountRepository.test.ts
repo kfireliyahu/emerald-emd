@@ -317,10 +317,7 @@ describe('accounts', () => {
       expect(listAccounts(db).map((account) => account.id)).toEqual([second])
     })
 
-    /**
-     * Removed, not soft-deleted, since M25 U3 — and what named the removed row
-     * names its twin, so nothing is left pointing at a row that is gone.
-     */
+    /** Removed (D-275) — and what named the removed row names its twin, so nothing dangles. */
     it('removes the duplicates, and what named one names its twin', () => {
       const { first, second } = splitCard()
       correctCategory(db, 'tx-2', 'cat:groceries', 4)

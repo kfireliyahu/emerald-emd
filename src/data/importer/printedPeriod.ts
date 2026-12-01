@@ -1,21 +1,8 @@
 /**
- * The period a statement prints for itself above its header.
- *
- * A bank's export says which days it covers (`תקופת הדוח: 01.08.2026 -
- * 01.10.2026`), and that is a better answer to *when does this statement's
- * balance stand* than its last row: a quiet fortnight at the end of the period
- * has no row and is still covered. It is a claim the file makes, so it is kept
- * only when the file's own rows agree with it:
- *
- * - every row read falls inside it, and
- * - it had **ended before the day the file was read** — a period running into
- *   the future is the range somebody asked the bank for, not the days the
- *   balance stands on, and rows dated after the export would be counted against
- *   a balance that never saw them.
- *
- * Otherwise nothing is recorded, and the balance stands on the last row read.
- * Day-first unless the text can only be read the other way, as everywhere else
- * in the importer.
+ * The period a statement prints above its header (`תקופת הדוח: 01.08.2026 - 01.10.2026`) — when
+ * its balance stands, better than the last row. Kept only when every row falls inside it and it
+ * ended before the day the file was read (a future end is the range asked for, not the days
+ * covered); otherwise the last row. Day-first unless only the other way reads.
  */
 
 import { cleanText } from '@/core/text.ts'

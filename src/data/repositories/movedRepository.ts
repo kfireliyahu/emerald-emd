@@ -1,30 +1,11 @@
 /**
- * **Money moved to something you own is not spent** (D-309).
+ * Money moved to something you own is not spent (D-309): a transaction a row of a declared
+ * format links is moved, whatever its category — and so is one in a category on the Money moved
+ * tab (D-316, `MOVED_KINDS`). Only a link a person declared counts: the ledger's own formats link
+ * transactions for bookkeeping (overrides, settlements, debt payments), so a column the pack
+ * declared is no reason, one somebody added is. A `links` column counts like a `link`.
  *
- * A transfer to a broker, categorised under the savings group, used to count as
- * "went out" on the month: "saved" counted only deposits against a goal or a
- * fund, and the transfer was neither. Making the savings group a rule would
- * have fixed one document and taught the engine nothing. The rule is D-279's
- * pattern instead, made general: **a transaction that a row of a declared
- * format links is moved, not spent, whatever its category.** The person who
- * declares `investment` with a `transaction` link has said, by linking a row,
- * that the money went to something they own.
- *
- * **Since M28 F4 (D-316) a category on the Money moved tab is moved too** (see
- * `MOVED_KINDS`), which amends the line above about the savings group: that was
- * the answer to an unwanted rule, and this one was asked for after it.
- *
- * **Only a link the person declared counts.** The ledger's own formats link
- * transactions for bookkeeping — an override, a reapplied rule, a card
- * settlement, a debt payment — and none of those says the money is still
- * theirs. So a column the ledger pack declared is not a reason; a column
- * somebody added, to their own format or to one of the pack's, is. A `links`
- * column counts the same as a `link`: each member is a linked row.
- *
- * This file only says **which rows**; what a total does with them is its own
- * business — statistics leaves them out of "went out" and adds them to "saved",
- * and the ledger's filter total counts them without summing them, the way it
- * treats a row excluded from statistics.
+ * This says which rows; statistics leaves them out of "went out" and adds them to "saved".
  */
 
 import type { Database } from 'sql.js'
@@ -49,10 +30,9 @@ import { Format } from '@/domain/format/format.ts'
 /**
  * **A category on the Money moved tab is moved, not spent** (D-316).
  *
- * The Categories screen's *Money moved* tab is every category whose kind is
- * is TRANSFER or SAVING. **DEBT_PAYMENT is not on it** (F6, amends D-316): part
- * of a loan payment is interest, which really is spent, so it stays in
- * Spending and in went out. The tab and the totals read this one list, so what the screen shows as moved is what
+ * The Categories screen's *Money moved* tab is every category whose kind is TRANSFER or SAVING.
+ * DEBT_PAYMENT is not on it: part of a loan payment is interest, which is spent. The tab and the
+ * totals read this one list, so what the screen shows as moved is what
  * Home counts as moved. A row in such a category is moved exactly as a row a
  * declared format links is (D-309), and one that is both is moved once: it is
  * one row in one `OR` test, not two sums. A row excluded from statistics (a
@@ -97,21 +77,10 @@ function movedTransactionsSql(db: Database): string | undefined {
 }
 
 /**
- * **A row that names a holding stayed in its account**: it is cash
- * turning into that holding — a buy, or a sale back into cash — so it counts
- * in neither came in, went out nor moved, whatever its category or a declared
- * link says. The money left the person's spending when it reached the account
- * (a transfer), and counting the buy again would count it twice.
- *
- * **And so is every row of an account with holdings** (D-358;
- * U3's paired end, D-356, was the first of them). Its cash and what it buys
- * are the account's own: a transfer's end arriving there is the same money the
- * ordinary end already counts as moved, and interest, a bonus or a fee rebate
- * is growth of its cash — as a fee charged there is a loss of it — never income
- * or spending. Money reaches a month only at an ordinary account's end.
- *
- * True against the table alias given; the pack's own columns, so they are read
- * whether or not anybody declared anything.
+ * A row naming a holding stayed in its account — cash becoming that holding or back — so it
+ * counts in no flow, whatever its category or links: the money left spending at the transfer.
+ * So does every row of an account with holdings (D-356, D-358): its interest, bonus or fee is
+ * growth or loss of its cash, never income or spending. True against the given table alias.
  */
 export function heldCondition(alias = ''): string {
   const prefix = alias === '' ? '' : `${alias}.`

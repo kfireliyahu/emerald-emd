@@ -1,20 +1,7 @@
 /**
- * Drawing the page a reading came off — the other half of `pdfText.ts` (D-168).
- *
- * That file turns a PDF into lines and remembers where each one is; this one
- * puts the page on screen and converts a line's box into pixels inside it. They
- * are separate because they are wanted at different moments and by different
- * people: every reading pays for the text, and only somebody who wants to look
- * pays for a render.
- *
- * **Nothing here decides anything about the document.** No figure, no anchor, no
- * proof — a canvas and a rectangle. If this file ever starts reading, it is in
- * the wrong place.
- *
- * **The same pdf.js, loaded the same way**: on demand, from the app's own origin,
- * with no worker and no request that leaves the machine (D-124, D-141). The
- * import is the chunk `openDocumentText` already pulls, so opening the viewer
- * after a reading costs nothing to fetch.
+ * Drawing the page a reading came off (D-168): the page on a canvas and a line's box in pixels.
+ * Apart from `pdfText.ts` so only someone who looks pays for a render; it decides nothing about
+ * the document. The same pdf.js chunk, loaded on demand with no worker (D-124, D-141).
  */
 
 import { loadPdfJs, openOptions, paintPage, type LineBox } from './pdfText.ts'

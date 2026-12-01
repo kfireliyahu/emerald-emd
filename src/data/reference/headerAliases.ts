@@ -1,17 +1,8 @@
 /**
- * Header-name aliases, Hebrew and English → column role.
- *
- * This is the useful residue of what used to be a "provider profile": a hint
- * source, not a parser (D-013). Being wrong here costs nothing, because the
- * user sees the live preview and corrects the mapping before anything is
- * committed. Being right here means mapping is one tap.
- *
- * Everything is compared after `normalizeHeader`, so entries are lowercase,
- * whitespace-collapsed, and free of directional marks and line breaks.
- *
- * Order matters within a role only insofar as `SPECIFICITY` below resolves
- * collisions: `סכום חיוב` and `סכום עסקה` both look like amounts, and the one
- * that actually hit the account has to win.
+ * Header-name aliases, Hebrew and English, to column role — a hint, not a parser (D-013): the
+ * live preview corrects a wrong guess. Entries are compared after `normalizeHeader` (lowercase,
+ * collapsed, no directional marks). `SPECIFICITY` resolves collisions: of `סכום חיוב` and
+ * `סכום עסקה`, the amount that hit the account wins.
  */
 
 import { normalizeHeader } from '@/core/text.ts'

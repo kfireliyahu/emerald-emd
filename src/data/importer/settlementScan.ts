@@ -1,17 +1,8 @@
 /**
- * Re-deriving card settlements over the ledger, after any commit.
- *
- * docs/packs/ledger/f06's "card statement imported *after* the bank statement" edge case, and
- * its rule that **order of import must not matter**. This is the seam where
- * D-060's pure reading meets D-061's stored links: everything derivable is
- * computed fresh from what the ledger holds right now, and the one thing that
- * is not — the user's answer — is left exactly where it was.
- *
- * It runs after **every** commit rather than only after a bank one, which is
- * what makes the rule structural instead of a trigger someone has to remember.
- * A card statement landing is the event that turns an unattributable ₪4,210.55
- * bank row into a settlement with a billing period; the bank row has not
- * changed, and nothing about it needed to.
+ * Re-deriving card settlements over the ledger after every commit, so import order does not
+ * matter: everything derivable is computed fresh (D-060), and the person's answer is left
+ * where it was (D-061). A card statement landing turns an unattributed bank row into a
+ * settlement without the row changing.
  */
 
 import type { Database } from 'sql.js'

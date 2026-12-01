@@ -1,33 +1,9 @@
 /**
- * **A search across the whole document**.
- *
- * `format_rows`' `search` is per format, so covering a document was one call a
- * format: committing a project's memory meant six of them, and in the end a
- * hand-dumped SQLite file was cheaper (2026-10-11). This is the one call — every
- * row of every declared format, every column as it is shown — and it is the
- * repository both halves share (D-227): the plugin's `search_document` reads it,
- * and the palette's search across the document reads it too (M37 U2c,
- * `src/ui/formats/paletteEntries.ts`), so the screen and the conversation
- * cannot find different things.
- *
- * **Each column is read as `format_rows` searches it** (`searchedText`): a price
- * as it prints, an enum list as its members. Two differences, both because the
- * question here is *where does this text live*:
- *
- * - **A link is not a hit.** `format_rows` finds a row by the name of the row it
- *   links to; here that row is found itself, and counting the rows that point at
- *   it too would list every unit of a milestone whose title holds the word.
- * - **Beyond the rows**, the rest of the file is read as well — what the
- *   document says about its formats (titles, notes, a column's choices), the
- *   names of the files it read, its settings, and any table no declaration names
- *   any more. Those are counted by table and column, never shown: the moment
- *   before a document is shared is about the whole file, and a format's note is
- *   as easy a place to leave an address as a row is.
- *
- * Shaped like everything else here (D-095): a list of terms in, hits out. It
- * takes no SQL and names no table it was not handed by the document; a general
- * query by the back door — `format_rows` without a format — was the rejected
- * shape.
+ * A search across the whole document — for the plugin's `search_document` and the palette
+ * (`src/ui/formats/paletteEntries.ts`), so both find the same things (D-227). Each column is
+ * read as `format_rows` searches it (`searchedText`), but a link is not a hit: the row is found
+ * itself. Beyond the rows — format notes, file names read, settings, undeclared tables — hits
+ * are counted by table and column, never shown. Terms in, hits out; no SQL taken (D-095).
  */
 
 import type { Database } from 'sql.js'

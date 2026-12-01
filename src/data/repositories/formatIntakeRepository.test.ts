@@ -1,11 +1,6 @@
 /**
- * **Provenance, against real SQLite** — the half of U5 that is not arithmetic.
- *
- * `reading.test.ts` proves which cell goes to which key. These prove the three
- * things only a document can answer: that a reading a person accepted comes back
- * when the same kind of file turns up again, that re-reading the *same* file can
- * be undone to the row, and that deleting a format takes its provenance with it
- * rather than leaving a record pointing at a table that is gone.
+ * Provenance against real SQLite: an accepted reading comes back for the same kind of file,
+ * re-reading the same file can be undone to the row, and deleting a format takes its record.
  */
 
 import { describe, expect, it } from 'vitest'

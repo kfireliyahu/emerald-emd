@@ -1,16 +1,7 @@
 /**
- * Stored categorization rules — the `CategoryRule` of docs/04-data-model.md.
- *
- * The engine is `@/domain/categorization.ts` and knows nothing about SQL; this
- * is where a rule gets identity, timestamps and a place to live. Rules are
- * loaded whole and evaluated in memory: a rule set is tens of rows, and the
- * ordering that decides a category is a rule about kinds and origins, not
- * something an `ORDER BY` should be quietly re-deciding.
- *
- * Decoding is defensive, like every other repository here. A `.emd`
- * file is a real SQLite database the user can open in any tool, so a row that
- * no longer makes sense is skipped rather than thrown — a corrupt rule must not
- * take the import path down with it.
+ * Stored categorization rules; the engine is `@/domain/categorization.ts`. Rules are loaded
+ * whole and evaluated in memory — tens of rows, and the order that decides a category is a rule
+ * about kinds and origins, not an `ORDER BY`. A corrupt rule is skipped, never thrown.
  */
 
 import type { Database } from 'sql.js'
@@ -57,10 +48,8 @@ interface RuleEdit {
 export const PRIORITY_STEP = 10
 
 /**
- * The rules are rows of the pack's `category_rule` since M25 U2 — the built-ins
- * included, which were code until then (D-046). The two bounds are money each,
- * with a currency each, where the old table shared one; they are read back as
- * one currency because a rule's bounds never had two.
+ * Rules are rows of the pack's `category_rule`, built-ins included (D-046). The two bounds are
+ * money each with its own currency, read back as one, since a rule's bounds never had two.
  */
 const SELECT = `SELECT id, name, kind, pattern, target AS target_category_id, priority, origin,
                        is_enabled, scope_account AS scope_account_id,
@@ -86,17 +75,9 @@ export function findRule(db: Database, id: string): CategoryRule | undefined {
 }
 
 /**
- * Add a rule at the end of its origin tier.
- *
- * A new rule going last is what makes learning from corrections safe to do
- * repeatedly (F03): each new rule is more specific than the broad ones above it
- * or it is shadowed by them, and either way nothing the user already arranged
- * moves underneath them.
- *
- * **Handed what `deleteRule` took, it makes that rule again, whole** (M64 F5,
- * D-628): its id, its place in the order, its hit count and last match, and the
- * rows it had filed naming it again — the Undo of a delete, which is a create
- * of what was there rather than a write of its own.
+ * Add a rule at the end of its origin tier, so learning from corrections never moves what a
+ * person arranged. Handed what `deleteRule` took, it makes that rule again whole (D-628): id,
+ * place, hit count, last match, and the rows it filed naming it again.
  */
 export function createRule(db: Database, input: NewRule | DeletedRule, now: number): CategoryRule {
   if ('deleted' in input) {
@@ -167,10 +148,7 @@ export function setRuleEnabled(db: Database, id: string, isEnabled: boolean, _no
   updateRow(db, declared(db, 'category_rule'), id, { is_enabled: isEnabled ? 1 : 0 })
 }
 
-/**
- * Removed, not soft-deleted, since M25 U2 (D-266) — through the engine, so a
- * built-in taken away is recorded removed and no later build brings it back.
- */
+/** Removed (D-266), through the engine, so a built-in taken away is recorded removed and never rebuilt. */
 export function deleteRule(db: Database, id: string, _now: number): DeletedRule {
   return inTransaction(db, () => {
     const formats = allDeclared(db)
@@ -189,10 +167,8 @@ export interface DeletedRule {
 }
 
 /**
- * **A rule's name is one rule's** since M25 U2 — it is what a text document and
- * a seed name the row by. A name another rule has is told apart with a number,
- * because a rule is named by its pattern by default and two rules on one
- * pattern of different kinds is ordinary.
+ * A rule's name is one rule's — text documents and seeds name the row by it. A taken name gets
+ * a number: a rule is named by its pattern, and two kinds on one pattern is ordinary.
  */
 function distinctName(db: Database, name: string, except: string | undefined): string {
   const taken = new Set(

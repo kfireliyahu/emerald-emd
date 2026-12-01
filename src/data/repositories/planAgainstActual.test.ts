@@ -1,7 +1,4 @@
-/**
- * M28 F8 (D-322): the July/September report, reproduced on a synthetic
- * document with a plan and fixed expenses spanning July to September.
- */
+/** A plan against what happened (D-322), on a synthetic document with fixed expenses from July to September. */
 import { describe, expect, it } from 'vitest'
 import type { Database } from 'sql.js'
 

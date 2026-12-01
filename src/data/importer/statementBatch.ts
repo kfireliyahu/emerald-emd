@@ -25,27 +25,12 @@ import { computeHeaderSignature, matchSavedMapping } from './signature.ts'
 import { stageImport } from './stage.ts'
 
 /**
- * **Statements read in a batch, and written with one Write**.
- *
- * From a review of the screen that followed every statement: *"the screen after
- * adding a sheet of accept all new is redundant and adds too much friction."*
- * It was, given what the screen was for. A row already in the document is
- * recognised by its natural key and can never be imported, accepted or not; so
- * the review's only real jobs were its two checks — the total the file prints
- * for itself, and a bank file's running balance — and a row that failed to read.
- *
- * So a sheet here is **read and judged, nothing written**. One whose checks
- * agree is ticked; one whose checks disagree is the only kind that asks for a
- * look, and what it is shown is the gap and the rows that cause it. A row that
- * failed is fixed by typing what its cell says — a **correction to the cell**,
- * not to the transaction, so the mapping parses it the way it parses every other
- * row and there is no second spelling of what a row means. Write stages each
- * ticked sheet, accepts what is new and commits it, in one go: the same three
- * steps `import_statement` has always taken in a conversation (D-100), which is
- * what keeps the screen and the tool one capability (D-227).
- *
- * **Nothing here writes until `writeSheets`.** The account a sheet goes to is a
- * request until then, because resolving one can create it.
+ * Statements read in a batch and written with one Write. A sheet is read and judged, nothing
+ * written: a row already in the document is known by its natural key, so only the checks — the
+ * printed total and a bank file's running balance — and failed rows ask for a look. A failed
+ * row is fixed by correcting the cell, so the mapping parses it like any other. Write stages,
+ * accepts what is new and commits, as `import_statement` does (D-100, D-227). The account is a
+ * request until `writeSheets`, since resolving one can create it.
  */
 
 /** Which account a sheet goes to, as `resolveAccountForImport` takes it. */
@@ -55,9 +40,8 @@ interface AccountRequest {
   readonly fallbackName: string
   readonly kind: AccountKind
   /**
-   * A person said these rows belong where the request points although another
-   * account already holds some of them — *Keep apart* (M28 F11). Absent, an
-   * overlap with another account stops the sheet and asks.
+   * A person said these rows go where the request points though another account holds some —
+   * *Keep apart*. Absent, such an overlap stops the sheet and asks.
    */
   readonly separate?: boolean | undefined
 }
@@ -86,25 +70,18 @@ export interface StatementSheet {
 }
 
 /**
- * What reading a workbook came to: sheets a stored reader knows, or a new layout.
- * `rest` is every other sheet of it that holds transactions in a layout no
- * reader knows yet — never dropped, because a second card is often a second
- * sheet (D-578).
+ * What reading a workbook came to: sheets a stored reader knows, or a new layout. `rest` is
+ * every other sheet holding transactions in an unknown layout — kept, as a second card is often
+ * a second sheet (D-578).
  */
 type WorkbookRead =
   | { readonly kind: 'sheets'; readonly sheets: readonly StatementSheet[]; readonly rest: readonly SheetTable[] }
   | { readonly kind: 'new-layout' }
 
 /**
- * Every sheet a saved mapping fits **exactly**, read with it.
- *
- * A close match is a new layout here — columns moved is a real question about
- * the file, and the mapper is where it is asked, with the moved columns marked.
- * A sheet nothing fits while another sheet of the same file is read waits in
- * `rest` when it holds transactions (D-578) — a second card is often a
- * second sheet — and is left alone when it does not: a summary sheet beside the
- * transactions is common and is not data. Each sheet read is cut into its
- * cards (`sheetsFrom`).
+ * Every sheet a saved mapping fits exactly, read with it; a close match is a new layout, asked
+ * in the mapper. An unfitted sheet waits in `rest` if it holds transactions (D-578), and a
+ * summary sheet is left alone. Each sheet is cut into its cards (`sheetsFrom`).
  */
 export function readStatementWorkbook(
   db: Database,
@@ -167,13 +144,9 @@ export function sameLayoutSheets(
 }
 
 /**
- * **Every card a sheet holds, each a sheet of its own** — D-578.
- *
- * Cut at a repeated header or a card line (`statementSections`), and a section
- * whose mapped card column holds more than one card cut again by it. Each card
- * names its own account by its last four digits — a mapped column wins, then
- * the number the section states — found or made on Write, one account per
- * card. A sheet holding one card comes back as `sheetFrom` makes it.
+ * Every card a sheet holds, each a sheet of its own (D-578): cut at a repeated header or card
+ * line (`statementSections`), then by a mapped card column holding several. Each card's account
+ * is its last four digits — a mapped column, then the stated number — found or made on Write.
  */
 export function sheetsFrom(input: Parameters<typeof sheetFrom>[0]): readonly StatementSheet[] {
   const sections = statementSections(input.table, input.mapping)
@@ -241,10 +214,7 @@ export function cardsSentence(cards: readonly CardCount[]): string | undefined {
   )
 }
 
-/**
- * A sheet, from a mapping — what the batch reads with a stored one and what the
- * mapper hands back when a person has just drawn one (`kind` is theirs then).
- */
+/** A sheet from a mapping — a stored one, or one a person just drew (`kind` is theirs then). */
 export function sheetFrom(input: {
   readonly id: string
   readonly fileName: string
@@ -314,11 +284,8 @@ export function guessKind(rows: readonly ParsedRow[]): AccountKind {
 }
 
 /**
- * What to call the account these rows belong to, when there is no account yet.
- *
- * The last-4 is the identity `findOrCreateAccount` matches on, so a name is
- * only needed when the file states no card number anywhere — and then it is the
- * *mapping's* name, which is stable across months where a file name is not.
+ * The account name when there is none yet. The last-4 is the identity, so a name matters only
+ * when no card number is stated — then the mapping's name, stable where a file name is not.
  */
 export function accountNameFor(last4: string | undefined, mappingName: string, fileName: string): string {
   if (last4 !== undefined) return `Card ${last4}`
@@ -327,10 +294,8 @@ export function accountNameFor(last4: string | undefined, mappingName: string, f
 }
 
 /**
- * **The name in the document's language** (D-589): `Card 1234` in a
- * ledger made in English, `כרטיס 1234` in one made in Hebrew (D-587's
- * `ledgerLanguageOf`). Only the name the app made changes — a mapping's name or
- * a file's is the person's word and stays as it was.
+ * The name in the document's language (D-589): `Card 1234`, or `כרטיס 1234` in a Hebrew
+ * ledger (`ledgerLanguageOf`). Only a name the app made; a person's word stays.
  */
 export function accountNameIn(db: Database, name: string, last4: string | undefined): string {
   if (last4 === undefined || name !== `Card ${last4}` || ledgerLanguageOf(db) !== 'he') return name
@@ -399,17 +364,13 @@ export function correct(sheet: StatementSheet, rowIndex: number, column: number,
 // --- The verdict -----------------------------------------------------------
 
 /**
- * What a sheet came to, before anything is written.
+ * What a sheet came to, before anything is written:
  *
- * - `ok` — its checks agree, or it prints nothing to check against: ticked.
- * - `same` — every row is already in the document: nothing to write.
- * - `elsewhere` — rows of it are already in **another** account: the
- *   same bank read by a second reader, about to become a second account. It
- *   waits for *Into that account* or *Keep apart*, and is never written quietly.
- * - `gap` — the printed total or the running balance disagrees with the rows,
- *   or nothing in it read at all: it waits for a look and is left out until then.
- *
- * Only `gap` asks anything, which is the whole of that ask.
+ * - `ok` — its checks agree, or it prints none: ticked.
+ * - `same` — every row is already here.
+ * - `elsewhere` — rows are already in another account (a second reader of one bank); waits for
+ *   *Into that account* or *Keep apart*, never written quietly.
+ * - `gap` — a printed total or running balance disagrees, or nothing read; left out until seen.
  */
 export interface SheetVerdict {
   readonly state: 'ok' | 'same' | 'gap' | 'elsewhere'
@@ -428,25 +389,16 @@ export interface SheetVerdict {
   readonly accountId: string | undefined
   /** That account's name, or the name a new one would get. */
   readonly accountName: string
-  /**
-   * The file earlier in the batch that makes the new account this sheet goes to
-   * as well — one account, made once, by whichever is written first.
-   */
+  /** The earlier file whose new account this sheet also goes to — one account, made once. */
   readonly madeBy: string | undefined
   /** The other account holding most of its rows, when one holds enough to say so. */
   readonly elsewhere: Elsewhere | undefined
 }
 
 /**
- * **Where the batch has sent rows so far**.
- *
- * Four exports were added at once, and the accounts the first two were
- * about to make were nowhere for the next two: not in the mapper's *Into*, and
- * not something their rows could be found in, because both looked only at what
- * the document already held. Two passes, where one should do. So every sheet
- * the batch is going to write leaves its rows here, under the account they go
- * to — a real one by its id, or the one its request will make — and every sheet
- * after it is judged against this as well as the document.
+ * Where the batch has sent rows so far, by account — a real one by id, or the one a request
+ * will make — so each later sheet is judged against it as well as the document, and two
+ * exports of one new account find each other.
  */
 interface PendingAccount {
   /** The account's id, or `new:` and what `findOrCreateAccount` will match it by. */
@@ -493,18 +445,16 @@ interface Placement {
 }
 
 /**
- * What `resolveAccountForImport` will match a request by when it makes an
- * account: the last-4 when there is one, the name otherwise — so two requests
- * with one key are one account, made by whichever is written first.
+ * What `resolveAccountForImport` matches a new account by: the last-4, else the name — so two
+ * requests with one key make one account.
  */
 function newAccountKey(request: { readonly last4: string | undefined; readonly fallbackName: string }): string {
   return request.last4 === undefined ? `new:@${request.fallbackName}` : `new:#${request.last4}`
 }
 
 /**
- * Where a sheet's rows land, judged against the document **and** the batch so
- * far: the rows already there are duplicates, and the account most of the rest
- * are already in, here or on their way, is where they may belong instead.
+ * Where a sheet's rows land, judged against the document and the batch so far: rows already
+ * there are duplicates, and the account most of the rest are in is where they may belong.
  */
 export function placeRows(
   db: Database,
@@ -614,11 +564,9 @@ function judged(
 }
 
 /**
- * **A batch judged in its order, each sheet against the ones before it** —
- * `writes` is a person's say on a sheet given its verdict (ticked,
- * forced); only a sheet that will be written sends rows anywhere. What comes
- * back is every verdict and where the batch sends rows — which is also what
- * the mapper offers a file still on its way in.
+ * A batch judged in order, each sheet against those before it. `writes` is a person's say on a
+ * sheet (ticked, forced); only a sheet to be written sends rows. Returns every verdict and where
+ * rows go — also what the mapper offers a file still coming in.
  */
 export function judgeBatch(
   db: Database,
@@ -658,9 +606,8 @@ function sendRows(pending: readonly PendingAccount[], placement: Placement, shee
 }
 
 /**
- * The other account a sheet's rows are already in, when enough are to mean it:
- * two rows, or every row of a file that has fewer. One coincidence — the same
- * coffee, the same day, on two cards — is not an account.
+ * The other account a sheet's rows are already in, when enough are: two rows, or all of a
+ * shorter file. One shared coffee on two cards is a coincidence.
  */
 export function overlapElsewhere(
   db: Database,
@@ -673,9 +620,8 @@ export function overlapElsewhere(
 }
 
 /**
- * The sheet sent to the account that already holds its rows — *Into Everyday Bank*.
- * An account the batch is about to make is joined by taking its request, so
- * both resolve to the one account whichever is written first.
+ * Send the sheet to the account already holding its rows (*Into Everyday Bank*). An account the
+ * batch is about to make is joined by taking its request.
  */
 export function pointAt(
   sheet: StatementSheet,
@@ -703,16 +649,9 @@ interface WrittenSheet {
 }
 
 /**
- * Write the sheets: each staged, its new rows accepted, and committed — the
- * pipeline `import_statement` runs (D-100), so rules categorise on commit and a
- * row already here is left out on its own.
- *
- * `force` is a sheet somebody chose to write although its running balance
- * disagrees — *Write anyway* on the screen that showed them the gap. A printed
- * total that disagrees never blocked a commit; the balance did, and forcing it
- * is that same override, said where the gap was shown.
- *
- * The caller wraps this in one `mutate`, so it is one write of the document.
+ * Write the sheets — staged, new rows accepted, committed, as `import_statement` does (D-100),
+ * so rules categorise on commit. `force` is *Write anyway* on a sheet whose running balance
+ * disagrees; a printed total never blocked a commit. The caller wraps this in one `mutate`.
  */
 export function writeSheets(
   db: Database,

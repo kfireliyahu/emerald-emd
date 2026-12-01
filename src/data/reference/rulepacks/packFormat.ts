@@ -1,26 +1,8 @@
 /**
- * The rule-pack format — what a shipped set of built-in rules looks like on
- * disk, and the one function that turns it into rules the engine can read.
- *
- * **Built-ins are not rows in the user's document.** They are data shipped with
- * the build, merged into the rule set where rules are read (D-046). Seeding them
- * as `category_rule` rows the way migration 006 seeds institutions would mean a
- * new migration every release — migrations are immutable after release (D-020),
- * so a document created last month could never be reached by a pack written this
- * month. What the document holds instead is only the user's *opinions* about
- * them: which they switched off, and which they forked.
- *
- * The packs themselves are JSON, and that is a deliberate trade. JSON has no
- * types and no comments, in a codebase that leans on both; what it buys is that
- * a hundred merchant patterns are data rather than a hundred lines of TypeScript
- * in every diff, and that adding a market is adding a file. The types and the
- * comments come back here, in the decoder — and the safety comes from
- * `validateRule`, the same and only opinion about what a rule is that the
- * editor asks. A pack with a bad kind or an uncompilable regex fails a test,
- * not an import.
- *
- * Data-layer work, not domain: `src/domain/` may not know that rules arrive from
- * a file (docs/conventions.md). It imports the domain, never the other way.
+ * The rule-pack format — a shipped set of built-in rules on disk — and its decoder. The packs are
+ * JSON so a hundred merchant patterns are data and a market is a file; types come back here, and
+ * `validateRule` (the editor's own check) makes a bad kind or regex fail a test, not an import.
+ * Data layer: `src/domain/` never learns rules come from a file.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'

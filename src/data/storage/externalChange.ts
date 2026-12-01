@@ -1,18 +1,8 @@
 /**
- * "Has the file changed underneath us?" — the policy half, with no DOM in it.
- *
- * The app holds the document in memory and overwrites the file wholesale on
- * save. Without this check, anything else that writes the same file — a second
- * tab, a sync client, the Claude plugin — is silently undone by the
- * next Save. D-092 answers that with "the app learns to reload rather than
- * clobber", and this is what it compares.
- *
- * A mark is the file's `lastModified` and `size`. Neither is a content hash and
- * this is deliberate: reading the whole file back on every window focus to hash
- * it would make focusing the tab cost as much as opening the document. A
- * changed file that kept both is possible in theory and harmless in practice —
- * the failure mode is the one we already have, and only for a writer that
- * preserves the timestamp to the millisecond and the size to the byte.
+ * Whether the file changed underneath us — the policy, with no DOM. The app overwrites the file
+ * whole on save, so another writer (a second tab, a sync client, the plugin) would be undone;
+ * the app reloads instead (D-092). A mark is `lastModified` and `size`, not a hash, so focusing
+ * the window never costs a full read; a writer keeping both to the byte and millisecond slips by.
  */
 
 import { marksDiffer } from '../../../electron/copies.ts'

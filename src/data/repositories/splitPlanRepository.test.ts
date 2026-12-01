@@ -268,9 +268,8 @@ describe('split buckets', () => {
   it('keeps every target kind, and refuses one that names nothing to point at (D-252)', async () => {
     const db = await createLedgerDatabase()
     expect(() => createSplitBucket(db, { name: 'FREE', targetKind: 'FREE' }, 1)).not.toThrow()
-    // A bucket for a category, a goal or a debt is one of its links since M25
-    // U7, and a fund or an account too since M36 U09 — each a kind of its own,
-    // and the declaration says the kind's link is required.
+    // A bucket for a category, goal, debt, fund or account is one link per kind, and the
+    // declaration says the kind's link is required.
     for (const kind of ['CATEGORY', 'SAVING_GOAL', 'DEBT', 'FUND', 'ACCOUNT'] as const) {
       expect(() => createSplitBucket(db, { name: kind, targetKind: kind }, 1)).toThrow(/required/)
     }

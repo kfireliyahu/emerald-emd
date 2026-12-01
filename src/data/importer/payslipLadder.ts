@@ -1,14 +1,6 @@
 /**
- * F17's ladder for a payslip: which rungs there are lives in
- * `documentLadder.ts`, and this is the twenty lines that say what a payslip is.
- *
- * Three functions and a noun (`LadderShape`): anchor a model's line numbers to
- * the words on those lines, execute a template, and say whether the slip's own
- * arithmetic vouches for the result. Nothing about rungs, and nothing in the
- * ladder knows what a deduction is.
- *
- * The types are re-exported under their old names because a payslip is what the
- * app had first and every call site already spells them that way.
+ * The reading ladder for a payslip — the `LadderShape` (anchor, execute, verify by the slip's
+ * own arithmetic); the rungs are `documentLadder.ts`'s. Types keep their older payslip names.
  */
 
 import type { CurrencyCode } from '@/core/money.ts'

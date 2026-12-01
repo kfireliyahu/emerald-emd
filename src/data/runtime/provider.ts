@@ -1,26 +1,8 @@
 /**
- * The chosen provider: where it is kept, and how the page asks what is
- * installed.
- *
- * Two halves, and the interesting one is where the choice lives.
- *
- * **It is not in the document, and that is a decision rather than an
- * oversight.** A `.emd` is a file you own and carry — to another machine, to
- * a backup, to a laptop that has no Ollama on it and never will. A provider is a
- * fact about *this machine's* installed software, so a document carrying one
- * would arrive somewhere it is meaningless, and the app would either fail
- * quietly or go looking on a port that belongs to something else. D-115 is the
- * standing warning here: the shell could store state anywhere now, and the
- * mistake it exists to prevent is making the app stateful because it finally
- * could. This is the other side of the same rule — machine state belongs to the
- * machine, not to the file.
- *
- * So it is `localStorage`, beside the theme and the sidebar (D-130): a
- * preference this copy of the app remembers, that no document ever sees.
- *
- * The other half is the bridge call, which is one line, because the socket and
- * the loopback guard are in the main process where a page cannot reach them
- * (D-134).
+ * The chosen model provider: where it is kept, and how the page asks what is installed. Not in
+ * the document — a `.emd` travels to machines without that software, and a provider is a fact
+ * about this machine (D-115). So `localStorage`, beside the theme (D-130). The bridge call is
+ * one line: the socket and loopback guard live in the main process (D-134).
  */
 
 import type { Provider, RuntimeProbe } from '../../../electron/bridge.ts'

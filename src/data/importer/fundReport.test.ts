@@ -1,16 +1,6 @@
 /**
- * Reading a fund report, against two quarters of one format.
- *
- * The two fixtures are the argument, exactly as the payslip pair is:
- * `fund-report-2026q2.txt` is Q1's format with **a line inserted** — a notice
- * about the investment track — which shifts every figure below it by one. A
- * template that remembered line numbers reads the wrong row off every field on
- * that report; one anchored to labels does not notice.
- *
- * What is tested here that the payslip's tests cannot be: the **third proof
- * state**. A report that prints enough is checked, a report that prints a period
- * that does not add up fails, and a report that prints only a balance is
- * `unchecked` — which is neither of the other two and is the ordinary case.
+ * A fund report across two quarters: `fund-report-2026q2.txt` inserts a line that shifts every
+ * figure, and the third proof state — a report printing only a balance is `unchecked`.
  */
 
 import { readFileSync } from 'node:fs'
@@ -162,7 +152,7 @@ describe('the ladder', () => {
     expect(formatMoney(outcome.reading.closingBalance!)).toBe('₪448,343.28')
     expect(formatMoney(outcome.reading.fees!)).toBe('₪238.10')
     expect(outcome.reading.proof).toBe('proved')
-    // M11's done-when condition, for the second of the two document kinds.
+    // A second document kind read with no model.
     expect(derive).not.toHaveBeenCalled()
   })
 
@@ -375,8 +365,8 @@ describe('a report shaped like a real one', () => {
   })
 
   it('takes the first column of an unlabelled line, not the whole of it', () => {
-    // A deposit table's row is `אקמי  04/01/2026  11/2025  17,500 …`, and the
-    // first real report had the model point at one where an employer belonged.
+    // A deposit table's row is `אקמי  04/01/2026  11/2025  17,500 …`: a model once pointed at one
+    // where an employer belonged.
     expect(valueOnLine('אקמי                04/01/2026   11/2025   17,500   1,050   בפועל')).toBe(
       'אקמי',
     )
@@ -539,14 +529,8 @@ describe('correcting what nothing checks', () => {
 })
 
 /**
- * The confirm surface's half of D-205, for the document F17 calls the weakest
- * verifier of the three: a report that printed nothing to check used to leave a
- * person nothing to do but read the same page through the same template again.
- */
-/**
- * One figure typed over or cleared, exactly the way the confirm surface commits
- * one: **a blank field is the key absent**, which is what keeps "the report
- * printed nothing there" apart from "the figure is nothing".
+ * One figure typed over or cleared, as the confirm surface commits it (D-205): a blank field is
+ * the key absent — "printed nothing" apart from "the figure is nothing".
  */
 function typed(
   reading: FundReportReading,

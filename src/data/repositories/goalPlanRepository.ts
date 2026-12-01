@@ -147,8 +147,7 @@ export function goalsPlan(
 
 /**
  * Plan's *Everything else*: what no bucket was given, plus what a *what's left* bucket of nothing
- * takes. A plan that ends in such a bucket gives every agora a job, and before F10 the
- * Goals page read that as nothing left, whatever the bucket held.
+ * takes — such a bucket gives every agora a job, and must not read as nothing left.
  */
 function everythingElse(plan: { readonly result: { readonly balance: Money; readonly allocations: readonly ComputedAllocation[] } }): number {
   return (
@@ -269,7 +268,7 @@ export function suggestGoalSplit(db: Database, asOf: LocalDate, currency: Curren
   const remainder = read.plan.result.allocations
     .filter((entry) => entry.allocation.mode === 'REMAINDER')
     .reduce((running, entry) => running + entry.amount.minor, 0)
-  // `left` already holds a what's-left bucket of nothing (F10), so that part is not counted twice.
+  // `left` already holds a what's-left bucket of nothing, so that part is not counted twice.
   const freeRemainder = everythingElse(read.plan) - read.plan.result.balance.minor
   const pool = money(Math.max(0, read.monthly.minor + read.left.minor + remainder - freeRemainder), currency)
   return suggestSplit(

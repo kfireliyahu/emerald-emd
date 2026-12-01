@@ -18,26 +18,13 @@ import { findHolding } from './holdingRepository.ts'
 import { listHoldingReadings } from './holdingReadingRepository.ts'
 
 /**
- * **A goal is fed by one source, and only one** (D-324, D-357).
+ * A goal is fed by one source only (D-324, D-357): a Money moved category (a transaction filed
+ * under it is a `FROM_TRANSACTION` deposit), or the rows naming its default holding — a buy or
+ * sale inside an account with holdings; the transfer bringing the cash there feeds nothing. One
+ * goal per category or holding, so a row feeds one goal at most (D-355).
  *
- * - **A Money moved category**: a transaction filed under it is a
- *   `FROM_TRANSACTION` deposit — the bank's side of money that left for the goal.
- * - **Its holding's own rows**: every row that names the goal's default holding
- *   — a buy or a sale inside an account with holdings — is one.
- *   The transfer that brought the cash to that account feeds nothing: it is the
- *   same money, and the buys are where it became the goal's.
- *
- * **Never both, and one goal per category or holding**, so a row is a deposit
- * into one goal at most: a category feed reads no held row (D-355), and a
- * holding feed reads nothing else.
- *
- * **Filing is the only step, and nothing is stored** (D-381). What a
- * feed brings — a row filed under the category, a buy, a transfer, a payslip's
- * line, a reading's growth — is worked out on read by `fedDeposits`, and
- * `listDeposits` hands it out beside what a person typed. A row re-filed
- * elsewhere takes its deposit with it because there is nothing to take: until
- * M36 a sync after every write kept stored copies in step, and every place that
- * wrote without it was a balance that lagged.
+ * Nothing is stored (D-381): `fedDeposits` works out on read what each feed brings, and
+ * `listDeposits` hands it out beside what a person typed — so a re-filed row takes its deposit.
  */
 
 export class NotMoneyMovedCategoryError extends Error {
@@ -356,11 +343,10 @@ function claimedByTransfers(db: Database, rowIds: readonly string[]): ReadonlySe
 const FED_PREFIX = 'fed:'
 
 /**
- * **The deposits a build before M36 U05 stored for a feed, removed** (D-381):
- * the rows the goal-feed and payroll syncs kept, which `fedDeposits`
- * works out on read now and which would otherwise count twice. Nothing a person
- * typed is touched — a growth row typed by hand has no reading's key. Run on
- * every open (`bringUpToDate`); a document that has none changes nothing.
+ * Remove the deposits older builds stored for a feed (D-381) — `fedDeposits` works them out on
+ * read, so kept they count twice. Typed deposits are untouched (a typed growth row has no
+ * reading's key). Runs on every open (`bringUpToDate`), because a document an older build wrote
+ * may still hold them; one with none changes nothing.
  */
 export function dropStoredFeeds(db: Database): number {
   const ids = query(
@@ -374,20 +360,16 @@ export function dropStoredFeeds(db: Database): number {
 }
 
 /**
- * **Every deposit a feed brings, worked out on read** (D-381) — what
- * what the goal-feed and payroll syncs stored after every write until then:
+ * Every deposit a feed brings, worked out on read (D-381):
  *
- * - **a goal's one feed** — the rows filed under its category, the rows naming
- *   its holding, the confirmed transfers into its account — one `FROM_TRANSACTION`
- *   each, keyed by the transaction;
- * - **a payslip's saving lines** linked to a goal, one `FROM_PAYCHECK_DEDUCTION`
- *   per slip and goal (D-075);
- * - **a reading's growth** for a goal fed by its holding: the reading less what
- *   went in by its day, one `GROWTH` per reading (D-358), so the goal's balance
- *   comes to its latest reading and what went in after it.
+ * - a goal's feed — rows filed under its category, rows naming its holding, confirmed transfers
+ *   into its account — one `FROM_TRANSACTION` each, keyed by the transaction;
+ * - a payslip's saving lines linked to a goal, one `FROM_PAYCHECK_DEDUCTION` per slip and goal
+ *   (D-075);
+ * - a reading's growth for a holding-fed goal: the reading less what went in by its day, one
+ *   `GROWTH` per reading (D-358).
  *
- * A goal with no default holding takes none: the money has to sit somewhere.
- * Four cheap queries when nothing feeds, which is nearly always.
+ * A goal with no default holding takes none. Four cheap queries when nothing feeds.
  */
 export function fedDeposits(db: Database): readonly SavingDeposit[] {
   const categories = goalDepositCategories(db)

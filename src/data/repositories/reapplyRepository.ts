@@ -1,19 +1,8 @@
 /**
- * Re-apply: gathering the rows the rules may touch, committing what the plan
- * says, and putting it back (F03, "Re-apply"; migration `011`).
- *
- * The decision of *what* would change is `@/domain/reapply.ts`, which is pure.
- * This file is the three things that cannot be: reading the candidates,
- * writing the result in one transaction, and remembering enough to undo it.
- *
- * **Undo exists here and nowhere else in the app.** That is deliberate. A bulk
- * operation over four years of history is the one action a user cannot inspect
- * before agreeing to it and cannot repair by hand afterwards, so it is the one
- * that has to be reversible. Everything else in the app changes one row that is
- * on screen at the time.
- *
- * A run and what it changed are rows of the pack's `reapply_run` and
- * `reapply_change` since M25 U3 (D-275).
+ * Re-apply (migration 011): gathering the rows rules may touch, committing what the pure plan
+ * (`@/domain/reapply.ts`) says in one transaction, and undoing it. The one bulk change over
+ * years of history, so it is reversible. Runs and changes are rows of `reapply_run` and
+ * `reapply_change` (D-275).
  */
 
 import type { Database } from 'sql.js'

@@ -1,11 +1,6 @@
 /**
- * A statement keeps the days it covers.
- *
- * Two synthetic exports shaped like real ones: August to October read
- * first, with its period printed above the header and a running balance that
- * does not add up; January to August read after it, overlapping it by three
- * days, which it loses as duplicates. January's balance is then the one shown,
- * and it stands on 6 August — not on 30 July, where its surviving rows end.
+ * A statement keeps the days it covers: of two overlapping exports, the later-read one's balance
+ * stands on its printed period's end (6 August), not where its surviving rows end.
  */
 
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
@@ -97,7 +92,7 @@ describe('the days a statement covers', () => {
       { id: aug, covers_from: '2026-08-03', covers_to: '2026-09-15', printed_from: '2026-08-01', printed_to: '2026-10-01', rows_duplicate: 0 },
       { id: jan, covers_from: '2026-07-02', covers_to: '2026-08-06', printed_from: null, printed_to: null, rows_duplicate: 3 },
     ])
-    // January's own surviving rows end on 30 July — the derivation F24 used.
+    // January's own surviving rows end on 30 July — the row-based derivation.
     expect(query(db, 'SELECT MAX(transaction_date) AS last FROM fmt_transaction WHERE statement = ?', [jan])).toEqual([
       { last: '2026-07-30' },
     ])

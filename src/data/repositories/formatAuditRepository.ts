@@ -30,10 +30,9 @@ export function auditFormat(
 }
 
 /**
- * **What the identities say across every row, through the join** (M34 U4,
- * D-397) — the tally the format's band and the list of formats draw. The
- * within-row tally said `unchecked` for an identity naming a total or a hop,
- * beside a row that failed: a degree's stated average against every course.
+ * What the identities say across every row, through the join (D-397) — the tally the format's
+ * band and the formats list draw, so an identity naming a total or a hop is judged, not
+ * `unchecked`.
  */
 export function joinedTally(
   db: Database,

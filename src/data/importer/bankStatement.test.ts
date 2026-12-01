@@ -1,13 +1,6 @@
 /**
- * A bank statement, end to end: the two-column amount convention, the value
- * date, the running balance, and the card settlement sitting in the middle of
- * it. docs/packs/ledger/f06-bank-statement-import.md.
- *
- * The fixture is synthetic and will stay that way until a real Israeli bank
- * export exists to check it against — the same distinction M1 drew about an
- * installment row and M3 about a payslip. What it is built to is the column
- * layout docs/packs/ledger/f06 names, and the arithmetic in it is real: the running balance
- * chains from ₪10,000 to ₪12,017.55 and the check has to agree.
+ * A bank statement end to end (docs/packs/ledger/f06-bank-statement-import.md): two amount
+ * columns, value date, a running balance chaining ₪10,000 to ₪12,017.55, and a card settlement.
  */
 
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'

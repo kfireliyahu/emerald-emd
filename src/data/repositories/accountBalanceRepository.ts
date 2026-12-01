@@ -30,9 +30,8 @@ export interface AccountBalance {
   /** The balance the latest verified statement ended on. */
   readonly statementBalance: Money | undefined
   /**
-   * The last day the statement that balance came from covers (F26) —
-   * the period it printed, or its own last row, so it is the balance's date and
-   * not the account's.
+   * The last day the statement that balance came from covers — the period it printed, or its own
+   * last row: the balance's date, not the account's.
    */
   readonly balanceTo: LocalDate | undefined
   /**
@@ -135,27 +134,12 @@ interface LatestBalance {
 }
 
 /**
- * The closing balance of the statement that **covers the latest days**, not
- * the one imported last.
- *
- * The order used to be `committed DESC`, which is the order the files were
- * read in. Read an August-to-October statement, then January's, and January's
- * closing balance was the account's — two months stale, under the newest
- * statement's date. A batch commits every file at one instant, too, so inside a
- * batch that order was no order at all.
- *
- * **A statement's last day is the file's, recorded when it was read** (M28
- * F26): the period it printed for itself when that holds, else its last row —
- * every row, the ones another statement already held among them. Its own
- * committed rows (`fmt_transaction.statement`) are only the fallback, for a
- * statement read before the days were kept: January to August read after
- * August to October loses 1-6 August as duplicates, and by its rows ends on
- * 30 July while its closing balance is 6 August's — so the balance was dated
- * a week early and what moved stopped short of it.
- *
- * A statement that owns no rows has no period, and sorts after every one that
- * does — its balance is used only when no dated statement offers one, and then
- * without a date. The import time breaks what is left.
+ * The closing balance of the statement covering the latest days, not the last imported (a batch
+ * commits every file at one instant anyway). A statement's last day is the file's, recorded on
+ * read: its printed period when that holds, else its last row, counting rows another statement
+ * held. Its own committed rows are the fallback for one read before days were kept — a
+ * statement that lost its last week as duplicates would otherwise date its balance early.
+ * A statement owning no rows sorts last and is used undated; import time breaks ties.
  */
 function latestStatementBalance(db: Database, accountId: string): LatestBalance {
   const rows = query(

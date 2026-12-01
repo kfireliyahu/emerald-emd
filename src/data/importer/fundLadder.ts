@@ -1,23 +1,8 @@
 /**
- * F17's ladder for a fund report — the same four questions a payslip answers
- * (`payslipLadder.ts`), asked about a pension, hishtalmut, provident or savings
- * statement.
- *
- * Everything that is a rung lives in `documentLadder.ts`. What is here is what a
- * report *is*: how a model's line numbers become anchors, how a template is
- * executed, and what counts as proof — which for a report is the one thing that
- * genuinely differs, because a report can come back **unchecked** and a payslip
- * cannot (`fundReportTemplate.ts`).
- *
- * **`verifies` accepts `unchecked`, and that is the decision this file makes.**
- * A stored template whose reading could not be checked is still executed and
- * still returned, rather than dropping to the deriving rung. The alternative
- * asks a model to re-derive the same format every quarter, for a report that
- * will be just as uncheckable next time, and ends by storing whichever
- * derivation a person happened to accept — all of it to answer a question the
- * document cannot answer. What the surface must do instead is *say so*, which is
- * where D-138's separation between what was proved and what only a person can
- * check does the work.
+ * The reading ladder for a fund report — what a report is: how a model's line numbers become
+ * anchors, how a template executes, what counts as proof. `verifies` accepts `unchecked`: a
+ * stored template whose reading cannot be checked is still used, rather than re-deriving every
+ * quarter for a report just as uncheckable; the surface says so instead (D-138).
  */
 
 import type { CurrencyCode } from '@/core/money.ts'

@@ -1,35 +1,11 @@
 /**
- * A PDF payslip, as the lines a template is written against.
+ * A PDF payslip as the lines a template is written against. A PDF has glyphs at coordinates,
+ * not lines, and rebuilding lines wrongly is invisible: the arithmetic can still add up.
  *
- * **Why this file has to exist.** A payslip is a PDF. Everything downstream —
- * the template, the anchors, the reconciliation — reads *lines of text*, and a
- * PDF has no lines in it: it has glyphs at coordinates. Reconstructing the one
- * from the other is the whole job here, and getting it wrong is invisible,
- * because the arithmetic afterwards still adds up if the columns happen to land
- * in the right order.
- *
- * **pdf.js does the part that must not be reimplemented.** Embedded CID fonts,
- * ToUnicode CMaps, and the bidi pass that turns a right-to-left run stored in
- * visual order back into logical order — every one of those is a place where a
- * hand-rolled reader silently produces mangled Hebrew. It is loaded **on
- * demand**, so the 1.8 MB of it is a chunk nobody who never opens a PDF ever
- * fetches, and it is served from the app's own origin like everything else
- * (D-124): no CDN, no worker, no request that leaves the machine.
- *
- * **It runs on the main thread on purpose.** `globalThis.pdfjsWorker` is the
- * documented hook for that, and the alternative is a `Worker`, which the
- * shell's CSP declines (`default-src 'none'` with no `worker-src`). Widening
- * that header to save a few milliseconds on a one-page document is the trade
- * D-124 exists to refuse.
- *
- * **When a document lies about its own text**, `pdfFontMap.ts` takes the
- * correction out of the embedded font and this file applies it — see
- * `repairFromFonts` below. What cannot be repaired that way is said out loud
- * rather than shown as if it were words.
- *
- * **What is left to a person.** A scanned slip has no text layer, and this says
- * so in a sentence rather than returning an empty document that reads as a
- * format nothing recognises. OCR is not here and is not pretended at.
+ * pdf.js does the fonts, CMaps and bidi — where a hand-rolled reader mangles Hebrew — loaded
+ * on demand from the app's own origin (D-124), on the main thread: the shell's CSP has no
+ * `worker-src`. A lying document is corrected from its fonts (`repairFromFonts`); a scanned
+ * slip with no text layer is said so in a sentence.
  */
 
 import { glyphChartsFromPdf, type GlyphChart } from './pdfFontMap.ts'
@@ -54,13 +30,9 @@ export interface PdfTextItem {
 }
 
 /**
- * Where one line sits on the page it was read off — PDF user space, in points,
- * from the bottom-left, which is the frame pdf.js's own viewport converts from.
- *
- * **Kept unrotated and unscaled on purpose.** A rotated page and a page drawn at
- * 1.4× are the viewer's problem and pdf.js already solves both
- * (`convertToViewportPoint`); a box stored in viewport pixels would be a
- * measurement of a window that has since been resized.
+ * Where one line sits on its page, in PDF user space: points from the bottom-left. Unrotated
+ * and unscaled — the viewer converts (`convertToViewportPoint`); viewport pixels would measure
+ * a window since resized.
  */
 export interface LineBox {
   /** 1-based, the way pdf.js numbers pages. */
@@ -85,11 +57,8 @@ interface PageSize {
 }
 
 /**
- * Enough to draw the document beside what was read off it (D-168).
- *
- * `lines` is one entry per line of the extract's `text`, in the same order,
- * produced by the same pass that produced the text — so a template's line
- * number indexes straight into it.
+ * Enough to draw the document beside what was read off it (D-168): `lines` is one entry per
+ * line of `text`, from the same pass, so a template's line number indexes straight into it.
  */
 export interface DocumentLayout {
   readonly pages: readonly PageSize[]
@@ -102,36 +71,18 @@ type PdfExtract =
       readonly text: string
       readonly pages: number
       /**
-       * At least one font on the page has no readable encoding, so the words it
-       * sets are not words.
-       *
-       * **The figures usually survive** — digits come through almost any
-       * encoding — which is why this is a note beside a reading rather than a
-       * refusal to produce one. "Usually" rather than "always" since D-146: a
-       * document that states no encoding at all breaks the numbers too, and
-       * that case is `inferredFromGlyphOrder` below rather than this one.
+       * A font on the page has no readable encoding, so its words are not words. The figures
+       * usually survive, so this is a note, not a refusal; a document stating no encoding at
+       * all breaks the figures too, and that is `inferredFromGlyphOrder`.
        */
       readonly unreadableLabels: boolean
       /**
-       * **This document does not say what its text is, and this text was worked
-       * out from the order of its glyphs** (D-146).
-       *
-       * Not a warning about quality — the recovery is pinned and checked — but a
-       * statement about *where the text came from*, which is different in kind
-       * from every other reading this app produces and which the person
-       * confirming a slip is entitled to know. Both reconciliation proofs still
-       * have to pass on top of it.
+       * The document does not say what its text is; this text was worked out from its glyph
+       * order (D-146). Where the text came from, for the person confirming — both
+       * reconciliation proofs still have to pass.
        */
       readonly inferredFromGlyphOrder: boolean
-      /**
-       * Where every line of `text` is on the page it came from (D-168).
-       *
-       * The one thing this reader has always computed and thrown away. A
-       * template anchors a figure to a line number, a confirm surface says so
-       * out loud — *"taken from line 34, beside the line 33 the template
-       * names"* — and until this existed that sentence could only be checked by
-       * opening the same PDF in another window.
-       */
+      /** Where every line of `text` is on its page (D-168), so "taken from line 34" can be shown. */
       readonly layout: DocumentLayout
     }
   /** A scan. Every page rendered and not one glyph in any of them. */
@@ -139,13 +90,8 @@ type PdfExtract =
   | { readonly kind: 'failed'; readonly reason: string }
 
 /**
- * Two runs are on the same line when their baselines are within this much of
- * one font size of each other.
- *
- * Generous, because a line of a payslip is not flat: a Hebrew label and the
- * Latin figure beside it are set in different fonts at different sizes, and a
- * superscript or a smaller column heading shifts a baseline by a point or two
- * without leaving the row.
+ * Two runs share a line when their baselines are within this share of a font size. Generous:
+ * a Hebrew label and its Latin figure are set in different fonts and sizes.
  */
 const SAME_LINE = 0.5
 
@@ -156,57 +102,19 @@ const NO_GAP = 0.2
 const SPACE = 0.3
 
 /**
- * A gap wider than this many font sizes is not a column, it is the edge of a
- * panel — and what is on the other side of it belongs to a different line.
- *
- * **This is the difference between reading a payslip and reading a page.** A
- * real Israeli slip is several tables printed side by side: payments, then
- * deductions, then a box of totals, all at the same heights. Grouping purely by
- * baseline puts a deduction row and an unrelated total on one line, and
- * `readDeductionRow` then takes the total as that row's employer contribution —
- * which is a figure no equation on the slip checks (D-138), so it passes both
- * proofs and is wrong. That is not a hypothetical: it is what the first real
- * payslip did, with the deductions total landing in the pension row.
- *
- * **Width alone will not do it**, and that is the part that took a real
- * document to learn. A table with a basis column has an empty cell wherever a
- * row has no basis, and an empty cell is a gap as wide as a panel's. What tells
- * them apart is what comes *after* the gap: across a panel boundary the next
- * thing is the next panel's **label**, and inside a table it is the row's next
- * **figure**. So a gap splits only when it is both wide and followed by a word.
- *
- * Eight, measured rather than picked: on a real slip 85% of the gaps between
- * runs are under 8.3 font sizes, and the ones that cross a panel run from 13 to
- * 55. The cost of being wrong is asymmetric — splitting one table in two leaves
- * both halves readable, where merging two panels invents a figure.
- *
- * A page-wide gutter would be the principled version of this and does not work:
- * a real payslip's text covers every column of the page at some height, so
- * there is no vertical strip that is empty all the way down.
+ * A gap of more font sizes than this, followed by a word, is a panel edge — a payslip prints
+ * payments, deductions and totals side by side at the same heights, and merging them handed a
+ * deductions total to the pension row, which no proof checks (D-138). A gap followed by a
+ * figure is an empty cell, not an edge. Measured on a real slip: 85% of gaps are under 8.3,
+ * panel gaps run 13–55. Splitting a table is harmless; merging panels invents a figure.
  */
 const PANEL_GAP = 8
 
 /**
- * Whether any font here sets text that is not text.
- *
- * **A subsetted font with no `ToUnicode` map has shapes and no statement of
- * what they say.** The producer assigns its own codes to its own glyphs, a
- * reader decodes those codes through whatever encoding it can guess at, and
- * Hebrew comes out as a run of mathematical operators and Latin-1 punctuation.
- * There is nothing to recover: the mapping is private to that file, and the
- * only thing that knows it is the glyph outlines themselves.
- *
- * Judged **per font**, because a real payslip has several and only some are
- * broken — the one measured had its headings in Arial, which read perfectly,
- * and its table in a subset of Miriam, which did not.
- *
- * **Judged per run rather than per character**, which is the correction a real
- * document forced. The first version counted characters across a whole font and
- * required more symbols than digits — and on the measured slip the broken font
- * set the *figures* as well as the words, 353 digits against 93 symbols, so the
- * one font that was unreadable was the one that got a clean bill. A run is a
- * word or it is a number; asking of each run separately is asking the question
- * that was meant.
+ * Whether any font here sets text that is not text: a subset font with no `ToUnicode` map,
+ * whose Hebrew decodes as maths operators and Latin-1 punctuation. Judged per font (only some
+ * are broken) and per run, not per character: on a real slip the broken font also set the
+ * figures, 353 digits against 93 symbols, and a per-font count passed it.
  */
 export function unreadableLabels(items: readonly PdfTextItem[]): boolean {
   const garbled = new Map<string, number>()
@@ -224,11 +132,8 @@ export function unreadableLabels(items: readonly PdfTextItem[]): boolean {
 }
 
 /**
- * A run that is not a word and not a number.
- *
- * Two symbol-block characters at minimum, outnumbering everything legible in
- * the run: `ª»«¬ª` qualifies, `€` alone does not, and neither does `30,900.00`
- * or the em dash a deductions table prints where an amount does not apply.
+ * A run that is not a word and not a number: at least two symbol-block characters,
+ * outnumbering everything legible. `ª»«¬ª` qualifies; `€`, `30,900.00` and an em dash do not.
  */
 function isGarbled(text: string): boolean {
   let legible = 0
@@ -244,27 +149,15 @@ function isGarbled(text: string): boolean {
 }
 
 /**
- * Latin-1 supplement, IPA, general punctuation, arrows and maths — where a
- * misread encoding lands. Some of these are letters in their own right (µ, ø,
- * æ), which is why the census above tests this *before* it tests for a letter.
+ * Latin-1 supplement, IPA, general punctuation, arrows and maths — where a misread encoding
+ * lands. Some are letters (µ, ø, æ), so this is tested before a letter is.
  */
 const SYMBOL_BLOCK = /[\u00a0-\u02ff\u2000-\u23ff]/
 
 /**
- * The lines of a page, **with the box each one was read off**.
- *
- * The text every reader downstream sees is made **out of** these rather than
- * kept beside them, and that is the whole point of the shape. A template
- * anchors a figure to a line *number*; a confirm surface drawing a highlight
- * from a second array kept in step with the text would point at the wrong row
- * the first time the two disagreed, which is worse than drawing nothing.
- * There is no second array — `linesFromItems` is this function with the boxes
- * dropped, so a line and its box cannot drift apart without the text changing
- * with them (D-168).
- *
- * **A page with nothing on it still contributes one line**, because joining the
- * pages has always given it one and the numbering downstream is the numbering
- * of that string.
+ * The lines of a page with the box each was read off (D-168). The text is made out of these —
+ * `linesFromItems` is this with the boxes dropped — so a line and its box cannot drift apart.
+ * An empty page still contributes one line: the numbering downstream counts it.
  */
 export function placeLines(items: readonly PdfTextItem[], page: number): readonly PlacedLine[] {
   const real = items.filter((item) => item.text.trim() !== '')
@@ -272,9 +165,7 @@ export function placeLines(items: readonly PdfTextItem[], page: number): readonl
 
   const rightToLeft = isRightToLeft(real)
 
-  // Top of the page first. A PDF's y grows upward, so descending y is reading
-  // order — and it is the only ordering that survives a producer emitting a
-  // page's runs in whatever sequence its layout engine finished them in.
+  // Top of the page first: a PDF's y grows upward, and producers emit runs in any order.
   const sorted = [...real].sort((a, b) => b.y - a.y)
 
   const lines: PdfTextItem[][] = []
@@ -310,15 +201,9 @@ export function linesFromItems(items: readonly PdfTextItem[]): string {
 }
 
 /**
- * How far above and below its baseline a line is drawn, as a share of the
- * largest font on it.
- *
- * Approximate on purpose. The true ascent and descent are properties of a font
- * file, and reading them would mean carrying font metrics through a path that
- * exists to draw a rectangle a person looks at. Slightly generous is the right
- * direction to be wrong in: a highlight a shade taller than its row still says
- * *this row*, and one a shade short clips a Hebrew descender and reads as a
- * misregistration — which is exactly the doubt this is here to remove.
+ * How far above and below its baseline a line is drawn, as a share of its largest font —
+ * approximate, rather than reading font metrics. Generous on purpose: a short box clips a
+ * Hebrew descender and looks misregistered.
  */
 const ASCENT = 0.9
 const DESCENT = 0.25
@@ -343,12 +228,8 @@ function boxOf(items: readonly PdfTextItem[], page: number): LineBox | undefined
 }
 
 /**
- * Which way this page reads, decided on the runs that carry letters.
- *
- * Digits, punctuation and currency signs are direction-neutral and pdf.js calls
- * them `ltr`; a Hebrew payslip is more than half of them by item count, so
- * counting everything would call an Israeli slip an English document. What
- * decides it is the words.
+ * Which way the page reads, decided on runs that carry letters: pdf.js calls digits and
+ * punctuation `ltr`, and they are most of a Hebrew payslip's runs.
  */
 function isRightToLeft(items: readonly PdfTextItem[]): boolean {
   const words = items.filter((item) => /\p{L}/u.test(item.text))
@@ -357,21 +238,11 @@ function isRightToLeft(items: readonly PdfTextItem[]): boolean {
 }
 
 /**
- * One line's runs, in reading order, with the gaps between them as spaces —
- * and split wherever a gap is too wide to be a column.
- *
- * **Reading order is by descending x on a right-to-left page**, which is the
- * measurement that matters here: a Hebrew slip's label sits at the right margin
- * and its columns march leftwards, so descending x reproduces exactly the
- * logical string a `.txt` version of the same slip would have. Ascending x
- * would hand every deduction row to `readDeductionRow` backwards — and the
- * employer column would land where the employee column belongs, which
- * reconciles and is wrong (D-138).
- *
- * The gaps are kept **proportional** rather than collapsed to one space,
- * because two things downstream read them: the label is everything before the
- * first run of two spaces, and a column that prints nothing at all is a gap
- * where a figure would be.
+ * One line's runs in reading order, the gaps as spaces, split where a gap is a panel edge.
+ * Descending x on a right-to-left page gives the logical string a `.txt` of the slip has;
+ * ascending x would swap the employer and employee columns, which still reconciles (D-138).
+ * Gaps stay proportional: the label ends at the first double space, and an empty column is a
+ * gap where a figure would be.
  */
 function joinLine(
   items: readonly PdfTextItem[],
@@ -392,10 +263,7 @@ function joinLine(
       const gap = rightToLeft ? edge - (item.x + item.width) : item.x - edge
 
       if (gap > size * PANEL_GAP && startsWithWord(item.text)) {
-        // A different panel of the page. It keeps its place in reading order —
-        // rightmost first on a right-to-left page — and becomes its own line,
-        // with its own box: two panels at one height are two rows on the page
-        // and highlighting the pair of them would frame half the width of it.
+        // Another panel: its own line and box, keeping its place in reading order.
         pieces.push({ text: line.trimEnd(), items: members })
         line = ''
         members = []
@@ -418,20 +286,9 @@ function startsWithWord(text: string): boolean {
 }
 
 /**
- * Read a PDF into the text a template is executed against.
- *
- * Never throws for anything the document did: a PDF that is encrypted, damaged,
- * or a photograph of a slip is a sentence the surface has to be able to say.
- */
-/**
- * What a read is doing right now, for a surface that has to say so (D-171).
- *
- * **The stages are the expensive ones, not every step.** Loading the reader is
- * 1.7 MB fetched on demand (D-141); a page's text is milliseconds; the font
- * repair is a second read of the file; and the OCR pass is *four seconds a
- * page* with nothing on screen (D-147). A progress report that named the cheap
- * steps too would flicker through them and make the one that matters look like
- * one of a crowd.
+ * What a read is doing now, for a surface to say (D-171). Only the expensive stages: loading
+ * the reader (1.7 MB, D-141), the font repair (a second read of the file), and OCR at about
+ * four seconds a page (D-147).
  */
 export type ReadStage =
   | { readonly kind: 'loading' }
@@ -439,6 +296,10 @@ export type ReadStage =
   | { readonly kind: 'recovering'; readonly page: number }
   | { readonly kind: 'ocr'; readonly page: number }
 
+/**
+ * Read a PDF into the text a template runs against. Never throws for anything the document
+ * did: encrypted, damaged or a photograph is a sentence the surface says.
+ */
 export async function extractPdfText(
   bytes: Uint8Array,
   onStage?: (stage: ReadStage) => void,
@@ -460,9 +321,7 @@ export async function extractPdfText(
       fontExtraProperties: true,
     }).promise
 
-    // The lines of every page, in order, and the pages' own sizes beside them.
-    // The text below is joined out of these rather than gathered separately,
-    // which is what keeps a line number and a box describing the same line.
+    // The lines of every page and the pages' sizes; the text is joined out of these.
     const placed: PlacedLine[] = []
     const sizes: PageSize[] = []
     let unreadable = false
@@ -471,9 +330,8 @@ export async function extractPdfText(
     // Only read out of the file when the text says it is needed. A document
     // whose fonts tell the truth never pays for this.
     let charts: readonly GlyphChart[] | undefined
-    // Hebrew offsets earned on an earlier page, per font. A payslip's first
-    // page is the dense one, and a second page of two lines could not pin its
-    // own width — so what page one proved, page two may borrow (D-146).
+    // Hebrew offsets per font, earned on an earlier page: a sparse second page borrows what the
+    // dense first page pinned (D-146).
     const offsets = new Map<string, number>()
 
     for (let number = 1; number <= document.numPages; number++) {
@@ -485,29 +343,22 @@ export async function extractPdfText(
       if (unreadableLabels(items)) {
         stage({ kind: 'recovering', page: number })
         charts ??= await glyphChartsFromPdf(bytes).catch(() => [])
-        // The font objects a repair reads are only put in `commonObjs` by the
-        // render pass. `getTextContent` alone leaves them unresolved, and asking
-        // for one then throws rather than waiting — so the pass is run here, and
-        // only here, on a page that has already proved it needs the help.
+        // `getTextContent` leaves the font objects unresolved — only the render pass puts them
+        // in `commonObjs`, and asking for one first throws — so run it, on this page only.
         await page.getOperatorList().catch(() => undefined)
         items = await repairFromFonts(items, page, charts)
 
-        // The last rung, and the only one that works with no evidence in the
-        // file at all: the fonts carry no `cmap` and the document no
-        // `ToUnicode`, so what is left is the order the glyphs are in (D-146).
+        // The last rung: no `cmap` in the fonts, no `ToUnicode` in the document — only the
+        // glyphs' order is left (D-146).
         if (unreadableLabels(items)) {
           const recovered = repairFromGlyphOrder(items, offsets)
           if (recovered !== undefined) {
             items = recovered
             inferred = true
 
-            // **And then the words, from a picture of the page** (D-147). The
-            // arithmetic above recovers the figures exactly and the *words* only
-            // as far as pdf.js's segmentation allows, which for a document it
-            // could not decode is not far. OCR has no such ceiling because it
-            // never sees the runs at all. Only ever here: a page whose text the
-            // file actually states is never drawn, never read, and never pays
-            // the four seconds.
+            // Then the words, from a picture of the page (D-147): the glyph order recovers the
+            // figures exactly, the words only as far as pdf.js's segmentation goes. Only on a
+            // page whose text the file does not state.
             stage({ kind: 'ocr', page: number })
             const words = await pageWords(page, bytes)
             if (words.length > 0) {
@@ -539,26 +390,13 @@ export async function extractPdfText(
 }
 
 /**
- * Put the fonts' own account of their glyphs back over the document's.
+ * Put the fonts' own account of their glyphs back over the document's: printed character →
+ * its code (inverting the document's `ToUnicode`) → the glyph (the same number in a composite
+ * font) → what the font's `cmap` says it is.
  *
- * The chain, and every link of it is in the file already: the character pdf.js
- * printed → the **code** that produced it, by inverting the `ToUnicode` map the
- * document supplied → the **glyph** that code selects, which for the composite
- * fonts this applies to is the same number → what the **font** says that glyph
- * is.
- *
- * **Self-checking, and that is what makes it safe to do at all.** A chart is
- * only accepted for a font when it turns that font's text into *more letters
- * than it had*, so a wrong chart — the wrong font, a simple font whose codes are
- * not glyph ids, a `cmap` that does not cover the subset — produces fewer
- * letters and is discarded. The rule cannot make a readable document worse; it
- * can only fail to help an unreadable one.
- *
- * **And the recovered run is reversed where it comes back Hebrew.** pdf.js's
- * bidi pass ran over the mangled text and saw Latin symbols, so it left the
- * glyph order alone — and that order is *visual*, because the layout engine that
- * wrote the page had already done its own bidi. Undoing that is what turns
- * `כ"הס` back into `סה"כ`.
+ * A chart is kept only when it yields more letters than the font had, so a wrong one is
+ * discarded and a readable document cannot get worse. A run that comes back Hebrew is reversed:
+ * its glyphs are in visual order, which pdf.js's bidi left alone (`כ"הס` → `סה"כ`).
  */
 async function repairFromFonts(
   items: readonly PdfTextItem[],
@@ -605,37 +443,16 @@ async function repairFromFonts(
 }
 
 /**
- * Draw one page and read the words off the picture (D-147).
- *
- * **Returns nothing where there is nothing to draw on**, which is the plugin
- * and the tests: `document` is a browser thing, and a headless caller gets the
- * arithmetic's own answer rather than a crash. Nothing else changes — the
- * figures are the same either way, and it is only the labels that are better
- * with a canvas than without one.
- *
- * The whole of tesseract arrives behind this dynamic import, so the four
- * megabytes it costs are fetched by the documents that need them and by nobody
- * else — pdf.js's own bargain (D-141), applied one level further in.
- */
-/**
- * How long a page may take to draw, and to be read, before the words are given
- * up on.
- *
- * Generous rather than tight: on the measured slip the drawing is under a
- * second and the reading about four, and the cost of being wrong here is a
- * label nobody got rather than a wrong one. What these are really for is the
- * case that never finishes at all.
+ * How long a page may take to draw, and to be read, before its words are given up. Generous:
+ * a real slip draws in under a second and reads in about four; this is for the case that
+ * never finishes.
  */
 const RENDER_DEADLINE_MS = 20_000
 const OCR_DEADLINE_MS = 60_000
 
 /**
- * The promise's value, or a flag saying it never came.
- *
- * A *result object* rather than `T | undefined`, because the first thing waited
- * on here is `render`, which resolves to `undefined` on success — so "did it
- * finish" and "what did it give me" are genuinely different questions and
- * collapsing them treats every successful render as a timeout.
+ * The promise's value, or a flag saying it never came — not `T | undefined`, since `render`
+ * resolves to `undefined` on success.
  */
 type Deadline<T> = { readonly done: true; readonly value: T } | { readonly done: false }
 
@@ -653,6 +470,11 @@ async function raceDeadline<T>(work: Promise<T>, ms: number): Promise<Deadline<T
   }
 }
 
+/**
+ * Draw one page and read the words off the picture (D-147). Nothing without a `document` (the
+ * plugin, the tests): the figures are the same either way. Tesseract's four megabytes arrive
+ * behind a dynamic import, fetched only by documents that need them (D-141).
+ */
 async function pageWords(
   page: {
     getViewport(options: { scale: number }): { width: number; height: number }
@@ -685,21 +507,11 @@ async function pageWords(
 }
 
 /**
- * The rung for a document that states nothing about its own text (D-146).
- *
- * **Every font on the page, not only the ones flagged.** `unreadableLabels`
- * looks for symbol-block characters, which is what an unmapped *Hebrew* glyph id
- * looks like — an unmapped *digit* glyph id is a C0 control and trips nothing.
- * On the measured slip that is a whole font of figures that no test would have
- * asked about, in a document already proved broken by the font beside it. Once
- * the page has earned this rung, it is applied across it.
- *
- * Two passes, because the offsets are a fact about the document rather than
- * about one font: the first takes every offset a font can pin by its own width,
- * and the second lets a font too small to pin one borrow, but only when exactly
- * one of the earned offsets carries all of it onto letters.
- *
- * Nothing is kept that does not read better than what it replaced.
+ * The rung for a document that states nothing about its text (D-146), applied to every font on
+ * the page once one is flagged: an unmapped digit glyph is a C0 control and trips no test. Two
+ * passes — each font pins what offset it can by its own width, then a font too small to pin
+ * one borrows, only when exactly one earned offset carries all of it onto letters. Nothing is
+ * kept that does not read better.
  */
 function repairFromGlyphOrder(
   items: readonly PdfTextItem[],
@@ -789,9 +601,7 @@ function decodeRun(
     const recovered = code === undefined ? undefined : chart.get(code)
     out += recovered ?? character
   }
-  // Visual order in, logical order out — but only for a run the recovery
-  // actually turned into Hebrew. A run of digits was never reordered and must
-  // not be.
+  // Visual order to logical, only for a run the recovery turned into Hebrew; digits never were.
   return mostlyHebrew(out) ? [...out].reverse().join('') : out
 }
 
@@ -815,39 +625,13 @@ function mostlyHebrew(text: string): boolean {
 }
 
 /**
- * pdf.js, on the main thread, fetched only when a PDF is actually opened.
- *
- * The dynamic import is what makes it a separate chunk; the `pdfjsWorker`
- * global is what stops it wanting a `Worker`.
- *
- * **D-147 tried to take this off the main thread and put it back.** Adding OCR
- * gave the CSP a `worker-src`, so the constraint D-141 chose this under was
- * gone — but the shim turned out never to have been the problem. It renders a
- * page perfectly well under Node, and the browser hang that looked like its
- * fault was the test window being *hidden*: pdf.js's renderer waits on
- * `requestAnimationFrame`, which a background page does not run. Changing a
- * path that works, to fix something it was not doing, is the trade this comment
- * exists to stop the next session making.
- */
-/**
  * How a document is opened, here and by the page viewer (`pdfPages.ts`).
  *
- * **A copy of the bytes**, because pdf.js takes ownership of what it is handed
- * and may detach the buffer — and `pdfFontMap` reads the same file again when
- * the document turns out to be lying about its own text, and the viewer's
- * caller holds a `File` it may open again.
- *
- * **Fonts are set up even though the text does not need them, because the page
- * may be drawn** (D-147). With `disableFontFace: true` pdf.js paints glyph
- * outlines instead of letting the platform render real fonts, and the
- * difference does not show up as an error — it shows up as Tesseract reading
- * fewer words off a rougher page, which is how it was found. Still no *system*
- * fonts: those would be whatever this machine happens to have, which is not what
- * the document says and not the same twice.
- *
- * Errors only. Reading a standard font's metrics is a warning pdf.js prints on
- * every document that uses Helvetica, and it has nothing to do with the text;
- * anything that actually stops a read comes back as a `failed` reason.
+ * - A copy of the bytes: pdf.js may detach the buffer, and `pdfFontMap` reads the file again.
+ * - Fonts set up although the text does not need them (D-147): with `disableFontFace: true`
+ *   pdf.js paints outlines, and Tesseract reads fewer words off the rougher page. Never system
+ *   fonts, which differ per machine.
+ * - Errors only: pdf.js warns about standard-font metrics on every Helvetica document.
  */
 export function openOptions(bytes: Uint8Array): {
   readonly data: Uint8Array
@@ -864,17 +648,10 @@ interface Paintable {
 }
 
 /**
- * Paint a page onto a canvas already sized for it, for OCR here and for the
- * page viewer (`pdfPages.ts`). False when it did not draw.
- *
- * **White first**: a PDF page is transparent where it is unprinted, and
- * Tesseract reads transparent as black — as does a dark theme's card behind the
- * viewer, which turns an unprinted page into black paper with black ink on it.
- *
- * **Under a deadline, because a render can wait forever.** pdf.js draws through
- * `requestAnimationFrame`, which a page that is not visible does not run — a
- * backgrounded window, a collapsed pane — so the promise simply never settles
- * (D-147). A render that fails outright is not drawn either.
+ * Paint a page onto a canvas sized for it, for OCR and the page viewer; false when it did not.
+ * White first: an unprinted page is transparent, which Tesseract and a dark theme read as
+ * black. Under a deadline: pdf.js draws through `requestAnimationFrame`, which a hidden page
+ * never runs, so the render never settles (D-147).
  */
 export async function paintPage(
   page: Paintable,
@@ -898,6 +675,11 @@ export async function paintPage(
   }
 }
 
+/**
+ * pdf.js on the main thread, fetched when a PDF is opened: the dynamic import makes it a
+ * chunk, the `pdfjsWorker` global stops it wanting a `Worker`. A hang under a hidden window is
+ * `requestAnimationFrame` not running there, not this shim.
+ */
 export async function loadPdfJs(): Promise<typeof import('pdfjs-dist/legacy/build/pdf.mjs')> {
   const [pdfjs, worker] = await Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
@@ -925,9 +707,8 @@ function toItem(entry: unknown): PdfTextItem[] {
   if (!Array.isArray(transform) || transform.length < 6) return []
 
   const [scaleX, skewY, , , x, y] = transform as number[]
-  // The font size, from the text matrix rather than from `height` — a run set
-  // at an angle has a height that is not its size, and `height` is zero on the
-  // empty runs a producer emits between two fonts.
+  // The size from the text matrix, not `height`: an angled run's height is not its size, and
+  // empty runs between fonts have height zero.
   const size = Math.hypot(scaleX ?? 0, skewY ?? 0)
 
   return [

@@ -1,31 +1,11 @@
 /**
- * **The join** — resolving a hop through a link, and folding an aggregate over
- * the rows that point back (M19 U4b,
- * [D-224](../../../docs/09-decision-log.md)).
+ * The join (D-224): resolving a hop through a link, and folding an aggregate over the rows
+ * that point back. The only place a second table is read — `aggregate.ts` and `identity.ts`
+ * do the arithmetic without sql.js.
  *
- * `aggregate.ts` and `identity.ts` do the arithmetic and know nothing about a
- * database; **this file is the only place a second table is read**, and it is
- * here rather than there for the rule that has held since the first commit:
- * `src/domain/` imports nothing from sql.js, and a join is a query.
- *
- * ## What it costs, which is the thing to watch
- *
- * A hop is **one query per link column per read**, not one per row. Resolving
- * `ingredient.kcal` over two hundred recipe lines gathers the distinct ids and
- * fetches them in a single `IN (…)`, because the version that did it per row is
- * the one that turns a twelve-note vault into a spinner. The same for an
- * aggregate: one query for the source rows, one per link they reach through.
- *
- * That is still linear in formats and unmeasured past a vault. `scale.test.ts`
- * covers none of this and says so — a declared table has never been in it.
- *
- * ## Nothing here is written down
- *
- * Every figure this file produces is computed on read and thrown away, which is
- * D-222's rule reaching the one place it would be most tempting to break. A
- * total is expensive and stable and *looks* exactly like something to cache —
- * and the vault's own failure mode was a table of totals computed once and
- * frozen into prose while its inputs moved underneath it (D-210).
+ * A hop is one query per link column per read, never per row: the distinct ids in one
+ * `IN (…)`. Still linear in formats, and `scale.test.ts` does not cover declared tables.
+ * Every figure is computed on read and never stored (D-222), however cacheable it looks.
  */
 
 import type { Database } from 'sql.js'
@@ -91,17 +71,9 @@ export function indexOf(formats: readonly Format[]): FormatIndex {
 }
 
 /**
- * The inputs for a batch of rows, with one hop through every link resolved.
- *
- * **A batch rather than a row**, because the whole cost of a hop is in how many
- * times it is paid. The rows come back in the order they went in, so a caller
- * can zip them against the rows it already has.
- *
- * A link that is empty, or that names a row which is not there, contributes no
- * keys — and an expression naming one comes back `unchecked` with the column in
- * it, which is what an identity says about any figure a row does not have. A
- * dangling link is refused at the moment it is *written* (`missingTargets`); by
- * the time it is being read, the honest answer is that there is nothing there.
+ * The inputs for a batch of rows, one hop through every link resolved, in the order given.
+ * An empty or dangling link contributes no keys, so an expression naming it is `unchecked`;
+ * dangling links are refused when written (`missingTargets`).
  */
 export function inputsFor(
   db: Database,
@@ -239,10 +211,9 @@ export function foldAggregate(
 }
 
 /**
- * The inputs of the rows a total gathers, with **the worked-out columns it
- * names** beside their stored ones (D-334) — read out of the same SQL
- * the source's view is, so each is the figure its row shows, rounded per row
- * (D-333). Nothing extra is read when the total names none.
+ * The inputs of the rows a total gathers, with the worked-out columns it names beside the
+ * stored ones (D-334), from the source view's own SQL — so each is rounded per row as shown
+ * (D-333). Nothing extra is read when it names none.
  */
 function gathered(
   db: Database,
@@ -271,9 +242,8 @@ function gathered(
 const CHUNK = 500
 
 /**
- * The derived figures of these rows as SQL computes them — the `SELECT` the
- * format's view is made of, by row id (D-334). Run here rather than read from
- * the view so a document the reconciler has not opened yet answers the same.
+ * These rows' derived figures as the format view's `SELECT` computes them, by row id (D-334) —
+ * run here, not read from the view, so a document not yet reconciled answers the same.
  * Nothing when the format declares none or one does not compile.
  */
 export function derivedFiguresOf(
@@ -331,15 +301,9 @@ export function derivedCellOf(
 }
 
 /**
- * A `latest` or `earliest` (M25 E3, D-272), **picked in SQL where it can be**.
- *
- * With no filter, the only rows that can decide the answer are the ones at the
- * greatest (least) order — one, or several that tie — and the ones with no
- * order at all, which might be it. One query finds those and one counts the
- * rest, so a format with ten years of daily readings reads two rows rather
- * than two thousand. A filter may reach through a link, which a `WHERE` here
- * would have to join for; then every row is read and `aggregate.ts` decides,
- * which is the same answer at a cost nobody has measured a need to cut.
+ * A `latest` or `earliest` (D-272), picked in SQL when there is no filter: only the rows at the
+ * extreme order, and those with none, can decide — so ten years of daily readings read two rows.
+ * A filter may reach through a link; then every row is read and `aggregate.ts` decides.
  */
 function foldLatest(
   db: Database,
@@ -404,17 +368,8 @@ function ordered(
 }
 
 /**
- * The links in these cells that name a row that is not there (D-224).
- *
- * `missingTargets` decides what a dangling link *is* and writes the sentence;
- * this supplies the looking-up, because `src/domain/` imports no sql.js. It is
- * here rather than beside the write for the reason the rest of this file is:
- * it reads a second table.
- *
- * **One implementation, reached by both surfaces** (M20's parity rule). The
- * plugin checked links before a write from the moment links existed; U1's row
- * form is the second caller, and a second copy of this is how a screen and a
- * tool come to hold different opinions about the same document.
+ * The links in these cells that name a row that is not there (D-224). `missingTargets` decides
+ * and words it; this does the looking-up. One implementation for the screen and the tool.
  */
 export function danglingLinks(
   db: Database,
@@ -453,24 +408,12 @@ export function danglingLinks(
 }
 
 /**
- * These rows with every link that was written as a *name* swapped for the id
- * of the row it names (D-256).
+ * These rows with every link written as a name swapped for the id of the row it names (D-256):
+ * an id is kept; else a value of the target's `labelColumn`, when that column is unique; else
+ * the value is left as it came, for `danglingLinks` to refuse. A non-unique name is a guess.
  *
- * **An id first, then a name, then nothing.** A value that is already a row's
- * id is kept, so every caller that wrote ids goes on working. Otherwise, if the
- * target's naming column — `labelColumn`, the one D-241 reads a link back as —
- * is `unique`, a row holding that value is the row meant. A naming column that
- * is not unique names nothing: two rows may share it, and the first of them is
- * a guess. A value neither resolves is left exactly as it came, for
- * `danglingLinks` to refuse with the reason.
- *
- * `batch` is for rows not written yet: the ids they will be written under, one
- * per row, in order. A link into its own format may then name a row of the same
- * batch, which is how two decisions that supersede each other are written in
- * one call rather than two passes and a `format_rows` between them.
- *
- * **Read-only.** It asks the document and writes nothing — the write is still
- * the caller's `insertRows` or `updateRow`, and so still both halves' one path.
+ * `batch` is the ids rows not yet written will get, so a link may name a row of the same
+ * batch — two decisions that supersede each other in one call. Writes nothing.
  */
 export function linksByName(
   db: Database,
@@ -511,9 +454,8 @@ export function linksByName(
       const target = formats.get(column.target)
       if (target === undefined) continue
       const self = column.target === declaration.name
-      // **Within its parent, when the target is one row per parent and name**
-      // (M48 U1): the row's own link to that parent says which rows the name is
-      // looked for among, and only those.
+      // Within its parent, when the target is one row per parent and name: the row's own link to
+      // that parent says which rows the name is looked for among.
       const parent = parentOf(db, declaration, target.declaration, resolved ?? cells, formats)
       // One value, resolved as an id, else a unique name, else left as it came.
       const resolve = (value: string): string => {
@@ -542,29 +484,15 @@ export function linksByName(
 }
 
 /**
- * A reading's rows with every link a **column of the file** filled resolved to
- * the row it names — or the line refused, by line (D-261; H10).
+ * A reading's rows with every link a file column filled resolved to its row, or the line
+ * refused (D-261) — through `linksByName`, so a cell and a tool call agree on which row. A
+ * name that resolves to nothing refuses the line, never an empty link: those lines belong to
+ * something (D-224).
  *
- * The same `linksByName` a conversation's rows go through, so a cell and a
- * tool call have one answer to *which row is that*: an id, else the target's
- * unique name, matched exactly, else nothing. **Nothing is a refusal of that
- * line and never an empty link** — a card statement whose third card is not in
- * the document has lines that belong to *something*, and writing them with no
- * account would be the sum that skipped a row (D-224) arriving from the other
- * side. A line refused here is drawn like one that did not type, with the
- * cell it named.
- *
- * A link held **fixed** for the file is resolved too, so it may be a name as
- * well as an id; whether it names anything stays the caller's whole-file
- * check, because one bad fixed value is one mistake and not four hundred.
- *
- * **A column the file wrote in prose is the exception**: the links a
- * note's body makes are mentions, not a value the row needs, so a member that
- * names no row is left out of the row and kept in `unlinked`, for the report to
- * name — the note is still read. Only a required column, emptied by that, still
- * refuses its line: then the value *is* needed.
- *
- * **Read-only**, like `linksByName`: nothing is written until the reading is.
+ * A link held fixed for the file is resolved too; whether it names anything is the caller's
+ * whole-file check. A column the file wrote in prose is the exception: its links are mentions,
+ * so an unresolved one goes to `unlinked` — unless that empties a required column. Writes
+ * nothing.
  */
 export function resolveReadLinks(
   db: Database,
@@ -578,10 +506,8 @@ export function resolveReadLinks(
   if (typed.length === 0 || !declaration.columns.some((column) => isLinkType(column.type))) {
     return read
   }
-  // **A link to a row this same read writes is filled**: it holds the
-  // line it names until the commit draws that row's id. A row that is refused
-  // writes nothing, so a link to it is taken back and the read run again, until
-  // no link names a row that will not be there.
+  // A link to a row this read writes holds that line until the commit draws its id. A refused
+  // row writes nothing, so links to it are taken back and the read runs again until none do.
   const alive = new Set(typed.map((row) => row.line))
   for (;;) {
     const result = resolveOnce(db, declaration, reading, read, formats, table, alive)
@@ -683,11 +609,9 @@ function resolveOnce(
 }
 
 /**
- * The formats some of these names are rows of, among the formats this one's
- * `links` columns point at — what `guessReading` is told as `into`, so
- * a body's links go onto the column pointing where they resolve. A name is a
- * row by its id or the target's unique name in the document, or among the
- * names `alongside` says another file of the same read writes onto a format.
+ * The formats, among those this one's `links` columns point at, that some of these names are
+ * rows of — `guessReading`'s `into`. A name is a row by its id, the target's unique name, or a
+ * name `alongside` says another file of the same read writes.
  */
 export function formatsNamed(
   db: Database,
@@ -726,10 +650,8 @@ export function formatsNamed(
 }
 
 /**
- * The parent a name is looked for within: when `target` is one row per
- * a link and its naming column (`namingScope`), and this row links to a row of
- * that same format by its one `link` column to it, that row — its id, and the
- * name it is called by, for a sentence.
+ * The parent a name is looked for within: when `target` is one row per a link and its naming
+ * column (`namingScope`), the row this one links to by that link — its id and name.
  */
 function parentOf(
   db: Database,
@@ -774,12 +696,10 @@ function onlyHolder(ids: readonly string[]): string | undefined {
   return ids.length === 1 ? ids[0] : undefined
 }
 
-/** The id of the row a unique naming column says is called this, if any. */
 /**
- * The row a name names. **A name that repeats in a column not declared unique
- * still names a row when exactly one holds it now**: the link stores
- * the id it resolved to, so nothing is guessed later, and two holders are
- * still nobody — refused, with the way to tell them apart.
+ * The id of the row a name names. A name repeated in a column not declared unique still names
+ * a row when exactly one holds it now — the link stores the id, so nothing is guessed later;
+ * two holders are refused, with the way to tell them apart.
  */
 function idNamed(db: Database, target: FormatDeclaration, name: string): string | undefined {
   const naming = labelColumn(target)
@@ -795,14 +715,9 @@ function idNamed(db: Database, target: FormatDeclaration, name: string): string 
 }
 
 /**
- * A link written as **columns of the row it names** — `{name: "Salt", brand:
- * "Acme"}` — swapped for that row's id, before anything is coerced.
- *
- * The trial pasted 55 ids in a second pass because a name repeated; a name
- * plus one more column is how a person tells two rows apart, and it is a
- * `match` on the target, so it is the same equality `format_rows` filters by.
- * Exactly one row, or a refusal naming how many: two holders is a guess, and
- * a link resolved to the first of them is the guess stored (D-256).
+ * A link written as columns of the row it names (`{name: "Salt", brand: "Acme"}`), swapped for
+ * that row's id before coercion — a `match` on the target, so `format_rows`' equality. Exactly
+ * one row, or a refusal naming how many (D-256).
  */
 export function linksByColumns(
   db: Database,
@@ -865,11 +780,8 @@ export interface RowAggregate {
 }
 
 /**
- * Every aggregate a format declares, folded for one row.
- *
- * **Computed on read like a verdict and for the same reason** (D-222). A caller
- * that wants them for many rows pays for each, which is the honest cost of a
- * fold and the reason `#/formats` shows a tally rather than a column of totals.
+ * Every aggregate a format declares, folded for one row, on read (D-222) — which is why
+ * `#/formats` shows a tally, not a column of totals.
  */
 export function aggregatesOf(
   db: Database,
@@ -885,15 +797,9 @@ export function aggregatesOf(
 }
 
 /**
- * One row's identity inputs with its aggregates folded in beside them.
- *
- * **This is what lets an identity be written about a total.** `total_kcal /
- * servings = per_serving_kcal` is the sentence a recipe card prints, and until
- * a figure worked out across a link could be named by an identity it was a
- * number the app computed and nobody checked. An aggregate that will not fold
- * puts no key here, so the identity naming it says `unchecked` — which is the
- * third state arriving through the join exactly as it arrives through an empty
- * column.
+ * One row's identity inputs with its aggregates beside them, so an identity can be about a
+ * total (`total_kcal / servings = per_serving_kcal`). An aggregate that will not fold puts no
+ * key here, and the identity says `unchecked`.
  */
 export function inputsWithAggregates(
   db: Database,
@@ -912,14 +818,9 @@ export function inputsWithAggregates(
 }
 
 /**
- * What a header row's identities say about it **before it or its lines exist** (D-262).
- *
- * A reading's dry run writes nothing, so `foldAggregate` has no row to gather
- * round. An aggregate over the reading's own lines — the header format's link
- * back from them — folds the staged lines instead; one over anything else has
- * no rows yet and puts no key in, so an identity naming it is `unchecked`. That
- * is the printed-total check a statement import used to be code for, run as the
- * document's own declaration: `lines_total = printed_total`, exact on money.
+ * What a header row's identities say before it or its lines exist (D-262). A dry run writes
+ * nothing, so an aggregate over the reading's own lines folds the staged lines; any other has
+ * no rows and is `unchecked`. This is a statement's printed-total check, as a declaration.
  */
 export function stagedHeaderVerdicts(
   db: Database,

@@ -1,21 +1,8 @@
 /**
- * The labeling queue's one piece of state: the counterparties the user chose not
- * to name. docs/packs/ledger/f06 ("The labeling queue") and D-065.
- *
- * Everything else the queue needs already exists. Grouping by counterparty, one
- * decision covering every past and future occurrence, and the rule offered
- * afterwards are `listMerchantGroups` and `offerForCorrection` — the bulk
- * categorize screen D-047 built, which turns out to be this feature with a
- * different name. What F06 asks for and M2 did not build is **skip as a
- * first-class outcome**: a name the user declined to label has to stop being
- * asked about, and has to stay findable.
- *
- * **An `app_setting` key, not a table**, weighed exactly as D-053 weighed the
- * fixed-expense dismissal and coming out the same way: nothing holds a foreign
- * key to a skip, it carries no state beyond membership and when it was added,
- * and it is keyed on a normalized merchant string rather than on anything with
- * an id. This is the case where D-061's argument for a column does *not* apply —
- * there is no row for it to belong to.
+ * The labeling queue's one piece of state: the counterparties a person chose not to name
+ * (D-065) — skip as an outcome, out of the queue and still findable. Grouping and the rule
+ * offered are `listMerchantGroups` and `offerForCorrection` (D-047). One `app_setting` key on the
+ * normalized merchant, not a table: there is no row for it to belong to (D-053).
  */
 
 import type { Database } from 'sql.js'

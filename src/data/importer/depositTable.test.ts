@@ -1,17 +1,6 @@
 /**
- * The deposit table a fund report prints, read off the page (D-153).
- *
- * `fund-report-2026h1-deposits.txt` is `fund-report-2026h1.txt` with the section
- * a real report carries and the synthetic one did not: six deposits, each naming
- * the salary month it is **for** and the date it arrived, one of them three
- * months late, and a `סה"כ` line under the table that must not read as a seventh
- * deposit.
- *
- * What is tested here that no other fixture can be: the table is anchored **by
- * its heading and its column order**, so a quarter with a different number of
- * rows reads through the same template. That is the whole design, and a template
- * that had memorised this quarter's row lines would pass every other test in
- * this file.
+ * `fund-report-2026h1-deposits.txt` adds six deposits (one three months late) and a `סה"כ` line
+ * that must not read as a seventh; the table is anchored by heading and column order.
  */
 
 import { readFileSync } from 'node:fs'

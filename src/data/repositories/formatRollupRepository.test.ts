@@ -1,7 +1,6 @@
 /**
- * A rollup run against a real table (M25 E2, D-271) — and the proof the unit
- * owes: **the ledger's month-by-category statistics reproduced by a
- * declaration**, figure for figure, on a fixture.
+ * A rollup against a real table (D-271): the ledger's month-by-category statistics reproduced
+ * by a declaration, figure for figure.
  */
 
 import type { Database } from 'sql.js'
@@ -278,16 +277,13 @@ describe('the ledger’s month by category, as a declaration', () => {
     }
     // Six months, not seven: a row charged in July was bought in June, and counts there (D-607). Was 20.
     expect(compared).toBeGreaterThan(12)
-    // The declaration says `direction is OUTFLOW` where the ledger's SQL says
-    // `amount < 0`. Under the sign rule the two differ only on a transfer out
-    // that nobody excluded, which is U3's question to answer (D-271).
+    // `direction is OUTFLOW` against the ledger's `amount < 0`: they differ only on an unexcluded
+    // transfer out (D-271).
   })
 
   /**
-   * **The done-test of M36 U04**: the declared `spending` is the rule the
-   * Statistics screen reads, so a month with a moved, a held, a settled and a
-   * left-out row comes to the same figure both ways — and the Plan's actuals
-   * and the Transactions screen's "went out" with them.
+   * The declared `spending` is the rule Statistics reads: a month with a moved, held, settled and
+   * left-out row comes to one figure both ways, and Plan's actuals and "went out" with it.
    */
   it('is the Statistics screen’s spending, with a moved, a held, a settled and a left-out row (M36 U04)', async () => {
     const db = await createLedgerDatabase()

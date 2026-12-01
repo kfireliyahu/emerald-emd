@@ -1,12 +1,7 @@
 /**
- * Staged rows in and out of SQLite — the pre-commit staging area of
- * docs/04-data-model.md, persisted so an interrupted import survives the tab
- * being closed. Rows of the ledger pack's `staged_row` since M25 U3b: the
- * resume was kept rather than hold a review in memory (D-277).
- *
- * The parsed draft is stored as columns rather than a blob, so the counts and
- * the filter the review screen runs are SQL rather than a pass over every row
- * in JavaScript.
+ * Staged rows — the pre-commit area, rows of the ledger's `staged_row` (D-277), so an
+ * interrupted import survives the tab closing. The draft is columns, not a blob, so the review
+ * screen's counts and filter are SQL.
  */
 
 import type { Database } from 'sql.js'

@@ -1,14 +1,6 @@
 /**
- * **U1's missing half, proved against real SQLite**: a declared table you can
- * put a row in, read back, correct and empty.
- *
- * `formatRepository.test.ts` proves a declaration becomes a table with `CHECK`s
- * that bite. These prove the `CHECK`s never get the chance, because the
- * coercion refuses first and names the column — and that when something does
- * reach `db.run`, it is the shape the declaration said it would be.
- *
- * The specification is the same one U1 used: `Ingredients/Pasta.md`, thirty-one
- * columns, a format that is not money on purpose (D-211).
+ * A declared table against real SQLite: put a row in, read it back, correct it, empty it. The
+ * coercion refuses before a `CHECK` can, naming the column. Specification: `Ingredients/Pasta.md`.
  */
 
 import { readFileSync } from 'node:fs'

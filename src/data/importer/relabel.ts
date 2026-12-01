@@ -1,31 +1,9 @@
 /**
- * Letting a picture of the page say what the words are, while the page itself
- * still says what the numbers are.
- *
- * **Why both, and why neither alone.** Measured on four real slips (D-146,
- * D-147):
- *
- * - The **PDF** knows its figures exactly. A glyph id is not a guess — id 19
- *   *is* `0` — so every amount, and every position on the page, is arithmetic.
- * - The PDF does **not** know its words. A document that states no encoding
- *   gets no bidi pass out of pdf.js, so its runs are split and ordered as
- *   though they were Latin, and characters land in the wrong run before this
- *   app sees them. That is a ceiling, not a bug: `ביטוח` arrives as `ביטו`.
- * - **OCR** knows the words — it reads the drawn page, so segmentation and bidi
- *   never enter into it. On the measured slip it recovered every label the PDF
- *   route mangled.
- * - OCR does **not** know the figures well enough: 41 of 45 on the same slip,
- *   and *worse* at higher resolution, so it is a ceiling there too. A wrong
- *   figure in the employer column is D-138's silent case, which is the one
- *   thing this app must not produce.
- *
- * So each side supplies what it is exact at, and this module is the join. It is
- * geometry and nothing else: **no DOM, no tesseract, no pdf.js**, so the rule
- * that decides which words belong to which run is a plain function with tests.
- *
- * **A run keeps its own text unless OCR has something for that exact place.**
- * Never worse than not running, which is what makes the pass safe to apply
- * whenever the text was inferred.
+ * The page's words from OCR, its figures from the PDF (D-146, D-147). The PDF's glyph ids make
+ * every amount exact, but without an encoding pdf.js splits words as if Latin (`ביטוח` arrives
+ * as `ביטו`); OCR reads the words whole but got 41 of 45 figures on a real slip. This is the
+ * join, pure geometry — no DOM, tesseract or pdf.js. A run keeps its text unless OCR has
+ * something for that exact place, so the pass is never worse than not running.
  */
 
 import { containsHebrew } from '@/core/text.ts'

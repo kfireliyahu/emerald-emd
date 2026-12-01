@@ -1,11 +1,6 @@
 /**
- * A localStorage snapshot of the document, so a crashed or closed tab does not
- * take unsaved work with it (D-021).
- *
- * localStorage rather than IndexedDB, because IndexedDB is blocked on
- * `file://` and that is the mode this matters most in. The cost is a base64
- * round-trip and a size ceiling, which is why the snapshot is skipped rather
- * than allowed to fail loudly when the document outgrows it.
+ * A localStorage snapshot so a crashed or closed tab keeps unsaved work (D-021) — not IndexedDB,
+ * which `file://` blocks. Base64 has a size ceiling, so an outgrown snapshot is skipped quietly.
  */
 
 const KEY = 'emerald:crash-snapshot'

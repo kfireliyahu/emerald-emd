@@ -15,27 +15,11 @@ import { listHoldingPlaces } from './holdingPlaceRepository.ts'
 import { listHoldings } from './holdingRepository.ts'
 
 /**
- * **The one net worth** — what Overview, Home and the tools read, so no
- * two of them can print different figures under the name. The arithmetic is the
- * domain's `netWorthOf`; this loads its parts, the declared ones as the document
- * declares them:
- *
- * - each holding's worth — its latest `reading` where it has one, its
- *   deposits up to `asOf` otherwise;
- * - the funds among them — a fund is a holding (D-389), worth its latest reading;
- * - each debt's `outstanding`, unchecked when its payments are in two
- *   currencies, and named rather than summed;
- * - and the bank accounts' last statements, which no declared total holds.
- *
- * **`asOf` cuts the deposits and nothing else.** A reading and a debt's
- * outstanding are the document's latest, as U05 ruled for a reading:
- * none of them has a past here, and a net worth of an earlier day is not a figure
- * any screen draws (the 24-month line went in U07).
- *
- * **Closed goals and debts, archived funds, places and holdings are all in.** A
- * goal you finished still holds its money, a fund you stopped paying into still
- * has a balance, and a closed debt owes what its payments leave — nothing, once
- * they cover it.
+ * The one net worth — for Overview, Home and the tools; the arithmetic is `netWorthOf`. Its parts:
+ * each holding's latest `reading`, else its deposits up to `asOf`; funds, which are holdings
+ * (D-389); each debt's `outstanding`, named rather than summed when unchecked; and the bank
+ * accounts' last statements. `asOf` cuts only the deposits. Closed goals and debts, archived
+ * funds, places and holdings are all in: finished is not empty.
  */
 export function netWorth(db: Database, asOf: LocalDate, currency: CurrencyCode): NetWorth {
   const holdsThings = new Set(listAccounts(db).filter((one) => one.kind === 'HOLDINGS').map((one) => one.id))

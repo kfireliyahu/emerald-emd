@@ -1,19 +1,7 @@
 /**
- * The deduction vocabulary — `DeductionType` in docs/04-data-model.md, the
- * ledger pack's `deduction_type` since M25 U7 (D-281), its built-ins the pack's
- * seeds under the `ded:` ids migration 012 gave them.
- *
- * **Rows in the document, not data shipped beside it** (D-049). The built-in
- * rules of D-046 went the other way for reasons that do not apply here: a
- * `paycheck_line` holds a real foreign key into this table, and a deduction type
- * carries per-document state — its links to a fund, a goal or a debt, its two
- * flags, its place in the picker — that has to be stored somewhere regardless.
- * Israeli payroll vocabulary is closed enough that a migration per release is
- * not the cost it would have been for merchant rules.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` file is a
- * real SQLite database the user can open in any tool, and a row that no longer
- * makes sense is skipped rather than thrown.
+ * The deduction vocabulary — the ledger's `deduction_type` (D-281), built-ins seeded under the
+ * `ded:` ids migration 012 gave them. Rows in the document, not shipped data (D-049): a type
+ * carries per-document state — links to a fund, goal or debt, flags, picker order.
  */
 
 import type { Database } from 'sql.js'
@@ -251,17 +239,9 @@ export class DeductionTypeInUseError extends Error {
 }
 
 /**
- * Delete a type the user added and nothing uses. Anything else is refused.
- *
- * Refused rather than cascaded, for the reason `deleteCategory` refuses:
- * removing a type that a year of payslips names would rewrite what those slips
- * said. A built-in is never deletable — it is the vocabulary the app promises to
- * know, and a document missing "Income tax" would be a document the entry screen
- * cannot describe.
- *
- * **Removed, not soft-deleted**, since M25 U7: a declared row is there or it
- * is not (D-266). A fixed expense matched by it stands in the way too, and the
- * engine's refusal names it.
+ * Delete a type a person added and nothing uses; anything else is refused, as `deleteCategory`
+ * refuses — a year of payslips names it. A built-in never goes. A fixed expense matched by it
+ * also blocks, and the engine names it (D-266).
  */
 export function deleteDeductionType(db: Database, id: string, _now: number): void {
   const existing = findDeductionType(db, id)

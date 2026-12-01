@@ -1,12 +1,7 @@
 /**
- * The pack's own declarations, by name, for its repositories.
- *
- * **A write of a pack's row goes through the engine's row functions**
- * (`insertRows`, `updateRow`, `deleteRows`), never a bare `UPDATE`: those are
- * what release a seed a person edits and remember one a person removes
- * (D-264), and a repository that wrote around them would let the next build
- * put back a category somebody renamed. Reads are plain SQL against the
- * `fmt_` tables, which is what a pack's code is allowed (D-265).
+ * The pack's own declarations, by name, for its repositories. Writes go through `insertRows`,
+ * `updateRow` and `deleteRows`, never a bare `UPDATE`, or seed release and removal records are
+ * skipped (D-264); reads are plain SQL on the `fmt_` tables (D-265).
  */
 
 import type { Database } from 'sql.js'

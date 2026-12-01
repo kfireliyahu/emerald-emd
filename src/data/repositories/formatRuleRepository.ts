@@ -1,27 +1,10 @@
 /**
- * **Rule sets, applied** (M25 E4, D-273).
- *
- * A format declared a rule set over another (`rule.ts`); this is where its
- * rows are read and what they decide is written. Two ways in, and both halves
- * of D-234 reach each:
- *
- * - **On a write of the target** — `withRules`, called by every generic write
- *   (the format's own page, `record_format_rows`, `update_format_rows`,
- *   `read_onto_format`) on the cells *before* they are judged, so the dry run
- *   shows what the rules set and a constraint is held to it too. **Not in
- *   `insertRows`**: that is also what a text document's rows come back through
- *   on open (D-247), and opening a file must not change what it says.
- * - **On demand** — `planRuleSet` says what applying one would change, and
- *   `applyRuleSet` writes it. A new rule changes nothing until somebody asks:
- *   a rule written on Tuesday re-sorting a year of rows is a change a person
- *   should see before it lands.
- *
- * A row a person set is never the rules' (`isTheRules`), on either path.
- *
- * **A link found by a date has the same two ways in** (D-350, D-353):
- * `withRules` fills an empty one on a write, and `planFoundLink` /
- * `applyFoundLink` fill the empty ones already there, on demand — never one
- * that is set.
+ * Rule sets, applied (D-273). Two ways in, both for screen and tool (D-234): `withRules` on
+ * every generic write of the target, before judging, so the dry run shows what rules set — not
+ * in `insertRows`, which also reopens text documents (D-247), and opening must not change a
+ * file; and on demand, `planRuleSet` then `applyRuleSet`, so a new rule re-sorts nothing until
+ * asked. A row a person set is never the rules' (`isTheRules`). A link found by a date works
+ * the same way (D-350, D-353): `withRules` fills an empty one; `applyFoundLink` fills existing.
  */
 
 import type { Database } from 'sql.js'

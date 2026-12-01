@@ -1,14 +1,7 @@
 /**
- * Institutions — the `Institution` of docs/04-data-model.md.
- *
- * Reference data, shipped as seed rows in migration 006 and extended by the user
- * through onboarding's "other". docs/packs/ledger/f12 is explicit that this list is
- * convenience data and never a constraint: an account can exist with no
- * institution, and a provider that is not in the list must never block anybody.
- *
- * Decoding is defensive for the same reason the mappings are: the document is a
- * real SQLite file the user owns and can edit in any tool, so `aliases` may hold
- * anything. A row whose aliases no longer parse is still a usable institution.
+ * Institutions: seeded reference data, extended through onboarding's "other" — convenience,
+ * never a constraint, so an account may have none. A row whose aliases do not parse is still a
+ * usable institution.
  */
 
 import type { Database } from 'sql.js'
@@ -35,11 +28,7 @@ export interface Institution {
   readonly isUserCreated: boolean
 }
 
-/**
- * The aliases are rows of `institution_alias` since M25 U2 — the JSON list in a
- * cell they were is a column nothing could check — gathered back into the list
- * every caller already reads.
- */
+/** The aliases are rows of `institution_alias`, gathered back into the list every caller reads. */
 const SELECT = `SELECT i.id, i.name, i.kind, i.is_user_created, i.sort_order,
                        (SELECT json_group_array(a.alias) FROM fmt_institution_alias a
                          WHERE a.institution = i.id) AS aliases
@@ -71,16 +60,9 @@ export function findInstitutionById(db: Database, id: string): Institution | und
 }
 
 /**
- * Add an institution the app does not ship — onboarding's "other", which docs/packs/ledger/f12
- * requires to always be present and always work.
- *
- * A name that already exists among the same kind returns that row instead of
- * making a second one. Typing "Cal" into the other box is a user who did not
- * spot it in the list, not a request for two Cals.
- *
- * **A name is one institution's** since M25 U2 (D-268): a name another kind
- * already has is told apart by this one's kind — `Everyday Bank (bank)` — which is
- * what the conversion did to a real document's second Everyday Bank.
+ * Add an institution the app does not ship — onboarding's "other", which must always work. A
+ * name the same kind already has returns that row. A name is one institution's (D-268): one
+ * another kind has is told apart by kind — `Everyday Bank (bank)`.
  */
 export function createInstitution(
   db: Database,

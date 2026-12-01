@@ -1,15 +1,7 @@
 /**
- * The dedupe key. Importing the same statement twice must produce the same
- * ledger as importing it once — docs/packs/ledger/05 lists that as an invariant worth
- * testing.
- *
- * Composed per docs/04-data-model.md: transaction date, absolute amount,
- * normalized merchant, installment sequence, and a collision counter.
- *
- * The counter is what makes two identical coffees on the same day work. Within
- * one file, the Nth row with an otherwise-identical key gets counter N — so
- * re-importing that same file reproduces exactly the same keys, and the second
- * coffee stays a second coffee rather than becoming a duplicate of the first.
+ * The dedupe key — importing a statement twice equals importing it once: date, absolute amount,
+ * normalized merchant, installment sequence and a collision counter. The Nth identical row of a
+ * file gets counter N, so a second coffee the same day stays a second coffee on re-import.
  */
 
 import { plainBytes } from '@/core/bytes.ts'

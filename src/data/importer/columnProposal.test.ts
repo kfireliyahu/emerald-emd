@@ -1,11 +1,6 @@
 /**
- * The gate a model's answer about a statement's columns goes through, and what
- * applying it does to a draft.
- *
- * A grammar was sent; a grammar is not a guarantee. Two rules here that a
- * template of line numbers does not need — **no role twice and no column
- * twice** — because a whole map arrives at once and a mapping with two `amount`
- * columns parses the wrong one.
+ * The gate a model's column answer goes through: a grammar is no guarantee, so no role twice
+ * and no column twice — two `amount` columns parse the wrong one.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -174,9 +169,8 @@ describe('applying one', () => {
 
 describe('a role the document declared and this build has not', () => {
   it('is accepted, because it is in the list the model was given', () => {
-    // The whole of U1b on this path (D-213). A model asked with a vocabulary
-    // that includes `settlementDate` may answer with it, and refusing that here
-    // would silently drop the one column the person added the role for (D-208).
+    // A role the document added (D-208, D-213) is in the model's vocabulary, so an answer using
+    // it is accepted — refusing would drop the one column the role was added for.
     const proposal = propose(
       {
         columns: [

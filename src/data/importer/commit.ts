@@ -1,14 +1,7 @@
 /**
- * Committing an import: pipeline step 14 of
- * docs/packs/ledger/f01-card-statement-import.md.
- *
- * The commit reads the staging area rather than a parse held in memory. Every
- * row the user accepted becomes a transaction, in one SQL transaction, so a
- * failure half-way cannot leave half a statement imported.
- *
- * Classification moved to `stage.ts` with the rest of step 10 — by the time
- * anything gets here, every row already knows what it is and what the user
- * said about it.
+ * Committing an import (docs/packs/ledger/f01-card-statement-import.md, step 14): every accepted
+ * staged row becomes a transaction in one SQL transaction, so a failure cannot leave half a
+ * statement. Rows arrive already classified by `stage.ts`.
  */
 
 import type { Database } from 'sql.js'

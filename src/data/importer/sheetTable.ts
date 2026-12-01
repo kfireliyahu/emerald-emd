@@ -1,16 +1,7 @@
 /**
- * SheetTable — the platform-neutral grid that a statement file becomes.
- *
- * This is step 2 of the import pipeline in docs/packs/ledger/f01-card-statement-import.md.
- * Everything downstream of it — header detection, column-role guessing, the
- * mapper, row parsing — is plain TypeScript over this structure, with no
- * SheetJS and no browser in sight.
- *
- * The rule that matters here: **a cell's underlying type is preserved.** A real
- * Excel date cell arrives as `kind: 'date'`, a number as `kind: 'number'`, text
- * as `kind: 'string'`. Value-shape inference (f01, "How the app guesses") is
- * built on that distinction, and it cannot be recovered once the grid has been
- * flattened to strings. Never stringify on the way in.
+ * SheetTable — the platform-neutral grid a statement file becomes; everything downstream is
+ * plain TypeScript over it, no SheetJS. A cell keeps its type (`date`, `number`, `string`):
+ * value-shape inference depends on it, so never stringify on the way in.
  */
 
 import * as XLSX from 'xlsx'

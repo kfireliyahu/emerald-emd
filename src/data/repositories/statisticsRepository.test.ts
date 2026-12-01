@@ -163,9 +163,8 @@ describe('monthObservations', () => {
 
 describe('what counts as saved', () => {
   /**
-   * The trap M6 was warned about. A payslip line linked to a goal produces a
-   * payroll saving line and a `FROM_PAYCHECK_DEDUCTION` deposit (D-077); summing
-   * both would report double the money.
+   * A goal-linked payslip line makes a payroll saving line and a `FROM_PAYCHECK_DEDUCTION`
+   * deposit (D-077); summing both would double the money.
    */
   async function withLinkedPayroll(): Promise<Database> {
     const db = await withAccount()
@@ -1064,9 +1063,8 @@ A thing I own.
 })
 
 /**
- * M30 F1, from a real June: Saved said more than what moved, and Home
- * could not say where the rest came from — it was the payslip's saving lines,
- * which Saved has always counted and nothing on the page listed.
+ * Saved said more than what moved, and Home could not say where the rest came from: the
+ * payslip's saving lines, which Saved counts and nothing listed.
  */
 describe('where saved came from (M30 F1)', () => {
   /** Changed on purpose (D-607): the slip lines are listed beside saved and no longer add to it. */

@@ -19,10 +19,7 @@ export interface NewHoldingPlace {
 
 export type HoldingPlaceEdit = Partial<NewHoldingPlace>
 
-/**
- * **A place is an account's because the account's own cash is in it** (M36
- * U08): the holding names the account, so the place needs no link of its own.
- */
+/** A place is an account's because the account's own cash is in it: the holding names the account. */
 const PLACE_SELECT = `SELECT id, name, kind, institution, note, is_archived,
                              (SELECT h.account FROM fmt_holding h
                                WHERE h.holding_place = fmt_holding_place.id AND h.account IS NOT NULL
@@ -97,12 +94,8 @@ export function placeIdFor(db: Database, placeId: string): string {
 }
 
 /**
- * The places, by name.
- *
- * It used to be liquid first and then locked, because that was the "where is my
- * money" view's two sections. Liquidity belongs to a holding now (D-175), so a
- * place cannot be sorted by it — the sections are assembled from the holdings
- * underneath, by `placeBalances`.
+ * The places, by name. Liquidity belongs to a holding (D-175), so the sections are assembled from
+ * the holdings underneath, by `placeBalances`.
  */
 export function listHoldingPlaces(
   db: Database,

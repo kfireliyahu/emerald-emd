@@ -1,15 +1,7 @@
 /**
- * The ledger's settings, as key and value — the pack's `setting` since M25 U8.
- *
- * docs/04 "Cross-cutting" asks for two single-row records — onboarding state and
- * settings. This is both of them: one format whose values are JSON owned by the
- * feature that wrote them, rather than a column per preference and a migration
- * per preference (D-034). **A pack's settings are a format the pack declares**:
- * `app_setting` was the one table every document got whether it kept a
- * ledger or not, and a document that keeps none has no ledger settings.
- *
- * Reads never write. Opening someone's document must not mark it dirty, so a
- * missing key returns `undefined` and the caller supplies its own default.
+ * The ledger's settings as key and value — the pack's `setting`, values JSON owned by the
+ * feature that wrote them (D-034). A document keeping no ledger has none. Reads never write: a
+ * missing key is `undefined`, and the caller supplies its default.
  */
 
 import type { Database } from 'sql.js'

@@ -318,7 +318,7 @@ describe('a row this build cannot read', () => {
     expect(findTemplateById(db, saved.id)?.pinnedFields).toEqual([])
   })
 
-  /** The strict reader the M45 ruling named (DUP-12): a damaged list is refused whole, never half-read. */
+  /** The strict reader: a damaged list is refused whole, never half-read. */
   it('reads a pinned list with a damaged entry as no pins, not as the entries that survived', async () => {
     const { db, saved } = await documentWithTemplate()
     db.run('UPDATE fmt_document_template SET pinned_fields = ? WHERE id = ?', [JSON.stringify(['grossLine', 7, null]), saved.id])

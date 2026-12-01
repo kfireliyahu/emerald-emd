@@ -190,10 +190,8 @@ describe('a row that names a holding', () => {
 })
 
 /**
- * The pack's declared `spending` rollup and Statistics' spending were two figures until M36 U04
- * (M30 U4 pinned how they differed, D-357): a filter had no `not` and no `is empty`. Now it has
- * both, the rollup says "no holding" and "not a Money moved category", and Statistics reads it —
- * so this pins that they are one figure.
+ * The pack's declared `spending` rollup ("no holding", "not a Money moved category") and
+ * Statistics' spending are one figure (D-357).
  */
 describe('the declared spending rollup beside Statistics', () => {
   it('leaves out the moved and the held lines, as Statistics does (M36 U04, which amends D-357)', async () => {

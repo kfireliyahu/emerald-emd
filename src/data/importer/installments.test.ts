@@ -1,7 +1,5 @@
 /**
- * The row shape neither real export happened to contain: an installment slice,
- * and a purchase in another currency, sitting in the same "original amount"
- * column. See D-035 and docs/packs/ledger/f01-card-statement-import.md.
+ * An installment slice and a foreign-currency purchase in one "original amount" column (D-035).
  */
 
 import type { ColumnRoleId } from '@/domain/model/columnRoles.ts'
@@ -76,8 +74,7 @@ describe('the installment sheet', () => {
     const abroad = rows[3]
     expect(abroad?.merchantRaw).toBe('AMAZON.COM')
     expect(abroad?.installment).toBeUndefined()
-    // Not ILS 42.99, which is what recording a foreign amount in the charge
-    // currency used to produce.
+    // Not ILS 42.99: a foreign amount is not recorded in the charge currency.
     expect(abroad?.foreign?.originalAmount).toEqual({ minor: 4299, currency: 'USD' })
   })
 

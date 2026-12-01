@@ -1,14 +1,7 @@
 /**
- * The uncategorized backlog, grouped by merchant — what bulk categorize lists.
- *
- * Two queries, both aggregating in SQL rather than over a loaded array, for the
- * reason D-032 gives about the ledger's total: the list of rows is capped at 500
- * and this is a claim about all of them. A document with four years of history
- * has one row per merchant here, not sixty thousand.
- *
- * The grouping key is `merchant_normalized`, which is the string a rule matches
- * on — so a group and the rule the screen offers to write about it are claims
- * about exactly the same set of rows, by construction rather than by care.
+ * The uncategorized backlog grouped by merchant, for bulk categorize — aggregated in SQL since
+ * the row list stops at 500 (D-032). Grouped on `merchant_normalized`, the string a rule
+ * matches, so a group and the rule offered for it cover the same rows.
  */
 
 import type { Database } from 'sql.js'

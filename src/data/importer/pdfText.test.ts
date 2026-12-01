@@ -1,13 +1,6 @@
 /**
- * Reading a PDF payslip, against a PDF that is actually one.
- *
- * `fixtures/synthetic/payslip-2026-07.pdf` is built by
- * `scripts/make-payslip-pdf.mjs` from the same figures as the `.txt` beside it,
- * with an embedded Hebrew CID font, a ToUnicode CMap, and its Hebrew runs
- * stored in **visual** order the way a layout engine emits them. That is what
- * makes this a test of the reading rather than of the arithmetic: if the bidi
- * pass, the CMap or the column ordering goes wrong, the labels come out
- * mangled or the employer column lands in the employee's place.
+ * Reading `fixtures/synthetic/payslip-2026-07.pdf` (built by `scripts/make-payslip-pdf.mjs`): a
+ * Hebrew CID font, a ToUnicode CMap, Hebrew runs in visual order — so bidi, CMap and columns are tested.
  */
 
 import { readFileSync } from 'node:fs'

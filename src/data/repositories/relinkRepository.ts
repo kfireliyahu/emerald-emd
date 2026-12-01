@@ -1,9 +1,7 @@
 /**
- * **Links pointed elsewhere when what they name is removed or merged** — a split bucket aimed at a
- * goal, a debt, a category, a holding or an account; a plan based on a paycheck; a fixed expense
- * filed under a category. Plain writes over one table each, importing no other repository, so the
- * repositories that remove or merge those rows can all reach them without an import cycle
- * (moved from splitPlanRepository.ts and fixedExpenseRepository.ts, M67 U9, DUP-25).
+ * Links pointed elsewhere when what they name is removed or merged — a split bucket's target, a
+ * plan's paycheck basis, a fixed expense's category. Plain writes importing no other repository,
+ * so every repository that removes or merges can reach them without a cycle.
  */
 
 import type { Database } from 'sql.js'
@@ -42,9 +40,8 @@ export function reaimBucketLink(
 }
 
 /**
- * Take a paycheck about to be removed off every plan based on it. The plan
- * keeps its kind and says its basis is unavailable, which is what the splitter
- * said of a plan whose slip was soft-deleted before M25 U7.
+ * Take a paycheck about to be removed off every plan based on it; the plan keeps its kind and
+ * says its basis is unavailable.
  */
 export function unbasePlans(db: Database, paycheckId: string): void {
   const plans = declared(db, 'split_plan')

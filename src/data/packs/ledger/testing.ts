@@ -1,15 +1,7 @@
 /**
- * A document that keeps the ledger, for tests.
- *
- * Every ledger repository reads the pack's `fmt_` tables from U2 on, so a test
- * of one needs a document the pack has been installed into and converted.
- * Installing takes about half a second, and fifty test files each doing it per
- * test would be most of the suite's time: the first call builds one, and every
- * call after opens a copy of its bytes.
- *
- * `builtInRules: false` is a ledger whose built-in rules have been taken out —
- * for a test whose every rule is one it wrote, now that the built-ins are rows
- * a `listRules` reads.
+ * A document that keeps the ledger, for tests. Installing takes about half a second, so the first
+ * call builds one and every later call opens a copy of its bytes. `builtInRules: false` takes
+ * the built-in rules out, for a test whose every rule is its own.
  */
 
 import type { Database } from 'sql.js'

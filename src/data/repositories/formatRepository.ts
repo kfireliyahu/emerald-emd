@@ -1,19 +1,8 @@
 /**
- * The declarations as the document holds them, and the reconciliation that makes
- * its tables match them — `Format` in docs/04-data-model.md, migration 032,
- * D-216.
- *
- * **The declarations are the source of truth. The tables follow.** That is the
- * whole inversion D-214 made: a document that describes itself does not need
- * this build to have shipped its tables, so there is no migration chain to
- * accumulate — `reconcileFormats` is idempotent and runs on every open.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` is a real SQLite
- * database the user can open in any tool, and a row that no longer makes sense
- * is skipped rather than thrown. A format written in a declaration language from
- * the future is skipped *loudly* — `unreadableFormats` is what the screen shows
- * — because silently ignoring it would let this build reconcile a table it does
- * not understand the declaration for.
+ * The declarations as the document holds them, and the reconciliation that makes its tables
+ * match (migration 032, D-216). The declarations are the truth and the tables follow (D-214):
+ * `reconcileFormats` is idempotent and runs on every open. A format in a newer declaration
+ * language is skipped loudly (`unreadableFormats`), never reconciled half-understood.
  */
 
 import type { Database } from 'sql.js'
@@ -63,9 +52,8 @@ import {
 import { inTransaction, query } from '../db/database.ts'
 
 /**
- * A stored filter read back: the column, and what follows `is`. A
- * cell that does not read as one — written by hand, or by nothing this build
- * knows — is D-260's one member, as every stored filter before 19 was.
+ * A stored filter read back: the column and what follows `is`. A cell that does not parse is
+ * D-260's one member.
  */
 function storedFilter(column: string, predicate: string): AggregateFilter {
   const parsed = parseFilter(`${column} is ${predicate}`)
@@ -104,13 +92,7 @@ export function readFormat(db: Database, name: string): Format | undefined {
   return Format.of(readFormats(db, name).readable[0])
 }
 
-/**
- * The formats this build cannot read, with the reason.
- *
- * Almost always one reason: a declaration language newer than
- * `DECLARATION_LANGUAGE`. Surfaced rather than swallowed — see the head of this
- * file.
- */
+/** The formats this build cannot read, with why — usually a language newer than `DECLARATION_LANGUAGE`. */
 export function unreadableFormats(
   db: Database,
 ): readonly { readonly name: string; readonly reason: string }[] {
@@ -118,12 +100,8 @@ export function unreadableFormats(
 }
 
 /**
- * Write a declaration, replacing whatever the document had under that name.
- *
- * **This does not touch the table.** Storing a declaration and making the table
- * match it are two steps on purpose: between them sits the plan, which is the
- * thing a person is shown and the thing that can refuse. `adoptFormat` is the
- * pair, and it is what every caller should use.
+ * Write a declaration, replacing the one under that name, without touching the table: the plan
+ * between the two steps is what a person sees and what can refuse. Callers use `adoptFormat`.
  */
 export function saveFormat(db: Database, declaration: FormatDeclaration, now: number): void {
   inTransaction(db, () => {
@@ -185,9 +163,8 @@ export function saveFormat(db: Database, declaration: FormatDeclaration, now: nu
       )
     })
 
-    // Folded on read and never stored, exactly as an identity is — so this is a
-    // row and nothing else happens, no DDL and no plan (D-224).
-    // A filter (D-260) and the order a latest picks by (M25 E3, D-272).
+    // Folded on read and never stored, like an identity: a row, no DDL, no plan (D-224). A
+    // filter (D-260) and the order a latest picks by (D-272).
     declaration.aggregates.forEach((each, position) => {
       db.run(
         `INSERT INTO format_aggregate
@@ -289,11 +266,8 @@ export function saveFormat(db: Database, declaration: FormatDeclaration, now: nu
 }
 
 /**
- * What adopting `declaration` would do to this document, without doing it.
- *
- * **The dry run is the product here, not a nicety.** Every write surface in this
- * app shows what it will do before it does it (D-140, D-199), and a declaration
- * is the one write that can quietly change what every figure in a table *means*.
+ * What adopting `declaration` would do, without doing it (D-140, D-199): a declaration can
+ * quietly change what every figure in a table means.
  */
 export function planFor(
   db: Database,
@@ -306,12 +280,9 @@ export function planFor(
 }
 
 /**
- * Store a declaration and make the table match it, as one transaction.
- *
- * Refuses as a unit: a plan carrying a refusal writes nothing at all, not even
- * the steps beside it. Half a format is worse than none — the declaration would
- * then describe a table the document does not have, and the next open would
- * reconcile toward it without anybody having agreed to that.
+ * Store a declaration and make the table match, as one transaction. A plan with any refusal
+ * writes nothing: a declaration describing a table the document lacks would be reconciled
+ * toward at the next open without anyone agreeing.
  */
 export function adoptFormat(
   db: Database,
@@ -320,9 +291,8 @@ export function adoptFormat(
   /** New name to old, for a column renamed rather than replaced. */
   renames: ReadonlyMap<string, string> = new Map(),
   /**
-   * Columns the pack owning `declaration` vouches may be rebuilt over what they
-   * hold — dropped with data, or an enum re-listed. Only a pack's
-   * install passes any, and the reconciler ignores them on a person's format.
+   * Columns the owning pack vouches may be rebuilt over their data — dropped, or an enum
+   * re-listed. Only a pack's install passes any; ignored on a person's format.
    */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
@@ -343,12 +313,8 @@ export function adoptFormat(
 }
 
 /**
- * **What knew a rollup by its name**: a dashboard's chart blocks. A
- * rollup renamed — `renames` holds rollups as well as columns, new name to old,
- * and a name is never both (`declarationProblems`) — takes its blocks with it;
- * one the declaration no longer has takes them away, as a deleted saved view's
- * go. A block that cannot follow (its new name is a block there
- * already) stays, and says on the dashboard that its rollup is gone.
+ * A dashboard's chart blocks follow a renamed rollup (`renames` maps new name to old) and go
+ * with a removed one. A block whose new name is taken stays, saying its rollup is gone.
  */
 function followRollups(
   db: Database,
@@ -372,10 +338,8 @@ function followRollups(
 }
 
 /**
- * **What else knew a renamed column by its name**: its width on the
- * sheet, its input on the entry page, and the keys an earlier reading of
- * a file filled, so the record of which file column wrote it still names a
- * column the format has.
+ * What else knew a renamed column by name: its sheet width, its entry-page input, and the keys
+ * an earlier file reading filled.
  */
 function followRenames(db: Database, before: FormatDeclaration, plan: ReconcilePlan): void {
   for (const step of plan.steps) {
@@ -406,12 +370,9 @@ function followRenames(db: Database, before: FormatDeclaration, plan: ReconcileP
 }
 
 /**
- * Make every table match its declaration. Called on open; safe to call again.
- *
- * Returns the plans it could not carry out, which is what the formats screen
- * shows. **A refusal never stops the document opening** — the table is left as
- * it is, the declaration is left as it is, and a person is asked. A reconciler
- * that threw would make a document unopenable by disagreeing with itself.
+ * Make every table match its declaration; called on open, safe to repeat. Returns the plans it
+ * could not carry out. A refusal never stops the document opening: table and declaration stay,
+ * and a person is asked.
  */
 export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
 
@@ -432,28 +393,16 @@ export function reconcileFormats(db: Database): readonly ReconcilePlan[] {
   return refused
 }
 
-/**
- * The plans that are not settled, without applying any of them.
- *
- * What the formats screen draws. `reconcileFormats` writes and is therefore the
- * open path's business; a screen has to be able to ask the same question during
- * a render without the answer being a mutation.
- */
+/** The plans not yet settled, without applying any — a screen may ask during render without a mutation. */
 export function pendingPlans(db: Database): readonly ReconcilePlan[] {
   return listFormats(db)
     .map((declaration) => planReconcile(declaration, declaration.declaration, observe(db, declaration.declaration)))
     .filter((plan) => plan.steps.length > 0 || plan.refusals.length > 0)
 }
 
-/** Forget a declaration and drop its table. The caller has already asked. */
 /**
- * Every format whose link column points at this one (D-224).
- *
- * **Nothing is auto-deleted and nothing cascades**, so this is what a delete has
- * to be checked against: dropping `ingredient` while `recipe_line.ingredient`
- * names its rows leaves a column full of ids that resolve to nothing and an
- * aggregate that folds to `unchecked` forever. The refusal names the formats,
- * because the fix is to edit them and the person needs to know which.
+ * Every format whose link column points at this one (D-224). Nothing cascades, so a delete is
+ * checked against these, and the refusal names them for a person to edit.
  */
 export function formatsPointingAt(db: Database, name: string): readonly string[] {
   return listFormats(db)
@@ -468,6 +417,7 @@ export function formatsPointingAt(db: Database, name: string): readonly string[]
     .map((declaration) => declaration.name)
 }
 
+/** Forget a declaration and drop its table. The caller has already asked. */
 export function deleteFormat(db: Database, name: string): void {
   const declaration = readFormat(db, name)
   inTransaction(db, () => {
@@ -486,10 +436,7 @@ export function deleteFormat(db: Database, name: string): void {
     db.run('DELETE FROM format_rollup WHERE format_name = ?', [name])
     db.run('DELETE FROM format_rule_set WHERE format_name = ?', [name])
     db.run('DELETE FROM format_derived WHERE format_name = ?', [name])
-    // The record of which file wrote which rows goes with the rows (D-226).
-    // There is no foreign key to do it — this app never runs
-    // `PRAGMA foreign_keys = ON` (D-067) — so what would be left is provenance
-    // pointing at ids in a table that no longer exists.
+    // Provenance goes with the rows (D-226): with foreign keys off (D-067) nothing else removes it.
     forgetIntakes(db, name)
     forgetSeeds(db, name)
     forgetColumnWidths(db, name)
@@ -509,13 +456,8 @@ export function rowCountOf(db: Database, declaration: FormatDeclaration): number
 }
 
 /**
- * The table as SQLite actually has it, or nothing if it is not there.
- *
- * **The counts come back in one query rather than one per column.**
- * `COUNT(column)` counts non-nulls, and every refusal in the reconciler turns on
- * whether a column holds anything — so a twenty-five column format would
- * otherwise cost twenty-five statements on every open, for a question that is
- * one `SELECT`.
+ * The table as SQLite has it, or nothing. Non-null counts come back in one query, not one per
+ * column — every refusal turns on whether a column holds anything, and this runs on every open.
  */
 export function observe(
   db: Database,
@@ -553,10 +495,8 @@ export function observe(
       .map((name) => name.slice(table.length + 2, -'__unique'.length)),
   )
 
-  // The constraints' triggers, found by the name the reconciler gives them
-  // (D-259), and for each constraint the table has not got yet, how many rows
-  // already break it. A column the table lacks reads as empty, which is what
-  // it will hold once it is added.
+  // The constraints' triggers by the name the reconciler gives them (D-259), and per missing
+  // constraint how many rows already break it. A missing column reads as empty, as it will be.
   const prefix = checkTriggerPrefix(Format.of(declaration))
   const checks = [
     ...new Set(
@@ -676,10 +616,8 @@ export function rowsHolding(
 }
 
 /**
- * The constraint over the table as it stands. A stored column it has not got
- * reads as `NULL`, which is what it will hold once the plan adds it. Read
- * against `FROM <table> AS "row"`, qualified, since `one row per` asks the
- * same table in a subquery (D-270).
+ * The constraint over the table as it stands; a missing column reads as `NULL`. Qualified with
+ * `FROM <table> AS "row"`, since `one row per` asks the same table in a subquery (D-270).
  */
 function breakingCondition(
   declaration: FormatDeclaration,
@@ -693,12 +631,8 @@ function breakingCondition(
 }
 
 /**
- * Every `fmt_` table with no declaration behind it.
- *
- * Orphans, and they are left strictly alone. A declaration deleted outside the
- * app, or a document from a build with a format this one never had — either way
- * the table holds figures somebody meant to keep, and the reconciler's rule is
- * that it only touches what it can see a declaration for.
+ * Every `fmt_` table with no declaration behind it — left strictly alone: the reconciler only
+ * touches what a declaration describes.
  */
 export function orphanedTables(db: Database): readonly string[] {
   const declared = new Set(
@@ -717,9 +651,8 @@ export function orphanedTables(db: Database): readonly string[] {
 }
 
 /**
- * Every derived view, dropped (D-334) — before anything alters a declared
- * table, because a view naming a column being dropped or renamed would refuse
- * the change, and a stale one would answer with the old shape.
+ * Every derived view, dropped (D-334) before a declared table is altered: a view naming a
+ * dropped or renamed column would refuse the change.
  */
 export function dropDerivedViews(db: Database): void {
   for (const row of query(
@@ -732,11 +665,8 @@ export function dropDerivedViews(db: Database): void {
 }
 
 /**
- * A view per format with a derived column, compiled from the declarations as
- * they are now (D-334). One that will not compile or will not read — a
- * neighbour it names was deleted since — is left out rather than left broken:
- * its figures are then empty on every surface, and the declaration's own
- * problems say why.
+ * A view per format with a derived column, from the declarations as they are (D-334). One that
+ * will not compile or read is left out, not left broken; the declaration's problems say why.
  */
 export function buildDerivedViews(db: Database): void {
   const formats = listFormats(db)
@@ -757,10 +687,8 @@ export function buildDerivedViews(db: Database): void {
 }
 
 /**
- * **The triggers that keep each format's mark** (D-462): made where a
- * table lacks them, dropped where they name a table that is gone or a format
- * that no longer has it. Idempotent, and one read of `sqlite_master` when
- * nothing is missing — it runs on every open and every adopt.
+ * The triggers that keep each format's change mark (D-462), made where missing and dropped
+ * where stale. One read of `sqlite_master` when nothing is missing: runs on every open and adopt.
  */
 export function keepChangeMarks(db: Database): void {
   const wanted = new Map(listFormats(db).flatMap((declaration) => changeTriggersFor(declaration).map((each) => [each.name, each])))
@@ -783,10 +711,8 @@ export function keepChangeMarks(db: Database): void {
 }
 
 /**
- * **When each format last changed** (D-462), in epoch milliseconds: a
- * row added, changed or removed, or its declaration. A format with no mark —
- * a text document written before there were marks — is absent rather than
- * dated by the moment it was read.
+ * When each format last changed (D-462), in epoch milliseconds — a row or its declaration. A
+ * format with no mark is absent, not dated by the moment it was read.
  */
 export function changeMarks(db: Database): ReadonlyMap<string, number> {
   return new Map(
@@ -798,9 +724,8 @@ export function changeMarks(db: Database): ReadonlyMap<string, number> {
 }
 
 /**
- * Put back the marks a text document carries, after its rows were written into
- * a fresh copy — which moved every mark to the moment of the read. A format the
- * text gives no mark is left unmarked.
+ * Put back the marks a text document carries, after writing its rows into a fresh copy moved
+ * them all to the moment of the read.
  */
 export function restoreChangeMarks(db: Database, marks: ReadonlyMap<string, number>): void {
   for (const declaration of listFormats(db)) {
@@ -933,9 +858,8 @@ function readFormats(db: Database, only?: string): ReadFormats {
     identities.set(format, list)
   }
 
-  // A rule that no longer parses makes its format unreadable rather than
-  // quietly unconstrained — a format read without the rule it declared would
-  // be reconciled into dropping its trigger.
+  // A rule that no longer parses makes its format unreadable, not unconstrained — or reconciling
+  // would drop its trigger.
   const constraints = new Map<string, RowConstraint[]>()
   const unparsed = new Map<string, string>()
   for (const row of query(
@@ -1064,13 +988,8 @@ function numberOr(value: unknown, fallback: number): number {
 export { storedColumnsOf }
 
 /**
- * Forget every intake of a format whose table is going.
- *
- * Called by `deleteFormat`, because there is no foreign key to do it: this app
- * never runs `PRAGMA foreign_keys = ON` (D-067), so the rule that holds is the
- * one written here. The rows are already going with the table; what would
- * otherwise be left is a record pointing at ids in a table that no longer
- * exists.
+ * Forget every intake of a format whose table is going — foreign keys are off (D-067), so
+ * nothing else would remove a record pointing at a table that no longer exists.
  */
 export function forgetIntakes(db: Database, format: string): void {
   inTransaction(db, () => {

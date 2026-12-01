@@ -1,18 +1,8 @@
 /**
- * Stored mapping templates for label-value documents — the `DocumentTemplate`
- * of docs/04-data-model.md, and F17's first rung.
- *
- * `importMappingRepository.ts` is the same thing for spreadsheets. What is
- * different here is the version chain: a mapping is edited in place, because a
- * statement re-imported under a corrected mapping simply reads better; a
- * template is **superseded**, because last year's slips still need the map that
- * read them and a payslip already imported is a `paycheck` row that was
- * reconciled against a specific reading.
- *
- * Decoding is defensive throughout, for the reason every repository here is: a
- * `.emd` file is a real SQLite database the user owns and can open in any
- * tool. A template that no longer decodes is skipped, never thrown, and the
- * ladder falls to the next rung exactly as it does when no template exists.
+ * Stored mapping templates for label-value documents (the first rung of the reading ladder).
+ * Unlike a spreadsheet mapping (`importMappingRepository.ts`), edited in place, a template is
+ * superseded: last year's slips still need the map that read them. A template that no longer
+ * decodes is skipped, and the ladder falls to the next rung.
  */
 
 import { stringListOf } from '@/domain/format/stringList.ts'
@@ -44,12 +34,8 @@ interface SaveTemplateInput {
   readonly anchors: TemplateAnchors
   readonly derivedBy: DerivedBy
   /**
-   * Whether a human has already agreed to this one.
-   *
-   * Defaults to false and is meant to: a derived template is a proposal until
-   * the confirm surface says otherwise, and `readableTemplates` will not hand
-   * one out. A seed shipped with the app is no exception — the user has not
-   * seen it either.
+   * Whether a person has agreed to it. False until the confirm surface says so — a seed shipped
+   * with the app too — and `readableTemplates` hands out none that are false.
    */
   readonly confirmed?: boolean | undefined
 }
@@ -72,13 +58,8 @@ export function listTemplates(db: Database, kind?: TemplateKind): readonly Docum
 }
 
 /**
- * The templates the ladder's first rung may actually execute: current, and
- * confirmed.
- *
- * The gate is here rather than at a call site because there is no honest reason
- * for a call site to want the other set. "Nothing is written without a human
- * action" is the milestone's standing rule, and a template nobody has agreed to
- * reading a document unattended is exactly the thing it forbids.
+ * The templates the first rung may execute: current and confirmed. Gated here, since no caller
+ * has a reason to want the other set unattended.
  */
 export function readableTemplates(db: Database, kind: TemplateKind): readonly DocumentTemplate[] {
   return decodeAll(db, query(db, `${SELECT}${CURRENT} AND kind = ? AND confirmed IS NOT NULL${ORDER}`, [kind]),
@@ -103,19 +84,9 @@ export function findTemplateBySignature(
 }
 
 /**
- * Store a derived template, superseding whatever covered this format before.
- *
- * Never an update. The old row keeps its anchors and is marked `SUPERSEDED`,
- * and the new one starts at the next version — which is what makes "a template
- * that stops verifying is re-derived rather than silently trusted" a thing that
- * can happen without losing the map a paycheck was already read with.
- *
- * The fields the user corrected come across (`carryPinnedFields`), and so does
- * the name they gave the format: re-deriving is the app noticing a document
- * changed, and it is not an occasion to forget that this is the employer the
- * user calls "Software Labs". A fresh derivation arrives **unconfirmed** even
- * when the one it replaces was confirmed, because what was agreed to was the
- * old anchors.
+ * Store a derived template, superseding the one for this format: never an update, so the map a
+ * paycheck was read with survives. Pinned fields (`carryPinnedFields`) and the format's name
+ * come across; the new one is unconfirmed even if the old was, as its anchors are new.
  */
 export function saveTemplate(
   db: Database,
@@ -178,12 +149,8 @@ export function renameTemplate(db: Database, id: string, name: string, _now: num
 }
 
 /**
- * The user moving a field to where it actually is.
- *
- * Two effects, and the second is the durable one: the anchor is replaced, and
- * the field is **pinned** — so the next derivation of this format carries the
- * correction forward instead of proposing the same mistake again. "User
- * overrides win", and a template is where that rule is cheapest to keep.
+ * Move a field to where it actually is: the anchor is replaced and pinned, so the next
+ * derivation carries the correction forward.
  */
 export function correctTemplateField(
   db: Database,
@@ -208,26 +175,10 @@ export function correctTemplateField(
 }
 
 /**
- * What the user said this format's deduction rows are.
- *
- * **The one write in this file that stores an answer rather than a location**,
- * and the reason it is allowed to (D-145): a template says where a number is,
- * and this says what the row that number sits on *is* — which is not a figure,
- * is not derivable from the page, and is the only field on a payslip that no
- * arithmetic can ever check. D-132 put naming with the user and it stays there;
- * what changes is that the answer is kept against the format instead of being
- * asked again every month.
- *
- * **Pinned as well as stored**, through the same list `correctTemplateField`
- * uses. A naming is a user override in exactly the sense conventions means it,
- * so a later re-derivation of this format carries it across rather than
- * proposing an unnamed row again — and `carryPinnedFields` keeps the anchor
- * whole, which is what brings the naming with it.
- *
- * Rows the template does not have are ignored rather than appended: a naming
- * for an anchor that no longer exists describes no row on any document, and
- * inventing one to hold it would put a label in the template that the deriver
- * never found.
+ * What the person said this format's deduction rows are — the one answer, not location, this
+ * file stores (D-145): what a row is cannot be derived or checked by arithmetic (D-132). Pinned
+ * through `correctTemplateField`'s list, so a re-derivation carries it. Rows the template does
+ * not have are ignored, not appended.
  */
 export function nameDeductionRows(
   db: Database,
@@ -269,13 +220,7 @@ export function nameDeductionRows(
   return { ...template, anchors, pinnedFields }
 }
 
-/**
- * Record that a template read a document.
- *
- * Called when a reading is committed, not when one is previewed — a template
- * that was executed and whose result was discarded did not read anything, which
- * is `recordMappingUse`'s rule and holds for the same reason.
- */
+/** Record that a template read a document — on commit, never on preview, as `recordMappingUse`. */
 export function recordTemplateUse(db: Database, id: string, now: number): void {
   db.run('UPDATE fmt_document_template SET last_used = ?, use_count = use_count + 1 WHERE id = ?', [
     instantOf(now),
@@ -315,13 +260,8 @@ const VALID_KINDS: ReadonlySet<string> = new Set<string>(TEMPLATE_KINDS)
 const VALID_DERIVED_BY: ReadonlySet<string> = new Set<string>(DERIVED_BY)
 
 /**
- * What this **document** calls a column role, per table (D-213).
- *
- * Read once per decode rather than per row: a stored template may name a role
- * somebody added because a real statement printed a column no release could
- * name (D-208), and checking against the `const` would drop exactly the template
- * the feature exists to keep. Still a closed set, still refuses a role nothing
- * ever declared.
+ * What this document calls a column role, per table (D-213), read once per decode: a stored
+ * template may name a role a document added (D-208), which the `const` would drop.
  */
 interface TableVocabularies {
   readonly deposit: readonly string[]
@@ -352,12 +292,8 @@ function decode(
   const anchors = decodeAnchors(row['anchors'], vocabulary)
   if (anchors === undefined) return undefined
 
-  // **The kind and the shape have to agree.** They are two records of the same
-  // fact — the column the schema indexes, and the tag the readers switch on —
-  // and a row where they disagree is a row nothing can execute safely: a payslip
-  // reader handed a report's anchors finds no deductions, reconciles against
-  // nothing, and stores a template that has never once been right. Skipped, and
-  // the ladder falls to the next rung exactly as it does when nothing is stored.
+  // Kind and shape must agree — two records of one fact. A payslip reader handed a report's
+  // anchors finds nothing and stores a template never right; skipped, to the next rung.
   if (SHAPE_OF_KIND[kind as TemplateKind] !== anchors.shape) return undefined
 
   const version = integerOf(row['version'])
@@ -386,12 +322,8 @@ const SHAPE_OF_KIND: Readonly<Record<TemplateKind, TemplateAnchors['shape']>> = 
 }
 
 /**
- * A template with no anchors at all does not decode.
- *
- * The alternative is a template that matches a document, executes, and reads
- * nothing — which reconciles to nothing, fails, and re-derives. That is the
- * right outcome reached the expensive way, and it is indistinguishable from a
- * format that genuinely changed.
+ * A template with no anchors does not decode: it would match, read nothing, fail and re-derive,
+ * indistinguishable from a format that changed.
  */
 function decodeAnchors(
   value: unknown,
@@ -416,20 +348,9 @@ function decodeAnchors(
 }
 
 /**
- * A rows-with-no-labels table: its heading anchor and its column order (D-153,
- * D-188).
- *
- * **This is the half that used to be silently dropped.** The write side has
- * always stored `anchors` whole with `JSON.stringify`, and this function did not
- * exist — so a fund report's deposit table survived being written and did not
- * survive being read back, and rung 1 executed a stored template that had
- * forgotten where its table was. Nothing failed: the reading came back with no
- * deposit rows, which is also what a report with no deposit table looks like.
- * Two shapes needing the same code is what made it visible.
- *
- * Both halves or neither, which is `anchorDepositTable`'s rule on the way in and
- * has to be the same rule on the way out: a heading with no columns describes a
- * table nothing can read.
+ * A rows-with-no-labels table: its heading anchor and column order (D-153, D-188). Without this
+ * decode a report's deposit table silently read back as no rows. Both halves or neither, as
+ * `anchorDepositTable` writes it.
  */
 function decodeTable(
   value: unknown,
@@ -478,14 +399,9 @@ function decodeDeductionList(value: unknown): readonly DeductionAnchor[] {
     const anchor = decodeAnchor(entry)
     if (anchor === undefined) continue
     const record = entry as Record<string, unknown>
-    // A flag that is not `true` is false. A row whose column shape was written
-    // by something that did not know about these reads as the narrow case, and
-    // the narrow case is the one that cannot invent an employer figure.
-    // Absent on every template written before D-145, and absent on every one a
-    // deriver writes today — which is the same thing the reader has to do with
-    // both: ask. A stored id is not checked against `deduction_type` here; the
-    // review ladder does that, because a type can be deleted long after this
-    // row was decoded and the answer has to be current rather than stored-true.
+    // A flag that is not `true` is false: an older row reads as the narrow case, which cannot
+    // invent an employer figure. A stored type id is checked by the review ladder, not here,
+    // since a type can be deleted after decoding.
     const named = record['deductionTypeId']
     rows.push({
       ...anchor,
@@ -497,13 +413,7 @@ function decodeDeductionList(value: unknown): readonly DeductionAnchor[] {
   return rows
 }
 
-/**
- * One anchor, or nothing.
- *
- * An anchor missing its label or its field is not a partial anchor, it is no
- * anchor: there is nothing to look for. Dropped, and the arithmetic downstream
- * reports the field as missing.
- */
+/** One anchor, or nothing: without its label or field there is nothing to look for, and the field reads missing. */
 function decodeAnchor(entry: unknown): FieldAnchor | undefined {
   if (typeof entry !== 'object' || entry === null) return undefined
   const record = entry as Record<string, unknown>

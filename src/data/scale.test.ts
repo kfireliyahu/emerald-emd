@@ -21,24 +21,10 @@ import {
 import { exportDatabase, inTransaction, openDatabase } from './db/database.ts'
 
 /**
- * Ten years of transactions, and what the app costs on top of them.
- *
- * The last open half of M6.5's migration line, and the only one that is a
- * *measurement* rather than an assertion about data. 02-architecture makes two
- * claims — that 10 years ≈ 60k rows is "trivial for SQLite in wasm", and that a
- * Web Worker should wait until something is *measured* to be slow. Neither had a
- * number behind it. This file is the number.
- *
- * It is a different fixture from `db/migrations.test.ts` on purpose: those 28
- * rows are hand-written because their exact values have to survive; these 60,000
- * are generated because only their volume matters.
- *
- * **The ceilings are deliberately loose.** A timing assertion tight enough to be
- * interesting is a timing assertion that flakes on a loaded machine. These are
- * set to catch the thing worth catching — an operation going from milliseconds
- * to seconds because someone loaded 60k rows into JS to sum them — and nothing
- * finer. The printed table below is what a human reads; the ceilings are what
- * fails the build.
+ * Ten years of transactions (60,000 generated rows) and what the app costs on them — the number
+ * behind "trivial for SQLite in wasm" and "no Web Worker until measured slow". The ceilings are
+ * loose on purpose: they catch milliseconds becoming seconds (60k rows summed in JS), not
+ * jitter; the printed table is for a person.
  */
 
 const START: YearMonth = { year: 2016, month: 9 }
@@ -275,11 +261,9 @@ describe('ten years of transactions', () => {
   }, 60_000)
 
   /**
-   * **What opening a real ledger costs once, on the build that moves it** (M25
-   * U3, open question *M22 U6 #4*). The same sixty thousand rows, written into
-   * the old table the way a document from before M25 holds them, then opened as
-   * the app opens one. It is a one-off wait behind the notice that says what
-   * the conversion did, so it is measured and not held to the read ceiling.
+   * What opening a ledger from before declared formats costs once: sixty thousand rows in the
+   * old table, opened as the app opens one. A one-off wait behind the conversion notice, so
+   * measured, not held to the read ceiling.
    */
   it('is nowhere near needing a Web Worker', () => {
     // The ceiling exists to catch an order of magnitude, not a percentage. A

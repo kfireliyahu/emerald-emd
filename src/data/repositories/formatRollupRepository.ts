@@ -1,11 +1,6 @@
 /**
- * **A rollup, run** (M25 E2, D-271).
- *
- * The declaration is `rollup.ts`'s and the SQL is `ddl.ts`'s; this is the
- * query, and the names of the rows a group is per. One `GROUP BY` over the
- * format's table — the fold is SQLite's and never TypeScript's, which is what
- * sixty thousand transactions need (D-267) — and one more query per rollup for
- * the labels of the linked rows the groups name.
+ * A rollup, run (D-271): one `GROUP BY` over the format's table — the fold is SQLite's, for
+ * sixty thousand rows (D-267) — and one query per rollup for the labels of the linked rows.
  */
 
 import type { Database } from 'sql.js'

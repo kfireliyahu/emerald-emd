@@ -322,8 +322,7 @@ describe('importMappingRepository', () => {
     })
 
     it('cannot hold an amount convention this build does not know', () => {
-      // The guard was the decoder's while the column carried no CHECK (001).
-      // A declared enum is checked by the table itself since M25 U3b.
+      // A declared enum is checked by the table's own CHECK, no longer by the decoder.
       expect(() =>
         db.run("UPDATE fmt_import_mapping SET amount_convention = 'NET_OF_VAT' WHERE name = 'Bad'"),
       ).toThrow()

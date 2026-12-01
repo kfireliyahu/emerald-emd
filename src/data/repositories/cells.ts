@@ -1,13 +1,7 @@
 /**
- * A repository's cells: a stored value read defensively — JSON text in a
- * column, or a number that should be whole — and the few helpers every
- * repository decoding its rows wrote out again (DUP-11).
- *
- * The document is a real SQLite database a person can edit in any tool, so a
- * value may be anything. Every reader here answers with the empty shape — no
- * object, no number — rather than throwing: a template, a mapping or a
- * setting that no longer decodes falls back to its default, and the parse error
- * itself says nothing a person could act on.
+ * A repository's cells: a stored value read defensively — JSON text, or a number that should be
+ * whole. A person can edit the database in any tool, so each reader answers with the empty
+ * shape rather than throwing, and the caller falls back to its default.
  */
 
 import type { Money } from '@/core/money.ts'

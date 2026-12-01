@@ -1,17 +1,7 @@
 /**
- * A default name for a mapping the user is about to save — "Cal – Visa 1234",
- * in the shape docs/packs/ledger/f01-card-statement-import.md asks for.
- *
- * A suggestion, nothing more: it lands in an editable field, and the user is
- * the one who knows what to call their own card. What it has to be is
- * *recognisable a year later*, which "Sheet1" and "transaction-details_export"
- * are not.
- *
- * Everything here reads the file's preamble — the rows above the header, which
- * are exactly the human-facing prose the mapper otherwise ignores. Neither real
- * file names its issuer anywhere, so the tokens that actually fire are the bank
- * and the card product: `9876-Gold VISA` in the Max export, `מרכנתיל
- * דיסקונט … לכרטיס ויזה … המסתיים ב-4321` in the Cal one.
+ * A default name for a mapping about to be saved ("Issuer – Visa 1234") — a suggestion in an
+ * editable field, recognisable a year later. Read from the preamble above the header; real
+ * files name the bank and card product (`9876-Gold VISA`, `… המסתיים ב-4321`), not the issuer.
  */
 
 import { cleanText } from '@/core/text.ts'

@@ -1,31 +1,9 @@
 /**
- * Asking a PDF's embedded fonts what their own glyphs say, when the document's
- * `ToUnicode` map lies about them.
- *
- * **The failure this exists for.** A subsetted Hebrew font arrived with a
- * `ToUnicode` table that is a *subsetter's boilerplate Latin table* — it maps
- * code 0x99 to `∑`, 0x9a to `∏`, 0x9c to `∫`, and so on down a MacRoman-ish
- * list — while the glyphs those codes actually select are Hebrew letters. Every
- * reader in the world obeys the document and prints `ª»«¬ª »≈` where the page
- * shows `מס הכנסה`. It is not pdf.js being wrong; it is the file being wrong
- * about itself.
- *
- * **And the file also contains the correction.** The embedded font program
- * carries its own `cmap`, which says which Unicode character each glyph *is* —
- * on the measured slip, all twenty-seven Hebrew letters, correctly. So the
- * document contradicts itself, and one of the two statements is made by the
- * font that drew the shapes. That one wins.
- *
- * **pdf.js cannot hand this over**, which is why the PDF is opened a second
- * time here. It sanitises every font it loads and rebuilds the `cmap` from the
- * `ToUnicode` it was given — so by the time a font object reaches the page, the
- * evidence has been overwritten by the thing it would have corrected.
- *
- * Deliberately narrow: this reads `cmap` tables out of font programs and
- * nothing else. It is not a PDF parser, it does not resolve the cross-reference
- * table, and it never has to — a font program is always a stream object of its
- * own, so finding one is finding an inflated stream that begins with an sfnt
- * signature.
+ * Asking a PDF's embedded fonts what their glyphs are when the document's `ToUnicode` lies: a
+ * subsetter's boilerplate Latin table over Hebrew glyphs prints `ª»«¬ª »≈` for `מס הכנסה`. The
+ * font program's own `cmap` says what each glyph is, and wins. pdf.js rebuilds `cmap` from
+ * `ToUnicode` on load, so the file is opened again here. Narrow: it only finds inflated streams
+ * starting with an sfnt signature and reads their `cmap` — no xref, no PDF parser.
  */
 
 /** What one embedded font says its glyphs are: glyph id → the character. */

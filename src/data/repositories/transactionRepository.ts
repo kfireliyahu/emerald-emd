@@ -1,10 +1,6 @@
 /**
- * Transactions in and out of SQLite. The only place a SQL row becomes a domain
- * object or the other way round.
- *
- * **Rows of the pack's `transaction`** since M25 U3 (D-275). A row is there or
- * it is not — nothing is soft-deleted any more — and every one links to the
- * `statement` it was read from, which is where its provenance is.
+ * Transactions in and out of SQLite: rows of the pack's `transaction` format (D-275), each
+ * linked to the `statement` it was read from. A row is there or not; nothing is soft-deleted.
  */
 
 import type { Database } from 'sql.js'
@@ -51,9 +47,8 @@ export interface StoredTransaction {
   readonly reference: string | undefined
   readonly note: string | undefined
   /**
-   * "3 of 12", plus what ties the slice to its purchase: the derived group key
-   * shared by every slice, and the full purchase price when the file stated one
-   * (D-007, D-035).
+   * "3 of 12", the group key every slice of the purchase shares, and the full purchase price
+   * when the file stated one (D-007, D-035).
    */
   readonly installment:
     | {
@@ -68,9 +63,8 @@ export interface StoredTransaction {
   /** The person left this row out of every total — their answer and nothing else's. */
   readonly isExcludedFromStats: boolean
   /**
-   * A bank line paying a card's bill, answered as already counted in the
-   * card's own rows: the settlement's answer, which leaves it out of
-   * every total as the person's does, and is taken back with the settlement.
+   * A bank line paying a card's bill, answered as already counted in the card's rows: out of
+   * every total, and taken back with the settlement.
    */
   readonly countedOnCard: boolean
   readonly naturalKey: string
@@ -80,25 +74,13 @@ export interface StoredTransaction {
   /** `Utilities → Electricity`, or undefined when uncategorized. */
   readonly categoryPath: string | undefined
   readonly categorySource: CategorySource
-  /**
-   * Which rule assigned the category, when one did.
-   *
-   * The column has existed since migration 002 and the commit path has written
-   * it since D-038, but nothing read it back — so a category a rule assigned
-   * was indistinguishable on screen from one that fell out of the sky.
-   * "Categorization is always explainable" (docs/conventions.md) needs this to
-   * come out of the database, not only go into it.
-   */
+  /** Which rule assigned the category, when one did — so every assignment is explainable. */
   readonly matchedRuleId: string | undefined
-  /**
-   * The holding this row's cash turned into, inside its own account — a buy,
-   * or a sale back into cash. Such a row counts in no flow.
-   */
+  /** The holding this row's cash turned into inside its own account (a buy, or a sale back); counts in no flow. */
   readonly holdingId: string | undefined
   /**
-   * How much of the holding, in millionths: the declared `decimal` of six
-   * places stores the figure times a million (D-257). Bought is positive, sold
-   * negative. Never money — a quantity is a count of the thing held.
+   * How much of the holding, in millionths: a `decimal` of six places stores the figure times a
+   * million (D-257). Bought positive, sold negative. A quantity, never money.
    */
   readonly quantityMicro: number | undefined
 }
@@ -120,13 +102,9 @@ export function parseQuantity(offered: string | number): Result<number, string> 
 const RATE_SCALE = 1_000_000
 
 /**
- * What an import writes.
- *
- * The category fields are excluded on purpose: an import never assigns a
- * category, and manual assignment goes through `setCategoryManually` so it is
- * always recorded as MANUAL (D-009). `isExcludedFromStats` is excluded for the
- * same reason in the other direction — it is a judgement the user makes about a
- * row, never a fact a file states about itself, so an insert always writes 0.
+ * What an import writes. No category — an import never assigns one, and a manual one goes
+ * through `setCategoryManually` as MANUAL (D-009) — and no `isExcludedFromStats`, which is a
+ * person's judgement, never a fact a file states.
  */
 export type InsertableTransaction = Omit<
   StoredTransaction,
@@ -141,11 +119,7 @@ export type InsertableTransaction = Omit<
 > &
   Partial<Pick<StoredTransaction, 'holdingId' | 'quantityMicro'>>
 
-/**
- * What an import commits, all at once. One write of the pack's table for
- * the lot: resolving the declaration reads the format's tables, and a
- * statement's thousand rows should do that once.
- */
+/** What an import commits, in one write of the pack's table: a statement's thousand rows resolve the declaration once. */
 export function insertTransactions(db: Database, rows: readonly InsertableTransaction[], _now: number): void {
   if (rows.length === 0) return
   insertRows(db, declared(db, 'transaction'), rows.map(cellsOf), rows.map((row) => row.id))
@@ -207,16 +181,10 @@ export interface RowsHeld {
 }
 
 /**
- * **Which other accounts already hold these rows**.
- *
- * The natural key is the file's row, not its layout's: a bank's app export and
- * its website report write one date, one amount and one description the same
- * way however their columns are ordered, so two readers of one account produce
- * the same keys. What the unique index cannot catch is the same rows going to a
- * *second* account, because it is `(account, natural_key)` — and that is how one
- * bank became two. Same key **and** same direction, so a transfer between two of
- * one's own accounts, the row that legitimately appears in both, is never read
- * as an overlap. Most rows first.
+ * Which other accounts already hold these rows. The natural key is the file's row, not its
+ * layout's, so two readers of one account produce the same keys — but the unique index is
+ * `(account, natural_key)` and cannot see the same rows going to a second account. Same key and
+ * same direction, so a transfer between one's own accounts is never an overlap. Most rows first.
  */
 export function accountsHoldingRows(
   db: Database,
@@ -250,18 +218,13 @@ export function accountsHoldingRows(
 }
 
 /**
- * What the user has narrowed the ledger down to.
- *
- * Every field is optional and an absent one means "no opinion", so `{}` is the
- * whole ledger. The filtering happens in SQL rather than over a loaded array:
- * the footer has to total *the filter*, not the page, and a 60k-row document
- * (M6.5's performance target) must not be handed to the browser to sift.
+ * What the user has narrowed the ledger to; an absent field is no opinion, so `{}` is all of
+ * it. Filtered in SQL: the footer totals the filter, not the page, and 60k rows stay out of JS.
  */
 export interface TransactionFilter {
   /**
-   * Inclusive bounds on the charge date, falling back to the transaction date —
-   * the same basis the monthly totals use (D-006), so a month's rows and a
-   * month's total cannot disagree about which month a row is in.
+   * Inclusive bounds on the charge date, falling back to the transaction date — the monthly
+   * totals' basis (D-006), so a month's rows and its total agree.
    */
   readonly from?: LocalDate | undefined
   readonly to?: LocalDate | undefined
@@ -270,32 +233,20 @@ export interface TransactionFilter {
   /** Overrides `categoryId`: the rows with no category, and the ones parked on the system one. */
   readonly uncategorized?: boolean | undefined
   /**
-   * Read `categoryId` as a parent: its own rows **and** its subcategories'.
-   *
-   * Off by default, because the ledger's own picker lists a parent and each
-   * child as separate options and someone choosing "Utilities" there has chosen
-   * Utilities. On when the monthly summary drills into a rolled-up row, where
-   * the figure being tapped is the rollup — without it the ledger would show a
-   * third of the number the user just clicked, which is F10's third acceptance
-   * criterion failing on the first click (D-088).
+   * Read `categoryId` as a parent: its rows and its subcategories'. Off in the ledger's picker,
+   * which lists parent and children apart; on when a summary drills into a rolled-up row, or
+   * the ledger would show a fraction of the figure clicked (D-088).
    */
   readonly includeSubcategories?: boolean | undefined
   /** Matched against the merchant as written, the normalized merchant, and the provider's label. */
   readonly search?: string | undefined
   /**
-   * By magnitude, so "at least ₪200" catches a ₪200 refund as well as a ₪200
-   * charge. Scoped to the bound's own currency: without an exchange rate there
-   * is no honest way to compare 200 agorot with 200 cents, and silently
-   * pretending they are the same number is exactly the floating-point-money
-   * class of bug D-003 exists to prevent.
+   * By magnitude, so "at least ₪200" catches a ₪200 refund as well as a charge. Only in the
+   * bound's own currency: there is no rate to compare agorot with cents (D-003).
    */
   readonly min?: Money | undefined
   readonly max?: Money | undefined
-  /**
-   * Only these rows. For a read that decides *which* rows elsewhere — Home's
-   * biggest charges are the ones a total counts, which statistics knows and this
-   * file does not — and still wants them as the ledger shows them.
-   */
+  /** Only these rows — for a read that chose them elsewhere (Home's biggest charges) but shows them as the ledger does. */
   readonly ids?: readonly string[] | undefined
 }
 
@@ -308,12 +259,8 @@ interface Where {
 }
 
 /**
- * The filter as a `WHERE` fragment over `fmt_transaction t`.
- *
- * Exported because re-apply scopes itself with the same vocabulary the ledger
- * filters with — an account, a date range, uncategorized-only (F03) — and a
- * second implementation of "which rows does the user mean" would be a second
- * thing to keep agreeing with the screen the user learned it on.
+ * The filter as a `WHERE` fragment over `fmt_transaction t` — exported so re-apply scopes
+ * itself with the ledger's own vocabulary rather than a second one.
  */
 export function buildTransactionWhere(filter: TransactionFilter): Where {
   const clauses = ['1 = 1']
@@ -336,9 +283,8 @@ export function buildTransactionWhere(filter: TransactionFilter): Where {
     clauses.push('(t.category IS NULL OR t.category = ?)')
     params.push(UNCATEGORIZED_ID)
   } else if (filter.categoryId !== undefined && filter.includeSubcategories === true) {
-    // The rolled-up reading: a parent means the parent and everything under it.
-    // Two levels of descent are the whole tree — it is three deep since M28 F29
-    // (D-348), and the picker shows a path rather than a hierarchy.
+    // A parent means it and everything under it: two levels of descent cover the three-level
+    // tree (D-348).
     clauses.push(
       '(t.category = ? OR t.category IN' +
         ' (SELECT id FROM fmt_category WHERE parent = ?' +
@@ -352,10 +298,8 @@ export function buildTransactionWhere(filter: TransactionFilter): Where {
 
   const needle = filter.search === undefined ? '' : cleanText(filter.search)
   if (needle !== '') {
-    // Three columns because the user is searching for a shop, and which string
-    // holds the name they remember depends on the file: `merchant_normalized`
-    // has had its branch number stripped, `merchant_raw` has not, and a search
-    // for "מזון" is really a search of what the provider called it.
+    // Three columns: `merchant_normalized` has the branch number stripped, `merchant_raw` has
+    // not, and the name a person remembers may be either.
     clauses.push(
       `(t.merchant_raw LIKE ? ESCAPE '\\'` +
         ` OR t.merchant_normalized LIKE ? ESCAPE '\\'` +
@@ -396,17 +340,9 @@ export interface TransactionSort {
 export const DEFAULT_SORT: TransactionSort = { column: 'DATE', direction: 'DESC' }
 
 /**
- * What each column sorts by, in SQL.
- *
- * Sorting happens here rather than over the loaded array for the same reason
- * filtering does (D-032): the list is capped at 500 rows, so a sort applied
- * afterwards would order the page instead of the ledger — "the largest charge"
- * would mean "the largest of the 500 most recent", which is a different and
- * quietly wrong answer.
- *
- * `MERCHANT` sorts on the normalized name, which has the branch number off it,
- * so `שופרסל דיל 344` and `שופרסל דיל 812` land next to each other rather than
- * being separated by whatever sorts between them.
+ * What each column sorts by, in SQL (D-032): the list is capped at 500, so a sort afterwards
+ * would order the page, not the ledger. `MERCHANT` sorts on the normalized name, so
+ * `שופרסל דיל 344` and `שופרסל דיל 812` sit together.
  */
 const SORT_EXPRESSION: Readonly<Record<SortColumn, string>> = {
   DATE: DATE_BASIS,
@@ -441,14 +377,7 @@ export function listTransactions(
   return rows.map(toDomain)
 }
 
-/**
- * Every id the filter matches, uncapped — what "select all" selects.
- *
- * Separate from `listTransactions` for the same reason `summarizeTransactions`
- * is: the list stops at 500 and a selection must not quietly mean "the first 500
- * of them". Ids only, because that is all a bulk action needs and 60k strings is
- * a great deal less than 60k rows.
- */
+/** Every id the filter matches, uncapped — what "select all" selects; ids only, since 60k rows is not needed. */
 export function listTransactionIds(
   db: Database,
   filter: TransactionFilter = {},
@@ -471,32 +400,20 @@ interface TransactionSummary {
   /** How many of those are excluded from statistics, and so absent from the totals. */
   readonly excluded: number
   /**
-   * How many a declared format links — money moved to something the person
-   * owns (D-309) — and so, like an excluded row, counted and not summed:
-   * the statistics leave them out of what went out, and a total here that kept
-   * them would not be the figure the report drilled from.
+   * How many a declared format links — money moved to something the person owns (D-309) —
+   * counted, not summed, as the statistics count them.
    */
   readonly moved: number
-  /**
-   * Rows that name a holding: cash turning into a holding inside one
-   * account, counted here and summed in neither total, like a moved row.
-   */
+  /** Rows naming a holding — cash turning into a holding in one account: counted, summed in neither total. */
   readonly held: number
   readonly totals: readonly CurrencyTotal[]
-  /**
-   * What went out in the rows left out of the totals, per currency — shown
-   * beside them and summed in none.
-   */
+  /** What went out in the rows left out of the totals, per currency: shown beside them, summed in none. */
   readonly leftOut: readonly { readonly currency: string; readonly outflowMinor: number }[]
 }
 
 /**
- * What the filter adds up to.
- *
- * Separate from `listTransactions` because it must not be capped: the honest
- * total of "everything at Shufersal this year" is not the total of the first
- * 500 rows of it. Excluded rows are counted but not summed, which is how every
- * other total in the app treats them (`monthlyTotals`, `categoryTotals`).
+ * What the filter adds up to, uncapped — "everything at Shufersal this year" is not its first
+ * 500 rows. Excluded rows are counted, not summed, as in every total.
  */
 export function summarizeTransactions(
   db: Database,
@@ -559,11 +476,7 @@ interface MonthlyTotal {
   readonly count: number
 }
 
-/**
- * Totals per month on the charge date, falling back to the transaction date —
- * the default statistics basis in D-006, because the monthly summary should
- * match what actually left the bank account.
- */
+/** Totals per month by charge date, falling back to transaction date — what left the bank (D-006). */
 export function monthlyTotals(db: Database): readonly MonthlyTotal[] {
   // Money moved to something owned is not spent (D-309): the month keeps its
   // rows, and the totals leave them out the way the statistics do.
@@ -595,11 +508,8 @@ export function monthlyTotals(db: Database): readonly MonthlyTotal[] {
 }
 
 /**
- * Where a row came from — the file, the sheet, and the mapping that read it.
- *
- * The detail panel's job is to make a number answerable ("row 47 of
- * cal-2026-07.xlsx", docs/packs/ledger/06), and this is the answer. Undefined for a row with
- * no session behind it, which today means one a test wrote directly.
+ * Where a row came from — file, sheet and the mapping that read it ("row 47 of
+ * cal-2026-07.xlsx"). Undefined for a row with no session, which only a test writes.
  */
 interface TransactionProvenance {
   readonly fileName: string
@@ -613,21 +523,15 @@ export interface TransactionDetail extends StoredTransaction {
   readonly accountName: string
   readonly provenance: TransactionProvenance | undefined
   /**
-   * The name of the rule that assigned the category, joined here rather than
-   * looked up in the component — the same treatment `mappingName` gets, and for
-   * the same reason. Undefined when no rule assigned it, or when the rule has
-   * since been deleted: a deleted rule keeps its id on the transaction, because
-   * the record of what happened is not undone by the rule going away.
+   * The name of the rule that assigned the category. Undefined when none did, or when the rule
+   * is deleted — the transaction keeps the id, as a record of what happened.
    */
   readonly matchedRuleName: string | undefined
 }
 
 /**
- * One transaction with everything the detail panel shows.
- *
- * Every joined column is aliased: `getAsObject` keys rows by column name, so an
- * unaliased `a.name` beside `c.name` would silently keep whichever SQLite
- * emitted last.
+ * One transaction with everything the detail panel shows. Every joined column is aliased:
+ * `getAsObject` keys by name, so `a.name` beside `c.name` would keep whichever came last.
  */
 export function findTransactionById(db: Database, id: string): TransactionDetail | undefined {
   const rows = query(
@@ -676,10 +580,7 @@ export function findTransactionById(db: Database, id: string): TransactionDetail
   }
 }
 
-/**
- * The user's own words on a row. Empty clears it rather than storing `''`, so
- * "has a note" stays a single question with a single answer.
- */
+/** The user's own words on a row. Empty clears it, never stores `''`. */
 export function setTransactionNote(
   db: Database,
   id: string,
@@ -691,11 +592,8 @@ export function setTransactionNote(
 }
 
 /**
- * Keep a row in the ledger but out of the statistics — **the person's answer,
- * and only theirs**. A card settlement writes `counted_on_card`
- * instead (`setCountedOnCard`), so taking a settlement back never undoes this.
- * Excluding is not deleting — the row stays visible and marked, because a
- * number that vanished is a number nobody can check.
+ * Keep a row in the ledger but out of the statistics — the person's answer only. A settlement
+ * writes `counted_on_card` instead, so taking it back never undoes this. The row stays visible.
  */
 export function setExcludedFromStats(
   db: Database,
@@ -707,9 +605,8 @@ export function setExcludedFromStats(
 }
 
 /**
- * A settlement's answer about its bank line: the card's own rows are
- * its spending, so it is left out of every total — or it is not, and the
- * column is empty. Written only by `cardSettlementRepository`, beside the link.
+ * A settlement's answer about its bank line: counted on the card, so out of every total, or
+ * not. Written only by `cardSettlementRepository`, beside the link.
  */
 export function setCountedOnCard(db: Database, id: string, counted: boolean): void {
   db.run('UPDATE fmt_transaction SET counted_on_card = ? WHERE id = ?', [counted ? 1 : null, id])

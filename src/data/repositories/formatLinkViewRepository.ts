@@ -1,14 +1,8 @@
 /**
- * **The roadmap, and what names a row, read from the document** — M27 U4,
- * D-302; the page became the entry's in M35 U2 (D-401).
- *
- * Both read links rather than lanes, and both are one hop (D-224): a roadmap
- * folds the rows that name a row, an entry reads what names it. Nothing here is kept — every call reads the rows as
- * they stand, which is what lets M27 U6 move a unit under an open roadmap and
- * have the next render show it.
- *
- * The shapes are `domain/format/view/`'s; this file only fetches the rows
- * they say to fetch, and the names of whatever those rows' links point at.
+ * The roadmap, and what names a row, read from the document (D-302, D-401). Both read links,
+ * one hop (D-224): a roadmap folds the rows that name a row; an entry reads what names it.
+ * Nothing is kept — every call reads the rows as they stand. The shapes are
+ * `domain/format/view/`'s; this file fetches what they say to.
  */
 
 import type { Database } from 'sql.js'
@@ -53,10 +47,7 @@ export interface RoadmapData {
   readonly labels: ReadonlyMap<string, string>
 }
 
-/**
- * How many rows of each format a roadmap reads. High on purpose: a roadmap
- * that quietly stopped at a cap would draw a plan with units missing from it.
- */
+/** How many rows of each format a roadmap reads — high, since a capped roadmap would drop units silently. */
 const ROADMAP_CAP = 20_000
 
 /** A format's roadmap, or nothing when it cannot have one (`roadmapOf`). */
@@ -65,10 +56,7 @@ export function roadmapData(
   declaration: FormatDeclaration,
   declarations: readonly FormatDeclaration[],
   filter: RowQuery = {},
-  /**
-   * **What each folded format's rows are held to**, by its name: a
-   * milestone shows only its planned units, and says how many of how many.
-   */
+  /** What each folded format's rows are held to, by name: a milestone shows only its planned units. */
   folds: ReadonlyMap<string, RowQuery> = new Map(),
 ): RoadmapData | undefined {
   const settings = (format: string) => viewSettings(db, format, 'roadmap')
@@ -126,9 +114,8 @@ export interface RoadmapAbove {
 }
 
 /**
- * **The roadmap a format without one is drawn in**: the first format
- * whose roadmap folds this one's rows — a unit, which has none of its own, is
- * drawn in its milestone's lane. Nothing when no roadmap folds it.
+ * The roadmap a format without one is drawn in: the first whose roadmap folds its rows — a unit
+ * in its milestone's lane. Nothing when none does.
  */
 export function roadmapAbove(
   db: Database,
@@ -146,10 +133,8 @@ export function roadmapAbove(
 }
 
 /**
- * **The rows a filter keeps, by id** — or nothing when it asks for nothing.
- * Read with `listRows`, the one filter every reader uses, so a view
- * that has to read every row to draw any (what folds where, what holds what)
- * shows the rows a `format_rows` with the same filter returns.
+ * The rows a filter keeps, by id, or nothing when it asks for nothing — through `listRows`, so a
+ * view that reads every row shows what `format_rows` with the same filter returns.
  */
 function keptIds(db: Database, declaration: FormatDeclaration, filter: RowQuery): ReadonlySet<string> | undefined {
   const { match, search, formats, windows, ranges, today } = filter
@@ -176,14 +161,9 @@ export interface LinkedLines {
 }
 
 /**
- * **What names one row, read for its entry** — D-401. It was the
- * page's (D-302); the page and the entry are one view now, and what a
- * row names is that view's own fields.
- *
- * Every link column, in any format, that names rows of this one has a group —
- * an empty group is an answer, a missing one a question — and each row in it
- * is a line drawn as the entry draws its title (`entryLineShape`). One hop:
- * the rows naming those are on their own entries.
+ * What names one row, for its entry (D-401). Every link column in any format naming this one has
+ * a group — empty is an answer, missing a question — of lines drawn as `entryLineShape` says.
+ * One hop.
  */
 export interface EntryLinks {
   readonly namedBy: readonly LinkedLines[]
@@ -219,10 +199,8 @@ export function entryLinks(
 }
 
 /**
- * **The rows this row's own links name**, each as a line its entry draws —
- * what a link shown as a card, and several shown as a list or as cards, need
- * beyond a name: the row's state and its line (D-402). By id; an id no
- * row answers to is left out, and is drawn by its name alone.
+ * The rows this row's own links name, each as a line its entry draws (state and title, D-402).
+ * An id no row answers to is left out and drawn by name alone.
  */
 export function entryLinked(
   db: Database,
@@ -245,9 +223,8 @@ export function entryLinked(
 }
 
 /**
- * A row of this format as a line on another row's entry: its name and state,
- * and under them the title its own entry draws, when that is not its name — a
- * unit is named `M35 U2` and titled by what it does.
+ * A row as a line on another row's entry: name and state, and the title its own entry draws when
+ * that is not its name.
  */
 export function entryLineShape(db: Database, format: FormatDeclaration): LineShape<ColumnDeclaration> {
   const base = lineShapeOf(format.columns, new Map())
@@ -279,10 +256,8 @@ export interface ReadyData {
 }
 
 /**
- * **What is ready** (D-303), or nothing when the format declares no
- * ready view (`readyOf`). Read whole on every call and kept nowhere, as the
- * roadmap is: a unit built a moment ago lets the units waiting on it through on
- * the next render.
+ * What is ready (D-303), or nothing without a ready view (`readyOf`). Read whole every call, so a
+ * unit built a moment ago releases its dependants on the next render.
  */
 export function readyData(
   db: Database,
@@ -368,16 +343,10 @@ interface OwedData {
 }
 
 /**
- * **What a ready view's done rows still owe** — another project's
- * document had every unit built and every review entry still open, and two
- * milestones open with nothing left under them, and nothing said so.
- *
- * Read from views the document already declares, so a document made before it
- * needs nothing done to it: the rows that are *owed* are those of another
- * format whose start view asks an `is` question (`review_entry`, `state is
- * open`) and that link to a done ready row; the rows that may *close* are those
- * of the roadmap the ready rows fold under, not ticked by that format's list
- * `done`, with every row under them done. Nothing without those views.
+ * What a ready view's done rows still owe — open rows of another format linking to them — and
+ * which roadmap rows may close, every row under them done. Read from views the document
+ * already declares: the owed rows are those of a format whose start view asks an `is` question
+ * and that link to a done ready row. Nothing without those views.
  */
 function owedData(
   db: Database,
@@ -468,10 +437,8 @@ function owedData(
 }
 
 /**
- * The views a format has, as the tab strip on its sheet offers them (the View menu until M53 U4):
- * the sheet always, a board with an enum, a roadmap when `roadmapOf` finds
- * one, and a ready list when its views declare one. What `show_format` may
- * open the frame on.
+ * The views a format's sheet tabs offer, and `show_format` may open on: the sheet, a board with
+ * an enum, a roadmap when `roadmapOf` finds one, a ready list when declared.
  */
 export function formatViews(
   db: Database,
@@ -490,11 +457,8 @@ export function formatViews(
 }
 
 /**
- * **What `start_here` draws**: every format with a ready view, and
- * every roadmap those formats' rows fold under — so the development pack's
- * answer is the milestones in order with their units, the open one unfolded,
- * and then what can be started. Chosen by the document's views and by nothing
- * a pack wrote for a screen (M32's line). Empty when the views say neither.
+ * What `start_here` draws: every format with a ready view and every roadmap its rows fold
+ * under — chosen by the document's views, never by a pack's screen. Empty when neither exists.
  */
 interface StartPicture {
   /** The formats whose roadmap is drawn, in the document's order. */
@@ -550,10 +514,8 @@ export interface CountedLine {
 }
 
 /**
- * **What a parked row holds, counted** (D-700): the ready and held
- * lines under a row of the format `folds` points at whose state is one of its
- * members — a unit under a milestone still `planned` — taken out and counted
- * per row, in name order. Everything else is as it was.
+ * What a parked row holds, counted (D-700): the ready and held lines under a row whose state is
+ * one of `folds`' members — a unit under a `planned` milestone — taken out and counted per row.
  */
 function foldedAway(
   db: Database,
@@ -599,17 +561,12 @@ function foldedAway(
   return { lines, held, counted }
 }
 
-/**
- * How many rows one start view answers with when it asks for no `latest`. The
- * answer is read at the top of every session, so it is short on purpose, and
- * says how many it left out.
- */
+/** How many rows a start view without `latest` answers with: read at every session's start, so short, saying what it left out. */
 export const START_CAP = 25
 
 /**
- * **Every start-here answer a document declares** (D-303): each ready
- * view, then each start view, in `startQuestions`'s order. Empty when the
- * document declares neither — the caller says so, and how to.
+ * Every start-here answer the document declares (D-303): each ready view, then each start view
+ * in `startQuestions`' order. Empty when it declares neither.
  */
 export function startHere(db: Database, declarations: readonly FormatDeclaration[], asOf?: string): readonly StartAnswer[] {
   const questions = startQuestions<ColumnDeclaration, FormatDeclaration>(
@@ -679,11 +636,8 @@ export function startHere(db: Database, declarations: readonly FormatDeclaration
 }
 
 /**
- * **How many rows a format's start view finds** — the count a screen
- * shows for the same question `start_here` answers, so the two cannot disagree:
- * Home's waiting list reads its transfers, settlements and payments to confirm
- * here. Nothing when the document declares no start view on the format, which
- * is the caller's to say rather than a zero.
+ * How many rows a format's start view finds — the count a screen shows for the question
+ * `start_here` answers, so they agree. Nothing without a start view: not a zero.
  */
 export function startCount(db: Database, declaration: FormatDeclaration): number | undefined {
   const shape = startOf(declaration.columns, viewSettings(db, declaration.name, 'start'))
@@ -739,17 +693,10 @@ function textIn(column: ColumnDeclaration | undefined, row: StoredRow): string {
 }
 
 /**
- * **The agenda** — D-473: every dated format's rows on one list of
- * days from today, and above today the rows a format says it still owes.
- *
- * **Its filter is `filterQuery`'s, format by format** — the one reading
- * `format_rows`, `show_format` and the screens make — so the agenda and
- * `format_rows assignment match:{due: "within 14 days"}` cannot disagree about
- * which assignments are due. On the agenda **`date` names each format's own
- * agenda date** (`date is within 14 days` holds the assignments by `due` and
- * the exams by `on`); any other column holds the formats that have it, and a
- * format that has not got it is left off and said to be. The clock is the
- * caller's, as it is for every question (D-472).
+ * The agenda (D-473): every dated format's rows on one list of days from today, and above today
+ * the rows a format says it still owes. Filtered by `filterQuery`, format by format, so it agrees
+ * with `format_rows`. Here `date` names each format's own agenda date; any other column holds
+ * only formats that have it. The clock is the caller's (D-472).
  */
 export const AGENDA_DATE = 'date'
 
@@ -795,10 +742,8 @@ function agendaFormats(
 }
 
 /**
- * **The agenda as it stands today** (`today` is `YYYY-MM-DD`, the asking
- * runtime's). Read whole on every call and kept nowhere, as the roadmap is.
- * `only` keeps the formats whose agenda date was chosen — what `start_here`
- * asks of, since a first date by default may be when a thing happened.
+ * The agenda as it stands on `today` (`YYYY-MM-DD`, the runtime's), read whole each call.
+ * `only` keeps formats whose agenda date was chosen, since a default date may be a past event.
  */
 export function agendaData(
   db: Database,

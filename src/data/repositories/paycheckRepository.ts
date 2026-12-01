@@ -1,27 +1,8 @@
 /**
- * Payslips and their lines — `Paycheck` and `PaycheckLine` in
- * docs/04-data-model.md, the ledger pack's `paycheck` and `paycheck_line` since
- * D-281:
- *
- * The math is `@/domain/paycheck.ts` and knows nothing about SQL; this is where
- * a slip gets identity, timestamps and a place to live. A paycheck is loaded
- * whole — a slip is a dozen lines, and every figure in F04 reads all of them.
- *
- * Two shapes worth knowing before reading further:
- *
- * - **The currency lives on the paycheck**, and lines take theirs from it. A
- *   payslip is denominated in one currency, and a copy on every line is a copy
- *   that can drift from the total it is supposed to add up to.
- * - **Editing a slip replaces its lines wholesale.** Nothing outside the
- *   paycheck addresses a line, so there is no identity to preserve — and the
- *   alternative, diffing twelve rows the user retyped, buys nothing.
- * - **Whether the lines account for the net is the pack's identity** as well
- *   as `reconciliationDelta` (D-281): `net = gross - deducted` is what
- *   `format_rows` says of a stored slip, and the delta is the same sum signed,
- *   for a draft nobody has saved yet.
- *
- * Decoding is defensive, as everywhere else here: a row whose period or date no
- * longer parses is skipped rather than thrown.
+ * Payslips and their lines — the ledger's `paycheck` and `paycheck_line` (D-281); the math is
+ * `@/domain/paycheck.ts`'s. A slip is loaded whole. The currency lives on the paycheck, never
+ * per line; editing replaces the lines wholesale. Whether the lines make the net is the pack's
+ * identity `net = gross - deducted`, and `reconciliationDelta` is the same sum for a draft.
  */
 
 import type { Database } from 'sql.js'
@@ -120,10 +101,8 @@ export function findPaycheck(db: Database, id: string): PaycheckWithLines | unde
 }
 
 /**
- * **A slip's figures, as the document works them out**: what the
- * lines do not account for and what they saved — the pack's `unexplained` and
- * `saved_employee` — and since M36 U04 what the employer paid, the tax, the
- * compensation and the tax rate; one query for every slip asked about.
+ * A slip's figures as the document works them out — `unexplained`, `saved_employee`, what the
+ * employer paid, tax, compensation and tax rate — in one query for every slip asked about.
  */
 function paycheckFigures(
   db: Database,
@@ -294,13 +273,8 @@ export function updatePaycheck(db: Database, id: string, edit: PaycheckEdit, _no
 }
 
 /**
- * Remove a slip and its lines.
- *
- * **Removed, not soft-deleted**, since M25 U7: a declared row is there or it
- * is not (D-266), and the lines go with the slip, children first, because
- * nothing outside it addresses one. A split plan based on this very slip keeps
- * its kind and loses the slip, so the splitter says its basis is unavailable
- * rather than quietly rebasing it on another month.
+ * Remove a slip and its lines, children first (D-266). A split plan based on it keeps its kind
+ * and loses the slip, so the splitter says its basis is unavailable rather than rebasing it.
  */
 export function deletePaycheck(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {

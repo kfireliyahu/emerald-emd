@@ -1,18 +1,8 @@
 /**
- * The audit of overrides — docs/04-data-model.md, "Cross-cutting".
- *
- * One row per time the user changed a transaction's category by hand: what it
- * was, where that came from, and what they made it. Migration `010`.
- *
- * It exists to be read, not merely kept. The offer after a correction (F03,
- * "Learning from corrections") asks this table how many times the same merchant
- * has been put in the same category, and that question has no other source —
- * the transaction only remembers its current category, so a habit is invisible
- * without a record of the corrections that formed it.
- *
- * The correction itself still goes through `setCategoryManually`, so the rule
- * that matters most is unchanged: a category the user chose is `MANUAL` and no
- * automation ever revisits it (D-009).
+ * The audit of overrides (migration 010): one row each time a person changed a category by hand
+ * — what it was, from where, and to what. The learning offer reads it to count how often a
+ * merchant went to one category; a transaction remembers only its current one. The change
+ * itself goes through `setCategoryManually`, so it is `MANUAL` and never revisited (D-009).
  */
 
 import type { Database } from 'sql.js'

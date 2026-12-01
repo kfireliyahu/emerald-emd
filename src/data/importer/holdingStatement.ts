@@ -1,33 +1,13 @@
 /**
- * **A statement of an account with holdings, read by a conversation**.
+ * A holdings-account statement, read by a conversation — there is no app reader for a broker's
+ * PDF (D-308). The conversation hands over the movements, each with the cash balance after it,
+ * and the holdings table; this writes the rows (with the holding a buy or sale names, D-355)
+ * and the holdings as dated readings (D-358), in one batch.
  *
- * There is no app reader for a broker's PDF on purpose: one was built before
- * D-308, and it cost too much and read too little (2026-10-04). A
- * conversation reads the file itself and hands over what it printed — the
- * movements, each with the cash balance after it, and the holdings table — and
- * this writes all of it in one batch: the rows onto the account (naming the
- * holding and quantity a buy or a sale turned cash into, D-355), and the
- * holdings table as dated readings (D-358).
- *
- * **The cash balance after each row is what makes the batch safe to trust and
- * safe to repeat.** Two things follow from it:
- *
- * - **The chain.** Each row's balance is the one before it plus its amount, so a
- *   transcription that misread a figure breaks the chain at that row and the
- *   whole batch is refused there — the same self-check a bank file's running
- *   balance gives the importer (F06), with the model as the parser.
- * - **The key.** A row is its value date, its amount and the balance after it.
- *   An overlapping file — a half-year export repeating every monthly row — keys
- *   the same rows the same way and adds nothing, and two identical buys on one
- *   day still differ by the balance between them. The description is left out
- *   of the key on purpose: a model reading the same Hebrew twice need not spell
- *   it the same way twice.
- *
- * A row that moves no cash and names no holding (a broker's own tax bookkeeping
- * line) is left out: it adds nothing to the balance and nothing to a holding.
- *
- * The plan is read-only and the dry run shows it; the apply writes through the
- * repositories the screens use, so nothing here holds a line of SQL.
+ * The balance after each row is the check and the key: a misread figure breaks the chain and
+ * refuses the batch there, and a row keyed by value date, amount and balance makes an
+ * overlapping file add nothing — the description is not in the key, as a model may spell it
+ * differently. A row moving no cash and naming no holding is left out. No SQL here.
  */
 
 import type { Database } from 'sql.js'

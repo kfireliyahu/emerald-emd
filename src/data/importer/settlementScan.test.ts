@@ -1,10 +1,6 @@
 /**
- * Order of import must not matter — docs/packs/ledger/f06's edge case, tested as the property
- * it is rather than as the one direction that is easy to arrange.
- *
- * The two orders are run against two fresh documents and the resulting links
- * are compared. That is the honest shape of the claim: not "the rescan fires",
- * but "you cannot tell from the result which statement you imported first".
+ * Import order must not matter: both orders run on two fresh documents and the links compare
+ * equal — the result cannot tell which statement came first.
  */
 
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'

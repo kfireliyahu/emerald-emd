@@ -1,30 +1,9 @@
 /**
- * The serializer's two ends against a real document — D-244.
- *
- * `domain/format/document.ts` is the whole of the format and none of the
- * storage, because `src/domain/` imports no sql.js. This is the half that reads
- * the tables and the half that writes them back, and there is one real decision
- * in it: **a row's identity is made here and nowhere else.**
- *
- * The text names a row by what it is called and never by its id (D-241), so the
- * ids do not exist until the rows do. Writing a document back is therefore two
- * passes — the same two the first batch of decisions needed when it wrote
- * `supersedes` over ids it had just been handed (D-240) — and it is two passes
- * whether or not anything is self-referential, because a format may point at one
- * that has not been written yet.
- *
- * **A required link is why the first pass writes the name rather than nothing.**
- * The obvious first pass leaves every link null and fills it in afterwards, and
- * `review_entry.unit` is `NOT NULL`, so that pass cannot insert a single row.
- * So the name goes in the cell and the second pass writes the id over it —
- * inside one transaction, and never observable outside it, because both passes
- * either land or neither does.
- *
- * **Applying refuses a document that already has formats.** Nothing here
- * merges, and nothing is auto-deleted: reading text over a document that holds
- * rows would either duplicate them or silently drop them, and there is no third
- * behaviour that is obviously right. The direction this is for is a fresh
- * document — a clone, a checkout, a smudge — and that one is unambiguous.
+ * The text serializer's two ends against a real document (D-244); `domain/format/document.ts`
+ * is the format without sql.js. A row's identity is made here: text names rows by name, never
+ * id (D-241), so writing back is two passes. A required link (`review_entry.unit` is NOT NULL)
+ * gets the name in the first pass and the id over it in the second, in one transaction.
+ * Applying refuses a document that already has formats: nothing here merges.
  */
 
 import type { Database } from 'sql.js'
@@ -305,11 +284,9 @@ function applyUnits(db: Database, document: ParsedDocument, now: number): Result
 
   for (const unit of document.units) {
     const already = existing.get(unit.symbol)
-    // **A seeded unit the table has not got belongs to a later schema** (M24 U6,
-    // D-257). A text document is rebuilt at the schema its header names, and a
-    // header saying 38 is a table with no RATIO in it: `%` is added by the
-    // migration that knows the dimension, which runs next, and adding it here
-    // would be refused by a CHECK that predates it.
+    // A seeded unit the table lacks belongs to a later schema (D-257): a text document is rebuilt
+    // at its header's schema, and the migration that knows the dimension adds `%` next — a CHECK
+    // would refuse it here.
     if (already === undefined && unit.origin === 'SEEDED') continue
     if (already === undefined) {
       const added = addUnit(db, unit, now)

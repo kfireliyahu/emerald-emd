@@ -1,11 +1,6 @@
 /**
- * **A link can name several rows** (D-300): a `links` column, its
- * members kept in `fmt_<format>__<column>`, proved against real SQLite and
- * through the text a document is stored as.
- *
- * The two places the brief said it would break are the two tests that matter
- * most here: a name holding the separator survives the text, and a row a list
- * still names cannot be deleted out from under it.
+ * A link naming several rows (D-300), against SQLite and through text: a name holding the
+ * separator survives the text, and a row a list still names cannot be deleted.
  */
 
 import { describe, expect, it } from 'vitest'

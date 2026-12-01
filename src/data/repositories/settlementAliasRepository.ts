@@ -1,34 +1,9 @@
 /**
- * Which merchant pays which card, as the **user** told the app. D-069.
- *
- * The escape hatch for the two ways settlement detection misses, both of which
- * leave real double-counting on screen with nothing the app can do about it on
- * its own:
- *
- * 1. **The bank's wording is in no keyword list.** `CLASS_KEYWORDS` covers what
- *    real statements have been seen to say, and a bank that writes its card
- *    charge as something generic produces an ordinary outflow.
- * 2. **The row names no card and matches no total.** A charge with no last-4 in
- *    it, for a period whose statement is not in the ledger, has nothing to
- *    attribute it by.
- *
- * The user can see the answer at a glance in both cases. This is where they put
- * it, and it is read by `readSettlementPlan` — so one answer fixes the ledger,
- * the pending queue and every future import at once, because they are all the
- * same re-derivation (D-060, D-062).
- *
- * **An `app_setting` key, not a table**, weighed as D-053 and D-065 weighed
- * theirs and coming out the same way: nothing holds a foreign key to an alias,
- * it carries no state beyond the pairing and when it was made, and it is keyed
- * on a **normalized merchant string** — which has no row for D-061's
- * column argument to attach to. It *points* at an account id, which does have a
- * row; a card that is later deleted simply stops matching, which
- * `planBankImport` handles by falling back to ordinary classification.
- *
- * Keyed on the normalized merchant rather than on a transaction, so one answer
- * covers every past and future occurrence — the key `listMerchantGroups` and the
- * rules engine already group on, which is what makes the rows the user answered
- * about and the rows the answer covers the same set by construction (D-047).
+ * Which merchant pays which card, as the person said (D-069) — for a bank's card charge in no
+ * keyword list, or naming no card and matching no total. `readSettlementPlan` reads it, so one
+ * answer fixes the ledger, the queue and every future import (D-060, D-062). One
+ * `app_setting` key keyed on the normalized merchant (D-047), not a table; it points at an
+ * account, and a deleted card simply stops matching.
  */
 
 import type { Database } from 'sql.js'

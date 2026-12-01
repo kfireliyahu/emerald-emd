@@ -1,12 +1,6 @@
 /**
- * **Several choices in one column** (D-398): an `enums` column, its
- * members kept in `fmt_<format>__<column>` under a `CHECK` naming the list,
- * proved against real SQLite, through the text a document is stored as, and
- * through a reading that splits a spreadsheet cell by a separator it states.
- *
- * The brief's done-test is the first three: a value outside the list is
- * refused naming it, a match on one member finds the rows holding it, and the
- * per-line tally of a reading still sums when a line is refused for one.
+ * Several choices in one column (D-398) — members in `fmt_<format>__<column>` under a `CHECK` —
+ * against SQLite, through text, and through a reading that splits a cell by a stated separator.
  */
 
 import { describe, expect, it } from 'vitest'
