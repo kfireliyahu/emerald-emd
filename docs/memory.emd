@@ -18486,10 +18486,13 @@ milestone: M67
 scope: engine
 title: Objects where a concept's data and operations travel together: a plugin Document, a Format, one object per column type
 decision: D-667
-state: planned
+state: in_progress
 brief: "D-667. The structure survey's assessment is the starting point (its candidates, with before-and-after sketches, are summarised here): the code has 45 classes, nearly all Error subclasses, and is already object-shaped (88 PluginTool objects, the Mutation<T> strategy, the stores).\n\nBuild three: (1) a plugin `Document`, opened once per call and passed to the tool instead of `path` threaded through every function, with `.format(name)` returning the resolver U8 made; (2) a `Format` wrapping a declaration, with `.column(name)` and the lookups now copied 131 times as `columns.find(...)`; (3) one object per column type, gathering the column-type switches now spread over 11 files (what a type parses, checks, prints and compiles to), so a new type is one object. Repositories stay named functions taking the Database first (the rule *A repository owns its SQL* holds). Reword the rule row *Plain functions* to say when an object is right and when a function is, with this unit's decision in `decided_by`; `src/domain/format/` still imports nothing from the ledger, React, sql.js or the DOM.\n\nMigrate callers fully, one concept per commit; no tool answer or screen changes. Full suite once at the end."
 files: "src/plugin/tools/tool.ts\nsrc/domain/format/declaration.ts\nsrc/domain/format/view.ts"
 blocks: ["M67 U9"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/plugin/\nsrc/domain/format/"
 
 ### M67 U11
