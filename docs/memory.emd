@@ -5714,6 +5714,16 @@ question: What do listFormats and readFormat return, and which list-taking funct
 answer: listFormats returns readonly Format[] and readFormat a Format; listDeclarations is the same read in the plain form, which the app's screens keep as props. Lists looked up for the engine take formats: formatNamed, declarationProblems' neighbours, FormatIndex (indexOf), RowQuery.formats, reading.ts's and fitReader's maps, deleteRows, rowsLinkingTo, runRollup, the plugin's list helpers. The row repositories (listRows, insertRows, readRow, countRows, updateRow) keep (db, declaration): callers pass a plain declaration about 3 in 4. A Format satisfies a Pick<FormatDeclaration> whose other fields are optional and reads them as undefined, so a map read for constraints is typed as Formats.
 state: live
 
+### D-725
+date: 2026-12-01
+milestone: M67
+scope: engine
+title: A screen's memos move out as plain functions it calls, never as hooks of their own
+question: When a screen's data or editing memos are split out of its component body, do they become hooks?
+answer: No. Their bodies move out as plain functions of what they read (sheetDataOf, shapedOf, entryEditingOf, judgeDraft), and the screen keeps each useMemo, keyed on the document's revision with the same dependencies, calling them — the rule A component is one file. A hook is extracted only for what is not a read (useUndoKey). Handlers that write (footOf, linkMakerOf) are plain functions too, their state staying the screen's; the header, tab strip, foot refusals and side panels are components.
+state: live
+affects: src/ui/screens/FormatRows.tsx
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -18599,12 +18609,16 @@ paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run
 milestone: M67
 scope: engine
 title: FormatRows' component body split into hooks and panels
-state: in_progress
+landed: 2026-12-01
+decision: D-725
+state: built
 brief: M67 U9 moved FormatRows.tsx's module helpers out (2,422 -> 2,088 lines) and left the component body, 1,877 lines of state, handlers and one 500-line return, whole: splitting it threads its state through props, a rewrite rather than a move. Extract the header and its view tabs, the foot's refusals and the side panels (shape, making, rule plan) as components, and the data/editing memos as hooks, with the screen probe (unit table, entry, entry/new; light, dark, Hebrew) identical before and after. DUP-29's remainder.
-files: "src/ui/screens/FormatRows.tsx\nsrc/ui/formats/sheetData.ts\nsrc/ui/formats/foot.ts"
+files: "src/ui/screens/FormatRows.tsx\nsrc/ui/formats/sheetData.ts\nsrc/ui/formats/entryEditing.ts\nsrc/ui/formats/footWrites.ts\nsrc/ui/formats/linkMaker.ts\nsrc/ui/formats/sheetAnswer.ts\nsrc/ui/formats/FormatRowsHeader.tsx\nsrc/ui/formats/FormatRowsTabs.tsx\nsrc/ui/formats/FootRefusals.tsx\nsrc/ui/formats/FormatRowsPanel.tsx\nsrc/ui/hooks/useUndoKey.ts\nsrc/parity.test.ts\nsrc/i18n/words.test.ts\nsrc/ui/formats/surfaceRules.test.ts\nsrc/ui/formats/justDeleted.test.ts\ndocs/09-decision-log.md"
 taken_by: run-milestone driver 3
 started: 2026-12-01
 branch: m67-cleanup
+commit: f241103
+report: M67 U18 built on m67-cleanup at f241103. Decision D-725. FormatRows.tsx 2,089 -> 1,301 lines. Components (src/ui/formats/): FormatRowsHeader (title, rule-set buttons, column filter, search with its Ctrl+F, Read, Add, the answer and the line under it), FormatRowsTabs (the view tab strip), FootRefusals (the foot's refusals and dropped cells), FormatRowsPanel (the shape, making and rule-plan side panels, with placeMade). The memo bodies move out as plain functions the screen's useMemos call with the same dependencies (D-725: the brief said hooks, the live rule A component is one file says a screen reads its data in a useMemo keyed on revision, not a hook of its own): sheetDataOf and shapedOf (sheetData.ts, with types SheetData and Shaped), entryEditingOf and judgeDraft (entryEditing.ts). Also footOf (footWrites.ts: the foot's blank row, judge, commit, typeAt, leave, paste; state stays the screen's), linkMakerOf (linkMaker.ts), sheetAnswer (sheetAnswer.ts), and one hook, useUndoKey (ui/hooks). Tests changed only where they read FormatRows' source: parity's inventory points adoptFormat (3), applyRuleSet and setDocumentCurrency at FormatRowsPanel.tsx (FORMAT_ROWS_PANEL); surfaceRules reads the tabs and the h1 from their new files; justDeleted reads <SidePanel from the panel; words/surface/swept lists cover the 8 new files. Probe (project.emd: #/formats/unit, an entry, entry/new; light, dark; and --lang he light+dark), --json output byte-identical before and after. Typecheck green; related tests plus every test that sweeps or reads ui sources (50 files, 1,289 tests), privacy and importCycles green; full suite not run (no engine change). Left in the screen by design: the input-view and entry branches (~400 lines of JSX wired to the screen's closures — judgeEntry, tickLine, addLine, deleteNow); splitting them is the same threading again. Gotcha: in Git Bash, probe routes need MSYS_NO_PATHCONV=1 or '#/formats/...' becomes a Windows path.
 
 ### M67 U19
 milestone: M67
