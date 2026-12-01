@@ -22,51 +22,22 @@ import { ThemeCycleButton, ThemeToggle } from '@/ui/components/ThemeToggle.tsx'
 import { toggleSidebar, useSidebarCollapsed } from '@/ui/hooks/useSidebar.ts'
 
 /**
- * The navigation, down the left side (D-130, reversing D-054).
+ * The navigation, down the left side (D-130). A child is lit for its own tabs
+ * too (D-157). Sections expand by route, not by click, so a drill-through opens
+ * what a click would; a format is the exception (D-475), a folder with its own
+ * arrow (`RailFolder`). `accent` marks the item you are on and no figure (D-125).
  *
- * D-054 rejected this on width and it was right about a browser tab: a
- * permanent 200px column is a permanent tax on a viewport the app does not
- * control. The app owns the window now, so the column replaces a row — and the
- * row it replaces was taller than the column is wide, because four sections
- * were each drawing a *second* navigation row of their own. Those are gone:
- * `Plan`, `Wealth`, `Insights` and `Settings` keep their routes and their
- * children appear here instead.
- *
- * **A child is active for its own tabs too** (D-157). Wealth's *Savings &
- * debts* is one place with three views, so standing on the money map lights the
- * child it is a view of — the alternative is a rail with nothing marked on it,
- * which is how the seven-child version read whenever you drilled anywhere.
- *
- * **Sections expand in place, and by route rather than by click.** You are in
- * a section or you are not; there is no third state to remember, no disclosure
- * triangle, and a drill-through that lands deep in `/wealth` opens the same
- * section a click on Wealth would have. **A format is the one exception** (M37
- * U2, D-475): it is a folder of its entries with an arrow of its own, opened by
- * hand and kept per viewer (`RailFolder`), because a folder you cannot open
- * without leaving where you are is not one.
- *
- * **D-125 is the rule this screen is most likely to break**, because a sidebar
- * is mostly active states: `accent` marks the item you are on — a bar at the
- * inline start and a tinted plane — and it colours no figure, because there
- * are none here.
- *
- * `navigable` is false during onboarding and while an import is in progress:
- * navigating mid-review would strand staged rows behind a screen with no way
- * back, and onboarding is a flow with its own way out (docs/packs/ledger/06). The *bar*
- * stays either way, narrowed to its icons — the theme control lived in the
- * header before this, and an onboarding flow you cannot change the theme from
- * is a state the header never had.
+ * `navigable` is false in flows with their own way out (onboarding, the
+ * mapper); the bar stays, narrowed to its icons, so the theme can still change.
  */
 export function Sidebar({ navigable }: { navigable: boolean }) {
   const preference = useSidebarCollapsed()
   const collapsed = preference || !navigable
   const { pathname } = useLocation()
-  // **Off the filtered list, and the active section off the whole one** (M20
-  // U0, D-227). A staged place still expands and still marks its child when a
-  // bookmark lands you in it; what it does not do is take a line in the rail.
-  // A kept pack that declares views is drawn from them, and the
-  // section a path is in is asked of the rail first: `/formats/unit/board` is
-  // the development pack's, not `Formats`'.
+  // Off the filtered list, and the active section off the whole one (D-227):
+  // a hidden place still expands when a bookmark lands in it, without taking a
+  // line. The section a path is in is asked of the rail first:
+  // `/formats/unit/board` is the development pack's, not `Formats`'.
   const kept = useKeptPacks()
   // **A ledger document holds back what it has nothing in** (D-582):
   // the place you stand on keeps its line, and the palette still lists all.
@@ -175,8 +146,8 @@ function Section({
   // places; and `Formats` is not lit for a format a pack took.
   const on = section.glyph === 'pack' ? current : linkActive(section, pathname) && (current || section.to !== '/formats')
   // An open section whose page is lit beneath it is ink, not a plane: the page
-  // carries the marker, and two markers is none — nor two `aria-current`s
-  // (M54 F5): the one marked is the one that is the page.
+  // carries the marker, and two markers is none — nor two `aria-current`s:
+  // the one marked is the one that is the page.
   const marked = on && !(expanded && litPage !== undefined)
   return (
     <>

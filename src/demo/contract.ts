@@ -1,13 +1,10 @@
 import type { TourDeclare } from './tour/declare.ts'
 
 /**
- * **What the demo's app page offers the frame around it**.
- *
- * The frame (`demo-frame.html`, `src/demo/tour/`) holds the app in an iframe
- * of the same origin: the app sees a viewport of its own, so a list that
- * places itself by the viewport lands where it should even when the frame
- * plays it scaled down as a movie. The frame reaches the app through this and
- * through the app's DOM, and nothing else — no screen knows a tour exists.
+ * **What the demo's app page offers the frame around it.** The frame
+ * (`src/demo/tour/`) holds the app in a same-origin iframe, so the app has a
+ * viewport of its own even when played scaled down. The frame reaches the app
+ * through this and its DOM, and nothing else — no screen knows a tour exists.
  */
 export interface DemoHandle {
   /** Settles once the document is open. */

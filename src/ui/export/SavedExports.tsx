@@ -20,17 +20,11 @@ import { exportFiles, owedFiles, savedLines, type SavedLine } from './savedLines
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A document's saved exports, from Settings › Export** (D-605): the
- * rows of the exports pack's `export` format, each worked out in the page by the
- * code the command line runs (`data/export/formatExport.ts`) and compared with
- * what is on disk by the shell, which answers with a word per file. One button
- * writes every stale or missing one.
- *
- * Only in the desktop shell (`Export.tsx` draws it only when the bridge has
- * `exports`): a browser tab has no folder to write into. Every file is held to
- * the open document's folder in the main process (`electron/exportFiles.ts`),
- * never only here. A document with changes not saved yet is exported from what
- * is open, and the section says so; one never saved has no folder yet.
+ * A document's saved exports (D-605): the exports pack's `export` rows, worked
+ * out by the command line's code (`data/export/formatExport.ts`) and compared
+ * with disk by the shell; one button writes every stale or missing one. Shell
+ * only. Files are held to the document's folder in the main process
+ * (`electron/exportFiles.ts`), never only here; unsaved changes export as open.
  */
 export function SavedExports({ bridge }: { readonly bridge: EmeraldExports }) {
   const t = useT()

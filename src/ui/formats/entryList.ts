@@ -10,16 +10,10 @@ import { nameColumnOf } from '@/domain/format/view/links.ts'
 import { type ShowAs } from '@/domain/format/view/ways.ts'
 
 /**
- * **The entry's list: the pager made visible** (D-475).
- *
- * The rows an entry's pager walks, every one of them: the address's filter and
- * search in the Table's order, which is `format_rows`' for the same
- * `match`, `search` and `order` (D-227) — no cap, since a list that stopped at
- * the Table's 200 would page off its own end. A row is what the entry's header
- * calls it (D-401, `entryLayout`): its title, and under it the first two
- * columns of its header line, an enum as its member.
- *
- * Pure, and no React: the parity test reads it beside the tool.
+ * The entry's list: every row its pager walks, in `format_rows`' order (D-227,
+ * D-475) — no cap, since a list stopping at the Table's 200 would page off its
+ * own end. A row is named as the entry's header names it (`entryLayout`). No
+ * React: the parity test reads it beside the tool.
  */
 
 /** How an entry's page is arranged — what `entryLayout` needs beyond the declaration. */

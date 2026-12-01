@@ -3,14 +3,12 @@ import { currencySymbol, formatMoney, minorUnitDigits, type Money } from '@/core
 import { CATEGORY_COLOR_SLOTS, CATEGORY_COLOR_TOKENS, slotOf, token, UNCATEGORIZED_COLOR_TOKEN } from './categoryColor.ts'
 
 /**
- * **What the general chart draws, as plain data** (D-516): labels
- * along the bottom, one or more series of figures, and what the axis counts in.
- * Nothing here knows a ledger, a rollup or a format — whoever has figures says
- * them in these words, and `Chart.tsx` draws them.
+ * What the general chart draws, as plain data (D-516): labels along the
+ * bottom, one or more series of figures, and what the axis counts in. It knows
+ * no ledger, rollup or format; `Chart.tsx` draws it.
  *
- * **Money stays Money until it is drawn** (D-003): a point is a `Money`, and it
- * becomes a number only in `drawnValue`, for a position on the screen, and is
- * printed with `formatMoney` everywhere a person reads it.
+ * A point stays `Money` (D-003) until `drawnValue` makes it a screen position;
+ * a person reads it through `formatMoney`.
  */
 
 /**
@@ -166,15 +164,11 @@ export function axisSpan(
 }
 
 /**
- * Which colour each series is drawn in, as a `var(--color-…)` reference.
- *
- * **One series is ink** — a chart is ink on nothing, and a hue on a lone
- * series would say a category where there is none. **Several take the category
- * palette**, the one exception to the monochrome rule: each starts at its key's
- * hash and takes the least taken slot from there, as `categoryPalette.ts`
- * resolves a level, so two series on one chart never share a hue while there
- * are hues to go round. In key order, so the order they were passed in never
- * repaints them. The key `''` — "none" — is the uncategorized grey.
+ * Which colour each series is drawn in, as a `var(--color-…)` reference. One
+ * series is ink — a hue would claim a category where there is none. Several
+ * take the category palette, each from its key's hash to the least taken slot
+ * (as `categoryPalette.ts` resolves a level), in key order so the order passed
+ * never repaints them. The key `''` is the uncategorized grey.
  */
 export function seriesColors(series: readonly ChartSeries[]): readonly string[] {
   if (series.length === 1) return [token('ink-secondary')]

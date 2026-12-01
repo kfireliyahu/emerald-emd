@@ -583,7 +583,7 @@ function HoldingLine({
   const checked = checkedOf(holding, opening.asOf, worth, false)
   const kindName = t(`wealth.kinds.holdingKind.${holding.kind}`)
   const caption = [
-    // A holding named after its kind — in English as made before M64, or in the language on screen — says it once.
+    // A holding named after its kind — in English as an older build named it, or in the language on screen — says it once.
     ownCashOf
       ? t('wealth.opened.caption.ownCash')
       : holding.name === HOLDING_KIND_LABEL[holding.kind] || holding.name === kindName

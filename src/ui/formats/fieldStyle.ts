@@ -1,7 +1,5 @@
 /**
  * The class names and words an entry's fields share.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { type ShowAs } from '@/domain/format/view/ways.ts'

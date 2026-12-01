@@ -19,27 +19,17 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The demo's entry** (D-413): the app's own screens, hash-routed,
- * over one document opened on start through the store's own `openBytes` — the
- * same engine, the same reconciler and the same refusals as the app, with no
- * file behind it.
- *
- * What it leaves out is said once, in `src/ui/edition.ts`, and is true only in
- * this build (`vite build --mode demo`): New, Open…, Save, the recents and their
- * shortcuts, the crash snapshot and the close guard. It has no shell — nothing
- * here reaches `electron/` — and so no model runtime, which only the shell can
- * reach (D-134).
- *
- * **It lives in somebody else's page**: a cross-origin iframe, where
- * reading `localStorage` can throw. Every read the app makes is guarded, and
- * nothing the demo needs is stored — the document is these bytes, every time.
+ * **The demo's entry** (D-413): the app's own screens over one document opened
+ * through the store's `openBytes`, with no file behind it. What it leaves out
+ * is said once, in `src/ui/edition.ts`; it has no shell, so no model runtime
+ * (D-134). It lives in somebody else's page, a cross-origin iframe where reading
+ * `localStorage` can throw: every read is guarded, and nothing it needs is stored.
  */
 
 /**
- * Beside the page, written by `scripts/make-demo-document.mjs` at build time:
- * one document per tour, named by the frame as `?document=custom.emd`,
- * and the ledger's `demo.emd` when nothing is named — U1's page, unchanged.
- * Only a plain name beside the page is taken, never a path or an address.
+ * Beside the page, written by `scripts/make-demo-document.mjs`: one document per
+ * tour, named as `?document=custom.emd`, else the ledger's `demo.emd`. Only a
+ * plain name beside the page is taken, never a path or an address.
  */
 const DOCUMENT_NAME = documentNamed(new URLSearchParams(window.location.search).get('document'))
 const DOCUMENT_URL = `./${DOCUMENT_NAME}`

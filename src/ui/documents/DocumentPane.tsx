@@ -6,26 +6,11 @@ import type { LineBox } from '@/data/importer/pdfText.ts'
 import type { DocumentSource } from './openDocumentText.ts'
 
 /**
- * The document, beside what was read off it (D-168).
- *
- * **What it fixes is a sentence nobody could check.** A confirm surface says
- * *"the gross was taken from line 34, beside the line 33 the template names"*,
- * and until this existed the only way to test that claim was to open the same
- * PDF in another window and count lines. Every figure in this app that came off
- * a document rests on a transcription, and a transcription nobody can look at
- * is trusted rather than confirmed.
- *
- * **Optional, and off until asked for.** A render is real work, and the person
- * accepting their fourth slip under a stored format has no reason to pay for
- * it. The surface offers this; nothing opens it.
- *
- * **The marks are on the paper, so they are not theme tokens.** A PDF page is
- * drawn on white in both themes — an unprinted PDF is transparent, and the dark
- * theme behind it would make black paper with black ink on it — so a `--color-`
- * anything would be invisible on one side of the theme switch or garish on the
- * other. What is drawn here is a highlighter pen: fixed, amber, translucent,
- * and no relation to `accent`, which marks what you can act on and is a rule
- * about the app's own chrome (D-125).
+ * The document, beside what was read off it (D-168), so "taken from line 34"
+ * can be checked. Off until asked for: a render is real work. A page is drawn on
+ * white in both themes (an unprinted PDF is transparent, and dark would make
+ * black paper), so its marks are a fixed amber highlighter, not theme tokens and
+ * not `accent` (D-125).
  */
 export function DocumentPane({
   source,

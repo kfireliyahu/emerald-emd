@@ -11,19 +11,13 @@ import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /**
  * Where a new category goes: type to filter the parents by path, arrows and
- * Enter to choose; any category with room under it. "Top
- * level" is the first row, always, because it is the default and the answer
- * to most categories. Paths are bidi-isolated.
+ * Enter to choose; any category with room under it. "Top level" is always the
+ * first row. Paths are bidi-isolated.
  *
- * The categories screen's form and the picker's create form both use it (M28
- * F17), so the search is one search. **The keys it handles stop here**: inside
- * the picker it sits in a form whose own Enter creates, and choosing a parent
- * must not create the category on the same keystroke.
- *
- * **Tabbing onto it opens it**, and typing on it starts the search, the way a
- * `ChoiceField` does: the name, Tab, the parent's first letters is the whole
- * form from the keyboard. Choosing hands focus back to the closed button, which
- * does not reopen on that focus; tabbing out of the search closes it.
+ * The keys it handles stop here: inside the picker it sits in a form whose own
+ * Enter creates, and choosing a parent must not create on the same keystroke.
+ * Tabbing onto it opens it, like a `ChoiceField`; choosing hands focus back to
+ * the closed button, which does not reopen on that focus.
  */
 export function ParentPicker({
   parents,

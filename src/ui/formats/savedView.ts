@@ -19,13 +19,9 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **Saving the view on screen** — D-514, D-520.
- *
- * A saved view is what the address holds — the filter, the folds, the columns
- * chosen and the sort — and the kind of view it is drawn in, under a name. The
- * FilterBand offers *Save this view* while the address holds something, and
- * says *Saved as Due today* while it is one; the rail lists them and opens one
- * by going to its address (`savedViewPath`).
+ * **Saving the view on screen** (D-520): a saved view is what the address
+ * holds — filter, folds, columns and sort — and the kind of view, under a
+ * name. The rail opens one by going to its address (`savedViewPath`).
  */
 export interface Saving {
   /** Whether the address holds anything a view could be saved with. */
@@ -50,7 +46,7 @@ export function useSavedViews(format: string | undefined): readonly SavedView[] 
   const revision = useDocumentStore((state) => state.revision)
   return useMemo(
     () => (db === undefined || format === undefined ? [] : savedViews(db, format)),
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
     [db, format, revision],
   )
 }
@@ -91,8 +87,8 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
 }
 
 /**
- * **The format's default input view's defaults, as a draft holds them** (M55
- * U2, D-536) — a date's word worked out on `day` — or nothing without one.
+ * **The format's default input view's defaults, as a draft holds them**
+ * (D-536) — a date's word worked out on `day` — or nothing without one.
  */
 export function inputDefaults(db: Database, declaration: FormatDeclaration, day: string): Readonly<Record<string, string>> {
   const view = defaultInputView(db, declaration.name)

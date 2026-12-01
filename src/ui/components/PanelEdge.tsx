@@ -5,17 +5,11 @@ import { pageIsRtl } from '@/ui/direction.ts'
 import { clampWidth, draggedWidth, keyedWidth, setPanelWidth, usePanelWidth, type PanelBounds, type PanelKind } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
- * **The handle on a side panel's inner edge** (D-644): drag it with the
- * mouse, or focus it and move it with ← and → (a separator that says its
- * width), and a double-click puts the panel back to its default width. It sits
- * on the panel's inline start, so in Hebrew the mirrored edge is the one that
- * drags. The width is remembered per kind of panel (`usePanelWidth.ts`).
- *
- * The panel draws itself at `--fc-panel-width` (`panelWidthStyle`); while the
- * mouse drags, the handle writes that property straight onto the panel, so a
- * move costs one layout and no render, and the width is kept once, on release.
- * **A dragged width never animates** (*A layout reshapes, a dragged width does
- * not*): the panel has no transition on its width, and the drag adds none.
+ * The handle on a side panel's inner edge (D-644): drag it, or focus it and use
+ * ← and →; a double-click restores the default. It sits on the inline start, so
+ * in Hebrew the mirrored edge drags. While dragging it writes `--fc-panel-width`
+ * straight onto the panel — one layout, no render — and keeps it on release
+ * (`usePanelWidth.ts`). A dragged width never animates.
  */
 export function PanelEdge({
   kind,

@@ -4,22 +4,15 @@ import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * A truncated name from a document keeps its start (F20).
+ * A truncated name from a document keeps its start. The ellipsis belongs on the
+ * element with `dir="auto"` — the `Bidi` span — not a box around it: an LTR box
+ * clips its right edge, where a Hebrew name starts, so the reader sees its tail.
+ * The wrapper is a `flex min-w-0` and `<Bidi className="min-w-0 truncate">`
+ * clips; in a table cell, which cannot be a flex box, the `Bidi` is `block truncate`.
  *
- * The ellipsis has to be on the element that carries `dir="auto"` — the `Bidi`
- * span — and not on a box around it: an LTR box that truncates clips its right
- * edge, and a Hebrew name inside it starts on the right, so the reader sees its
- * tail. The fix is the one CategoryMark and By merchant use: the wrapper is a
- * `flex min-w-0`, and `<Bidi className="min-w-0 truncate">` does the clipping.
- *
- * This scan finds a `truncate` class whose element runs into a `<Bidi>` —
- * straight away, or after words or a fragment before it (`Delete <Bidi>`,
- * `under <Bidi>`: M54 F6 widened it from the first case alone) — anywhere
- * under `src/ui`. A table cell is the one place the wrapper cannot be a flex
- * box; there the `Bidi` is `block truncate` itself.
- *
- * **Its only exceptions are the parked ledger's** (D-265: no work is taken
- * from it), each named with how many it holds, so the count can only fall.
+ * This finds a `truncate` element that runs into a `<Bidi>`, straight away or
+ * after words or a fragment (`Delete <Bidi>`). The parked ledger's exceptions
+ * are counted, so the count can only fall.
  */
 const TRUNCATING_WRAPPER =
   /className=(?:"[^"]*\btruncate\b[^"]*"|\{`[^`]*\btruncate\b[^`]*`\})[^<]{0,300}?>(?:[^<]|<>)*<Bidi[\s>]/g

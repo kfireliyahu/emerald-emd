@@ -7,29 +7,13 @@ import type { CategoryPalette } from '@/ui/charts/categoryPalette.ts'
 import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /**
- * A category's colour and icon — the editor docs/packs/ledger/f02 has been promising since
- * migration 002 put the two columns there.
+ * A category's colour and icon, in one popover because they are one decision.
+ * The swatches are the palette's token names, never a free colour (D-088): a hex
+ * picked against the white page would be wrong on the black one.
  *
- * **One popover for both**, because they are one decision: how this category
- * looks. The trigger is the result — a dot in the chosen hue with the icon
- * inside it — so the row shows what a chart will show, and the swatch grid
- * offers the palette's eleven token names rather than a colour wheel. There is no
- * free colour choice on purpose (D-088): the palette is tuned for two themes and
- * carries a lifted variant of every hue, and a hex the user picked against the
- * white page would be wrong on the black one with nothing to fix it.
- *
- * **Auto is a real choice, not the absence of one.** Clearing the colour hands
- * the category back to a slot chosen from its id, which is stable across months
- * — so "auto" keeps the guarantee that a category is the same colour in January
- * and in June, and its swatch shows the slot it landed on rather than a blank.
- *
- * **And the grid says who else is already wearing each hue**. Eight hues
- * cannot make forty-six categories distinct, so the honest thing is not to
- * pretend: a swatch a sibling already wears is marked and names them, and a
- * level with more categories than hues says so under the grid. `resolvePalette`
- * has already spread the automatic ones as far as eleven slots go; what is left
- * is the user's to decide, with the collision visible instead of discovered in
- * a donut three screens away.
+ * Auto is a real choice: the colour falls back to a slot chosen from the id, so
+ * the category keeps its colour across months. There are fewer hues than
+ * categories, so a swatch a sibling already wears is marked and names them.
  */
 export function AppearancePicker({
   id,
@@ -246,13 +230,9 @@ const SUGGESTED_ICONS: readonly string[] = [
 ]
 
 /**
- * One hue.
- *
- * `taken` is a hole punched in the middle rather than a badge or a tint: the
- * swatch has to keep showing its colour truthfully, and docs/11 has no room for
- * a pill on a 24px circle. The name of whoever has it is in the title and in the
- * accessible label, because a mark on its own is not information — colour is
- * never the only carrier here (docs/11), and neither is a dot.
+ * One hue. `taken` is a hole punched in the middle, so the swatch still shows
+ * its colour truthfully; whose it is goes in the title and the accessible label,
+ * since a mark alone is not information.
  */
 function Swatch({
   label,

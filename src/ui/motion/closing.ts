@@ -2,34 +2,17 @@ import { EASING, FADE_MS, motionOn } from '@/ui/motion/motion.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
- * **Closing a window, panel or dialog is a short fade** — M39's motion (4),
- * app-wide, in one place.
+ * Closing a window, panel or dialog is a short fade, app-wide. An element that
+ * opened with `fc-pop-enter`, or says `data-motion-close`, leaves a copy where it
+ * was when React removes it, which fades in `FADE_MS` — so nothing is wired per
+ * screen. Over the page the copy only fades; in the flow it fades while its room
+ * closes, carrying `LAYOUT_MOTION` so the demo's tour waits (`settle.ts`).
  *
- * What pops in fades out: an element that opened with `fc-pop-enter` — every
- * popover, menu, dialog, drawer and panel the app has — or that says
- * `data-motion-close`, when React takes it away, leaves a copy where it was
- * that fades in `FADE_MS` and is gone. Nobody wires it per screen, so a panel
- * written next year closes like the rest.
- *
- * - **Over the page** (`fixed` or `absolute`): the copy fades and nothing else.
- * - **In the flow** (a panel under a list, a pane beside one): the copy fades
- *   *out of its room* while the room closes — its height, or its width in a
- *   row — so what was below or beside it slides back rather than jumping. That
- *   one moves layout, so it carries `LAYOUT_MOTION` and the demo's tour waits
- *   for it (`settle.ts`).
- *
- * **Nothing waits on it.** The copy is outside React, `inert` and takes no
- * pointer, and the real element is already gone: the screen behind is usable
- * the moment it was told to close, and the tour's `findAnchor` skips anything
- * inert. The copy names nothing — no `id`, no tour anchor, no `aria-modal` —
- * so a lookup for the open dialog, a label's `for` or a tour step finds the
- * real thing or nothing.
- *
- * Not a close: an element **replaced** in the same commit by another that pops
- * in under the same parent (a form for a different rule), anything a `Reveal`
- * already let go of as it closed its room, and anything removed with its whole
- * screen — only the element that itself went is copied, never what went
- * inside it, so navigating is never a cloud of fading popovers.
+ * Nothing waits on it: the copy is outside React, `inert`, takes no pointer and
+ * names nothing (no `id`, tour anchor or `aria-modal`), so a lookup finds the
+ * real thing or nothing. Not copied: an element replaced in the same commit by
+ * another popping in under the same parent, what a `Reveal` already let go of,
+ * and anything inside what went — so navigating is never a cloud of popovers.
  */
 
 /** What says it closes with the fade. */

@@ -8,22 +8,12 @@ import { loadTours } from './rows.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **The frame's entry**: `demo-frame.html`, which the demo build
- * writes as `dist-demo/tour.html` — the page an embed points at (`index.html`
- * beside it is Emerald's page, M33 U8, which embeds this one). The app it
- * plays is `app.html` beside it, U1's entry, unchanged but for the handle it
- * offers this page (`src/demo/contract.ts`).
- *
- * **The tours are rows**: this page reads `tours.emd` beside it
- * through the engine before anything else, so the title and the first caption
- * are up while the app page is still opening its document. `?tour=` names one
- * (the first otherwise), and `?autoplay=1` plays it while it is seen (D-496); without it the
- * frame holds the first frame until the visitor asks (D-418 — the page
- * an embed points at, and the contract in README.md). **Each tour opens its own
- * document** (2026-10-07), passed to the app page as `?document=`.
- *
- * `?check` is `scripts/check-tours.mjs`'s: the same frame plays the tour once
- * at fast-forward and publishes what it found as `window.emeraldTourCheck`.
+ * **The frame's entry** (`dist-demo/tour.html`, the page an embed points at).
+ * The tours are rows of `tours.emd`, read first so a caption is up while the
+ * app page still opens its document. `?tour=` names one, `?autoplay=1` plays it
+ * while seen (D-496), else the first frame is held (D-418). `?check` is
+ * `scripts/check-tours.mjs`'s: one fast-forward play, published as
+ * `window.emeraldTourCheck`.
  */
 
 declare global {

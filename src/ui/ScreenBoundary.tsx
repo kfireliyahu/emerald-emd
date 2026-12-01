@@ -6,30 +6,11 @@ import { Button } from '@/ui/components/Button.tsx'
 import { isDemo } from '@/ui/edition.ts'
 
 /**
- * What a screen that throws looks like (D-116's audit).
- *
- * React unmounts the whole tree when a render throws and nothing catches it,
- * so before this the app answered a bug on one screen with a **white window**.
- * In a browser tab that is a reload away from fine. In a document app it is
- * the worst screen there is: the document is bytes in memory, the reload that
- * would fix the window is the thing that discards them, and the shell's own
- * Reload was removed for exactly that reason (D-128).
- *
- * So the boundary sits inside `main` and outside nothing else: the title bar
- * and the sidebar are above it and keep working, which means **the way out is
- * to save**. The document is still there — a render threw, not the database —
- * and this says so and offers the copy.
- *
- * Reset by navigating. The boundary is keyed on the path, so choosing another
- * screen from the sidebar mounts a fresh one rather than showing the same
- * wreckage on every route.
- *
- * **Proven by breaking a real screen**, the standard D-129 packaged the icons
- * under: a throw was put at the top of `NetWorth`, the shell was driven to
- * `#/wealth/worth`, and the check was that the fallback appeared while the
- * title bar, the sidebar and `Ctrl+K` all kept working — then the throw came
- * out. There is no test, because a render test would mean a DOM environment
- * and a testing library this project does not carry.
+ * What a screen that throws looks like (D-116). Uncaught, a throw unmounts the
+ * whole tree, and the reload that fixes a white window discards the document in
+ * memory (D-128). So the boundary sits inside `main` only: the title bar and
+ * sidebar keep working, and the way out is to save. Keyed on the path, so
+ * another screen mounts fresh.
  */
 export function ScreenBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()

@@ -47,29 +47,15 @@ import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * The cards and bank accounts a document knows about — docs/packs/ledger/06's Accounts
- * section, and where the records onboarding created live afterwards.
+ * The cards and bank accounts a document knows about. The last 4 digits are the
+ * working part: they match a statement file to its card (D-033) and a bank's
+ * monthly card charge to the card that ran it up (D-014), so a wrong last-4 has
+ * to be a correction anyone can make here.
  *
- * The last 4 digits are the working part of this screen rather than a label. They
- * are what matches a statement file to the right card (D-033) and a bank's
- * monthly card charge to the card that ran it up (D-014), so "last-4 entered
- * wrong" in docs/packs/ledger/f12 has to be a correction anyone can make here.
- *
- * **Merge is the operation this screen exists for.** A document written before
- * D-033 holds one card as two accounts, because identity came from the statement's
- * file name and a second download of one month is `" (1)"`. Splitting a card that
- * way also breaks idempotence — the unique index is `(account_id, natural_key)` —
- * so until this existed the only repair was starting a new document.
- *
- * **The report** (D-624): the answer first — how many cards and
- * accounts, in words — then a card with no number as one line of what waits,
- * and the accounts read as rows, never a row of fields. A row's one value a
- * person changes often — what its card payment does in the bank — is changed
- * in place; the account itself (its name, kind, number, institution) opens as
- * a form beside the page, with Merge, Archive and Delete at its foot. A delete
- * cannot be undone (it unbinds readers and frees plan buckets), so it asks at
- * its button. The settlement and transfer queues that sat above the list are
- * Home's waiting list's, where they were already answered.
+ * Merge is what this screen exists for: a document written before D-033 holds one
+ * card as two accounts, and since the unique index is `(account_id, natural_key)`
+ * that split also breaks idempotence. A delete cannot be undone (it unbinds
+ * readers and frees plan buckets), so it asks at its button.
  */
 export function Accounts() {
   const t = useT()

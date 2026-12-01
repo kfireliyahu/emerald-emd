@@ -60,15 +60,11 @@ export function useWindowFileDrop(onFiles: (files: readonly File[]) => void): bo
  * The listeners behind {@link useWindowFileDrop}, on any target, so a test can
  * drive them without a DOM. Returns the teardown.
  *
- * **What lets go of the overlay**. A screen's own drop zone — Home's
- * band, Read files, Paychecks — stops its `drop` from reaching the window, so
- * the ledger's mapper does not read the same files twice. That stop also kept
- * the window from hearing the drop *at all*, and the overlay that says "drop
- * here" stayed up until another drag came and went. So the drop that clears
- * the overlay is heard in the **capture** phase, before any zone can stop it;
- * the drop that *reads* stays in the bubble phase, where a zone's stop still
- * wins. Leaving the window (`relatedTarget` is nobody) and `Escape` clear it
- * too, whatever the depth count says.
+ * A screen's own drop zone stops its `drop` from reaching the window, so the
+ * drop that clears the overlay is heard in the capture phase, before any zone
+ * can stop it; the drop that reads stays in the bubble phase, where a zone's
+ * stop still wins. Leaving the window (`relatedTarget` is nobody) and `Escape`
+ * clear it too, whatever the depth count says.
  */
 export function watchFileDrag(
   target: EventTarget,
@@ -124,7 +120,7 @@ export function watchFileDrag(
   const handleDrop = (event: Event): void => {
     event.preventDefault()
     reset()
-    // Every file dropped, since M28 U5: Home reads any number at once.
+    // Every file dropped: Home reads any number at once.
     const files = Array.from((event as DragEvent).dataTransfer?.files ?? [])
     if (files.length > 0) on.onFiles(files)
   }

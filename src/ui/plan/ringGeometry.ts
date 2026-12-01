@@ -1,11 +1,8 @@
 /**
- * The plan's bar and its ring are **one shape at two values of `t`** (M28 U7b,
- * D-320): every segment is an outline of sampled points, and each point has a
- * place on the bar and a place on the ring. Moving a point between the two is
- * the whole animation — the segments bend, nothing cross-fades.
- *
- * Pure arithmetic and no DOM, so it is testable in Node (the suite has no
- * jsdom). Display geometry only: no figure printed anywhere comes from here.
+ * The plan's bar and its ring are one shape at two values of `t` (D-320): each
+ * segment is an outline of sampled points with a place on the bar and on the
+ * ring, so the segments bend rather than cross-fade. Pure arithmetic, testable
+ * in Node (the suite has no jsdom); no printed figure comes from here.
  */
 
 export interface RingDims {

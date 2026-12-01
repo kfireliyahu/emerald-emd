@@ -14,27 +14,12 @@ import {
 } from '@/ui/documents/ReadField.tsx'
 
 /**
- * The deposit table a report printed, as read — shown on the confirm surface and
- * again on the form that saves it (D-153).
- *
- * **One component in two places on purpose.** What a person is asked to check
- * here is a transcription, and the thing that makes a transcription checkable is
- * that it looks the same everywhere it appears; a summary on the confirm screen
- * and a table on the form would mean the row nobody looked at is the row nobody
- * could have looked at.
- *
- * **The salary month is the column to look at and the caption says so.** Every
- * amount on this table is covered by one equation — the rows add up to what the
- * report says was paid in — and the month beside each amount is covered by
- * nothing at all, while being the field every later deposit check is keyed on.
- * That asymmetry is D-138 again, and the surface's job is to name it rather than
- * to let a passing sum reassure someone about a column it never touched.
- *
- * **And on the confirm surface every cell is a field** (D-205). Naming
- * the unchecked column was the whole of what this table could do about it;
- * `onRows` is what it can do now. The two places differ here on purpose and it
- * is the same argument: the correction belongs where the *document* is, and the
- * form that saves the reading no longer has the page beside it.
+ * The deposit table a report printed, as read (D-153) — one component on the
+ * confirm surface and the form, so the transcription looks the same everywhere.
+ * The caption points at the salary month: the amounts add up to what was paid
+ * in, but the month is checked by nothing while every later deposit check is
+ * keyed on it (D-138). Only on the confirm surface is every cell a field
+ * (`onRows`, D-205) — the form has no page beside it.
  */
 export function DepositRows({
   rows,

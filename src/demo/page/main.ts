@@ -26,26 +26,12 @@ import {
 import { rowAt } from './rail.ts'
 
 /**
- * **Emerald's page** (D-459): `demo-page.html`, which the demo build
- * writes as `dist-demo/index.html` — the root of the folder Pages serves and
- * getemerald.dev points at. The four tours are the frame beside it,
- * `tour.html`, embedded by its own contract (`?tour=` and
- * `?autoplay=1`, no referrer, an empty allow list), and nothing on this page
- * explains the engine: the frames' captions do the talking.
- *
- * The page is laid out as a report (D-643, after the app's D-614 and
- * D-615): an index of words down the start side, the section you are reading
- * marked in it; the answer to "what is it" first, at the display step; then one
- * sheet a section, its question small, its answer as the heading, what backs it
- * beside them and the evidence (a tour, the screens, a diagram) across the whole
- * width beneath. Below 960 px the index is a bar across the top.
- *
- * **The words are `copy/<language>.ts`**: the markup names keys, and
- * `fill` puts the words in, in the language `pickLanguage` chose.
- *
- * Nothing leaves the page but the frames' requests to the folder it is served
- * from (`check:tours` refuses anything else). What it may reach for one day —
- * a form post, a count — is off, and `page.ts` says why.
+ * **Emerald's page** (D-459), which the demo build writes as
+ * `dist-demo/index.html`. The tours are the frame beside it, embedded by its own
+ * contract (`?tour=` and `?autoplay=1`, no referrer, an empty allow list).
+ * Laid out as a report (D-643); the words are `copy/<language>.ts`. Nothing
+ * leaves the page but the frames' requests to the folder it is served from
+ * (`check:tours` refuses anything else); `page.ts` says what is off and why.
  */
 
 declare global {

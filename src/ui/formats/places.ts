@@ -6,14 +6,10 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import type { FormatPlace } from '@/ui/nav.ts'
 
 /**
- * The declared formats, as places in the rail (D-227).
- *
- * **A format's name is a place, which is the line the milestone is drawn on.**
- * `nav.ts` is a static list and has to stay one: it is the navigation *as data*,
- * and a list that read a database would be a list nothing could test. So the
- * document's own formats are handed to `railSections` from here, and the two
- * surfaces that draw a rail — the sidebar and the palette — take the same list
- * from the same function, which is the whole reason `nav.ts` exists (D-130).
+ * The declared formats, as places in the rail (D-227). `nav.ts` stays a static
+ * list — navigation as data, which a list read from a database is not — so the
+ * document's formats are handed to `railSections` from here, and the sidebar
+ * and the palette take the same list from the same function (D-130).
  */
 export function formatPlacesOf(db: Database | undefined): readonly FormatPlace[] {
   if (db === undefined) return []

@@ -19,9 +19,9 @@ import { PAGE, type SheetData } from '@/ui/formats/sheetData.ts'
 import { readPath } from '@/ui/nav.ts'
 
 /**
- * **The top of a format's screen** (moved out of screens/FormatRows.tsx, M67
- * U18): its title, the rule sets it can apply, the filter and the search, Read
- * and Add, the answer in words, and the one line under it that keeps its place.
+ * **The top of a format's screen**: its title, the rule sets it can apply, the
+ * filter and the search, Read and Add, the answer in words, and the one line
+ * under it that keeps its place.
  */
 export function FormatRowsHeader({
   db,
@@ -152,7 +152,7 @@ export function FormatRowsHeader({
       <p className="m-0 text-lede tabular-nums" aria-live="polite">
         {answer}
       </p>
-      {/* **One line that keeps its place** (M64 U6's, D-618): what the table
+      {/* **One line that keeps its place** (D-618): what the table
           is — its columns, where it is read from — or, just after a delete,
           what went and its Undo. It swaps its words and never pushes the rows
           down under the pointer. */}

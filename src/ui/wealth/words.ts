@@ -13,11 +13,11 @@ import type { DateWords } from '@/i18n/dates.ts'
 import type { NetWorthGroup, Reach } from '@/ui/wealth/netWorthRows.ts'
 
 /**
- * **Wealth's names for the kinds it shows, in the language on screen** (M64 U10,
- * D-622). What is left of `debts/labels.ts` and `savings/labels.ts` stays English
- * for the screens that have not moved to the catalogue yet (`funds/labels.ts` went
- * with M64 F26); a redesigned Wealth screen reads its kinds from here, so a Hebrew screen
- * never shows an English kind beside a Hebrew sentence.
+ * **Wealth's names for the kinds it shows, in the language on screen** (D-622).
+ * What is left of `debts/labels.ts` and `savings/labels.ts` stays English for
+ * the screens not yet on the catalogue; a redesigned Wealth screen reads its
+ * kinds from here, so a Hebrew screen never shows an English kind beside a
+ * Hebrew sentence.
  */
 export interface WealthWords {
   readonly t: Translate

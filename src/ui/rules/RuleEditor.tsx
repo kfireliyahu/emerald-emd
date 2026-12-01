@@ -22,16 +22,9 @@ import {
 
 /**
  * Writing one rule: what it matches on, what it assigns, and the conditions it
- * ANDs onto that.
- *
- * A panel at the foot of the screen rather than a modal, so the list it is
- * about stays on screen — the reason to write a rule is usually something
- * already in that list, and the reason to check the order is always.
- *
- * It refuses to save what the engine would refuse to run: the messages come
- * from `validateRule` through `draftProblems`, which is the same check an
- * import's rules went through, so "the editor accepted it" and "the engine can
- * evaluate it" cannot come apart.
+ * ANDs onto that. It refuses to save what the engine would refuse to run: the
+ * messages come from `validateRule` through `draftProblems`, the check an
+ * import's rules go through, so the editor and the engine cannot disagree.
  */
 export function RuleEditor({
   initial,

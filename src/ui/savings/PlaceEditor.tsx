@@ -17,24 +17,12 @@ import { PLACE_KIND_HEBREW } from './labels.ts'
 import { EditorField } from '@/ui/savings/EditorField.tsx'
 
 /**
- * One place money sits: a bank, a brokerage, a drawer.
- *
- * **Nothing on this form does arithmetic any more, and that is the point of
- * D-175.** Reachability and the expected return used to be here, because a place
- * was the only record there was to put them on; they are on `HoldingEditor` now,
- * with the thing that is actually reachable and the thing that actually earns.
- * What is left is a location: what it is called, what kind of institution it is,
- * whose it is.
- *
- * A place with no holdings holds nothing, so the money map offers *Add a
- * holding* on the row the moment this form is saved.
- *
- * **It may name the account whose statements show its money** (M30 U1,
- * D-354) — a link, not a merge: a deposit or cash at home names none. The
- * account's own cash is a holding here, new with the link unless one already
- * in the place is picked — the holding goal deposits already land in.
+ * One place money sits: a bank, a brokerage, a drawer — a location only;
+ * reachability and return are on `HoldingEditor` (D-175). It may name the
+ * account whose statements show its money (D-354) — a link, not a merge; the
+ * account's own cash is a holding here, new with the link unless one already in
+ * the place is picked.
  */
-/** What a place can name, as *+ New…* offers it: no card, which holds no money. */
 const NEW_ACCOUNT_KINDS = ['BANK', 'CASH', 'HOLDINGS'] as const satisfies readonly AccountKind[]
 
 interface PlaceAccountChoice {

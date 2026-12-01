@@ -39,13 +39,11 @@ import {
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **New view and New chart, in Add a block** — D-525. Each is made in
- * the panel and placed in one step: *New view* saves a list, a table or a board
- * of the filter, order and columns given here — with the format tab's own
- * pieces, `ColumnFilter` (whose column menu sorts too) and `ColumnsChoice` — and
- * *New chart* declares a count or a sum by month as a rollup of its format.
- * Nothing here guesses a done: a list made here ticks where its format's list
- * says what done is, and only there (D-524).
+ * **New view and New chart, in Add a block** (D-525): *New view* saves a list,
+ * table or board of the filter, order and columns given here, with the format
+ * tab's own `ColumnFilter` and `ColumnsChoice`; *New chart* declares a count or
+ * a sum by month as a rollup. A list made here ticks only where its format's
+ * list says what done is (D-524).
  */
 
 /** A view being made in the panel. */
@@ -516,7 +514,7 @@ export function ChartForm({
 
 /**
  * **New input view, in Add a block** (D-535): of which format, what
- * it asks and sets — U3's *Fields*, with *Ask* and *Default*, inline — its
+ * it asks and sets — the *Fields* list, with *Ask* and *Default*, inline — its
  * name, and whether Add opens it; saved and placed by *Add* in one step,
  * refused by what `arrange_views` refuses.
  */

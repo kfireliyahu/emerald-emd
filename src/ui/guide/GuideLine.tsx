@@ -10,15 +10,9 @@ import { stepWords } from './stepWords.ts'
 import { useGuide } from './useGuide.ts'
 
 /**
- * **Getting started, in one line — and where the guide resumes** (M28 U9,
- * choices a and c, B). Onboarding's checklist line, become the guide's: how far,
- * the next place, and a press to continue from where it stopped. Its steps tick
- * themselves from what the document holds. **Dismiss** hides it for this
- * document — kept in the document, so it holds on every machine (M59 U5,
- * D-581) — and Help › Guide me, the palette and the rail still open the guide.
- * It is the only thing on Home that opens the guide, and only when pressed.
- *
- * Hidden while the guide is open — the dialog is saying the same thing.
+ * Getting started, in one line: how far, the next place, and a press to resume
+ * the guide. Steps tick from what the document holds. Dismiss is kept in the
+ * document, so it holds on every machine (D-581). Hidden while the guide is open.
  */
 export function GuideLine() {
   const t = useT()

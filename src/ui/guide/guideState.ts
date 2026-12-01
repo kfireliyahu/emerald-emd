@@ -1,15 +1,10 @@
 import { createStore } from '@/state/store.ts'
 
 /**
- * Whether the guide is open, and on which step — outside React, for the reason
- * the palette's open state is (D-130): four things open it — Home's line, the
- * rail's compass, the palette and the shell's Help menu — none of them in the
- * dialog's tree, and every one of them a press: nothing opens it by itself
- * (D-581; `opens.test.ts`).
- *
- * Not the document: where the guide *stopped* is written there when it is put
- * away (`saveGuideProgress`); which step is on screen right now is a view, and
- * writing it on every press would mark the file dirty for walking through it.
+ * Whether the guide is open, and on which step — outside React, since what
+ * opens it is outside the dialog's tree, and only ever a press (D-581,
+ * `opens.test.ts`). Only where it stopped goes into the document
+ * (`saveGuideProgress`); writing every step would dirty the file.
  */
 
 type GuideOpen =

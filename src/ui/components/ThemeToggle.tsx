@@ -5,14 +5,9 @@ import { setThemePreference, useTheme, type ThemePreference } from '@/ui/theme/u
 import { arrowStep } from '@/ui/direction.ts'
 
 /**
- * A light/dark control that offers the honest third option: follow the system.
- *
- * A segmented control rather than a single flip, because a plain toggle cannot
- * express "match my machine" — and the machine is the right default, so hiding
- * it would push everyone onto an explicit choice they did not ask to make. The
- * knob slides between the three under a spring-less ease; the icons are inline
- * SVG so nothing here needs an icon font, which would be a face to ship or a
- * request to make and the app makes none.
+ * Light, dark, or follow the system — segmented, because a flip cannot say
+ * "match my machine", and that is the right default. Inline SVG icons, since an
+ * icon font would be a request the app does not make.
  */
 /** The three, in order; each is named by `chrome.components.theme.<value>`. */
 const OPTIONS: readonly { readonly value: ThemePreference }[] = [{ value: 'light' }, { value: 'system' }, { value: 'dark' }]

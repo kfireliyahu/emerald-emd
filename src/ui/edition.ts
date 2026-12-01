@@ -1,17 +1,8 @@
 /**
- * **Which build this page is: the app, or the demo** (D-413).
- *
- * The demo (`demo.html`, `src/demo/main.tsx`) is the app's own screens over a
- * document it opened on start, inside somebody else's page. What it leaves out
- * is the document's way in and out — New, Open…, Save, Save as…, the
- * recents, their shortcuts, the crash snapshot and the close guard — because
- * a visitor has no file, and a frame that asked to keep their afternoon would
- * be asking about nobody's.
- *
- * A Vite mode rather than a prop or a store: `vite build --mode demo` is the
- * only thing that makes it true, so in the app's own build this is a constant
- * `false` and every branch behind it is dead. A function rather than a const so
- * a test can say "in the demo" with `vi.stubEnv('MODE', 'demo')`.
+ * Which build this page is: the app, or the demo (D-413), which leaves out the
+ * document's way in and out — New, Open…, Save, the recents, the crash snapshot,
+ * the close guard — since a visitor has no file. A Vite mode, so the app's build
+ * folds it to `false`; a function so a test can `vi.stubEnv('MODE', 'demo')`.
  */
 export function isDemo(): boolean {
   return import.meta.env.MODE === 'demo'

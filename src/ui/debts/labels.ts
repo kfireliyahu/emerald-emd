@@ -2,8 +2,7 @@
  * What the debt vocabulary is called, for the two screens outside Wealth's details
  * that still say it in English: the promotion panel that offers a split purchase as
  * a debt, and the review of payments the app found. Wealth's own screens say every
- * debt word through the `wealth` catalogue area (F26), and the rest of this
- * file went with them.
+ * debt word through the `wealth` catalogue area.
  */
 
 import type { PaymentSourceKind } from '@/domain/model/debt.ts'

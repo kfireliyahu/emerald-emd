@@ -1,23 +1,9 @@
 /**
- * An **example** as text, whatever file it arrived as.
- *
- * `openDocumentText.ts` is the path every *reading* takes: a payslip and a
- * pension report are the same file to a PDF reader, and four decisions' worth
- * of glyph handling live under it. An example is that plus one thing those
- * three screens have never needed, which is a **spreadsheet**: the dial D-215
- * describes runs from a photograph to a file that is already a table, and a
- * table somebody keeps in Excel is the most structured end of it.
- *
- * So this is a two-line wrapper and the second line is the interesting one. A
- * workbook becomes a few lines of pipe-separated text — the header and enough
- * rows to tell a date column from a reference — because what the model is being
- * asked is *what facts does this kind of thing have*, and nine hundred rows
- * answer that no better than five. `exampleExcerpt` caps it again on the way
- * into the prompt; this caps it here so a 40 MB workbook is never a 40 MB
- * string.
- *
- * **It stays out of `domain/format/`**, which imports nothing from a file
- * reader, a workbook or the DOM.
+ * An example as text, whatever file it arrived as: `openDocumentText.ts`, plus
+ * a spreadsheet (D-215), which becomes a few pipe-separated lines — the header
+ * and enough rows to tell a date from a reference, since the model is asked what
+ * facts a kind of thing has. Capped here so a 40 MB workbook is never a 40 MB
+ * string. Out of `domain/format/`, which imports no file reader.
  */
 
 import type { ReadStage } from '@/data/importer/pdfText.ts'

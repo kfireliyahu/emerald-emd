@@ -3,8 +3,8 @@ import { boundedWidth } from '@/domain/format/view/kinds.ts'
 import { useT } from '@/i18n/current.ts'
 
 /**
- * **A column's width is dragged wherever its columns are drawn** (M55 F1,
- * D-558): the format's table, its saved table tab and a saved table placed
+ * **A column's width is dragged wherever its columns are drawn** (D-558): the
+ * format's table, its saved table tab and a saved table placed
  * on a dashboard all wear this handle, and all of them write the one width
  * the format keeps for the column (`format_column_view`, D-289). The drag
  * handle on a header's trailing edge, and a separator a keyboard can move:

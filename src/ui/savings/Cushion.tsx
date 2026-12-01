@@ -341,11 +341,10 @@ function BillsHere({ write }: { write: Write }) {
 
 
 /**
- * **The bar over one account's statement** (a change to the
- * mockup): each goal's part, then Cash, not for any goal — BankSplit's bar (M30
- * U7), drawn for the account an opened row is. When the goals hold more than the
- * statement it is drawn against what they hold, the overflow marked past the
- * statement: never shrunk to fit.
+ * **The bar over one account's statement**: each goal's part, then Cash, not
+ * for any goal — drawn for the account an opened row is. When the goals hold
+ * more than the statement it is drawn against what they hold, the overflow
+ * marked past the statement: never shrunk to fit.
  */
 export function StatementBar({
   statement,

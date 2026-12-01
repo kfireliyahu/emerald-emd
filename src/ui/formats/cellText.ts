@@ -1,7 +1,5 @@
 /**
  * A cell as the words a person reads — a link's choice, a list's members, a menu's labels — shared by the entry, the board and the sheet.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { formatMoney } from '@/core/money.ts'

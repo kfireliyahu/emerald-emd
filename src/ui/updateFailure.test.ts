@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { plainCheckFailure, plainDownloadFailure } from './Notices.tsx'
 
-// *An error names the fix* (M54 F6): the update notice never prints Chromium's
+// *An error names the fix*: the update notice never prints Chromium's
 // or electron-updater's own words.
 describe('why an update could not be had, in a person’s words', () => {
   it('says offline is the connection, without the code', () => {

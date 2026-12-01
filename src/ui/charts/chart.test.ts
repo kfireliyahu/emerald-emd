@@ -156,7 +156,7 @@ describe('Chart', () => {
     expect(render('bars', [{ name: 'x', points: [undefined, { said: 'unchecked' }, money(1, 'USD')] }])).toBe('')
   })
 
-  // *Every chart has its numbers* and *Charts are ink, labelled directly* (M54 F3).
+  // *Every chart has its numbers* and *Charts are ink, labelled directly*.
   it('labels every bar, and says the figures beneath whenever the picture does not', () => {
     const one = render('bars', [two[1] as ChartSeries])
     expect(one.match(/class="fc-chart-val"/g)).toHaveLength(2)
@@ -174,12 +174,12 @@ describe('Chart', () => {
 })
 
 /**
- * **The general chart knows no ledger** (M53 U6's done-test): nothing in
+ * **The general chart knows no ledger**: nothing in
  * `src/ui/charts/` imports from the pack — only the layer below both, the
  * theme's own palette names, and the bidi isolation every name needs.
  */
-// The kit adds the catalogue's words and the reading order; M64 F11 (D-633) the kit's
-// own motion, which ranked bars grow in with. Still nothing of the ledger.
+// The kit adds the catalogue's words, the reading order and its own motion,
+// which ranked bars grow in with. Still nothing of the ledger.
 const ALLOWED = new Set(['react', '@/core/money.ts', '@/domain/categoryColors.ts', '@/ui/Bidi.tsx', '@/i18n/current.ts', '@/ui/direction.ts', '@/ui/motion/Reveal.tsx'])
 
 describe('the chart’s edges', () => {

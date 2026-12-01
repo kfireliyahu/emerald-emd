@@ -10,14 +10,10 @@ export type DocumentWork = (database: Database, now: number) => void
 export type GuardedWrite = (work: DocumentWork) => boolean
 
 /**
- * **A write that says why it was refused**: the problem cleared, the
- * work run inside the document's `mutate`, and a refusal caught into words
- * rather than thrown at the screen — the closure thirteen screens and flows
- * each wrote out. A refusal is information, not a crash: it is how a person
- * finds out the account they tried to remove holds four years of statements.
- *
- * This one hands the problem to the caller's setter, for a flow whose problem
- * is said by the screen around it; `useDocumentWrite` keeps it as its own state.
+ * A write that says why it was refused: the problem cleared, the work run in the
+ * document's `mutate`, and a refusal caught into words rather than thrown — a
+ * refusal is information, not a crash. This one hands the problem to the
+ * caller's setter; `useDocumentWrite` keeps it as its own state.
  */
 export function useGuardedWrite(onProblem: (problem: string | undefined) => void): GuardedWrite {
   const mutate = useDocumentStore((state) => state.mutate)

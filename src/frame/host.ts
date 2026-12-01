@@ -1,24 +1,10 @@
 /**
- * **The frame's half of the MCP Apps protocol, written by hand**.
- *
- * The official `@modelcontextprotocol/ext-apps` package would do this, and it
- * is a dependency for five messages: the frame asks `ui/initialize`, says
- * `ui/notifications/initialized`, hears `ui/notifications/tool-result` (and
- * `tool-input`, a change of the host's theme and styles, and `tool-cancelled`), answers `ui/resource-teardown` and `ping`, and says
- * how tall it is. JSON-RPC 2.0 over `postMessage` to the parent window.
- *
- * **Two messages go the other way, toward the conversation**: a line
- * the person sends (`ui/message`) and what the model is told the view has in
- * front of it (`ui/update-model-context`) — each only where the host's
- * `ui/initialize` answer offers it (`Offers`), so a host that offers neither
- * gets the frame as it was.
- *
- * **And one about where the view sits** (a trial): the frame says it
- * can be drawn inline, full screen or floating (`pip`), reads which of those the
- * host offers from its context, and asks with `ui/request-display-mode`. The
- * host decides, and says the mode it set.
- *
- * The port is an interface so a test plays the host without a browser.
+ * **The frame's half of the MCP Apps protocol, written by hand**: the official
+ * `@modelcontextprotocol/ext-apps` package would be a dependency for a handful
+ * of messages. JSON-RPC 2.0 over `postMessage` to the parent window. What goes
+ * toward the conversation (`ui/message`, `ui/update-model-context`) is sent only
+ * where the host's `ui/initialize` answer offers it (`Offers`); a display mode
+ * is asked for, never set. The port is an interface so a test plays the host.
  */
 
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
@@ -41,21 +27,13 @@ interface HostHandlers {
   readonly onResult: (result: unknown) => void
   /** The tool's arguments, which may arrive before the result does. */
   readonly onInput?: (args: Record<string, unknown>) => void
-  /**
-   * The host's context as it stands: its theme, style variables and
-   * fonts — at the start, and whenever `host-context-changed` changes them,
-   * merged onto what came before (the spec sends only what changed).
-   */
+  /** The host's theme, style variables and fonts, each change merged onto the last: the spec sends only what changed. */
   readonly onContext?: (context: HostContext) => void
-  /**
-   * The call was cancelled before it answered: no result is coming,
-   * and a frame still saying "Opening…" would wait for ever.
-   */
+  /** Cancelled before it answered: no result is coming, and a frame saying "Opening…" would wait for ever. */
   readonly onCancelled?: (reason: string | undefined) => void
   /**
-   * The server said a resource this frame subscribed to changed:
-   * `notifications/resources/updated`, forwarded by a host that forwards it.
-   * The spec (2026-01-26) neither requires nor forbids that.
+   * `notifications/resources/updated` for a subscribed resource, forwarded only
+   * by a host that forwards it: the spec (2026-01-26) neither requires nor forbids that.
    */
   readonly onUpdated?: (uri: string) => void
   /** The host is taking the frame down: stop whatever the frame keeps running. */
@@ -70,15 +48,14 @@ export type DisplayMode = 'inline' | 'fullscreen' | 'pip'
 const DISPLAY_MODES: readonly DisplayMode[] = ['inline', 'fullscreen', 'pip']
 
 /**
- * **Where the view sits, and where else it could**: `current` is the
- * host's `displayMode`, `available` its `availableDisplayModes` — both from its
- * context, which may send only what changed. A host that names none offers
- * inline only, which is where every view starts.
+ * `current` is the host's `displayMode`, `available` its `availableDisplayModes`,
+ * both from a context that may send only what changed. A host that names none
+ * offers inline only, where every view starts.
  */
 export interface Display {
   readonly current: DisplayMode
   readonly available: readonly DisplayMode[]
-  /** Whether the host named its modes at all — the trial's question. */
+  /** Whether the host named its modes at all. */
   readonly named: boolean
 }
 
@@ -98,11 +75,7 @@ export function displayOf(before: Display, raw: unknown): Display {
   }
 }
 
-/**
- * **What the host said it takes from a view**: its
- * `hostCapabilities.message` and `.updateModelContext`, from the answer to
- * `ui/initialize`. The spec makes both optional, so absent is no.
- */
+/** The host's `hostCapabilities.message` and `.updateModelContext` from `ui/initialize`: both optional, so absent is no. */
 export interface Offers {
   /** `ui/message`: a line the person sends into the conversation. */
   readonly message: boolean
@@ -151,20 +124,11 @@ interface HostLink {
   offers(): Offers
   /** Where the view sits and where else the host offers. */
   display(): Display
-  /**
-   * Ask the host to draw the view another way (`ui/request-display-mode`, M42
-   * T1). The host answers with the mode it set, which may be the one it had.
-   */
+  /** `ui/request-display-mode`: the host answers with the mode it set, which may be the one it had. */
   requestDisplay(mode: DisplayMode): Promise<Answer>
-  /**
-   * Send a line into the conversation as the person (`ui/message`).
-   * The spec's answer may be `{ isError: true }`, which is a refusal too.
-   */
+  /** `ui/message`, a line sent as the person. An answer of `{ isError: true }` is a refusal too. */
   say(text: string): Promise<Answer>
-  /**
-   * Tell the model what the view has in front of it (`ui/update-model-context`,
-   * M51 U7). Each call replaces the last; empty content clears it.
-   */
+  /** `ui/update-model-context`: each call replaces the last, and empty content clears it. */
   tellModel(context: ModelContext): Promise<Answer>
   close(): void
 }
@@ -250,7 +214,7 @@ export function connect(port: Port, handlers: HostHandlers, app: { name: string;
       }
       case 'ping':
         // MCP's own liveness check, which a host may send either way: an empty
-        // answer, never "not handled" (found by `npm run frame:try`).
+        // answer, never "not handled".
         if (message.id !== undefined) port.post({ jsonrpc: '2.0', id: message.id, result: {} })
         return
       case 'ui/resource-teardown':
@@ -319,16 +283,11 @@ export function connect(port: Port, handlers: HostHandlers, app: { name: string;
 }
 
 /**
- * Which document to draw and which view — or the sentence saying why there is
- * none. **The result carries no copy** (D-446): the frame fetches it
- * with `frame_copy` (`live.ts`'s `firstCopy`).
- *
- * **Taken from the call's input first** (D-447). VS Code hands a view
- * the result without its `_meta`, which is where M41 F2 named the document, and
- * the frame said it did not know what to draw. The input is the tool's own
- * arguments — `show_format`'s path, format and view, `start_here`'s path —
- * and the spec has a host hand it over before the result. The result's `_meta`,
- * then its `structuredContent`, answer only where no input came.
+ * Which document to draw and which view, or the sentence saying why there is
+ * none. The result carries no copy (D-446): the frame fetches it with
+ * `frame_copy` (`live.ts`'s `firstCopy`). Taken from the call's input first
+ * (D-447): VS Code hands a view the result without its `_meta`, while the spec
+ * has every host hand over the tool's arguments before the result.
  */
 type Sheet =
   | {
@@ -341,11 +300,7 @@ type Sheet =
       readonly filter: RowFilter
       /** Which columns each format's lines draw, in the same address. */
       readonly columns: ColumnChoice
-      /**
-       * A saved view's name, when `show_format`'s `view` named one (M53 U5,
-       * D-520): the frame reads it from the document once it has it, and opens
-       * on its kind and its address.
-       */
+      /** A saved view `show_format`'s `view` named (D-520): read from the document once the frame has it. */
       readonly saved?: string
       /** Where it was read from, for the host's log. */
       readonly from: 'input' | '_meta' | 'structuredContent'
@@ -440,10 +395,9 @@ function viewOf(asked: unknown, fallback: FrameView): FrameView {
 }
 
 /**
- * **What the host handed this view, in a line**: whether the input
- * came, and which of the result's parts. Said in the host's log once the
- * result is in, and in the frame's own line when it cannot draw — which is how
- * a host this machine cannot run is measured.
+ * What the host handed this view, in a line: whether the input came, and which
+ * of the result's parts. Said in the host's log, and in the frame's own line
+ * when it cannot draw — how a host this machine cannot run is measured.
  */
 export function handedOver(input: Record<string, unknown> | undefined, result: unknown): string {
   const box = result as ResultBox | undefined
@@ -455,9 +409,8 @@ export function handedOver(input: Record<string, unknown> | undefined, result: u
 }
 
 /**
- * **The key the server wrote into this page** (D-447): what
- * `frame_copy` asks for before it hands over a document, and which no model is
- * shown. Undefined in a page served without one.
+ * The key the server wrote into this page (D-447): what `frame_copy` asks for
+ * before it hands over a document, and which no model is shown.
  */
 export function pageKey(page: ParentNode): string | undefined {
   const content = page.querySelector(`meta[name="${KEY_META}"]`)?.getAttribute('content')

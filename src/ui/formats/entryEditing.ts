@@ -1,8 +1,7 @@
 /**
  * **The entry the route names, and the draft judged** — the bodies of the
- * format screen's two entry memos, moved out of screens/FormatRows.tsx as plain
- * functions (D-725): the screen keeps its `useMemo`s, keyed on the
- * document's `revision`, and calls these from them.
+ * format screen's two entry memos, as plain functions (D-725): the screen keeps
+ * its `useMemo`s, keyed on the document's `revision`, and calls these from them.
  */
 
 import type { Database } from 'sql.js'
@@ -170,7 +169,7 @@ export function judgeDraft(
     return { ...none, problems, problem: joined(problems) }
   }
   // A rule set over this format sets what it matches, and a link a person
-  // changed here is theirs from now on (M25 E4, D-273).
+  // changed here is theirs from now on (D-273).
   const before = existing === undefined ? undefined : readRow(db, declaration, existing)
   const ruled = withRules(db, declaration, typed.value, before?.cells)
   const coerced = { value: ruled.cells }
@@ -188,7 +187,7 @@ export function judgeDraft(
   // A unique column the form has no control for yet (D-255) still refuses a
   // repeat here, in words, rather than as SQLite's constraint error.
   for (const each of repeatedValues(db, declaration, [coerced.value], [existing])) say(each.column, each.message)
-  // A row constraint (D-259) the form has no control for until M26.
+  // A row constraint (D-259), which the form has no control for.
   for (const reason of brokenConstraints(Format.of(declaration), coerced.value)) say(undefined, reason)
   // **And the table's own word** (D-343): the row written and taken
   // back, so what SQLite would refuse is a sentence here before Add, rather

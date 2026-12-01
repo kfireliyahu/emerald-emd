@@ -47,7 +47,7 @@ describe('chooseType', () => {
 })
 
 /**
- * M29 U1 (D-331): a new format is the editor on an empty one, so where it
+ * A new format is the editor on an empty one (D-331), so where it
  * opens and what Create waits on are questions about the draft, answered here.
  */
 describe('openingShape', () => {

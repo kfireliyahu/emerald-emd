@@ -6,20 +6,9 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { groupByPack, type FormatsByPack, type PackRail } from '@/ui/nav.ts'
 
 /**
- * Which packs are showing — the open document's.
- *
- * **The ledger is at the front door again, and it is the document that says
- * so.** M20 U0 staged it behind one boolean in `localStorage` (D-227, D-228),
- * per machine, so the engine could be driven without the finance app in the
- * way. D-266 then made the ledger per document — a document keeps it by
- * declaring its formats — and from that day the switch was a second answer to
- * a question the file already answered. U8 takes the switch away: a document
- * that keeps a ledger shows its screens in the rail and opens on its month; one
- * that does not, like `docs/memory.emd` or a recipe book, shows the engine's.
- *
- * Still not a preference written into the file (D-115): nothing is stored to
- * say the rail should show the ledger. Keeping the ledger's rows is what a
- * ledger document *is*, and the rail reads that.
+ * Which packs are showing: the open document's, read off what it declares
+ * (D-266, D-228) — never a flag on the machine or a preference in the file
+ * (D-115). A document keeping a ledger shows its screens and opens on its month.
  */
 
 /**
@@ -77,18 +66,10 @@ export function packRails(kept: ReadonlySet<string>): readonly PackRail[] {
 }
 
 /**
- * **A person's own formats first, then each pack's under its name**.
- *
- * 2026-10-07: *"i also want the formats indented inside if they
- * come from packs so user would be able to find his own easily"*. Every list of
- * formats — the rail, `#/formats`, a link's *Points at*, a file's *onto* — asks
- * this, so they agree on whose a format is.
- *
- * **Whose is read off the document, not asked of anybody.** A format is a
- * pack's when the document keeps that pack (each pack's own test, D-266) and
- * the pack declares a format of that name; a person's own column on it does
- * not make it theirs (D-269: what they add, the pack still owns). A person's
- * `account` in a recipe book is theirs, because a recipe book keeps no ledger.
+ * A person's own formats first, then each pack's under its name — asked by
+ * every list of formats, so they agree on whose a format is. A pack's when the
+ * document keeps that pack (D-266) and it declares that name; a column the
+ * person added does not make it theirs (D-269).
  */
 export function formatsByPack<T>(
   formats: readonly T[],

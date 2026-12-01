@@ -5,8 +5,8 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 
 /**
- * The goals' amounts Plan would be given, before anything is written (S3): the
- * goals by nearest date. On Plan since M28 F10: a split is Plan's.
+ * The goals' amounts Plan would be given, before anything is written: the
+ * goals by nearest date. A split is Plan's.
  */
 export function SuggestionPanel({
   suggestion,

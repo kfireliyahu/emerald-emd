@@ -1,34 +1,17 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Fonts, self-hosted. D-022.
+   Fonts, self-hosted (D-022). The app makes no network call, and the shell
+   blocks anything that is not `app://`, so a CDN link would never load.
 
-   Not a Google Fonts link, and not because linking is hard: it would mean a
-   request to Google every time someone opens their own financial records,
-   which this app does not do (docs/conventions.md: no network calls, none).
-   The shell now enforces that rather than trusting it — `electron/network.ts`
-   blocks anything that is not `app://` — so a CDN link here would not degrade
-   to system faces, it would simply never load. Self-hosting is what makes
-   "works with the network off" true, and that rule outlived `dist-single/`
-   (D-133) while the inlining it was paired with did not.
+   Per script and per weight: Fontsource's `latin-400` is Latin-only and
+   `hebrew-400` Hebrew-only, so no subsetting tool is needed. 300 is for the
+   one display figure a screen leads with — at 88px a regular weight reads
+   heavy; 600 is a real face, because a synthesised bold smears Hebrew.
 
-   Imported per script and per weight. Fontsource already ships the subsets
-   D-022 asked for — `latin-400` is a Latin-only file, `hebrew-400` a
-   Hebrew-only one — so the split costs nothing and no subsetting tool is
-   involved. 69 KB of woff2 in total, emitted into `dist/assets/` and served
-   from beside the page.
-
-   Four weights per script since M64 U4 (D-614, D-615): 400 and 500 for text,
-   600 for a heading and the open place in the rail (drawn synthesised before,
-   which smeared Hebrew), and 300 for the one display figure a screen leads
-   with — at 88px a regular weight reads heavy, and the light face is what
-   lets one figure be large without shouting. Every face is a file already in
-   the @fontsource packages; no dependency was added.
-
-   The faces are declared here rather than by importing Fontsource's own CSS,
-   which offers a legacy `.woff` beside every `.woff2`. This app already
-   requires WebAssembly; a browser that cannot read woff2 cannot run it at all,
-   so that fallback is 65 KB nobody will ever fetch.
+   Declared here rather than by importing Fontsource's CSS, which adds a legacy
+   `.woff` beside every `.woff2` that a browser able to run WebAssembly never
+   fetches.
    --------------------------------------------------------------------------- */
 @font-face {
   font-family: "IBM Plex Sans";
@@ -111,26 +94,22 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Design tokens. The single source of truth for the visual system.
-   Spec: docs/11-ui-design-language.md
-   Nothing in a component should hardcode a color, size, or duration.
+   Design tokens (docs/11-ui-design-language.md). Nothing in a component
+   hardcodes a color, size, or duration.
    --------------------------------------------------------------------------- */
 
 @theme {
   /* Type ------------------------------------------------------------------ */
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Hebrew", system-ui, sans-serif;
   /* A raw cell in Hebrew, or a ₪, falls back to the bundled Hebrew before any
-     system font: Plex Mono is subset to latin (M54 U3). */
+     system font: Plex Mono is subset to latin. */
   --font-mono: "IBM Plex Mono", "IBM Plex Sans Hebrew", ui-monospace, monospace;
 
-  /* The type ramp of docs/11, as real tokens so nothing hardcodes a size.
-     `text-title`, `text-hero` etc. become Tailwind utilities. Line-heights and
-     tracking travel with the size, since they are part of the same decision. */
-  /* **Two steps from the redesign** (M64 U4, D-614): `display` is the one
-     figure a screen leads with — Home's left over — set in the light face with
-     proportional figures, its symbol and decimals at `text-hero` in
-     `ink-secondary`; `lede` is the sentence that says the month above it.
-     Each screen spends at most one of either. */
+  /* The type ramp. Line-heights and tracking travel with the size, since they
+     are part of the same decision. `display` is the one figure a screen leads
+     with, in the light face with proportional figures, its symbol and decimals
+     at `text-hero` in `ink-secondary`; `lede` is the sentence that says the
+     month above it. Each screen spends at most one of either. */
   --text-display: 88px;
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.035em;
@@ -183,76 +162,63 @@
   --color-hairline: #e4e4e0;
   --color-hairline-strong: #cfcfca;
 
-  /* The page a document is drawn on (M54 U3): paper in both themes, since the
-     renderer draws a PDF page white whatever the window's theme. On it, where
-     the reading found each value, barely there, and the one in hand in a
+  /* The page a document is drawn on: paper in both themes, since the renderer
+     draws a PDF page white whatever the window's theme. On it, where the
+     reading found each value, barely there, and the one in hand in a
      highlighter's yellow. */
   --color-paper: #ffffff;
   --color-paper-read: rgb(17 17 17 / 0.06);
   --color-paper-mark: rgb(250 204 21 / 0.38);
   --color-paper-mark-edge: rgb(202 138 4 / 0.85);
 
-  /* Emerald — the identity colour, and since D-125 the interactive one too.
-     It marks what you can *act on*: the filled button, a prose link, the focus
-     ring, the active nav underline, a chosen option. It is never used to report
-     anything, which is the whole of what keeps it clear of `positive` below.
-     `accent-soft` is the tinted plane behind a selected row. */
+  /* Emerald — the identity colour and the interactive one (D-125): the filled
+     button, a prose link, the focus ring, the active nav underline, a chosen
+     option. It never reports anything, which keeps it clear of `positive`.
+     `accent-soft` is the plane behind a selected row. */
   --color-accent: #07805f;
   --color-accent-ink: #ffffff;
   --color-accent-hover: #05664b;
-  /* #eef9f5, not #e8f6f1 (M54 F1): accent on it measured 4.43:1 and a live
-     chip on a selected row is accent text on this plane; now 4.58:1. */
+  /* #eef9f5, not #e8f6f1: accent text on that one (a live chip on a selected
+     row) measured 4.43:1; on this, 4.58:1. */
   --color-accent-soft: #eef9f5;
 
   /* The one filled surface in the app: an emerald button, white text. Its own
      token so dark mode can flip it to dark-on-mint without every button
-     knowing. Was black-on-white until D-125. */
+     knowing. */
   --color-action: #07805f;
   --color-action-ink: #ffffff;
   --color-action-hover: #05664b;
 
-  /* The split tile behind a primary button's icon (M28 U4): the action, a
-     shade deeper. */
+  /* The split tile behind a primary button's icon: the action, a shade
+     deeper. */
   --color-action-deep: #055a43;
 
-  /* Reserved for genuine signal only: a reconciliation gap, an over-allocated
-     split, a missing deposit. Outflows are plain ink, not red.
+  /* Signal only: a reconciliation gap, an over-allocated split, a missing
+     deposit. Outflows are plain ink, not red.
 
-     `positive` is green and so is `accent`, and D-117 was right that two greens
-     are a risk. What separates them is **role**, not hue, and the rule is
-     absolute: **`accent` marks what you can act on; `positive` reports what the
-     app found.** A green button, link or focus ring is a thing you operate; a
-     green number is a fact about your money. The two never swap form.
-
-     The guard that makes it safe in practice: **`accent` never colours a
-     number.** Every figure in this app is `ink`, `positive` or `negative`, and
-     that stays true even when the figure is a link — see the amount links on
-     Debts and the fund screens, which are underlined but never emerald. A green
-     digit means exactly one thing here, and it is not "clickable". */
+     `positive` and `accent` are both green and kept apart by role: `accent`
+     marks what you can act on, `positive` reports what the app found. So
+     `accent` never colours a number — a figure that is a link stays ink,
+     underlined. */
   --color-negative: #c4342b;
   --color-positive: #1f7a4d;
 
-  /* **The four flows, and they are figures** (M28 U5, D-313, amending D-125's
-     "outflows are plain ink"). Came in, went out, saved and taxes each carry a
-     colour on the headline figures, the charts and the totals of Home — never on
-     a single row, and always beside the word that names the flow, so colour is
-     never the only carrier. `accent` still never colours a number: saved's
-     green is set apart from it by lightness and by role, since a flow colour is
-     ink on a figure and never a fill, a border or an underline. Red stops
-     meaning only "a problem" on these screens, so a problem keeps its own form:
-     a chip with a dot and a word. Left over is the difference, not a flow, and
-     stays ink. */
+  /* The four flows are figures (D-313): came in, went out, saved and taxes
+     colour the headline figures, the charts and Home's totals — never a single
+     row, and always beside the word that names the flow. A flow colour is ink
+     on a figure, never a fill, border or underline, which keeps saved's green
+     apart from `accent`. Red no longer means only a problem here, so a problem
+     keeps its own form: a chip with a dot and a word. Left over is a
+     difference, not a flow, and stays ink. */
   --color-flow-in: #1f7a4d;
   --color-flow-out: #c4342b;
   --color-flow-saved: #0b4f35;
   --color-flow-tax: #a34a07;
 
-  /* **The data display kit's marks** (M64 U4, D-615; src/ui/charts/). `bar`
-     is a mark that is the answer — the open month, a ranked bar, a meter's
-     fill; `bar-quiet` a mark beside it, the other months of a strip, at 3:1
-     on both planes so it reads without competing (D-614); `track` the
-     unfilled part of a meter. Ink, not a hue: the shape of the data is the
-     content, and colour stays for meaning. */
+  /* The data display kit's marks (src/ui/charts/). `bar` is a mark that is the
+     answer — the open month, a ranked bar, a meter's fill; `bar-quiet` a mark
+     beside it, at 3:1 on both planes so it reads without competing; `track`
+     the unfilled part of a meter. Ink, not a hue: colour stays for meaning. */
   --color-bar: #2b2b2b;
   --color-bar-quiet: #8a8a86;
   --color-track: #ececea;
@@ -276,57 +242,42 @@
   --radius-lg: 12px;
   --radius-full: 9999px;
 
-  /* **Square, on trial** (M26 U1, D-288). Square corners were asked for
-     instead of rounded; they are worn by the formats list alone until the
-     maintainer has judged it, and they spread by changing which radius a component spends —
-     never by redefining the three above, which would restyle every screen at
-     once. `control` is a button or an icon action; `card` is anything you can
-     press as a whole. */
+  /* Square (D-288). Square corners spread by changing which radius a component
+     spends — never by redefining the three above, which would restyle every
+     screen at once. `control` is a button or an icon action; `card` is
+     anything you can press as a whole. */
   --radius-card: 0px;
   --radius-control: 0px;
 
-  /* A data mark's end (M64 U4, D-615): a bar's or a column's data end is
-     rounded 4px and its baseline end square, so the eye reads where the
-     value stops; a thin part-of-a-whole bar is rounded at both ends. */
+  /* A data mark's end: a bar's or a column's data end is rounded 4px and its
+     baseline end square, so the eye reads where the value stops; a thin
+     part-of-a-whole bar is rounded at both ends. */
   --radius-mark: 4px;
 
   /* Elevation — one soft shadow for the things that float, and nothing else.
      Rooms, not layers. Tuned per theme below. */
   --shadow-pop: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px rgba(17, 17, 17, 0.08);
 
-  /* Motion — smooth and quiet. The user asked for fades; they are meant to be
-     felt, not watched (D-030). */
+  /* Motion — smooth and quiet: fades meant to be felt, not watched (D-030). */
   --duration-micro: 120ms;
   --duration-base: 180ms;
   --duration-enter: 260ms;
-  /* Navigating and closing (M39): shorter, because nothing is being explained. */
+  /* Navigating and closing: shorter, because nothing is being explained. */
   --duration-fade: 150ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Category colours — docs/11's one exception to the monochrome rule, because a
-   donut has to be readable and grey segments are not.
+   donut has to be readable and grey segments are not. Drawn as dots beside a
+   name, never a coloured background, and none is one of the four flow colours.
+   `category-none` is uncategorized and the only one that is not a hue: visible,
+   because hiding it is how such apps lie, but an absence.
 
-   **Eleven hues, richer than the eight greyed ones they replace** (M28 U6,
-   D-314, amending docs/11's "muted and desaturated"). They are drawn as dots, so
-   a category is a hue and a name and never a coloured background, and none of
-   them is one of the four flow colours (D-313): the flows are figures, these are
-   marks beside a name, and the two are kept apart by form as well as by hue.
-   Nothing relies on colour alone (docs/11): every one is named beside what it
-   marks.
-
-   `category-none` is uncategorized, and is deliberately the only one that is not
-   a hue. It has to be visible — docs/packs/ledger/f10 is emphatic that hiding it is how these
-   apps lie — but it is an absence rather than a category.
-
-   **Plain `:root`, not `@theme`, and that is load-bearing.** Tailwind v4 emits
-   only the theme variables it can see used in a class name, and these are chosen
-   per category at runtime and applied through `var(--color-category-N)` in an
-   SVG attribute — so inside `@theme` they were tree-shaken out of the light
-   stylesheet entirely while the dark overrides, being an ordinary rule,
-   survived. The donut came out uncoloured in the light theme and correct in the
-   dark one, which is a failure mode no unit test would have caught (D-088). */
+   Plain `:root`, not `@theme`, and that is load-bearing: Tailwind v4 emits only
+   the theme variables a class name uses, and these are chosen at runtime through
+   `var(--color-category-N)` in an SVG attribute — inside `@theme` the light
+   values were tree-shaken out while the dark overrides survived (D-088). */
 :root {
   --color-category-1: #3f74c9;
   --color-category-2: #cf7f22;
@@ -385,8 +336,8 @@
   --color-action-hover: #5ee0b0;
   --color-action-deep: #1fae7d;
 
-  /* Lifted from #e5675e and #2f9e6a (M54 F1): on a selected row's plane
-     (`accent-soft`) they measured 4.30:1 and 4.16:1; now 4.79:1 and 4.69:1. */
+  /* Lifted from #e5675e and #2f9e6a, which measured 4.30:1 and 4.16:1 on a
+     selected row's plane (`accent-soft`); now 4.79:1 and 4.69:1. */
   --color-negative: #ea736a;
   --color-positive: #4caf7d;
 
@@ -417,15 +368,12 @@ html {
   color-scheme: light;
 }
 
-/* **The app is a window, never a page** (M59 U5, D-581). A second person
-   scrolled to the end of Transactions and the whole app went on into blank,
-   back only by scrolling up: an absolutely placed element deep in a long list
-   — a row's `sr-only` "Has a note" — had no positioned ancestor, so it was
-   placed against the page rather than the shell, out of reach of the shell's
-   clip, and made the page itself taller than the window. The shell is now the
-   positioned frame (App.tsx) and the page cannot scroll at all: only the app's
-   own pages (index.html, demo.html) carry the class — Emerald's public page
-   and the conversation frame load these tokens too, and they do scroll. */
+/* The app is a window, never a page (D-581). The shell is the positioned frame
+   (App.tsx) and the page cannot scroll: an absolutely placed element with no
+   positioned ancestor (a row's `sr-only` text deep in a long list) would
+   otherwise make the page taller than the window and scroll the app into
+   blank. Only the app's own pages (index.html, demo.html) carry the class; the
+   public page and the conversation frame load these tokens too, and do scroll. */
 html.fc-window,
 html.fc-window body {
   height: 100%;
@@ -439,11 +387,11 @@ html:has(:root[data-theme="dark"]),
   color-scheme: dark;
 }
 
-/* **A theme for one pane** (M64 U16, D-611): the specimen page draws each
-   component in light and dark side by side, whichever theme the page is in.
-   `.fc-theme-dark` shares the dark blocks above; `.fc-theme-light` restates
-   the light values of every token they override (`@theme` cannot take a
-   class), and `src/ui/theme/themePanes.test.ts` fails the day the two drift. */
+/* A theme for one pane: the specimen page draws each component in light and
+   dark side by side, whichever theme the page is in. `.fc-theme-dark` shares
+   the dark blocks above; `.fc-theme-light` restates the light values of every
+   token they override (`@theme` cannot take a class), and
+   `src/ui/theme/themePanes.test.ts` fails the day the two drift. */
 .fc-theme-dark {
   color-scheme: dark;
 }
@@ -507,15 +455,10 @@ html:has(:root[data-theme="dark"]),
 }
 
 /* The window's own chrome, in the shell (D-130). ------------------------------
-   The window is frameless and the app draws the title bar, which means one
-   region of the page is a handle for dragging the window rather than a surface
-   for clicking. Chromium takes that literally: inside `-webkit-app-region:
-   drag`, a button is not a button — the press is a window drag and the click
-   never arrives.
-
-   So the exemption is declared here rather than remembered at each call site.
-   Anything you can operate opts back out of the drag by being what it is. The
-   failure this prevents is silent and it is the specific one D-130 named: a title bar that swallows the click meant for Save. */
+   Inside `-webkit-app-region: drag` a button is not a button: the press drags
+   the window and the click never arrives. So anything you can operate opts back
+   out here rather than at each call site — the silent failure is a title bar
+   that swallows the click meant for Save. */
 .app-drag {
   -webkit-app-region: drag;
   user-select: none;
@@ -531,32 +474,21 @@ html:has(:root[data-theme="dark"]),
 .app-drag [role='listbox'],
 .app-drag [role='option'],
 .app-drag [tabindex]:not([tabindex='-1']),
-/* Anything with a hover title (M54 F7): Windows delivers no hover inside a drag
-   region, so the document's name, whose title says where the file lives, said
-   it to nobody. */
+/* Anything with a hover title: Windows delivers no hover inside a drag region,
+   so its title would never show. */
 .app-drag [title] {
   -webkit-app-region: no-drag;
 }
 
 /* The scrollbar, which a window owns and a page never did (D-130). ------------
-   In a browser tab the scrollbar belongs to the browser; in a window it is a
-   piece of the app's chrome, and the platform default — a wide grey trough
-   with arrows on Windows — is the loudest thing on a screen made of hairlines.
-
-   Both syntaxes on purpose, and they do not fight: an engine that understands
-   `scrollbar-width` uses it and ignores the `::-webkit-` pseudo-elements, and
-   an engine that does not falls through to them. The standard pair covers
-   Chromium and Firefox; the pseudo-elements are what Safari reads, which
-   matters for the hosted build and not for the shell.
-
-   A hairline thumb on no track: the scrollbar says how far down you are and
-   nothing else. */
+   A hairline thumb on no track, instead of the platform's wide grey trough.
+   Both syntaxes on purpose: an engine that understands `scrollbar-width`
+   ignores the `::-webkit-` pseudo-elements, and Safari, which does not, reads
+   them. */
 html {
-  /* `scrollbar-color` inherits; `scrollbar-width` does not, which is why the
-     one below is on `*`. Setting only `html` looks right on the page and
-     leaves every inner scroller — which in this app is every table — with the
-     platform's full-width bar. Measured in the shell: 15px of gutter instead
-     of 10. */
+  /* `scrollbar-color` inherits; `scrollbar-width` does not, so it is set on
+     `*`: on `html` alone every inner scroller — every table — keeps the
+     platform's full-width bar. */
   scrollbar-color: var(--color-hairline-strong) transparent;
 }
 
@@ -589,20 +521,14 @@ html {
 }
 
 /* Where the keyboard is, in a table (D-130). ---------------------------------
-   The cursor is application state rather than DOM focus — see
-   `src/ui/hooks/useRowCursor.ts` — so it has to draw its own marker, and it survives
-   the window losing focus for exactly that reason.
-
-   The same 2px `accent` rule the sidebar's active item wears, which is the
-   app's one way of saying "here". `inset` on the first cell rather than a
-   border, because a border on a table row shifts every column by two pixels
-   the moment you press a key; this is a rule drawn inside the cell, not
-   elevation, so it is not the shadow docs/11 rules out. A *selected* row keeps
-   its `surface` plane and is a different thing: selection is what an action
-   will apply to, the cursor is where you are. */
+   The cursor is application state, not DOM focus (`src/ui/hooks/useRowCursor.ts`),
+   so it draws its own marker and survives the window losing focus. An `inset`
+   rule in the first cell rather than a border, which would shift every column
+   by 2px the moment a key is pressed. Selection is a different thing: what an
+   action applies to, where the cursor is where you are. */
 [data-cursor='true'] > td:first-child,
 [data-cursor='true'] > th:first-child,
-/* A row that is a grid of divs rather than a table row (By merchant, M28 U6). */
+/* A row that is a grid of divs rather than a table row (By merchant). */
 .fc-cursor-row[data-cursor='true'] {
   box-shadow: inset 2px 0 0 var(--color-accent);
 }
@@ -615,16 +541,13 @@ html {
   opacity: 0.6;
 }
 
-/* The button: a split tile (M28 U4, option B). ------------------
-   Square. The icon sits in a tile at the leading edge, a shade deeper than the
-   button on `primary` and `hairline` on `secondary`, and the tile is what
-   answers a hover: it turns emerald. No shadow and no inset highlight — this
-   retires D-154's amendment, because the tile carries the depth now. A button
-   without an icon has no tile and centres its label.
-
-   Here rather than as utilities because the tile's hover is the button's, and
-   because this file is unlayered: a call site's `ml-auto` still lands, since
-   nothing here sets a margin. */
+/* The button: a split tile. ---------------------------------------------------
+   The icon sits in a tile at the leading edge, a shade deeper than the button
+   on `primary` and `hairline` on `secondary`, and the tile answers a hover by
+   turning emerald; no shadow, the tile carries the depth. A button without an
+   icon has no tile. Here rather than as utilities because this file is
+   unlayered: a call site's `ml-auto` still lands, since nothing here sets a
+   margin. */
 .fc-btn {
   position: relative;
   display: inline-flex;
@@ -645,9 +568,8 @@ html {
     color var(--duration-micro) var(--ease-out),
     box-shadow var(--duration-micro) var(--ease-out);
 }
-/* The chrome row's button (M64 F2, D-630): 32px, the chrome rung, and its
-   label on the body step, so a small button costs a screen no type size of
-   its own. It was 13px, off the ramp, on every screen that had one. */
+/* The chrome row's button: 32px, the chrome rung, and its label on the body
+   step, so a small button costs a screen no type size of its own. */
 .fc-btn-sm {
   height: 32px;
   padding: 0 12px;
@@ -761,10 +683,10 @@ html {
   transform: scaleX(1);
 }
 
-/* The progress indicator (M28 U4): the mark's facets fly in, hold, and come
-   apart, for as long as the work runs. The one loading state allowed to last
-   longer than one cycle (docs/11). Each facet is offset by its index, so the
-   gem assembles in the order the mark is cut. */
+/* The progress indicator: the mark's facets fly in, hold, and come apart, for
+   as long as the work runs. The one loading state allowed to last longer than
+   one cycle (docs/11). Each facet is offset by its index, so the gem assembles
+   in the order the mark is cut. */
 .fc-gem {
   display: inline-block;
   flex: none;
@@ -819,22 +741,14 @@ html {
   }
 }
 
-/* A card you can press, and an action drawn as an icon (M26 U1, D-288). ------
-   On the formats list only, until the maintainer has judged it.
-
-   **The hover says "this opens" without moving anything.** A 2px `accent` rule
-   grows down the leading edge — the sidebar's and the row cursor's one way of
-   saying "here", and `accent` because the card is a thing you act on (D-125);
-   there is no figure on it to colour — while the plane tints to `surface` and
-   the border firms. No lift and no shadow: docs/11 keeps elevation for buttons
-   and floating rooms (D-154), and a transform on a list item is the hover that
-   moves layout it rules out. `inset-inline-start` so it sits on the right in a
-   right-to-left window.
-
-   **The card is one link, stretched.** `.fc-card-link::after` covers the card,
-   so a click anywhere opens the table and the icons — raised above it with
-   `z-10` — stay buttons rather than buttons nested inside a link, which is not
-   valid HTML and reads twice to a screen reader. */
+/* A card you can press, and an action drawn as an icon (D-288). ---------------
+   The hover says "this opens" without moving anything: a 2px `accent` rule grows
+   down the leading edge (`inset-inline-start`, so it sits on the right in a
+   right-to-left window), the plane tints and the border firms — no lift and no
+   shadow (D-154). The card is one link, stretched: `.fc-card-link::after`
+   covers it and the icons, raised with `z-10`, stay buttons rather than
+   buttons nested in a link, which is invalid HTML and reads twice to a screen
+   reader. */
 .fc-card {
   position: relative;
   border: 1px solid var(--color-hairline-strong);
@@ -909,7 +823,7 @@ html {
   color: var(--color-negative);
 }
 
-/* Back with nowhere to go back to (M31 U9): there, and quiet. */
+/* Back with nowhere to go back to: there, and quiet. */
 .fc-icon-action:disabled {
   opacity: 0.35;
   pointer-events: none;
@@ -920,13 +834,10 @@ html {
   outline-offset: 1px;
 }
 
-/* A view arriving — navigating, M39's motion (4): the content fades in over
-   150 ms and nothing else. No rise: a screen that slid 4 px as it came in had
-   every box somewhere it would not stay, which a pointer (or the demo's tour)
-   measuring it then got wrong. The old screen goes at once, so nothing on it
-   can be clicked. Applied by the router shell to the screen, and by a screen
-   to what arrives inside it; collapsed under reduced motion by the rule at the
-   foot of this file, like every other. Closing is `src/ui/motion/closing.ts`. */
+/* A view arriving: the content fades in over 150 ms and nothing else. No rise:
+   a pointer (or the demo's tour) measuring a box mid-slide gets it wrong. The
+   old screen goes at once, so nothing on it can be clicked. Closing is
+   `src/ui/motion/closing.ts`. */
 @keyframes fc-fade {
   from {
     opacity: 0;
@@ -942,17 +853,17 @@ html {
 
 /* A placeholder is often a field's only words — quick add's, a search's — so
    it is read, and reads at AA: `ink-secondary`, never the half-ink the reset
-   gives it (M55 U5, D-545; rule: Contrast 4.5:1 for text). In the base layer,
-   so a field that asks for another colour still gets it. */
+   gives it (rule: Contrast 4.5:1 for text). In the base layer, so a field that
+   asks for another colour still gets it. */
 @layer base {
   ::placeholder {
     color: var(--color-ink-secondary);
   }
 }
 
-/* A field refused, outlined where it is (M55 U5, D-545): the entry's seamless
-   field shows its edge in `negative` until it is put right, and the sentence
-   under it says why. Pointing at it or typing in it draws its usual edge. */
+/* A field refused, outlined where it is: the entry's seamless field shows its
+   edge in `negative` until it is put right, and the sentence under it says
+   why. Pointing at it or typing in it draws its usual edge. */
 .fc-problem :is(input, textarea):not(:hover):not(:focus) {
   border-color: var(--color-negative);
 }
@@ -974,22 +885,19 @@ html {
   transform-origin: top;
 }
 
-/* What a search matched, inside the text around it (M37 U2c, the palette's
-   entries; the mockup's `mark.hit`): the selected row's plane under it and an
-   accent rule beneath, so it reads on a selected row as well as off one. */
+/* What a search matched, inside the text around it (the palette's entries):
+   the selected row's plane under it and an accent rule beneath, so it reads on
+   a selected row as well as off one. */
 .fc-hit {
   background: var(--color-accent-soft);
   color: inherit;
   box-shadow: inset 0 -1px 0 var(--color-accent);
 }
 
-/* A row arriving in a list that is already on screen (docs/11): a fade and a
-   4px rise — the one a view had before M39 made navigating a plain fade — at
-   the shorter duration, because a row is a smaller event than a screen. Played once, as a row mounts — an element already on screen
-   does not replay it, and `useChanges` says which of a list's rows changed.
-   docs/11 caps a stagger at 3 items and there is no stagger here: the lists
-   that use this gain one row at a time, and a delay per row would be an
-   animation about the list rather than about the row you just made. */
+/* A row arriving in a list already on screen (docs/11): a fade and a 4px rise
+   at the shorter duration, played once as the row mounts; `useChanges` says
+   which rows changed. No stagger: these lists gain one row at a time, and a
+   delay per row would be about the list rather than the row you just made. */
 @keyframes fc-row-in {
   from {
     opacity: 0;
@@ -1005,8 +913,8 @@ html {
   animation: fc-row-in var(--duration-base) var(--ease-out);
 }
 
-/* A row added in place on a list (M53 U4, D-519): it grows into place with a
-   brief accent-soft mark, once, as it mounts — the mockup's `fresh`. */
+/* A row added in place on a list: it grows into place with a brief
+   accent-soft mark, once, as it mounts. */
 @keyframes fc-fresh {
   from {
     background-color: var(--color-accent-soft);
@@ -1020,16 +928,12 @@ html {
   animation: fc-fresh 900ms var(--ease-out);
 }
 
-/* The three doors a format begins at (M20 U2). The same fade and 4px rise a row
-   gets, at the entrance duration because a door is a screen-sized event, and
-   staggered by `--fc-door-at` — 0, 1, 2. docs/11 caps a stagger at 3 items and
-   there are exactly three, which is the only reason one is allowed here at all;
-   half of `--duration-micro` apiece puts the last card down at ~380ms, short
-   enough that it reads as the set arriving rather than as three arrivals.
-
-   `backwards` is the part that is easy to leave out: a delayed animation paints
-   its element at full opacity until its turn comes, so without it the third
-   card would appear first and then fade in. */
+/* The three doors a format begins at: a row's fade and 4px rise at the
+   entrance duration, staggered by `--fc-door-at` (0, 1, 2). docs/11 caps a
+   stagger at 3 items, which is the only reason one is allowed here.
+   `backwards` is easy to leave out: a delayed animation paints its element at
+   full opacity until its turn, so the third card would appear first and then
+   fade in. */
 .fc-door-enter {
   animation: fc-row-in var(--duration-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--fc-door-at, 0) * var(--duration-micro) / 2);
@@ -1053,8 +957,8 @@ html {
   animation: fc-draw-line var(--duration-enter) var(--ease-out);
 }
 
-/* The general chart's bars (M53 U6): each grows from where it stands, once —
-   up from zero, or down from it for a negative figure. */
+/* The general chart's bars: each grows from where it stands, once — up from
+   zero, or down from it for a negative figure. */
 @keyframes fc-grow-bar {
   from {
     transform: scaleY(0);
@@ -1088,8 +992,8 @@ html {
   fill: var(--color-ink);
 }
 
-/* A bar's figure: the app's own type, on the label step, tabular (M54 F3) —
-   mono is for raw cells only (One family, two scripts). */
+/* A bar's figure: the app's own type, on the label step, tabular — mono is
+   for raw cells only (One family, two scripts). */
 .fc-chart-val {
   fill: var(--color-ink-secondary);
   font-size: var(--text-label);
@@ -1131,10 +1035,9 @@ input[type="number"] {
 }
 
 /* ---------------------------------------------------------------------------
-   The views' one theme — M27 U8, D-306, from the approved mockup in
-   docs/mockups/m27-u8/. A state is drawn in one of four tones (`tone.ts`):
-   `live` wears accent (D-306's amendment to D-125), `done` is filled ink,
-   `struck` is dashed, `waiting` is hollow. Square throughout (`--radius-card`).
+   The views' one theme (D-306). A state is drawn in one of four tones
+   (`tone.ts`): `live` wears accent, `done` is filled ink, `struck` is
+   dashed, `waiting` is hollow. Square throughout (`--radius-card`).
    ------------------------------------------------------------------------- */
 
 /* An uppercase label, the heading every section of a view wears. */
@@ -1148,11 +1051,10 @@ input[type="number"] {
 }
 
 /* A state as a chip: text and a small dot, uppercase, and accent only when
-   live. **No border, no fill, no radius** (M54 F1, D-531): a chip is text with
-   a dot, and the views' "square" means no radius, never a box. The tone is
-   carried by the text's colour and by the dot — filled for a state that
-   claims something, hollow for `waiting`, dashed for `struck`, as `.fc-dot`
-   draws them. */
+   live. No border, no fill, no radius: the views' "square" means no radius,
+   never a box. The tone is carried by the text's colour and by the dot —
+   filled for a state that claims something, hollow for `waiting`, dashed for
+   `struck`, as `.fc-dot` draws them. */
 .fc-state {
   display: inline-flex;
   align-items: center;
@@ -1300,8 +1202,8 @@ input[type="number"] {
 
 /* A segment per folded row, coloured by its tone. Many rows drop the gaps, so a
    milestone with sixty units is still a bar and not a row of hairlines. It grows
-   with its row, as a chart grows with its column (M64 F70): 220px is where it
-   starts, and below that the counts beside it wrap under it. */
+   with its row, as a chart grows with its column: 220px is where it starts, and
+   below that the counts beside it wrap under it. */
 .fc-bar {
   display: flex;
   gap: 2px;
@@ -1357,9 +1259,9 @@ input[type="number"] {
 }
 
 /* A card on a board: square and elevated; a live one wears the accent rule
-   down its left edge, the one the sidebar's active item wears. **Its hover
-   lifts nothing** (A card is one link, M54 F3): the 2px `accent` leading edge,
-   the plane tinted to `surface` and the border firmed — never a shadow. */
+   down its left edge, the one the sidebar's active item wears. Its hover lifts
+   nothing: the 2px `accent` leading edge, the plane tinted to `surface` and
+   the border firmed — never a shadow. */
 .fc-board-card {
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-card);
@@ -1454,8 +1356,7 @@ input[type="number"] {
 }
 
 /* ---------------------------------------------------------------------------
-   Paychecks, the first screen in the new frame (M28 U4), from the approved
-   mockup in docs/mockups/m28-u4/.
+   Paychecks.
    ------------------------------------------------------------------------- */
 
 /* A chip that reports what the app found: `positive` and `negative` (a fact,
@@ -1466,8 +1367,8 @@ input[type="number"] {
 .fc-state[data-tone="negative"] {
   color: var(--color-negative);
 }
-/* A file that does not add up (M28 U5): the tax orange, which is a figure's
-   colour elsewhere and here a chip with a dot and a word, never alone. */
+/* A file that does not add up: the tax orange, which is a figure's colour
+   elsewhere and here a chip with a dot and a word, never alone. */
 .fc-state[data-tone="warn"] {
   color: var(--color-flow-tax);
 }
@@ -1507,13 +1408,13 @@ input[type="number"] {
 .fc-swap-r {
   animation: fc-swap-from-right var(--duration-base) var(--ease-out);
 }
-/* **A figure reads as it is written, inside Hebrew** (M60 U3, D-586): a figure's
-   own direction comes from what it holds, so `−₪3,980.50` keeps its minus and
-   its ₪ in front where the line around it is right to left — no strong letter
-   in it reads left to right. A column of figures still sits at the end of the
-   line, the left in Hebrew, as `text-end` meant: the line's direction no longer
-   says which side that is, so it is said here. Hebrew words beside a figure
-   take the Bidi component. */
+/* A figure reads as it is written, inside Hebrew (D-586): a figure's own
+   direction comes from what it holds, so `−₪3,980.50` keeps its minus and its
+   ₪ in front where the line around it is right to left — no strong letter in
+   it reads left to right. A column of figures still sits at the end of the
+   line, the left in Hebrew, as `text-end` meant: the line's direction no
+   longer says which side that is, so it is said here. Hebrew words beside a
+   figure take the Bidi component. */
 [dir='rtl'] .tabular-nums {
   unicode-bidi: plaintext;
 }
@@ -1524,7 +1425,7 @@ input[type="number"] {
   text-align: right;
 }
 
-/* In Hebrew the earlier month is drawn on the right, so it arrives from there (M60 U3, D-586). */
+/* In Hebrew the earlier month is drawn on the right, so it arrives from there (D-586). */
 [dir='rtl'] .fc-swap-l {
   animation-name: fc-swap-from-right;
 }
@@ -1539,13 +1440,13 @@ input[type="number"] {
 .fc-row-on > td:first-child {
   box-shadow: inset 2px 0 0 var(--color-accent);
 }
-/* At the start edge in a Hebrew window too (M64 F2): the first cell is the
-   rightmost there, and its marker is on its right. */
+/* At the start edge in a Hebrew window too: the first cell is the rightmost
+   there, and its marker is on its right. */
 [dir='rtl'] .fc-row-on > td:first-child {
   box-shadow: inset -2px 0 0 var(--color-accent);
 }
 
-/* An axis's labels are text a reader needs: `ink-secondary` (D-531, M54 F3). */
+/* An axis's labels are text a reader needs: `ink-secondary`. */
 .fc-col-tick {
   fill: var(--color-ink-secondary);
   font-size: var(--text-label);
@@ -1566,10 +1467,10 @@ input[type="number"] {
 }
 
 /* ---------------------------------------------------------------------------
-   Guide me — M28 U9, D-330, ported from docs/mockups/m28-u9/guide.html. A small
-   dialog beside the place it explains and an outline round the place; no scrim,
-   so the screen stays usable underneath (S6). Fixed to the viewport because the
-   dialog follows a place on whichever screen is showing. */
+   Guide me (D-330): a small dialog beside the place it explains and an outline
+   round the place; no scrim, so the screen stays usable underneath. Fixed to
+   the viewport because the dialog follows a place on whichever screen is
+   showing. */
 .fc-guide-ring {
   position: fixed;
   z-index: 38;
@@ -1640,8 +1541,8 @@ input[type="number"] {
   border-left: 0;
 }
 .fc-guide-dots button {
-  /* A 24px target (WCAG 2.5.8, M54 F6) drawing an 18x6 bar: the padding is
-     the target's, the background only the content's. */
+  /* A 24px target (WCAG 2.5.8) drawing an 18x6 bar: the padding is the
+     target's, the background only the content's. */
   box-sizing: border-box;
   flex: none;
   width: 24px;
@@ -1660,9 +1561,9 @@ input[type="number"] {
   outline: 1px solid var(--color-accent);
   outline-offset: -6px;
 }
-/* The note a guide put away leaves, where the guide stood (M64 U12, D-624):
-   near where it happened, never a bar at the foot of the window (D-617). It
-   floats, so it takes the one soft shadow; left and top are set where it is. */
+/* The note a guide put away leaves, where the guide stood: near where it
+   happened, never a bar at the foot of the window. It floats, so it takes the
+   one soft shadow; left and top are set where it is. */
 .fc-guide-toast {
   position: fixed;
   z-index: 45;
@@ -1685,7 +1586,7 @@ input[type="number"] {
 }
 
 /* ---------------------------------------------------------------------------
-   The redesign's shared pieces (M64 U4, D-614, D-615).
+   The redesign's shared pieces.
    --------------------------------------------------------------------------- */
 
 /* A text action: the verb of a waiting row, an empty state's one way on. An
@@ -1709,8 +1610,8 @@ input[type="number"] {
 
 /* A field you choose in (`SELECT`, fieldLook.ts): a chevron at its end in
    `ink-secondary`, drawn by two hard-edged halves rather than an image, so it
-   takes the theme's ink in both themes (M64 F2). At the start edge's far side
-   in a Hebrew window. A platform select loses its own arrow for it. */
+   takes the theme's ink in both themes. At the start edge's far side in a
+   Hebrew window. A platform select loses its own arrow for it. */
 .fc-select {
   appearance: none;
   padding-inline-end: 28px;
@@ -1726,15 +1627,12 @@ input[type="number"] {
 }
 
 /* The side panel (`SidePanel`): a column of the page's grid where the window
-   has room for one, floating over the page where it has not (A's critique:
-   squeezing the month to make room lost it). 420px is a measure of the layout,
-   like the rail's widths, not a step — and since M64 F69 (D-644) only the
-   default: the reader drags the inner edge (`PanelEdge`) and the width comes in
-   as `--fc-panel-width`. The floor (360px, where a form still works) and the
-   ceiling (half the window, so the page stays readable) are `SidePanel`'s, and
-   guarded here for a window narrowed after the drag. The body scrolls, not the
-   panel, so the edge stays put. No transition on the width: a dragged width
-   never animates. */
+   has room for one, floating over the page where it has not. 420px is a layout
+   measure, not a step, and only the default: the reader drags the inner edge
+   (`PanelEdge`) and the width arrives as `--fc-panel-width`. The floor
+   (360px) and ceiling (half the window) are `SidePanel`'s, guarded here for a
+   window narrowed after the drag. The body scrolls, not the panel, so the edge
+   stays put. No transition: a dragged width never animates. */
 .fc-side-panel {
   position: relative;
   display: flex;

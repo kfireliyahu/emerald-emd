@@ -10,7 +10,7 @@ import type { ReactNode } from 'react'
 
 /**
  * `.vseg`: the time switch. The chosen one is accent-soft with an accent edge and
- * ink text, in both themes; never a dark fill (M28 F10's light-mode fault).
+ * ink text, in both themes; never a dark fill, which fails in light mode.
  */
 export function Seg<T extends string | number>({
   options,

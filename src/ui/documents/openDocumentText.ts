@@ -1,23 +1,9 @@
 /**
- * Getting the text out of a file a person opened — the one path every
- * label-value document takes, whatever it is a document *of*.
- *
- * A payslip and a pension report are the same file to a PDF reader, and every
- * hard-won thing under this is about the file rather than about payroll: lines
- * rebuilt from glyph positions (D-141), a page split into panels (D-142), a
- * boxed total whose name and figure are two lines (D-143), a `ToUnicode` table
- * that lies (D-144), a document that states no encoding at all and is read from
- * its glyph order (D-146) with its *words* from a local OCR pass over a picture
- * of the page (D-147). Sharing this is not tidiness — it is the difference
- * between fund reports getting four decisions' worth of PDF handling and getting
- * an empty document that reads as a format nothing recognises.
- *
- * **The notices come back with the text, not from inside the reader.** What a
- * screen has to *say* about a document is a fact about the document, and the two
- * cases here differ in what they ask of a person: one is a doubt about
- * provenance ("nothing in this file says what its text is"), the other is a
- * request ("name the rows once"). A screen renders them; nothing here decides
- * where.
+ * The text out of a file a person opened — the one path every label-value
+ * document takes, so all of them get the PDF handling: lines from glyph
+ * positions (D-141), panels (D-142), two-line boxed totals (D-143), a lying
+ * `ToUnicode` (D-144), no encoding at all (D-146, D-147). Its notices come back
+ * with the text, for a screen to render.
  */
 
 import {
@@ -55,16 +41,9 @@ export function readStageText(stage: ReadStage): string {
 }
 
 /**
- * The document the text came off, kept so a person can look at it (D-168).
- *
- * **The file rather than its bytes**, because pdf.js takes ownership of a buffer
- * it is handed and may detach it — a `File` can be read again as many times as
- * a viewer needs, and a detached `Uint8Array` reads as an empty document with
- * no error anywhere.
- *
- * Present only for a PDF. Pasted text has no page to show, which is not a
- * failure: it is the terminating rung of F17's ladder, and the surface simply
- * offers nothing to open.
+ * The document the text came off, kept to look at (D-168) — the `File`, not its
+ * bytes: pdf.js may detach a buffer it is handed, and a detached `Uint8Array`
+ * reads as an empty document with no error. Only for a PDF.
  */
 export interface DocumentSource {
   readonly file: File
@@ -105,18 +84,10 @@ const NO_TEXT_LAYER =
   'can be selected, and if none can, it has to be entered by hand.'
 
 /**
- * A file, whichever of the two it is.
- *
- * **The PDF reader is only reached from this function**, which is what makes it
- * a chunk that a person who never opens one never fetches — still true after
- * D-171 moved the *call site* up into the two flows, because what moved is who
- * calls this and not what this calls. A scan and a damaged file are both
- * sentences rather than an empty document: an empty document would match no
- * template, derive nothing, and leave somebody staring at a page they can see
- * the figures on.
- *
- * `onStage` is what a surface prints while it waits (D-171). Optional, because
- * nothing about the read depends on anybody listening.
+ * A file, whichever of the two it is. The PDF reader is reached only from here,
+ * so it stays a chunk nobody who never opens one fetches. A scan or a damaged
+ * file is a sentence, never an empty document. `onStage` is what a surface
+ * prints while it waits (D-171).
  */
 export async function openDocumentText(
   file: File,

@@ -17,26 +17,12 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
- * One thing that is owed — a `PanelForm` beside the debts (D-629): its
- * name, its kind, what was borrowed and what is paid a month first, said back
- * as a count of payments; how its payments are found, and its dates and notes,
- * each one verb further.
- *
- * **The tracking mechanism is the consequential field and the form treats it as
- * one.** Picking it decides which ledger rows become payments against this
- * balance — so each option carries a sentence saying what it will actually do,
- * and the ref that goes with it is a different control per kind rather than one
- * text box that means three things (D-083): switching kind replaces the ref
- * rather than leaving the previous kind's string behind.
- *
- * **Payroll is not among the four, and the form says where it went**: a
- * salary-deducted loan is linked from the deduction type, because the link
- * already lives there (migration `012`).
- *
- * **The principal is what outstanding counts down from, not what is left.** The
- * hint says so, because "amount borrowed" and "amount still owed" are the same
- * shape of number and typing the second into the first makes a debt that looks
- * plausible and is wrong by every payment already made.
+ * One thing that is owed — a `PanelForm` beside the debts (D-629). The tracking
+ * mechanism decides which ledger rows become payments, so each option says what
+ * it will do, and its ref is a different control per kind (D-083): switching
+ * kind replaces the ref. Payroll is not among them — a salary-deducted loan is
+ * linked from its deduction type. The principal is what outstanding counts down
+ * from, not what is left, and the hint says so.
  */
 export function DebtEditor({
   initial,

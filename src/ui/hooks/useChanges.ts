@@ -7,23 +7,14 @@ export interface Change {
 }
 
 /**
- * Which keyed things changed since the last render — D-306: the motion
- * that explains a change, and nothing else.
+ * Which keyed things changed since the last render (D-306). Nothing changes on
+ * the first render, and a key seen for the first time is no change (D-167):
+ * only a key whose signature differs from last render's counts.
  *
- * D-167's rule, for the same reason: **nothing changes on the first
- * render**, so opening a roadmap animates nothing, and a key seen for the first
- * time is not a change either. Only a key whose signature differs from the one
- * it had last render counts — the unit a session just moved, and not the forty
- * beside it that a reload from disk re-read unchanged.
- *
- * **Keys are what a row is called, never its id**: a text document renews ids
- * on every write (D-247), so an id-keyed answer would call every row new after
- * every save.
- *
- * `times` is what a caller alternates two keyframe names on (`-a`/`-b`), so a
- * second change to the same row replays the animation instead of finding it
- * already finished. The answer is kept between renders, so a class driven by it
- * stays on and an animation is never cut off by an unrelated re-render.
+ * Keys are what a row is called, never its id: a text document renews ids on
+ * every write (D-247). `times` is what a caller alternates two keyframe names on
+ * (`-a`/`-b`), so a second change replays; the answer is kept between renders so
+ * an unrelated re-render never cuts an animation off.
  */
 export function useChanges(entries: readonly (readonly [string, string])[]): ReadonlyMap<string, Change> {
   const seen = useRef<ReadonlyMap<string, string> | undefined>(undefined)

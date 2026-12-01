@@ -1,18 +1,11 @@
 import { en } from './copy/en.ts'
 
 /**
- * **Every word on Emerald's page lives in one file per language** (M33 F9,
- * 2026-10-12: the text is changed by hand, so it is in one place,
- * and the page takes other languages). `copy/en.ts` is English, and the shape
- * every language fills; a second language is a copy of that file translated,
- * added to `LANGUAGES` below, with `dir: 'rtl'` when it reads right to left.
- * The markup (`demo-page.html`) holds no words: each element names its key in
- * `data-t`, and `fill` puts the words in.
- *
- * Which language shows: `?lang=xx` first, then the one chosen on this page
- * before (kept in the browser's storage for this site, like the theme), then
- * the browser's own, then English. A switch appears in the head only once
- * there is more than one.
+ * **Every word on Emerald's page lives in one file per language.** `copy/en.ts`
+ * is the shape every language fills; another is a translated copy added to
+ * `LANGUAGES` below, with `dir: 'rtl'` when it reads right to left. The markup
+ * holds no words: each element names its key in `data-t`, and `fill` fills it.
+ * Which shows: `?lang=xx`, then the one chosen here, the browser's, then English.
  */
 
 export interface Copy {

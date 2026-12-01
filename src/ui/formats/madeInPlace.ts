@@ -25,17 +25,11 @@ import { Format } from '@/domain/format/format.ts'
 const english: Translate = (key, parts) => translate('en', key, parts)
 
 /**
- * **A dashboard makes the view or the chart it needs in place** — M53 F2,
- * D-525, amending D-521. *Add a block* offers *New view* and *New chart*
- * beside the saved views and rollups already there, and each is made and
- * placed in one step: a saved view and its block, or a rollup declared on its
- * format and its chart's block.
- *
- * **No new write**: a view is saved by `saveView` (D-520, `arrange_views
- * view:saved`), a rollup declared by `adoptFormat` over the format with it
- * added (the format's own edit, and `extend_format rollups`), and a block placed
- * by `setDashboardBlocks` (`arrange_views view:dashboard`). Here they are judged
- * first and written together, so a refusal writes neither.
+ * A dashboard makes the view or the chart it needs in place (D-525): *New
+ * view* and *New chart* beside the saved views and rollups already there, each
+ * made and placed in one step. No new write — `saveView`, `adoptFormat` and
+ * `setDashboardBlocks`, the writes `arrange_views` and `extend_format` reach —
+ * judged first and written together, so a refusal writes neither.
  */
 
 /** The kinds *New view* makes: a list, a table or a board (the maintainer, 2026-10-22). */

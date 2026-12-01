@@ -52,23 +52,12 @@ export interface Trade {
 }
 
 /**
- * **The split as one bar, and the dividers on it are the control** (M28 U7,
- * D-319) — what the bar of D-174 became once a plan could hold fixed expenses
- * as well as buckets.
- *
- * Above it, the money's way in: what comes out of net before any of this, and
- * what is left to give a job. The connector between the two is only there so
- * the eye can follow the second down into the first.
- *
- * Each divider is a **slider on the bucket to its left** and a drag moves that
- * bucket only: the difference comes from, or goes to, the buckets to its right
- * and never the ones to its left (F7). The screen previews a drag without writing it (sixty
- * writes a second is the whole page re-rendering under the pointer) and the bar
- * only says where the hand is — what that means for an allocation is
- * `tradedAt`'s, in the domain, so the preview and the commit are one answer.
- *
- * Widths are CSS percentages — display geometry, where a rounding error is a
- * fraction of a pixel. Every figure printed is integer minor units.
+ * The split as one bar, and the dividers on it are the control (D-319). Each
+ * divider is a slider on the bucket to its left, trading with the buckets to
+ * its right, never its left. A drag is previewed without writing (a write per
+ * pointer move re-renders the page); what it means is `tradedAt`'s, in the
+ * domain, so preview and commit agree. Widths are CSS percentages, display
+ * geometry only; every figure printed is integer minor units.
  */
 export function PlanBar({
   basis,
@@ -113,7 +102,7 @@ export function PlanBar({
   onCancel?: (() => void) | undefined
   onNudge?: ((trade: Trade) => void) | undefined
   snap: number
-  /** Names the bar when more than one is on screen (S2). */
+  /** Names the bar when more than one is on screen. */
   label?: string | undefined
   readOnly?: boolean
   /** **The same segments, as a bar or as a ring** (D-320); changing it animates one into the other. */

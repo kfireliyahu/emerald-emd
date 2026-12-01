@@ -4,12 +4,9 @@ import type { Category } from '@/data/repositories/categoryRepository.ts'
 import { inlineCategory, offersCreate, twinOf } from './inlineCreate.ts'
 
 /**
- * The two decisions behind the picker's create offer (D-158).
- *
- * Both fail quietly if they are wrong: an offer that never appears reads as a
- * feature that was never built — which is what F02 said about this one for four
- * milestones — and a twin that gets written reads as success until the totals
- * are split across two categories with the same name.
+ * The two decisions behind the picker's create offer (D-158). Both fail
+ * quietly: an offer that never appears reads as a feature never built, and a
+ * twin reads as success until the totals split across two same-named categories.
  */
 
 function category(

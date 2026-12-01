@@ -1,28 +1,12 @@
 import type { ReactNode } from 'react'
 
 /**
- * A stack of fund reports being read in one sitting (D-164).
- *
- * **What this fixes is a shape, not a screen** — the same sentence `FlowFrame`
- * was written for, one level up. Reading one report is built and works
- * (D-149, D-152, D-153); reading the eight in a drawer means doing it eight
- * times, and between each one the flow drops you back on the fund screen with
- * no memory that there are seven left. That is not a feature that is missing,
- * it is the same feature with the wrong scope, and the cost of it is the thing
- * F13 says matters: a fund whose readings start this year reports a return and a
- * fee drag over a window it did not live through.
- *
- * **The batch is a queue of files and nothing more.** No file is opened until
- * the reader asks for it, which is what keeps eight PDFs from being eight
- * pdf.js passes before anybody has looked at the first — and it is also why the
- * batch gets *cheaper as it goes*: accepting the first report stores the format,
- * and the other seven are read by it without a model being asked anything.
- *
- * **It holds `File`s, which is the one thing here a person cannot get back.** A
- * `File` is a handle the browser gave the picker; nothing in this app can
- * re-open one by name. So the queue lives on the screen that owns the flow, and
- * leaving the flow throws it away — the honest behaviour, and the reason the
- * exit says how many are still unread.
+ * A stack of fund reports read in one sitting (D-164) — a queue of files and
+ * nothing more. No file is opened until the reader asks, so eight PDFs are not
+ * eight pdf.js passes up front, and once the first is accepted its format reads
+ * the rest with no model. It holds `File`s, which nothing can re-open by name,
+ * so the queue lives on the screen that owns the flow and leaving throws it
+ * away; the exit says how many are still unread.
  */
 export interface ReportBatch {
   /** The document the reader should open now, and the only one it opens. */

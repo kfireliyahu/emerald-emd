@@ -1,20 +1,11 @@
 import type { TourSnapshot } from './player.ts'
 
 /**
- * **What the frame tells the page it is embedded in** (D-418), and
- * nothing else: which step is on screen while the tour plays, that the visitor
- * took it over, and that they pressed Reset. A page that embeds the frame can
- * follow along — a caption of its own, a count — and a page that does not
- * listen loses nothing.
- *
- * `step` is the step the strip shows after the event, counted from 1 as the
- * strip counts it (`2 / 5`), and `of` is how many there are. A Reset says 1,
- * the step it goes back to.
- *
- * Posted to `'*'`: with `referrerpolicy=no-referrer` the frame cannot know the
- * page's origin, and the message holds two counts and a word — nothing a page
- * that is not the parent could learn anything from. It goes only to
- * `window.parent`, and only when there is one.
+ * **What the frame tells the page it is embedded in** (D-418), and nothing
+ * else: the step on screen, a take-over, and a Reset. `step` counts from 1 as
+ * the strip does (`2 / 5`); a Reset says 1. Posted to `'*'`: with
+ * `referrerpolicy=no-referrer` the frame cannot know the page's origin, and two
+ * counts and a word tell nobody anything. Only to `window.parent`, if any.
  */
 export const EMBED_SOURCE = 'emerald-demo'
 

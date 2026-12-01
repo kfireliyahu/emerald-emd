@@ -80,8 +80,8 @@ describe('the frame speaks MCP Apps to its host (M41 U1)', () => {
 })
 
 /**
- * **M51 U7**: the two messages a view sends toward the conversation, each only
- * where the host's `ui/initialize` answer offers it.
+ * The two messages a view sends toward the conversation, each only where the
+ * host's `ui/initialize` answer offers it.
  */
 describe('the frame hands things to the conversation (M51 U7)', () => {
   it('reads what the host offers from its hostCapabilities, absent being no', () => {
@@ -136,7 +136,7 @@ describe('the frame hands things to the conversation (M51 U7)', () => {
 const NAMED = { path: 'F:/a.emd', uri: 'file:///F:/a.emd' }
 
 /**
- * **M41 F3**: VS Code hands a view the result without its `_meta`, so what to
+ * VS Code hands a view the result without its `_meta`, so what to
  * draw comes from the call's input, and the result's `_meta` or
  * `structuredContent` only where no input came.
  */

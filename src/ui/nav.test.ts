@@ -27,16 +27,10 @@ import {
 } from './nav.ts'
 
 /**
- * The navigation used to be five lists in five components; it is one list now
- * (D-130). What is worth testing is the thing that got harder when it moved:
- * the sidebar expands a section because you are *inside* it, so a path nobody
- * clicked — a drill-through, a stale bookmark, a fund detail — has to resolve
- * to the same section a click would have opened.
- *
- * D-157 added a third level and one new way to be wrong: a *tab* is a view of a
- * place rather than a place, it is not in the sidebar at all, and the child it
- * belongs to has to light up while you are standing on it. Wealth lost four
- * sidebar children that way and none of them became unreachable.
+ * The sidebar expands a section because you are inside it (D-130), so a path
+ * nobody clicked — a drill-through, a stale bookmark — must resolve to the
+ * section a click would have opened. A tab is not in the sidebar, so the child
+ * it belongs to must light while you stand on it (D-157).
  */
 
 describe('the navigation model', () => {
@@ -99,9 +93,9 @@ describe('the navigation model', () => {
   })
 
   it('finds the strip a path belongs to, and nothing for a path with no views', () => {
-    // Funds has no strip since M28 U8: fee impact is its section, the deposit check its column.
+    // Funds has no strip: fee impact is its section, the deposit check its column.
     expect(tabsFor('/wealth/fees')).toBeUndefined()
-    // Debts is a place of its own since M28 U8: no strip over it.
+    // Debts is a place of its own: no strip over it.
     expect(tabsFor('/wealth/debts')).toBeUndefined()
     expect(tabsFor('/year')?.map((tab) => tab.label)).toEqual(['Month', 'Year'])
     // Reading files is the month's own screen: Month stays lit.
@@ -178,20 +172,16 @@ describe('deduction types as a view of Paychecks', () => {
 })
 
 /**
- * **Staging the pack is a filter and nothing else** — D-227.
- *
- * The whole risk of hiding a screen is that something else quietly stops
- * working with it: the sidebar's expansion, a tab strip, a bookmark. So what
- * is tested here is the *separation* — `railSections` leaves places out, and
- * every question about a path is still answered off the full list, which is
- * what makes "no route dies" checkable rather than promised.
+ * Hiding a pack is a filter and nothing else (D-227): `railSections` leaves
+ * places out, and every question about a path is still answered off the full
+ * list, so no route dies with it.
  */
 describe('the ledger, staged', () => {
   const staged = railSections({ ledger: false })
   const showing = railSections({ ledger: true })
 
   it('leaves the engine’s own places standing, and nothing of the pack', () => {
-    // Connections joined them in M20 U5 (D-233): the third arrow is a place of
+    // Connections is among them (D-233): the third arrow is a place of
     // the engine's, so staging the pack does not touch it. The document's
     // dashboard is first without the ledger (D-521).
     expect(staged.map((section) => section.label)).toEqual([
@@ -254,13 +244,8 @@ describe('the ledger, staged', () => {
 })
 
 /**
- * **A format's name is a place** — D-227.
- *
- * The declared formats are the one part of the rail the document decides, and
- * they arrive as an argument rather than as a read so that this file stays the
- * navigation *as data*. What is worth holding still is that they behave like
- * every other child: the section resolves from a format's own path, and the
- * child lights while you are on it.
+ * A format's name is a place (D-227), and behaves like every other child: the
+ * section resolves from its path, and the child lights while you are on it.
  */
 describe('the declared formats as places', () => {
   const rail = railSections({ ledger: false }, [

@@ -26,21 +26,11 @@ import { rollupWords } from '@/ui/formats/dashboard.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A format in the rail, as a folder of its entries** (D-475).
- *
- * Its arrow opens it, several at once, and which are open is the viewer's
- * (`railFolders.ts`); the format you are in opens by itself. Pressing the name
- * still opens the format. Open, it draws the first twelve entries by the name
- * the entry's header uses, a filter line once there are more than twelve —
- * the Table's own search — and *All n*, which opens the entry's list holding
- * it, on the first entry it holds.
- *
- * **Its saved views are listed under it, open or not** (D-520): each
- * opens its address, is lit while the address is it, and is renamed or
- * deleted where it stands. **Its charts beside them**: each rollup
- * the format declares, opening its tab, renamed and deleted the same way.
- * **Its input views first** (D-535), the one used for Add first of
- * them and captioned *Add*, each opening its form.
+ * A format in the rail, as a folder of its entries (D-475): its arrow opens it,
+ * which are open is the viewer's (`railFolders.ts`), and the format you are in
+ * opens by itself. Open, it draws the first twelve entries, a filter past twelve
+ * and *All n*. Under it, open or not: its input views first (D-535), then its
+ * saved views (D-520) and its charts, each renamed or deleted where it stands.
  */
 
 /**
@@ -108,7 +98,7 @@ export function RailFolder({
 
   const total = useMemo(
     () => (db === undefined || declaration === undefined ? undefined : countRows(db, declaration, {})),
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
     [db, declaration, revision],
   )
   const folder = useMemo(

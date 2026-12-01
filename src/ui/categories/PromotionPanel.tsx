@@ -32,35 +32,13 @@ export interface BillPromotion {
 }
 
 /**
- * "What is this?" for one name in the labeling queue — docs/packs/ledger/f06's two
- * promotions, which have been prose since M5.
- *
- * The queue's whole premise is **one decision per counterparty, covering every
- * past and future occurrence**, and both promotions keep it. A bill is a
- * `FixedExpense` matched on this merchant, so next month's charge is the same
- * bill without anyone saying so again. A debt payment points a debt's tracking
- * at the name and lets discovery find the charges — past ones now, future ones
- * at every import. Neither writes a payment or a category behind the user's
- * back, and both say what they did.
- *
- * **The bill half is the user adding one by hand, seeded** — not a detection.
- * `detectFixedExpenses` refuses a single occurrence on purpose, because every
- * one-off purchase in the ledger looks exactly like one; here the user has
- * already answered that question, so what is left is arithmetic over the charges
- * offered as a proposal. Where the gaps read as a cadence the panel says so and
- * fills the choice in; where they do not it says **whose answer** the choice
- * holds, because a default that looks like a finding is the failure D-138 keeps
- * turning up.
- *
- * **The debt half writes no payment**, and that is the part worth stating twice.
- * It sets `MERCHANT_PATTERN` tracking and runs discovery, so what appears is a
- * queue of *unconfirmed* payments on the debts screen — they count towards the
- * balance and wait for an answer. docs/packs/ledger/f08 requires a debt told to track
- * something to be told that; this is where the sentence goes.
- *
- * **Its words are the catalogue's** (`merchants.promotion`, en and he):
- * a name, a pattern or a category path from the document sits in its sentence
- * through `Phrase`, isolated by `Bidi`.
+ * "What is this?" for one name in the labeling queue — docs/packs/ledger/f06's
+ * two promotions, each one decision for every past and future charge of this
+ * counterparty. The bill half is a fixed expense added by hand, seeded: where
+ * the gaps read as a cadence it is filled in, else it says whose answer it holds
+ * (D-138). The debt half writes no payment: it sets `MERCHANT_PATTERN` tracking
+ * and runs discovery, so charges appear as unconfirmed payments on Debts. Names
+ * from the document sit in its sentences through `Phrase`, isolated by `Bidi`.
  */
 export function PromotionPanel({
   group,
@@ -135,23 +113,11 @@ export function PromotionPanel({
 }
 
 /**
- * The bill half.
- *
- * Amount and cadence are editable before anything is written, for the reason
- * `CandidateCard` gives: the median is a proposal, and the moment the user knows
- * it is wrong is while they are looking at the months it came from.
- *
- * The category is **optional and consequential**, so the panel says which. Left
- * empty, the charges stay uncategorized and this name is still in the queue
- * tomorrow — a fixed expense is a bill the app watches for, not a filing
- * decision, and pretending one implies the other would put rows in a category
- * nobody chose (D-009).
- *
- * A name a debt already claims gets the double-count warning here, where the
- * two answers are **one click apart**, so it says so before the second click
- * rather than after.
- *
- * **Enter saves it**: it is a form, and its button is its submit.
+ * The bill half. Amount and cadence are editable before anything is written:
+ * the median is a proposal. The category is optional and consequential — left
+ * empty, the charges stay uncategorized and the name stays in the queue, since
+ * watching for a bill is not filing it (D-009). A name a debt already claims
+ * gets the double-count warning here, before the second click. Enter saves it.
  */
 function BillForm({
   group,
@@ -310,15 +276,10 @@ function BillForm({
 }
 
 /**
- * The debt half.
- *
- * A debt is chosen, never created: docs/packs/ledger/f08 refuses a payment naming a debt that
- * does not exist rather than inventing one, and the same refusal is right here —
- * a debt has a principal and an opened date that no charge can supply.
- *
- * Each debt carries the sentence `trackingOffer` produced, because pointing a
- * debt at a name can take a live mechanism away, and the moment to say so is
- * before the choice is made rather than after the balance moves. Enter saves it.
+ * The debt half. A debt is chosen, never created: it has a principal and an
+ * opened date no charge can supply. Each carries `trackingOffer`'s sentence,
+ * because pointing a debt at a name can take a live mechanism away. Enter saves
+ * it.
  */
 function DebtForm({
   group,

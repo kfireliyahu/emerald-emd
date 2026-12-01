@@ -4,30 +4,11 @@ import { ActionGlyph, type ActionGlyphName } from '@/ui/components/ActionGlyph.t
 import { Working } from '@/ui/components/Working.tsx'
 
 /**
- * The one button in the app: the **split tile** chosen in M28 U4's
- * mockup (option B), in three weights.
- *
- * Square, like everything since D-306. `primary` is emerald with its icon in a
- * darker leading tile — the one thing to do on a screen (D-125). `secondary`
- * is a `surface` plane with a `hairline` tile that turns emerald on hover.
- * `ghost` is a word in `accent` whose underline draws in on hover, for the
- * actions that should barely register until wanted.
- *
- * **The tile is there only when the button has an icon.** A button without one
- * is the same plane and the same square, with its label centred; most of the
- * app's buttons are that until their screen gets its own pass.
- *
- * `count` goes inside the button rather than into the sentence beside it
- * (*Write 5*), and `busy` replaces the icon with the progress indicator and the
- * label with what is happening, and disables the button while it lasts.
- *
- * This retires D-154's inset highlight and hover shadow: a split tile carries
- * its depth in the tile, and a shadow under it would be a second answer.
- *
- * **`sm` is the chrome row's button** (D-630): 32px high, its label on
- * the body step like `md`'s, so a screen's small buttons cost it no type size
- * of their own (it was 13px, off the ramp). It forwards its ref, so a
- * confirmation can anchor to it and a panel can hand focus back to it.
+ * The one button in the app, a square split tile in three weights (D-306):
+ * `primary` is the one thing to do on a screen (D-125), `secondary` a plane
+ * whose tile turns emerald on hover, `ghost` a word underlined on hover. The
+ * tile is there only with an icon. `busy` swaps icon and label for the work and
+ * disables it. `sm` is the chrome row's, 32px, on the body type step (D-630).
  */
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 type ButtonSize = 'sm' | 'md'

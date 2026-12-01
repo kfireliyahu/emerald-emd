@@ -15,28 +15,12 @@ import { answer, useUpdateState } from '@/ui/hooks/useUpdates.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **Help › About Emerald** (D-457) — the page's, no longer the native
- * panel, because it shows one thing the panel cannot hold: Emerald's own folder
- * of earlier copies, where it is and how large, with a button that opens it.
- * A person who asked whether those copies pile up on their computer can see
- * the answer here, and the folder is not hidden from them.
- *
- * What the panel said — the version, the licence, that Emerald computes rather
- * than advises, where the source is — comes from `electron/about.ts` through the
- * bridge, so the two never say different things.
- *
- * **It holds the one setting the app has** (D-502): updates, off by
- * default, beside the version they are about, with Check now — and the rule
- * they change, said where the person switches it.
- *
- * **The shell only.** The static site has no folder of copies and no Help menu;
- * nothing reaches this there, and the palette offers it only when the bridge
- * has the call.
- *
- * **A modal that holds focus**: Tab stays inside, and closing it
- * gives focus back; opening it closes Earlier copies, so one dialog is open at
- * a time (`useModalDialog`). The license and the notices are buttons here,
- * since Help sits behind Alt on Windows (D-458).
+ * Help › About Emerald (D-457), the page's and not the native panel, because it
+ * shows Emerald's own folder of earlier copies — where and how large — with a
+ * button that opens it. Its words come from `electron/about.ts` through the
+ * bridge, and it holds the app's one setting, updates, off by default (D-502).
+ * The shell only. A modal that holds focus; opening it closes Earlier copies,
+ * so one dialog is open at a time (`useModalDialog`).
  */
 
 /** Help › About and the palette. */

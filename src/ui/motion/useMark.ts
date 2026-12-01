@@ -6,16 +6,11 @@ import { EASING, MARK_MS, motionOn } from '@/ui/motion/motion.ts'
 export type MarkTone = 'negative' | 'positive' | 'neutral'
 
 /**
- * **A claim whose verdict changed is marked once** — M39's motion (3), the
- * mockup, on everywhere since U2.
- *
- * `times` is `useChanges`' count for the claim — keyed by what the row or the
- * claim is called, so a text document's renewed ids (D-247) never replay it,
- * and a reload that changed nothing marks nothing. Each new count plays the
- * mark once: a tint of the verdict's own tone behind it, there at once and gone
- * in `MARK_MS`. **Never on the first render**, never looping, and the word and
- * its colour are already the verdict before the tint has started to fade — the
- * mark says *this changed*, and nothing about what it changed to.
+ * A claim whose verdict changed is marked once. `times` is `useChanges`' count,
+ * keyed by the claim's name, so a text document's renewed ids (D-247) never
+ * replay it. Each new count plays a tint of the verdict's tone, gone in
+ * `MARK_MS` — never on the first render, never looping. The word and its colour
+ * are already the verdict; the mark says only *this changed*.
  */
 export function useMark<T extends HTMLElement>(times: number | undefined, tone: MarkTone) {
   const ref = useRef<T>(null)

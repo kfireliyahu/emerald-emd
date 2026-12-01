@@ -14,7 +14,7 @@ import { isolatedLtr } from '@/core/text.ts'
 const CHART_MONTHS = 14
 
 /**
- * **The newest month that has data** (S1) — where the Year tab opens and the
+ * **The newest month that has data** — where the Year tab opens and the
  * statement gaps are read up to. Home itself opens on the last finished month,
  * `lastFinishedMonth` (D-607): the running month is one step forward.
  */
@@ -58,8 +58,7 @@ export function yearsWithData(summaries: readonly MonthSummary[]): readonly numb
 }
 
 /**
- * **A headline figure against its three-month average** (S4),
- * as whole percent — `undefined` when there are not three complete months before
+ * **A headline figure against its three-month average**, as whole percent — `undefined` when there are not three complete months before
  * it to average, which is said by saying nothing.
  */
 export function versusAverage(

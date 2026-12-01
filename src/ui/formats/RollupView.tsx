@@ -23,21 +23,12 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A rollup, as a view on its format's page** (M25 E2, D-271) — the screen's
- * half of `format_rollup`.
- *
- * A month per row, the linked row it is per when the sentence says `and`, the
- * figure and how many rows made it. A group that cannot answer says
- * *unchecked* with the reason on hover, as an aggregate's cell does — and only
- * that group: every other month is still the whole of itself.
- *
- * **Above the table, its chart** (D-516): bars by month — or a line —
- * one series per linked row when the rollup groups by a link, drawn by the
- * general chart. The table stays whole beneath it: every figure the chart draws
- * is a cell there, and what it cannot draw is said under it.
- *
- * **Deleted on its own tab**, as in the rail: asked once, and a
- * dashboard's chart of it goes with it. The format then opens on its table.
+ * **A rollup, as a view on its format's page** (D-271): a month per row, the
+ * linked row when the sentence says `and`, the figure and its row count. A
+ * group that cannot answer says *unchecked* with the reason on hover — only
+ * that group. Its chart sits above (D-516) and the table stays whole beneath,
+ * every figure drawn a cell there. Deleted on its tab as in the rail, asked
+ * once, with a dashboard's chart of it.
  */
 export function RollupView({
   db,

@@ -46,27 +46,12 @@ import { UNCATEGORIZED_OPTION } from '@/ui/transactions/FilterBar.tsx'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * **Home · Month** — the report (D-616; the direction D-614, the
- * language D-615). One question: *what happened to my money this month?*
- *
- * **It answers first, in words**: the month said as one sentence, then left
- * over as the screen's one display figure. What is waiting — the questions, the
- * guide — is one quiet strip below the answer, drawn only when something needs
- * the person. Then the four flows as tiles, each opening its breakdown; the
- * fourteen months as the pager; and where it went, with the plan beside it.
- *
- * **Detail opens beside the page** (`SidePanel`), never on a page of its own: a
- * tile its breakdown, a category its rows, a waiting line its answers — and the
- * panel stays open while the months page. What the page used to hold is one
- * click behind what it explains (the keep, move or cut table is D-616's):
- * what came in behind Came in, the bills and the biggest charges behind Went
- * out, what saved was made of behind Saved. The by-month chart and *All months*
- * are the Year screen's, which holds both.
- *
- * **Every figure is the domain's and every figure is ink** (*Figures are ink,
- * a flow is a mark*). The month is `monthlyReport`, the months
- * `monthlySummaries`, taxes `monthlyTaxes`; the screen sums nothing. It opens
- * on the last finished month (D-607).
+ * Home · Month (D-616): what happened to my money this month? Answered first as
+ * one sentence, then left over as the one display figure; detail opens beside the
+ * page (`SidePanel`), never on a page of its own, and stays open while the months
+ * page. Every figure is the domain's — `monthlyReport`, `monthlySummaries`,
+ * `monthlyTaxes` — and the screen sums nothing. It opens on the last finished
+ * month (D-607).
  */
 export function Home() {
   const db = useDocumentStore((state) => state.db)

@@ -20,17 +20,14 @@ import { bucketColour } from '@/ui/plan/planLook.ts'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Plan's Year: how much went to each bucket this year, out of what was planned**
- * (D-631). The maintainer, 2026-11-26: *"if i had a monthly bucket id like to see how much total in
- * the year went to the bucket out of planned."*
- *
- * One question — *how did the year go against the plan?* — answered first: one sentence and one
- * figure, **the categories apart from the goals and debts**, since spending past a category's plan
- * is a problem and putting more into a goal or onto a debt is not. Then each bucket as a
- * `PlanAgainst` meter of what it got from January through the last month that is over, against the
- * sum of what each of those months' plans gave it, in the month's two columns; a bucket opens its
- * months beside the page. The figures are the domain's (`planYearAgainstActual` and
- * `planYearByKind`, on Home's month basis, D-607), and `plan_month` with a `year` says the same.
+ * Plan's Year: how much went to each bucket this year, out of what was planned
+ * (D-631). One sentence and one figure first — the categories apart from goals
+ * and debts, since overspending a category is a problem and putting more into a
+ * goal or onto a debt is not — then each bucket as a `PlanAgainst` meter of
+ * January through the last month that is over, against the sum of those months'
+ * plans. The figures are the domain's (`planYearAgainstActual`,
+ * `planYearByKind`, on Home's month basis, D-607); `plan_month` with a `year`
+ * says the same.
  */
 export function PlanYear() {
   const t = useT()

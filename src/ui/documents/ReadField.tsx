@@ -12,37 +12,12 @@ import {
 import { FIELD } from '@/ui/components/fieldLook.ts'
 
 /**
- * A figure a reader produced, as a field the person confirming it can type over.
- *
- * **M16 U10, and U11 is the same shape on the other three readers.** A reader is
- * a *proposer* — a local model picks the roles, an anchored template executes
- * them, and both are wrong sometimes in ways no arithmetic catches. The answer
- * chosen is not a better reader: it is that **every figure a reader
- * produces becomes an editable field on the confirm surface, and what is edited
- * is what is written**. That is also the answer to statements from countries
- * nobody has written a rulepack for.
- *
- * All three confirm surfaces are built on these — the payslip, the fund report,
- * and the import review screen, whose reader is the column mapping and whose
- * reading is rows in the staging table rather than an object in memory.
- *
- * Three rules hold across all of these, and each is one way an edited figure
- * goes quietly wrong:
- *
- * - **A blank field means the document printed nothing there**, and is not zero.
- *   Committing `undefined` is what keeps `unchecked` reachable: a row with no
- *   figure is an ordinary row, and a row at zero is a claim.
- * - **A keystroke that would make the text unreadable is refused** rather than
- *   accepted and reported. There is no error state here and no blocked accept,
- *   because the alternative is a surface that holds a figure it cannot write —
- *   and D-138's law says the thing to fear is a proof that ran over the wrong
- *   version of what is stored.
- * - **The text is local and the value is not.** Each field keeps what was typed
- *   so `1.` and `2.50` survive being half-written, and commits the parsed value
- *   upward on every keystroke so the arithmetic on the screen is about the
- *   figures the accept will use. Nothing resyncs the text from above: where a
- *   caller replaces the reading wholesale — another format, a re-mapping, a
- *   fresh read — it remounts the surface instead.
+ * A figure a reader proposed, as a field the person confirming it types over:
+ * what is edited is what is written. A blank field is "printed nothing", not
+ * zero — `undefined` keeps `unchecked` reachable. A keystroke that would make the
+ * text unreadable is refused, so no figure is held that cannot be written
+ * (D-138). The text is local so `1.` survives, the parsed value goes up on every
+ * keystroke, and a caller replacing the reading remounts instead of resyncing.
  */
 
 /** Digits, one decimal separator, an optional sign. Empty is allowed. */
@@ -61,13 +36,9 @@ export function acceptsFigureText(text: string): boolean {
 }
 
 /**
- * A figure as text to type over: exact, and without the grouping commas.
- *
- * The formatters cut their digits out of the integer rather than dividing
- * (D-003), so this is the figure and not a float's opinion of it. The commas go
- * because a field the user is about to edit should not need them removed first —
- * and because with them gone a comma can only ever be a decimal separator, which
- * is what makes `1,5` unambiguous on a keyboard that types it.
+ * A figure as text to type over: exact (digits cut from the integer, D-003),
+ * and without grouping commas — so a typed comma can only be a decimal
+ * separator, and `1,5` is unambiguous.
  */
 export function figureText(formatted: string): string {
   return formatted.replace(/,/g, '')
@@ -226,14 +197,9 @@ export function WordField({
 }
 
 /**
- * The salary month a slip is for — the one field here whose value is a
- * `YearMonth` rather than a day.
- *
- * A month rather than a date because that is what the figure *is*: a slip filed
- * under the wrong month is wrong in a way every figure on it being right does
- * not fix, and a day picker would invite a person to answer a question the
- * document never asked. `toYearMonthString` is the storage format and it is also
- * what `<input type="month">` reads and writes, so nothing is converted twice.
+ * The salary month a slip is for, a `YearMonth` and not a day — a day picker
+ * would ask what the document never says. `toYearMonthString` is both storage
+ * and what `<input type="month">` reads and writes.
  */
 export function MonthField({
   value,

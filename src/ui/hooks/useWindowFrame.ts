@@ -2,15 +2,10 @@ import { useEffect, useState } from 'react'
 import { shellWindow } from '@/data/storage/desktop.ts'
 
 /**
- * The frame the app has to draw for itself, in the shell (D-130).
- *
- * The window is frameless: what the platform still draws is the caption
- * buttons, and the whole of this file is about not putting anything underneath
- * them. Three numbers — how tall the bar is, and how much room to leave at each
- * end — and one of them is measured rather than assumed.
- *
- * `undefined` outside the shell. A browser tab already has a title bar and it
- * is not ours to draw.
+ * The frame the app draws for itself in the shell (D-130). The window is
+ * frameless and the platform still draws the caption buttons, so this is about
+ * not putting anything under them: the bar's height and the room at each end,
+ * one of them measured. `undefined` outside the shell.
  */
 
 interface WindowFrame {
@@ -22,14 +17,10 @@ interface WindowFrame {
 }
 
 /**
- * The part of Chromium's Window Controls Overlay we use.
- *
- * Not in the DOM typings, and declared narrowly on purpose: the rectangle it
- * reports is the strip of the title bar the *page* owns, so the width of the
- * caption buttons is what is left over. That number belongs to Chromium and
- * changes with display scaling, which is exactly why it is read rather than
- * hardcoded — the fallback in `electron/windowChrome.ts` is only for the first
- * paint and for the platforms that have no overlay.
+ * The part of Chromium's Window Controls Overlay we use, declared narrowly: its
+ * rectangle is the title-bar strip the page owns, so the caption buttons' width
+ * is what is left over. It changes with display scaling, hence read, not
+ * hardcoded; `electron/windowChrome.ts` has the first paint's fallback.
  */
 interface ControlsOverlay {
   readonly visible: boolean

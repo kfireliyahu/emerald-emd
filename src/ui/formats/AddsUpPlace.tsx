@@ -2,26 +2,11 @@ import type { Tally } from '@/domain/format/row.ts'
 import { Button } from '@/ui/components/Button.tsx'
 
 /**
- * **Claims, as a place on the editor** — D-331; named *Claims* since M33 U3a.
- *
- * It was a 16px `=` icon among the toolbar's others, titled *Edit what adds
- * up*, and the verdict on a new-user run was that the button *"is
- * small and not intuitive"*. It is the thing the product is named after —
- * *won't let you be wrong quietly* is an identity, nothing else — so it is a
- * band of its own under the toolbar, named in words, saying what this format
- * holds itself to before anybody presses anything.
- *
- * Two states: identities, listed as they are written; or **nothing has to**,
- * which is what a format with none says. There was a third, *not answered
- * yet*, that Create waited on until somebody pressed *Nothing does*; the
- * verdict was *"just let the user continue"* (D-345).
- * The verdicts across the entries are reported in `positive` and `negative`;
- * the button is the only `accent` here (D-125).
- *
- * The panel it opens is `ShapePanel`'s `ADDS_UP` focus, the same one a column
- * header opens on a column. A column worked out from others is a
- * column, so it will be opened from its header; this band stays the one about
- * what has to agree.
+ * Claims, as a band of its own under the editor's toolbar (D-331): an identity
+ * is what *won't let you be wrong quietly* means, so it is named in words, not
+ * an icon. Identities as written, or *nothing has to* — never a third state
+ * Create waits on (D-345). Verdicts in `positive` and `negative`; the button is
+ * the only `accent` (D-125). It opens `ShapePanel`'s `ADDS_UP` focus.
  */
 export function AddsUpPlace({
   identities,

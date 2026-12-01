@@ -2,15 +2,11 @@ import { EASING, MARK_MS, motionOn } from '@/ui/motion/motion.ts'
 import type { Copy } from './copy.ts'
 
 /**
- * **The claim, playing itself**: what the AI half's recording will
- * show, drawn until the recording exists — the receipt's four lines arriving
- * one by one as rows arrive in the app (`fc-row-enter`), the total and the
- * card charge after them, and the claim failing with the verdict's own mark
- * (`useMark`'s negative tint, once). The figures are the custom tour's
- * (`fixtures/synthetic/demo/receipt.json`): Corner Market, 84.00 printed,
- * 96.00 charged; the words are the copy's. It plays each time the card comes
- * into view and is cleared when it leaves; under reduced motion it is drawn
- * finished at once.
+ * **The claim, playing itself**: the receipt's lines arriving as rows do in the
+ * app (`fc-row-enter`), then the total and the card charge, and the claim
+ * failing with the verdict's own mark. The figures are the custom tour's
+ * (`fixtures/synthetic/demo/receipt.json`). It plays each time the card comes
+ * into view; under reduced motion it is drawn finished at once.
  */
 
 const PRICES: readonly string[] = ['12.00', '8.00', '24.00', '40.00']

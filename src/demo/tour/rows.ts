@@ -7,18 +7,11 @@ import type { TourDeclare } from './declare.ts'
 import { scenesOf, type Speaker, type Tour, type TourAction, type TourStep, type TourWrite } from './steps.ts'
 
 /**
- * **A tour is rows** (D-413): the declared `tour` and `tour_step`
- * formats of `tours.emd`, read through the engine like any document. The
- * formats are `fixtures/synthetic/demo/tour.format.md` and
- * `tour_step.format.md`, rows and all; `scripts/make-demo-document.mjs` puts
- * them beside the app page as the two parts of a text document.
- *
- * **Not in the document a tour plays** (D-414): a visitor's first screen there
- * is the app over what the tour is about, and a format of tour steps in its
- * rail would be the first thing they read.
- *
- * The frame reads this itself, so the title and the first caption are up while
- * the app page is still loading, and the app page knows nothing about tours.
+ * **A tour is rows** (D-413) of the `tour` and `tour_step` formats in
+ * `tours.emd` (`fixtures/synthetic/demo/tour.format.md` and
+ * `tour_step.format.md`). Not in the document a tour plays (D-414), where a
+ * format of tour steps would be the first thing a visitor reads. The frame reads
+ * them itself, so the app page knows nothing about tours.
  */
 
 /** Beside the frame's page, with the documents the tours play. */

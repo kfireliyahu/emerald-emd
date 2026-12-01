@@ -28,19 +28,13 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { EmptyState } from '@/ui/components/WaitingList.tsx'
 
 /**
- * Where one month's money went — the payslip, the split, and the holding it is
- * sitting in today (M17's view, D-193). **Since M64 U8 (D-620) it is two halves
- * of the side panel** rather than half of the page: what the split did with the
- * net opens behind the net, and what payroll sent out of the gross before you
- * saw it opens behind the funds.
+ * Where one month's money went — the payslip, the split, and the holding it sits
+ * in today (D-193), as two halves of the side panel (D-620): the split behind the
+ * net, what payroll sent out of the gross behind the funds.
  *
- * **It writes nothing and stores nothing.** Every row is a join between records
- * that already exist — D-179's test for the view, and the thing to keep true.
- * If drawing an arrow here ever seems to need a column, the arrow is an edge
- * the app has not built, and the fix is the edge.
- *
- * **The half that stops is the half worth having.** Every row ends somewhere,
- * and where it cannot, it says which link is missing.
+ * It writes and stores nothing: every row is a join between records that exist
+ * (D-179), so an arrow that seems to need a column is an edge not yet built.
+ * Where a row cannot end somewhere, it says which link is missing.
  */
 export function WhereItWent({ period, half }: { readonly period: YearMonth; readonly half: 'split' | 'payroll' }) {
   const db = useDocumentStore((state) => state.db)

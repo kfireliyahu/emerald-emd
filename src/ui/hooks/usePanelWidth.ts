@@ -3,18 +3,11 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore, type Store } from '@/state/store.ts'
 
 /**
- * **A side panel's width is the reader's to drag** (D-644). The
- * maintainer, 2026-11-26: *"i wanna make the sidebars that opened able to
- * change width by the user to read easily."* So a panel's inner edge is a
- * handle (`PanelEdge`), and the width it is dragged to is remembered across
- * restarts — a preference of this copy of the app, like the theme and the
- * sidebar (D-115, D-130), never a fact kept in the document.
- *
- * **One width per kind of panel, not one per panel**: every `SidePanel` opens at
- * the width the last one was dragged to, and the wealth lists' pane (a fund, a
- * goal, a debt) at its own — the reader sets how wide they like to read once,
- * not again for every figure they open. Nothing stored is the panel's own
- * default, and a double-click on the edge forgets the width again.
+ * A side panel's width is the reader's to drag (D-644) by its inner edge
+ * (`PanelEdge`), remembered across restarts as a preference of this copy of
+ * the app, never a fact in the document. One width per kind of panel: every
+ * `SidePanel` shares one, the wealth lists' pane keeps its own. Nothing stored
+ * is the default; a double-click on the edge forgets the width.
  */
 
 /** The panels that keep a width: the kit's `SidePanel`, and `ListDetail`'s pane. */

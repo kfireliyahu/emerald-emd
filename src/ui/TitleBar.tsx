@@ -9,23 +9,11 @@ import { useTheme } from '@/ui/theme/useTheme.ts'
 import { useWindowFocused, useWindowFrame } from '@/ui/hooks/useWindowFrame.ts'
 
 /**
- * The title bar the app draws, in a window with no frame of its own (D-130).
- *
- * It exists because the row the OS was drawing said nothing. This one carries
- * the document — its name and whether it is saved — which D-021 makes permanent
- * context rather than a thing you go and look up, and it is where `DocumentBar`
- * lives in the shell.
- *
- * **The drag region is the whole point and the whole risk.** A window you
- * cannot drag by its title bar is worse than one the OS drew, and so is a title
- * bar that eats the click meant for Save. The rule is declared once, in
- * `tokens.css`: this element is a drag handle, and every interactive descendant
- * opts back out. Nothing here has to remember to.
- *
- * **In a browser tab it is the same row without the drag region.** The top
- * header is gone (D-130) and the document has to live somewhere; one row that
- * is a window title bar in the shell and a document row in a tab is a smaller
- * thing to hold in your head than two layouts.
+ * The title bar the app draws, in a frameless window (D-130), carrying the
+ * document's name and state (D-021); in a browser tab, the same row without the
+ * drag region. The drag rule is declared once, in `tokens.css`: this element is
+ * a handle and every interactive descendant opts back out, so no click meant for
+ * Save is eaten and nothing here has to remember to.
  */
 export function TitleBar() {
   const frame = useWindowFrame()

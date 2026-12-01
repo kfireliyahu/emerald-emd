@@ -14,28 +14,14 @@ import { openDialog, useModalDialog } from '@/ui/hooks/useModalDialog.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **File › Earlier copies of this document** (D-455).
+ * File › Earlier copies of this document (D-455): the copies taken before an
+ * assistant's write, and the named ones (D-470), in Emerald's own folder —
+ * newest first, with when and how large. The shell only.
  *
- * The copies an assistant's write takes first live in Emerald's own folder, not
- * beside the document — and D-098's reason for putting them beside it, *a backup
- * the user cannot find is not a backup*, is answered here instead: the shell
- * lists them, newest first, with when and how large, and Restore puts one back.
- *
- * **The shell only.** The static site has no folder of copies to list, so
- * nothing reaches this there: the File menu is the shell's, and the palette
- * offers it only when the bridge has the call.
- *
- * **Named copies are listed among them** (D-470): the copy kept before
- * a large write, a first write or *Back up now* sits in the same folder, so the
- * list marks it with what it came before and Restore puts it back alike.
- *
- * **Restore is a person's, on this screen** (D-455): a copy of the file as it is
- * now is taken first, into the same folder, then the earlier one replaces it and
- * the document is read again. Not while this window has unsaved work, which the
- * file does not hold and the reopen would throw away.
- *
- * **A modal that holds focus**, as About is: one of the two open at
- * a time, Tab kept inside, focus given back on close (`useModalDialog`).
+ * Restore first copies the file as it is now into the same folder, then the
+ * earlier one replaces it and the document is read again — never over unsaved
+ * work, which the reopen would throw away. A modal, one of two with About
+ * (`useModalDialog`).
  */
 
 /** The File menu and the palette: show the list for the open document. */

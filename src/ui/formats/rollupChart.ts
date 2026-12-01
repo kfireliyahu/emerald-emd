@@ -29,14 +29,12 @@ interface RollupChart {
 }
 
 /**
- * **Bars by month, one series per group when the rollup groups by a link** (D-516)
- * — the screen's own reading of `format_rollup`'s answer.
- *
- * Money becomes `Money` here, from the figure's minor units and currency, and
- * a number only when the chart draws it. **Nothing is made up to fill a
- * chart**: a month with no row is a gap, an unchecked group is the word, and
- * what the axis cannot hold — rows with no month, a second currency, series
- * past the eighth — is said in `left`, never summed into something new.
+ * **Bars by month, one series per group when the rollup groups by a link**
+ * (D-516), from `format_rollup`'s answer. Money becomes `Money` from the
+ * figure's minor units and currency, and a number only when drawn. Nothing is
+ * made up: a month with no row is a gap, an unchecked group the word, and what
+ * the axis cannot hold — no month, a second currency, series past the eighth —
+ * is said in `left`, never summed.
  */
 export function rollupChart(
   groups: readonly RollupGroup[],

@@ -8,8 +8,8 @@ const english = (key: MessageKey, parts?: Record<string, string | number>): stri
 const hebrew = (key: MessageKey, parts?: Record<string, string | number>): string => translate('he', key, parts)
 
 /**
- * **Assistants shows the plugin's catalogue in the app's language** (M60 U5,
- * D-590): the catalogue stays English, a host reads it, and the screen's
+ * **Assistants shows the plugin's catalogue in the app's language**
+ * (D-590): the catalogue stays English, a host reads it, and the screen's
  * English must be its own word for word — so a tool added there fails here
  * until it has its words.
  */

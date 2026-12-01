@@ -23,17 +23,10 @@ export interface PickerHandle {
 }
 
 /**
- * **The platform's own calendar or clock, for a field that stays text** (M29
- * F2): *"when clicking on an empty cell for date it doesn't open the date
- * dialog why?"* A sheet's cell and a time on the entry page are typed — `9`,
- * `17:30`, a pasted column of dates — so they are text fields, and a text field
- * has no picker. This is one, out of sight under the field: the field opens it
- * on a click, empty or filled alike, and what it picks is written into the
- * field as if it had been typed.
- *
- * Opened only from a click, never on focus, so tabbing in and typing is
- * untouched. `showPicker` refuses outside a user gesture and in some frames;
- * a field that cannot open one is still a field.
+ * The platform's own calendar or clock, hidden under a field that stays text
+ * (typed `9`, `17:30`, a pasted column): a click opens it, never focus, and
+ * what it picks is written as if typed. `showPicker` refuses outside a user
+ * gesture and in some frames; the field still works without it.
  */
 export const NativePicker = forwardRef<
   PickerHandle,

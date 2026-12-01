@@ -52,21 +52,11 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Goals, answered first** (D-622; M28 U8 made it the page that
- * decides the month): *am I on track for what I am saving for?*
- *
- * One sentence says what the goals hold and what goes toward them each month;
- * what they hold is the one display figure; each goal against its target is a
- * meter (`PlanAgainst`). What waits — a goal late at its rate, one nothing goes
- * toward, money set aside long ago, a split that is over — is one list below
- * that, a verb each. Then this month's amounts, one row a goal, typed in place:
- * **the amount is Plan's bucket that points at the goal** (choice 3 A), so typing
- * here and typing on Plan write the same number through `setGoalMonthly`.
- *
- * **The projection is plain addition and says so**: the balance plus the amount,
- * month by month, stopping at the target. It sits one click behind the table, in
- * the side panel. A goal's own page is the drawer over this list (D-326), and
- * the flat list of movements is a view of it, as it was.
+ * Goals (D-622): am I on track for what I am saving for? This month's amount for
+ * a goal is Plan's bucket that points at it, so typing here and typing on Plan
+ * write the same number through `setGoalMonthly`. The projection is plain
+ * addition and says so: the balance plus the amount, month by month, stopping at
+ * the target. A goal's own page is the drawer over this list (D-326).
  */
 type View = 'GOALS' | 'DEPOSITS'
 type Horizon = 6 | 12 | 24 | 'DUE'
@@ -535,7 +525,7 @@ export function Goals() {
 
 type SavingGoalDraft = Parameters<typeof GoalEditor>[0]['initial']
 
-/** Moved against planned, only over the months the goal was taking money (U9's first task). */
+/** Moved against planned, only over the months the goal was taking money. */
 function versusPlanWords(versus: VersusPlan, words: WealthWords): string {
   const { t } = words
   if (versus.kind === 'PAUSED') return t('wealth.goals.versus.paused')

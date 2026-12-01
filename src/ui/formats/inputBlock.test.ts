@@ -1,11 +1,7 @@
 /**
- * **An input view as a dashboard block, and quick add with its fields** —
- * D-533, D-535.
- *
- * The done-test on a synthetic card-charge format: *Card charge* asks
- * merchant and amount and sets date today and account Visa; its block adds
- * three charges, removing the block leaves the view, and quick add with the
- * view's fields writes *Lunch spot* and 35 each into its column, dated today.
+ * An input view as a dashboard block, and quick add with its fields (D-533,
+ * D-535), on a synthetic card-charge format that asks merchant and amount and
+ * sets date and account.
  */
 
 import { createElement } from 'react'

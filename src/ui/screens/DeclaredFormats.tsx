@@ -55,44 +55,12 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The formats this document declares** (D-216), rebuilt by U2a
- * (D-219).
- *
- * ## What changed, and what deliberately did not
- *
- * D-216 made this the *review* step of a loop that ran through a file:
- * *conversation → declaration → paste it here → compile → fill*. It was driven
- * on 2026-09-16 and rejected in about ten seconds, and rightly —
- * pasting markdown is not a thing a person does to get a table. **Declaring one
- * is now the first arrow**, and the markdown is what it always actually was: an
- * import and an export, for a diff or for a conversation with a model.
- *
- * Nothing underneath moved. The types, `money` as two columns, the
- * reconciler's four refusals, the `fmt_` guard and all five plugin tools sit on
- * a `FormatDeclaration` and never saw the markdown in the first place, which is
- * why the fault was one screen wide and the fix is too.
- *
- * ## The list you land on, and the three doors out of it
- *
- * The screen is the list of formats; since M20 U2, **a chooser of three** — an
- * example, a declaration, nothing — which is the screen for as long as you are
- * choosing rather than a panel opening above the list; and, since M29 U1
- * (D-331), **the editor on a format not made yet** (`NewFormat`). The example
- * panel is U2c's (D-221), where a local model works the columns out from a
- * label or a receipt; the import box is D-219's.
- *
- * **All three ways in land in the one editor rather than in the document** —
- * the same sheet, band and panel a format that exists is changed in, with the
- * draft filled in as far as the door got it, and Create underneath. The walk
- * (T1, D-237) and the blank sheet (D-248) were two more ways to author
- * one, and one was asked for. A declaration naming a format the document
- * already has opens *that* format's editor, with the change waiting under it.
- *
- * **A format that exists is changed on its own sheet** — a column's
- * header, the `+` after the last one, what has to add up — and only removed
- * here. This screen creates, and it never alters.
- *
- * `accent` marks the actions and never a figure, per D-125.
+ * The formats this document declares (D-216, D-219): the list, and three ways in
+ * — an example, a declaration, nothing — each landing in the one editor
+ * (`NewFormat`, D-331) with the draft filled as far as the door got it, never in
+ * the document. A declaration naming a format the document already has opens
+ * that format's editor with the change waiting. A format that exists is changed
+ * on its own sheet and only removed here. `accent` marks actions, never a figure (D-125).
  */
 export function DeclaredFormats() {
   const db = useDocumentStore((state) => state.db)
@@ -124,10 +92,8 @@ export function DeclaredFormats() {
         rows: observe(db, format)?.rowCount ?? 0,
         // When a row of it was last added, changed or removed (D-462).
         changed: marks.get(format.name),
-        // **Recomputed here rather than stored with the rows** (D-222): a
-        // verdict is a fact about the declaration as it is now, and a stored
-        // one is the frozen table of totals the vault already suffered from
-        // (D-210). A format is a vault's worth of rows, not a ledger's.
+        // Recomputed here rather than stored with the rows (D-222): a verdict is a
+        // fact about the declaration as it is now.
         proof:
           format.identities.length === 0
             ? undefined
@@ -147,14 +113,10 @@ export function DeclaredFormats() {
   }, [db, revision])
 
   /**
-   * The format being made, judged, and what Create would do — recomputed on
-   * every keystroke, because that is what makes a problem useful while it is
-   * being caused rather than after. **Judged without its blank columns**
-   * (`pruned`), which is also what Create declares.
-   *
-   * **The plan is only asked for once the draft is a declaration the document
-   * would accept.** Planning against a half-typed name would compare the table
-   * to something nobody has described yet.
+   * The format being made, judged on every keystroke, and what Create would do.
+   * Judged without its blank columns (`pruned`), which is also what Create
+   * declares; the plan is asked for only once the draft is a declaration the
+   * document would accept.
    */
   const judged = useMemo(() => {
     if (db === undefined || mode.kind !== 'NEW') return undefined
@@ -207,12 +169,8 @@ export function DeclaredFormats() {
   }
 
   /**
-   * **The three ways in are the screen while you are choosing between them**.
-   *
-   * They were panels that opened *above* the list, which left a person looking
-   * at a chooser and a table of formats at once and no clue which one they were
-   * in. A door is a place you go through: the list is behind it and comes back
-   * when you press Cancel.
+   * The three ways in are the screen while a person chooses, not panels above
+   * the list: a door is a place you go through, and the list comes back on Cancel.
    */
   if (
     mode.kind === 'DOORS' ||
@@ -308,9 +266,9 @@ export function DeclaredFormats() {
   /**
    * **One format, one row of the table** (D-625): its title opens it,
    * and so does the whole row; its figures are columns, right-aligned. Read a
-   * file and Delete are the row's only other actions — Edit was the same place
-   * the title opens, and went. Delete cannot be undone (its table goes), so it
-   * asks at its own button, naming the format and what goes with it.
+   * file and Delete are the row's only other actions. Delete cannot be undone
+   * (its table goes), so it asks at its own button, naming the format and what
+   * goes with it.
    */
   // A column empty on every row is not drawn: no claims anywhere, no marks anywhere.
   const anyChanged = data.formats.some((each) => each.changed !== undefined)
@@ -342,7 +300,7 @@ export function DeclaredFormats() {
         <td className="py-2 pe-8 text-end align-baseline text-ink-secondary tabular-nums">{format.columns.length}</td>
         {anyChanged && (
           <td className="py-2 pe-4 align-baseline text-caption text-ink-secondary tabular-nums" title={t('formats.list.changedHint')}>
-            {/* M47 U5 (D-462): absent on a text document written before there were marks. */}
+            {/* Absent on a text document written before there were marks (D-462). */}
             {changed === undefined ? '' : instantDay(changed)}
           </td>
         )}
@@ -353,7 +311,7 @@ export function DeclaredFormats() {
         )}
         <td className="py-1 text-end align-baseline whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
           <span className="inline-flex items-center gap-0.5 opacity-0 transition-opacity duration-[var(--duration-micro)] group-hover:opacity-100 focus-within:opacity-100">
-            {/* A pack's format is read only through the pack (M25 E5, D-269). */}
+            {/* A pack's format is read only through the pack (D-269). */}
             {rowWriteRefusal(Format.of(format)) === undefined && (
               <IconAction label={t('formats.list.readFile', { title: format.title })} onClick={() => navigate(readPath(format.name))}>
                 <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" />
@@ -415,7 +373,6 @@ export function DeclaredFormats() {
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 flex-col gap-1.5 px-6 pt-5 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          {/* The screen names itself with a heading. */}
           <h1 className="m-0 text-title leading-tight font-medium">{t('formats.list.title')}</h1>
           {/* **One way in rather than three**, withheld while the list is
               empty, because the three doors are already on the screen under it. */}
@@ -511,17 +468,10 @@ export function DeclaredFormats() {
 }
 
 /**
- * What this format's identities say about the rows it holds — U3, D-222.
- *
- * **The tally over every row of the format**, which is the question this list
- * answers and the row screen does not: `#/formats/<name>` draws a verdict per
- * row, and this is whether the format as a whole adds up (D-229).
- *
- * `positive` reports what the app found and `negative` reports what it found
- * wrong; neither is `accent`, which marks only what you can act on (D-125).
- * **`unchecked` is drawn in ordinary ink** rather than in a warning colour —
- * the third state is not a small failure, it is a row that has nothing in a
- * column an identity names, and most rows of a half-filled format are in it.
+ * Whether the format as a whole adds up, over every row (D-229); the row screen
+ * draws a verdict per row. `unchecked` is ordinary ink, not a warning: it is a
+ * row with nothing in a column an identity names, and most rows of a half-filled
+ * format are in it. Neither chip is `accent` (D-125).
  */
 function ProofChip({ format, proof }: { format: FormatDeclaration; proof: Tally | undefined }) {
   const t = useT()
@@ -557,13 +507,6 @@ function ProofChip({ format, proof }: { format: FormatDeclaration; proof: Tally 
   )
 }
 
-/**
- * The screen's four states.
- *
- * A discriminated union rather than three booleans and a nullable draft, per the
- * house style: "editing", "importing" and "working one out" are not independent,
- * and the draft exists exactly when the first of them is true.
- */
 /** A format as the list shows it: its declaration, its rows, what adds up. */
 interface Listed {
   readonly format: FormatDeclaration
@@ -580,23 +523,14 @@ type Mode =
   | { readonly kind: 'IMPORT' }
   /** A local model working the columns out from an example (D-221). */
   | { readonly kind: 'EXAMPLE' }
-  /**
-   * Making one, in the editor a format is changed in (D-331) — it
-   * replaced the walk (T1, D-237) and the blank sheet (D-248).
-   */
+  /** Making one, in the editor a format is changed in (D-331). */
   | { readonly kind: 'NEW'; readonly shape: Shape }
 
 /**
- * A declaration somebody else wrote, on its way into the editor.
- *
- * **It opens the editor; it does not touch the document.** A model can emit a
- * declaration and a person can keep one in a file, and both are worth
- * importing — but neither is worth adopting unread, and the fields are where a
- * person actually reads one.
- *
- * `revising` is set only when the document already has a format of that name,
- * because that is what decides whether this is an edit or a new table: the name
- * of an existing format is fixed, and the name of a new one is not.
+ * A declaration somebody else wrote, on its way into the editor: it opens the
+ * editor and never touches the document, because the fields are where a person
+ * reads one. `revising` is set only when the document already has a format of
+ * that name — an existing format's name is fixed, a new one's is not.
  */
 function ImportPanel({
   existingNames,
@@ -611,15 +545,10 @@ function ImportPanel({
 }) {
   const t = useT()
   const [text, setText] = useState('')
-  // Judged against the document's units, so a declaration converting into
-  // something this file has never heard of is refused here rather than opening
-  // into a form whose every identity would come back `unchecked` (D-223).
-  //
-  // **And against the document's other formats** (D-234). Without them a
-  // `link` was refused here in every case — it is checked against the format it
-  // points at, and the reader was handed none — so a declaration a conversation
-  // can write could not come back through this door. The audit's first finding
-  // was this one.
+  // Judged against the document's units (D-223) and its other formats (D-234):
+  // without them a declaration converting into an unknown unit would open with
+  // every identity `unchecked`, and every `link` would be refused, since a link
+  // is checked against the format it points at.
   const parsed = useMemo(
     () => (text.trim() === '' ? undefined : read(text, units, declared)),
     [text, units, declared],

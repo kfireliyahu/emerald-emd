@@ -5,17 +5,12 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * **What looks wrong, said without being asked** — D-396.
- *
- * A band of its own under *What has to add up*, drawn only when the engine sees
- * something: a link left empty where most entries fill it, entries the same in
- * every column, a check that failed — each naming the entries, which open. The
- * same `auditFormat` the conversation's `format_problems` reads, so the two say
- * the same thing (D-227).
- *
- * **An unchecked identity stays a count** — the band above already gives it,
- * and an entry with an empty column is the common case, not a fault (D-149).
- * The conversation is told the names; the screen says less (T9).
+ * **What looks wrong, said without being asked** (D-396): a band drawn only
+ * when the engine sees something — a link left empty where most fill it,
+ * entries the same in every column, a failed check — each naming the entries.
+ * The same `auditFormat` as `format_problems` (D-227). An unchecked identity
+ * stays a count, since the band above gives it and an empty column is the
+ * common case, not a fault (D-149).
  */
 export function WhatLooksWrong({
   audits,

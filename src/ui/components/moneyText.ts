@@ -2,14 +2,9 @@ import { formatMoney, fromMajorUnits, type CurrencyCode, type Money } from '@/co
 import { parseAmountText } from '@/data/importer/normalize.ts'
 
 /**
- * What a person typed into a money field, as `Money` — or nothing, for a field
- * left empty or holding something that is not a figure.
- *
- * `magnitude` takes the figure without its sign, for the fields where a minus
- * is a slip of the keyboard rather than a meaning: a debt, a payment, a goal, a
- * fixed expense, a payslip line. A fund snapshot and a deposit keep it — a
- * severance withdrawal and a losing quarter are figures a report prints with a
- * minus.
+ * What was typed into a money field, as `Money`, or nothing when it is not a
+ * figure. `magnitude` drops the sign where a minus is a slip (a debt, a payment);
+ * a fund snapshot and a deposit keep it, since a losing quarter prints one.
  */
 export function moneyFromText(
   text: string,

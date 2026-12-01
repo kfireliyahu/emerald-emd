@@ -17,15 +17,10 @@ export function historyIndex(): number | undefined {
 }
 
 /**
- * **An entry the router did not make is counted**. A plain `#/` link
- * (the crash screen's way home) or an address typed into a browser tab makes
- * an entry with no index, and the redirect from `/` then replaces it keeping
- * none — so Back could not tell whether there was anywhere to go, and offered
- * itself anyway. Such an entry is one past the entry before it, and is written
- * so; the router's next push counts on from it. And when it lands exactly where
- * the entry before it is — `#/` from the dashboard, redirected back to the
- * dashboard — it is stepped back over, so the redirect has replaced it and
- * Back does not walk to the same screen.
+ * An entry the router did not make — a plain `#/` link, a typed address — has
+ * no index, so it is written as one past the entry before it. When it lands
+ * where that entry is (`#/` redirected back to the dashboard) it is stepped
+ * back over, so Back does not walk to the same screen.
  */
 function countEntry(before: { readonly at: number; readonly address: string } | undefined, address: string): 'counted' | 'stepped back' | 'known' {
   if (historyIndex() !== undefined) return 'known'
@@ -40,13 +35,9 @@ function countEntry(before: { readonly at: number; readonly address: string } | 
 }
 
 /**
- * **Back and forward, by the document's name**. The mouse's side
- * buttons already move through the window's history; these are the same two
- * steps for a person without them, and they go exactly where the buttons go.
- *
- * Back is possible past the first entry. Forward is possible while there are
- * entries ahead, which the History API does not tell a page: it is counted
- * here instead — a push drops everything ahead, a step back leaves it there.
+ * Back and forward, by the document's name — where the mouse's side buttons
+ * go. The History API does not tell a page what is ahead, so it is counted
+ * here: a push drops everything ahead, a step back leaves it.
  */
 export function HistoryArrows() {
   const t = useT()

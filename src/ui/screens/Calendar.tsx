@@ -14,18 +14,11 @@ import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Settings › Calendar** (D-528). The day this document's weeks
- * start on, which is what a filter's `this week`, `last week` and `next week`
- * name.
- *
- * The document's and not this machine's, for the reason its currency is: a
- * conversation and another machine must name the same rows, so the setting
- * travels in the file. `record_units` with `week_starts_on` is the other half
- * (D-227). Monday, ISO's, until one is chosen — and the line under it says
- * which days *this week* is now, so the choice is checked as it is made.
- *
- * **The report** (D-624): that line is the answer, said first — the
- * day weeks start on and which days this week is — and the choice under it.
+ * Settings › Calendar (D-528): the day this document's weeks start on, which a
+ * filter's `this week`, `last week` and `next week` name. The document's, not this
+ * machine's, as its currency is: a conversation and another machine must name the
+ * same rows. `record_units` with `week_starts_on` is the other half (D-227).
+ * Monday, ISO's, until one is chosen.
  */
 export function Calendar() {
   const t = useT()

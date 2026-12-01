@@ -4,41 +4,14 @@ import { Button } from '@/ui/components/Button.tsx'
 import { useClaimWindow } from '@/ui/hooks/useFullWindow.ts'
 
 /**
- * A flow that takes the whole window, and the one way out of it.
+ * A flow that takes the whole window — the four that transcribe a document, as
+ * onboarding and import already did (D-050) — and its one way out: top-right,
+ * the same every time, so the forms inside keep only their primary action.
  *
- * **What this fixes is a shape, not a screen.** Adding a reading to a fund was
- * a form, inside a 30rem pane, inside a list — a dozen figures copied off paper
- * into 372px of content, with the eleven other funds still on screen competing
- * for the eye. That is D-050's argument for the
- * paycheck form, arriving a second time; it was right the first time. So the
- * four flows that transcribe a document — *Add a reading*, *Read a report*, the
- * payslip reader and the paycheck form — get the shape onboarding and the
- * import flow already had (docs/packs/ledger/06, "outside the tabs"): the whole content
- * area, the sidebar not navigable, the tab strip gone, and the list gone.
- *
- * **One way out, and it is here.** Every one of the four had its own: a header
- * "Back to the fund", a header "Back to the list", a footer Cancel beside Save,
- * a line of copy saying Escape closes this — and one of them had no visible
- * exit at all. A flow that fills the window has no *outside* to click, so the
- * exit has to be in a fixed place, and having it in two places is how one of
- * them ends up meaning something slightly different from the other. It is the
- * frame's, it is top-right, it is the same weight every time, and the forms
- * inside keep only their primary action.
- *
- * **Escape leaves, and never from inside a field.** `PaycheckEditor` bound
- * Escape on the form, so Escape anywhere in it closed it — including in a text
- * field, where Escape means "undo what I just typed here" everywhere else in
- * this app (the categories screen's target, the appearance picker's icon, the
- * rename). A dozen typed fields vanishing because someone tried to revert one
- * of them is not a way out, it is a trapdoor.
- *
- * It listens on the window rather than on the frame, which is the difference
- * between a shortcut that works and one that works when the focus happens to be
- * somewhere. Clicking any plain area of a form leaves `document.body` focused,
- * and a handler in the React tree never hears the keystroke at all. The two
- * guards are what make a window listener safe here: a popover inside the flow
- * that answers Escape itself has already called `preventDefault`, and anything
- * with a cursor in it is a field.
+ * Escape leaves, but never from inside a field, where it reverts what was
+ * typed. It listens on the window, because clicking a plain area of a form
+ * leaves `document.body` focused and a handler in the tree would never hear
+ * it; a popover that answered Escape has already called `preventDefault`.
  */
 export function FlowFrame({
   title,
@@ -51,7 +24,10 @@ export function FlowFrame({
 }: {
   /** What is happening, in the header. Quiet: the content is the point. */
   title: ReactNode
-  /** Where leaving goes — "Back to the fund", "Back to the list". */
+  /**
+   * Where leaving goes, named by the caller — "Back to the fund" — never a
+   * constant: "Back to the list" is a lie in a step with no list behind it (D-166).
+   */
   leaveLabel: string
   onLeave: () => void
   /**

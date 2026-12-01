@@ -40,45 +40,17 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **Connections — the graph across formats.** M20 U5,
- * [D-233](../../docs/09-decision-log.md).
+ * Connections across formats (D-233): each format a bubble, its columns endpoints
+ * around it, and a connection a drag from one to another. A screen rather than
+ * the editor's, because a `link` and an aggregate are facts about two formats and
+ * the editor sees one — here the gesture that needs a link and a figure writes both.
  *
- * The third arrow of the spec has a place now: *read a document / talk with a
- * model → format → **make connections to other formats***. Each format is a
- * bubble, its columns are endpoints around it, and a connection is a drag from
- * one endpoint to another.
- *
- * ## Why this is a screen and not two sections of the editor
- *
- * A `link` and an aggregate are facts about **two** formats, and the editor can
- * only see one. That is not an aesthetic complaint: the aggregate section had
- * to tell a person *"nothing points at this format yet — declare that one
- * first, then come back"*, which is the ordering problem printed on the screen
- * as an apology. Here both bubbles are already on the surface, so the gesture
- * that needs a link and a figure writes both, and there is no *create this one
- * first* to get wrong.
- *
- * ## The list beside the graph is not a fallback
- *
- * `docs/11` pairs every chart with its numbers, and this is that rule on a
- * graph: every connection is also a row, in words, that opens the same dialog.
- * Take the picture away and nothing is lost — which is also what makes the
- * screen reachable by a keyboard and checkable by a session.
- *
- * ## Where a bubble is, is the document's
- *
- * Since M26 U4 (D-291) the graph is a canvas: pan, zoom, and a bubble moved by
- * its grip stays where it was left — in `format_graph_place`, beside the
- * declarations, so the arrangement travels with the file and a second window
- * sees it (D-115 rules out the browser). A pack's formats are one bubble until
- * opened (D-269); which packs are open is this visit's and nobody else's.
- *
- * ## Nothing here is a new kind of thing
- *
- * Every save goes through `adoptFormat` on an ordinary `FormatDeclaration`, and
- * the dry run shown before it is `planFor`. So a conversation reading this
- * document back sees columns and aggregates, not connections — there is nothing
- * else for it to see (M20's parity rule, D-232's argument).
+ * Every connection is also a row in the list beside the graph, which is what
+ * makes the screen reachable by a keyboard. Where a bubble sits is kept in
+ * `format_graph_place`, so it travels with the file (D-291; D-115 rules out the
+ * browser); which packs are open is this visit's. Every save is `adoptFormat` on
+ * an ordinary `FormatDeclaration`, so a conversation sees columns and aggregates,
+ * not connections (D-232).
  */
 export function Connections() {
   const db = useDocumentStore((state) => state.db)
@@ -305,9 +277,9 @@ export function Connections() {
       </div>
     </div>
 
-      {/* **Making or changing a connection is a form beside the graph** (M64
-          U14, D-626, after D-617): the side panel, never a band across the foot
-          of the screen; its delete asks there, where its Delete was pressed. */}
+      {/* Making or changing a connection is a form beside the graph (D-626): the
+          side panel, never a band across the foot of the screen; its delete asks
+          there, where its Delete was pressed. */}
       {open !== undefined && (
         <SidePanel
           title={t(open.existing === undefined ? 'views.connections.panelNew' : 'views.connections.panel')}
@@ -341,8 +313,8 @@ export function Connections() {
               for (const draft of drafts) adoptFormat(database, declarationOf(draft), now)
             })
             // A link just set to match by date fills only the rows saved from
-            // now on (D-350), so the ones already there are offered at once
-            // (M29 F11): the window stays open on that question.
+            // now on (D-350), so the ones already there are offered at once:
+            // the window stays open on that question.
             const after = listDeclarations(db)
             setOpen(
               offerFor(drafts, data.declarations, after, (format, column) => {

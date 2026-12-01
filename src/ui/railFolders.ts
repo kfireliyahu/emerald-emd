@@ -2,17 +2,10 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **Which of the rail's format folders are open** (D-475, 1B).
- *
- * The viewer's, not the document's: kept the way the rail's collapsed state is
- * (`useSidebar`), so a reload and a relaunch open the same folders. A format's
- * name is the key, and a name with `!` before it is a folder the person shut
- * while standing in it — the format you are in opens by itself, and closing it
- * by hand has to be able to win over that.
- *
- * This amends D-130's *no disclosure triangle* for formats only: a section
- * still expands by route. A folder you could not open without leaving where you
- * are would not be one.
+ * Which of the rail's format folders are open (D-475): the viewer's, kept as
+ * the rail's collapse is (`useSidebar`). Keyed by format name; `!` before a name
+ * is a folder shut while standing in it, so closing by hand wins over the
+ * format you are in opening by itself.
  */
 
 const STORAGE_KEY = 'fc-rail-open'

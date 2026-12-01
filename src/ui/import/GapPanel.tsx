@@ -18,18 +18,11 @@ import { labelFor, useRoleLabels } from '@/ui/import/roleLabel.ts'
 const ROWS_SHOWN = 8
 
 /**
- * **A statement that does not add up, beside Read files** — D-619.
- * It was a page of its own (`#/read/<id>`) and is the row's detail now,
- * in the `SidePanel`, so the batch stays where it was (D-617: *reading more
- * about something on the screen opens beside the page*).
- *
- * It shows **the gap and the rows that cause it, and nothing else**: what the
- * file prints, what its rows come to, how far apart, and each row that did not
- * read with its own cells. Typing what a cell says is a correction to the cell,
- * made in place, so the reader reads it like every other row; when the gap
- * closes the file is ticked, and the panel says so. *Leave it out* and *Write
- * anyway* are the two answers when it does not close; Close (or Esc) leaves it
- * as it is.
+ * A statement that does not add up, as the row's detail in the `SidePanel`
+ * beside Read files (D-617, D-619): the gap and the rows that cause it, and
+ * nothing else. Typing what a cell says corrects the cell in place, so the
+ * reader reads it like any row. *Leave it out* and *Write anyway* answer a gap
+ * that does not close; Close (or Esc) leaves it as it is.
  */
 export function GapPanel({
   id,

@@ -16,15 +16,11 @@ import { isDefaultTransferNote } from '@/ui/savings/labels.ts'
 import { useWealthWords } from '@/ui/wealth/words.ts'
 
 /**
- * **Every movement toward a goal, newest first, with a subtotal per month**
- * (a view of Goals, M64 U10 gave it the catalogue's words and an Undo).
+ * Every movement toward a goal, newest first, with each month's net subtotal —
+ * a withdrawal counts against the deposits beside it.
  *
- * The subtotal is the month's **net**: a withdrawal shows against the deposits
- * beside it, because "what did I actually put away in June" is the question.
- *
- * **Delete deletes at once and says so where it happened** (D-617): the row
- * becomes *Deleted · Undo* for a few seconds, and Ctrl+Z brings it back — the
- * movement, or both halves of a move, written again as they were.
+ * Delete deletes at once (D-617): the row becomes *Deleted · Undo* for a few
+ * seconds, and Ctrl+Z writes the movement, or both halves of a move, again.
  */
 export function Movements({
   deposits,

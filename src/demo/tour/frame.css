@@ -1,13 +1,11 @@
 /*
- * The demo frame's chrome (M33 U2), ported from the first mockup's (bc37f31) and
- * now around the real app. Chrome is surface, content is background, and the
- * hairline between them is the whole separation (docs/11, The window). `accent`
- * marks what can be acted on — the toggle's live side, the live dot, Reset — and
- * the ring, since P1 was reversed on 2026-10-07: an ink ring was nearly
- * invisible over the app's ink, and the ring is where the eye has to be.
+ * The demo frame's chrome around the real app. Chrome is surface, content is
+ * background, and the hairline between them is the whole separation. `accent`
+ * marks what can be acted on — the toggle's live side, the live dot, Reset —
+ * and the ring, because an ink ring is nearly invisible over the app's ink.
  */
 
-/* The frame's own tokens (M54 F11, D-531; rule *Every value is a token*), as
+/* The frame's own tokens (D-531; rule *Every value is a token*), as
    page.css keeps the page's: its spacing, on the 8px steps of tokens.css; its
    type, a rem ramp with no near-duplicates, so a reader's own size is
    respected (the app drawn scaled inside it is the app's, and exempt); its
@@ -95,7 +93,7 @@ body {
     transform var(--duration-enter) var(--tour-ease),
     opacity var(--duration-fade) var(--ease-out);
 }
-/* Catching up (M54 F11): the app flips through every row it skips, so it is
+/* Catching up: the app flips through every row it skips, so it is
    veiled, and the one progress indicator says the work is going on. */
 .tour-frame[data-mode='catching-up'] .tour-app {
   opacity: 0;
@@ -130,7 +128,7 @@ body {
   cursor: default;
 }
 
-/* Without autoplay (M33 U4): the first frame, held, and the one thing to press
+/* Without autoplay: the first frame, held, and the one thing to press
    over the app. Accent, because it is the thing you act on. */
 .tour-play {
   position: absolute;
@@ -182,7 +180,7 @@ body {
   width: 100%;
   height: auto;
 }
-/* Each paper in light and in dark (M54 F12): the dark one is its own dim slip,
+/* Each paper in light and in dark: the dark one is its own dim slip,
    drawn for it, never the light one inverted or left glaring beside a dark app. */
 .tour-beside img.paper-dark {
   display: none;
@@ -209,7 +207,7 @@ body {
   rotate: 2deg;
 }
 
-/* The tour's conversation (M33 F5): the frame's own panel in the paper's
+/* The tour's conversation: the frame's own panel in the paper's
    column — written for the tour, and its header says so — never the app's
    chrome. The model's lines on the left, the person's on the right; the newest
    fades in as a caption does, and the earlier ones stay, dimmed. */
@@ -302,7 +300,7 @@ body {
   background: var(--ring-fill);
   z-index: 50;
   pointer-events: none;
-  /* No transition on its place: it travels on the app, in Frame.tsx (M33 F2). */
+  /* No transition on its place: it travels on the app, in Frame.tsx. */
   transition: opacity var(--duration-base) var(--ease-out);
 }
 .tour-ring::after {
@@ -360,7 +358,7 @@ body {
 .tour-drawn rect {
   animation: tour-draw calc(var(--tour-travel) * 1.4) var(--tour-ease) forwards;
 }
-/* The newest chat line's outline (M33 F6): the same line, drawn round the
+/* The newest chat line's outline: the same line, drawn round the
    line's own box, inside it so the panel's edge never clips it. */
 .tour-drawn {
   position: absolute;
@@ -393,10 +391,10 @@ body {
   margin: calc(var(--tour-ring-crop) / -2) 0 0 calc(var(--tour-ring-crop) / -2);
 }
 
-/* The strip, above the app (P3 reversed on 2026-10-07): the tour's
-   title and its line, the progress line, then one row — Watch / Try it, the
-   caption, Reset, the speed. One grid, so a narrow frame can give the caption
-   a row of its own and put the dots beside Reset (M33 U3). */
+/* The strip, above the app: the tour's title and its line, the progress
+   line, then one row — Watch / Try it, the caption, Reset, the speed. One
+   grid, so a narrow frame can give the caption a row of its own and put the
+   dots beside Reset. */
 .tour-strip {
   flex: none;
   display: grid;
@@ -541,7 +539,7 @@ body {
 .tour-pause:hover {
   color: var(--color-ink);
 }
-/* Pause (M54 F11, D-532): one name, pressed while the tour stands still, as
+/* Pause (D-532): one name, pressed while the tour stands still, as
    the page's reel's is — the ink fill is the pressed state. */
 .tour-pause {
   grid-area: pause;
@@ -662,7 +660,7 @@ body {
   color: var(--color-ink-secondary);
 }
 
-/* Below the width: a movie (P6). No toggle, so the caption takes its column. */
+/* Below the width: a movie. No toggle, so the caption takes its column. */
 .tour-frame.movie .tour-strip {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas:

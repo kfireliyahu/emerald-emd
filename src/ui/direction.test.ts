@@ -5,14 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { arrowStep, pageIsRtl } from './direction.ts'
 
 /**
- * **In Hebrew the layout mirrors, and English is unchanged** (D-586).
- *
- * Every class that names a side is a logical one (`ms-`, `pe-`, `start-`,
- * `border-s`, `rounded-e`, `text-end`), so `<html dir="rtl">` mirrors the screen
- * and `ltr` draws it exactly as before. A physical one (`ml-`, `pr-`, `left-`,
- * `border-l`, `rounded-r`, `text-left`) is a screen that does not mirror, and
- * this fails on it. A chart keeps time running left to right (`dir="ltr"` on
- * it), so `src/ui/charts/` may name sides.
+ * In Hebrew the layout mirrors, and English is unchanged (D-586): every class
+ * naming a side is logical (`ms-`, `border-s`, `text-end`), and a physical one
+ * (`ml-`, `border-l`, `text-left`) does not mirror, so this fails on it. A
+ * chart keeps time running left to right (`dir="ltr"`), so `src/ui/charts/` may.
  */
 
 const ALLOWED = ['src/ui/charts/']

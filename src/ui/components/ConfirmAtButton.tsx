@@ -5,15 +5,10 @@ import { IconAction } from '@/ui/components/IconAction.tsx'
 import { useAnchoredPopover } from '@/ui/components/useDismiss.ts'
 
 /**
- * **A delete that cannot be undone asks at the button that asked** (M64 U7,
- * D-619, after D-617's addition): the question is a popover anchored to the
- * icon, naming the thing — *Delete Everyday card?* — never a bar at the foot of
- * the screen. Where an undo can be offered, a screen deletes at once and says
- * *Removed · Undo* instead, and this is not used.
- *
- * Delete has the focus when it opens, so Enter confirms; Esc or a press
- * outside cancels (`useDismiss`), and focus goes back to the icon. The words
- * are the caller's, from its own catalogue.
+ * A delete that cannot be undone asks at the button that asked (D-619): a
+ * popover on the icon naming the thing, *Delete Everyday card?*. Where an undo
+ * can be offered, a screen deletes at once instead. Delete has the focus, so
+ * Enter confirms; Esc or a press outside cancels and focus returns to the icon.
  */
 export function ConfirmAtButton({
   label,

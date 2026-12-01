@@ -4,13 +4,9 @@ import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import type { StoredRow } from '@/domain/format/row.ts'
 
 /**
- * **What a view may hand to the conversation it is drawn in** — only
- * the frame provides it, and only what its host offers (`src/frame/host.ts`'s
- * `Offers`). The app provides nothing, so every view in the app is as it was,
- * and so is the frame in a host that offers neither.
- *
- * **Still read-only**: nothing here writes the document. Starting a row sends
- * a line the person could have typed; selecting rows tells the model which
+ * What a view may hand to the conversation it is drawn in — only the frame
+ * provides it, as its host `Offers` (`src/frame/host.ts`). Nothing here writes
+ * the document: it sends a line the person could have typed, or says which
  * rows "these" means.
  */
 export interface Conversation {

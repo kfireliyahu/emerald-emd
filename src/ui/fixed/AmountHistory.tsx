@@ -7,18 +7,9 @@ const HEIGHT = 28
 const PADDING = 3
 
 /**
- * A candidate's month-by-month amounts, as bars — docs/packs/ledger/f09's amount history
- * sparkline.
- *
- * Bars rather than a line, and the difference is meaning
- * rather than taste: net is a continuous quantity moving through time and the
- * line between two months is a real slope, while these are separate bills that
- * happen to be in order. A bimonthly bill has months with nothing in them, and
- * joining across those would draw a slope that is not a claim about anything.
- *
- * **Scaled from zero, not from the smallest month.** The whole question this
- * answers is "does this amount move", and a chart that stretches a 2% wobble to
- * full height answers it wrong. The proportions are the point.
+ * A candidate's month-by-month amounts, as bars: separate bills, not a quantity
+ * moving through time, and a bimonthly bill's empty months would draw a slope
+ * that claims nothing. Scaled from zero, so a 2% wobble does not fill the height.
  */
 export function AmountHistory({ months }: { months: readonly CandidateMonth[] }) {
   const dates = useDates()

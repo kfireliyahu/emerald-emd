@@ -95,22 +95,10 @@ import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A dashboard** (D-514, D-521).
- *
- * An ordered set of blocks in a four-column grid — a headline total takes one
- * column, every other block two, until it is given a size — and nothing else:
- * a saved view drawn compact in its kind, a rollup's chart, a headline total.
- * **Arranged in place, never in a mode**: *Add a block* at the end of the grid,
- * a block dragged by its grip, resized by its right edge, its bottom edge or
- * its corner and snapped to the grid's columns and rows (D-527), and
- * its ⋯ holding *Move earlier*, *Move later* and *Remove from this dashboard*.
- * A block's title opens it in full, and *← Dashboard* comes back; a row of a
- * list or a table, or a board's card, opens its entry, with the block's rows
- * beside it and *← Dashboard* back. A chart and a total open nothing.
- *
- * One component for both: a format's (`dashboard` its name — its blocks read
- * it alone) and the document's (`dashboard` absent — any format's, each saying
- * which under its title).
+ * A dashboard (D-514, D-521): blocks in a four-column grid, a headline total
+ * one column wide and every other block two until sized. Arranged in place,
+ * never in a mode, snapped to the grid (D-527). A format's when `dashboard` is
+ * its name; the document's when absent, each block saying which format.
  */
 export function DashboardView({
   dashboard,
@@ -146,7 +134,7 @@ export function DashboardView({
     if (db === undefined) return undefined
     const declarations = listDeclarations(db)
     return { declarations, blocks: dashboardBlocks(db, dashboard) }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, dashboard, revision])
   if (db === undefined || data === undefined) return null
   const { declarations, blocks } = data
@@ -197,7 +185,7 @@ export function DashboardView({
 
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      {/* One line that keeps its place (M64 U6's, D-618): *Removed X · Undo*, near the blocks. */}
+      {/* One line that keeps its place (D-618): *Removed X · Undo*, near the blocks. */}
       {removed !== undefined && (
         <p className="m-0 flex items-baseline gap-3 px-6 pt-3 text-caption" role="status">
           <span className="text-ink">
@@ -349,9 +337,8 @@ export function DashboardView({
 const ADD = '\u0000add'
 
 /**
- * **Where a dragged block would land**: a 2px `accent` rule in the gap before
- * it, drawn by a pseudo-element — never a shadow (*No gradients, no shadows*,
- * M54 F3).
+ * Where a dragged block would land: a 2px `accent` rule in the gap before it,
+ * drawn by a pseudo-element — never a shadow (*No gradients, no shadows*).
  */
 const DROP_HERE = "before:pointer-events-none before:absolute before:inset-y-0 before:-start-2.5 before:w-0.5 before:bg-accent before:content-['']"
 
@@ -1239,12 +1226,9 @@ function ListBody({
 }
 
 /**
- * A saved table: four rows of its name and two more columns — the ones it
- * chose, or the first two. **Its columns are the format's widths** (M55 F1,
- * D-558): the one width each column keeps, dragged here as on the format's
- * table and written to the same place, so a width set in either is the
- * other's. Wider than its block, it scrolls inside the block, never the page;
- * locked, it draws the widths with no handle.
+ * A saved table: four rows of its name and two more columns. Its widths are the
+ * format's own, written to the same place (D-558). Wider than its block, it
+ * scrolls inside the block, never the page.
  */
 function TableBody({
   db,

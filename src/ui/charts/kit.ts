@@ -1,18 +1,12 @@
 import { currencySymbol, formatMoney, minorUnitDigits, type Money } from '@/core/money.ts'
 
 /**
- * **The data display kit** (D-615): one display per shape of data the
- * inventory found (docs/redesign/screens.md), hand-drawn SVG and HTML in the
- * theme's tokens, no chart library (D-608). A screen picks a display by the
- * shape of what it shows, never by what looks busy enough: `DISPLAYS` says
- * when each one is the right one and when it is not, and the specimen page
- * (`#/specimen`) draws every one in every state.
- *
- * What every display keeps: its numbers in text beside or under it (*Every
- * chart has its numbers*); ink marks with colour only for meaning or a
- * category; a mark's data end rounded `--radius-mark` and its baseline square;
- * names from a document in `Bidi`; an empty state that is the caller's one
- * sentence; and a negative value that keeps its minus sign and a word.
+ * The data display kit (D-615): one display per shape of data, hand-drawn SVG
+ * and HTML in the theme's tokens, no chart library (D-608). `DISPLAYS` says when
+ * each is the right one and when not; the specimen page (`#/specimen`) draws
+ * every one in every state. Each keeps its numbers in text beside it, ink marks
+ * with colour only for meaning or a category, names from a document in `Bidi`,
+ * and a negative value's minus sign.
  */
 
 /** A figure's parts, so a large one can set its symbol and decimals smaller. */

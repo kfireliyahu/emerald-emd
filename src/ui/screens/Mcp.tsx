@@ -14,26 +14,13 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
- * Talking to this document from an assistant (D-295).
- *
- * **A place in the rail and not a setting** — by choice: what an
- * assistant can do here is a way into the document, the same kind of answer
- * Formats is. The list is `plugin/catalog.ts`, which a test pins to the
- * server's own definitions, so the screen says what the server offers and
- * cannot quietly say something else.
- *
- * A pack's tools are shown when the document keeps the pack — the same
- * question the rail asks — and the snippet drops `--engine-only` when
- * it keeps the ledger, the one pack with a half of the server of its own. The
- * development pack has none: its rows are written by the engine's tools.
- *
- * **One h1, buttons named for what they copy, and an effect in words** (M54
- * F6): *removes* is not a warning (D-531), so it is ink, not negative.
- *
- * **The report** (D-624): the answer first — how many tools an
- * assistant reaches this document through — then the way to connect one, and
- * the tools as a short list of their groups, **each opening its tools beside
- * the page** (the `SidePanel`) rather than eleven lists down five windows.
+ * Talking to this document from an assistant (D-295) — a place in the rail, not
+ * a setting, because it is a way into the document. The list is
+ * `plugin/catalog.ts`, which a test pins to the server's own definitions, so the
+ * screen cannot quietly say something other than the server offers. A pack's
+ * tools are shown when the document keeps the pack, and the snippet drops
+ * `--engine-only` when it keeps the ledger, the one pack with a half of the server
+ * of its own. *Removes* is not a warning (D-531), so it is ink, not negative.
  */
 export function Mcp() {
   const t = useT()

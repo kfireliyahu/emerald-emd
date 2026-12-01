@@ -37,14 +37,10 @@ import { today } from '@/ui/today.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * **What is waiting, and its answers** (D-367, D-616).
- *
- * Home says each kind as one line of its waiting strip (`waitingLine`), below
- * the answer; its verb opens the kind's answers in the side panel
- * (`WaitingAnswer`), where each is answered as it was on Home before — through
- * the row component its own screen already draws. A kind whose answer needs
- * more (a category per merchant, a figure typed) is a button to the screen that
- * asks it. Nothing here is stored: the rows are read fresh.
+ * What is waiting, and its answers (D-367, D-616). Home says each kind as one
+ * line (`waitingLine`); its verb opens the answers in the side panel
+ * (`WaitingAnswer`), each through the row component its own screen draws. A
+ * kind that needs more is a button to the screen that asks it. Nothing is stored.
  */
 export function waitingLine(
   item: AttentionItem,

@@ -1,13 +1,7 @@
 /**
- * **A column's width is one width for the format, dragged wherever its
- * columns are drawn** — D-558.
- *
- * The format's table, its saved table tab and a saved table placed on a
- * dashboard draw the same stored width (`format_column_view`, D-289) and wear
- * the same handle, which writes it back there; a reset clears it everywhere;
- * read-only draws the widths with no handle. The dashboard is rendered as
- * markup and read; the table's and the tab's half is the screen's own source,
- * which reads and writes the same store.
+ * A column's width is one width for the format (D-558): the table, its saved
+ * tab and a dashboard's table draw and write the same stored width. The
+ * dashboard is rendered as markup; the table's half is read from its source.
  */
 
 import { readFileSync } from 'node:fs'

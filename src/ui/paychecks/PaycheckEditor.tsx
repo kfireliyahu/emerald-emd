@@ -33,30 +33,13 @@ import { ReconciliationSaid } from '@/ui/paychecks/ReconciliationStrip.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Adding a paycheck by hand is easy** (D-630). The maintainer,
- * 2026-11-26: *"adding paychecks by hand is still the old ui? could it be maybe
- * easier?"* — so it takes the shape of Wealth's fund reading (D-629): **the few
- * fields a person must type first** (the salary month, the employer, gross and
- * net), whether the slip adds up **said in words as they are typed**, the slip's
- * lines **added only if wanted**, a line at a time, and the rest (the day it was
- * paid, a bonus, a note) folded under one verb that grows in place.
- *
- * Typed by hand it is a `PanelForm` beside Paychecks (`PaycheckForm`, D-617):
- * the page stays behind it, Enter saves, Esc or Cancel leaves, and it closes on
- * the screen it opened from. **Confirming a read slip is the same form**
- * (`PaycheckEditor`, U7's reading flow): the same fields on a page of their own
- * with one way back, whose grids widen with the page.
- *
- * **Text lives here, numbers live in the draft.** Every amount field keeps what
- * was typed as a string and hands the parsed `Money` to the draft, the way the
- * rule editor keeps its bound text. That is what lets `₪1,234.56` pasted
- * straight off a slip work, and it is read by `parseAmountText` — the same
- * reader the importer uses on statement cells, rather than a second one that
- * could disagree about a trailing minus.
- *
- * Everything the form decides, it asks the domain: `draftProblems` for what
- * cannot be saved, `draftDelta` for the sentence. The form has no opinion of
- * its own about a payslip.
+ * A paycheck by hand (D-630): the few fields a person must type first, whether
+ * the slip adds up said in words as they are typed, lines added only if wanted.
+ * By hand it is a `PanelForm` beside Paychecks (`PaycheckForm`, D-617); a read
+ * slip is confirmed in the same form on a page of its own (`PaycheckEditor`).
+ * Amount fields keep the typed string and parse it with `parseAmountText`, the
+ * importer's reader, so `₪1,234.56` pasted off a slip works and a trailing minus
+ * means one thing everywhere.
  */
 interface PaycheckFormProps {
   readonly initial: PaycheckDraft
@@ -95,11 +78,7 @@ export function PaycheckEditor({
   leaveLabel,
   ...props
 }: PaycheckFormProps & {
-  /**
-   * Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a
-   * constant when onboarding gained the same flow (D-166). "Back to the list"
-   * is a lie in a wizard step that has no list behind it.
-   */
+  /** Handed to `FlowFrame`, whose prop says why it is named. */
   readonly leaveLabel?: string | undefined
 }) {
   const t = useT()

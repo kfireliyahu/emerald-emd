@@ -14,23 +14,12 @@ import { useT } from '@/i18n/current.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * "Always categorize this as that?" — **the one place a rule is made from a row**
- * (D-373): from the suggestion a correction leaves on the line under the
- * sentence, and from the row menu or the detail panel when somebody asks for
- * one. By merchant's tick writes the same rule without asking.
- *
- * **A form in the side panel** (D-617, D-618): a rule has several
- * fields, so it opens beside the rows, never above them where it pushed the row
- * that prompted it down. The panel's Close is the way out; nothing is written
- * until Make the rule.
- *
- * **One kind of match: the field is contained in the merchant.** The full name
- * by default; shortened to the part that stays the same when the rest does not.
- * The category is a picker, so a rule asked for on a row with none can still be
- * made here, and `+ New…` makes one in place (D-372).
- *
- * **The rows already here are filed too, by default**, whenever there are any:
- * the count is the plan the write makes, and it moves as the field is typed in.
+ * "Always categorize this as that?" — the one place a rule is made from a row
+ * (D-373): a correction's suggestion, the row menu or the detail panel; By
+ * merchant's tick writes the same rule unasked. A side-panel form (D-617) that
+ * writes nothing until Make the rule. The match is the field contained in the
+ * merchant; the picker makes a category in place (D-372); the rows already here
+ * are filed too by default.
  */
 export function LearningOffer({
   offer,

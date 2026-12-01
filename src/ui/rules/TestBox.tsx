@@ -16,16 +16,10 @@ import { CURRENCY_CHOICES, accountLabel } from '@/ui/rules/ruleText.ts'
 import { Why } from '@/ui/rules/Why.tsx'
 
 /**
- * Type a merchant and an amount; see which rule fires, and what it shadowed.
- *
- * This is the tool F03 calls the reason the whole system is trustworthy, and it
- * earns that by calling `explain` — the same comparator and the same predicate
- * `firstMatch` uses on an import. There is no second matching implementation
- * here to drift out of agreement with the first one, which is why the box
- * cannot lie about what an import will do.
- *
- * It reads the rule set and writes nothing. `hitCount` moves on a real import
- * or a re-apply, never on a question.
+ * Type a merchant and an amount; see which rule fires, and what it shadowed. It
+ * calls `explain` — the comparator and predicate `firstMatch` uses on an import
+ * — so there is no second matcher to drift. It writes nothing: `hitCount` moves
+ * on a real import or a re-apply, never on a question.
  */
 export function TestBox({
   rules,

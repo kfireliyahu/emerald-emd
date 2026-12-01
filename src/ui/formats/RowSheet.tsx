@@ -42,7 +42,6 @@ import { useT, type Translate } from '@/i18n/current.ts'
 import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
-/** One stored entry, with what its identities and aggregates say. */
 interface JudgedRow {
   readonly row: StoredRow
   readonly verdicts: readonly RowVerdict[]
@@ -56,7 +55,6 @@ export interface Order {
   readonly descending: boolean
 }
 
-/** The cell a refused batch is about, by foot row. */
 export interface FootRefusal {
   readonly row: number
   readonly column: string | undefined
@@ -68,31 +66,16 @@ interface Foot {
   /** Every cell the last write refused, each with its sentence (D-545). */
   readonly refused: readonly (FootRefusal & { readonly reason: string })[]
   readonly onChange: (row: number, key: string, text: string) => void
-  /** Focus left a row, or Enter was pressed in it. */
   readonly onLeave: (row: number) => void
   readonly onPaste: (row: number, column: number, text: string) => void
 }
 
 /**
- * **A format's entries as a sheet**.
- *
- * Every declared column across, each as wide as somebody dragged it (kept in
- * the document, D-289) or as its type suggests; the entries a click opens in
- * the editor; and **empty rows at the foot to type straight into**, which is
- * what makes it a sheet rather than a report. A foot row is written when focus
- * leaves it, through the same batch a paste and `record_format_rows` go
- * through — so it is typed and checked like any write, and a refusal stays in
- * the cells it is about.
- *
- * Every foot cell is a text field, with its choices under it where the column
- * has some — a link's names narrowed as they are typed, an enum's values and
- * yes/no as a menu (`ChoiceField`). One kind of cell is what lets a
- * pasted block land on any of them.
- *
- * Keyboard movement over the stored entries is `useRowCursor`; a foot cell
- * keeps its own keys, Enter writing the row and moving down as a spreadsheet's
- * does. `accent` marks the resize handle under a pointer and colours no figure
- * (D-125).
+ * A format's entries as a sheet, with empty rows at the foot to type into. A
+ * foot row is written when focus leaves it, through the same batch a paste and
+ * `record_format_rows` use, so it is checked like any write. Every foot cell is
+ * a text field, even an enum's (`ChoiceField`), so a pasted block can land on
+ * any of them. `accent` marks the resize handle and colours no figure (D-125).
  */
 export function RowSheet({
   declaration,
@@ -118,7 +101,6 @@ export function RowSheet({
 }: {
   declaration: FormatDeclaration
   rows: readonly JudgedRow[]
-  /** The number the first foot row carries — the entries shown, plus one. */
   first: number
   labels: ReadonlyMap<string, string>
   links: ReadonlyMap<string, readonly LinkChoice[]>
@@ -140,9 +122,7 @@ export function RowSheet({
   onDelete: ((row: StoredRow) => DeleteRefusal | undefined) | undefined
   /** The row's Delete, named: `Delete Book Nook`. */
   deleteLabel?: ((row: StoredRow) => string) | undefined
-  /** Open a column's name, type and checks beside the sheet. */
   onShape: ((column: string) => void) | undefined
-  /** The `+` after the last column: a new one, asked the same questions. */
   onAddColumn: (() => void) | undefined
   /**
    * A column dragged by its grip, or moved with the arrows while the grip has
@@ -150,12 +130,10 @@ export function RowSheet({
    * the order is not this sheet's to change.
    */
   onMove?: ((column: string, before: string | undefined) => void) | undefined
-  /** Open a worked-out column's expression beside the sheet (D-334). */
   onShapeDerived?: ((name: string) => void) | undefined
   /**
-   * The one header the panel underneath is open on, and no other (M29 F4,
-   * D-345) — a column not on the sheet yet gets a header of its own, after
-   * the worked-out ones, where it will land.
+   * The header the panel underneath is open on — a column not on the sheet
+   * yet gets a header of its own, after the worked-out ones, where it will land.
    */
   marked?: SheetMark | undefined
   /**
@@ -164,11 +142,7 @@ export function RowSheet({
    * name, which is right wherever a name changes only on a save.
    */
   columnKeys?: ReadonlyMap<string, string> | undefined
-  /**
-   * **A column's values, from its header**: which columns the filter
-   * holds, so their funnel stays in sight, and the menu one opens — drawn
-   * under the header, and closed by `close`.
-   */
+  /** Which columns the filter holds, so their funnel stays in sight, and the open values menu. */
   columnMenu?:
     | {
         readonly held: ReadonlySet<string>
@@ -176,8 +150,6 @@ export function RowSheet({
       }
     | undefined
 }) {
-  // **A refused cell is outlined and named under it** (D-545): every
-  // cell at once, its sentence in a line beneath the row, in its own column.
   const t = useT()
   const saidId = useId()
   const why = (row: number, column: string): string | undefined =>
@@ -192,8 +164,7 @@ export function RowSheet({
       if (row !== undefined) onOpen?.(row)
     },
     keys: {
-      // **Delete deletes the cursor's row** (D-625), as its own
-      // Delete does — a refusal opens there, at the row.
+      // A refusal opens at the row, as its own Delete's does (D-625).
       ...(onDelete === undefined
         ? {}
         : {
@@ -217,37 +188,30 @@ export function RowSheet({
   // write per drag rather than one per pixel, each of which would dirty the
   // document and bump every reader's revision.
   const [dragging, setDragging] = useState<{ column: string; width: number } | undefined>()
-  // **A blank row's link makes what is missing in place** (D-550):
-  // the form the target asks for, in a row of its own under the cell's.
+  // A blank row's link makes what is missing in a row under the cell (D-550).
   const maker = useContext(LinkMakerContext)
   const [making, setMaking] = useState<(Making & { readonly row: number; readonly across: number; readonly column: string }) | undefined>()
-  // The one column whose menu is open, from its header.
   const [menuOf, setMenuOf] = useState<string | undefined>()
   const widthOf = (column: ColumnDeclaration): number => widthNamed(column.name, defaultWidth(column))
-  // **A worked-out column sizes like any other** (D-346), kept by its
-  // name beside the stored ones — a derived name never repeats a column's.
+  // Kept by name beside the stored widths: a derived name never repeats a column's.
   const widthNamed = (name: string, fallback: number): number =>
     dragging?.column === name ? dragging.width : (widths.get(name) ?? fallback)
 
   const columns = declaration.columns
-  // **M39's motion** (src/ui/motion/, D-421, D-423): rows and cells carry a key
-  // to be FLIPped by, and a verdict that changed is marked once. On everywhere
-  // since U2; under reduced motion the keys are drawn and nothing moves.
+  // Rows and cells carry a key to be FLIPped by (src/ui/motion/); under reduced
+  // motion the keys are drawn and nothing moves.
   const keys = motionKeys(rows, declaration)
   const keyOf = (row: StoredRow): string => keys.get(row.id) ?? row.id
   const verdictChanges = useChanges(rows.map(({ row, verdicts }) => [keyOf(row), worstOf(verdicts)?.verdict.kind ?? ''] as const))
   const col = (key: string): Record<string, string> => ({ 'data-motion-col': key })
-  // **A keystroke changes no motion key**: a column being typed is
-  // its draft's key, not its name, so the sheet's motion measures and plays
-  // nothing until a column actually arrives, moves or goes.
+  // A column being typed is keyed by its draft, not its name, so a keystroke
+  // plays no motion.
   const colKey = (kind: 'c' | 'd', name: string): string => {
     const key = columnKeys?.get(name)
     return key === undefined ? `${kind}:${name}` : `k:${key}`
   }
   const newKey = marked?.kind === 'NEW' && marked.key !== undefined ? `k:${marked.key}` : 'new'
-  // The column under a drag, and where it would land, drawn as a bar on the
-  // leading edge of the column it would go before — or the trailing edge of
-  // the last one. Written once, on the drop, like a width.
+  // Written once, on the drop, like a width.
   const [moving, setMoving] = useState<{ column: string; before: string | undefined } | undefined>()
   const after = (name: string): string | undefined =>
     columns[columns.findIndex((each) => each.name === name) + 1]?.name
@@ -284,8 +248,7 @@ export function RowSheet({
         as="table"
         className="border-collapse text-start"
         style={{ tableLayout: 'fixed', width: total }}
-        // A column moved, added or worked out: the cells glide sideways. Never a
-        // width - a drag is a hand on the edge and follows it already.
+        // Never a width: a drag follows the hand already.
         flipKey={[
           ...columns.map((each) => colKey('c', each.name)),
           ...derived.map((each) => colKey('d', each.name)),
@@ -359,11 +322,6 @@ export function RowSheet({
                     />
                   )}
                 <span className="flex items-center">
-                {/* **A column moves by its grip** (D-332): dragged
-                    with a pointer, or focused and moved with the arrows, as a
-                    width is. Shown under a pointer or a focus, like Edit —
-                    and **taking no width until then**, so a narrow
-                    column gives its name the room. */}
                 {onMove !== undefined && (
                   <span className={`${UNTIL_HOVER} group-hover/head:-ms-2 focus-within:-ms-2`}>
                     <span
@@ -425,11 +383,10 @@ export function RowSheet({
                     })
                   }
                 >
-                  {/* A person reads the column's words — `undone by`, never `undone_by` (M54 F2). */}
+                  {/* A person reads the column's words — `undone by`, never `undone_by`. */}
                   <Bidi className="min-w-0 truncate">
                     {entryLabel(column)}
                     {column.unit === undefined ? '' : ` (${column.unit})`}
-                    {/* A link that fills itself says how (D-350). */}
                     {column.foundBy === undefined ? null : (
                       <span className="text-ink-tertiary">
                         {' · '}
@@ -441,9 +398,6 @@ export function RowSheet({
                     <span className="shrink-0 ps-1">{order.descending ? '↓' : '↑'}</span>
                   ) : null}
                 </button>
-                {/* **A column's values are a click away from its name** (M37
-                    U4): counted, ticked and sorted by. In sight while the
-                    filter holds the column, and under a pointer otherwise. */}
                 {columnMenu !== undefined && (
                   <span
                     className={
@@ -459,9 +413,6 @@ export function RowSheet({
                     </IconAction>
                   </span>
                 )}
-                {/* **The header is where a column is changed** (M26 U3): its
-                    name, its type, its checks. Shown under a pointer or a
-                    focus, so a sheet at rest reads as entries. */}
                 {onShape !== undefined && (
                   <span className={`${UNTIL_HOVER} group-hover/head:ms-1 focus-within:ms-1`}>
                     <IconAction label={t('formats.sheet.edit', { name: entryLabel(column) })} onClick={() => onShape(column.name)}>
@@ -486,12 +437,7 @@ export function RowSheet({
                 )}
               </th>
             ))}
-            {/* **A worked-out column is read, never typed** (M29 U3b, D-334):
-                its header says what it works out under a pointer, and opens
-                that expression beside the sheet. **Sorted like a typed one**
-                (M49 U1, D-471), by the SQL its view is — a computed date is a
-                list's order. **Greyer than a typed one, and resized like one**
-                (M29 F5, D-346): nobody could tell it computed, nor widen it. */}
+            {/* A worked-out column is read, never typed; it sorts by the SQL its view is (D-471). */}
             {derived.map((each) => (
               <th
                 key={`derived-${each.name}`}
@@ -547,9 +493,8 @@ export function RowSheet({
                 </span>
               </th>
             )}
-            {/* **An aggregate is not sortable and is not offered as though it
-                were.** It is folded on read, so ordering by one would mean
-                folding every row in the table and sorting in memory. */}
+            {/* Not sortable: an aggregate is folded on read, so ordering by one
+                would fold every row in the table and sort in memory. */}
             {declaration.aggregates.map((each) => (
               <th
                 key={each.name}
@@ -581,8 +526,7 @@ export function RowSheet({
         </thead>
         <Flip
           as="tbody"
-          // Rows added or removed grow or shrink into place, and the rows below
-          // slide. A new sort is the list replaced, and snaps.
+          // A new sort is the list replaced, and snaps.
           flipKey={`${rows.map(({ row }) => keyOf(row)).join('\n')}|${String(foot?.drafts.length ?? 0)}`}
           resetKey={JSON.stringify(order ?? null)}
         >
@@ -611,10 +555,8 @@ export function RowSheet({
                   {...col(`${keyOf(row)}|${colKey('c', column.name)}`)}
                   className={`overflow-hidden border-e border-hairline px-3 py-1.5 align-top whitespace-nowrap ${numeric(column.type) ? 'text-end tabular-nums' : ''}`}
                 >
-                  {/* Written by somebody else — typed here, read off a
-                      receipt, or sent by a model — and half of them Hebrew. The
-                      ellipsis is on the isolated span, so a Hebrew cell keeps
-                      its start (M28 F21). */}
+                  {/* Often Hebrew: the ellipsis is on the isolated span, so a
+                      Hebrew cell keeps its start. */}
                   {column.type === 'elsewhere' && typeof row.cells[column.name] === 'string' ? (
                     <ElsewhereLink value={String(row.cells[column.name])} />
                   ) : column.type === 'file' && typeof row.cells[column.name] === 'string' ? (
@@ -656,7 +598,7 @@ export function RowSheet({
                 >
                   {each.value.kind === 'VALUE' ? (
                     <span title={t(countKey('formats.sheet.over', each.value.rows), { count: each.value.rows })}>
-                      {/* A total of money is an amount, never its minor units (M29 F7). */}
+                      {/* A total of money is an amount, never its minor units. */}
                       {each.value.currency !== undefined
                         ? moneyText(each.value.value, each.value.currency)
                         : `${trim(each.value.value)}${each.value.unit === undefined ? '' : ` ${each.value.unit}`}`}
@@ -674,8 +616,6 @@ export function RowSheet({
                 </td>
               )}
               <td {...col(`${keyOf(row)}|act`)} className="px-1 align-top text-end whitespace-nowrap">
-                {/* **Every row has a door to its page** (M26 U6, D-294): the
-                    sheet stays the default view, and this is the readable one. */}
                 {onOpen !== undefined && (
                   <IconAction
                     label={t('formats.sheet.open')}
@@ -690,8 +630,7 @@ export function RowSheet({
                   </IconAction>
                 )}
                 {onDelete !== undefined && (
-                  // **At once, with its Undo in the screen's line** (M64 U13, D-625);
-                  // a refusal opens here, at the row, never at the foot of the screen.
+                  // A refusal opens here, at the row, never at the foot of the screen (D-625).
                   <span data-delete-row={row.id} className="inline-flex">
                     <DeleteAtOnce reveal label={deleteLabel?.(row) ?? 'Delete'} onDelete={() => onDelete(row)} />
                   </span>
@@ -772,8 +711,7 @@ export function RowSheet({
               />
             </tr>
             {columns.some((column) => why(at, column.name) !== undefined) && (
-              // **Why, under the cell it is about** (M55 U5, D-545): each
-              // refused cell's sentence in its own column, all of them at once.
+              // Each refused cell's sentence in its own column, all at once (D-545).
               <tr data-motion-key={`foot-${String(at)}-why`} className="border-b border-hairline">
                 <td className="border-e border-hairline" />
                 {columns.map((column, across) => {
@@ -801,8 +739,7 @@ export function RowSheet({
               </tr>
             )}
             {making !== undefined && making.row === at && maker !== undefined && (
-              // **The form under the cell** (M55 U6, D-550), from its column on:
-              // Add makes the row and links it; Esc leaves the cell as typed.
+              // Add makes the row and links it; Esc leaves the cell as typed (D-550).
               <tr data-motion-key={`foot-${String(at)}-new`} className="border-b border-hairline" onKeyDown={(event) => event.stopPropagation()}>
                 <td colSpan={1 + making.across} />
                 <td
@@ -869,14 +806,14 @@ function FootCell({
   onMove,
   onPaste,
 }: {
-  /** M39's key to be FLIPped by (src/ui/motion/). */
+  /** The key to be FLIPped by (src/ui/motion/). */
   motion: Record<string, string>
   column: ColumnDeclaration
   draft: RowDraft
   row: number
   across: number
   choices: readonly Choice[] | undefined
-  /** A link's *+ New "M9"* (M55 U6). */
+  /** A link's *+ New "<name>"*. */
   make?: { readonly one: string; readonly onMake: (name: string) => void } | undefined
   wrong: boolean
   /** The id of the sentence under the cell saying why it was refused. */
@@ -888,19 +825,16 @@ function FootCell({
 }) {
   const t = useT()
   const companion = companionKeyOf(column)
-  // A date, a month or a time opens its picker on a click (M29 F2).
   const kind = pickerOf(column.type)
   const picker = useRef<PickerHandle>(null)
-  // A percent or a time shows what it will be kept as while it is typed, and
-  // becomes that when the cell is left (M29 F3, D-344).
+  // Shows what it will be kept as while typed, and becomes that on leaving (D-344).
   const typed = useTyped(column.type, draft[column.name] ?? '')
-  // **An empty foot row prints no currency** (M64 F10, D-627): the code carried
-  // from the row above shows once a figure is typed, or while the cell has focus.
+  // An empty foot row prints no currency until a figure is typed or it has focus (D-627).
   const quiet = (draft[column.name] ?? '').trim() === '' ? 'opacity-0 group-focus-within/foot:opacity-100 focus:opacity-100' : ''
   const look = `w-full min-w-0 bg-transparent px-3 py-1.5 outline-none focus:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${numeric(column.type) ? 'text-end tabular-nums' : ''} ${wrong ? 'text-negative' : ''}`
   const shared = {
     'data-foot': `${String(row)}:${String(across)}`,
-    // The demo tour's anchor (M33 U2): the first foot row's cells only.
+    // The demo tour's anchor: the first foot row's cells only.
     'data-tour': row === 0 ? `foot-${column.name}` : undefined,
     'aria-label': column.name,
     'aria-invalid': wrong,
@@ -925,9 +859,7 @@ function FootCell({
     >
       <div className="group/foot flex">
         {isListType(column.type) ? (
-          /* **A list is chips, each found the way a link is** (M27 U2,
-             D-300), or picked from what is left of the list (M34 U5, D-398).
-             A pasted name lands as one member. */
+          /* A pasted name lands as one member. */
           <MembersField
             compact
             value={draft[column.name] ?? ''}
@@ -965,8 +897,7 @@ function FootCell({
             <TypedHint completion={typed.completion} />
           </span>
         ) : (
-          /* **A link is typed and narrowed; an enum and yes/no are a menu**
-             (M26 U3) — and either is still a field, so a paste lands on it. */
+          /* Still a field, so a paste lands on it. */
           <ChoiceField
             {...shared}
             className={look}
@@ -1000,8 +931,7 @@ function FootCell({
           />
         )}
         {companion !== undefined && column.type === 'money' && (
-          /* **A currency is searched and picked** (M29 F3, D-344) — its code,
-             its sign and its name — and still typed when the list has not got it. */
+          /* Still typed when the list has not got it (D-344). */
           <CurrencyField
             className={`w-12 shrink-0 bg-transparent px-1 py-1.5 font-mono text-caption text-ink-secondary outline-none focus:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${quiet}`}
             value={draft[companion] ?? ''}
@@ -1037,15 +967,14 @@ const AGGREGATE = 120
 /** A worked-out column's width: a figure, like a total's, with room for a currency. */
 const DERIVED = 128
 /**
- * A worked-out column's ground: `surface`, a step greyer than a typed cell's,
- * so it reads as computed at a glance (M29 F5, D-346). Not `accent` — nothing
- * in it can be typed — and not `positive`, which reports a verdict.
+ * A step greyer than a typed cell, so it reads as computed (D-346). Not
+ * `accent` — nothing in it can be typed — and not `positive`, which reports a verdict.
  */
 const DERIVED_LOOK = 'bg-surface'
 const HOLDS = 104
 const ACTIONS = 72
 const PLUS = 40
-/** A column being added, before it is on the sheet (M29 F4, D-345). */
+/** A column being added, before it is on the sheet. */
 const ADDING = 160
 /**
  * The header the panel underneath is open on: lifted onto the surface and
@@ -1053,10 +982,9 @@ const ADDING = 160
  */
 const MARKED = 'bg-surface shadow-[inset_0_-2px_0_var(--color-ink)]'
 /**
- * **A header's hidden controls take no width until they show** (M29 F6): the
- * move grip and Edit kept their space while invisible, so a time column at
- * 80px truncated its name to one letter. At rest a control is zero wide and
- * clipped — still focusable, and a focus or a pointer on the header opens it.
+ * A header's hidden controls take no width until they show, or a narrow column
+ * truncates its name to a letter. Zero wide and clipped, not `hidden`, so they
+ * stay focusable.
  */
 const UNTIL_HOVER =
   'w-0 shrink-0 overflow-hidden opacity-0 transition-opacity duration-[var(--duration-micro)] group-hover/head:w-auto group-hover/head:overflow-visible group-hover/head:opacity-100 focus-within:w-auto focus-within:overflow-visible focus-within:opacity-100'
@@ -1066,7 +994,6 @@ function headed(name: string, note: string): string {
   return note === '' ? name : `${name} — ${noteWords(note)}`
 }
 
-/** What a foot cell offers as a list: an enum's values, yes/no, a link's names. */
 function choicesFor(
   column: ColumnDeclaration,
   links: ReadonlyMap<string, readonly LinkChoice[]>,
@@ -1087,10 +1014,6 @@ function labelIn(choices: readonly Choice[], value: string): string {
   return choices.find((each) => each.value === value)?.label ?? value
 }
 
-/**
- * One row's answer, at its worst — the same rule `tally` counts by (D-222). A
- * row with a failed identity is a failed row whatever else holds.
- */
 /** A claim's verdict, as a row's title names it. */
 const VERDICT_WORD = {
   FAILED: 'formats.sheet.failed',
@@ -1102,7 +1025,7 @@ function RowProof({ verdicts, marked }: { verdicts: readonly RowVerdict[]; marke
   const worst = worstOf(verdicts)
   const kind = worst?.verdict.kind
   const tone: MarkTone = kind === 'FAILED' ? 'negative' : kind === 'PROVED' ? 'positive' : 'neutral'
-  // M39: a verdict that changed is marked once (src/ui/motion/useMark.ts).
+  // A verdict that changed is marked once (src/ui/motion/useMark.ts).
   const mark = useMark<HTMLSpanElement>(marked, tone)
   const t = useT()
   if (worst === undefined) return <span className="text-ink-tertiary">—</span>
@@ -1142,11 +1065,9 @@ function worstOf(verdicts: readonly RowVerdict[]): RowVerdict | undefined {
 }
 
 /**
- * What a row is called, for motion (M39): its name and which of that name it
- * is, the way `useChanges` keys a roadmap - **never its id**, which a text
- * document renews when the row changes (D-247), so an edit from a conversation
- * would read as one row leaving and another arriving. A format with nothing to
- * call a row by keys it by id.
+ * A row's motion key: its name and which of that name it is — never its id,
+ * which a text document renews when the row changes (D-247), so an edit would
+ * read as one row leaving and another arriving.
  */
 function motionKeys(rows: readonly JudgedRow[], declaration: FormatDeclaration): ReadonlyMap<string, string> {
   const naming = labelColumn(declaration)
@@ -1175,12 +1096,10 @@ function cellFor(
 ): string {
   const value = readValue(column, row)
   if (column.type === 'link' && typeof value === 'string') return labels.get(value) ?? value
-  // Several rows, each by its name (M27 U2, D-300).
   if (isList(value)) return value.map((id) => labels.get(id) ?? id).join(', ')
   return cellText(value, t)
 }
 
-/** The numeric types, which line up on the right. */
 function numeric(type: ColumnDeclaration['type']): boolean {
   return (
     type === 'integer' ||

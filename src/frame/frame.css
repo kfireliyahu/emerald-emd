@@ -1,13 +1,10 @@
 /*
- * **The frame's type, inside a CSP that drops fonts** (M41 U2). A host's default
- * policy for an MCP App has no `font-src`, so it falls back to `default-src
- * 'none'`: IBM Plex is refused whether it is named by URL or inlined as a
- * `data:` URI, and `_meta.ui.csp` declares domains, never `data:`. So the frame
- * names the closest system faces rather than leaving the browser's default —
- * a neo-grotesque of the same build as Plex Sans on each system (Segoe UI on
- * Windows, San Francisco on a Mac), whose Hebrew comes from the same system
- * fallback, and the system's own monospace for Plex Mono. Unlayered, so it wins
- * over the theme's `@theme` values without touching them in the app.
+ * **The frame's type, inside a CSP that drops fonts.** A host's default policy
+ * for an MCP App has no `font-src`, so it falls back to `default-src 'none'`:
+ * IBM Plex is refused by URL or as a `data:` URI, and `_meta.ui.csp` declares
+ * domains, never `data:`. So the frame names the closest system faces, whose
+ * Hebrew comes from the same system fallback. Unlayered, so it wins over the
+ * theme's `@theme` values without touching them in the app.
  */
 :root {
   --font-sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -15,7 +12,7 @@
 }
 
 /*
- * **The page is the conversation's, in every host** (M41 F4). The frame paints
+ * **The page is the conversation's, in every host.** The frame paints
  * no page of its own: the host's surface is what it sits on, whether or not
  * the host names it — a named `--color-background-primary` is not the chat's
  * surface either (VS Code names its editor's). Emerald's surfaces stay where
@@ -28,16 +25,12 @@ body {
 }
 
 /*
- * **And the browser lays no backdrop of its own.** A frame whose root's colour
- * scheme differs from its iframe element's is painted on an opaque `Canvas` —
- * near-black in a dark theme, a panel of its own. The root takes the theme the
- * host named (`tokens.css`), which matches a host that schemes its frame by its
- * theme, as the MCP Apps SDK expects. **VS Code's webview schemes nothing**:
- * the iframe it writes this page into has no `color-scheme`, so a dark root
- * there is the panel. It marks the page it writes (`data-vscode-theme-kind` on
- * `body`, before any script runs), so there the root declares none either and
- * the content takes the theme on `body` — where the text, the native controls
- * and any `light-dark()` in the host's variables resolve.
+ * **And the browser lays no backdrop of its own.** A root whose colour scheme
+ * differs from its iframe element's is painted on an opaque `Canvas`. The root
+ * takes the host's theme (`tokens.css`), but VS Code's webview schemes
+ * nothing, so a dark root there is a panel: on its marked page
+ * (`data-vscode-theme-kind` on `body`) the theme goes on `body` instead, where
+ * the text, native controls and the host's `light-dark()` variables resolve.
  */
 html:root:has(> body[data-vscode-theme-kind]) {
   color-scheme: normal;

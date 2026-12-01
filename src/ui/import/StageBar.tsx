@@ -26,13 +26,9 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
  * The end of the mapper: the file, read with the mapping on screen, handed back
- * as a sheet — **no transaction written**. The one thing Read it does
- * write is the reader, which the mapper keeps on the way out, so the
- * same columns next month are read without this screen.
- *
- * It staged the parse for the review screen until M28 U5 took that screen away.
- * Now the sheet goes where every other statement goes: judged, ticked when it
- * adds up, written with Write — and if it does not add up, shown the gap. The
+ * as a sheet — no transaction written. Read it writes only the reader, so the
+ * same columns next month skip this screen. The sheet then goes where every
+ * statement goes: judged, ticked when it adds up, written with Write. The
  * account is a request until then, because resolving one can create it.
  */
 export function StageBar({
@@ -84,16 +80,10 @@ export function StageBar({
   const [choice, setChoice] = useState<string | undefined>()
 
   /**
-   * **Which account, offered rather than assumed**. The bar used to
-   * say *"<file name> is a [bank account]"* and nothing else, so a second export
-   * of a bank the document already keeps could only become a second bank. Now
-   * the accounts are offered first, and the default is the evidence: the account
-   * that already holds rows of this file, else the one the import would find.
-   *
-   * **And the accounts the batch is about to make**: a file earlier
-   * in the batch that will make *Everyday Bank* on Write makes it a choice here, and
-   * rows this file shares with it are found there, so a second export of one
-   * bank lands on the first in the same pass rather than the next one.
+   * Which account, offered rather than assumed: the default is the evidence —
+   * the account that already holds rows of this file, else the one the import
+   * would find. Accounts a file earlier in the batch will make on Write are
+   * choices too, so a second export of one bank lands on the first in one pass.
    */
   const where = useMemo(() => {
     if (db === undefined) return undefined

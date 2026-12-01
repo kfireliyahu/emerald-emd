@@ -1,28 +1,10 @@
 /**
- * **A view drawn in the conversation updates in place** (D-442).
- *
- * Emerald's own window redraws when its document changes on disk (D-127);
- * this is the frame's half of the same. Two ways to hear of a change, and the
- * frame finds out which its host gives it rather than assuming:
- *
- * - **push** — the frame sends `resources/subscribe` with the document's URI
- *   through the host, and asks for the document again only on
- *   `notifications/resources/updated`. MCP Apps (2026-01-26) lets a host
- *   forward any request that is not `ui/` and says nothing of forwarding a
- *   notification back, so a host that takes the subscription is believed until
- *   it is caught not passing the word on: a check when the frame comes back
- *   into view that finds a change no notification announced moves it to
- *   **check**, and says so.
- * - **check** — where the host refuses the subscription, one `frame_copy` call
- *   with the stamp the copy was read under, which answers with the stamp alone
- *   when nothing moved: on coming back into view or into focus, and every
- *   `CHECK_EVERY_MS` while in view. Never while hidden, never a tight poll.
- * - **off** — a host that passes on neither (the stand-in replaying one
- *   call): the copy stays as it was when shown, and the frame says that.
- *
- * Whichever it chose is said once in the host's log (`notifications/message`).
- * Nothing here touches the DOM or a timer it was not handed, so a test plays
- * the host and the clock.
+ * **A view drawn in the conversation updates in place** (D-442), finding out
+ * which way its host allows. **push**: `resources/subscribe` through the host,
+ * believed until a check on coming back into view finds an unannounced change,
+ * since the spec (2026-01-26) says nothing of forwarding the notification.
+ * **check**: `frame_copy` with the copy's stamp on view, focus and every
+ * `CHECK_EVERY_MS` in view, never hidden. **off**: the copy stays, said so.
  */
 
 import { COPY_META, COPY_TOOL, NOT_THIS_VIEW, type CopyPayload } from './contract.ts'
@@ -63,10 +45,7 @@ type FirstCopy =
 
 type CallResult = { isError?: boolean; content?: { text?: unknown }[]; structuredContent?: unknown; _meta?: Record<string, unknown> }
 
-/**
- * `frame_copy`'s answer: in `structuredContent` since M41 F3, which a host
- * passes on where it may drop `_meta`, and under `_meta` before that.
- */
+/** `frame_copy`'s answer: in `structuredContent`, which a host passes on where it may drop `_meta`, else under `_meta`. */
 function copyOf(result: CallResult): Partial<CopyPayload> | undefined {
   const structured = result.structuredContent as Partial<CopyPayload> | undefined
   if (typeof structured === 'object' && structured !== null && typeof structured.stamp === 'string') return structured

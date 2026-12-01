@@ -1,19 +1,13 @@
 /**
- * **What is moving, and when it has stopped**.
+ * What is moving, and when it has stopped. Every animation that moves layout
+ * carries `LAYOUT_MOTION` as its `id` (`Flip.tsx`, `Reveal.tsx`); a verdict's
+ * mark moves nothing and does not. A card popping in counts: `fc-pop-in` moves
+ * its box while it plays.
  *
- * Every animation that moves layout — a row growing in or shrinking out, the
- * rows below it sliding, a panel making its room, a card crossing to another
- * lane — carries `LAYOUT_MOTION` as its `id` (`Flip.tsx`, `Reveal.tsx`). A
- * verdict's mark does not: it tints a word in place and moves nothing, so
- * nothing has to wait for it. **A card popping in counts**: `fc-pop-in`
- * moves its box by a few pixels and a scale while it plays, and a box measured
- * then is not where it stays.
- *
- * **The demo's tour waits on this, never on the clock** (`src/demo/tour/`): a
- * box measured mid-move is where it was a frame ago, so the runner asks for the
- * layout to settle before it scrolls to an anchor, clicks one or outlines one —
- * by the animations' own `finished`, which is the moment and not a guess at it.
- * No DOM types beyond what it reads, so a test can hand it a stand-in.
+ * The demo's tour waits on this, never on the clock (src/demo/tour/): a box
+ * measured mid-move is where it was a frame ago, so it waits on the animations'
+ * own `finished`. No DOM types beyond what it reads, so a test can hand it a
+ * stand-in.
  */
 
 /** The `id` every layout-moving animation carries. */

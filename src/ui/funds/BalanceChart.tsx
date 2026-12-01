@@ -14,27 +14,11 @@ const PADDING = { top: 12, bottom: 14, left: 4, right: 4 } as const
 const BAR = 7
 
 /**
- * A fund's balance over time, with what was **paid in** and what was **earned**
- * drawn separately underneath — docs/packs/ledger/f13's balance-over-time chart.
- *
- * The separation is the whole point and the reason this is two rows rather than
- * one line. A balance that climbed ₪18,000 while ₪18,000 was deposited did not
- * grow; drawn as a single rising line it looks exactly like one that did, which
- * is the misreading D-066 built the entire return calculation to prevent. So the
- * line says what the fund is worth, and the bars beneath say which of the two
- * reasons it moved.
- *
- * Contributions sit above the baseline and gains below it or above it by sign —
- * a losing quarter draws downward and is never smoothed or hidden (docs/packs/ledger/f13).
- *
- * A window whose contributions are unknown draws **no bars at all**. Not zero
- * bars: nothing, with the gap named in the caption. The chart has no way to
- * split a movement it cannot account for, and drawing it as pure gain would be
- * the flattering lie.
- *
- * Drawn at the width it is shown (`useWidth`), so it grows with its
- * column and the strokes keep their weight — a `viewBox` stretched to the
- * container would give them two different weights depending on the window.
+ * A fund's balance over time, with what was paid in and what was earned drawn
+ * separately underneath: a balance that climbed ₪18,000 while ₪18,000 was
+ * deposited did not grow (D-066). A losing quarter draws downward; a window with
+ * unknown contributions draws no bars at all. Drawn at its shown width
+ * (`useWidth`), not a stretched `viewBox`, so the strokes keep one weight.
  */
 export function BalanceChart({
   snapshots,

@@ -16,23 +16,10 @@ import { listOrder, type ListLine, type ListPicture } from '@/ui/formats/listVie
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The entry keeps its format's list beside it** (D-475).
- *
- * The rows the entry's pager walks, drawn: 288px on the left of the entry,
- * its search writing the address's `?search=` (so a reload, Back, a bookmark
- * and the Table opened from here keep it), the entry marked, and the count in
- * its foot. Hidden by the button in the entry's bar (`useEntryList`), and by a
- * narrow window whatever that says.
- *
- * **↑ ↓ page whenever no field is being typed in** — the entry's fields take the keys only once
- * a value is pressed — and from the list's own search box. That works with the
- * list hidden too, so this is mounted either way and draws nothing then.
- *
- * **Since M53 U4 (D-519) it is the list view, narrow**: the same groups, ticks
- * and quick add (one line at the top), the title with due · link under it, and
- * ↑ ↓ walking the rows in the order it draws them. Hundreds of rows draw as
- * they are; past a thousand it draws flat, only what is in view, every row the
- * same height.
+ * The entry's format list beside it (D-475): the list view, narrow (D-519), its
+ * search writing `?search=`. ↑ ↓ page whenever no field is being typed in, even
+ * with the list hidden (`useEntryList`), so it stays mounted and draws nothing
+ * then. Past a thousand rows it draws flat, only what is in view.
  */
 
 /** A row's height: its title over its line. Fixed, so a long list can be drawn in part. */

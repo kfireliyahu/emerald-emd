@@ -1,12 +1,7 @@
 /**
- * **A row or a board card in a dashboard block opens its entry**.
- *
- * The dashboard is rendered as markup on a synthetic task format and read for
- * its links: a list's line, a table's row and a board's card each link to the
- * row's entry with the block's saved view's address — the rows the list beside
- * the entry holds — while a list's tick stays outside its link, and a headline
- * total and the block's title open no entry. The state the link carries, and
- * the entry's way back, are `nav.test.ts`'s.
+ * A row or a board card in a dashboard block opens its entry, with the block's
+ * saved view's address; a list's tick stays outside its link. The state the
+ * link carries is `nav.test.ts`'s.
  */
 
 import { createElement } from 'react'

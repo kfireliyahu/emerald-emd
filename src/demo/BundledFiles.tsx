@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
 
 /**
- * **The demo's file picker** (D-413): the one control the demo has
- * that the app has not. Where the app opens the system's file picker, the demo
- * lists the synthetic files bundled beside its page (`bundled.json`, written by
+ * **The demo's file picker** (D-413): in place of the system's, it lists the
+ * synthetic files bundled beside the page (`bundled.json`, written by
  * `scripts/make-demo-document.mjs`) and hands the one picked to the same
- * `onFiles` a picked file goes to — so what reads it is the app's own reading,
- * unchanged. A visitor has no file of theirs here, and the demo asks for none.
- *
- * Reached only through `useFilePicker` behind `isDemo()`; nothing in the app's
- * own build renders it.
+ * `onFiles`, so the app's own reading reads it. Reached only through
+ * `useFilePicker` behind `isDemo()`.
  */
 export function BundledFiles({
   onFiles,

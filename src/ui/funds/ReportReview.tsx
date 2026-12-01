@@ -16,32 +16,11 @@ import { ReviewFrame } from '@/ui/documents/ReviewFrame.tsx'
 
 /**
  * What a person is shown before a read fund report becomes a reading — the
- * payslip confirm surface's argument (D-140), for the document F17 says has the
- * weakest verifier of the three.
- *
- * **The layout is the same claim and the strip says a different thing.** A slip
- * proves itself twice over on every slip ever printed, so its strip either
- * vouches for three figures or does not. A report has three possible equations
- * and often prints none of their terms, so the strip has a third state —
- * **nothing here was checked** — and it is drawn as plainly as the other two. That is not a
- * hedge: an unchecked reading that looked like a checked one is precisely the
- * failure D-138 was written about, and the difference between a fee misread by a
- * digit and a fee read correctly compounds for thirty years.
- *
- * **One accept, with the doubts above it** (D-092), and accepting **fills the
- * form** rather than saving anything. The reading lands in the same
- * `SnapshotEditor` a typed one lands in, with the same validation and the same
- * save button, so "nothing is written without a human action" is kept by there
- * being no other way through.
- *
- * **And every figure on it is a field** (D-205). This is the document
- * that most needed it: a report whose proof is `unchecked` had a surface that
- * said so and gave a person nothing to do about it but read the same page
- * through the same template again. Now the fee that was not read is a blank
- * field, typing it in can turn `unchecked` into a period equation that runs,
- * and `restateReport` re-runs all three on every keystroke — so the strip
- * describes the figures the accept will use rather than the ones the template
- * produced.
+ * payslip confirm surface's shape (D-140). A report often prints no terms of its
+ * equations, so its strip has a third state, nothing here was checked, drawn as
+ * plainly as the others: an unchecked reading that looked checked is D-138's
+ * failure. Accepting fills `SnapshotEditor` rather than saving (D-092); every
+ * figure is a field (D-205), re-run by `restateReport` on each keystroke.
  */
 export function ReportReview({
   outcome,
@@ -89,13 +68,7 @@ export function ReportReview({
    */
   source?: DocumentSource | undefined
   onName: (name: string) => void
-  /**
-   * A figure typed over — the reading as it now stands, restated.
-   *
-   * The edit goes into the reading rather than beside it, for D-205's reason:
-   * an overlay would be two versions of every figure with one of them reaching
-   * the accept, which is the shape D-138's law says goes wrong.
-   */
+  /** A figure typed over — the reading as it now stands, restated (D-205). */
   onReading: (reading: FundReportReading) => void
   onUseFormat: (id: string) => void
   onAccept: () => void
@@ -106,33 +79,18 @@ export function ReportReview({
   progress?: React.ReactNode
   /**
    * Given only inside a batch: this document is not one to keep, take the next.
-   *
-   * A third verb, and it is not Discard wearing a different word. Discard drops
-   * the *reading* and keeps the text, which is how a misread report gets read
-   * again with another format; skip drops the *document* and moves on, which is
-   * what a person does with the annual summary that turned out to be a duplicate
-   * of two quarterlies. Without it the only way past a document you do not want
-   * is to leave the flow, which throws away the seven behind it.
+   * Not Discard — Discard drops the *reading* and keeps the text to read again;
+   * skip drops the *document* without leaving the flow and the ones behind it.
    */
   onSkip?: (() => void) | undefined
-  /**
-   * Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a
-   * constant when onboarding gained the same flow (D-166). "Back to the list"
-   * is a lie in a wizard step that has no list behind it.
-   */
+  /** Handed to `FlowFrame`, whose prop says why it is named. */
   leaveLabel: string
 }) {
   /**
-   * Whether accepting also **stores** the template — and a report is where this
-   * rule had to be stated rather than inherited.
-   *
-   * A payslip template is stored only while it reconciles, because a slip that
-   * does not add up was read by a map that has never once been right. A report
-   * that printed nothing to check is not that: it is a document with no
-   * arithmetic, and refusing to remember its format would mean asking a model
-   * about the same statement every quarter forever. So `failed` never stores,
-   * and `unchecked` stores on the strength of the human action that is this
-   * button — which is the milestone's standing rule, not an exception to it.
+   * Whether accepting also stores the template. A payslip's is stored only while
+   * it reconciles; a report that printed nothing to check has no arithmetic, so
+   * `failed` never stores and `unchecked` stores on the strength of this
+   * button — else a model is asked about the same report every quarter.
    */
   const remembers = storesTemplate(outcome) && review.proof !== 'failed'
   const names = remembers && outcome.stored === undefined
@@ -212,20 +170,11 @@ export function ReportReview({
 }
 
 /**
- * What the report says about the **fund**, as opposed to about the period — and
- * the one place on this surface where a person edits rather than accepts.
- *
- * F13's whole premise is that nobody knows what their management fees are, and
- * the quarterly report is the one document that states them. But no equation on
- * the page runs through a fee *rate*, and on the first real report the model
- * took the market average printed beside it and a deposit-table row for the
- * employer — D-138 exactly: **a figure nothing checks needs a person, not a
- * better prompt** (D-152).
- *
- * So these four are typed over, not merely ticked. And the correction does not
- * stay a value: `retargetToValue` finds the line that carries what was typed and
- * moves the template's anchor to it, so next quarter's report reads the right
- * line with no model and no question.
+ * What the report says about the fund, as opposed to the period — the one place
+ * here a person edits rather than accepts. No equation runs through a fee
+ * *rate*, so a figure nothing checks needs a person, not a better prompt
+ * (D-152). `retargetToValue` moves the template's anchor to the line that
+ * carries what was typed, so next quarter's report reads the right line unasked.
  */
 function AboutTheFund({
   changes,
@@ -318,10 +267,9 @@ function Proof({
     <div className="rounded-lg border border-hairline bg-surface px-4 py-3">
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <Bidi className="font-medium">{fundName}</Bidi>
-        {/* **The two dates, always drawn**. The as-of date is what
-            the reading is filed under and the period start is what D-152's
-            double-count doubt is about; a report whose date did not read used
-            to say nothing here at all. */}
+        {/* The two dates, always drawn: the as-of date is what the reading is
+            filed under, and the period start is what D-152's double-count doubt
+            is about. */}
         <label className="flex items-center gap-2 text-caption text-ink-secondary">
           as of
           <DateField
@@ -396,16 +344,10 @@ function withDate(
 }
 
 /**
- * Every figure read, with whether an equation runs through it — and each of them
- * a field.
- *
- * **The eight the reading has slots for are drawn whether or not the report
- * printed them**, which is the change that matters here. A management fee that
- * did not read was a doubt with no remedy on the same screen; it is a blank row
- * now, and typing the figure off the page can complete the period equation.
- * Charges and adjustments are drawn only where the report has them, because
- * they are *rows* the movements block produced rather than slots a report
- * either fills or does not.
+ * Every figure read, with whether an equation runs through it — each a field.
+ * The eight slots are drawn whether or not the report printed them, so a fee
+ * that did not read is a blank row to type; charges and adjustments are drawn
+ * only where present, being rows the movements block produced, not slots.
  */
 function Figures({
   reading,

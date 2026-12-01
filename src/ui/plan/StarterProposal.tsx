@@ -14,15 +14,11 @@ import { Button } from '@/ui/components/Button.tsx'
 const CHOICES: readonly StarterAnswer[] = ['NEEDS', 'WANTS', 'SAVING', 'NONE']
 
 /**
- * **The 50 / 30 / 20 starter, before anything is made** (D-580).
- *
- * *Start with 50 / 30 / 20* used to make the plan at once, and a person who
- * opened it saw buckets without knowing why Transport was a need or why Health
- * got nothing. So the button opens this: every top-level category with the
- * share it counts as, its part of the plan, what that comes to a month and why,
- * and each share changeable in place. The months what went out was read over
- * are named once, above the table. *Make plan* writes exactly this; *Cancel*
- * writes nothing. `start_plan` shows the same rows to a conversation.
+ * The 50 / 30 / 20 starter, before anything is made (D-580): every top-level
+ * category with the share it counts as, its part of the plan, what that comes
+ * to a month and why, each share changeable in place. *Make plan* writes exactly
+ * this; *Cancel* writes nothing. `start_plan` shows the same rows to a
+ * conversation.
  */
 export function StarterProposal({
   proposal,

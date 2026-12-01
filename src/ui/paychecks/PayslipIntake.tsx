@@ -34,18 +34,9 @@ import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * Reading a payslip into the document, whole: the reader, the confirm surface,
- * the form it fills, and the writes at either end.
- *
- * **One of these rather than one per screen** (D-166), the fund report's
- * argument said about the other document. The accept rules here are not
- * incidental — a template is stored **only while the slip reconciles**, a
- * chosen format writes a second row under this document's labels (D-148), and
- * the rows the user named are kept against the format whichever rung read it
- * (D-145) — and a wizard step that reimplemented three-quarters of them would
- * teach the document a different thing from the screen.
- *
- * It reads its own templates, types and history, so a caller needs only a way
- * out.
+ * the form it fills, and the writes at either end. One of these rather than one
+ * per screen (D-166), so the accept rules (D-145, D-148) cannot drift apart. It
+ * reads its own templates, types and history; a caller needs only a way out.
  */
 export function PayslipIntake({
   onLeave,
@@ -90,13 +81,9 @@ export function PayslipIntake({
   }
 
   /**
-   * The accept at the end of the confirm surface.
-   *
-   * Two writes and no third. The **template** is stored or credited with a use,
-   * because the person in front of it just said this is how their slips are laid
-   * out — that is the human action F17 gates the first rung on. The **paycheck**
-   * is not written: the draft opens in the editor, where a typed slip is saved by
-   * the same button.
+   * The accept at the end of the confirm surface. The template is stored or
+   * credited with a use — the human action F17 gates the first rung on. The
+   * paycheck is not written: the draft opens in the editor.
    */
   const acceptSlip = (
     outcome: SlipRead,
@@ -105,11 +92,8 @@ export function PayslipIntake({
     named: ReadonlyMap<string, string>,
   ): void => {
     write((database, now) => {
-      // **Only while it verifies** (F17). A reading whose figures do not add up
-      // fills the form and teaches the document nothing: storing that template
-      // would mean trusting next month's slip to a map that has never once been
-      // right, and crediting a use to one that just failed would sort it to the
-      // top of the list it failed from.
+      // Only while it verifies (F17): crediting a use to a template that just
+      // failed would sort it to the top of the list it failed from.
       if (!review.reconciles) return
 
       if (outcome.stored !== undefined) {
@@ -156,9 +140,8 @@ export function PayslipIntake({
 
   /**
    * Add a deduction type from inside the form, and hand back its id so the line
-   * being typed can select it. Written immediately rather than on save: a type
-   * is a document-level record, and a half-entered slip is not a good enough
-   * reason to hold one in memory where a reload loses it.
+   * being typed can select it. Written at once, not on save: a type is a
+   * document-level record a reload would otherwise lose.
    */
   const createType = (name: string, kind: DeductionKind): string | undefined => {
     let created: string | undefined

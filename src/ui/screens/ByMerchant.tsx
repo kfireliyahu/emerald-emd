@@ -95,37 +95,17 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { isolated } from '@/core/text.ts'
 
 /**
- * **By merchant** — the uncategorized backlog, one row per shop, and the place a
- * pile of fresh rows is worked through (D-315). It was `#/categorize`,
- * an operation reached from a count; it is now one of the two views of the one
- * Transactions page, with a switch in the header (choice 1 B).
- *
- * The ledger answers "where did it go". This answers the other question a pile
- * of freshly imported rows raises — "what *is* all this?" — and it answers it by
- * collapsing thirty charges at one supermarket into one decision. A backlog you
- * have to work through row by row is a backlog you abandon (docs/packs/ledger/08).
- *
- * **It only ever touches rows with no category.** The scope is fixed in
- * `listMerchantGroups` rather than offered as a control: a bulk assignment that
- * could reach a category the user picked by hand is a different and much more
- * dangerous tool, and D-009 is the rule this screen is most able to break.
- *
- * **Filing a merchant makes its rule, ticked by default, and one Undo takes both
- * back** (choice 4 B). The rule is the same `LEARNED_FROM_CORRECTION` one the
- * ledger offers after a correction, written through the same shaping and only
- * when `offerForCorrection` says there is something to learn — a merchant a
- * rule already covers is not written twice. Un-ticking a row says *file it, but
- * no rule*, and the tick is remembered for the sitting.
- *
- * **Keyboard first, and the mouse has the same road**: the guess on Enter, the
- * six usual categories on 1–6 or by dragging a merchant onto one (S1), and every
- * filing of the sitting kept with its own Undo (S3).
+ * By merchant — the uncategorized backlog, one row per shop (D-315), so thirty
+ * charges at one supermarket are one decision. It only ever touches rows with
+ * no category: the scope is fixed in `listMerchantGroups`, because a bulk
+ * assignment that reached a hand-picked category would break D-009. Filing a
+ * merchant makes its rule (ticked by default) when `offerForCorrection` finds
+ * something to learn, and one Undo takes both back.
  */
 export function ByMerchant() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
   const mutate = useDocumentStore((state) => state.mutate)
-  // The empty state's one action: Read files, as Home's band does it.
   const picker = useFilePicker(useReadFiles())
   const navigate = useNavigate()
   const { t, path: pathText, iso } = useWords()
@@ -135,11 +115,7 @@ export function ByMerchant() {
   const [filings, setFilings] = useState<readonly Filing[]>([])
   /** Merchants whose rule is un-ticked, for the sitting. */
   const [noRule, setNoRule] = useState<ReadonlySet<string>>(() => new Set())
-  /**
-   * **What is open beside the list** (D-617, D-618): a merchant's
-   * charges, the form that makes it a bill or a debt, or the names set aside.
-   * One at a time; opening another replaces it.
-   */
+  /** What is open beside the list: a merchant's charges, the bill-or-debt form, or the names set aside — one at a time. */
   const [panel, setPanel] = useState<MerchantPanel | undefined>()
   const expanded = panel?.kind === 'charges' ? panel.merchant : undefined
   const promoting = panel?.kind === 'promote' ? panel.merchant : undefined
@@ -267,11 +243,7 @@ export function ByMerchant() {
   /** What Confirm will file: the category picked on the row, else the guess. */
   const choiceOf = (group: MerchantGroup): string | undefined => picked[group.merchantNormalized] ?? hintOf(group)
 
-  /**
-   * *This pays a card*, from the merchant's own row: the same answer the
-   * Transactions row menu gives — every row of the name is read as paying the
-   * card, the links are re-derived, and the card's settlements are not spent twice.
-   */
+  /** *This pays a card*, from the merchant's own row: the same answer as the Transactions row menu. */
   const setPayer = (group: MerchantGroup, cardAccountId: string | undefined): void => {
     mutate((database) => {
       const now = Date.now()
@@ -362,9 +334,8 @@ export function ByMerchant() {
     setFilings((current) => current.filter((one) => one.key !== filing.key))
   }
 
-  // **Ctrl+Z (Cmd+Z) undoes the newest filing** (D-618), what the
-  // key does in every other app — never while a field is being typed in,
-  // where it undoes the typing.
+  // Ctrl+Z (Cmd+Z) undoes the newest filing (D-618) — never while a field is
+  // being typed in, where it undoes the typing.
   const newest = filings[0]
   useEffect(() => {
     if (newest === undefined) return
@@ -381,11 +352,9 @@ export function ByMerchant() {
   }, [newest, mutate])
 
   /**
-   * **One rule for a whole heading** (D-579): every row the provider
-   * calls this goes to the category, now and on every import. Applied at once,
-   * but only to rows with no category — the backlog this screen is — through
-   * the same re-apply `create_rule` commits with, so one Undo puts the rows back
-   * where they were and takes the rule away.
+   * One rule for a whole heading (D-579), applied at once to rows with no
+   * category only, through the re-apply `create_rule` commits with — so one
+   * Undo puts the rows back and takes the rule away.
    */
   const fileProvider = (section: ProviderSection, categoryId: string | undefined): void => {
     const provider = section.provider
@@ -458,12 +427,7 @@ export function ByMerchant() {
     })
   }
 
-  /**
-   * **A rule from the whole editor, made here and kept here** (D-634):
-   * a merchant's or a provider's heading, opened in the panel with its draft.
-   * The person stays on By merchant; the note says it was made, with its Undo
-   * and *Open in Rules*.
-   */
+  /** A rule from the whole editor, made and kept here (D-634); the note gives its Undo and *Open in Rules*. */
   const saveRule = (draft: RuleDraft): void => {
     let made: { readonly id: string; readonly name: string } | undefined
     mutate((database) => {
@@ -857,10 +821,8 @@ export function ByMerchant() {
           </div>
         </header>
 
-        {/* **The answer first, in words** (D-618, after Home's
-            D-616): how many shops still need a category, and what they come
-            to; under it, what this sitting has placed as a meter against what
-            it started with. The two tiles said the same in boxes. */}
+        {/* The answer first, in words (D-618): how many shops still need a
+            category and what they come to, with this sitting's meter beside it. */}
         {data.ledger > 0 && (
           // The meter sits beside the sentence, at the inline end, in a slot
           // held from the start: its arriving pushes nothing down (D-618).
@@ -925,11 +887,9 @@ export function ByMerchant() {
           <div className="min-w-0" data-guide="tx.merchant">
             {data.ledger > 0 && (
             <div className="flex min-h-8 items-center justify-between gap-4 border-b border-hairline pb-2 text-caption text-ink-secondary">
-              {/* **What was just done, in the list's own header row** (M64 U6,
-                  D-618): the newest filing and its Undo (Ctrl+Z too), or the
-                  bill or debt just made, where the word Merchant stands. It
-                  swaps its words; nothing grows above the merchants and pushes
-                  them down under the pointer. */}
+              {/* What was just done, in the list's own header row (D-618): the
+                  newest filing and its Undo, or the bill or debt just made. It
+                  swaps its words, so nothing pushes the merchants under the pointer. */}
               <span aria-live="polite" className="flex min-w-0 items-baseline gap-x-3">
                   {filings[0] !== undefined ? (
                     <>
@@ -1579,7 +1539,7 @@ function useWords(): {
   )
 }
 
-/** One of the header's menus — what a platform `<select>` was (M54 U5's row). */
+/** One of the header's menus. */
 function Menu({
   label,
   value,

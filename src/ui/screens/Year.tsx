@@ -46,25 +46,11 @@ type Panel =
 const MOVED_LIMIT = 6
 
 /**
- * **Year** — the report (D-623; the direction D-614, the language
- * D-615). One question: *how did this year go, month by month?*
- *
- * **It answers first, in words**: the year said as one sentence, then what was
- * left over as the screen's one display figure. A month missing a statement is
- * one line below the answer. Then the four totals as tiles against last year,
- * the months as a trend with every month's figures under it — **the one place
- * every month is read and opened**, since Home moved its All months and its
- * by-month chart here (D-616) — and where it went, each category with how it
- * moved.
- *
- * **A month opens on Home**: a row of the months, or a month on the trend.
- * **Detail opens beside the page** (`SidePanel`): a category its months and its
- * shops, Went out the shops of the year, Taxes what the paychecks say. The same
- * month a year apart is the trend's dashed line, not a table of its own.
- *
- * The figures are the domain's: the year is `yearlyReport`, the payslips' gross
- * and tax are `payrollYear`, the categories `categoryBreakdown` over the year
- * and over each month of it. The screen sums nothing.
+ * Year (D-623): how did this year go, month by month? The one place every month
+ * is read and opened (D-616); a month opens on Home, other detail beside the
+ * page (`SidePanel`). The figures are the domain's — `yearlyReport`,
+ * `payrollYear`, `categoryBreakdown` over the year and each month — and the
+ * screen sums nothing.
  */
 export function Year() {
   const db = useDocumentStore((state) => state.db)

@@ -47,16 +47,11 @@ function actualFor(expense: FixedExpense, actuals: Actuals): Money | undefined {
 }
 
 /**
- * **Bills, on Plan** (D-319; redesigned D-621): what each bill
- * does to the plan, a row each — its name, what it comes to a month, what it
- * was charged in the month the plan is held against, and the one choice, out
- * of net, part of the split or ignored, changed in place on its line. The bill
- * the payslip already took is outside the choice and says so (D-053).
- *
- * Everything else a bill has — how often, each charge, how it is recognised,
- * that it ended, that it stops being tracked — is its form, beside the page:
- * the name opens it. What looks like a bill and is not tracked yet waits in
- * the page's strip, never here.
+ * Bills, on Plan (D-319, D-621): a row each — its name, a month's worth, what
+ * was charged in the plan's month, and the one choice (out of net, part of the
+ * split, or ignored) changed in place. The bill the payslip already took is
+ * outside the choice and says so (D-053). The rest of a bill is its form, which
+ * the name opens; untracked look-alikes wait in the page's strip, never here.
  */
 export function FixedSection({
   planName,

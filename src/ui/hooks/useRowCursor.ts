@@ -1,25 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * Where the keyboard is in a table (D-130).
+ * Where the keyboard is in a table (D-130). The cursor is state, not focus: a
+ * `:focus` ring goes out when you click another window, so this draws its own
+ * marker off a `data-cursor` attribute and the row stays where you left it.
  *
- * "Keyboard navigation works on any screen with a table" has been in
- * [conventions](../../docs/conventions.md)' definition of done since M1, and it
- * was the item there most likely to be quietly untrue: the import review built
- * a full cursor of its own (`j`/`k`, Enter, `s`, `c`) and the ledger and the
- * categorize queue — the two longest tables in the app — had none at all.
- *
- * **The cursor is state, not focus.** That is the whole design, and it is what
- * the roadmap means by "a row focus that survives the window losing focus": a
- * `:focus` ring goes out when you click another window, and coming back to a
- * table that has forgotten which of 500 rows you were on is the difference
- * between a document and a web page. This draws its own marker off a
- * `data-cursor` attribute, so the window can lose focus, the app can lose
- * focus, and the row is still where you left it.
- *
- * Movement only. Keys that *do* something to a row are the screen's — they
- * differ per table, and a hook that guessed would be wrong on every one of
- * them — so `onActivate` and `keys` are handed in.
+ * Movement only. Keys that do something to a row differ per table, so
+ * `onActivate` and `keys` are handed in.
  */
 
 interface RowCursor {

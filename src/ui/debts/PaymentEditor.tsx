@@ -13,20 +13,12 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
- * One payment, entered by hand — a `PanelForm` beside the debts (M64 F3,
- * D-629): which debt and how much first, what comes off what is owed said under
- * it, and the interest, the date and a note only if wanted.
+ * One payment, entered by hand — a `PanelForm` beside the debts (D-629).
  *
- * **The interest split is one field, not two.** The model stores the interest
- * and derives the principal (D-083), and this form says the derived figure
- * while the interest is typed rather than offering a second box: two boxes with
- * an arithmetic relation between them are two things to keep in step.
- *
- * **An overpayment is a warning, never a refusal.** docs/packs/ledger/f08 draws the line
- * there: a payment into a closed debt is blocked because the debt is not taking
- * any, and one larger than the balance is allowed because it happens and the
- * transfer has already cleared. `validatePayment` and `paymentWarnings` split
- * the same way, and this form only renders what they each say.
+ * The interest is one field and the principal is said, derived, as it is typed
+ * (D-083): two boxes bound by arithmetic are two things to keep in step. An
+ * overpayment is a warning, a payment into a closed debt a refusal — as
+ * `paymentWarnings` and `validatePayment` split them.
  */
 export function PaymentEditor({
   initial,

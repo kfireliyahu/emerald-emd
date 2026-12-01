@@ -25,16 +25,10 @@ import { FormatRows } from '@/ui/screens/FormatRows.tsx'
 import type { FrameView } from './contract.ts'
 
 /**
- * **What the frame draws, as data**: the app's own format pages, at
- * the paths the app routes them at, so a link or a button inside them lands on
- * the same component it lands on in the app — and nothing snaps back to the
- * sheet, which is what failed on 2026-10-08 when Roadmap did.
- *
- * `routes.test.ts` holds both lists to the app's: every format route in
- * `App.tsx` is drawn here or is in `NOT_IN_FRAME` with the control that would
- * reach it and why that control is hidden, and every link the frame's pages
- * render lands on a path drawn here. **No control leads nowhere**
- * (2026-10-08).
+ * **What the frame draws, as data**: the app's own format pages at the app's
+ * paths, so a link inside them lands where it does in the app. `routes.test.ts`
+ * holds both lists to `App.tsx`: every format route is drawn here or is in
+ * `NOT_IN_FRAME` with the control that would reach it and why it is hidden.
  */
 
 /** The frame's own page: `start_here`'s picture. Not a route of the app. */
@@ -149,7 +143,7 @@ function StartPicture() {
         return declaration === undefined || data === undefined ? [] : [{ declaration, data }]
       }),
     }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, revision])
 
   if (drawn === undefined) return null

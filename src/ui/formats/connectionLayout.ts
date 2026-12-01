@@ -3,39 +3,15 @@ import { samePort } from '@/domain/format/connections.ts'
 import type { GraphPlace } from '@/domain/format/view/kinds.ts'
 
 /**
- * Where the bubbles and their endpoints go (D-233).
+ * Where the bubbles and their endpoints go, in pixels (D-233); the graph's
+ * shape is `domain/format/connections.ts`'s.
  *
- * Separate from the screen because it is arithmetic, and separate from
- * `domain/format/connections.ts` because it is pixels: *if it is about
- * presentation or storage, it is not the domain layer.* The graph's **shape** is
- * the domain's; where it lands on a surface 1,300 pixels wide is this file's.
- *
- * ## The two sides of a bubble mean two different things
- *
- * **The right edge is what this format names; the left edge is what names it.**
- * A column and the *belongs to one…* port are on the right; a row, a figure and
- * the *has many…* port are on the left. So every link runs out of
- * a right edge into a left edge, and a figure runs back into the left edge of
- * the format that reports it — which is why the figure's curve and the link's
- * curve share the link column's dot rather than being drawn as two unrelated
- * lines. They *are* the same connection read in the two directions D-224 allows.
- *
- * ## Rank decides where a bubble starts, and a person decides where it stays
- *
- * A format that names nothing has rank 0 and sits on the right; the most
- * composed format sits on the left. That is still the whole layout for a
- * document nobody has arranged — no force simulation, nothing random — and
- * since M26 U4 (D-291) it is only the *default*: a bubble somebody moved is
- * drawn where they left it, from a place kept in the document beside the
- * declarations, never in them.
- *
- * ## A pack's formats are one bubble until it is opened
- *
- * The ledger is a dozen formats a person did not declare (D-269), and drawn
- * whole they bury the two the person did. So a pack folds into one group,
- * placed by rank like any bubble; opened, its formats are laid out by rank
- * *from where the group stood*, so nothing else on the canvas moves. A
- * connection into a folded format runs to the group's edge.
+ * The right edge is what a format names, the left what names it, so a figure's
+ * curve and its link's share the link column's dot: one connection read both
+ * ways (D-224). Rank places a bubble — no force simulation, nothing random —
+ * until a person moves it, kept beside the declarations, never in them (D-291).
+ * A pack folds into one bubble (D-269); opened, its formats are laid out from
+ * where the group stood, so nothing else moves.
  */
 
 /** A bubble is one width, whatever is in it: a ragged column of boxes is noise. */
@@ -275,19 +251,10 @@ export function pathBetween(from: PlacedPort, to: PlacedPort): string {
 }
 
 /**
- * The endpoint nearest a point, within a radius — the drop test.
- *
- * A drag is resolved against the endpoints' own coordinates rather than against
- * whatever element the pointer happens to be over, because a curve, a label and
- * a bubble all sit between a finger and the dot it is aiming at. The radius is
- * generous on purpose: a dot is 10 pixels across and a person is not.
- *
- * **The whole bubble is a drop target, row by row**, and that is not a nicety.
- * A dot sits on one edge of a bubble 236 pixels wide, so a person dropping a
- * figure onto *the `recipe` column* aims at the words and lands 180 pixels from
- * the dot. The first version of this only tested the dots and the head, and the
- * gesture the ordering problem is answered by — drop a figure on the column
- * that gathers it — was the one that silently did nothing.
+ * The endpoint nearest a point — the drop test, by coordinates rather than the
+ * element under the pointer, since curves and labels sit over the dots. The
+ * radius is generous (a dot is 10px across), and the whole bubble is a target
+ * row by row: a person aims at a column's words, 180px from its dot.
  */
 export function nearestPort(
   placement: Placement,

@@ -1,20 +1,10 @@
 import type { NavGlyph as Glyph } from '@/ui/nav.ts'
 
 /**
- * A glyph per place, hand-drawn, for the sidebar collapsed to icons (D-130).
- *
- * Hand-drawn rather than a dependency for the reason
- * [11 UI Design Language](../../docs/11-ui-design-language.md) gives about the
- * charts: an icon set is a package, a build step and a licence for nine
- * paths. They are one weight, one size and one colour — `currentColor`, so the
- * active and inactive states of a nav item need no second rule for the icon.
- *
- * Each one says what its section *is about* rather than what it looks like: a
- * ledger is lines with marks, a payslip is a sheet with a figure on it, a plan
- * is one thing becoming three, wealth is a stack.
- *
- * The trend glyph retired with the Insights section (D-157): the month is Home,
- * and Home already had a roof.
+ * A glyph per place, hand-drawn, for the sidebar collapsed to icons (D-130): an
+ * icon set would be a package, a build step and a licence for a few paths. One
+ * weight, one size, `currentColor`, so a nav item's states need no rule of
+ * their own. Each says what its section is about: a plan is one thing becoming three.
  */
 export function NavGlyph({ glyph }: { glyph: Glyph }) {
   return (

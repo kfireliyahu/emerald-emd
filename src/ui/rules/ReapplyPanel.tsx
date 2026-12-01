@@ -33,19 +33,11 @@ interface Scope {
 const EVERYTHING: Scope = { accountId: '', period: '', uncategorizedOnly: false }
 
 /**
- * Run the current rules over transactions that are already in the ledger — F03's
- * re-apply, and the only place in this app where something can be undone.
- *
- * **The preview is not a separate step.** The count updates as the scope
- * changes, because computing it is a pure function over rows already in memory
- * and hiding that behind a "Preview" button would only add a click between the
- * user and the number they are deciding on. The number they read is produced by
- * the same `planReapply` call that produces the rows that land, so it cannot be
- * an estimate.
- *
- * Nothing here is automatic. A re-apply happens when this button is pressed, it
- * never touches a category chosen by hand (D-009), and it never clears one — see
- * `@/domain/reapply.ts`.
+ * Run the current rules over transactions already in the ledger — F03's
+ * re-apply, and the only place in this app where something can be undone. The
+ * count updates as the scope changes, from the same `planReapply` call that
+ * produces the rows that land, so it is never an estimate. It never touches or
+ * clears a category chosen by hand (D-009).
  */
 export function ReapplyPanel({
   accounts,

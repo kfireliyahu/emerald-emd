@@ -39,13 +39,9 @@ export function SettlementLine({
 }
 
 /**
- * What the app is actually claiming, in numbers the user can check against the
- * statement in front of them.
- *
- * A prompt that says "this looks like a card charge" and nothing else asks for
- * trust it has not earned. Saying "matches 63 transactions totalling ₪4,210.55"
- * is a claim that can be wrong in a visible way, which is the only kind worth
- * making.
+ * What the app is claiming, in numbers the user can check against the statement:
+ * "matches 63 transactions totalling ₪4,210.55" can be wrong in a visible way,
+ * which "this looks like a card charge" cannot.
  */
 function Corroboration({ group }: { group: SettlementSummary }) {
   const t = useT()

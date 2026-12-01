@@ -5,24 +5,10 @@ import { FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 
 /**
  * Open a document, or paste it — the input half of every reading surface.
- *
- * One component because a payslip and a fund report ask a person for exactly the
- * same thing, and because the sentences under it were expensive: what a scan is,
- * what a document that lies about its own text is, and what it means that the
- * words were inferred. Two copies of that would drift the moment one of them
- * gained a decision (`openDocumentText.ts` carries the rest of the argument).
- *
- * **Pasting still works and is the way out of everything.** A photographed
- * document has no text layer, is told so in a sentence, and leaves the textarea
- * exactly where it was — which is the terminating rung of F17's ladder wearing
- * its ordinary clothes.
- *
- * **It opens nothing itself any more** (D-171). A file used to be turned into
- * text here, and the flow above was handed the result — which meant the
- * expensive half of a read lived in a component that a person leaving the
- * screen unmounts. The file goes up instead, the flow runs the whole read
- * through the store that outlives it, and what comes back down is `working` and
- * a sentence saying what is happening.
+ * Pasting is the way out of everything: a scan with no text layer is told so
+ * and the textarea stays. It opens nothing itself (D-171): the file goes up to
+ * the flow, whose read lives in a store that outlives this screen, and
+ * `working` and a sentence come back down.
  */
 export function DocumentTextInput({
   noun,
@@ -63,13 +49,9 @@ export function DocumentTextInput({
   /** What to say under the problem, which differs by document. */
   readonly footer?: React.ReactNode
   /**
-   * Given: the picker takes **several** documents and hands them all up
-   * unopened, and this component opens none of them (D-164).
-   *
-   * A backfill is eight files of one format, and the second is only cheap
-   * because the first was accepted — which stores the format the other seven
-   * are read with. So the batch is a queue somebody else owns, and the one
-   * being read now arrives back here as `text` like any other.
+   * Given: the picker takes several documents and hands them all up unopened
+   * (D-164) — the first accepted stores the format the rest are read with, so
+   * the batch is a queue the flow owns, and the current one comes back as `text`.
    */
   readonly onFiles?: ((files: readonly File[]) => void) | undefined
   /**

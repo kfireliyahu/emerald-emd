@@ -27,15 +27,9 @@ import { useDates, useT } from '@/i18n/current.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * One transaction, in full, beside the table rather than instead of it
- * (docs/packs/ledger/06) — the row you came from stays visible, which is what makes it
- * possible to compare two of them.
- *
- * The panel's real job is provenance. Every number in this app came out of a
- * file the user recognises, and "row 47 of cal-2026-07.xlsx" is the sentence
- * that makes a figure checkable rather than merely believable. The dedupe key
- * is here for the same reason: it is the answer to "why did re-importing that
- * file not double this".
+ * One transaction in full, beside the table so the row you came from stays
+ * visible. Its job is provenance: "row 47 of the July statement" makes a figure
+ * checkable, and the dedupe key answers why re-importing a file did not double it.
  */
 export function DetailPanel({
   transaction,
@@ -146,7 +140,7 @@ export function DetailPanel({
 
         <Explanation transaction={transaction} rules={rules} accounts={accounts} />
 
-        {/* The usual way a rule gets written (F03): from a row that is already
+        {/* The usual way a rule gets written: from a row that is already
             in front of the user, categorized the way they want the next one to
             be. The merchant one opens the same offer a correction makes, above
             the rows (D-373); neither saves anything on its own. */}
@@ -368,14 +362,10 @@ export function DetailPanel({
 }
 
 /**
- * Which rule assigned this category, and what it beat — F03's provenance view.
- *
- * Two different facts live here and they must not be confused. `matchedRuleId`
- * is **history**: the rule that actually assigned the category, at import time.
- * `explain` is **today**: what the current rule set would make of the same row.
- * They agree until the user edits a rule, and when they stop agreeing the
- * honest thing is to say so rather than to show today's losers underneath
- * yesterday's winner as though they were one story.
+ * Which rule assigned this category, and what it beat. `matchedRuleId` is
+ * history — the rule that assigned it at import; `explain` is today — what the
+ * current rules would do. When they disagree it says so, rather than showing
+ * today's losers under yesterday's winner as one story.
  */
 function Explanation({
   transaction,
@@ -458,13 +448,9 @@ function Explanation({
 }
 
 /**
- * The winner's category, when it happens to be the one this row already has.
- *
- * The panel is given the transaction, not the taxonomy keyed by id, and a
- * lookup table threaded through for one line of hypothetical text is not worth
- * the prop. When it is a different category, saying "another category" and
- * naming the rule is enough to send the user to the rules screen, which is
- * where the question actually gets answered.
+ * The winner's category, when it is the one this row already has. The panel
+ * gets the transaction, not the taxonomy, so any other is "another category"
+ * and the rule's name.
  */
 function categoryNameOf(categoryId: string, transaction: TransactionDetail): string | undefined {
   return categoryId === transaction.categoryId ? transaction.categoryPath : undefined
@@ -575,8 +561,8 @@ function HoldingField({
 }
 
 /**
- * The other end of a transfer between two of the person's accounts (M30 U3,
- * D-356), and the answer — given here or in the accounts screen's queue, and
+ * The other end of a transfer between two of the person's accounts (D-356),
+ * and the answer — given here or in the accounts screen's queue, and
  * changed here.
  */
 function TransferField({

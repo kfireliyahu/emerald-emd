@@ -17,28 +17,11 @@ import { useDismiss } from '@/ui/components/useDismiss.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * Pick a category — **or make the one you meant** (D-158). Search, arrow keys,
- * Enter to choose, Escape to close.
- *
- * docs/packs/ledger/f02 is explicit that this component gets used dozens of times in one
- * import session and must be fast and keyboard-friendly, so it is a combobox
- * rather than a `<select>`: a native select cannot filter, and scrolling forty
- * categories with the mouse for every row is the difference between
- * categorizing a statement and giving up half way.
- *
- * **It writes, which no other component in this folder does.** F02 has said
- * "create-new inline" since M1, and the reason it was never built is that it
- * looks like a prop — and a prop is nine call sites, nine chances to leave it
- * off, and an offer that appears on some rows and not others. The offer is only
- * worth anything if it is always there, so the picker takes `mutate` itself and
- * not one call site changed.
- *
- * **The default is stated, not guessed.** Top level and `expense` are what the
- * form opens on, both as controls you can change before pressing Create, and
- * the kind control disappears the moment a parent is chosen — a subcategory
- * inherits its parent's kind inside `createCategory`, and showing a control
- * that will be overruled is worse than showing none. The parent is any
- * category with room under it, three levels deep.
+ * Pick a category, or make the one you meant (D-158) — a combobox, because it
+ * is used dozens of times a session and a native select cannot filter. It writes,
+ * which no other component here does: it takes `mutate` itself, so the offer is
+ * on every row. The new form opens on top level and `expense`; the kind control
+ * goes once a parent is chosen, since a subcategory inherits it (`createCategory`).
  */
 export function CategoryPicker({
   categories,
@@ -190,8 +173,7 @@ export function CategoryPicker({
   const parents = useMemo(() => eligibleParents(categories), [categories])
 
   // `max-w-full` on the root and the button, so a long name ellipsizes inside
-  // the cell it sits in rather than running over the rest of the row (M28
-  // F17): an inline-block is as wide as its text otherwise, whatever the cell.
+  // its cell: an inline-block is as wide as its text otherwise, whatever the cell.
   return (
     <div ref={containerRef} className="relative inline-block max-w-full" onKeyDown={dismissKey}>
       <button
@@ -324,13 +306,8 @@ interface Draft {
 }
 
 /**
- * Name, parent and kind, in the popover the list was in.
- *
- * The same fields the categories screen's own form has, and in the same
- * order, because they are the same operation and a person who has used one
- * should recognise the other. The difference is only where it happens: here it
- * happens on the row you were standing on, and the category it makes is chosen
- * for that row the moment it exists.
+ * Name, parent and kind, in the popover the list was in — the categories
+ * screen's fields in its order — and what it makes is chosen for this row.
  */
 function CreateForm({
   draft,

@@ -28,30 +28,11 @@ interface Moved {
 }
 
 /**
- * **A board** — D-301.
- *
- * One format's rows as cards in lanes, one lane per member of an enum column:
- * the first view a pack declares as data rather than a screen written for it,
- * and drawn the same for any format with an enum. **A lane with no rows is
- * still drawn**, because it is somewhere a card can go.
- *
- * A card is the row's name and the columns the board says `card` about, and
- * nothing else (D-294's line). Dragging one to another lane — or Left and
- * Right on a focused card — is `onMove`, which the screen writes through the
- * same checks and the same `updateRow` as `update_format_rows`: moving a card
- * is correcting one column of one row, which a conversation could always do.
- *
- * Drawn in M27 U8's theme (D-306): lanes on `surface`, square cards, an
- * empty lane saying "Nothing <member>", a live card wearing the accent rule.
- * **A card that changes lane glides from where it was to where it went**,
- * whoever moved it (this screen, or a session through the disk watch), and the
- * cards it leaves and joins make room — M39's layout motion (`Flip`, U2), which
- * replaced the slide in from the side (D-306) because it shows the card's
- * whole path; nothing moves on first paint, and a search snaps.
- *
- * **Which columns a card draws is the address's too** (D-478):
- * `columns:unit=title`, chosen under *Columns* beside *Lanes by*. The name
- * heads every card, and the lane is the state.
+ * A board (D-301): one lane per member of an enum column, an empty lane still
+ * drawn because a card can go there. Moving a card — dragged, or Left and Right
+ * — is `onMove`, written through the same checks as `update_format_rows`. A card
+ * that changes lane glides (`Flip`), whoever moved it; nothing moves on first
+ * paint, and a search snaps. Its columns are the address's (D-478).
  */
 export function BoardView({
   board,
@@ -112,10 +93,9 @@ export function BoardView({
   const keys = uniqueCardKeys(rows.map((row) => (board.name === undefined ? row.id : cardText(board.name, row, labels, t))))
   const keyOf = new Map(rows.map((row, index) => [row.id, keys[index] ?? row.id]))
   /**
-   * **A move is made at once, with an Undo beside it** (D-626, after
-   * D-617): *Moved M2 U3 to built · Undo* stands in the bar above the lanes,
-   * where it never pushes a card under the pointer, and Undo (Ctrl+Z too) moves
-   * the card back by the same write. A refused move says why in the same place.
+   * A move is made at once (D-626), its *Moved … · Undo* in the bar above the
+   * lanes, where it never pushes a card under the pointer; a refused move says
+   * why in the same place.
    */
   const moveCard = (row: StoredRow, member: string): void => {
     const from = memberOf(board.lanes, row)

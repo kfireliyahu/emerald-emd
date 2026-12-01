@@ -24,37 +24,16 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
- * The local model: what is on this machine, and which of it the app will use —
- * M10's "a provider is a local runtime and a model name".
+ * The local model: what is on this machine, and which of it the app will use.
+ * The screen opens off and does nothing: looking is opening a socket, and the app
+ * opens none unasked (D-124, D-134), so the button that starts a look says what it
+ * will do. Nothing runs at launch, nothing polls, and closing leaves nothing running.
  *
- * **The screen opens off and does nothing.** Not as a stance about AI, but
- * because looking is opening a socket, and this app has spent nine milestones
- * being able to say it opens none (D-124). The one it now has is deliberate,
- * narrow and on a person's click (D-134), so the button that starts it says
- * what it will do before it does it. Nothing here runs at launch, nothing polls,
- * and closing the screen leaves nothing running.
- *
- * **Three answers per runtime, not two.** Installed and listing models;
- * installed-shaped but answering something else, which is a port collision and
- * says so; and simply not there, which is the only one where "install it" is
- * the right next sentence. Collapsing the middle into the last is how an app
- * ends up telling somebody to install what they already have.
- *
- * **The disk figure is what M10 asked to be visible before anything is
- * downloaded**, and it is honest about being a floor: a model whose runtime did
- * not state a size adds nothing rather than a guess, and the line says "at
- * least" when that happened.
- *
- * **What is deliberately not here yet.** Downloading a model, unloading one,
- * and the context a model is handed when it is chosen (D-122) — that last is a
- * measurement M10 takes rather than a guess made here, and the moment it
- * belongs to is the one this screen creates. The choice is stored where a
- * machine preference belongs and never in the document; `@/data/runtime/provider.ts`
- * carries that reasoning.
- *
- * **The report** (D-624): the answer first — which model is in use,
- * or that none is — with *Look for a runtime* as the page's one action beside
- * its name, and what a look found under the answer.
+ * Three answers per runtime: listing models; installed-shaped but answering
+ * something else (a port collision, said so); and not there, the only one where
+ * "install it" is right. The disk figure is a floor: a model with no stated size
+ * adds nothing, and the line says "at least". The choice is a machine preference,
+ * never the document's — `@/data/runtime/provider.ts` says why.
  */
 export function LocalModel() {
   const t = useT()

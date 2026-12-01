@@ -29,27 +29,12 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 export type { ShapeFocus } from '@/ui/formats/shape.ts'
 
 /**
- * **A format changed where its entries are**.
- *
- * Asked of the declaration panel: *"the declaration is what? what does it
- * do, why is it all over the place and why do we need it?"* — and then, on the
- * separate Edit screen the brief planned: *"won't the user edit directly on the
- * sheet? … perhaps no need for a separate edit."* So there is neither. A
- * column's header opens this beside the sheet on that column (a new format's editor still has it under); the `+` after
- * the last header opens it on a new one; the *Claims* band opens it on the claims.
- *
- * **It writes nothing until Save, and says first what Save would do to the
- * entries already there** (D-140): the reconciler's plan, in sentences that
- * count them, and its refusals in its own words. A rename keeps every value —
- * it reaches the reconciler as a rename, asked for, rather than as a column
- * dropped beside a new one (`renamesOf`). `accent` marks the actions and no
- * figure (D-125).
- *
- * **And it is where a format is made, since M29 U1** (D-331). The walk and the
- * blank sheet went: a new format is this panel under an empty sheet, with the
- * same questions in the same places, and Save is *Create the format*. What a
- * new format still waits on is said in ordinary ink rather than in `negative`
- * (`creationOf`), because nobody has caused it yet.
+ * **A format changed where its entries are**: a column's header opens this on
+ * that column, the `+` after the last header on a new one, the *Claims* band on
+ * the claims; a new format is this under an empty sheet (D-331). It writes
+ * nothing until Save, and first says what Save would do to the entries there
+ * (D-140). A rename reaches the reconciler as a rename, keeping every value
+ * (`renamesOf`). What a new format waits on is ordinary ink (`creationOf`).
  */
 export function ShapePanel({
   draft,

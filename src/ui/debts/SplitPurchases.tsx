@@ -11,23 +11,12 @@ import { SELECT } from '@/ui/components/fieldLook.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * Purchases split over several months, offered as debts.
+ * Purchases split over several months, offered as debts: the whole is owed at
+ * purchase while each statement shows one slice, so only a debt counts it down.
  *
- * docs/packs/ledger/f08 calls this the case most apps get wrong: twelve slices' worth of
- * money is owed the moment the purchase is made, and only one slice appears in
- * each statement — so the ledger shows a small charge a month and nothing shows
- * the commitment. Promoting the group is what turns it into a balance that
- * counts down.
- *
- * **The offer says whose number the principal is.** A statement that prints the
- * purchase total gives one; a statement that does not leaves slice × count,
- * which is a figure no file ever stated. `principal.basis` carries which
- * (D-083), and the difference is on screen before anyone agrees to it — because
- * an estimate accepted as a fact becomes a balance nobody can check.
- *
- * **Declining is remembered.** A purchase the user has said is not a debt must
- * not be offered again by the next import, which is the difference between an
- * offer and a nag — the same call the payment queue's dismissals make.
+ * The offer says whose number the principal is — a printed purchase total, or
+ * slice × count, which no file stated (`principal.basis`, D-083). Declining is
+ * remembered, so the next import does not offer it again.
  */
 export function SplitPurchases({
   candidates,

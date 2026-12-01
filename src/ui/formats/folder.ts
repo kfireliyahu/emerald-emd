@@ -7,16 +7,10 @@ import type { StoredRow } from '@/domain/format/row.ts'
 import { nameColumnOf } from '@/domain/format/view/links.ts'
 
 /**
- * **A format's folder in the rail** (D-475, 1C).
- *
- * A query, not the whole table: the first twelve rows in the format's own order
- * (the column a row is named by, which is what the Table and `format_rows` sort
- * by), held to the filter line's text through the Table's own `search`, so the
- * 37 a folder says it holds are the 37 its *All 37* opens. In a conversation
- * the same rows are `format_rows order limit:12 search` (D-227).
- *
- * **The entry open is always in its folder**, after the twelve when it is past
- * them, so the rail always marks where you are.
+ * A format's folder in the rail (D-475): the first twelve rows in the Table's
+ * order and `search`, so the count a folder says is what its *All* opens
+ * (`format_rows order limit:12 search`, D-227). The open entry is always added,
+ * so the rail marks where you are.
  */
 
 /** How many entries a folder draws before *All n*. */

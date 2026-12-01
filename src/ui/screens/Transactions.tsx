@@ -103,14 +103,12 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * The ledger: what is actually in the document, where you narrow it down, and
- * where you categorize it.
+ * The ledger: what is in the document, narrowed and categorized here.
  *
- * Read fresh on every revision rather than cached in the store — the database
- * is the source of truth, and at this data size a re-query is cheaper than
- * keeping a second copy correct. The filtering happens in SQL for the same
- * reason plus one more: the number at the top has to be the total of the whole
- * filter, and the list is capped.
+ * Read fresh on every revision rather than cached in the store — at this size a
+ * re-query is cheaper than keeping a second copy correct. Filtering is in SQL
+ * because the number at the top is the total of the whole filter, and the list
+ * is capped.
  */
 export function Transactions() {
   const db = useDocumentStore((state) => state.db)
@@ -118,28 +116,19 @@ export function Transactions() {
   const mutate = useDocumentStore((state) => state.mutate)
   const t = useT()
   const dates = useDates()
-  // The empty state's one action: Read files, as Home's band does it.
   const picker = useFilePicker(useReadFiles())
 
   const location = useLocation()
   const [fields, setFields] = useState<FilterFields>(() => arrivedFilter(location.state))
   const [sort, setSort] = useState<TransactionSort>(DEFAULT_SORT)
-  /**
-   * **What is open beside the page** (D-617, D-618): a row in full, the
-   * form that makes a rule, or what is left out of the totals. One at a time —
-   * opening another replaces it.
-   */
+  /** What is open beside the page: a row, the rule form, or what is left out of the totals — one at a time. */
   const [panel, setPanel] = useState<TxPanel | undefined>()
   const selectedId = panel?.kind === 'row' ? panel.id : undefined
   const setSelectedId = (id: string | undefined): void => setPanel(id === undefined ? undefined : { kind: 'row', id })
   /**
-   * The row menu: where it was asked for, which row, and what was selected at
-   * the moment it was asked for (D-173).
-   *
-   * **The selection is captured here rather than read when an item is chosen**,
-   * because opening the menu moves focus into it and a browser drops the
-   * selection the moment it does. By the time somebody has read four items and
-   * picked one, the words they highlighted are gone.
+   * The row menu: where it was asked for, which row, and the selection at that
+   * moment — captured here because opening the menu moves focus into it, and
+   * the browser drops the selection when it does (D-173).
    */
   const [menu, setMenu] = useState<
     | {
@@ -154,10 +143,8 @@ export function Transactions() {
   // index into a list that has just changed is a selection of the wrong rows.
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set())
   const [anchor, setAnchor] = useState<string | undefined>()
-  // The rule a correction suggests, said on the line under the sentence until
-  // it is taken (into the panel) or let go. The merchant travels with it
-  // because the row may have scrolled away, and the raw name is what the user
-  // read when they corrected it.
+  // The rule a correction suggests, shown under the sentence until taken or let
+  // go. The merchant travels with it because the row may have scrolled away.
   const [offered, setOffered] = useState<
     { readonly offer: Offer; readonly merchantRaw: string } | undefined
   >()
@@ -168,7 +155,7 @@ export function Transactions() {
   >()
   /** The row whose note is being typed, inline under it. */
   const [noteFor, setNoteFor] = useState<string | undefined>()
-  /** Whether the first-time hint about highlighting is still to be shown (S5). */
+  /** Whether the first-time hint about highlighting is still to be shown. */
   const [hintShown, setHintShown] = useState(false)
   const navigate = useNavigate()
   /** Opened on the newest month unless something arrived with a filter of its own. */
@@ -204,15 +191,13 @@ export function Transactions() {
       // Which merchants the user has said pay a card (D-069). One small map for
       // the whole ledger rather than a lookup per opened row.
       settlementAliases: settlementAliasMap(db),
-      // For the detail panel's provenance: which rule categorized the row, and
-      // what that rule beat. Loaded whole, as everywhere — a rule set is tens
-      // of rows and the ordering is the engine's, not an `ORDER BY`'s. The
-      // built-ins come with it, so a row categorized by one is named rather
-      // than reported as categorized by a rule that no longer exists.
+      // For the detail panel's provenance: which rule categorized the row and
+      // what it beat. Loaded whole — the ordering is the engine's, not an
+      // `ORDER BY`'s — and with the built-ins, so a row a built-in filed is named.
       rules: loadRules(db),
       // Which bank rows are the same money as a card's rows (D-062), so a row
       // left out for that reason says so, and the card bills nobody has been
-      // asked about yet (S2).
+      // asked about yet.
       settlementRows: new Set(listSettlementLinks(db).map((link) => link.bankTransactionId)),
       pendingBills: listSettlementSummaries(db, { decision: 'PENDING' }),
       usual: usualCategories(db, 6),
@@ -235,24 +220,17 @@ export function Transactions() {
   )
 
   /**
-   * The keyboard's place in the ledger (D-130).
-   *
-   * `Enter` opens the detail panel, which is what clicking the merchant does,
-   * and `x` ticks the row, which is what clicking its checkbox does. Nothing
-   * here is a second implementation — the cursor only says *which* row the
-   * existing handlers are about.
+   * The keyboard's place in the ledger (D-130): the cursor only says which row
+   * the existing handlers are about — `Enter` opens the detail, as clicking the
+   * merchant does.
    */
-  // **Above the early returns, because a hook has to be.** It was below them,
-  // and going from an empty ledger to one with rows in it — opening a document
-  // while standing here, or importing a first statement — changed the number of
-  // hooks between two renders and threw the screen into `ScreenBoundary`.
-  // Found by driving rather than by a test (D-173).
+  // Above the early returns: an empty ledger gaining rows would otherwise change
+  // the number of hooks between renders and throw the screen into `ScreenBoundary`.
   const cursor = useRowCursor(data?.rows.length ?? 0, {
     onActivate: (index) => setSelectedId(data?.rows[index]?.id),
     keys: {
-      // **X leaves the row out of the totals, or counts it again**, the
-      // menu's own shortcut; the tick moved to Space, where a checkbox has always
-      // kept it.
+      // X leaves the row out of the totals, or counts it again — the menu's own
+      // shortcut. Space ticks it, as a checkbox does.
       x: (index) => {
         const row = data?.rows[index]
         if (row !== undefined) leaveOut([row.id], !row.isExcludedFromStats)
@@ -271,9 +249,7 @@ export function Transactions() {
 
   const palette = useCategoryPalette(data?.categories ?? [])
 
-  // A month is what this screen shows (the design: *the month's rows,
-  // paged like Home*), so it opens on the newest one that has rows; All months
-  // stays one press away.
+  // Opens on the newest month with rows; All months stays one press away.
   const newest = data?.months[0]
   useEffect(() => {
     if (settled || newest === undefined) return
@@ -285,8 +261,8 @@ export function Transactions() {
     return <Centered>{t('transactions.screen.noDocument')}</Centered>
   }
 
-  // **With no rows, the page keeps its header** (D-582; M54 U5's
-  // row): h1 Transactions, and one sentence with one text action.
+  // With no rows, the page keeps its header (D-582): h1 Transactions, and one
+  // sentence with one text action.
   if (data.total === 0) {
     return (
       <div className="flex h-full flex-col">
@@ -302,13 +278,9 @@ export function Transactions() {
   }
 
   /**
-   * Categorize a row by hand — the only way a category is ever chosen here, and
-   * the moment F03 learns from.
-   *
-   * The assignment is still `MANUAL` and still permanent (D-009); what is new is
-   * that the override is recorded, and that the app asks whether it should have
-   * seen this one coming. Whether there is anything worth asking is decided by
-   * `offerForCorrection`, which is pure and knows nothing about this screen.
+   * Categorize a row by hand — the only way a category is chosen here. Still
+   * `MANUAL` and permanent (D-009); the override is recorded, and
+   * `offerForCorrection` decides whether a rule is worth offering.
    */
   const assign = (transactionId: string, categoryId: string | undefined): void => {
     let correction: Correction | undefined
@@ -334,20 +306,10 @@ export function Transactions() {
   }
 
   /**
-   * Accept the offer: one `LEARNED_FROM_CORRECTION` rule, at the end of its own
-   * tier, below everything the user wrote themselves.
-   *
-   * The same shaping the rules screen does on save, because it is the same
-   * object being saved — `asRule` is the one place a draft becomes a rule.
-   *
-   * `alsoPast` is the offer's "also file the rows already here" — ticked by
-   * default when there are any (D-373), and counted by `pastRows` from the same
-   * plan this makes. It is a re-apply **restricted to the rule just written**: the whole
-   * ledger is scanned, because that is how the engine decides anything, and only
-   * the rows this new rule actually wins are changed. A row where an existing
-   * rule outranks it is left alone, which is correct rather than cautious — a
-   * learned rule sits below every rule the user wrote by hand, and applying it
-   * to the past should not quietly promote it.
+   * Accept the offer: one `LEARNED_FROM_CORRECTION` rule at the end of its tier,
+   * shaped by `asRule`. `alsoPast` re-applies only this rule: the whole ledger is
+   * scanned, but only rows it wins change — a row a higher rule holds is left
+   * alone, so applying a learned rule to the past never promotes it.
    */
   const learn = (draft: RuleDraft, alsoPast: boolean): void => {
     const shaped = asRule(draft)
@@ -394,10 +356,8 @@ export function Transactions() {
   }
 
   /**
-   * **A rule from the whole editor, made here and kept here** (D-634):
-   * the provider's heading from a row, which needs its reach on screen before
-   * it is saved (D-042). The person stays on Transactions; the note offers
-   * *Open in Rules*.
+   * A rule from the whole editor, made and kept here (D-634): its reach is on
+   * screen before it is saved (D-042), and the note offers *Open in Rules*.
    */
   const saveRule = (draft: RuleDraft): void => {
     let made: string | undefined
@@ -439,16 +399,9 @@ export function Transactions() {
   }
 
   /**
-   * Give one category to every ticked row.
-   *
-   * The same writer bulk categorize uses, so a selection and a merchant group
-   * are audited and assigned identically — every row `MANUAL`, every row its own
-   * `category_override`, the whole batch in one transaction.
-   *
-   * The rule offer follows only when the selection turned out to be one
-   * merchant, which `correctCategories` reports rather than this screen
-   * guessing: "always categorize these as Groceries?" is not a question that can
-   * be asked about forty rows of forty shops.
+   * Give one category to every ticked row, through the writer bulk categorize
+   * uses. The rule offer follows only when `correctCategories` reports one
+   * merchant — a rule cannot be asked about forty rows of forty shops.
    */
   const assignPicked = (categoryId: string | undefined): void => {
     const ids = [...picked]
@@ -481,12 +434,8 @@ export function Transactions() {
 
 
   /**
-   * Leave rows out of every total, or count them again.
-   *
-   * The same `setExcludedFromStats` the detail panel's checkbox calls, now one
-   * gesture from the row: the menu, X, and the selection bar. A row left out
-   * stays in the list, struck through — a number that vanished is a number nobody
-   * can check.
+   * Leave rows out of every total, or count them again. A row left out stays in
+   * the list, struck through — a number that vanished is one nobody can check.
    */
   const leaveOut = (ids: readonly string[], excluded: boolean): void => {
     mutate((database) => {
@@ -496,11 +445,9 @@ export function Transactions() {
   }
 
   /**
-   * *This pays a card*, from a bank row's menu (D-069, moved off the detail
-   * panel): every row of that merchant is read as paying the card, the links are
-   * re-derived before anything reads them (D-062), and — both halves, as the
-   * accounts screen learned to do (D-064) — the card's answer is that its
-   * settlements are not spent twice.
+   * *This pays a card*, from a bank row's menu (D-069): every row of that
+   * merchant is read as paying the card, the links re-derived before anything
+   * reads them (D-062), and the card's settlements not spent twice (D-064).
    */
   const setPayer = (row: StoredTransaction, cardAccountId: string | undefined): void => {
     mutate((database) => {
@@ -517,7 +464,7 @@ export function Transactions() {
     })
   }
 
-  /** S2: the bank rows that look like a card's bill, left out in one click. */
+  /** The bank rows that look like a card's bill, left out in one click. */
   const leavePendingBillsOut = (linkIds: readonly string[]): void => {
     mutate((database) => {
       const now = Date.now()
@@ -530,24 +477,11 @@ export function Transactions() {
     setNoteFor(undefined)
   }
 
-  /**
-   * Tick a row, or extend from the last one ticked.
-   *
-   * Extending walks the rows as they are currently *sorted*, which is the only
-   * reading of "everything between these two" that matches what the user can
-   * see — sort by amount, shift-click, and the range is the amounts in between.
-   */
-  /**
-   * The row menu, opened — and the selection frozen at that instant (D-173).
-   *
-   * `getSelection` is read *now*: the menu takes focus, which clears the
-   * selection, so reading it when an item is chosen would find nothing every
-   * time.
-   */
+  /** The row menu, opened: `getSelection` is read now, because the menu takes focus and that clears it (D-173). */
   const openMenu = (row: StoredTransaction, at: { readonly x: number; readonly y: number }): void => {
     setMenu({ row, at, selection: window.getSelection()?.toString().trim() ?? '' })
     // The first time, a line at the foot of the menu says what highlighting is
-    // for (S5); after that it is the person's to know.
+    // for; after that it is the person's to know.
     if (!hintSeen()) {
       setHintShown(true)
       markHintSeen()
@@ -555,16 +489,10 @@ export function Transactions() {
   }
 
   /**
-   * What the menu offers — every action the row has, in one place: the
-   * category, leaving it out of the totals, the card it pays, a note, the rules,
-   * and the ways to look at it. Each is a call the screen already made from the
-   * detail panel or the selection bar; the menu adds no write of its own.
-   *
-   * **A rule from a menu is a rule pre-filled and the editor opened**, never a
-   * rule written (B9's reservation, unchanged), and `draftFromSelection` returns
-   * nothing when the highlighted words would not match the row they were
-   * highlighted on — so that item is disabled with the reason, not an offer that
-   * fails on its own example.
+   * Every action the row has, each a call the screen already makes — the menu
+   * adds no write of its own. A rule from it is pre-filled and the editor
+   * opened, never written; the highlight item is disabled with its reason when
+   * `draftFromSelection` would not match the row it was highlighted on.
    */
   const menuItems = (entry: NonNullable<typeof menu>): readonly MenuItem[] => {
     const row = entry.row
@@ -671,8 +599,8 @@ export function Transactions() {
         onChoose: () => offerRule(row, draftFromMerchant(row.merchantNormalized, row.categoryId)),
       },
     )
-    // The broad one, and it is last for that reason: one rule from a provider
-    // category can claim hundreds of rows the user has never seen (B9).
+    // The broad one, and last for that reason: one rule from a provider
+    // category can claim hundreds of rows the user has never seen.
     if (row.providerCategory !== undefined) {
       items.push({
         icon: 'rule',
@@ -702,6 +630,7 @@ export function Transactions() {
     return items
   }
 
+  /** Tick a row, or extend from the last one ticked — along the rows as *sorted*, the only "between" that matches the screen. */
   const pick = (rowId: string, extend: boolean): void => {
     setPicked((current) => {
       const next = new Set(current)
@@ -730,11 +659,9 @@ export function Transactions() {
   }
 
   /**
-   * Tick everything the filter matches, not everything the list loaded.
-   *
-   * The list stops at 500 rows; the count above it does not. A "select all" that
-   * quietly meant the first 500 would be the same lie the hero number exists to
-   * avoid (D-032), so the ids come from their own uncapped query.
+   * Tick everything the filter matches, not everything loaded: the list stops
+   * at 500 rows and the count does not (D-032), so the ids come from their own
+   * uncapped query.
    */
   const selectAllMatching = (): void => {
     if (db === undefined) return
@@ -742,14 +669,7 @@ export function Transactions() {
     setAnchor(undefined)
   }
 
-  /**
-   * Sort by a column, or turn it round.
-   *
-   * Each column starts in the direction that answers the question people ask of
-   * it: dates newest first, names A to Z, and **amount ascending**, because
-   * charges are negative by the importer's convention (D-004) so the largest
-   * spend is the smallest number. A second click reverses whichever it was.
-   */
+  /** Sort by a column, starting as `FIRST_DIRECTION` says; a second click reverses it. */
   const sortBy = (column: SortColumn): void => {
     setSort((current) =>
       current.column === column
@@ -804,10 +724,8 @@ export function Transactions() {
   const went = money(primary?.outflowMinor ?? 0, cur)
   const came = money(primary?.inflowMinor ?? 0, cur)
 
-  // **What waits, one strip below the answer** (D-618): the bank rows
-  // that look like a card's bill. The rows with no category are By merchant's
-  // whole job, the tab beside this one, and Home's first waiting line — the
-  // inventory's repeat, so they are not said a third time here.
+  // What waits, one strip below the answer (D-618): the bank rows that look
+  // like a card's bill. Rows with no category are By merchant's, the tab beside.
   const waiting: Waiting[] = [
     ...pendingHere.map((bill) => ({
       key: `${bill.cardAccountId}|${bill.billingPeriod ?? ''}`,
@@ -828,10 +746,8 @@ export function Transactions() {
   return (
     <div className="flex h-full">
       <div className="@container flex min-w-0 flex-1 flex-col">
-        {/* **The answer first, in words** (D-618, after Home's D-616):
-            the month in one sentence, the line of what it counts under it,
-            and what waits below that. The four tiles it replaced said the same
-            figures in boxes; *left out of totals* is one click behind its words. */}
+        {/* The answer first, in words (D-618): the month in one sentence, what
+            it counts under it, and what waits below that. */}
         <header className="flex shrink-0 flex-col gap-3 px-6 pt-6 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -998,10 +914,8 @@ export function Transactions() {
           ) : (
             <table className="w-full">
               <thead>
-                {/* **A selection's actions are the list's own header row** (D-618),
-                    as a mail client draws them: the headings
-                    give way to what the ticked rows can do, in the same row,
-                    and come back when the selection is let go. */}
+                {/* A selection's actions take the list's header row (D-618), and
+                    give it back when the selection is let go. */}
                 <tr className="text-ink-secondary">
                   <Th className="w-0 text-start">
                     <input
@@ -1054,10 +968,9 @@ export function Transactions() {
                     </Th>
                   ) : (
                     <>
-                      {/* Two date columns, because docs/packs/ledger/05 is emphatic that these
-                          are not interchangeable: every row of a card statement
-                          is charged on one day, and the day you bought it is the
-                          one you scan by. */}
+                      {/* Two date columns, not interchangeable: every row of a card
+                          statement is charged on one day, and the day you bought
+                          it is the one you scan by. */}
                       <SortableTh column="DATE" sort={sort} onSort={sortBy} className="text-start">
                         {t('transactions.screen.columns.date')}
                       </SortableTh>
@@ -1272,7 +1185,7 @@ export function Transactions() {
               rescanSettlements(database, now)
             })
           }
-          // Both halves, as the accounts screen learned to do (D-064).
+          // Both halves (D-064).
           onDecideCard={(cardAccountId, exclude) =>
             mutate((database) => {
               const now = Date.now()
@@ -1531,7 +1444,7 @@ function heldNowOf(
 
 const HINT_KEY = 'emerald.rowMenuHint'
 
-/** Whether the highlight hint has been shown once (S5). Storage may be absent; then it is shown each time, which is harmless. */
+/** Whether the highlight hint has been shown once. Storage may be absent; then it is shown each time, which is harmless. */
 function hintSeen(): boolean {
   return readPreference(HINT_KEY) === '1'
 }
@@ -1561,12 +1474,8 @@ function toFilter(fields: FilterFields, currency: string): TransactionFilter {
 }
 
 /**
- * An amount box read as a bound.
- *
- * Magnitude, so a typed minus changes nothing — the bounds already compare
- * against the size of a row, and "at least -200" is not a thing anyone means.
- * `parseAmountText` is the same reader the importer uses on statement cells, so
- * `1,234.56` and `₪1,234.56` work here for the same reason they work there.
+ * An amount box read as a bound: a magnitude, so a typed minus changes nothing,
+ * read by `parseAmountText` so `1,234.56` and `₪1,234.56` work as on a statement.
  */
 function parseBound(text: string, currency: string): Money | undefined {
   if (text.trim() === '') return undefined
@@ -1600,14 +1509,6 @@ function Th({ children, className, colSpan }: { children: React.ReactNode; class
   )
 }
 
-/**
- * The direction a column sorts in when it is first clicked.
- *
- * Each one answers the question people actually ask of that column. Amount is
- * the interesting case: charges are negative by the importer's convention
- * (D-004), so the largest spend is the *smallest* number and ascending is what
- * "biggest first" means here.
- */
 /** The columns as the caption under a capped list names them. */
 const COLUMN_NAME: Readonly<Record<SortColumn, MessageKey>> = {
   DATE: 'transactions.screen.columnName.date',
@@ -1617,6 +1518,10 @@ const COLUMN_NAME: Readonly<Record<SortColumn, MessageKey>> = {
   AMOUNT: 'transactions.screen.columnName.amount',
 }
 
+/**
+ * The direction a column sorts in when first clicked. Amount ascending is
+ * "biggest spend first": charges are negative by the importer's convention (D-004).
+ */
 const FIRST_DIRECTION: Readonly<Record<SortColumn, 'ASC' | 'DESC'>> = {
   DATE: 'DESC',
   CHARGED: 'DESC',
@@ -1661,18 +1566,12 @@ function SortableTh({
 }
 
 /**
- * A filter handed over through router state, checked rather than trusted.
+ * A filter handed over through router state, checked rather than trusted: bulk
+ * categorize sends a merchant, the monthly summary a month and a category, so
+ * no aggregate is a dead end (D-088).
  *
- * Two callers. Bulk categorize sends a merchant name so the ledger opens on the
- * rows a group is made of; the monthly summary sends a month and a category, so
- * that every figure on it can be tapped to see what it is made of — docs/packs/ledger/f10's
- * first non-negotiable, which is that no aggregate is a dead end (D-088).
- *
- * Anything that is not the shape it claims is ignored and the ledger opens
- * unfiltered — `location.state` is whatever was in the history entry, including
- * something a previous build put there, in an app people keep tabs open in for
- * weeks. Each field is read on its own, so a state carrying one recognized key
- * and one stale one still does the half it can.
+ * `location.state` can be whatever an older build left in a long-open tab, so
+ * each field is read on its own and one not of its shape is ignored.
  */
 function arrivedFilter(state: unknown): FilterFields {
   if (typeof state !== 'object' || state === null) return NO_FILTERS

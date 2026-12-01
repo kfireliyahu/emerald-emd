@@ -15,14 +15,12 @@ interface FlowPart {
 }
 
 /**
- * **A month's flow** (D-615): one whole and where it went — what came
- * in, divided into what was spent and put aside, and what is left over (or a
- * payslip: gross into deductions and net). The whole is a quiet rule; under it
- * one bar of the parts at the same scale, left over in ink at its end, 2px of
- * page between them; under that, every part with its amount and its share of
- * the whole. When the parts are more than the whole, the bars are drawn to the
- * larger, the whole's rule stops short, and left over keeps its minus sign in
- * ink beside a red dot and the word *over* — the figure itself is never red.
+ * A month's flow (D-615): one whole and where it went — came in, divided into
+ * spent and put aside, and left over (or gross into deductions and net). The
+ * whole is a quiet rule, the parts one bar under it at the same scale, then
+ * each part with its amount and share. When the parts exceed the whole, bars
+ * are drawn to the larger and left over keeps its minus sign beside a red dot
+ * and the word *over* — the figure itself is never red.
  */
 export function MonthFlow({
   whole,

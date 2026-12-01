@@ -26,28 +26,11 @@ import { useT } from '@/i18n/current.ts'
 const NOTHING = new Map<string, never>()
 
 /**
- * **A new format is the editor on an empty one** — D-331.
- *
- * From a new-user run: *"creating a format is the old view, edit is
- * much better, and can be used instead, i don't think two separate views are
- * needed."* So the walk (T1, D-237) and the blank sheet (D-248) went,
- * and this is the format's own screen before it has a table: its name where
- * the title sits, the sheet's headers with the `+` after the last one, what
- * has to add up as a band of its own, and `ShapePanel` underneath — open the
- * whole time, because there is nothing else here to do yet.
- *
- * **Nothing is written until Create** (D-140), and Create writes through the
- * same `adoptFormat` the editor and the tools use. The entries come after, at
- * the foot of the same sheet, because a row needs a table to be a row of.
- *
- * The title can be Hebrew, and then no table name can be read off it; the
- * name is asked for beside it then and only then, as the walk did.
- *
- * **The name comes first, alone** (D-345). Asked: *"when creating
- * a format, first let the user fill the table name"* — the sheet, the band and
- * the panel all asked at once, and the panel took the cursor from the title.
- * So an unnamed format is one question until it has a name, and the columns
- * come after; a draft that came through a door already named skips it.
+ * **A new format is the editor on an empty one** (D-331): its name where the
+ * title sits, the sheet's headers with `+` after the last, and `ShapePanel`
+ * open underneath. Nothing is written until Create (D-140), through the same
+ * `adoptFormat` the tools use. The name comes first, alone (D-345); a Hebrew
+ * title gives no table name to read off it, so only then is one asked beside it.
  */
 export function NewFormat({
   shape,

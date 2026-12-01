@@ -4,26 +4,11 @@ import { ActionGlyph, type ActionGlyphName } from '@/ui/components/ActionGlyph.t
 import { arrowStep, pageIsRtl } from '@/ui/direction.ts'
 
 /**
- * The app's context menu (D-173), as the Transactions and Categories screens
- * use it since M28 U6 (D-315).
- *
- * **The first one decided the pattern**, which docs/packs/ledger/08 B9 flagged before there
- * was one to decide, so the rules are here rather than in the screen that
- * happens to be first: it opens where you asked for it, Escape and a click
- * outside close it, the arrows walk it, and **there is a keyboard way to open
- * it** — `Shift+F10` and the Menu key, which is what the platform binds and
- * therefore what a person already knows. [conventions](../../docs/conventions.md)
- * makes that last part done rather than nice.
- *
- * **It holds actions, never state.** U6 allowed one more shape and no more: an
- * item can open a **submenu of actions** (Category ▸ the usual six), because
- * "file this under…" is a verb with a choice in it. Nothing is ticked and nothing
- * is a field; everything here does one thing and closes.
- *
- * `fixed`, positioned against the viewport, because the point it opens at came
- * from a pointer event and those are viewport coordinates — and because a menu
- * inside a scrolling table would scroll away from the row it is about. It
- * closes on a scroll instead, which is the same answer every native menu gives.
+ * The app's context menu (D-173, D-315): opens where you asked, Escape and a
+ * click outside close it, the arrows walk it, and `Shift+F10` or the Menu key
+ * opens it from the keyboard. Actions, never state — at most a submenu of
+ * actions (Category ▸ …). `fixed` to the viewport, where pointer coordinates
+ * are, and closed on a scroll rather than scrolling away from its row.
  */
 export interface MenuItem {
   readonly label: ReactNode

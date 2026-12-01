@@ -1,18 +1,11 @@
 /**
- * **App-wide motion, one module** — M39 (D-421, D-423).
- *
- * Four motions and no others: a row added or removed grows or shrinks into
- * place (`Flip.tsx`), a layout that reshapes moves its pieces to their new
- * places (`Flip.tsx`, `Reveal.tsx`), a claim whose verdict changes is marked
+ * App-wide motion, one module (D-421, D-423). Four motions and no others: a row
+ * added or removed grows or shrinks into place and a reshaped layout moves its
+ * pieces (`Flip.tsx`, `Reveal.tsx`), a claim whose verdict changes is marked
  * once (`useMark.ts`), and navigating or closing is a short fade (the route's
- * `fc-view-enter`, `closing.ts`). **Figures still count** (D-167 stands,
- * 2026-10-07): `useAnimatedNumber` is not one of the four and is not
- * touched by them.
- *
- * **All four are on everywhere** — every build, the demo and `check:tours` —
- * and **all four are off under reduced motion**, read at the moment a motion
- * starts. The dev server's mockup switch went when U3 ported the last of them;
- * to see what moves, slow the page's animations in the browser's own tools.
+ * `fc-view-enter`, `closing.ts`). Figures still count (D-167):
+ * `useAnimatedNumber` is not one of the four. All four are on in every build,
+ * and off under reduced motion, read when a motion starts.
  */
 
 /** The one duration a motion takes, in ms — about 150–200, the brief's range. */

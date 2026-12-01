@@ -30,35 +30,11 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
- * What the management fee costs over a working life — docs/packs/ledger/f13's fee-impact
- * screen, and the number the whole feature exists to make someone pick up the
- * phone about.
- *
- * **Every assumption is on the screen and every one of them moves.** That is
- * F13's last acceptance criterion, and it is the reason this is a screen of
- * sliders rather than a report: a projection whose inputs are hidden is a
- * prediction, and this app has no business making one. `feeDragIllustration`
- * hands back every input it was given (D-066) precisely so the screen cannot
- * print an answer without the assumption that produced it.
- *
- * **The answer is a range, never a number.** Three assumed gross returns, each
- * with its own column and its own editable rate. The headline is the spread
- * between the cheapest and dearest of them, because "somewhere between ₪90,000
- * and ₪310,000, depending on what markets do" is the true shape of the answer
- * and a single figure would be a forecast wearing a fee's clothes.
- *
- * **The projected balance is broken into its three parts** (D-082): what you pay
- * in, what that earns, and what the fee takes out of it. Added because the
- * screen was answering "what is the fee worth" without ever answering "what am I
- * projected to have", which is the question a reader has first — and because a
- * fee cost stated beside a balance nobody can decompose is a figure taken on
- * trust. The three are an identity in the domain, not three estimates.
- *
- * **What it starts from is read off the document, and it says so.** The opening
- * balance is the fund's own latest reading, the contribution is a year of
- * payslips annualized, and the current fee is what the user told the app the
- * policy says. Each figure names its source underneath, so a wrong answer can be
- * traced to the wrong input rather than doubted whole.
+ * What the management fee costs over a working life. Every assumption is on
+ * screen and moves — hidden inputs would make it a prediction — and
+ * `feeDragIllustration` hands back every input it was given (D-066). The answer
+ * is a range over three assumed returns, never a number; the balance splits into
+ * paid in, earned and taken by the fee, an identity (D-082).
  */
 export function FeeImpact({
   embedded = false,
@@ -180,11 +156,9 @@ interface Assumptions {
 }
 
 /**
- * The sliders and what they produce.
- *
- * Mounted with a key, so choosing another fund re-derives every default rather
- * than leaving the last fund's balance under a new fund's name — which would be
- * the most confidently wrong thing this screen could do.
+ * The sliders and what they produce — mounted with a key, so another fund
+ * re-derives every default rather than leaving the last fund's balance under a
+ * new fund's name.
  */
 function Illustration({
   fund,
@@ -218,7 +192,7 @@ function Illustration({
     grossReturnBasisPoints: assumptions.returns,
   })
 
-  // A rate the provider agreed in writing is drawn apart from the three assumed ones (S6):
+  // A rate the provider agreed in writing is drawn apart from the three assumed ones:
   // it is a fact about this fund and they are guesses, so it gets its own block and no slider.
   const agreedBasisPoints = fund.agreedReturnBasisPoints
   const agreed =
@@ -261,10 +235,9 @@ function Illustration({
           label={t('wealth.feeImpact.worth')}
           hint={t(countKey('wealth.feeImpact.worthHint', assumptions.years), { count: assumptions.years })}
         >
-          {/* Every slider on this screen moves these two, so they count
-              (docs/11). The two ends of the range animate independently and
-              that is correct: they are two projections, not one figure with a
-              width. */}
+          {/* Every slider here moves these two, so they count. The two ends
+              animate independently: they are two projections, not one figure
+              with a width. */}
           <span className="text-hero whitespace-nowrap tabular-nums">
             {low.minor === high.minor ? (
               <CountingAmount value={low} />
@@ -284,8 +257,7 @@ function Illustration({
       <p className="mt-3 max-w-2xl text-caption text-ink-secondary">
         {t('wealth.feeImpact.illustration')}
         {/* A zero here has three different meanings and none of them is "your
-            fee costs nothing". Each says which one it is — the same rule the
-            rest of F13 follows about a figure with nothing behind it. */}
+            fee costs nothing"; each says which one it is. */}
         {whyThatFigure(assumptions, fund, costly, t) !== undefined && (
           <> {whyThatFigure(assumptions, fund, costly, t)}</>
         )}
@@ -449,10 +421,8 @@ function Illustration({
               </label>
 
               {/* This column's own answer, and the third figure a slider moves.
-                  The decomposition below it does not count: three more counters
-                  under every column is the excess docs/11 warns about, and those
-                  lines are read after the drag has stopped rather than during
-                  it. */}
+                  The decomposition below does not count: it is read after the
+                  drag stops, and three more counters per column is too many. */}
               <CountingAmount
                 value={scenario.difference}
                 className={`text-title font-medium ${
@@ -470,11 +440,8 @@ function Illustration({
                 {formatMoney(scenario.atCurrentFees)} → {formatMoney(scenario.atTargetFees)}
               </span>
 
-              {/* What the first of those two figures is made of. The fee
-                  argument is a comparison, but a comparison of two numbers
-                  nobody can decompose is a number to take on trust — and the
-                  three parts here are an identity, not three estimates
-                  (D-082). */}
+              {/* What the first of those two figures is made of — an identity,
+                  not three estimates (D-082). */}
               <dl className="mt-2 flex flex-col gap-0.5 border-t border-hairline pt-2 text-caption text-ink-secondary">
                 <Part label={t('wealth.feeImpact.youPay')} amount={scenario.paidIn} />
                 <Part label={t('wealth.feeImpact.earns')} amount={scenario.grossGrowth} />
@@ -534,13 +501,9 @@ function Part({ label, amount }: { label: string; amount: Money }) {
 }
 
 /**
- * Why the headline says what it says, when what it says is not self-evident.
- *
- * Three states produce a figure that looks like a non-answer, and they are three
- * different facts: nothing to project against, two fees set to the same number,
- * and a target fee deliberately set higher than today's. Saying nothing would
- * leave all three looking like "your fee costs nothing", which is the one
- * reading that is never true.
+ * Why the headline says what it says when it looks like a non-answer: nothing
+ * to project against, two equal fees, or a target set above today's. Silence
+ * would read as "your fee costs nothing", which is never true.
  */
 function whyThatFigure(
   assumptions: Assumptions,
@@ -609,11 +572,9 @@ function defaults(
 }
 
 /**
- * Where the contribution came from, or that it came from nowhere.
- *
- * A fund with no payslips behind it starts at ₪0 a year and says why, rather
- * than at a plausible-looking number nobody entered (the mistake D-071 found on
- * the fund detail screen, in its other form).
+ * Where the contribution came from, or that it came from nowhere: a fund with
+ * no payslips starts at ₪0 a year and says why, never at a plausible number
+ * nobody entered.
  */
 function contributionHint(rate: ContributionRate | undefined, t: Translate, dates: DateWords): string {
   if (rate === undefined) return t('wealth.feeImpact.contributionNone')
@@ -625,11 +586,9 @@ function contributionHint(rate: ContributionRate | undefined, t: Translate, date
 }
 
 /**
- * Room above the cap, and always above the fee actually recorded.
- *
- * A pre-2013 managers' insurance policy can charge more than today's ceiling
- * (docs/packs/ledger/f13), and a slider whose maximum sits below its own value would clamp
- * the fee the user entered — moving a figure they never touched.
+ * Room above the cap, and always above the fee recorded: a pre-2013 managers'
+ * insurance policy can charge more than today's ceiling, and a slider whose
+ * maximum sits below its value would move a figure the user never touched.
  */
 function feeSliderMax(cap: number, recorded: number | undefined): number {
   return Math.max(Math.ceil((cap * 1.5) / 25) * 25, recorded ?? 0)
@@ -638,13 +597,10 @@ function feeSliderMax(cap: number, recorded: number | undefined): number {
 /**
  * A money assumption, prefilled exactly and dragged in round numbers.
  *
- * **The rounding is in the handler, not in `step`.** A `step` of ₪10,000 makes
- * the control snap its *own* value to a multiple of it, so a balance of
- * ₪80,543.21 read off a report puts the thumb at ₪80,000 while the figure beside
- * it still says ₪80,543.21 — the slider and the number it is labelled with
- * quietly disagreeing, which is the one thing a control like this must never do.
- * So the input accepts every agora and the drag is quantized on the way out:
- * untouched, it is the reading; touched, it is a round number.
+ * The rounding is in the handler, not in `step`: a `step` of ₪10,000 snaps the
+ * control's own value, so ₪80,543.21 read off a report would put the thumb at
+ * ₪80,000 beside a label still saying ₪80,543.21. The input accepts every agora
+ * and the drag is quantized on the way out.
  */
 function AmountSlider({
   label,
@@ -728,12 +684,9 @@ function RateSlider({
 }
 
 /**
- * Two balances as one bar: the full width is the larger of them, and the tail is
- * the difference between them.
- *
- * Drawn rather than only stated because the compounding is the point — the tail
- * is a fifth of the bar on a figure that sounds like a rounding error when it is
- * written as a percentage.
+ * Two balances as one bar: the full width is the larger, the tail the
+ * difference — drawn because the compounding is the point, and a tail a fifth
+ * of the bar sounds like a rounding error as a percentage.
  */
 function FeeBar({ reached, could }: { reached: Money; could: Money }) {
   const t = useT()

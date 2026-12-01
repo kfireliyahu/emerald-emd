@@ -1,22 +1,12 @@
 import type { Category } from '@/data/repositories/categoryRepository.ts'
 
 /**
- * The shape the categories screen draws: **the top of the tree as headings**,
- * each holding the categories under it, each holding its own children — three
- * levels (D-348). The headings were groups until the groups became
- * top-level categories; a heading is a category now, picked, renamed and
- * budgeted like any other.
+ * The shape the categories screen draws: the top of the tree as headings, each
+ * holding its categories, each holding its children — three levels (D-348).
+ * Kept out of the component so the filter can be tested.
  *
- * The screen used to render one flat list with the subcategories indented by a
- * left padding, which is a picture of a tree rather than a tree — nothing could
- * be collapsed, nothing could be searched, and a taxonomy of forty-six rows was
- * a scroll with no landmarks. This module is the shaping, kept out of the
- * component so the filtering rule can be tested rather than eyeballed.
- *
- * **The filter's rule is the one that always trips people up**: a parent stays
- * on screen when a child matches, because a subcategory with no parent above it
- * is a row you cannot read. It is marked as context rather than as a match, so
- * the screen can say which rows actually answered the search.
+ * The filter's trap: a parent stays when a child matches, since a subcategory
+ * with no parent above it cannot be read — marked as context, not as a match.
  */
 interface TaxonomyRow {
   readonly category: Category

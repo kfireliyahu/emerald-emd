@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * **A screen with nothing to show yet: one sentence, centred** — the
- * empty or not-ready state twenty-four screens each wrote for themselves.
- *
- * `width` is how wide the sentence may run (`md`, the most of them; `prose`
- * for the engine's views; `none` for the mapper, which never wraps it), and
- * `block` draws a `div` rather than a `p`, for a state that holds a paragraph
- * and its action rather than one line.
+ * A screen with nothing to show yet: one sentence, centred. `width` is how wide
+ * it may run (`none` never wraps); `block` draws a `div`, not a `p`, for a
+ * paragraph with its action.
  */
 export function Centered({
   width = 'md',

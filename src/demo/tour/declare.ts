@@ -6,16 +6,11 @@ import { parseFoundBy } from '@/domain/format/foundBy.ts'
 import { identity } from '@/domain/format/identity.ts'
 
 /**
- * **What a tour's declaring `write` writes**: a format, as a
- * conversation hands it to `declare_format` and `extend_format` — the same
- * words, a subset of them. A format the document holds is **added to**, never
- * changed (`extend_format`'s *it only adds*), which is how a person's total and
- * claim go onto a pack's paycheck without touching one of its columns; one it
- * does not hold is made, and then it needs a title and a column.
- *
- * Plain values in, a declaration out: the demo's handle judges it as the
- * screens do — the declaration's own rules, a pack's lock, the reconciler's
- * plan — and writes it with `adoptFormat` (`src/demo/main.tsx`).
+ * **What a tour's declaring `write` writes**: a format in a subset of the words
+ * `declare_format` and `extend_format` take. A format the document holds is
+ * only added to, never changed, so a pack's columns stay untouched; one it does
+ * not hold is made, and needs a title and a column. The demo's handle judges it
+ * as the screens do and writes it with `adoptFormat` (`src/demo/main.tsx`).
  */
 export interface TourDeclare {
   readonly format: string

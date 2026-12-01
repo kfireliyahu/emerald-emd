@@ -1,11 +1,7 @@
 /**
- * **A tour is rows** (D-413): each names an anchor on the real app, one
- * action a person would take there, and — on the row that starts a scene — the
- * caption that scene shows. They are rows of the declared `tour_step` format
- * (`rows.ts`), and the shape here is that format's columns.
- *
- * Nothing in this file touches the DOM: it is the part of the runner a test
- * can hold in Node.
+ * **A tour is rows** (D-413) of the `tour_step` format (`rows.ts`): an anchor on
+ * the real app, one action there, and on a scene's first row its caption.
+ * Nothing here touches the DOM, so a test holds it in Node.
  */
 
 import type { TourDeclare } from './declare.ts'
@@ -93,7 +89,7 @@ export interface Tour {
   readonly steps: readonly TourStep[]
 }
 
-/** One caption and the rows that make it true: what a dot stands for (P2). */
+/** One caption and the rows that make it true: what a dot stands for. */
 export interface Scene {
   readonly caption: string
   /** The picture beside the app while this scene plays, if any. */

@@ -52,29 +52,13 @@ type Panel =
 const UNDO_MS = 8000
 
 /**
- * **Rules** — the report (D-623). One question: *which shop goes to
- * which category, automatically?*
- *
- * **It answers first, in words**: how many rules are the person's, that they
- * are read top to bottom and the first that matches wins, and how many more
- * come with the app. The search under it is also the test box's first field:
- * type a shop and the answer comes as a sentence — which category, by which
- * rule — while the list narrows to the rules that mention it. Then the
- * person's rules as one table, in the order the engine reads them
- * (`sortRules`), each row one menu (*A row's menu is one menu*), never five
- * buttons.
- *
- * **Where each thing opens (D-617)**: a rule opens its form in the side panel,
- * and so does New rule; the built-in rules are behind their count, in the
- * panel, since they are the app's and rarely edited; the whole test box (an
- * amount, a provider category, an account) and re-applying to rows already
- * read are the panel's too. **Deleting deletes at once**, and Undo stays where
- * the rule was for a few seconds (Ctrl+Z too): a deleted rule comes back
- * whole — its id, its place in the order, its count and the rows it had filed (D-628).
- *
- * Built-ins behave differently in three ways that follow from their not being
- * the person's rows (D-046): they cannot be reordered or deleted, and editing
- * one **forks** it — the copy is the person's and the original goes quiet.
+ * Rules (D-623): which shop goes to which category, automatically? Read top to
+ * bottom, the first that matches wins, in the order `sortRules` gives. The search
+ * is also the test box's first field: a shop typed is answered as a sentence. A
+ * deleted rule comes back whole with Undo — its id, its place, its count and the
+ * rows it had filed (D-628). Built-ins are not the person's rows (D-046): they
+ * cannot be reordered or deleted, and editing one forks it — the copy is the
+ * person's and the original goes quiet.
  */
 export function Rules() {
   const db = useDocumentStore((state) => state.db)
@@ -174,7 +158,7 @@ export function Rules() {
         conditions: shaped.conditions,
       }
       if (editing === undefined) createRule(database, fields, now)
-      // F03: editing a built-in forks it — the edit becomes a rule of the
+      // Editing a built-in forks it — the edit becomes a rule of the
       // person's own and the built-in it came from is switched off, in one write.
       else if (editing.origin === 'BUILT_IN') forkBuiltIn(database, editing.id, fields, now)
       else updateRule(database, editing.id, fields, now)
@@ -406,7 +390,7 @@ export function Rules() {
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="m-0 text-title leading-tight font-medium">{t('rules.title')}</h1>
         <div className="flex flex-wrap items-center gap-3">
-          {/* "And what about everything already read?" is answered here, not somewhere one would have to know of (F03). */}
+          {/* "And what about everything already read?" is answered here, not somewhere one would have to know of. */}
           <Button
             variant="secondary"
             onClick={() => setPanel({ kind: 'reapply' })}

@@ -10,7 +10,7 @@ import { cellsToPutRight, type FootState } from '@/ui/formats/foot.ts'
  * **What stopped the foot's rows, under the sheet**: each cell's
  * sentence is under the cell (D-545); this line counts them, says in
  * full what is about a row as a whole, and how many pasted cells fell past the
- * last column. Moved out of screens/FormatRows.tsx.
+ * last column.
  */
 export function FootRefusals({
   foot,

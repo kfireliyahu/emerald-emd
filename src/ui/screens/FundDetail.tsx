@@ -49,22 +49,12 @@ import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
- * One fund, in full — docs/packs/ledger/f13's fund detail screen.
+ * One fund in full: what it is worth and why it moved, whether the deposits
+ * arrived, what the fee really costs, and the readings it all derives from.
  *
- * Four things, in the order someone actually asks them: what is it worth and
- * why did it move, did the deposits arrive, what is the fee really costing, and
- * what are the readings this is all derived from.
- *
- * **Every figure comes from one `fundAnalysis` call.** The reconciliation, the
- * return series, the per-period table and the effective fee take the same three
- * inputs, and a screen assembling them itself could use the lag in one place and
- * not the next, or hand the return the wrong contributions — which is the one
- * thing D-066's signature exists to prevent (D-067).
- *
- * **The verdict is a sentence, and the table is its working.** docs/packs/ledger/f13 asks for
- * one clear sentence about the gap; a table of windows underneath is what makes
- * that sentence checkable rather than merely believable, which is the same
- * argument the detail panel's provenance section makes about an imported row.
+ * Every figure comes from one `fundAnalysis` call, so the lag and the
+ * contributions are the same in every figure (D-067). The verdict is a
+ * sentence; the tables under it are its working, which makes it checkable.
  */
 export function FundDetail() {
   const db = useDocumentStore((state) => state.db)
@@ -113,13 +103,8 @@ export function FundDetail() {
 
 
   /**
-   * The whole report loop lives in `ReportIntake` (D-166) — the stack, the
-   * confirm surface, the accept rules and the form it fills — because
-   * onboarding needs the same thing and two copies of the accept rules is how
-   * two surfaces come to disagree about what a report taught the document.
-   *
-   * What stays here is the *manual* reading: Add reading and Edit reading,
-   * which are this screen's own and have no document behind them.
+   * The report loop lives in `ReportIntake` (D-166), shared with onboarding so
+   * the accept rules have one copy. What stays here is the reading typed by hand.
    */
   if (showReader) {
     return (
@@ -137,10 +122,8 @@ export function FundDetail() {
     )
   }
 
-  // A reading typed by hand is a form beside the page (D-617): it opens in the
-  // fund's own pane, and saving or leaving puts the fund back where it was.
-  // Over the fund pane, the fund still mounted behind it, so leaving puts
-  // focus back on what opened it.
+  // A reading typed by hand is a form beside the page (D-617), over the fund
+  // pane with the fund still mounted, so leaving puts focus back on what opened it.
   const form =
     editing === undefined ? undefined : (
       <div className="absolute inset-y-0 end-0 z-20 flex">
@@ -324,13 +307,11 @@ export function FundDetail() {
                 </div>
               )}
 
-              {/* **What "the whole tracked history" is actually a history of**
-                  (D-164). It is the readings, and a fund opened in 2016 whose
-                  first reading is from March reports a return and a fee drag
-                  over a window it did not live through — while looking exactly
-                  like one that has been tracked for a decade. The reports that
-                  would fix it exist on paper, so the sentence that says the
-                  window is short is also the way into reading them. */}
+              {/* What "the whole tracked history" is a history of (D-164): the
+                  readings. A fund opened years before its first reading would
+                  otherwise report a return over a window it did not live
+                  through, so the sentence that says the window is short leads
+                  to reading the older reports. */}
               {returns.cumulative !== undefined && trackedMonths(snapshots) < SHORT_HISTORY && (
                 <p className="mt-3 flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-secondary">
                   <span>
@@ -546,19 +527,8 @@ interface Editing {
 }
 
 /**
- * docs/packs/ledger/f13's one clear sentence, and the figures it is made of.
- *
- * Every way of having no answer says which thing is missing. On this screen
- * more than anywhere, silence and "everything is fine" must not look alike.
- */
-/**
- * Under two years of readings is short, and the number is a judgement rather
- * than a rule.
- *
- * It is where a cumulative return stops being a fact about the fund and starts
- * being a fact about a couple of quarters — long enough that one bad month
- * dominates it, short enough that the person reading it has almost certainly
- * been in the fund for longer.
+ * Under two years of readings is short — a judgement, not a rule: past it a
+ * cumulative return stops being about a couple of quarters.
  */
 const SHORT_HISTORY = 24
 
@@ -577,6 +547,11 @@ function trackedSpan(snapshots: readonly FundBalanceSnapshot[], t: Translate): s
   return t('wealth.fundDetail.span', { from: toISODate(first.asOfDate), to: toISODate(last.asOfDate) })
 }
 
+/**
+ * The one clear sentence about the gap, and the figures it is made of. Every
+ * way of having no answer says which thing is missing: silence and "everything
+ * is fine" must not look alike.
+ */
 function Verdict({
   reconciliation,
   fundName,
@@ -652,24 +627,11 @@ function hasPayslips(
 }
 
 /**
- * The working behind the verdict when the reports printed a deposit table — one
- * row per **salary month**, which is as sharp as this check gets (D-153).
- *
- * Above the window table rather than instead of it. The windows are the answer
- * that always works, built from one deposits figure per reading and a lag this
- * app has to guess; this is the answer the document itself gave, and where both
- * exist, seeing the sharp one first and the always-available one under it is
- * what makes the two agreeing meaningful.
- *
- * **The lag is measured here and it is said under the month.** A contribution
- * for 11/2025 that arrived on 04/01/2026 is two months late, which no cumulative
- * window can say — and being able to see *which* months are late is most of what
- * somebody chasing an employer needs.
- *
- * **Four columns, so every figure fits the detail's column**: how late
- * a month's deposit was, and the day it arrived, stack under the month; the base
- * it was computed on stacks under its difference, and only where the two
- * documents disagree on it (BaseNote says the rest once).
+ * The working behind the verdict when the reports printed a deposit table: one
+ * row per salary month (D-153), above the window table. The lag is said under
+ * the month — a contribution for 11/2025 that arrived on 04/01/2026 is two
+ * months late, which no cumulative window can say. The base shows only where
+ * the documents disagree; `BaseNote` says the rest once.
  */
 function MonthTable({ months }: { months: readonly MonthlyDeposit[] }) {
   const t = useT()
@@ -756,16 +718,10 @@ function MonthTable({ months }: { months: readonly MonthlyDeposit[] }) {
 }
 
 /**
- * What the base each deposit was computed on is saying, said once under the
- * table rather than as a column on every row.
- *
- * **Three sentences because there are three answers, and the third is the one
- * that matters** (D-169). A base neither document prints is not agreement; a
- * base both print and agree on is the fund working from the salary the employer
- * declared; and a base the fund used that is *smaller* than the slip's is the
- * shape of an under-report — which no equation on either document runs through,
- * which is D-138's law for the fifth time, and which is why it is written down
- * here instead of left as a red figure to interpret.
+ * What the bases the deposits were computed on say, once under the table
+ * (D-169): printed by neither is not agreement; printed by both and equal is the
+ * fund using the declared salary; and a fund base *smaller* than the slip's is
+ * the shape of an under-report, which no equation on either document checks.
  */
 function BaseNote({ months }: { months: readonly MonthlyDeposit[] }) {
   const differs = months.filter((month) => month.salaryStatus === 'DIFFERS')

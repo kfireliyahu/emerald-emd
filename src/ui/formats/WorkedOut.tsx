@@ -32,67 +32,15 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
 
 /**
- * **What has to add up, asked one column at a time** — D-236.
- *
- * M19 asked for an equation in a box. M20 drew it as a balance. Both were
- * driven and called counterintuitive both times, and the split
- * the second review found says why: **the balance is a good way to read a
- * verdict and a bad way to write one.** Two empty pans ask you to assemble
- * algebra. The question you actually have is about one column.
- *
- * So this asks three, from the answering column's side:
- *
- * 1. *Is `kcal` worked out from your other columns?*
- * 2. The parts, one at a time — a multiplier and a column, the multiplier at 1.
- * 3. *How close does it have to be* — exactly, an amount, or a percent.
- *
- * Nothing to assemble, no sides, and no section to find: it is a question about
- * a column, asked while somebody is thinking about that column. `workedOut.ts`
- * carries the argument and the arithmetic; this is the form over it.
- *
- * ## Three things it is careful about
- *
- * **The expression is still the only storage.** Every answer here is written
- * back through `textOfWorkedOut`, which writes through `balance.ts`, so one
- * piece of code still turns a picture into characters and a conversation still
- * writes the same line (D-232, M20's parity rule).
- *
- * **Every identity is drawn exactly once.** The questions show the ones they
- * can ask about; `freehandIdentities` is defined as everything they leave over,
- * so an identity naming a column that has since been renamed is visible rather
- * than silently carried. D-138's ninth instance was an edit form that showed
- * six fields and wrote two, and this is the shape that avoids the tenth.
- *
- * **Nothing having to add up is not a step.** It was a checkbox, then a
- * sentence with a *Nothing does* button, and the verdict on the
- * button was *"just let the user continue"* (D-345): a format with no
- * identity is one where nothing has to, and Create or Save is the saying.
- *
- * ## Two kinds, under two headings (D-346)
- *
- * From M29's review: *"i dont get how i add one thats automatically
- * derived and one that has to be checked?"* — and this section asked *"is
- * `kcal` worked out from your other columns?"*, in the very words the column
- * tile uses for a column nobody types. So it opens on the two, each with a
- * line and the same time example: **worked out**, the app computes it and
- * nobody types it (D-334); **must add up**, a person types every figure and the
- * app proves they agree (an identity). `hours = end − start` is either, and
- * which one is the question. The column-by-column questions now ask whether a
- * column *has to add up*, and may name a time on either side of `end − start`
- * (D-335).
- *
- * **Since M33 U3a they are two sections, nouns** — *Claims* here, a verdict;
- * *Computed* in `AddsUp`, a value — after the one heading over both was found
- * confusing. An identity is a *claim* everywhere a person or a model meets
- * it; `identity` stays the code's word.
+ * **What has to add up, asked one column at a time** (D-236): whether a column
+ * is worked out from the others, its parts, and how close it has to come — a
+ * question about one column, not algebra to assemble. The expression stays the
+ * only storage (`textOfWorkedOut`, D-232); `freehandIdentities` draws what the
+ * questions leave over, so one naming a renamed column stays visible. *Claims*
+ * here are verdicts and *Computed* in `AddsUp` values (D-346); `identity` is
+ * the code's word for a claim.
  */
-/**
- * **A total is said as the total it is**. A real paycheck had a
- * part that was the sum of its work days, and the question around it asked
- * whether gross *"has to add up from the other columns"* — which a total from
- * another format is not. Each of this format's totals, by name, as the format
- * its rows come from; read wherever a part is named.
- */
+/** This format's totals by name, each said as the format its rows come from. */
 const Totals = createContext<ReadonlyMap<string, string>>(new Map())
 
 export function WhatAddsUp({
@@ -144,14 +92,10 @@ export function WhatAddsUp({
     onChange({ ...draft, identities: [...draft.identities, identity] })
 
   return (
-    // **No heading of its own since T1** (D-237): whatever opens it asks the
-    // question — the shape panel's heading since the walk went (D-331). A
-    // section heading under the question it repeats is the prose the whole tail is being judged on.
+    // No heading of its own (D-237): whatever opens it asks the question.
     <Totals.Provider value={totals}>
-    {/* **Claims under a heading of their own**: a claim produces a
-        verdict, a computed column a value, and the two shared one heading
-        until the verdict that it was confusing. Computed is
-        `AddsUp`'s second section. */}
+    {/* Claims under their own heading: a claim produces a verdict, a
+        computed column — `AddsUp`'s second section — a value. */}
     <section data-claims>
       <h2 className="mb-1 font-medium">{t('formats.workedOut.title')}</h2>
       <div className="mb-5 flex flex-wrap items-start gap-x-6 gap-y-2">
@@ -231,16 +175,10 @@ export function WhatAddsUp({
 }
 
 /**
- * The first part of a new answer.
- *
- * A column has to be picked or there is no equation to store, and the answering
- * column cannot work itself out — so it is whatever number comes first that is
- * not this one. A guess, visible in a select, one click from being the right
- * one. `WhatAddsUp` only offers the question when there is one to pick.
- *
- * **A total of other rows comes first**: a receipt's total asked
- * whether it adds up, beside the sum of its lines, means the lines — not the
- * card charge one hop away, which the plain order offered.
+ * The first part of a new answer: the first number that is not this column,
+ * since an equation needs one and a column cannot work itself out — a guess,
+ * one click from right. A total of other rows comes first: a receipt's total
+ * means its lines, not the card charge one hop away.
  */
 function startWorkingOut(
   column: string,
@@ -429,13 +367,11 @@ function Parts({
 }
 
 /**
- * One part: a multiplier and a column, and the two things it may also be.
- *
- * `× another column` is `unit_price * quantity`, and `− a column` is Atwater's
- * `4 * (carbs_g - fiber_g)`, `carbs_g` being USDA-style and including the
- * fibre. They are mutually exclusive because `m * (a * b - c)` is not
- * `m * a * b - m * c`, and arithmetic this shape cannot say belongs in the text
- * box rather than in a control that writes something else.
+ * One part: a multiplier and a column, or `× another column`
+ * (`unit_price * quantity`), or `− a column` (Atwater's
+ * `4 * (carbs_g - fiber_g)`). The two exclude each other because
+ * `m * (a * b - c)` is not `m * a * b - m * c`; anything this shape cannot say
+ * belongs in the text box.
  */
 function PartRow({
   part,
@@ -457,11 +393,9 @@ function PartRow({
   // **A time is one side of `end − start` and nothing else** (D-335): what is
   // taken off it is another point of its kind, and it is never multiplied.
   const point = single ? points.get(part.columns[0] ?? '') : undefined
-  // **A different column from the ones already on this part.** Seeding either
-  // control with a column the part already names writes `a - a`, which is
-  // nothing at all, or `a * a`, which is a square nobody asked for — and the
-  // first of those comes back as two parts rather than as the control that was
-  // just pressed. `undefined` means there is nothing left to offer.
+  // A different column from the ones already on this part: seeding with one it
+  // names writes `a - a` (nothing, and back as two parts) or `a * a`.
+  // `undefined` means there is nothing left to offer.
   const another = numbers.find(
     (each) =>
       !part.columns.includes(each) &&
@@ -587,13 +521,9 @@ function HowClose({
 /* --------------------------------------------------------- the escape hatch */
 
 /**
- * An identity said as a line, unchanged from U4.
- *
- * A divisor with a sum in it, a conversion over a bracket, a product of two
- * sums: real identities, checked identically, and more than three questions can
- * ask. **It is not a fallback that apologises** — it is where the algebra that
- * deserves algebra is written, and it is the reason the questions above are
- * allowed to refuse so much.
+ * An identity said as a line: a divisor with a sum in it, a product of two
+ * sums — algebra that deserves algebra, checked identically, and the reason
+ * the questions above may refuse so much. Not a fallback that apologises.
  */
 function FreehandIdentity({
   identity,
@@ -724,13 +654,10 @@ function YesNo({
 }
 
 /**
- * The multiplier, being typed.
- *
- * What is shown is the prop until somebody is in the box, and what they typed
- * while they are — so `4.` and a lone `-` survive a keystroke, and removing the
- * part above this one does not leave a stale number behind. A blank or a zero
- * is not written back: a part weighed by nothing is a part that is not there,
- * and *remove* beside it is how that is said.
+ * The multiplier, being typed: the prop until somebody is in the box, then what
+ * they typed — so `4.` and a lone `-` survive a keystroke, and removing the
+ * part above leaves no stale number. A blank or a zero is not written back: a
+ * part weighed by nothing is removed with *remove*.
  */
 function Multiplier({ value, onChange }: { value: number; onChange: (value: number) => void }) {
   const t = useT()

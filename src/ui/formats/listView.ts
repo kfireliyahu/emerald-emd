@@ -163,7 +163,7 @@ export function filterImplies(
   filter: RowFilter,
   day: string,
 ): Readonly<Record<string, string>> {
-  // The domain's since M55 U2 (D-536): the one defaults rule reads it too.
+  // The domain's, because the one defaults rule reads it too (D-536).
   return heldExactly(Format.of(declaration), filter.match, day)
 }
 
@@ -190,9 +190,9 @@ export interface QuickAdd {
 }
 
 /**
- * **Quick add** (the mockup's (e)): the group's value, the address filter's
+ * **Quick add**: the group's value, the address filter's
  * exact values, and a required enum's first member when nothing implies one
- * (U3's `entryDefaults`) — every one named in the placeholder, so nothing is
+ * (`entryDefaults`) — every one named in the placeholder, so nothing is
  * taken silently. A required column it still cannot fill is `missing`, and the
  * row opens on entry/new instead of being written.
  */
@@ -260,7 +260,7 @@ export interface QuickField {
 }
 
 /**
- * **Quick add's fields** (D-533, U1's brief §6): the default input
+ * **Quick add's fields** (D-533): the default input
  * view's asked fields in its order, each starting at what `quickAdd`'s draft
  * holds — the view's default, or the group's value over it — a link by its
  * row's name, as a person types it. Nothing is parsed from the text.

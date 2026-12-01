@@ -10,23 +10,11 @@ import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 import { Field } from '@/ui/components/Field.tsx'
 
 /**
- * **A form with several fields opens in the side panel** (D-617, D-629):
- * the page stays behind it, Enter saves, Esc (the panel's) or Cancel leaves,
- * and saving finishes where it started — the panel closes on the page it was
- * opened from.
- *
- * **The few fields a person types first, the rest only if wanted, said in
- * words as they type** (the maintainer, 2026-11-26, of a fund's reading and a
- * paycheck by hand). So a form is three pieces: the fields everybody fills,
- * `Said` — one sentence of what the figures typed so far mean, under them —
- * and `MoreFields`, the rest, folded until asked for and grown in place.
- *
- * **Its grids follow the form's width, not the window's** (`@container`):
- * inside the 420px panel (its default width, D-644) a grid is one column; the same fields in a page of
- * their own (a fund report read through `FlowFrame`) take two or three.
- *
- * The Save is a secondary button: the page behind the panel keeps its own one
- * primary (*One primary action per screen*), as Accounts' forms do.
+ * A form with several fields, in the side panel (D-617, D-629): Enter saves,
+ * Esc or Cancel leaves, and it closes on the page it opened from. The fields
+ * everybody fills, `Said` (what the figures so far mean) and `MoreFields`,
+ * folded. Grids follow the form's width (`@container`), not the window's. Save
+ * is secondary: the page behind keeps its one primary.
  */
 export function PanelForm({
   save,
@@ -106,10 +94,7 @@ export function FormField({
   )
 }
 
-/**
- * A form's note: a few lines of free text, and a blank one is no note (M67 U7 —
- * the debt, payment, fund and fund-reading editors each wrote it).
- */
+/** A form's note: a few lines of free text, and a blank one is no note. */
 export function NoteField({
   label,
   wide = false,

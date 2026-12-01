@@ -61,7 +61,7 @@ describe('holding a column to a value on the format screen (M44 U7)', () => {
       const found = columnValues(db, unit, name, {}, declarations)
       return found.ok && found.value.kind === 'VALUES' ? found.value.values.map((each) => each.value) : []
     }
-    // Every member, in declared order, counted in SQL since M37 U4.
+    // Every member, in declared order, counted in SQL.
     expect(listed(state.name)).toEqual(state.values)
     const named = listed(milestone.name)
     expect(named).toContain('M44')

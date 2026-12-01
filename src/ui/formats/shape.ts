@@ -31,13 +31,9 @@ export interface Shape {
 }
 
 /**
- * Pressing a type tile, or pressing *Change* on the type already chosen.
- *
- * **One transition, not two**. It was a draft change followed by a
- * focus change, and the screen applied each to the state it had rendered —
- * so the second put back the draft the first had just retyped, and every type
- * picked snapped back to `text`. The draft and the focus come back as one
- * value so there is nothing for the second half to overwrite.
+ * Pressing a type tile, or *Change* on the type already chosen. The draft and
+ * the focus come back as one value: as two changes, the screen applied each to
+ * the state it had rendered, and every type picked snapped back to `text`.
  */
 export function chooseType(shape: Shape, type: ColumnType): Shape {
   const { draft, focus } = shape
@@ -57,8 +53,8 @@ export function chooseType(shape: Shape, type: ColumnType): Shape {
 }
 
 /**
- * **The column under the cursor, worked out instead of typed** (M29 U3b,
- * D-334): it leaves the stored columns and becomes a derived one with the name
+ * **The column under the cursor, worked out instead of typed** (D-334): it
+ * leaves the stored columns and becomes a derived one with the name
  * already given, and the panel moves to what it works out. Only a column the
  * format does not hold yet — one that exists has entries typed into it, and
  * those are not thrown away by a tile.
@@ -86,12 +82,10 @@ export function addDerived(draft: FormatDraft): Shape {
 }
 
 /**
- * **Where the editor opens on a format that does not exist yet** (M29 U1,
- * D-331). An empty one opens on its first column with the type tiles up; one
- * that came through a door with its columns filled in opens on its first
- * column — what has to add up is not a question it waits on any more (M29 F4,
- * D-345). A draft with no column at all is handed one, because the panel is
- * the only place a column is added before the sheet has a header to press.
+ * **Where the editor opens on a format that does not exist yet** (D-331): on
+ * its first column, with the type tiles up when it is empty. A draft with no
+ * column is handed one, because before the sheet has a header to press the
+ * panel is the only place a column is added.
  */
 export function openingShape(draft: FormatDraft): Shape {
   const unnamed = draft.columns.find((each) => each.name.trim() === '')
@@ -114,17 +108,12 @@ interface Creation {
 }
 
 /**
- * **What a format still being made waits on, said rather than drawn red** (D-331).
- *
- * The walk kept these quiet by asking them one step at a time; the editor asks
- * everything on one screen, so the two refusals nobody has caused yet — no
- * name, no column — would open it in `negative`. They are withheld from the
- * red list and named as what Create is waiting for, the same `columnIsBlank`
- * reasoning applied to the format's own questions. What has to add up was a
- * third until M29 F4 (D-345): a format with no identity is one where nothing
- * has to, and Create does not wait for anybody to say so. `draft` is the one
- * the problems were judged on (pruned); `t` says what it waits on,
- * in English when none is given.
+ * **What a format still being made waits on, said rather than drawn red**
+ * (D-331): the editor asks everything on one screen, so no name and no column —
+ * refusals nobody has caused yet — are named as what Create waits for instead
+ * of opening it in `negative`. Nothing having to add up is not waited on
+ * (D-345). `draft` is the one the problems were judged on (pruned); `t` says
+ * it, in English when none is given.
  */
 export function creationOf(
   draft: FormatDraft,
@@ -175,15 +164,12 @@ export function inDraftOrder(
 }
 
 /**
- * **The one header the panel underneath is about** (D-345).
- *
- * From making a format: *"only highlight the selected column that is
- * being added so he knows the dialog at the bottom is of a column."* So the
- * sheet marks one header and no other: the column the panel is open on, by
- * the name the sheet draws it under (`drawn`, its key's name on the sheet —
- * the stored name while a format is changed, the typed one while it is made),
- * or a header of its own (`NEW`) for one the sheet does not draw yet, named as
- * far as it has been typed. What has to add up and the order mark nothing.
+ * **The one header the panel underneath is about** (D-345): the sheet marks
+ * only the column the panel is open on, so a person knows the panel is that
+ * column's — by the name the sheet draws it under (`drawn`: the stored name
+ * while a format is changed, the typed one while it is made), or a header of
+ * its own (`NEW`) for one not drawn yet. What has to add up and the order mark
+ * nothing.
  */
 export type SheetMark =
   | { readonly kind: 'COLUMN'; readonly name: string }

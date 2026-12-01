@@ -21,29 +21,13 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Figure } from '@/ui/wealth/parts.tsx'
 
 /**
- * Every fund's deposits against every payslip — docs/packs/ledger/f13's cross-fund check, and
- * the screen it calls "where a missing-deposit problem gets discovered".
- *
- * **The gap is the screen.** Employers depositing late, partially or not at all
- * is the second of docs/packs/ledger/f13's four failures and the highest-value thing this
- * feature does; the funds screen shows it as a chip on a card among other cards,
- * and the fund detail shows it for one fund at a time. Neither answers "is
- * anything wrong anywhere", which is the question someone asks twice a year and
- * cannot afford to answer by clicking through eight funds.
- *
- * **What cannot be checked is listed, not omitted.** A fund with one reading and
- * a fund whose deposits reconcile look identical in silence, and silence here
- * would be read as "fine". So the funds that could not be checked sit under
- * their own heading with the specific thing each one is missing, which is also
- * the shortest path to fixing it.
- *
- * **No figure is computed here.** `fundDepositChecks` reconciles every fund in
- * one pass over the payslips (D-068) and the verdicts on this screen are the
- * ones the chip and the fund detail already read — the same call, so three
- * screens cannot disagree about whether money is missing.
- *
- * **A section of Funds since M36 U10**, as fee impact is: it was a page of its
- * own at `#/wealth/deposits`, and that path opens Funds with this section open.
+ * Every fund's deposits against every payslip: is anything missing anywhere? —
+ * asked twice a year, and not to be answered by clicking through eight funds.
+ * A fund that could not be checked is listed with what it lacks, never omitted,
+ * because silence here reads as "fine". No figure is computed here:
+ * `fundDepositChecks` reconciles every fund in one pass (D-068), the same call
+ * the chip and the fund detail read. A section of Funds; `#/wealth/deposits`
+ * opens Funds with it open.
  */
 export function DepositCheck() {
   const db = useDocumentStore((state) => state.db)

@@ -1,16 +1,10 @@
 /**
- * **What the frame hands the conversation, in words**: the line a
- * ready row's *Start this unit* sends (`ui/message`), the line *Ask about this*
- * sends, and what the model is told the person selected
- * (`ui/update-model-context`).
- *
- * Generic over formats, as the frame is: a row is named by its format's label
- * column (`labelColumn`, the first text column — a unit's `ref`), headed by the
- * column its entry view draws as its line (a unit's `title`), and its long
- * text is every column its entry view draws as markdown (a unit's `brief` and
- * `files`). Nothing here knows what a unit is.
- *
- * Pure: the frame reads the row and the entry's settings, this writes the words.
+ * **What the frame hands the conversation, in words**: what *Start this unit*
+ * and *Ask about this* send (`ui/message`), and what the model is told the
+ * person selected (`ui/update-model-context`). Generic over formats: a row is
+ * named by its label column (`labelColumn`), headed by its entry view's line,
+ * and its long text is what that view draws as markdown. Nothing here knows
+ * what a unit is.
  */
 
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'

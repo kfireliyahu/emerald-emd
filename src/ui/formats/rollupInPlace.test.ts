@@ -1,11 +1,7 @@
 /**
- * **A chart is renamed and deleted where it is listed**.
- *
- * The done-test on the synthetic task format: a chart made from the
- * dashboard's *New chart* (F2) is a rollup the rail lists under its format
- * (the rail lists the declaration's rollups); deleting it there — or on its
- * tab, which writes the same — takes it and its blocks away, and renaming it
- * takes its blocks along. A block's *Remove* leaves it.
+ * A chart made from the dashboard's *New chart* is a rollup the rail lists
+ * under its format; deleting it there or on its tab takes it and its blocks
+ * away, renaming it takes its blocks along, and a block's *Remove* leaves it.
  */
 
 import { describe, expect, it } from 'vitest'

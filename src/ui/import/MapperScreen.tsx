@@ -34,13 +34,10 @@ import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * Guess or recall a mapping, let the user correct it, and show what it
- * produces while they do — pipeline steps 3 to 6 of
- * docs/packs/ledger/f01-card-statement-import.md.
- *
- * A file that matches a saved mapping exactly skips this screen's grid
- * entirely and lands on the parsed result. A file that *nearly* matches opens
- * the grid with the columns that moved marked, which is how a format change is
- * caught rather than silently mis-parsed.
+ * produces while they do — steps 3 to 6 of
+ * docs/packs/ledger/f01-card-statement-import.md. An exact match skips the
+ * grid; a near match opens it with the moved columns marked, so a format change
+ * is caught rather than silently mis-parsed.
  */
 
 /** How much of the parse to show. Three lines under the grid; the lot when the grid is gone. */
@@ -172,13 +169,9 @@ export function MapperScreen({
 
   /**
    * Ask the local model where this sheet's columns are — F17's rung 2 for the
-   * tabular half (D-150).
-   *
-   * Deliberately not automatic. The guesser is right most of the time and free;
-   * this costs a model call and is worth it exactly when the guess is wrong,
-   * which is a thing the person looking at the preview can see and the app
-   * cannot. Pressing it marks the sheet dirty, because what is on screen is no
-   * longer the mapping that was saved.
+   * tabular half (D-150). Not automatic: the guesser is free and usually right,
+   * and only the person at the preview can see when it is not. Pressing it marks
+   * the sheet dirty, since the screen no longer shows the saved mapping.
    */
   const propose = (): void => {
     const mapping = state.mapping

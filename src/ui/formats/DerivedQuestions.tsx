@@ -7,16 +7,9 @@ import { FIELD } from '@/ui/components/fieldLook.ts'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
 
 /**
- * **A column worked out from other columns** — D-334.
- *
- * Declared from a column's header in the same panel as a stored one, and asked
- * three things: what it is called, what it works out, and why. The expression
- * is the one an identity is written in, without the `=`; what it comes out as
- * — money, a figure in a unit, a number — is said back once it reads, so a
- * person sees the type they made rather than picking one that could disagree.
- *
- * **The formula names its columns** (D-346): `FormulaField` offers
- * them as they are typed and shows the ones it knows in `positive`.
+ * A column worked out from other columns (D-334), in an identity's language
+ * without the `=`. Its type is said back once the expression reads, never
+ * picked, so it cannot disagree with what the formula makes.
  */
 export function DerivedQuestions({
   derived,

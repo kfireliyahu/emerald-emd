@@ -6,19 +6,9 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
  * “Not that one, use this one” — the stored formats, and the one this slip was
- * read with.
- *
- * The matcher picks a format and then the arithmetic judges the picking, which
- * is enough right up until two formats fit and the wrong one wins. That happened
- * for real (08 C14): one employer produced two signatures, the matcher preferred
- * whichever was used last, and there was no way to say which was meant. This is
- * that way, and it is deliberately a *select* rather than a list of buttons — it
- * is the same interaction as binding a mapping to an account, picking one of a
- * handful of named things.
- *
- * Nothing here writes. Choosing re-reads the text that is already on screen, and
- * what comes back is judged by the same reconciliation as any other reading —
- * so a wrong choice is as visible as a wrong match, and costs one more click.
+ * read with — for when two formats fit and the matcher picks the wrong one.
+ * Nothing here writes: choosing re-reads the text on screen, judged by the same
+ * reconciliation as any reading.
  */
 export function FormatPicker({
   formats,

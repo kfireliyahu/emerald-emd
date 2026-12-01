@@ -5,18 +5,11 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { ChoiceField, type Choice } from '@/ui/components/ChoiceField.tsx'
 
 /**
- * **A link to several rows, as chips** (D-300).
- *
- * The members a `links` column holds, each by its row's name with a way to
- * take it out, and a field after them that finds one more the way a `link`'s
- * field does: typed and narrowed, kept by id. One control for the sheet's foot
- * and the entry page, so the two cannot come to read a list differently.
- *
- * **The text is the JSON list of ids** (`draftOfMembers`), so a name with a
- * comma in it is never split. A name typed that is no choice's — a row past
- * the page of choices, or one not written yet — is kept as typed when Enter
- * takes it, and the write resolves it by name or refuses it with the name,
- * which is what a `link`'s field does with one too.
+ * **A link to several rows, as chips** (D-300): each member by its row's name
+ * with an ×, and a field after them that finds one more as a `link`'s field
+ * does — typed, narrowed, kept by id. The text is the JSON list of ids
+ * (`draftOfMembers`), so a name with a comma is never split; a name that is no
+ * choice's is kept as typed, and the write resolves it by name or refuses it.
  */
 export function MembersField({
   value,
