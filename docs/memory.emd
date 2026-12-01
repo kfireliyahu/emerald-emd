@@ -4956,7 +4956,7 @@ title: start_here says what a milestone still owes: the milestones nothing under
 question: How does a development document stop claiming less than it knows: units built with every review entry still open, and milestones open with nothing left under them?
 answer: Under the ready answer, start_here prints Ready to close: every milestone its list does not tick done (done closed) with at least one unit under it and every unit built or dropped, with how many rows are still open on them; a milestone with no units is never ready, and closing stays a person's word. And Still owed: every built or dropped unit that a row of another format's start question (review_entry where state is open) still points at, with how many, grouped by milestone, newest first, ten groups then a count, shown at once however recently it landed. No verified unit state: an accepted review entry says it was checked (maintainer, 2026-11-13). Read from views the document already declares (the roadmap fold, the parent's list done, other formats' start views), so no keep_packs and no new view word; only formats that point at a shown row are named. closingRows in src/domain/format/view.ts, owedData in src/data/repositories/formatLinkViewRepository.ts.
 state: live
-affects: "src/plugin/tools/startHere.ts\nsrc/data/repositories/formatLinkViewRepository.ts\nsrc/domain/format/view.ts\ndocs/plugin.md"
+affects: "src/plugin/tools/startHere.ts\nsrc/data/repositories/formatLinkViewRepository.ts\nsrc/domain/format/view/ready.ts\ndocs/plugin.md"
 
 ### D-592
 date: 2026-11-15
@@ -5332,7 +5332,7 @@ title: The kit catches up with the screens: a small button is the 32px chrome ro
 question: What do the kit and chrome owe every screen that U4-U9 found and left (13px small buttons, Esc and focus in the side panel, a choice that reads as a text field, platform selects, Hebrew signs and markers, ink-tertiary text, inline English), how are U4's two review entries on the filled buttons settled, where does PickField go, and how does adding a paycheck by hand become easy?
 answer: Button sm is 32px with its label on the body step, and Button forwards its ref. The waiting notice's Open Home is never filled; the primary stays the filled split tile (the rows win over comp A's hairline box). SELECT carries .fc-select, a chevron in ink-secondary drawn by two hard-edged halves; ValueChoice (PickField made the kit's, with MENU_MOST and make) is a ChoiceField over a stored value, and Rules, the test box, re-applying, New category, SelectOrNew (now taking choices with group headings), CategoryPicker's kind, PromotionPanel's cadence and debt and the deduction picker use the kit's choices; PickField is deleted. SidePanel: the first Esc in a field leaves the field, the next closes; focus returns to the last thing outside the panel that had it. WaitingList.say is a node. Amount is isolated LTR; .fc-row-on's marker is at the start edge in RTL. The kit's text leaves ink-tertiary. PromotionPanel's words are merchants.promotion (en, he), and its forms save on Enter; Home's Taxes opens Paychecks on that month with the tax panel. A paycheck by hand is a PanelForm in Paychecks' side panel (replacing D-620's page): month (MonthInput), employer (an autocomplete of known employers), gross and net (AmountInput); then ReconciliationSaid, whether it adds up said in words as typed, never blocking; the slip's lines only if wanted, one block each (deduction autocomplete grouped by kind with + New made in place, You, Employer, Base, a note on asking), a removed line gone at once with Undo; More about this paycheck (paid on, bonus, note). Saving closes it on the screen. A read slip is confirmed in the same fields on the reading flow's page (PaycheckEditor in FlowFrame).
 state: live
-affects: "src/ui/components/Button.tsx\nsrc/ui/components/SidePanel.tsx\nsrc/ui/components/ChoiceField.tsx\nsrc/ui/components/SelectOrNew.tsx\nsrc/ui/components/fieldLook.ts\nsrc/ui/components/PanelForm.tsx\nsrc/ui/theme/tokens.css\nsrc/ui/Notices.tsx\nsrc/ui/paychecks/PaycheckEditor.tsx\nsrc/ui/paychecks/ReconciliationStrip.tsx\nsrc/ui/paychecks/DeductionTypeSelect.tsx\nsrc/ui/screens/Paychecks.tsx\nsrc/ui/categorize/PromotionPanel.tsx"
+affects: "src/ui/components/Button.tsx\nsrc/ui/components/SidePanel.tsx\nsrc/ui/components/ChoiceField.tsx\nsrc/ui/components/SelectOrNew.tsx\nsrc/ui/components/fieldLook.ts\nsrc/ui/components/PanelForm.tsx\nsrc/ui/theme/tokens.css\nsrc/ui/Notices.tsx\nsrc/ui/paychecks/PaycheckEditor.tsx\nsrc/ui/paychecks/ReconciliationStrip.tsx\nsrc/ui/paychecks/DeductionTypeSelect.tsx\nsrc/ui/screens/Paychecks.tsx\nsrc/ui/categories/PromotionPanel.tsx"
 amends: ["D-620"]
 
 ### D-631
@@ -5353,7 +5353,7 @@ title: The engine's other views keep the format's one Add and one strip of contr
 question: How do a format's views other than the table keep its Add and controls, what does a line leave out, and how does an engine sentence reach Hebrew?
 answer: Roadmap and Ready carry the table's Add (rowWriteRefusalOnScreen, read-only copy), opening the default input view or a new entry. Controls are one VIEW_STRIP (BoardView.tsx) under the tabs on board, roadmap and ready; Columns is a text action like Fold all; the roadmap's fold filters live there. lineColumns.ts: chosenLines(..., grouped) drops the state chip when the ready state is one member; namedByRow drops a link whose words are whole words of the row's name (M2 in M2 U3); a chosen column is drawn regardless. Words: views, connections, dashboards, formats areas, en and he. A domain sentence returns Said<K> {key, parts} (view.ts) with literal key types, since src/domain/format imports nothing from src/i18n; English functions stay for the plugin, optional t defaults to English.
 state: live
-affects: "src/ui/formats/lineColumns.ts\nsrc/domain/format/view.ts\ndocs/redesign/budget.json"
+affects: "src/ui/formats/lineColumns.ts\nsrc/domain/format/view/links.ts\ndocs/redesign/budget.json"
 
 ### D-633
 date: 2026-11-26
@@ -5393,7 +5393,7 @@ title: A sentence the engine builds whose parts are sentences of their own is a 
 question: How does a sentence the engine builds, whose parts are sentences too, reach the screen in Hebrew while the plugin keeps its English, and how do a dashboard's helpers and the list's cells do the same?
 answer: A nested sentence is a Spoken (connections.ts): a key and parts that may be Spoken, with a literal key type, so the domain imports nothing from src/i18n. The screen says it with spoken(t, ...). The plugin's English is english(spoken), rendered from SAID_ENGLISH, and a test keeps the catalogue's English equal to it. A NOTHING proposal carries said beside reason. Helpers outside the domain (dashboard.ts, madeInPlace.ts, inputBlock.ts) take a t that defaults to English, as linkedRowOf and keptSentence already did; filterWords says a filter in the language now. A format is named by its title in four shapes ({Many}, {many}, {manyRows}, {ManyRows}); Hebrew uses the title as written. The list's date cell carries dueSaid's key (dueSaidOf is gone), quick add carries its words, and the type tiles, headings and units' kinds are formats.type, formats.typeGroup and formats.dimension.
 state: live
-affects: "src/domain/format/connections.ts\nsrc/ui/formats/spoken.ts\nsrc/ui/formats/dashboard.ts\nsrc/ui/formats/madeInPlace.ts\nsrc/ui/formats/inputBlock.ts\nsrc/ui/formats/listView.ts\nsrc/domain/format/view.ts\nsrc/i18n/connectionsSaid.test.ts"
+affects: "src/domain/format/connections.ts\nsrc/ui/formats/spoken.ts\nsrc/ui/formats/dashboard.ts\nsrc/ui/formats/madeInPlace.ts\nsrc/ui/formats/inputBlock.ts\nsrc/ui/formats/listView.ts\nsrc/domain/format/view/kinds.ts\nsrc/i18n/connectionsSaid.test.ts"
 
 ### D-639
 date: 2026-11-26
@@ -5443,7 +5443,7 @@ title: A side panel's width is the reader's: its inner edge drags, steps with �
 question: How does a reader widen a panel that opened beside a page, and where is the width kept?
 answer: A handle on the panel's inner edge (PanelEdge): drag it, or focus it and use ← → (Shift for more, Home/End for the ends); a double-click resets it. Mirrored in Hebrew. The width is kept in localStorage across restarts, one width for every SidePanel and one for the funds/goals/debts pane, never in the document. SidePanel 360px to half the window; the pane 20rem to 55% of its room (60% over the goals list). No transition on a dragged width.
 state: live
-affects: "src/ui/components/PanelEdge.tsx\nsrc/ui/usePanelWidth.ts\nsrc/ui/components/SidePanel.tsx\nsrc/ui/screens/ListDetail.tsx\nsrc/ui/theme/tokens.css"
+affects: "src/ui/components/PanelEdge.tsx\nsrc/ui/hooks/usePanelWidth.ts\nsrc/ui/components/SidePanel.tsx\nsrc/ui/screens/ListDetail.tsx\nsrc/ui/theme/tokens.css"
 
 ### D-645
 date: 2026-11-26
@@ -5654,7 +5654,7 @@ title: The plugin finds a format by name in one place, src/plugin/formatLookup.t
 question: Where does a plugin tool look a format up by name, and what does it refuse?
 answer: formatLookup.ts `resolve(document, name, declared?)`: a missing name (`This document has no format called X. It has A, B.`), an unreadable format, and a table that does not match its declaration. The pure lookup is domain/format/named.ts `formatNamed`, which the app's export uses. arrange_views and the dashboard go through it.
 state: live
-affects: "src/plugin/tools/formats.ts\nsrc/plugin/tools/views.ts\nsrc/plugin/tools/dashboard.ts\nsrc/data/export/formatExport.ts"
+affects: "src/plugin/tools/formats/resolve.ts\nsrc/plugin/tools/views.ts\nsrc/plugin/tools/dashboard.ts\nsrc/data/export/formatExport.ts"
 
 ### D-707
 date: 2026-12-01
@@ -5685,6 +5685,25 @@ question: How does a repository read a stored JSON list of strings?
 answer: With src/domain/format/stringList.ts stringListOf and an explicit `?? []`; the lenient reader is gone. repositories/json.ts is cells.ts, holding moneyCells, textOf and decodeEach.
 state: live
 affects: "src/data/repositories/cells.ts\nsrc/data/repositories/documentTemplateRepository.ts\nsrc/data/repositories/institutionRepository.ts"
+
+### D-710
+date: 2026-12-01
+milestone: M67
+scope: shell
+title: src/ imports two files of the shell: bridge.ts, the contract, and copies.ts, a document's copies
+question: Where does the copies logic the plugin and the renderer share live, and what may src/ import from electron/?
+answer: electron/copies.ts holds the named copy, the atomic write, the earlier copies in Emerald's folder and their sweep; bridge.ts keeps the contract and imports copies.ts for types only. src/ imports bridge.ts and copies.ts and nothing else from the shell (src/shellSeam.test.ts; a test may reach further); a host reaches the shell through the same two (hostBoundary.test.ts). Widens D-127; the shell's reach into src/core/hash.ts is copies.ts's.
+state: live
+affects: "CLAUDE.md\ndocs/02-architecture.md\ndocs/plugin.md\nelectron/bridge.ts\nelectron/language.test.ts\nsrc/plugin/hostBoundary.test.ts"
+
+### D-711
+date: 2026-12-01
+milestone: M67
+scope: engine
+title: No module imports itself round a loop: the shared piece moves below both, and a test fails on a new cycle
+question: How are runtime import cycles kept out, and how is one broken?
+answer: scripts/import-cycles.mjs walks src/ and electron/ over runtime imports (not import type, not all-type names, not import()); src/importCycles.test.ts fails naming each cycle. Break one by moving the shared piece below both: relinks a removal makes are relinkRepository.ts, the savings files are layered (goal rows, feeds, deposits, goal detail, summary), declaration.ts keeps shape and names and declarationProblems.ts the problems, rollupSql.ts holds a rollup's query. Components that draw one another stay one file (ui/formats/Field.tsx). Never an import type hiding a value, never madge via npx.
+state: live
 
 <!-- emerald: finding.format.md -->
 ---
@@ -6568,7 +6587,8 @@ evidence: Sections: resolve (263), formats (719), format_rows (996), the three w
 action: split
 into: src/plugin/tools/formats/{resolve,read,rows,declare,connect,extend,deleteFormat}.ts plus an index re-export; record_units beside the development tools (dispatch.ts/landing.ts)
 risk: The file is being edited on conversation-gaps now (uncommitted); split only on a quiet main. An index keeps the 10 importers unchanged.
-state: open
+state: done
+outcome: Split (28ff56d): 5,221 lines into src/plugin/tools/formats/ — resolve, text, describe, read, record, update, deleteRows, applyRules, declareParse, declare, rollup, connect, extend, deleteFormat (96-806 lines each) — and record_units as tools/recordUnits.ts. Every importer updated, no barrel, no cycle among them; tool names and definitions unchanged.
 
 ### DUP-24
 found_by: M67 U0
@@ -6580,7 +6600,8 @@ evidence: Column widths and graph coordinates (16-75), show-as ways (107-337), b
 action: split
 into: src/domain/format/view/{ways,board,entry,roadmap,ready,days,agenda}.ts with view.ts as index
 risk: Low with an index re-export; boundary test must still pass.
-state: open
+state: done
+outcome: Split (5105003): 2,356 lines into src/domain/format/view/ — kinds, ways, board, entry, links, roadmap, ready, days, agenda, list, saved, dashboard. Every importer updated, view.ts gone, no barrel; boundary test green.
 
 ### DUP-25
 found_by: M67 U0
@@ -6592,7 +6613,8 @@ evidence: madge with type-only imports skipped: 20 cycles (57 counting types; th
 action: fix
 into: repositories: move bucket re-aiming (unaim/reaim) to a module that sits above account/debt/category/savings, and make planMonth a reader over them rather than imported by cushionBucket; engine: move derivedSelectSql into ddl.ts or a new derivedSql.ts
 risk: ES module cycles work until an import is used at load time; a reorder can then fail with undefined. Moving bucket logic touches ledger writes (M59).
-state: open
+state: done
+outcome: 20 runtime cycles to 0 by moves (970b3a9, with d59b7e1 and bb5c781): relinkRepository.ts for the bucket/plan/fixed-expense relinks, the savings split layered, goalWorth and holdingPutIn to goalDetailRepository, forgetIntakes to formatRepository, rollupSql.ts out of ddl.ts, declaration.ts split with declarationProblems.ts, cellText.ts out of EntryView. scripts/import-cycles.mjs over the TypeScript parser (no madge, no npx) and src/importCycles.test.ts fail on a new one (D-711).
 
 ### DUP-26
 found_by: M67 U0
@@ -6604,7 +6626,8 @@ evidence: Sections: holding places (108), an account's own row (130), a place's 
 action: split
 into: holdingPlaceRepository.ts, holdingRepository.ts, goalRepository.ts, depositRepository.ts, savingsReading.ts (the cross-reads), keeping savingsRepository.ts as re-exports
 risk: Ledger is M59's; do it as a unit there. Helps break the cycles above.
-state: open
+state: done
+outcome: Split by section (d59b7e1): savingsRepository.ts 1,959 to 288 (the reads across everything) plus holdingPlace, placeAccount, transactionHolding, holding, goal, goalDetail and deposit repositories and savingsCodec.ts, layered without a cycle. No re-exports kept; the forwarding export of isBarePlace removed.
 
 ### DUP-27
 found_by: M67 U0
@@ -6616,7 +6639,8 @@ evidence: Sections: the file (172), the reading (394), read_onto_format (694), m
 action: split
 into: src/plugin/tools/intake/{reading,readOntoFormat,batch,supersede,readers}.ts
 risk: Low.
-state: open
+state: done
+outcome: Split (a8e5a48): 2,077 lines into src/plugin/tools/intake/ — file, reading, readOne, readMany, readOntoFormat, supersede, readers.
 
 ### DUP-28
 found_by: M67 U0
@@ -6628,7 +6652,8 @@ evidence: EntryView (237-813), Field (869-1156), ShowAsMenu, WorkedOut, Verdicts
 action: split
 into: src/ui/formats/fields/{Control,LinkField,TimeField,FigureField,Slider,GrowingText,MarkdownField}.tsx and src/ui/formats/Verdicts.tsx
 risk: M64 redesign may already be reshaping this view on its branch.
-state: open
+state: done
+outcome: Split (bb5c781): EntryView.tsx 2,612 to 669 (the view and pager); Field.tsx 1,184 holds a field, its controls, the link control and the new-linked form in one file because they draw one another (a split would be a cycle); inputs.tsx, Verdicts.tsx, FieldsList.tsx, fieldStyle.ts, cellText.ts. Probe identical before and after.
 
 ### DUP-29
 found_by: M67 U0
@@ -6640,7 +6665,8 @@ evidence: "Three functions in the file; the screen's selection, filtering, bulk 
 action: split
 into: hooks (useRowSelection, useFormatFilter) and panel components in src/ui/formats/
 risk: Highest-traffic screen; needs the screen probe after.
-state: open
+state: done
+outcome: In part (e654a17): 2,422 to 2,088 lines, the module helpers moved to sheetData.ts, foot.ts, ApplyRulesPlan.tsx and entryMeasures.ts. The 1,877-line component body is left whole: hooks and panels thread its state through props, a rewrite rather than a move — M67 U18 takes it, with the probe. Probe identical before and after.
 
 ### DUP-3
 found_by: M67 U0
@@ -6678,7 +6704,8 @@ evidence: "Recents/folders (65-726), named copies (731-853), atomic write (912),
 action: maintainer
 into: electron/copies.ts (pure naming + sweep, shared with the plugin) and bridge.ts (the contract)
 risk: The rule 'src/ imports bridge.ts and nothing else' would need src/plugin to import copies.ts too.
-state: open
+state: done
+outcome: Split (58938cf): bridge.ts 1,335 to 732 (the contract) and electron/copies.ts 617. src/ imports bridge.ts and copies.ts only (D-710), held by src/shellSeam.test.ts; hostBoundary and language tests, the rule row, CLAUDE.md, the architecture and plugin notes follow.
 
 ### DUP-32
 found_by: M67 U0
@@ -6690,7 +6717,8 @@ evidence: Folder counts above; ui root holds 20 use*.ts hooks beside Sidebar, Bi
 action: split
 into: fold singletons into their neighbours (ui/split → ui/plan, ui/settings → ui/screens); move ui/use*.ts into src/ui/hooks/
 risk: Low; import churn only.
-state: open
+state: done
+outcome: Done (e8e8783): ui/split/labels.ts to ui/plan/splitLabels.ts, ui/settings/SettingsPage.tsx to ui/screens/, ui/categorize/PromotionPanel.tsx to ui/categories/, and 15 ui/use*.ts hooks with 5 tests to src/ui/hooks/. Left: src/demo/page/copy/en.ts and src/types/assets.d.ts (a language folder and a declarations folder, single by nature).
 
 ### DUP-4
 found_by: M67 U0
@@ -9255,7 +9283,7 @@ why: So a conversation's write is seen on a screen that is open. The class alter
 kind: style
 scope: ui
 decided_by: ["D-306","D-421"]
-enforced_by: src/ui/useChanges.test.ts
+enforced_by: src/ui/hooks/useChanges.test.ts
 state: live
 
 ### A changed verdict is marked once
@@ -9769,7 +9797,7 @@ why: The one place motion is genuinely informative — you see the money move. F
 kind: non_negotiable
 scope: ui
 decided_by: ["D-167"]
-enforced_by: src/ui/useAnimatedNumber.test.ts
+enforced_by: src/ui/hooks/useAnimatedNumber.test.ts
 state: live
 
 ### Free, and unsigned
@@ -9817,7 +9845,7 @@ why: A text document renews an edited row's id, which would read as one row leav
 kind: trap
 scope: ui
 decided_by: ["D-247"]
-enforced_by: src/ui/useChanges.test.ts
+enforced_by: src/ui/hooks/useChanges.test.ts
 state: live
 
 ### Maintainer's decisions before briefs
@@ -9907,6 +9935,16 @@ why: D-154 once let the primary button carry an inset highlight and a hover lift
 kind: non_negotiable
 scope: ui
 decided_by: ["D-154","D-312","D-531"]
+state: live
+
+### No import cycles
+statement: No module imports itself round a loop: the shared piece moves below both, never behind an `import type` that hides a value.
+why: An ES module cycle works until one of its imports is used while the modules load, and then a reorder elsewhere fails with undefined. M67 U9 found twenty, seventeen among the ledger repositories.
+kind: trap
+scope: practice
+decided_by: ["D-711"]
+enforced_by: src/importCycles.test.ts
+always: false
 state: live
 
 ### Nothing between the spacing steps
@@ -10278,7 +10316,7 @@ decided_by: ["D-130"]
 state: live
 
 ### The server imports no host
-statement: What only Claude reads lives in `hosts/claude/`, and the server imports none of it: nothing in `src/` or `electron/` imports from `hosts/`, and a host reaches the server only through `src/plugin/host.ts` (and the shell's constants through `electron/bridge.ts`).
+statement: What only Claude reads lives in `hosts/claude/`, and the server imports none of it: nothing in `src/` or `electron/` imports from `hosts/`, and a host reaches the server only through `src/plugin/host.ts` (and the shell through `electron/bridge.ts` and `electron/copies.ts`).
 why: The MCP server is what every client gets; a hook, a status line, a skill and a plugin manifest are one host's. Until M42 U6 the hooks were subcommands of server.mjs, so every client loaded code only Claude Code runs, and the next Claude-only thing would have gone beside them. A folder is a line somebody has to remember, so the test holds it both ways. A second host later is `hosts/<name>/`, under the same rule.
 kind: law
 scope: plugin
@@ -10395,11 +10433,13 @@ scope: ui
 decided_by: ["D-531"]
 state: live
 
-### src imports only the bridge
-statement: `src/` imports one file from `electron/`: `bridge.ts`.
+### src imports only the bridge and the copies
+statement: `src/` imports two files from `electron/`: `bridge.ts`, the contract, and `copies.ts`, a document's copies named and swept.
 why: Nothing else, in either direction: the renderer is the same `src/` the static site serves, and the shell's seam is one file.
 kind: trap
 scope: shell
+decided_by: ["D-710"]
+enforced_by: src/shellSeam.test.ts
 state: live
 
 ### tools/list carries no document
@@ -18524,6 +18564,14 @@ files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL
 blocks: ["M67 U5","M67 U12"]
 paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run-milestone/SKILL.md\ndocs/conventions.md"
 
+### M67 U18
+milestone: M67
+scope: engine
+title: FormatRows' component body split into hooks and panels
+state: planned
+brief: M67 U9 moved FormatRows.tsx's module helpers out (2,422 -> 2,088 lines) and left the component body, 1,877 lines of state, handlers and one 500-line return, whole: splitting it threads its state through props, a rewrite rather than a move. Extract the header and its view tabs, the foot's refusals and the side panels (shape, making, rule plan) as components, and the data/editing memos as hooks, with the screen probe (unit table, entry, entry/new; light, dark, Hebrew) identical before and after. DUP-29's remainder.
+files: "src/ui/screens/FormatRows.tsx\nsrc/ui/formats/sheetData.ts\nsrc/ui/formats/foot.ts"
+
 ### M67 U2
 milestone: M67
 scope: practice
@@ -18642,14 +18690,18 @@ report: M67 U8 built at 5cd5310 on m67-cleanup. One home each: format resolver s
 milestone: M67
 scope: engine
 title: The big files split by job and the import cycles broken
-state: in_progress
+landed: 2026-12-01
+decision: D-710
+state: built
 brief: "Maintainer's ruling, 2026-12-01 (decision 7). Findings: `format_rows finding match:{ref:[DUP-23, DUP-24, DUP-25, DUP-26, DUP-27, DUP-28, DUP-29, DUP-31, DUP-32]}`.\n\nSplit by job, moving code without changing it: plugin/tools/formats.ts (about 5,000 lines, 13 tools) into plugin/tools/formats/, a file per tool or per close family, the shared resolver its own file (DUP-23); domain/format/view.ts (163 exports, 7 jobs) by job (DUP-24); savingsRepository.ts by its sections (DUP-26); intake.ts's four tools (DUP-27); EntryView.tsx's input controls out of the view (DUP-28); FormatRows.tsx into its parts (DUP-29, M64 is closed so it belongs here); electron/bridge.ts's copies logic into its own file, the rule that src/ imports only bridge.ts widened to name that one file too (DUP-31, rule row and boundary test updated); single-file folders folded and the ui root tidied (DUP-32). Break the 20 runtime import cycles, 17 among the ledger repositories around splitPlan and savings (DUP-25), and add a check that fails on a new one (madge, or a script over the import graph). Not here: moving the ledger's code under a ledger folder (DUP-30), deferred until the maintainer decides M65, since the move would conflict with that branch everywhere.\n\nOne commit per file split, so a reviewer reads moves as moves. Full suite once at the end. Each finding taken: state `done` with an `outcome`."
-files: "src/plugin/tools/formats.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/savingsRepository.ts\nsrc/plugin/tools/intake.ts\nelectron/bridge.ts"
+files: "src/plugin/tools/formats/\nsrc/plugin/tools/recordUnits.ts\nsrc/domain/format/view/\nsrc/data/repositories/{holdingPlace,placeAccount,transactionHolding,holding,goal,goalDetail,deposit,relink}Repository.ts\nsrc/data/repositories/savingsCodec.ts\nsrc/domain/format/declarationProblems.ts\nsrc/domain/format/rollupSql.ts\nsrc/plugin/tools/intake/\nsrc/ui/formats/{Field,FieldsList,Verdicts,inputs}.tsx\nsrc/ui/formats/{fieldStyle,cellText,sheetData,foot,entryMeasures}.ts\nsrc/ui/formats/ApplyRulesPlan.tsx\nelectron/copies.ts\nsrc/ui/hooks/\nscripts/import-cycles.mjs\nsrc/importCycles.test.ts\nsrc/shellSeam.test.ts\nsrc/plugin/hostBoundary.test.ts\nelectron/language.test.ts\nCLAUDE.md\ndocs/02-architecture.md\ndocs/plugin.md\ndocs/parity.md\ndocs/09-decision-log.md"
 blocks: ["M67 U7","M67 U8"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: a9d046c
 paths: "src/plugin/tools/formats.ts\nsrc/plugin/tools/intake.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/\nsrc/ui/formats/EntryView.tsx\nsrc/ui/screens/FormatRows.tsx\nelectron/bridge.ts\nsrc/ui/"
+report: M67 U9 built on m67-cleanup, one commit per split. formats.ts 5,221 -> tools/formats/ (14 files, 96-806 lines) + tools/recordUnits.ts (28ff56d). view.ts 2,356 -> domain/format/view/ (12 files) (5105003). savingsRepository 1,959 -> 288 + holdingPlace, placeAccount, transactionHolding, holding, goal, goalDetail, deposit, savingsCodec (d59b7e1). EntryView 2,612 -> 669 + Field.tsx 1,184 (field, controls, link control and new-linked form draw one another, so one file), inputs, Verdicts, FieldsList, fieldStyle, cellText (bb5c781). Cycles 20 -> 0 by moves (relinkRepository, goalWorth/holdingPutIn to goalDetail, forgetIntakes to formatRepository, rollupSql.ts, declaration.ts split with declarationProblems.ts), scripts/import-cycles.mjs + src/importCycles.test.ts (970b3a9). intake.ts 2,077 -> tools/intake/ (7 files) (a8e5a48). bridge.ts 1,335 -> 732 + electron/copies.ts 617, src/shellSeam.test.ts, hostBoundary and language tests, CLAUDE.md and architecture note (58938cf). FormatRows 2,422 -> 2,088: module helpers to sheetData, foot, ApplyRulesPlan, entryMeasures; the 1,877-line component body left whole, as splitting it into hooks and panels is a rewrite (e654a17). Singletons folded (split/labels -> plan/splitLabels, settings/SettingsPage -> screens, categorize/PromotionPanel -> categories) and 15 ui/use*.ts hooks + 5 tests into ui/hooks/ (e8e8783). Forwards removed: export {isBarePlace}, export type {LinkChoice}, rollupText/ruleSetText re-exports. Tool names and definitions unchanged; the engine-only budget untouched. Probe (project.emd, unit table, an entry, entry/new; light, dark, Hebrew): identical before and after. Typecheck, build:plugin, build:electron, docs:check and the full suite (407 files, 6,267 tests) green. Not run: check:cold (no tool text changed). Found: a related-test run left an emerald-hooks folder in temp once (globalSetup teardown complaint), unrelated to this unit.
 
 <!-- emerald: views.md -->
 ---
