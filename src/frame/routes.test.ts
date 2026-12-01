@@ -149,8 +149,10 @@ describe('the frame’s pages over the development pack: docs/memory.emd', () =>
     }
     const sheet = page(firstPath('sheet', 'unit', filter))
     expect(sheet).toContain(`${String(kept)} of ${String(countRows(db, unit))} rows`)
-    expect(sheet).toContain('M44 U1')
-    expect(sheet).not.toContain('M43 U1<')
+    // The rows alone: a notice above the table may name units of any milestone.
+    const body = sheet.slice(sheet.indexOf('<tbody'), sheet.indexOf('</tbody>'))
+    expect(body).toContain('M44 U1')
+    expect(body).not.toContain('>M43 U1<')
 
     const roadmap = page(firstPath('roadmap', 'milestone', { match: { ref: 'M44' } }))
     expect(roadmap).toContain('Filtered by')
