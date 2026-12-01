@@ -6922,7 +6922,8 @@ location: unit, milestone in the 42 closed milestones (M19-M61, M64); columns br
 evidence: "memory.emd is 3,042,519 bytes: unit 1,252 KB, decision 819 KB, inbox 412 KB, review_entry 216 KB, term 100 KB, rule 81 KB, finding 74 KB, open_question 48 KB, milestone 37 KB. Unit bytes by column: brief 613 KB, report 302 KB, files 169 KB, title 39 KB. 447 units under closed milestones hold 1,098 KB, of which brief+report 826 KB and files+paths 180 KB. 335 of them landed before 2026-11-01 (brief+report 478 KB). Largest: M64 125 KB, M54 119, M52 69, M53 56, M28 56, M33 51, M55 45. No planned or in-progress unit sits under a closed milestone.\n\nAsked the maintainer: Archive a closed milestone's unit brief/report the way its decision prose goes (into the private docs/archive, gitignored), or into a second committed archive .emd so cloud sessions keep it? And at closure for every milestone from now on, or only those closed before a date? Ruled 2026-12-01 in the brief of M67 U2."
 action: archive
 risk: format_rows unit match:{milestone, state:built} would still give ref/title/landed/decision/commit, but the brief and report text (why a unit was shaped so, what it measured, what it left) would leave the committed document: cloud sessions and worktrees would lose it, and search_document stops finding it. Open questions and decisions cite unit reports by ref (e.g. M25 U3's measured figures for 'M22 U6 #4').
-state: open
+state: done
+outcome: M67 U2 (31ee58d, D-664): brief and report of 439 built/dropped units under closed milestones moved to docs/memory-archive.emd (committed, text); the unit rows stay whole otherwise. npm run archive:history repeats it at each closure.
 
 ### MEM-10
 found_by: M67 U0
@@ -7048,7 +7049,8 @@ location: inbox, state applied (85 rows); column body
 evidence: "inbox is 397 KB of rows, body 377 KB. 85 applied rows hold 379 KB (sent 2026-10-22 to 2026-12-01); 31 sent before 2026-11-17 hold 123 KB. Every applied row but one names what it became (became / became_unit / answered_by). Bodies are landing proposals and reports from other sessions, already copied into unit reports.\n\nAsked the maintainer: Archive applied inbox bodies after N days (14?), or delete the applied rows outright since the unit report is the record? Ruled 2026-12-01 in the brief of M67 U2."
 action: archive
 risk: A landing proposal's original wording (and the paths it carried in from another document, which CLAUDE.md memory says must be scrubbed before a push) would be gone from the repo copy.
-state: open
+state: done
+outcome: M67 U2 (31ee58d, D-664): the body of 91 applied inbox rows moved to docs/memory-archive.emd; the rows stay. Bodies applied later move at the next npm run archive:history (docs:check warns).
 
 ### MEM-20
 found_by: M67 U0
@@ -7126,7 +7128,8 @@ location: review_entry, state accepted (42), fault (155), dropped (8)
 evidence: "205 rows, 120 KB; 'breaks' 71 KB and 'should' 68 KB of the 216 KB section. Faults led to fixes already landed; accepted ones are verdicts.\n\nAsked the maintainer: Keep fault rows (the evidence base) and archive accepted/dropped, or archive all settled ones with their milestone? Ruled 2026-12-01 in the brief of M67 U2."
 action: archive
 risk: The record of what the maintainer judged wrong and why (fault rows' 'breaks') would leave the committed document; a later design question that re-opens one could not find the verdict.
-state: open
+state: done
+outcome: M67 U2 (31ee58d, D-664): 347 settled review entries (accepted, fault, dropped) on closed milestones moved whole to docs/memory-archive.emd, fault rows included.
 
 ### MEM-4
 found_by: M67 U0
@@ -7137,7 +7140,8 @@ location: finding (75 rows: 73 done, 2 kept)
 evidence: "68 KB; start_here reports it 'untouched longest', last changed 2026-10-22. M45 (Code clean-up pass) is closed. Every row is done or kept.\n\nAsked the maintainer: Archive the 73 done finding rows and reuse the finding format for this cleanup milestone's own findings? Ruled 2026-12-01 in the brief of M67 U2."
 action: archive
 risk: None for live work; the 2 'kept' rows record why something stayed (look them up before archiving). The format itself is worth keeping: this cleanup survey has the same shape (kind/area/action/risk) and could be written as finding rows.
-state: open
+state: done
+outcome: M67 U2 (31ee58d, D-664): the 73 done M45 finding rows moved whole to docs/memory-archive.emd; the 2 kept stay, and the format serves M67's own findings.
 
 ### MEM-5
 found_by: M67 U0
@@ -18315,15 +18319,18 @@ paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run
 milestone: M67
 scope: practice
 title: History moves to a committed archive document that start_here never reads
+landed: 2026-12-01
 decision: D-664
-state: in_progress
+state: built
 brief: "D-664: about 1.2 MB of docs/memory.emd's 3 MB is history (MEM-1 to MEM-4). Make `docs/memory-archive.emd`, stored as text and committed beside it, keeping the development pack and this project's own formats, and move into it: the `brief` and `report` of units under closed milestones (MEM-1), the `body` of applied inbox rows (MEM-2), settled review entries on closed milestones, fault rows included (MEM-3), and the 73 done finding rows from M45 (MEM-4). Decision rows stay in docs/memory.emd (MEM-5, kept).\n\nHow, the session's to choose and say in its report, held to this: no link in docs/memory.emd breaks (a unit row whose brief moved keeps its row, ref, state, commit and decision; whether whole rows or only long columns move is the session's call), a session finds the moved text by the same ref (`format_rows unit match:{ref:\"M54 U3\"}` on the archive's path), `start_here` and the hooks never read the archive, and the move is repeatable when a milestone closes (a script, or a tool argument, and the closing of a milestone in conventions says to run it). CLAUDE.md and docs/conventions.md say where history is in one sentence each. `npm run docs:check` learns the archive exists (a decision row moved nowhere; any check that counts rows reads both where it must). Measure before and after: the file's size and `start_here`'s length. Both documents round-trip through the text encoding with no diff on a second save."
-files: "docs/memory.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs\nsrc/plugin/tools/startHere.ts"
+files: src/data/packs/development/archive.ts (+ archive.test.ts), scripts/archive-history.mjs, scripts/docs-check.mjs (checkHistoryArchived), docs/memory.emd, docs/memory-archive.emd (new), .gitignore, package.json (archive:history), CLAUDE.md, docs/conventions.md, .claude/skills/review-phase/SKILL.md
 blocks: ["M67 U1"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 31ee58d
 paths: "docs/memory.emd\ndocs/memory-archive.emd\ndocs/conventions.md\nCLAUDE.md\nscripts/docs-check.mjs"
+report: LANDED 31ee58d. History moved to docs/memory-archive.emd, committed as text, declaring the same nine formats. Moved: brief+report of 439 built/dropped units under closed milestones (the live row keeps ref, state, landed, decision, commit, files, paths, blocks — only the two texts leave), 347 settled review entries (accepted/fault/dropped, on closed milestones; whole rows — nothing links to one), 73 done M45 findings (whole rows), 91 applied inbox bodies (the live row keeps subject, state, refs, became/became_unit). Decision, rule, term, open_question rows: none moved (MEM-5). The archive's unit rows keep ref, milestone, scope, title, landed, state, commit, brief, report; it holds every milestone row its units name, and drops any link it cannot resolve (decision links stay in the live row). A planned unit under a closed milestone keeps its brief (none today). MEASURED: docs/memory.emd 3,231,913 -> 1,676,729 bytes; archive 1,711,774. start_here 16,610 -> 16,610 chars (it never printed briefs; only finding's row count 214 -> 141 changed). FINDING IT: format_rows unit match:{ref:"M54 U3"} path:docs/memory-archive.emd (checked). REPEATING IT: npm run archive:history (--dry says what would move) — parses the text, rebuilds both documents through applyDocument + exportEncoded, so both re-save byte-identical (checked on both) and a second run moves nothing (tested). conventions.md's milestone-closing bullet and the review-phase skill run it beside archive-decisions.mjs; docs:check errors while a closed milestone's unit text, settled review entry or done finding is left in memory.emd, warns only for applied inbox bodies (the driver applies inbox rows at every landing), and errors if the archive is missing, not text, or holds a decision row. format_problems: archive clean; memory.emd's four empty-link notes are the same as before the move. Refuses a document at another schema rather than migrating it (memory.emd schema lag).
 
 ### M67 U3
 milestone: M67
