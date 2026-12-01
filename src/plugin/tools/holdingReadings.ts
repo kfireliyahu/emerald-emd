@@ -14,7 +14,8 @@
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'
 import { parseISODate, type LocalDate } from '@/core/time.ts'
-import { goalHoldingFeeds, goalWorth } from '@/data/repositories/goalDepositRepository.ts'
+import { goalHoldingFeeds } from '@/data/repositories/goalDepositRepository.ts'
+import { goalWorth } from '@/data/repositories/goalDetailRepository.ts'
 import {
   deleteHoldingReading,
   holdingReadingProblem,

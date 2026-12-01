@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  column,
-  declarationProblems,
-  declarationRejection,
-  inOrder,
-  moneyColumnNames,
-  orderChange,
-  quantityColumnNames,
-  storedColumnsOf,
-  tableNameFor,
-  type FormatDeclaration,
-} from './declaration.ts'
+import { column, inOrder, moneyColumnNames, orderChange, quantityColumnNames, storedColumnsOf, tableNameFor, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems, declarationRejection } from './declarationProblems.ts'
 import { aggregate, parseFilter, type AggregateFilter } from './aggregate.ts'
 import { identity } from './identity.ts'
 

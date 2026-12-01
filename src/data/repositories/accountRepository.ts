@@ -4,7 +4,7 @@ import { newId } from '@/core/id.ts'
 import { inTransaction, query } from '../db/database.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
-import { reaimBucketLink, unaimBuckets } from './splitPlanRepository.ts'
+import { reaimBucketLink, unaimBuckets } from './relinkRepository.ts'
 
 /**
  * A card, a bank account, cash — or, since M30 U1, **an account that holds

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parse } from '@/domain/format/artefact.ts'
-import { declarationRejection, type FormatDeclaration } from '@/domain/format/declaration.ts'
+import { declarationRejection } from '@/domain/format/declarationProblems.ts'
+import { type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { declarationFrom } from './declare.ts'
 

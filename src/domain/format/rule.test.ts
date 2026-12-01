@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { read, write } from './artefact.ts'
-import { column, DECLARATION_LANGUAGE, declarationProblems, type FormatDeclaration } from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems } from './declarationProblems.ts'
 import {
   applyOnWrite,
   decide,

@@ -1,15 +1,7 @@
 import type { Database } from 'sql.js'
-
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
 import { parseISODate, toISODate, toYearMonthString } from '@/core/time.ts'
-import {
-  costBasisCheck,
-  sourceKindForOrigin,
-  wantedDeposit,
-  type CostBasisCheck,
-  type FiledTransaction,
-  type WantedDeposit,
-} from '@/domain/goalDeposits.ts'
+import { sourceKindForOrigin, wantedDeposit, type CostBasisCheck, type FiledTransaction, type WantedDeposit } from '@/domain/goalDeposits.ts'
 import { READING_GROWTH_PREFIX, readingGrowth } from '@/domain/holdingReadings.ts'
 import type { DepositSourceKind, GoalFeed, SavingDeposit, SavingGoal } from '@/domain/model/savings.ts'
 import { payrollSavingDeposits } from '@/domain/savings.ts'
@@ -23,8 +15,7 @@ import { listDeductionTypes } from './deductionTypeRepository.ts'
 import { listPaychecksWithLines } from './paycheckRepository.ts'
 import { findGoal, GoalHasNoHoldingError, listGoals } from './goalRepository.ts'
 import { findHolding } from './holdingRepository.ts'
-import { goalFigures } from './goalDetailRepository.ts'
-import { listHoldingReadings, rowsPutIn } from './holdingReadingRepository.ts'
+import { listHoldingReadings } from './holdingReadingRepository.ts'
 
 /**
  * **A goal is fed by one source, and only one** (M28 U8, D-324; M30 U4, D-357).
@@ -518,57 +509,4 @@ export interface HoldingPutIn {
    */
   readonly reading?: { readonly asOf: string; readonly rows: number; readonly putIn: Money }
   readonly check: CostBasisCheck
-}
-
-/**
- * **A holding's rows, against the cost basis its latest reading printed** (M30 U4,
- * D-357; U5, D-358) — by the reading's own day, so a buy after it is not counted
- * against a cost that could not include it. `unchecked`, and why, until a reading
- * prints a cost: never a quiet `proved`.
- */
-export function holdingPutIn(db: Database, holdingId: string, currency: CurrencyCode): HoldingPutIn {
-  const all = rowsPutIn(db, holdingId, currency)
-  const reading = [...listHoldingReadings(db, holdingId)].reverse().find((one) => one.costBasis !== undefined)
-  if (reading === undefined) {
-    return { rows: all.rows, putIn: all.putIn, check: costBasisCheck(all.putIn, undefined, all.otherCurrencies) }
-  }
-  const by = rowsPutIn(db, holdingId, currency, reading.asOf)
-  return {
-    rows: all.rows,
-    putIn: all.putIn,
-    reading: { asOf: reading.asOf, rows: by.rows, putIn: by.putIn },
-    check: costBasisCheck(by.putIn, reading.costBasis, by.otherCurrencies),
-  }
-}
-
-/** What a goal fed by its holding is worth, and what went in — the goal views' two figures (M30 U5). */
-interface GoalWorth {
-  /** The day of the holding's latest reading. */
-  readonly asOf: string
-  /** The goal's balance: its latest reading, and what went in after its day at cost. */
-  readonly worth: Money
-  /** What the goal's deposits put in, growth left out. */
-  readonly putIn: Money
-}
-
-/**
- * **A goal fed by its holding is worth its latest reading** (M30 U5, D-358), with
- * what went in beside it — a goal can go down, and that is true. Both are sums of
- * the goal's own deposits, the growth a reading derived among them, so this never
- * disagrees with the balance `goalProgress` reports. `undefined` for a goal not fed
- * by its holding, or whose holding has no reading in its currency yet.
- */
-export function goalWorth(db: Database, goalId: string, currency: CurrencyCode): GoalWorth | undefined {
-  const holdingId = goalHoldingFeeds(db).get(goalId)
-  if (holdingId === undefined) return undefined
-  const reading = [...listHoldingReadings(db, holdingId)].reverse().find((one) => one.value.currency === currency)
-  if (reading === undefined) return undefined
-  // The goal's own declared figures (M36 U03): `balance` and `put_in`, as the
-  // document works them out — not a second sum here. Deposits in another
-  // currency than the reading leave no one figure to show.
-  const figures = goalFigures(db, currency, goalId).get(goalId)
-  const worth = figures?.balance
-  const putIn = figures?.putIn
-  if (worth?.currency !== currency || putIn?.currency !== currency) return undefined
-  return { asOf: reading.asOf, worth, putIn }
 }

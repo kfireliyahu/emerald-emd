@@ -26,7 +26,6 @@
  */
 
 import type { Database } from 'sql.js'
-
 import { money, type Money } from '@/core/money.ts'
 import { addMonths, monthRange, parseISODate, toISODate, toYearMonthString, type LocalDate, type YearMonth } from '@/core/time.ts'
 import { DEFAULT_WINDOW_MONTHS, detectFixedExpenses } from '@/domain/fixedExpenses.ts'
@@ -212,29 +211,6 @@ function expenseColumns(expense: ExpenseFields): Record<string, StoredValue> {
     is_active: expense.isActive ? 1 : 0,
     started: expense.startedAt === undefined ? null : toISODate(expense.startedAt),
     ended: expense.endedAt === undefined ? null : toISODate(expense.endedAt),
-  }
-}
-
-/**
- * A category about to be removed or merged, taken off every expense that
- * names it — as filed, and as matched (M25 U7). Merged, both follow it into
- * the other category; removed, the filing is cleared and an expense matched by
- * it becomes one matched by hand, which is what it is once there is nothing to
- * match.
- */
-export function refileFixedExpenses(db: Database, fromCategoryId: string, intoCategoryId?: string): void {
-  const expenses = declared(db, 'fixed_expense')
-  const into = intoCategoryId ?? null
-  for (const row of query(db, 'SELECT id FROM fmt_fixed_expense WHERE category = ?', [fromCategoryId])) {
-    updateRow(db, expenses, String(row['id']), { category: into })
-  }
-  for (const row of query(db, 'SELECT id FROM fmt_fixed_expense WHERE match_category = ?', [fromCategoryId])) {
-    updateRow(
-      db,
-      expenses,
-      String(row['id']),
-      into === null ? { match_kind: 'MANUAL_ONLY', match_category: null } : { match_category: into },
-    )
   }
 }
 

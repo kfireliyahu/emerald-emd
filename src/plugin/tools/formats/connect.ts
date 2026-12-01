@@ -1,6 +1,7 @@
 /** `connect_formats`: a link between two formats declared after both exist. Split from tools/formats.ts (M67 U9). */
 
-import { declarationProblems, type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
+import { declarationProblems } from '@/domain/format/declarationProblems.ts'
+import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
 import { adoptFormat, listFormats, planFor, rowCountOf } from '@/data/repositories/formatRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
 import { filterText, type AggregateDeclaration } from '@/domain/format/aggregate.ts'

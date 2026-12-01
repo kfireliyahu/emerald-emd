@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { read, write } from './artefact.ts'
-import {
-  column,
-  declarationProblems,
-  DECLARATION_LANGUAGE,
-  rollupRejection,
-  type FormatDeclaration,
-} from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems, rollupRejection } from './declarationProblems.ts'
 import { assembleRollup, groupFigureText, parseRollup, rollupText, type RollupDeclaration } from './rollup.ts'
 
 const CATEGORY: FormatDeclaration = {

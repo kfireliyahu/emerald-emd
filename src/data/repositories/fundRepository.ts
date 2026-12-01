@@ -76,7 +76,7 @@ import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { listDeductionTypes, unlinkDeductionTypes } from './deductionTypeRepository.ts'
 import { listPaychecksWithLines } from './paycheckRepository.ts'
-import { unaimBuckets } from './splitPlanRepository.ts'
+import { unaimBuckets } from './relinkRepository.ts'
 import { moneyCells, textOf as text } from './cells.ts'
 
 export interface NewFundAccount {

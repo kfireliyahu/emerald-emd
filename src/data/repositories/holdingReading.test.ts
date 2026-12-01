@@ -5,7 +5,8 @@ import { localDate, toISODate } from '@/core/time.ts'
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
 import { readingGrowth } from '@/domain/holdingReadings.ts'
 import { createAccount } from './accountRepository.ts'
-import { goalWorth, holdingPutIn, setGoalFeed } from './goalDepositRepository.ts'
+import { goalWorth, holdingPutIn } from './goalDetailRepository.ts'
+import { setGoalFeed } from './goalDepositRepository.ts'
 import {
   deleteHoldingReading,
   HoldingReadingError,

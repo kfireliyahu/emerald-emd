@@ -7,14 +7,8 @@ import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/tes
 import { costBasisCheck } from '@/domain/goalDeposits.ts'
 import { createAccount } from './accountRepository.ts'
 import { createCategory, setCategoryManually } from './categoryRepository.ts'
-import {
-  goalDepositCategories,
-  goalFeeds,
-  goalHoldingFeeds,
-  HoldingFeedError,
-  holdingPutIn,
-  setGoalFeed,
-} from './goalDepositRepository.ts'
+import { goalDepositCategories, goalFeeds, goalHoldingFeeds, HoldingFeedError, setGoalFeed } from './goalDepositRepository.ts'
+import { holdingPutIn } from './goalDetailRepository.ts'
 import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
 import { createGoal } from './goalRepository.ts'
 import { createHolding } from './holdingRepository.ts'

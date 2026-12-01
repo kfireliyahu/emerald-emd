@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { coerceValue } from './row.ts'
-import { column, declarationRejection, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
+import { column, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import { elsewhereText, parseElsewhere, pathFrom, readingOf, readingText } from './elsewhere.ts'
 
 /** A row in another document — M47 U4, D-461. */

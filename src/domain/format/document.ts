@@ -94,14 +94,8 @@ import {
   read as readArtefact,
   write as writeArtefact,
 } from './artefact.ts'
-import {
-  declarationRejection,
-  isLinkType,
-  labelColumn,
-  moneyColumnNames,
-  quantityColumnNames,
-  type FormatDeclaration,
-} from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
+import { isLinkType, labelColumn, moneyColumnNames, quantityColumnNames, type FormatDeclaration } from './declaration.ts'
 import { formatDecimal } from './decimal.ts'
 import { parseWeekday, weekdayText } from './clock.ts'
 import { parseCurrency } from './currency.ts'

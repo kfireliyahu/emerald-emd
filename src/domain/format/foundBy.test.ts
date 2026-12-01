@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { parse, write } from './artefact.ts'
-import { column, declarationProblems, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems } from './declarationProblems.ts'
 import { applyFinds, foundByText, parseFoundBy, planFinds, type Finder, type FoundBy } from './foundBy.ts'
 
 /**

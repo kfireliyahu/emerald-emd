@@ -8,7 +8,7 @@ import { adoptFormat, listFormats, readFormat } from '@/data/repositories/format
 import { insertRows } from '@/data/repositories/formatRowRepository.ts'
 import { setColumnWidth } from '@/data/repositories/formatViewRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
-import { declarationRejection } from '@/domain/format/declaration.ts'
+import { declarationRejection } from '@/domain/format/declarationProblems.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { initTheme } from '@/ui/theme/useTheme.ts'

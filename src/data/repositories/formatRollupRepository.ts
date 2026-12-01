@@ -16,7 +16,8 @@ import {
   tableNameFor,
   type FormatDeclaration,
 } from '@/domain/format/declaration.ts'
-import { quoteIdentifier, rollupQuerySql, type RollupRange } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/ddl.ts'
+import { rollupQuerySql, type RollupRange } from '@/domain/format/rollupSql.ts'
 import {
   assembleRollup,
   type RollupDeclaration,

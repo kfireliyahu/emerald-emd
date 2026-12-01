@@ -11,7 +11,8 @@ import {
   type RowConstraint,
 } from './constraint.ts'
 import { read, write } from './artefact.ts'
-import { column, declarationProblems, UNIQUE_TYPES, type FormatDeclaration } from './declaration.ts'
+import { column, UNIQUE_TYPES, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems } from './declarationProblems.ts'
 import { constraintConditionSql } from './ddl.ts'
 import { planReconcile, type ObservedTable } from './reconcile.ts'
 import { brokenConstraints } from './row.ts'

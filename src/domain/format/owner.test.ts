@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { read, write } from './artefact.ts'
 import { declarationOf, draftOf, draftProblems } from './draft.ts'
 import { parseConstraint, type RowConstraint } from './constraint.ts'
-import { column, declarationRejection, type FormatDeclaration } from './declaration.ts'
+import { column, type FormatDeclaration } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import { declarationChangeRefusal, deleteFormatRefusal, rowWriteRefusal, rowWriteRefusalOnScreen } from './owner.ts'
 
 /**

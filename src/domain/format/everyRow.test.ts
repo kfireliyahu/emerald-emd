@@ -17,13 +17,8 @@ import {
 } from './aggregate.ts'
 import { parse, write } from './artefact.ts'
 import { edgeHeadline, edgesOf, headlineOf } from './connections.ts'
-import {
-  aggregateRejection,
-  column,
-  declarationProblems,
-  EVERY_ROW_LANGUAGE,
-  type FormatDeclaration,
-} from './declaration.ts'
+import { aggregateRejection, declarationProblems } from './declarationProblems.ts'
+import { column, EVERY_ROW_LANGUAGE, type FormatDeclaration } from './declaration.ts'
 import { evaluateIdentity, identity, type IdentityInputs } from './identity.ts'
 
 const COURSE: FormatDeclaration = {

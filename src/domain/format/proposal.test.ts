@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { COLUMN_TYPES, declarationProblems } from './declaration.ts'
+import { COLUMN_TYPES } from './declaration.ts'
+import { declarationProblems } from './declarationProblems.ts'
 import { declarationOf } from './draft.ts'
 import {
   exampleExcerpt,

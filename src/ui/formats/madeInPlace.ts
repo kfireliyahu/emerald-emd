@@ -7,12 +7,8 @@ import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { savedView, saveView, setDashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
 import { parseClockWords } from '@/domain/format/clock.ts'
-import {
-  DECLARATION_LANGUAGE,
-  declarationProblems,
-  type ColumnDeclaration,
-  type FormatDeclaration,
-} from '@/domain/format/declaration.ts'
+import { DECLARATION_LANGUAGE, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
+import { declarationProblems } from '@/domain/format/declarationProblems.ts'
 import { parseFigureRange } from '@/domain/format/figureRange.ts'
 import { declarationChangeRefusal } from '@/domain/format/owner.ts'
 import { parseRollup, type RollupDeclaration } from '@/domain/format/rollup.ts'

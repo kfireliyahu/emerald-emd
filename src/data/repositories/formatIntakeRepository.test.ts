@@ -27,13 +27,8 @@ import { createDatabase } from '../db/database.ts'
 import { adoptFormat, deleteFormat } from './formatRepository.ts'
 import { indexOf, stagedHeaderVerdicts } from './formatJoinRepository.ts'
 import { countRows, listRows } from './formatRowRepository.ts'
-import {
-  forgetIntakes,
-  listIntakes,
-  priorIntake,
-  recordIntake,
-  supersedeIntake,
-} from './formatIntakeRepository.ts'
+import { forgetIntakes } from './formatRepository.ts'
+import { listIntakes, priorIntake, recordIntake, supersedeIntake } from './formatIntakeRepository.ts'
 
 const NOW = Date.UTC(2026, 8, 18)
 

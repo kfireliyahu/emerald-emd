@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { weighIdentity } from './balance.ts'
-import { column, declarationRejection, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import { createTableSql } from './ddl.ts'
 import { readDocument, writeDocument } from './document.ts'
 import { evaluateExpression, evaluateIdentity, identity, parseExpression } from './identity.ts'

@@ -27,20 +27,8 @@
  * storage D-209 rejected, arriving through the editor instead of the schema.
  */
 
-import {
-  column,
-  isChoiceType,
-  isLinkType,
-  isListType,
-  UNIQUE_TYPES,
-  DECLARATION_LANGUAGE,
-  declarationProblems,
-  type ColumnDeclaration,
-  type ColumnType,
-  type DeclarationProblem,
-  type FormatAspect,
-  type FormatDeclaration,
-} from './declaration.ts'
+import { column, isChoiceType, isLinkType, isListType, UNIQUE_TYPES, DECLARATION_LANGUAGE, type ColumnDeclaration, type ColumnType, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems, type DeclarationProblem, type FormatAspect } from './declarationProblems.ts'
 import {
   aggregate,
   isOrdered,

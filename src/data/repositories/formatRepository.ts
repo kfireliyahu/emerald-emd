@@ -70,7 +70,7 @@ function storedFilter(column: string, predicate: string): AggregateFilter {
   const parsed = parseFilter(`${column} is ${predicate}`)
   return 'problem' in parsed ? { column, is: predicate } : parsed
 }
-import { forgetIntakes } from './formatIntakeRepository.ts'
+
 import { forgetSeeds } from './formatSeedRepository.ts'
 import {
   forgetColumnWidths,
@@ -1048,3 +1048,34 @@ function numberOr(value: unknown, fallback: number): number {
 
 /** Re-exported so a caller needs one import to name a declared table's columns. */
 export { storedColumnsOf }
+
+/**
+ * Forget every intake of a format whose table is going.
+ *
+ * Called by `deleteFormat`, because there is no foreign key to do it: this app
+ * never runs `PRAGMA foreign_keys = ON` (D-067), so the rule that holds is the
+ * one written here. The rows are already going with the table; what would
+ * otherwise be left is a record pointing at ids in a table that no longer
+ * exists.
+ */
+export function forgetIntakes(db: Database, format: string): void {
+  inTransaction(db, () => {
+    db.run(
+      `DELETE FROM format_intake_row WHERE intake_id IN
+         (SELECT id FROM format_intake WHERE format_name = ?)`,
+      [format],
+    )
+    db.run(
+      `DELETE FROM format_intake_column WHERE intake_id IN
+         (SELECT id FROM format_intake WHERE format_name = ?)`,
+      [format],
+    )
+    db.run(
+      `DELETE FROM format_intake_header_cell WHERE intake_id IN
+         (SELECT id FROM format_intake WHERE format_name = ?)`,
+      [format],
+    )
+    db.run(`DELETE FROM format_intake WHERE format_name = ?`, [format])
+    db.run(`DELETE FROM format_reader WHERE format_name = ?`, [format])
+  })
+}

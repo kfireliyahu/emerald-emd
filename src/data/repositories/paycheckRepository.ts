@@ -48,7 +48,7 @@ import { inTransaction, query } from '../db/database.ts'
 import { declaredFigures, type RowFigures } from '../packs/ledger/figures.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
-import { unbasePlans } from './splitPlanRepository.ts'
+import { unbasePlans } from './relinkRepository.ts'
 import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 import { decodeEach, moneyCells } from './cells.ts'
 

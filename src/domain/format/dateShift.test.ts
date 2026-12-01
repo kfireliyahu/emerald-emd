@@ -6,7 +6,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { column, declarationRejection, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import { compileDerived, derived, evaluateDerived } from './derived.ts'
 import { formulaPieces } from './formula.ts'
 import { evaluateExpression, evaluateIdentity, identity, parseExpression, parseIdentity } from './identity.ts'

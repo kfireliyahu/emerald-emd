@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { createTableSql } from './ddl.ts'
-import { column, declarationRejection, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
+import { column, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import { fileNameOf, fileValueFor, fileWhere, parseFile, withFilesPlaced } from './file.ts'
 import { coerceValue } from './row.ts'
 

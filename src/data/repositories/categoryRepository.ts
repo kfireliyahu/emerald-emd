@@ -6,9 +6,9 @@ import { MAX_CATEGORY_DEPTH, placementProblem, subtreeOf } from '@/domain/catego
 import { inTransaction, query } from '../db/database.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, restoreRows, takeRows, type TakenRows, updateRow } from './formatRowRepository.ts'
-import { refileFixedExpenses } from './fixedExpenseRepository.ts'
+import { refileFixedExpenses } from './relinkRepository.ts'
 import { countsCondition, isMovedKind } from './movedRepository.ts'
-import { reaimBuckets } from './splitPlanRepository.ts'
+import { reaimBuckets } from './relinkRepository.ts'
 import { spentIn, spentOn } from './monthBasis.ts'
 
 export type CategoryKind = 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'SAVING' | 'DEBT_PAYMENT'

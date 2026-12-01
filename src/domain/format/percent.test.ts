@@ -5,7 +5,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { column, declarationProblems, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from './declaration.ts'
+import { declarationProblems } from './declarationProblems.ts'
 import { createTableSql } from './ddl.ts'
 import { readDocument, writeDocument } from './document.ts'
 import { evaluateIdentity, identity } from './identity.ts'

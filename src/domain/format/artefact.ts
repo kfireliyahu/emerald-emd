@@ -48,14 +48,8 @@
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
-import {
-  DECLARATION_LANGUAGE,
-  declarationRejection,
-  type ColumnDeclaration,
-  type ColumnType,
-  type FormatDeclaration,
-  COLUMN_TYPES,
-} from './declaration.ts'
+import { DECLARATION_LANGUAGE, type ColumnDeclaration, type ColumnType, type FormatDeclaration, COLUMN_TYPES } from './declaration.ts'
+import { declarationRejection } from './declarationProblems.ts'
 import {
   aggregate,
   AGGREGATE_KINDS,
