@@ -14,7 +14,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listIntakes } from '@/data/repositories/formatIntakeRepository.ts'
 import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows, updateRow } from '@/data/repositories/formatRowRepository.ts'
@@ -24,6 +24,7 @@ import type { StoredRow } from '@/domain/format/row.ts'
 
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 6)
@@ -51,11 +52,7 @@ async function document(encoding: 'sqlite' | 'text'): Promise<{ path: string; fo
   expect(adoptFormat(db, NOTE, NOW).refusals).toEqual([])
   const dir = await tempDir('emerald-again-')
   const path = join(dir, 'kitchen.emd')
-  const bytes = encoding === 'sqlite' ? exportDatabase(db) : await exportEncoded(db, 'text')
-  if (bytes instanceof Uint8Array) await writeFile(path, bytes)
-  else if (bytes.ok) await writeFile(path, bytes.value)
-  else throw new Error(bytes.error)
-  db.close()
+  await saveDocument(path, db, encoding)
   const folder = join(dir, 'ingredients')
   await mkdir(folder)
   await writeFile(join(folder, 'flour.md'), note('Flour', 364, 'Plain.'))

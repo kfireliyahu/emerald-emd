@@ -1,12 +1,11 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { createRule, listRules } from '@/data/repositories/categoryRuleRepository.ts'
@@ -14,8 +13,7 @@ import { listTransactions } from '@/data/repositories/transactionRepository.ts'
 
 import { createRuleTool } from './rules.ts'
 import { NO_CLIENT } from './tool.ts'
-import { reopen, saveDocument } from '../../testing/documents'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { backupFolderFor, listBackups } from '../backup.ts'
 
 interface Fixture {
@@ -71,11 +69,7 @@ async function fixture(options: { readonly builtIns?: boolean } = {}): Promise<F
 
   setCategoryManually(db, 'tx-manual', other, now)
 
-  const bytes = exportDatabase(db)
-  db.close()
-  const dir = await tempDir('emerald-rules-')
-  const path = join(dir, 'ledger.emd')
-  await writeFile(path, bytes)
+  const path = await documentFile(db, { name: 'ledger.emd' })
   return { path, groceries, other }
 }
 

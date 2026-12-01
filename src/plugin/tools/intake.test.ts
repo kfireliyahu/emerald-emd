@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows, insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { listIntakes } from '@/data/repositories/formatIntakeRepository.ts'
@@ -39,8 +39,7 @@ import { readersTool } from './intake/readers.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { supersedeReadingTool } from './intake/supersede.ts'
 import { NO_CLIENT } from './tool.ts'
-import { reopen, saveDocument } from '../../testing/documents'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 
 const NOW = Date.UTC(2026, 8, 19)
 
@@ -98,12 +97,7 @@ async function documentWith(...declarations: readonly FormatDeclaration[]): Prom
   for (const declaration of declarations) {
     expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   }
-  const bytes = exportDatabase(db)
-  db.close()
-  const directory = await tempDir('emerald-intake-')
-  const path = join(directory, 'intake.emd')
-  await writeFile(path, bytes)
-  return path
+  return documentFile(db, { name: 'intake.emd' })
 }
 
 /** A CSV written beside the document, because a reading needs a real file. */

@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { listMappings } from '@/data/repositories/importMappingRepository.ts'
 import { listTransactions } from '@/data/repositories/transactionRepository.ts'
 
 import { importStatementTool, statementPreviewTool } from './ingest.ts'
 import { NO_CLIENT } from './tool.ts'
-import { reopen, saveDocument } from '../../testing/documents'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor, listBackups } from '../backup.ts'
 
@@ -31,12 +31,7 @@ interface Fixture {
 async function fixture(): Promise<Fixture> {
   const db = await createLedgerDatabase()
   const account = createAccount(db, { name: 'Bank Leumi – עו״ש', kind: 'BANK' }, 1)
-  const bytes = exportDatabase(db)
-  db.close()
-
-  const dir = await tempDir('emerald-ingest-')
-  const path = join(dir, 'ledger.emd')
-  await writeFile(path, bytes)
+  const path = await documentFile(db, { name: 'ledger.emd' })
   return { path, accountId: account.id }
 }
 
@@ -290,11 +285,7 @@ describe('import_statement', () => {
 
   it('refuses an older document without importing or backing up', async () => {
     const db = await createDatabase(19)
-    const bytes = exportDatabase(db)
-    db.close()
-    const dir = await tempDir('emerald-ingest-')
-    const path = join(dir, 'old.emd')
-    await writeFile(path, bytes)
+    const path = await documentFile(db, { name: 'old.emd' })
     const before = await readFile(path)
 
     const text = await importStatementTool.run(

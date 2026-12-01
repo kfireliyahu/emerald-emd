@@ -8,11 +8,12 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 
 import { assessSchema, openDocument } from './document.ts'
 import { documentInfo } from './tools/documentInfo.ts'
+import { documentFile } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -59,13 +60,7 @@ async function writeDocument(
     }
   }
 
-  const bytes = exportDatabase(db)
-  db.close()
-
-  const dir = await tempDir('emerald-plugin-')
-  const path = join(dir, name)
-  await writeFile(path, bytes)
-  return path
+  return documentFile(db, { name })
 }
 
 describe('the schema gate', () => {

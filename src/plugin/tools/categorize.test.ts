@@ -1,5 +1,5 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 import type { Database } from 'sql.js'
@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import {
   createCategory,
@@ -23,8 +23,7 @@ import { merchantSuggestionMap } from '@/data/repositories/merchantSuggestionRep
 
 import { assignCategoryTool, noteMerchantSuggestionsTool } from './categorize.ts'
 import { NO_CLIENT } from './tool.ts'
-import { reopen, saveDocument } from '../../testing/documents'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 
 /** Every note, newest first, through the reader the listings use. */
 const listMerchantSuggestions = (db: Database) =>
@@ -92,12 +91,7 @@ async function fixture(): Promise<Fixture> {
   )
   setCategoryFromRule(db, 'tx-rule', other, rule.id, now)
 
-  const bytes = exportDatabase(db)
-  db.close()
-
-  const dir = await tempDir('emerald-assign-')
-  const path = join(dir, 'ledger.emd')
-  await writeFile(path, bytes)
+  const path = await documentFile(db, { name: 'ledger.emd' })
   return { path, groceries, other }
 }
 
@@ -352,11 +346,7 @@ describe('what it refuses outright', () => {
     // that had already taken a backup would leave a file whose only meaning is
     // "nothing happened".
     const db = await createDatabase(SCHEMA_VERSION - 1)
-    const bytes = exportDatabase(db)
-    db.close()
-    const dir = await tempDir('emerald-assign-')
-    const path = join(dir, 'old.emd')
-    await writeFile(path, bytes)
+    const path = await documentFile(db, { name: 'old.emd' })
     const before = await readFile(path)
 
     const text = await assignCategoryTool.run(

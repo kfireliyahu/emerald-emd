@@ -1,5 +1,5 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Socket } from 'node:net'
@@ -8,7 +8,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase } from '@/data/db/database.ts'
 
 import { APP_MIME, COPY_TOOL, KEY_META, SHEET_META, SHEET_URI, UI_EXTENSION } from '@/frame/contract.ts'
 
@@ -16,7 +16,7 @@ import { ENGINE_INSTRUCTIONS, PLUGIN_INSTRUCTIONS } from './instructions.ts'
 import { DECLARE_ASK } from './tools/formats/declare.ts'
 import { SERVER_NAME, type ServerOptions, clientLine, createServer } from './server.ts'
 import { drawnLine, FOR_THE_MODEL, NO_KEY, servedPage } from './tools/sheet.ts'
-import { saveDocument } from '../testing/documents'
+import { documentFile, saveDocument } from '../testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -64,12 +64,7 @@ async function connected(options: ServerOptions = {}, drawsApps = false): Promis
 
 async function writeDocument(name: string): Promise<string> {
   const db = await createLedgerDatabase()
-  const bytes = exportDatabase(db)
-  db.close()
-  const dir = await tempDir('emerald-plugin-')
-  const path = join(dir, name)
-  await writeFile(path, bytes)
-  return path
+  return documentFile(db, { name })
 }
 
 function textOf(result: unknown): string {
@@ -416,11 +411,7 @@ describe('the MCP server', () => {
     // dressing it as a protocol failure would hide the sentence that tells the
     // user to open the document in the app once.
     const db = await createDatabase(SCHEMA_VERSION - 1)
-    const bytes = exportDatabase(db)
-    db.close()
-    const dir = await tempDir('emerald-plugin-')
-    const path = join(dir, 'old.emd')
-    await writeFile(path, bytes)
+    const path = await documentFile(db, { name: 'old.emd' })
 
     const client = await connected()
     const result = await client.callTool({ name: 'document_info', arguments: { path } })

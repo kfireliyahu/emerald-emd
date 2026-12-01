@@ -1,12 +1,10 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase } from '@/data/db/database.ts'
 import { createAccount, findAccountById } from '@/data/repositories/accountRepository.ts'
 import { categoryBudgets } from '@/data/repositories/categoryBudgetRepository.ts'
 import { createCategory, listCategories } from '@/data/repositories/categoryRepository.ts'
@@ -23,8 +21,7 @@ import {
   skipMerchantsTool,
 } from './rows.ts'
 import { NO_CLIENT } from './tool.ts'
-import { reopen } from '../../testing/documents'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '../../testing/documents'
 
 const SHUFERSAL = 'שופרסל דיל'
 const CAL_BILL = 'כאל חיוב'
@@ -67,11 +64,7 @@ async function fixture() {
       now,
     )
   }
-  const bytes = exportDatabase(db)
-  db.close()
-  const dir = await tempDir('emerald-rows-')
-  const path = join(dir, 'ledger.emd')
-  await writeFile(path, bytes)
+  const path = await documentFile(db, { name: 'ledger.emd' })
   return { path, card: card.id, bank: bank.id, food, groceries, spare }
 }
 

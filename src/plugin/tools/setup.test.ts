@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase } from '@/data/db/database.ts'
 import { listAccounts } from '@/data/repositories/accountRepository.ts'
 import { listCategories } from '@/data/repositories/categoryRepository.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
@@ -180,11 +180,9 @@ describe('a document that holds work keeps its categories safe, and is still rea
       },
       1,
     )
-    const bytes = exportDatabase(db)
-    db.close()
 
     const path = await scratch('real.emd')
-    await writeFile(path, bytes)
+    await saveDocument(path, db)
     const before = await readFile(path)
 
     // `keep_ids` is the first-run shape and stays there: on a document holding
@@ -232,9 +230,7 @@ describe('a document that holds work keeps its categories safe, and is still rea
     const path = await scratch('done.emd')
     const db = await createLedgerDatabase()
     createAccount(db, { name: 'Real card', kind: 'CREDIT_CARD' }, 1)
-    const bytes = exportDatabase(db)
-    db.close()
-    await writeFile(path, bytes)
+    await saveDocument(path, db)
 
     const reopened = await reopen(path)
     expect(readGuideProgress(reopened).lineAway).toBe(true)
@@ -247,11 +243,9 @@ describe('a document that holds work keeps its categories safe, and is still rea
 describe('the schema gate guards the write tools too', () => {
   it('refuses an older document without writing to it', async () => {
     const db = await createDatabase(SCHEMA_VERSION - 1)
-    const bytes = exportDatabase(db)
-    db.close()
 
     const path = await scratch('old.emd')
-    await writeFile(path, bytes)
+    await saveDocument(path, db)
     const before = await readFile(path)
 
     const text = await updateAccountTool.run({ path, account_id: 'x', name: 'Renamed' }, NO_CLIENT)
