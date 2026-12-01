@@ -201,6 +201,16 @@ export function basisPointsText(basisPoints: number, digits = 2): string {
 }
 
 /**
+ * Basis points as a percentage's digits, or nothing when there are none: what a
+ * form's field starts from and what an export's cell holds (M67 U7, where the
+ * fund editor and the CSV export each wrote it). `basisPointsText` with a
+ * blank for none.
+ */
+export function basisPointsOrBlank(basisPoints: number | undefined): string {
+  return basisPoints === undefined ? '' : basisPointsText(basisPoints)
+}
+
+/**
  * Basis points as a percentage, for display and nowhere else — `basisPointsText`
  * with its sign, and `—` for none. `digits` is the most decimals shown.
  */

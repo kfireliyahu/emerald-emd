@@ -6,6 +6,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 import { useAskHere } from '@/ui/components/useDismiss.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** A tab's label, as the format's tab strip draws every one of them (One level of tabs). */
 export const TAB_LABEL =
@@ -39,7 +40,7 @@ export function SavedTab({ view, on, onGo }: { view: SavedView; on: boolean; onG
     try {
       write()
     } catch (error) {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(errorText(error))
       return false
     }
     setRefusal(undefined)

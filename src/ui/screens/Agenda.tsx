@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 
 import { agendaData, AGENDA_DATE } from '@/data/repositories/formatLinkViewRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
@@ -12,6 +12,7 @@ import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { today } from '@/ui/today.ts'
 import { countKey } from '@/i18n/count.ts'
 import { useT } from '@/i18n/current.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /** The windows the bar offers, in days — and none, everything ahead. */
 const WINDOWS = [7, 14, 30] as const
@@ -50,7 +51,7 @@ export function Agenda() {
     // `revision` is the dependency that matters: every write bumps it.
   }, [db, revision, filter])
 
-  if (db === undefined || data === undefined) return <Centered>{t('formats.rows.noDocument')}</Centered>
+  if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
   const held = filter.match?.[AGENDA_DATE]
   const windowed = (window: string | undefined): RowFilter => {
     const { [AGENDA_DATE]: _was, ...rest } = filter.match ?? {}
@@ -105,12 +106,4 @@ export function Agenda() {
 /** How many rows an agenda draws: overdue and every day ahead. */
 function rowsOn(data: ReturnType<typeof agendaData>): number {
   return data.overdue.length + data.days.reduce((sum, day) => sum + day.rows.length, 0)
-}
-
-function Centered({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-prose">{children}</p>
-    </div>
-  )
 }

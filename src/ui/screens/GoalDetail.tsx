@@ -31,6 +31,7 @@ import { useClosePane } from '@/ui/screens/ListDetail.tsx'
 import { today } from '@/ui/today.ts'
 import { Legend, LegendItem, Src, SWATCH, Tag, type TagTone } from '@/ui/wealth/parts.tsx'
 import { whereDetail, whereName } from '@/ui/wealth/words.ts'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * A goal's drawer, as the approved mockup draws it (M28 U8, rebuilt in F10): what
@@ -42,12 +43,11 @@ export function GoalDetail() {
   const { goalId } = useParams<{ goalId: string }>()
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
   const closePane = useClosePane()
   const t = useT()
   const dates = useDates()
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem } = useDocumentWrite()
   const [allDeposits, setAllDeposits] = useState(false)
 
   const asOf = today()
@@ -80,16 +80,6 @@ export function GoalDetail() {
     [db, revision, goalId, currency],
   )
 
-  const write: GoalWrite = (work) => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
   // Close goal asks whether its money was spent, and says what it did with an Undo (M64 F72).
   const closing = useGoalClose(write)
   const held = useMemo(

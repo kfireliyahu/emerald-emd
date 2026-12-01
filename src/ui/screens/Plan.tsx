@@ -107,6 +107,10 @@ import { bucketColour } from '@/ui/plan/planLook.ts'
 import { BASIS_LABEL } from '@/ui/split/labels.ts'
 import { today } from '@/ui/today.ts'
 import { whereDetail, whereName } from '@/ui/wealth/words.ts'
+import { errorText } from '@/core/errorText.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { joinedMaqaf } from '@/i18n/joined.ts'
 
 /** The bar snaps a size to this much, in minor units — ₪50. A divider is a gesture, not a typed figure. */
 const SNAP = 5000
@@ -155,7 +159,7 @@ export function Plan() {
   /** The month under *Against* once one is chosen; until then the last whole month (M31 U4). */
   const [againstPick, setVersus] = useState<YearMonth | undefined>()
   const [windowMonths, setWindowMonths] = useState<number>(DEFAULT_WINDOW_MONTHS)
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   const [hot, setHot] = useState<string | undefined>()
   const [dragging, setDragging] = useState<{ readonly trade: Trade; readonly at: number } | undefined>()
   const [pointing, setPointing] = useState<
@@ -235,16 +239,6 @@ export function Plan() {
     return <Centered>{t('plan.screen.noDocument')}</Centered>
   }
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   const currency: CurrencyCode = pm?.plan.currency ?? paychecks[0]?.net.currency ?? documentCurrency(db)
 
@@ -452,7 +446,7 @@ export function Plan() {
       setPointing(undefined)
       return undefined
     } catch (error) {
-      return error instanceof Error ? error.message : String(error)
+      return errorText(error)
     }
   }
 
@@ -535,7 +529,7 @@ export function Plan() {
       say:
         moved.length === changes.length
           ? t('plan.record.moved', {
-              items: listedIn(
+              items: joinedMaqaf(
                 t,
                 moved.map((one) =>
                   t(one.kind === 'SAVING_DEPOSIT' ? 'plan.record.recordedInto' : 'plan.record.recordedOff', {
@@ -545,9 +539,9 @@ export function Plan() {
                 ),
               ),
               month: dates.yearMonth(month),
-              amounts: listedIn(t, moved.map((one) => formatMoney(one.amount))),
+              amounts: joinedMaqaf(t, moved.map((one) => formatMoney(one.amount))),
             })
-          : t('plan.record.puts', { month: dates.yearMonth(month), plan: plan.name, list: listedIn(t, changes.map(said)) }),
+          : t('plan.record.puts', { month: dates.yearMonth(month), plan: plan.name, list: joinedMaqaf(t, changes.map(said)) }),
       why:
         (deposits && payments ? t('plan.record.both') : deposits ? t('plan.record.deposit') : t('plan.record.payment')) +
         (changes.some((one) => one.alsoDiscovered) ? t('plan.record.alsoDiscovered') : ''),
@@ -1391,16 +1385,3 @@ function EmptyState({ onStart, onEmpty }: { onStart: () => void; onEmpty: () => 
   )
 }
 
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
-}
-
-/** `a, b and c` in the language now: the list words of `core/text.ts`'s `listed`, translated (M60 U5, D-590). */
-function listedIn(t: Translate, words: readonly string[]): string {
-  if (words.length < 2) return words[0] ?? ''
-  return t('plan.listed', { rest: words.slice(0, -1).join(', '), last: words.at(-1) ?? '' })
-}

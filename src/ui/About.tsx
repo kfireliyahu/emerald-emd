@@ -11,6 +11,7 @@ import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
 import { openDialog, useModalDialog } from '@/ui/useModalDialog.ts'
 import { answer, useUpdateState } from '@/ui/useUpdates.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **Help › About Emerald** (M45 F3, D-457) — the page's, no longer the native
@@ -73,7 +74,7 @@ function AboutDialog() {
     }
     app.about().then(
       (answer) => setFacts({ kind: 'facts', facts: answer }),
-      (error: unknown) => setFacts({ kind: 'failed', reason: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => setFacts({ kind: 'failed', reason: errorText(error) }),
     )
   }, [])
 

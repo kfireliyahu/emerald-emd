@@ -102,6 +102,8 @@ import {
 import { rollupChart } from '@/ui/formats/rollupChart.ts'
 import { dashboardEntry, dashboardState, formatPath, listPath, savedViewPath } from '@/ui/nav.ts'
 import { today } from '@/ui/today.ts'
+import { errorText } from '@/core/errorText.ts'
+import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **A dashboard** — M53 U7, D-514, D-521, ported from the approved mockup
@@ -142,6 +144,7 @@ export function DashboardView({
   const [dragging, setDragging] = useState<string | undefined>(undefined)
   const [over, setOver] = useState<string | undefined>(undefined)
   const [refusal, setRefusal] = useState<string | undefined>(undefined)
+  const guarded = useGuardedWrite(setRefusal)
   /**
    * **A block removed at once, with an Undo** (M64 U14, D-626, after D-617): the
    * blocks as they were, and what the one that went is called. Removing a block
@@ -164,16 +167,7 @@ export function DashboardView({
   const day = toISODate(today())
   const back = dashboardState(dashboard)
 
-  const write = (next: readonly DashboardBlock[]): boolean => {
-    try {
-      mutate((database) => setDashboardBlocks(database, dashboard, next))
-    } catch (error) {
-      setRefusal(error instanceof Error ? error.message : String(error))
-      return false
-    }
-    setRefusal(undefined)
-    return true
-  }
+  const write = (next: readonly DashboardBlock[]): boolean => guarded((database) => setDashboardBlocks(database, dashboard, next))
   const close = (): void => {
     setMenu(undefined)
     setAdding(undefined)
@@ -200,7 +194,7 @@ export function DashboardView({
     try {
       mutate(work)
     } catch (error) {
-      return error instanceof Error ? error.message : String(error)
+      return errorText(error)
     }
     setRefusal(undefined)
     setFresh(keyOf(block))

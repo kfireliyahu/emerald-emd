@@ -76,7 +76,6 @@ export const categories = {
     goal: '1 saving goal fed by it',
     goals: '{n} saving goals fed by it',
     nothing: 'nothing',
-    last: '{rest} and {last}',
   },
   menu: {
     rename: 'Rename',

@@ -122,6 +122,21 @@ export function listed(words: readonly string[], empty = ''): string {
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1) ?? ''}`
 }
 
+/**
+ * A value inside a sentence that is one string, isolated first-strong (U+2068
+ * … U+2069) as `Bidi` isolates an element: a document's Hebrew word keeps its
+ * order in an English line, and the line keeps its own around it. For a title,
+ * a menu's line or a native dialog — anywhere an element cannot go.
+ */
+export function isolated(text: string): string {
+  return `\u2068${text}\u2069`
+}
+
+/** `isolated`, pinned left to right (U+2066 … U+2069): a signed figure keeps its sign before its number in a Hebrew line. */
+export function isolatedLtr(text: string): string {
+  return `\u2066${text}\u2069`
+}
+
 /** A run of digits with a comma every three from the right: `1234567` → `1,234,567`. */
 export function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')

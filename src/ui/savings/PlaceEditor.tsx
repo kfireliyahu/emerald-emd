@@ -14,6 +14,7 @@ import { MENU_MOST, ValueChoice } from '@/ui/components/ChoiceField.tsx'
 import { NewByName, SelectOrNew } from '@/ui/components/SelectOrNew.tsx'
 import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
 import { PLACE_KIND_HEBREW } from './labels.ts'
+import { EditorField } from '@/ui/savings/EditorField.tsx'
 
 /**
  * One place money sits: a bank, a brokerage, a drawer.
@@ -117,26 +118,26 @@ export function PlaceEditor({
         <p className="mt-1 mb-6 max-w-2xl text-caption text-ink-tertiary">{t('wealth.placeForm.lead')}</p>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-          <Field label={t('wealth.holdingForm.name')}>
+          <EditorField label={t('wealth.holdingForm.name')}>
             <input
               className={FIELD}
               autoFocus
               value={draft.name}
               onChange={(event) => set({ name: event.target.value })}
             />
-          </Field>
+          </EditorField>
 
           {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it (M64 F47). */}
-          <Field label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : PLACE_KIND_HEBREW[draft.kind]}>
+          <EditorField label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : PLACE_KIND_HEBREW[draft.kind]}>
             <ValueChoice
               className={SELECT}
               value={draft.kind}
               choices={HOLDING_PLACE_KINDS.map((kind) => ({ value: kind, label: t(`wealth.kinds.place.${kind}`) }))}
               onChange={(kind) => set({ kind: kind as HoldingPlaceKind })}
             />
-          </Field>
+          </EditorField>
 
-          <Field label={t('wealth.placeForm.institution')} hint={t('wealth.placeForm.institutionHint')}>
+          <EditorField label={t('wealth.placeForm.institution')} hint={t('wealth.placeForm.institutionHint')}>
             <input
               className={FIELD}
               value={draft.institution ?? ''}
@@ -146,9 +147,9 @@ export function PlaceEditor({
                 })
               }
             />
-          </Field>
+          </EditorField>
 
-          <Field
+          <EditorField
             label={t('wealth.placeForm.account')}
             hint={
               draft.accountId === undefined
@@ -184,10 +185,10 @@ export function PlaceEditor({
                 onChange={pickAccount}
               />
             )}
-          </Field>
+          </EditorField>
 
           {draft.accountId !== undefined && (
-            <Field label={t('wealth.placeForm.cash')} hint={t('wealth.placeForm.cashHint')}>
+            <EditorField label={t('wealth.placeForm.cash')} hint={t('wealth.placeForm.cashHint')}>
               <ValueChoice
                 className={SELECT}
                 aria-label={t('wealth.placeForm.cashLabel')}
@@ -201,12 +202,12 @@ export function PlaceEditor({
                 filter={cashChoices.length > MENU_MOST}
                 onChange={(id) => setCashId(id === '' ? undefined : id)}
               />
-            </Field>
+            </EditorField>
           )}
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4">
-          <Field label={t('wealth.holdingForm.note')}>
+          <EditorField label={t('wealth.holdingForm.note')}>
             <textarea
               className={`${FIELD_MULTILINE} min-h-8`}
               value={draft.note ?? ''}
@@ -214,7 +215,7 @@ export function PlaceEditor({
                 set({ note: event.target.value.trim() === '' ? undefined : event.target.value })
               }
             />
-          </Field>
+          </EditorField>
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -237,22 +238,3 @@ export function PlaceEditor({
   )
 }
 
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string | undefined
-  children: React.ReactNode
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-label text-ink-tertiary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && hint !== '' && (
-        <span className="text-caption text-ink-tertiary">{hint}</span>
-      )}
-    </label>
-  )
-}

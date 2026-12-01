@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { basisPointsText, formatPercent } from '@/core/percent.ts'
+import { basisPointsOrBlank, formatPercent } from '@/core/percent.ts'
 import type { Institution } from '@/data/repositories/institutionRepository.ts'
 import { feeBenchmark, type FeeComparison } from '@/domain/funds.ts'
 import { FUND_STATUSES, FUND_TYPES, type FeeReference, type FundAccount, type FundStatus, type FundType } from '@/domain/model/funds.ts'
@@ -8,8 +8,9 @@ import { countKey } from '@/i18n/count.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
 import { ChoiceField, ChoiceMenu } from '@/ui/components/ChoiceField.tsx'
 import { DateInput, FormField, FormGrid, MoreFields, PanelForm, Said } from '@/ui/components/PanelForm.tsx'
-import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
+import { FIELD } from '@/ui/components/fieldLook.ts'
 import { useWealthWords } from '@/ui/wealth/words.ts'
+import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
  * One fund account, added or edited — a `PanelForm` beside the funds (M64 F3,
@@ -55,9 +56,9 @@ export function FundEditor({
   const t = useT()
   const words = useWealthWords()
   const [draft, setDraft] = useState(initial)
-  const [accumulationText, setAccumulationText] = useState(() => percentText(initial.fees.onAccumulationBasisPoints))
-  const [depositText, setDepositText] = useState(() => percentText(initial.fees.onDepositBasisPoints))
-  const [agreedText, setAgreedText] = useState(() => percentText(initial.agreedReturnBasisPoints))
+  const [accumulationText, setAccumulationText] = useState(() => basisPointsOrBlank(initial.fees.onAccumulationBasisPoints))
+  const [depositText, setDepositText] = useState(() => basisPointsOrBlank(initial.fees.onDepositBasisPoints))
+  const [agreedText, setAgreedText] = useState(() => basisPointsOrBlank(initial.agreedReturnBasisPoints))
   const [managerText, setManagerText] = useState(() => institutions.find((one) => one.id === initial.institutionId)?.name ?? '')
 
   const set = (change: Partial<FundAccount>): void => setDraft((current) => ({ ...current, ...change }))
@@ -209,13 +210,7 @@ export function FundEditor({
           <FormField label={t('wealth.fundForm.beneficiaries')} hint={t('wealth.fundForm.beneficiariesHint')} wide>
             <input className={FIELD} value={draft.beneficiaries ?? ''} onChange={(event) => set({ beneficiaries: blankToUndefined(event.target.value) })} />
           </FormField>
-          <FormField label={t('wealth.fundForm.notes')} wide>
-            <textarea
-              className={`${FIELD_MULTILINE} min-h-16`}
-              value={draft.notes ?? ''}
-              onChange={(event) => set({ notes: blankToUndefined(event.target.value) })}
-            />
-          </FormField>
+          <NoteField label={t('wealth.fundForm.notes')} wide value={draft.notes} onChange={(notes) => set({ notes })} />
         </FormGrid>
       </MoreFields>
     </PanelForm>
@@ -309,10 +304,6 @@ function toBasisPoints(text: string): number | undefined {
   if (trimmed === '') return undefined
   const value = Number(trimmed)
   return Number.isFinite(value) ? Math.round(value * 100) : undefined
-}
-
-function percentText(basisPoints: number | undefined): string {
-  return basisPoints === undefined ? '' : basisPointsText(basisPoints)
 }
 
 function blankToUndefined(text: string): string | undefined {

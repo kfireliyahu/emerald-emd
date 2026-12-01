@@ -50,6 +50,7 @@ import { writeSlipBatch } from '@/ui/paychecks/savePaycheck.ts'
 import { today } from '@/ui/today.ts'
 import { countKey } from '@/i18n/count.ts'
 import { useDates, useT, type Translate } from '@/i18n/current.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **A stack of payslips, read in one go** — M28 U3, `#/paychecks/read`; the
@@ -228,7 +229,7 @@ export function ReadSlips() {
       .catch((error: unknown) =>
         updateSlipBatch((state) =>
           state.owner === owner
-            ? { ...state, problem: error instanceof Error ? error.message : String(error) }
+            ? { ...state, problem: errorText(error) }
             : state,
         ),
       )
@@ -276,7 +277,7 @@ export function ReadSlips() {
         created = createDeductionType(database, { name, kind, ...defaultFlags(kind) }, Date.now()).id
       })
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
     }
     return created
   }
@@ -334,7 +335,7 @@ export function ReadSlips() {
         },
       })
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
     }
   }
 

@@ -34,6 +34,10 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { NewByName, SelectOrNew } from '@/ui/components/SelectOrNew.tsx'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { today } from '@/ui/today.ts'
+import { errorText } from '@/core/errorText.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
+import { Field } from '@/ui/components/Field.tsx'
 
 /**
  * **Deduction types** — the report (M64 U8, D-620). One question: *what does
@@ -62,11 +66,10 @@ import { today } from '@/ui/today.ts'
 export function DeductionTypes() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const t = useT()
   const landing = useLocation().state as { readonly open?: string } | null
 
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write: guarded, problem, setProblem } = useDocumentWrite()
   const [panel, setPanel] = useState<TypePanel | undefined>(() =>
     landing?.open === undefined ? undefined : { kind: 'type', id: landing.open },
   )
@@ -102,19 +105,11 @@ export function DeductionTypes() {
     return <Centered>{t('paychecks.types.noDocument')}</Centered>
   }
 
-  const write = (work: (database: Database, now: number) => void, keepUndo = false): boolean => {
-    setProblem(undefined)
+  const write = (work: DocumentWork, keepUndo = false): boolean => {
     setRefused(undefined)
     // Undo is for the last thing done: any other write after a delete takes it away.
     if (!keepUndo) setDeleted(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      // A refusal is information: it is how the user finds out a name is taken.
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
+    return guarded(work)
   }
   const link = (type: DeductionType, destination: Destination): void => {
     write((database, now) => {
@@ -585,16 +580,6 @@ function TypeForm({
   )
 }
 
-function Field({ label, hint, children }: { readonly label: string; readonly hint?: string | undefined; readonly children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-label text-ink-secondary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && <span className="text-caption text-ink-secondary">{hint}</span>}
-    </label>
-  )
-}
-
 /** A new type: its name and its kind; the flags follow the kind, and its form opens to say the rest. */
 function NewTypeForm({ onCreate, onCancel }: { readonly onCreate: (name: string, kind: DeductionKind) => void; readonly onCancel: () => void }) {
   const t = useT()
@@ -780,7 +765,7 @@ function NewDebt({ done }: { readonly done: (id: string | undefined) => void }) 
         id = `debt:${createDebt(db, { name: name.trim(), kind: 'PAYROLL_LOAN', principalAmount, openedDate: today() }, Date.now()).id}`
       })
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
       return
     }
     done(id)
@@ -825,12 +810,4 @@ function parseDestination(value: string): Destination {
   if (value.startsWith('goal:')) return { ...none, linkedSavingGoalId: value.slice(5) }
   if (value.startsWith('debt:')) return { ...none, linkedDebtId: value.slice(5) }
   return none
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

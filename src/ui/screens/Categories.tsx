@@ -62,6 +62,9 @@ import { ParentPicker } from '@/ui/categories/ParentPicker.tsx'
 import { eligibleParents, parentsFor } from '@/ui/categories/parentFilter.ts'
 import { Flip } from '@/ui/motion/Flip.tsx'
 import { ValueChoice } from '@/ui/components/ChoiceField.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
+import { joinedMaqaf } from '@/i18n/joined.ts'
 
 /** The three parts of the list, by what a category is: what you spend, what moved, what came in. */
 type Part = 'SPENDING' | 'MOVED' | 'INCOME'
@@ -116,7 +119,6 @@ interface Undoable {
 export function Categories() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
   const t = useT()
   const dates = useDates()
@@ -128,7 +130,7 @@ export function Categories() {
   const [adding, setAdding] = useState(false)
   const [showUnused, setShowUnused] = useState<ReadonlySet<string>>(new Set())
   const [editing, setEditing] = useState<string | undefined>()
-  const [problem, setProblem] = useState<React.ReactNode>()
+  const { write: guarded, problem, setProblem } = useDocumentWrite<React.ReactNode>()
   const [done, setDone] = useState<Undoable | undefined>()
   const [menu, setMenu] = useState<
     { readonly category: Category; readonly at: { readonly x: number; readonly y: number } } | undefined
@@ -230,16 +232,10 @@ export function Categories() {
     return <Centered>{t('categories.noDocument')}</Centered>
   }
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void, keepUndo = false): void => {
-    setProblem(undefined)
+  const write = (work: DocumentWork, keepUndo = false): void => {
     // Undo is for the last thing done: any other write takes it away.
     if (!keepUndo) setDone(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-    } catch (error) {
-      // A refusal is information, not a crash.
-      setProblem(error instanceof Error ? error.message : String(error))
-    }
+    guarded(work)
   }
   const undo = (): void => {
     if (done === undefined) return
@@ -270,8 +266,7 @@ export function Categories() {
       some(usage.goals, 'categories.usage.goal', 'categories.usage.goals'),
     ].filter((part): part is string => part !== undefined)
     if (parts.length === 0) return t('categories.usage.nothing')
-    if (parts.length === 1) return parts[0] ?? ''
-    return t('categories.usage.last', { rest: parts.slice(0, -1).join(', '), last: parts.at(-1) ?? '' })
+    return joinedMaqaf(t, parts)
   }
 
   const open = (category: Category, ask?: Asking): void => {
@@ -1282,12 +1277,4 @@ function NewCategoryForm({
 /** Metadata, not a badge (docs/11): a quiet caption, no pill and no border. */
 function Tag({ children }: { children: React.ReactNode }) {
   return <span className="shrink-0 text-caption tracking-wide text-ink-secondary uppercase">{children}</span>
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

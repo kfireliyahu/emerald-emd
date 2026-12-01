@@ -16,6 +16,9 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Chip } from '@/ui/components/Chip.tsx'
+import { errorText } from '@/core/errorText.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { Figure } from '@/ui/wealth/parts.tsx'
 
 /**
  * Every fund's deposits against every payslip — docs/f13's cross-fund check, and
@@ -91,7 +94,7 @@ export function DepositCheck() {
     try {
       mutate((database) => acknowledgeDepositGap(database, snapshotId, acknowledged, Date.now()))
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
     }
   }
 
@@ -298,32 +301,4 @@ function reason(check: DepositReconciliation | undefined, t: Translate, dates: D
     from: dates.yearMonth(check.window.salaryFrom),
     to: dates.yearMonth(check.window.salaryTo),
   })
-}
-
-function Figure({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string | undefined
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col items-start gap-0.5">
-      <span className="text-caption font-medium text-ink-secondary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && hint !== '' && (
-        <span className="text-caption text-ink-secondary">{hint}</span>
-      )}
-    </div>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

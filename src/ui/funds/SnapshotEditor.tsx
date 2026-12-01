@@ -13,11 +13,12 @@ import { Button } from '@/ui/components/Button.tsx'
 import { FlowFrame } from '@/ui/components/FlowFrame.tsx'
 import { AmountInput, DateInput, FormField, FormGrid, FormGroup, MoreFields, PanelForm, Said } from '@/ui/components/PanelForm.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
-import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
+import { FIELD } from '@/ui/components/fieldLook.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { editableMoney, moneyFromText } from '@/ui/components/moneyText.ts'
 
 import { DepositRows } from './DepositRows.tsx'
+import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
  * **One balance reading, typed off a fund's report** — the first form M64 F3
@@ -282,13 +283,7 @@ function SnapshotFields({
           )}
         </FormGroup>
 
-        <FormField label={t('wealth.reading.note')}>
-          <textarea
-            className={`${FIELD_MULTILINE} min-h-16`}
-            value={draft.note ?? ''}
-            onChange={(event) => set({ note: event.target.value.trim() === '' ? undefined : event.target.value })}
-          />
-        </FormField>
+        <NoteField label={t('wealth.reading.note')} value={draft.note} onChange={(note) => set({ note })} />
       </MoreFields>
     </>
   )

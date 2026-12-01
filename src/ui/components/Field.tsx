@@ -16,14 +16,17 @@ import { Bidi } from '@/ui/Bidi.tsx'
 export function Field({
   label,
   hint,
+  className = '',
   children,
 }: {
   label: string
   hint?: ReactNode
+  /** More of the label's classes: `PanelForm`'s `FormField` adds its grid placement. */
+  className?: string
   children: ReactNode
 }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className={`flex flex-col gap-1 ${className}`}>
       <span className="text-label text-ink-secondary uppercase">
         <Bidi>{label}</Bidi>
       </span>

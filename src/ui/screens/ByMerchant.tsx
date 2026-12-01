@@ -91,6 +91,8 @@ import { PlanAgainst } from '@/ui/charts/PlanAgainst.tsx'
 import { wholeMoney } from '@/ui/charts/kit.ts'
 import { useRowCursor } from '@/ui/useRowCursor.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { isolated } from '@/core/text.ts'
 
 /**
  * **By merchant** — the uncategorized backlog, one row per shop, and the place a
@@ -1571,7 +1573,7 @@ function useWords(): {
     () => ({
       t,
       path: pathArrows,
-      iso: (text: string) => (language === 'he' ? `\u2068${text}\u2069` : text),
+      iso: (text: string) => (language === 'he' ? isolated(text) : text),
     }),
     [t, language],
   )
@@ -1668,14 +1670,6 @@ function Empty({
           </button>
         </>
       )}
-    </div>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
     </div>
   )
 }

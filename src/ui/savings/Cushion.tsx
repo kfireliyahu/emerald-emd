@@ -19,6 +19,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { CandidateCard } from '@/ui/fixed/CandidateCard.tsx'
 import { today } from '@/ui/today.ts'
 import { Legend, LegendItem, Tag } from '@/ui/wealth/parts.tsx'
+import { joinedMaqaf } from '@/i18n/joined.ts'
 
 const MONTH_CHOICES = [1, 2, 3, 4, 6] as const
 
@@ -130,8 +131,7 @@ export function CushionLine({ cushion, write }: { cushion: CushionReading; write
 /** What the months are of: bills, and Plan's buckets ticked beside them (M28 F10). */
 function monthsOf(t: Translate, cushion: CushionReading): string {
   const of = [t('plan.cushion.bills'), ...cushion.buckets.filter((bucket) => bucket.included).map((bucket) => bucket.name)]
-  if (of.length < 2) return of[0] ?? ''
-  return t('plan.listed', { rest: of.slice(0, -1).join(', '), last: of.at(-1) ?? '' })
+  return joinedMaqaf(t, of)
 }
 
 /** Above or short of its target, in Plan's words — on Plan and under an account it lives in. */

@@ -14,6 +14,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 
 import { canonicalAddress, holdsAnything, inputShapeOf, sameAddress } from './addressFilter.ts'
 import { ReadOnly } from './readOnly.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **Saving the view on screen** — M53 U5, D-514, D-520.
@@ -80,7 +81,7 @@ export function useSaving(format: string | undefined, kind: SavedKind): Saving |
       try {
         mutate((db) => saveView(db, { format, name: said, kind, address: canonicalAddress(search) }))
       } catch (error) {
-        return error instanceof Error ? error.message : String(error)
+        return errorText(error)
       }
       return undefined
     },

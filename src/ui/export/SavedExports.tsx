@@ -17,6 +17,7 @@ import { useKeptPacks } from '@/ui/packs.ts'
 import { today } from '@/ui/today.ts'
 
 import { exportFiles, owedFiles, savedLines, type SavedLine } from './savedLines.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **A document's saved exports, from Settings › Export** (M63 U4, D-605): the
@@ -63,7 +64,7 @@ export function SavedExports({ bridge }: { readonly bridge: EmeraldExports }) {
         if (current) setStates(new Map(outcomes.map((each) => [each.file, each.state])))
       })
       .catch((error: unknown) => {
-        if (current) setAnswer(t('settings.export.saved.checkFailed', { why: error instanceof Error ? error.message : String(error) }))
+        if (current) setAnswer(t('settings.export.saved.checkFailed', { why: errorText(error) }))
       })
     return () => {
       current = false
@@ -99,7 +100,7 @@ export function SavedExports({ bridge }: { readonly bridge: EmeraldExports }) {
         ),
       )
     } catch (error) {
-      setAnswer(t('settings.export.saved.failed', { why: error instanceof Error ? error.message : String(error) }))
+      setAnswer(t('settings.export.saved.failed', { why: errorText(error) }))
     } finally {
       setBusy(false)
     }

@@ -11,6 +11,7 @@ import { Button } from '@/ui/components/Button.tsx'
 import { ValueChoice } from '@/ui/components/ChoiceField.tsx'
 import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
 import { HOLDING_KIND_HEBREW } from './labels.ts'
+import { EditorField } from '@/ui/savings/EditorField.tsx'
 
 /**
  * One holding: the cash in a current account, the פק"מ beside it, the index
@@ -91,27 +92,27 @@ export function HoldingEditor({
         </p>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-          <Field label={t('wealth.holdingForm.name')}>
+          <EditorField label={t('wealth.holdingForm.name')}>
             <input
               className={FIELD}
               autoFocus
               value={draft.name}
               onChange={(event) => set({ name: event.target.value })}
             />
-          </Field>
+          </EditorField>
 
           {/* The bank's own Hebrew word beside an English kind; a Hebrew screen already says it (M64 F47). */}
-          <Field label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : HOLDING_KIND_HEBREW[draft.kind]}>
+          <EditorField label={t('wealth.holdingForm.kind')} hint={language === 'he' ? undefined : HOLDING_KIND_HEBREW[draft.kind]}>
             <ValueChoice
               className={SELECT}
               value={draft.kind}
               choices={HOLDING_KINDS.map((kind) => ({ value: kind, label: t(`wealth.kinds.holdingKind.${kind}`) }))}
               onChange={(kind) => set({ kind: kind as HoldingKind })}
             />
-          </Field>
+          </EditorField>
 
           {asksTerm && (
-            <Field label={t('wealth.holdingForm.term')} hint={t('wealth.holdingForm.termHint')}>
+            <EditorField label={t('wealth.holdingForm.term')} hint={t('wealth.holdingForm.termHint')}>
               <input
                 className={FIELD}
                 type="date"
@@ -123,10 +124,10 @@ export function HoldingEditor({
                   })
                 }
               />
-            </Field>
+            </EditorField>
           )}
 
-          <Field label={t('wealth.holdingForm.fee')} hint={t('wealth.holdingForm.feeHint')}>
+          <EditorField label={t('wealth.holdingForm.fee')} hint={t('wealth.holdingForm.feeHint')}>
             <div className="flex items-center gap-2">
               <input
                 className={`${FIELD} w-24`}
@@ -136,12 +137,12 @@ export function HoldingEditor({
               />
               <span className="text-ink-tertiary">%</span>
             </div>
-          </Field>
+          </EditorField>
         </div>
 
         {initial.note !== undefined && (
           <div className="mt-6 grid grid-cols-1 gap-4">
-            <Field label={t('wealth.holdingForm.note')}>
+            <EditorField label={t('wealth.holdingForm.note')}>
               <textarea
                 className={`${FIELD_MULTILINE} min-h-8`}
                 value={draft.note ?? ''}
@@ -149,7 +150,7 @@ export function HoldingEditor({
                   set({ note: event.target.value.trim() === '' ? undefined : event.target.value })
                 }
               />
-            </Field>
+            </EditorField>
           </div>
         )}
 
@@ -197,22 +198,3 @@ export function blankHolding(holdingPlaceId: string): Holding {
   }
 }
 
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string | undefined
-  children: React.ReactNode
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-label text-ink-tertiary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && hint !== '' && (
-        <span className="text-caption text-ink-tertiary">{hint}</span>
-      )}
-    </label>
-  )
-}

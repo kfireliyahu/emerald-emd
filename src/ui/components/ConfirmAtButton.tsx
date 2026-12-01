@@ -1,8 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/ui/components/Button.tsx'
 import { IconAction } from '@/ui/components/IconAction.tsx'
-import { useDismiss } from '@/ui/components/useDismiss.ts'
+import { useAnchoredPopover } from '@/ui/components/useDismiss.ts'
 
 /**
  * **A delete that cannot be undone asks at the button that asked** (M64 U7,
@@ -33,13 +33,7 @@ export function ConfirmAtButton({
   readonly cancel: string
   readonly onConfirm: () => void
 }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLSpanElement>(null)
-  const close = (): void => {
-    setOpen(false)
-    box.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
-  }
-  const dismissKey = useDismiss(open, box, close)
+  const { open, setOpen, box, close, dismissKey } = useAnchoredPopover()
 
   return (
     <span ref={box} className="relative inline-flex" onKeyDown={dismissKey}>

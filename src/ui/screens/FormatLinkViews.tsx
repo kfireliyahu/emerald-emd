@@ -41,6 +41,7 @@ import { rowWriteRefusalOnScreen } from '@/domain/format/owner.ts'
 import { INPUT_KIND } from '@/domain/format/inputView.ts'
 import { ReadOnly } from '@/ui/formats/readOnly.ts'
 import { readyAnswer, roadmapAnswer } from '@/ui/formats/viewAnswers.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **A format's roadmap, as a screen** — M27 U4, D-302. Read on every revision
@@ -88,7 +89,7 @@ export function FormatRoadmap() {
     // `revision` is the dependency that matters: every write bumps it.
   }, [db, name, revision, filter, folds])
 
-  if (db === undefined || data === undefined) return <Centered>{t('formats.rows.noDocument')}</Centered>
+  if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
   if (data.declaration === undefined) return <Navigate to="/formats" replace />
   if (data.roadmap === undefined) return <Navigate to={formatPath(data.declaration.name) + address} replace />
   const format = data.declaration.name
@@ -186,7 +187,7 @@ export function FormatReady() {
     // `revision` is the dependency that matters: every write bumps it.
   }, [db, name, revision, filter])
 
-  if (db === undefined || data === undefined) return <Centered>{t('formats.rows.noDocument')}</Centered>
+  if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
   if (data.declaration === undefined) return <Navigate to="/formats" replace />
   if (data.ready === undefined) return <Navigate to={formatPath(data.declaration.name) + address} replace />
   return (
@@ -389,13 +390,5 @@ function Tab({ label, on, go }: { readonly label: string; readonly on: boolean; 
     <button type="button" aria-current={on ? 'page' : undefined} onClick={on ? undefined : go} className={`${TAB_LABEL} ${on ? TAB_ON : TAB_OFF}`}>
       <Bidi>{label}</Bidi>
     </button>
-  )
-}
-
-function Centered({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-prose">{children}</p>
-    </div>
   )
 }

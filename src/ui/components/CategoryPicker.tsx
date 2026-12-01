@@ -14,6 +14,7 @@ import { ChoiceMenu } from '@/ui/components/ChoiceField.tsx'
 import { FIELD, SELECT } from '@/ui/components/fieldLook.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { useDismiss } from '@/ui/components/useDismiss.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * Pick a category — **or make the one you meant** (D-158). Search, arrow keys,
@@ -148,7 +149,7 @@ export function CategoryPicker({
       // A refusal is information, the way it is on the categories screen — and
       // this picker is inside a table row, where a thrown error is a blank
       // screen behind the boundary (D-116).
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
       return
     }
     if (created !== undefined) choose(created)

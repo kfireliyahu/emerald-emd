@@ -59,6 +59,7 @@ import {
 } from './declaration.ts'
 import type { ReadResult, ReadTable, Reading } from './reading.ts'
 import { companionKeyOf, type StoredRow, type StoredValue } from './row.ts'
+import { listed } from '@/core/text.ts'
 
 /** How a read's lines are told apart from one read to the next. */
 export type SourceKey =
@@ -104,7 +105,7 @@ export function unkeyedSentence(declaration: FormatDeclaration, reading: Reading
   const mapped = new Set(reading.columns.map((each) => each.key))
   const unfilled = unique.filter((column) => !mapped.has(column.name)).map((column) => column.name)
   if (unfilled.length === 0) return `${declaration.title} has no unique column to find a row by, ${again}.`
-  const named = unfilled.length === 1 ? unfilled[0] ?? '' : `${unfilled.slice(0, -1).join(', ')} and ${unfilled.at(-1) ?? ''}`
+  const named = listed(unfilled)
   return `${named} ${unfilled.length === 1 ? 'is' : 'are'} unique but this reading does not fill ${unfilled.length === 1 ? 'it' : 'them'}, ${again}.`
 }
 

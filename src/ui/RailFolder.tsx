@@ -23,6 +23,7 @@ import { toneOf } from '@/ui/formats/tone.ts'
 import { entryPath, formatPath, inputPath, NEW_ENTRY, savedViewPath, type NavChild } from '@/ui/nav.ts'
 import { folderIsOpen, toggleFolder, useOpenFolders } from '@/ui/railFolders.ts'
 import { rollupWords } from '@/ui/formats/dashboard.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **A format in the rail, as a folder of its entries** — M37 U2 (D-475, 1B and
@@ -371,7 +372,7 @@ function RailRow({
       try {
         onRename(renaming)
       } catch (error) {
-        setRefusal(error instanceof Error ? error.message : String(error))
+        setRefusal(errorText(error))
         return
       }
       setRenaming(undefined)
@@ -426,7 +427,7 @@ function RailRow({
               try {
                 onDelete()
               } catch (error) {
-                setRefusal(error instanceof Error ? error.message : String(error))
+                setRefusal(errorText(error))
               }
             }}
           >

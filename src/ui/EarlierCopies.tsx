@@ -11,6 +11,7 @@ import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
 import { openDialog, useModalDialog } from '@/ui/useModalDialog.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **File › Earlier copies of this document** (M45 U4, D-455).
@@ -93,7 +94,7 @@ function EarlierCopiesDialog() {
     try {
       setListing({ kind: 'copies', copies: await shell.earlierCopies(path) })
     } catch (error) {
-      setListing({ kind: 'failed', reason: error instanceof Error ? error.message : String(error) })
+      setListing({ kind: 'failed', reason: errorText(error) })
     }
   }, [])
 
@@ -124,7 +125,7 @@ function EarlierCopiesDialog() {
       setRestored({ from: copy.at })
       await load()
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : String(error))
+      setFailure(errorText(error))
     } finally {
       setRestoring(undefined)
     }

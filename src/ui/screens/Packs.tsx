@@ -18,6 +18,8 @@ import { currentLanguage, useT, type Translate } from '@/i18n/current.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { useKeptPacks } from '@/ui/packs.ts'
 import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { errorText } from '@/core/errorText.ts'
+import { joined } from '@/i18n/joined.ts'
 
 /**
  * **Which packs this document keeps** — M20 U0 (D-227), per document since M25
@@ -92,7 +94,7 @@ export function Packs() {
         if (!kept.ok) throw new Error(kept.error)
       })
     } catch (error) {
-      setProblem({ pack: pack.id, text: error instanceof Error ? error.message : String(error) })
+      setProblem({ pack: pack.id, text: errorText(error) })
     }
   }
 
@@ -105,7 +107,7 @@ export function Packs() {
   const answer =
     keeps.length === 0
       ? t('settings.packs.answerNone')
-      : t('settings.packs.answer', { packs: listWords(keeps, t) })
+      : t('settings.packs.answer', { packs: joined(t, keeps) })
 
   return (
     <SettingsPage title={t('rail.packs')} answer={answer}>
@@ -185,11 +187,6 @@ export function Packs() {
   )
 }
 
-/** `the ledger`, `the ledger and the development pack`, `a, b and c`. */
-function listWords(items: readonly string[], t: Translate): string {
-  if (items.length <= 1) return items[0] ?? ''
-  return t('settings.packs.and', { first: items.slice(0, -1).join(', '), last: items[items.length - 1] ?? '' })
-}
 
 /** The sentence under a pack the document does not keep: what pressing the button would do. */
 

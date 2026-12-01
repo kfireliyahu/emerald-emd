@@ -20,6 +20,7 @@ import { Working } from '@/ui/components/Working.tsx'
 import { useKeepsLedger } from '@/ui/packs.ts'
 import { today } from '@/ui/today.ts'
 import { answer, useUpdateState } from '@/ui/useUpdates.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * Everything the app has to say, in one place and in one order (D-130).
@@ -500,7 +501,7 @@ function useUpdateNotice(): Notice | undefined {
                     const { db, adapter } = useDocumentStore.getState()
                     setInstallFailure(undefined)
                     void install(db === undefined ? undefined : adapter.location?.()).catch((error: unknown) =>
-                      setInstallFailure(error instanceof Error ? error.message : String(error)),
+                      setInstallFailure(errorText(error)),
                     )
                   },
                   lead: true,

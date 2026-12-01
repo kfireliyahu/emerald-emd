@@ -11,9 +11,10 @@ import { useT, type Translate } from '@/i18n/current.ts'
 import { CategoryPicker } from '@/ui/components/CategoryPicker.tsx'
 import { ChoiceMenu } from '@/ui/components/ChoiceField.tsx'
 import { AmountInput, DateInput, FormField, FormGrid, MoreFields, PanelForm, Said } from '@/ui/components/PanelForm.tsx'
-import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
+import { FIELD } from '@/ui/components/fieldLook.ts'
 import { editableMoney, moneyFromText } from '@/ui/components/moneyText.ts'
 import { useWealthWords } from '@/ui/wealth/words.ts'
+import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
  * One thing that is owed — a `PanelForm` beside the debts (M64 F3, D-629): its
@@ -182,13 +183,7 @@ export function DebtEditor({
               }}
             />
           </FormField>
-          <FormField label={t('wealth.debtForm.note')} wide>
-            <textarea
-              className={`${FIELD_MULTILINE} min-h-16`}
-              value={draft.note ?? ''}
-              onChange={(event) => set({ note: event.target.value.trim() === '' ? undefined : event.target.value })}
-            />
-          </FormField>
+          <NoteField label={t('wealth.debtForm.note')} wide value={draft.note} onChange={(note) => set({ note })} />
         </FormGrid>
       </MoreFields>
     </PanelForm>

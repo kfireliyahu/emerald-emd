@@ -4,6 +4,7 @@ import type { Translation } from '../catalogue.ts'
 export const views: Translation<'views'> = {
   part: '{count} {member}',
   and: '{rest} ו{last}',
+  andMaqaf: '{rest} ו־{last}',
   undo: 'ביטול',
   undoHint: 'להחזיר (Ctrl+Z)',
   day: '{weekday}, {date} {year}',

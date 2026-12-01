@@ -1,8 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { type ActionGlyphName } from '@/ui/components/ActionGlyph.tsx'
 import { Button } from '@/ui/components/Button.tsx'
-import { useDismiss } from '@/ui/components/useDismiss.ts'
+import { useAnchoredPopover } from '@/ui/components/useDismiss.ts'
 
 /**
  * **A question that cannot be undone, asked at the button that asked it**
@@ -36,13 +36,7 @@ export function AskAtButton({
   readonly canConfirm: boolean
   readonly onConfirm: () => void
 }) {
-  const [open, setOpen] = useState(startOpen)
-  const box = useRef<HTMLSpanElement>(null)
-  const close = (): void => {
-    setOpen(false)
-    box.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
-  }
-  const dismissKey = useDismiss(open, box, close)
+  const { open, setOpen, box, close, dismissKey } = useAnchoredPopover(startOpen)
 
   return (
     <span ref={box} className="relative inline-flex" onKeyDown={dismissKey}>

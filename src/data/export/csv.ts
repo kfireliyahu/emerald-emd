@@ -13,7 +13,7 @@
  */
 
 import { toDecimalString } from '@/core/money.ts'
-import { basisPointsText } from '@/core/percent.ts'
+import { basisPointsOrBlank } from '@/core/percent.ts'
 import { toISODate, toYearMonthString } from '@/core/time.ts'
 import { toCsv } from '@/domain/csv.ts'
 import type { MonthSummary } from '@/domain/model/statistics.ts'
@@ -117,7 +117,7 @@ export function monthlySummaryCsv(months: readonly MonthSummary[]): string {
     toDecimalString(month.expenses),
     toDecimalString(month.balance),
     toDecimalString(month.saved),
-    percent(month.savingsRateBasisPoints),
+    basisPointsOrBlank(month.savingsRateBasisPoints),
     String(month.transactionCount),
     month.isComplete ? 'yes' : 'no',
   ])
@@ -125,12 +125,3 @@ export function monthlySummaryCsv(months: readonly MonthSummary[]): string {
   return toCsv([[...MONTH_HEADER], ...rows])
 }
 
-/**
- * Basis points as a plain percentage — `1250` → `12.5` — the way every screen
- * prints one (`basisPointsText`, M45 F1). A basis point has two decimals and
- * `toFixed(2)` of a whole number of them over a hundred lands on them exactly,
- * which matters because this column is one a user averages.
- */
-function percent(basisPoints: number | undefined): string {
-  return basisPoints === undefined ? '' : basisPointsText(basisPoints)
-}

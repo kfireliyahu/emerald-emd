@@ -43,6 +43,8 @@ import { rescanSettlements } from '@/data/importer/settlementScan.ts'
 import { suggestTransfers } from '@/data/repositories/transferPairRepository.ts'
 import { Flip } from '@/ui/motion/Flip.tsx'
 import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { joined } from '@/i18n/joined.ts'
 
 /**
  * The cards and bank accounts a document knows about — docs/06's Accounts
@@ -73,11 +75,10 @@ export function Accounts() {
   const t = useT()
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
 
   const [showArchived, setShowArchived] = useState(false)
   const [panel, setPanel] = useState<AccountPanel | undefined>()
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
 
   const data = useMemo(() => {
     if (db === undefined) return undefined
@@ -95,18 +96,6 @@ export function Accounts() {
     return <SettingsPage title={t('rail.accounts')} answer={t('settings.accounts.noDocument')} />
   }
 
-  const write = (work: (database: Database, now: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      // A refusal is information: it is how the user finds out that the account
-      // they tried to remove is holding four years of statements.
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   // Which rows are bank rows, and which card a bank charge pays, have just
   // changed: the settlement reading that depends on them is derived rather than
@@ -136,7 +125,7 @@ export function Accounts() {
   }))
     .filter((each) => each.n > 0)
     .map((each) => t(countKey(each.key, each.n), { count: each.n }))
-  const answer = counted.length === 0 ? t('settings.accounts.none') : t('settings.accounts.answer', { accounts: listWords(counted, t) })
+  const answer = counted.length === 0 ? t('settings.accounts.none') : t('settings.accounts.answer', { accounts: joined(t, counted) })
 
   // A card with no number cannot be matched to its statements or its bank
   // payments: the one thing here that waits on the person.
@@ -337,11 +326,6 @@ const INSTITUTION_KIND: Readonly<Record<AccountKind, InstitutionKind | undefined
 const QUIET_CHOICE =
   'h-8 cursor-pointer border border-transparent bg-transparent px-2 hover:border-hairline-strong focus-visible:border-accent'
 
-/** `2 cards and 1 bank account`, `a, b and c`. */
-function listWords(items: readonly string[], t: Translate): string {
-  if (items.length <= 1) return items[0] ?? ''
-  return t('settings.accounts.and', { first: items.slice(0, -1).join(', '), last: items[items.length - 1] ?? '' })
-}
 
 /** A card's payment in the bank, as the three answers a person can give (D-061). */
 function settlementChoices(t: Translate) {

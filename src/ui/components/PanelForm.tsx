@@ -6,7 +6,8 @@ import { useT } from '@/i18n/current.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { NativePicker, type PickerHandle } from '@/ui/components/NativePicker.tsx'
-import { FIELD } from '@/ui/components/fieldLook.ts'
+import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
+import { Field } from '@/ui/components/Field.tsx'
 
 /**
  * **A form with several fields opens in the side panel** (D-617; M64 F3, D-629):
@@ -99,17 +100,36 @@ export function FormField({
   readonly children: ReactNode
 }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 ${wide ? 'col-span-full' : ''}`}>
-      <span className="text-label text-ink-secondary uppercase">
-        <Bidi>{label}</Bidi>
-      </span>
+    <Field label={label} hint={hint} className={`min-w-0 ${wide ? 'col-span-full' : ''}`}>
       {children}
-      {hint !== undefined && hint !== null && hint !== '' && (
-        <span className="text-caption text-ink-secondary">
-          <Bidi>{hint}</Bidi>
-        </span>
-      )}
-    </label>
+    </Field>
+  )
+}
+
+/**
+ * A form's note: a few lines of free text, and a blank one is no note (M67 U7 —
+ * the debt, payment, fund and fund-reading editors each wrote it).
+ */
+export function NoteField({
+  label,
+  wide = false,
+  value,
+  onChange,
+}: {
+  readonly label: string
+  /** Across the whole grid, whatever its columns. */
+  readonly wide?: boolean
+  readonly value: string | undefined
+  readonly onChange: (note: string | undefined) => void
+}) {
+  return (
+    <FormField label={label} wide={wide}>
+      <textarea
+        className={`${FIELD_MULTILINE} min-h-16`}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value.trim() === '' ? undefined : event.target.value)}
+      />
+    </FormField>
   )
 }
 

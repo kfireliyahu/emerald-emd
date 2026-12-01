@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type SetStateAction } from 'react'
 
 /**
  * **How a popover is dismissed — one way, for all of them** (M45 F1, S-071).
@@ -85,4 +85,28 @@ export function useAskHere<Box extends HTMLElement>(
   }
   const onKeyDown = useDismiss(asking, box, takeBack)
   return { box, back, onKeyDown, takeBack }
+}
+
+
+/**
+ * **A popover anchored to the button that opened it** (M67 U7): whether it is
+ * open, the box it lives in, and a close that hands focus back to the button —
+ * with Esc and a press outside closing it (`useDismiss`). `ConfirmAtButton`
+ * and `AskAtButton` each wrote this; their questions are their own.
+ */
+export function useAnchoredPopover(startOpen = false): {
+  readonly open: boolean
+  readonly setOpen: Dispatch<SetStateAction<boolean>>
+  readonly box: RefObject<HTMLSpanElement>
+  readonly close: () => void
+  readonly dismissKey: (event: ReactKeyboardEvent) => void
+} {
+  const [open, setOpen] = useState(startOpen)
+  const box = useRef<HTMLSpanElement>(null)
+  const close = (): void => {
+    setOpen(false)
+    box.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+  }
+  const dismissKey = useDismiss(open, box, close)
+  return { open, setOpen, box, close, dismissKey }
 }

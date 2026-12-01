@@ -11,6 +11,8 @@ export const views = {
   part: '{count} {member}',
   /** The last two parts of a counted sentence: `3 planned and 4 built`. */
   and: '{rest} and {last}',
+  /** The same in English; Hebrew joins its ו with a maqaf (ו־), as Plan's lists and a category's uses write it. */
+  andMaqaf: '{rest} and {last}',
   undo: 'Undo',
   undoHint: 'Put it back (Ctrl+Z)',
   /** A day as the views read it: `Fri 9 Oct 2026` — the weekday is `settings.calendar.short`'s, the date `dates.dayMonth`. */
