@@ -12606,6 +12606,14 @@ branch: main
 commit: f1a5b08
 report: Built at f1a5b08. A field of an input view is now sized by dragging its edge on the dashboard block and on the form's page, and arrange_views kind:input takes widths. The maintainer chose the form's own width over the table's (asked 2026-11-17). Kept in the view's address (width:<column>=<px>), so no migration; a text document carries it. Fixed along the way: the block's typed draft was cleared by any write that re-read the declaration (now reset only when what a row starts at changes). Verified: 3 new tests in inputView.test.ts, full suite 5757 passing, and in the dev app on a probe document — arrows widened Merchant 240→320 and saved it in the address, Delete reset it, typed text survived a resize, the page drew the width the block set. Not tried by the maintainer on his own document.
 
+### Later U-screens-hold-Format
+milestone: Later
+scope: app
+title: The screens hold a Format: one listFormats per screen, and the wrappers M67 U21 left gone
+state: planned
+brief: Found by M67 U21 (D-723), 2026-12-01. listFormats returns Format and the plugin holds Formats, but the screens read listDeclarations and pass declarations down as props, and the list functions they share with the plugin (linkLabels, matchCells, columnValues, listPicture, filterQuery, …) take declarations. So the boundary is crossed in both directions: 175 Format.of(…) outside the engine (222 with tests), 60 .map((each) => each.declaration) and 33 .map((each) => Format.of(each)) added by U21. Make the screens hold Formats (one listFormats per screen; the store keeps declarations as the wire form), move the shared list functions to Format, and remove the wrappers and maps, by script as U20/U21 did (their reports describe the codemods). Row functions (listRows, insertRows, readRow, countRows, updateRow) may then take a Format where callers mostly hold one. Beware U21's trap: a Format passed where a Pick<FormatDeclaration> with optional fields is expected typechecks and reads undefined. Do it after M67 U18 splits FormatRows. Nothing stored, sent or shown changes.
+files: src/data/repositories/formatRepository.ts src/ui/screens/FormatRows.tsx
+
 ### Later U-shipped-landing-skill
 milestone: Later
 scope: plugin
