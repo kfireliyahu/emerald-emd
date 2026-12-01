@@ -129,7 +129,7 @@ showing an error page; it is a typo or a stale bookmark, not a failure.
   month screen used to make two** (D-157). Getting started is one line here — the guide's, and where it resumes (D-330) — and a
   month with nothing recorded gets a sentence rather than a row of zeros.
 - **The period control** — *built*, `#/` and `#/year`: **Month · Year** since M28 U5 (D-313), in the
-  approved mockup `docs/mockups/m28-u5/home.html`. Trends is not a third view: its category lines,
+  approved mockup `docs/mockups/m28-u5/home.html` (deleted in M67 U3; git keeps it). Trends is not a third view: its category lines,
   merchants and year-apart comparison are Year's, and the months' CSV moved to Settings › Export.
   Empty state guides a first import.
 - **The ledger moved to `#/transactions`** so this could be the root, which is what this note has

@@ -19,8 +19,7 @@ Applies to every document the app ingests: card and bank statements
 ([F01](./packs/ledger/f01-card-statement-import.md), [F06](./packs/ledger/f06-bank-statement-import.md)), payslips
 ([F04](./packs/ledger/f04-paycheck-tracking.md)), pension, hishtalmut and savings fund reports
 ([F13](./packs/ledger/f13-pension-and-hishtalmut.md)). Broker statements were read too
-([F18](./packs/ledger/f18-investments.md), D-188) until investments left the ledger with their
-readers (M28 U1, D-308).
+(D-188) until investments left the ledger with their readers (M28 U1, D-308).
 
 ## The rule
 
@@ -233,6 +232,137 @@ agreeing to anchors they watched read a slip.
 **A field the user corrected is never re-derived over.** This is the existing "user overrides win"
 rule (a `rule` row in `memory.emd`, D-435) applied to templates — `pinnedFields` and
 `carryPinnedFields`, and a pinned field the fresh derivation *lost* is kept rather than dropped.
+
+## The tables a reading is kept in
+
+The engine's tables for reading a file onto a format, moved here from
+[04 Data Model](./04-data-model.md) on 2026-12-01 (M67 U3), since this is the note about reading.
+
+### ColumnRole
+
+> **Since M25 U8 (D-282, schema 48) this is the ledger pack's `column_role` format, and it holds only
+> the roles a person added** — `role`, `vocabulary`, `position`, one row per vocabulary and role. The
+> shipped roles are `SEEDED_ROLES` in code, in their order, and are no longer rows. Its `vocabulary` is
+> `STATEMENT` or `DEPOSIT` since M45 F1 (D-456): holdings and trades left with investments (D-283).
+> What follows is the table migration 031 made, which 048 drops.
+
+The four reading vocabularies, as rows. Schema 31, migration `031_column_roles.sql`,
+[D-212](./09-decision-log.md) — `deduction_type` one level up, and for its reason (D-049): a
+vocabulary the user can extend, stored as a real table rather than as a `const` in the binary.
+
+| Field | Type | Notes |
+|---|---|---|
+| `vocabulary` | enum | `STATEMENT` · `DEPOSIT` · `HOLDING` · `TRADE` — the four tables these documents print. A role is unique within its vocabulary and says nothing about the others: `quantity` is a holding's and a trade's, and they are not the same role. |
+| `role` | text | The identifier a mapping stores and a grammar's `enum` carries. `^[a-z][A-Za-z0-9]{0,31}$`, because it goes into a JSON Schema and comes back out of a constrained decoder — a quote or a space is the shape that truncated `סה"כ ברוטו` (D-137). |
+| `origin` | enum | `SEEDED` — shipped, and a reader narrows on it. `USER` — added because a real file printed a column no release could name, and **nothing reads it** (D-211). |
+| `position` | integer | Offer order, and the order roles enter the grammar. Seeded rows carry their `const` array's order; an added role sorts after them. |
+
+**Primary key** is (`vocabulary`, `role`). There is no `deleted_at` and no delete: removing a role
+asks what becomes of the mappings naming it, which is H9 at a smaller scale
+([engine](./engine.md)).
+
+**The invariant that matters is not in the schema.** A vocabulary is handed to a model as a closed
+`enum`, because unaided a model asked to use an app's vocabulary invents members of it (D-114). These
+rows do not open that list — they are *where it is read from*. `modelTasks.ts` builds each task's
+`system` and `schema` from the context at ask time, and both halves come from one array so a
+hand-kept second copy cannot drift.
+
+**Seeded rows and the `const` arrays must agree**, and `columnRoleRepository.test.ts` asserts it for
+all four: if they ever disagree, a model is being asked with a list the code does not understand.
+**`HOLDING` deliberately has no `cost`** — that list was not widened (D-208) and seeding
+it would be that widening by another mechanism.
+
+### FormatIntake
+
+**Primary key** `id`. Schema 37, M19 U5, [D-226](./09-decision-log.md).
+
+> One file, read onto one format: which file it was, the reading that read it, and when.
+
+| Field | Type | Notes |
+|---|---|---|
+| `format_name` | text | The format read onto. **No foreign key**, for 035's reason: this app never runs `PRAGMA foreign_keys = ON` (D-067), so one would enforce nothing while making `deleteFormat` depend on a pragma nobody sets. `forgetIntakes` is the rule that holds. |
+| `file_name` | text | What the file was called, so the offer to supersede names something a person recognises — and, since schema 60, **what makes it the same source**: a corrected export has a new hash and is read again over the rows the last one wrote (M38 U3, D-408). Indexed with `format_name`. |
+| `file_hash` | text | What makes this **the same file** rather than a similar one. *What makes two rows the same row* is a fact about the format, so the engine takes it only from what the format already says — a unique column, or a note's file name (`format_intake_row.source_key`, D-408) — and never invents one: that would be the density mistake H7 exists to prevent (D-223). |
+| `signature` | text | The header cells, normalized and sorted. **Kept as text rather than hashed** (D-139 one level up): a hash answers *same or not*, and the ladder needs *how close*. |
+| `header_row` / `date_order` | integer / enum | The reading's two whole-file answers. `dmy` · `mdy` · `ymd`. |
+| `read_at` | integer | Epoch milliseconds. |
+| `row_count` | integer | **Nothing once superseding has run, and the row stays.** Removing the rows a file wrote and forgetting how to read that file are two acts, and the ordinary flow is supersede → correct → read again. Counts the lines, never the header row. |
+| `header_format` / `header_link` | text? | **The one row of another format this file also wrote** (schema 42, M24 U10, D-262) — a statement's printed total, period and card — and the lines' link that points at it. Both empty is a reading of lines alone. |
+| `header_cells` | text? | The header **in the file's own order**, a JSON array of normalized cells (schema 51, M26 F1, D-293). The signature is sorted; this is what lets a reader follow a moved column by its name. Empty for an older reading, whose reader then fits nothing until it is made again. |
+| `forgotten` | 0/1 | Its reader was forgotten (schema 51): the reading is no longer offered, and its rows and `format_intake_row` stay, so superseding still works. |
+
+### FormatReader
+
+**Primary key** (`format_name`, `signature`). Schema 51, M26 F1, D-293.
+
+> The name a person gave a reader. A reader is a format's readings grouped by `signature` (D-292), so
+> its name is kept by the same pair; without a row it is named by the file it last read. Forgetting a
+> reader and `deleteFormat` clear it. A text document carries it in the `readings.md` part, with the
+> intake tables (D-408).
+
+| Field | Type | Notes |
+|---|---|---|
+| `format_name` / `signature` | text | The reader. No foreign key, for 035's reason. |
+| `name` | text | `CHECK` not blank; an empty rename deletes the row. |
+
+### FormatIntakeColumn
+
+**Primary key** (`intake_id`, `key_name`). Schema 37, M19 U5.
+
+> The reading itself: one row per key that gets filled, and where its value comes from.
+
+| Field | Type | Notes |
+|---|---|---|
+| `key_name` | text | A member of `offeredKeysOf` — a column's own name, or the companion key of a two-column type (`paid_currency`, `amount_unit`). **A key and not a column** is what carries `money` and `quantity` with no special case. |
+| `source_index` | integer? | The column of the file that fills it. |
+| `fixed_value` | text? | Or the same value on every row: a currency for a file that holds one, a unit for a file measured in grams, or **a link** for the whole file. Since D-261 a link may also come from a column (`source_index`), matched by the target's unique name. |
+| `separator` | text? | What splits one cell into members, for a column read onto an `enums` key (schema 59, D-398) — `,` for `vegan, quick`. Stated by the reading, never guessed; NULL is a cell holding one member. |
+
+The `CHECK` is the whole grammar of a binding: `(source_index IS NULL) <> (fixed_value IS NULL)`. A
+key is filled by a column **or** by one value for every row, never both and never neither.
+
+### FormatIntakeHeaderCell
+
+**Primary key** (`intake_id`, `key_name`). Schema 42, M24 U10, D-262.
+
+> Where the header row's values come from: one cell of the file, or one value for the file.
+
+| Field | Type | Notes |
+|---|---|---|
+| `key_name` | text | A key the header format offers, as in `FormatIntakeColumn`. |
+| `source_row` / `source_index` | integer? | **A position, never a value** (D-137): a model says where the total is and code reads it. A row **below zero counts from the file's last row that holds anything**, because a printed total sits under the lines and its row moves with every statement while its distance from the end does not. |
+| `fixed_value` | text? | Or one value for the file — a currency, or the card, by id or unique name. |
+
+Two `CHECK`s: a position is both halves or neither, and a key is a position **or** a value.
+
+### FormatIntakeRow
+
+**Primary key** (`intake_id`, `row_id`). Schema 37, M19 U5; `format_name` schema 42, M24 U10.
+
+> Which rows that reading wrote — **and the header row, with `format_name` saying which table it is
+> in** (empty is the intake's own format). That is what lets superseding take a statement back with
+> its lines, and refuse rather than take back only the lines.
+
+| Field | Type | Notes |
+|---|---|---|
+| `source_key` | text? | **Which line of its source the row is** (schema 60, M38 U3, D-408): a note's file name, or the value of the format's unique column the reading fills (its name column when that is unique). A second read of a file of the same name updates the row whose key its line holds, adds a row for a new key, and names — never removes unasked — a row whose key is gone. A file of another name keyed by a unique column finds its rows across the whole format (M50 U3, D-522), and a row it updates moves to its reading. NULL for a read with no key, which adds to what it wrote as every read did. |
+| `written` | text? | **The mark of what the read put in the row**: a hash of its filled cells less its links, then the keys it covers (`<hash>:name,kcal`). A row that no longer matches it was changed by a person since, and a later read leaves it and says so — a manual value is never overwritten by a re-import. Links are left out because a text document re-mints ids (D-247). |
+
+A source read again moves its rows' records to the new reading; a gone row stays under the reading
+that wrote it, and `row_count` of every reading of that source is its records.
+
+**The rows themselves carry nothing about where they came from**, and that is not an omission: a
+declared table has exactly the columns somebody declared, and an engine that quietly added a
+`_came_from_file` column to one would be the untyped storage D-209 refused, arriving through the
+back. Provenance is a fact about the *import*, so it is kept beside the import — which is what makes
+superseding possible at all, and what makes *what did reading this file actually do to my document*
+answerable.
+
+**A text document carries all of it** in a `readings.md` part (D-408): a block per reading, headed
+by the file, its mapping and its rows as one line of JSON each, every row by its name and which of
+that name it is in the text (`RowRef`) since the text holds no ids. A reading's id is derived from
+its format, file, hash and moment, so the same text gives the same id on every open. Before schema
+60 a read into a text document could not be saved at all.
 
 ## What stays out of a model's reach
 

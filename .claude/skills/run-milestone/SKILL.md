@@ -171,7 +171,7 @@ its own `<n>` from 1 to 4 for its demo port.
 2. **A worktree child's work reaches `main` through you.** When every unit started together has
    reported: `git merge --no-edit <its branch>` for each, in `ref` order — a merge keeps the child's
    commit hash, which its proposal names; a rebase would not. A conflict that is only both sides
-   appending (decision-log entries and their index rows) is resolved by keeping both, in number
+   appending (decision-log entries) is resolved by keeping both, in number
    order; **one only in the plugin's version pin** (`hosts/claude/.claude-plugin/plugin.json`'s
    `version`, `hosts/claude-plugin-release.json`), where two children each cut the next version, is
    resolved by taking either side and running `node scripts/pin-plugin.mjs --plugin` once the

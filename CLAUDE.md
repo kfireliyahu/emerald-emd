@@ -107,7 +107,7 @@ argument and procedure, which markdown is right for.
 | Visual style | the `rule` rows with `scope: ui` (D-437); the values are `src/ui/theme/tokens.css`, and [`docs/11-ui-design-language.md`](./docs/11-ui-design-language.md) says which is where |
 | The MCP plugin | [`docs/plugin.md`](./docs/plugin.md) |
 | Reading a document onto a table | [`docs/mapping-templates.md`](./docs/mapping-templates.md) |
-| Why something is the way it is | [`docs/09-decision-log.md`](./docs/09-decision-log.md) — every core decision indexed, the open milestones in full |
+| Why something is the way it is | `format_rows decision search:"…"` — the rows are the index (D-665); [`docs/09-decision-log.md`](./docs/09-decision-log.md) holds the open milestones' entries in full |
 | Anything about money, categories, payslips, funds, and the ledger's math | [`docs/packs/ledger/`](./docs/packs/ledger/README.md) |
 
 ## What a session costs

@@ -1,10 +1,13 @@
 ---
-type: survey
+type: history
 project: Emerald
-updated: 2026-09-23
 ---
 
-# The ledger onto formats — M24 U1's survey
+# The ledger onto formats — M24 U1’s survey
+
+*Moved here verbatim from `docs/packs/ledger/onto-formats.md` on 2026-12-01 (M67 U3, D-685), links rebased. History,
+not the specification: every ledger table at schema 37 and the format that would hold it; its gaps became M24 and
+M25 units, and the ledger has kept no table of its own since migration 048.*
 
 **Every non-`fmt_` table at schema 37, what declared format would hold it, and what the engine
 cannot yet express.** Written by M24 U1 (D-252); the gaps it found
@@ -80,4 +83,4 @@ tree rollup, detection, installments, splitting and projections stay code.
 
 ## Related
 
-[the data model](./04-data-model.md) · D-252 · [parity](../../parity.md)
+[the data model](../packs/ledger/04-data-model.md) · D-252 · [parity](../parity.md)

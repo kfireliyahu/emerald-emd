@@ -440,14 +440,6 @@ are no longer flagged as reading alike, because that is what a resolved case loo
 
 ## E. Small things worth not forgetting
 
-- **Nothing in the app writes an exchange rate** (found at M16 U12, D-207). `fx_rate` has a
-  repository, a `convert` and a whole decision behind it (D-184), and `recordRate` had no caller
-  outside its own test — so a position held in dollars has been permanently `UNCONVERTED` since M16
-  opened, named on the Investments screen with a remedy that did not exist. `record_exchange_rates`
-  in the plugin is now the only way to write one, which makes the plugin load-bearing for an app
-  figure and is the wrong shape. The app owes a place to type one: the statement reader's confirm
-  surface already knows the currency it just read, which is the cheapest of the three candidates
-  (the other two being the Investments screen and a settings row).
 - Seed the app with the user's existing mapping spreadsheet — it is the best source for the Cal
   and Max header aliases and probably for the first rule set too. Transcribe it in M1.
 - Anonymize real statement files before committing them as test fixtures.
@@ -791,7 +783,8 @@ silence.
 
 ## H. The engine — moved
 
-**Section H moved to [`engine.md`](../../engine.md) on 2026-09-15**, with H1 to H9 intact; **H10 and H11
+**Section H moved to [`engine.md`](../../engine.md) on 2026-09-15**, and from there to
+[history](../../history/engine-the-first-questions.md) on 2026-12-01 but H5 and H8, with H1 to H9 intact; **H10 and H11
 were opened there** ([D-211](../../09-decision-log.md)). The engine is
 one subject with seven decision entries, ten open questions and a feature surface, and it had outgrown
 being a section of this file. Nothing was dropped in the move.

@@ -7,17 +7,18 @@ pack: ledger
 # Decision log — the ledger pack
 
 **An index, not an archive.** The full entries of finished milestones are kept privately, and
-every decision is a `decision` row in `docs/memory.emd`; this file is
-the half of the index that belongs to the ledger, separated from
-[the core log](../../09-decision-log.md) on 2026-09-16 when finance became a pack. Nothing was
+every decision is a `decision` row in `docs/memory.emd` but the ledger's M1–M4 ones (D-001 to
+D-059), which are listed only here; this file is the ledger's own index, separated from
+[the core log](../../09-decision-log.md) on 2026-09-16 when finance became a pack. The core log
+has no index since D-665: the rows are the index. Nothing was
 rewritten and no number changed, so a reference to any D-number still resolves from either side.
 
-**The ledger is parked.** These are the decisions of a product that was built, used against real
-documents, and found four times over to be hiding a more general thing — see
-[`README.md`](./README.md) for what state it is in and what is still worth testing.
+**The ledger was parked from 2026-09-16 and unparked by M59 (D-575).** These are the decisions of
+a product that was built, used against real documents, and found four times over to be hiding a
+more general thing — see [`README.md`](./README.md) for what state it is in.
 
 A decision taken *during* a finance milestone whose rule turned out to govern the engine is
-indexed in the core log instead: the reading traps (D-142 to D-153), the confirm surface (D-205,
+not listed here: the reading traps (D-142 to D-153), the confirm surface (D-205,
 D-206), the review phase (D-198), the plugin's shape (D-092 to D-104).
 
 ---

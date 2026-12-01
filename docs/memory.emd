@@ -4816,7 +4816,7 @@ title: A new ledger document holds back the places it has nothing for — Year, 
 question: D-575: a second person found a new ledger document too much and its three workflows (read a statement, categorize, see where the money went) hard to find. What does a new document show, what does it hold back until it has something, and what brings each back?
 answer: M59 U1's picks, as D-535's were, judged by the maintainer after through the unit's open review_entry; docs/mockups/m59-u1/brief.md has each with its reason. The rail holds back, computed each time it is drawn: Home's Year until two months have rows; Paychecks until a paycheck; Plan until a plan, a bill or a month with rows and none left uncategorized; Wealth until a goal, debt, fund or fund report, account with holdings, place kept by hand or opening balance; Dashboard until a block; and in a document whose only pack is the ledger, Formats and Connections until a format of the person's own, Agenda until a dated one. A new ledger document's rail is Home, Transactions, Categories, Assistants, Settings. Held back is hidden, not removed: every route opens, a held place you stand on takes its line while you are there, the palette lists every place, no switch to show all. Home before anything is read is the band and Getting started (the repeated paragraph goes); Add by hand is Add a paycheck; Taxes waits for a paycheck. Getting started's next step is a link to its place, and shops come before the list of categories. Transactions keeps the view switch, the month, search and three figures (ink); Account, Category, At least, At most go behind Filter; Rules and Export behind More; the category strip goes; empty, it keeps its h1 and says 'No transactions yet.' with Read files. By merchant: Account and Month behind Filter, Order in the list's header, Skip all behind More, two tiles (Waiting, Categorized this sitting). A transaction's pane loses the raw natural-key line. Rejected: a first-run wizard; a simple-mode switch; a show-every-place switch; the narrower hold-back of only the ledger's places (named for the maintainer).
 state: live
-affects: "docs/mockups/m59-u1/brief.md\nsrc/ui/nav.ts\nsrc/ui/Sidebar.tsx\nsrc/ui/screens/Home.tsx\nsrc/ui/screens/Transactions.tsx\nsrc/ui/screens/ByMerchant.tsx\nsrc/data/packs/ledger/guide.ts"
+affects: "src/ui/nav.ts\nsrc/ui/Sidebar.tsx\nsrc/ui/screens/Home.tsx\nsrc/ui/screens/Transactions.tsx\nsrc/ui/screens/ByMerchant.tsx\nsrc/data/packs/ledger/guide.ts"
 
 ### D-578
 date: 2026-11-11
@@ -4886,7 +4886,7 @@ title: The translation layer is hand-rolled in src/i18n/: English the source wit
 question: How is M60's translation layer built, where is the language chosen and kept, and how do later units and the shell use it?
 answer: No dependency. src/i18n/en/<area>.ts is the source and MessageKey its typed keys; he/<area>.ts beside it, every word optional (lists whole), falling back to English per word; an area with a Hebrew file is held complete by catalogue.test.ts. A screen draws with useT() and useDates(). The language is localStorage emerald-language when Settings › Language (/settings/language) sets it, else navigator.language (he* = Hebrew); only src/main.tsx calls initLanguage(), so the demo, the host frame, tours and tests stay English. core/time.ts stays English for tool text. A place the app names carries word: MessageKey in nav.ts. The shell (U7) gets its language and menu words from the page over bridge.ts.
 state: live
-affects: "src/core/time.ts\ndocs/02-architecture.md\nsrc/ui/fixed/labels.ts\nsrc/ui/funds/labels.ts\nsrc/ui/savings/labels.ts"
+affects: "src/core/time.ts\ndocs/02-architecture.md\nsrc/ui/fixed/labels.ts\nsrc/ui/savings/labels.ts"
 
 ### D-585
 date: 2026-11-11
@@ -5311,7 +5311,7 @@ title: Undo of a delete on Rules and Categories brings the thing back whole — 
 question: Is an Undo that keeps a deleted rule's id, hit count and position (and a category's place, colour and built-in rules) worth a repository write and its plugin half, and how do the rule forms choose without the platform's select?
 answer: Yes, with no new ledger write. The engine gains takeRows (reads rows under their ids, their seed records and the links other rows had to them) and restoreRows (puts all of it back where still empty) beside deleteRows. deleteRule and an unused category's deleteCategory hand back what they took (DeletedRule, DeletedCategory; a delete that moved what used the category hands back nothing); createRule and createCategory, handed that, make it again whole. restoreRows is listed in THROUGH_ANOTHER as their inside; the ledger ratchet stays at 65, and create_rule / create_category reach the same writes. The forms choose through PickField, a ChoiceField over a value that stays a text field: a pasted or typed label or stored value picks the choice; more than eight choices is an autocomplete.
 state: live
-affects: "src/data/repositories/formatRowRepository.ts\nsrc/data/repositories/categoryRuleRepository.ts\nsrc/data/repositories/categoryRepository.ts\nsrc/ui/rules/PickField.tsx"
+affects: "src/data/repositories/formatRowRepository.ts\nsrc/data/repositories/categoryRuleRepository.ts\nsrc/data/repositories/categoryRepository.ts"
 
 ### D-629
 date: 2026-11-26
@@ -5576,6 +5576,16 @@ title: Every milestone ends with a pass over what it changed — dead code, repe
 question: How does drift stop building up to a survey of 139 findings?
 answer: An end-of-milestone pass, a skill run-milestone calls before saying a milestone is built, scoped to the milestone’s diff and its rows: plain faults fixed in the pass, anything that changes what a person or tool can do listed for the maintainer, then the archive step. Rejected: a survey every fifth milestone (later, wider and colder). The maintainer, 2026-12-01.
 state: live
+
+### D-685
+date: 2026-12-01
+milestone: M67
+scope: practice
+title: Prose moved out of a note goes to a committed docs/history/ folder, verbatim and never edited, each note keeping a paragraph that links it; rows of history stay in docs/memory-archive.emd
+question: D-665's survey ruled that engine.md's answered section H, plugin.md's argument and measurements, the ledger's roadmap and its onto-formats survey leave their notes, to the archive document M67 U2 made (D-664) or to a committed folder beside it if prose fits a folder better than rows. Which?
+answer: A folder, docs/history/, committed: the archive document holds rows of the development pack's formats, and these are long arguments with headings and links, which a format would hold only as one body column nobody can slice. Each file is the moved text verbatim with links rebased and a line saying where it came from; the note it left keeps a paragraph and a link. docs:check checks its links and leaves it out of the read-cost and heading-map checks. Rejected: rows in docs/memory-archive.emd (prose in a cell), the private docs/archive (cloud sessions and worktrees lose it, D-664), and deleting it (the reasoning behind the tool surface's shape lives there).
+state: live
+affects: "docs/00-index.md\ndocs/engine.md\ndocs/plugin.md\nscripts/docs-check.mjs"
 
 <!-- emerald: finding.format.md -->
 ---
@@ -7960,6 +7970,13 @@ state: applied
 answered_by: D-658
 became_unit: M66 U5
 
+### M67 U4 built for landing: dead code gone (5c0372f on worktree-agent-a48ccb553ac9c629f)
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U4 is built on its worktree branch and asks to be landed; the finding rows' states are in the unit's report to the driver (follow_ups cannot carry them).\n\n```json\n{\"unit\": \"M67 U4\", \"files\": \"src/ui/savings/CushionPanel.tsx (deleted)\\nsrc/ui/home/parts.tsx\\nsrc/ui/wealth/parts.tsx\\nsrc/ui/import/SettlementPrompt.tsx\\nsrc/ui/import/TransferPrompt.tsx\\nsrc/ui/wealth/netWorthRows.ts\\nsrc/ui/debts/labels.ts\\nsrc/ui/savings/labels.ts\\nsrc/ui/theme/tokens.css\\nsrc/i18n/en/*.ts, src/i18n/he/*.ts (chrome, formats, paychecks, plan, settings)\\nsrc/App.tsx\\nsrc/ui/Notices.tsx\\nsrc/ui/export/SavedExports.tsx\\nsrc/data/storage/desktop.ts\\nsrc/data/storage/fileSystem.ts\\nsrc/ui/useWindowFrame.ts\\nsrc/ui/components/PanelForm.tsx\\nelectron/windowsUpdater.ts\\npackage.json\\npackage-lock.json\\n.gitignore\\n.claude/launch.json\\ndocs/plugin.md\\nscripts/rewrite-history.mjs (deleted)\\nscripts/rewrite-history.md (deleted)\\nfixtures/synthetic/card-statement-big.xlsx (deleted)\\nsrc/ui/guide/words.test.ts\\nsrc/ui/formats/entryList.test.ts\\nand ~250 files where only `export` was dropped (CODE-12)\", \"commit\": \"5c0372f\", \"branch\": \"worktree-agent-a48ccb553ac9c629f\", \"decisions\": [], \"review_entries\": [], \"follow_ups\": []}\n```"
+refs: M67 U4
+state: new
+
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
 sent_on: 2026-11-13
@@ -10003,11 +10020,11 @@ decided_by: ["D-313","D-531"]
 state: retired
 
 ### The log holds open milestones only
-statement: The decision log holds the index and the open milestones’ entries; when a milestone closes, `node scripts/archive-decisions.mjs` moves its entries out of the log in the same commit, into `docs/archive/`, which is kept privately and is not in the repository (D-495), and the index and every link name the plain D-ref.
-why: Moving a closed milestone's entries was a step remembered by hand, and thirteen closures skipped it: by 2026-10-08 the log was 5,500 lines against a 1,200-line budget, and 118 links still pointed at entries that had moved. The script reads which milestone each entry is and which are closed from the decision and milestone rows, moves the entries verbatim, repoints their index rows and rewrites every link to them; docs:check fails while a closed milestone has an entry left in the log or a link names an entry its file does not hold (M43 U5).
+statement: The decision log holds the open milestones’ entries, and the `decision` rows are its index (D-665); when a milestone closes, `node scripts/archive-decisions.mjs` moves its entries out of the log in the same commit, into `docs/archive/`, which is kept privately and is not in the repository (D-495), and every link names the plain D-ref.
+why: Moving a closed milestone's entries was a step remembered by hand, and thirteen closures skipped it: by 2026-10-08 the log was 5,500 lines against a 1,200-line budget, and 118 links still pointed at entries that had moved. The script reads which milestone each entry is and which are closed from the decision and milestone rows, moves the entries verbatim and rewrites every link to them; docs:check fails while a closed milestone has an entry left in the log, an entry has no decision row, or a link names an entry its file does not hold (M43 U5). The log's index table went in D-665: it repeated the rows line for line.
 kind: trap
 scope: practice
-decided_by: ["D-218"]
+decided_by: ["D-218","D-665"]
 enforced_by: scripts/docs-check.mjs, scripts/archive-decisions.mjs
 always: false
 state: live
@@ -18567,6 +18584,6 @@ inbox: 2026-12-01
 milestone: 2026-12-01
 open_question: 2026-12-01
 review_entry: 2026-12-01
-rule: 2026-11-26
+rule: 2026-12-01
 term: 2026-12-01
 unit: 2026-12-01

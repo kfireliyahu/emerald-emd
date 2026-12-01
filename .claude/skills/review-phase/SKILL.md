@@ -52,8 +52,7 @@ a decision cannot.
 ## 5. Close the milestone, if no fault is left open
 
 Set its `milestone` row to `closed`, then run `node scripts/archive-decisions.mjs`: it moves the
-milestone's decision entries out of the log into the private record, repoints their index rows and rewrites
-every link to them, and `npm run archive:history`: it moves its units' briefs and reports, its settled
+milestone's decision entries out of the log into the private record and rewrites every link to them, and `npm run archive:history`: it moves its units' briefs and reports, its settled
 review entries and done findings into `docs/memory-archive.emd` (D-664). Then `npm run docs:check`, which
 fails while a closed milestone still has an entry in the log or history in `docs/memory.emd`.
 

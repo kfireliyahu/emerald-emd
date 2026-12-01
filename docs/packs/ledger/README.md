@@ -20,7 +20,7 @@ still works today** — nothing has been disabled or removed. What changed on 20
 ## Three things to know before you touch it
 
 1. **It was parked from 2026-09-16 and is unparked by M59 (D-575)**, after a second person's first
-   use found it too hard. Take ledger work from M59's units; the work in [the roadmap](./roadmap.md)
+   use found it too hard. Take ledger work from M59's units; the work in [the old roadmap](../../history/ledger-roadmap.md)
    is re-read against what she hit rather than resumed as written.
 2. **It is also the on-ramp.** *"Declare a kind of thing and connect it to other kinds of thing"*
    is a foreign idea; *"here is a working money tool, and here is how you declare your own"* is
@@ -41,7 +41,7 @@ than accepted**.
 
 **M18 (clean up) dissolved.** Its cleanup half was the docs being over budget because milestones
 had stopped closing — done on 2026-09-16 by the restructure that made this folder. Its three
-feature requests are listed in [the roadmap](./roadmap.md) and two of the three were already
+feature requests are listed in [the old roadmap](../../history/ledger-roadmap.md) and two of the three were already
 marked as needing rescoping against the engine.
 
 Both review queues are kept in the private record of earlier milestones; what is still open from
@@ -62,8 +62,9 @@ them is `review_entry` rows in `docs/memory.emd`.
 | [f07](./f07-savings-and-deposits.md) · [f08](./f08-debts.md) · [f09](./f09-fixed-monthly-expenses.md) | Savings, debts, standing commitments |
 | [f10](./f10-statistics-and-reports.md) | Statistics |
 | [f12](./f12-onboarding.md) | First run |
-| [f13](./f13-pension-and-hishtalmut.md) · [f18](./f18-investments.md) | Funds and investments |
-| [roadmap](./roadmap.md) · [decisions](./decisions.md) | M0–M18, and the ledger's half of the decision index |
+| [f13](./f13-pension-and-hishtalmut.md) | Funds (investments were removed, D-308; their note is in git history) |
+| [decisions](./decisions.md) | The ledger's decisions, its M1–M4 ones (no rows) among them |
+| [the old roadmap](../../history/ledger-roadmap.md) | M0–M18, history |
 
 ## Things that will bite you in here
 
@@ -98,4 +99,4 @@ cost a session.
 
 ## Related
 
-[roadmap](./roadmap.md) · [decisions](./decisions.md) · [the engine](../../engine.md)
+[decisions](./decisions.md) · [the old roadmap](../../history/ledger-roadmap.md) · [the engine](../../engine.md)

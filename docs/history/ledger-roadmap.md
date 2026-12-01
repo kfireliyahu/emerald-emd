@@ -1,17 +1,20 @@
 ---
-type: plan
+type: history
 project: Emerald
-pack: ledger
 ---
 
-# Roadmap — the ledger pack
+# Roadmap — the ledger pack, M0 to M18
+
+*Moved here verbatim from `docs/packs/ledger/roadmap.md` on 2026-12-01 (M67 U3, D-685), links rebased. History,
+not the specification: what M0 to M18 built and the M18-era cleanup list. It opens by saying the ledger is parked;
+it was unparked by M59 (D-575), and the plan is the `milestone` rows.*
 
 **Parked on 2026-09-16, and parked is not abandoned.** M0 to M15 built and closed a
 personal-finance app that works: it imports card and bank statements, categorizes them, reads
 payslips and pension reports and broker statements out of real PDFs, and plans where a net
 paycheck goes. Then M16 was **held** by its own review and M17's review was **deferred**, and
 the reason both stalled turned out to be the same one: what the app kept needing was a more
-general thing underneath it. That thing is [the engine](../../engine.md), and it is what is
+general thing underneath it. That thing is [the engine](../engine.md), and it is what is
 being built now.
 
 **Nothing here is scheduled and nothing here is dead.** Since M25 the pack is declared formats and
@@ -21,9 +24,9 @@ work below is re-read against that rather than resumed as written.
 
 **What is still worth testing**, if you want to spend an afternoon on it: the open `review_entry`
 rows for M16 and M17, and M16's actual fault — the missing `cost` role — which **M19 U0 already fixed** and which has never
-been re-driven against a real `דוח תקופתי`. See [README](./README.md).
+been re-driven against a real `דוח תקופתי`. See [README](../packs/ledger/README.md).
 
-The decisions are indexed in [decisions.md](./decisions.md).
+The decisions are indexed in [decisions.md](../packs/ledger/decisions.md).
 
 ---
 
@@ -34,7 +37,7 @@ first two when the author looked at what only an eye could accept (D-154), M15 w
 document through its migration and every figure held. **M16 and M17 opened the same day and are
 both built**, below, each waiting on the author rather than on a session; more interface work is
 expected and goes to
-[08](./08-suggestions-and-open-questions.md) until there is a milestone for it.
+[08](../packs/ledger/08-suggestions-and-open-questions.md) until there is a milestone for it.
 
 | Milestone | Delivered | Decisions |
 |---|---|---|
@@ -87,17 +90,17 @@ is a fact about a real 12-month history, not about a fixture.
 
 ## M16 — Investments (F18) — **held 2026-09-07: the author is redrawing the structure**
 
-> **Held, and nothing inside it is a unit right now** ([D-208](../../09-decision-log.md)). The second
+> **Held, and nothing inside it is a unit right now** ([D-208](../09-decision-log.md)). The second
 > review re-drove U1 on 2026-09-07: D-203's two new checks fire on the real statement, and its third
 > fault survives — a bare `סה"כ 76,000.00 100.00` under the last row still goes unfound. The cause is
 > not the reader. `HOLDING_COLUMN_ROLES` has eight roles and **no `cost`**, so `עלות הרכישה` has
 > nowhere to go but `ignore` and a model put it in `value`. **The author declined to widen the
 > vocabulary and is redrawing the investments structure himself.** M16's twelve review entries stay
 > unspent in review; **do not take a unit from this milestone**, and do not write it a
-> third tail. What follows is [M18](#m18--clean-up).
+> third tail. What follows is [M18](./ledger-roadmap.md#m18--clean-up).
 >
 > **M19's first unit is this milestone's fix, and it has landed**
-> ([D-212](../../09-decision-log.md), [D-213](../../09-decision-log.md)). `עלות הרכישה` now has somewhere
+> ([D-212](../09-decision-log.md), [D-213](../09-decision-log.md)). `עלות הרכישה` now has somewhere
 > legal to go: the holdings vocabulary is rows in the document, and `cost` can be added from the
 > mapper. **It is deliberately not seeded** — adding it is the author's act and the proof. So the
 > reframe began by paying M16's debt rather than walking away from it, **but that is still the only
@@ -154,7 +157,7 @@ fresh it is.
 
 - [x] The schema, the model and the arithmetic — six tables at migration `025`, `Quantity` and
       `ExchangeRate` in `core/`, and `domain/investments.ts` valuing, costing and reconciling a
-      portfolio before a screen exists ([D-181 to D-184](../../09-decision-log.md), [F18](./f18-investments.md)).
+      portfolio before a screen exists ([D-181 to D-184](../09-decision-log.md), F18).
 - [x] `investmentRepository` — a position written as a holding and never half of one, prices and
       rates upserted per source per day, and the cash beside a portfolio read from `savings.ts`
       rather than summed a second time (D-181).
@@ -191,7 +194,7 @@ stopped at U1** — what it found is the second tail below, and U2 to U7 are sti
       its own unique index, a `securityNumber` role that `guessRole` points at before the name,
       `matchedBy` saying which of the three a row matched on, and `upsertSecurityByKey` where the
       accept used to insert. The migration backfills an all-digit ticker, which is where D-194 had
-      to leave it ([D-195](../../09-decision-log.md)).
+      to leave it ([D-195](../09-decision-log.md)).
 - [x] **U2 · The trades table**, read as **a sequence of dated events** rather than as a holdings
       table with different roles — which is what rejoins the rows `PANEL_GAP` splits, with nothing in
       `pdfText.ts` retuned: a line starting with a date starts a row, and the line after it that does
@@ -199,39 +202,39 @@ stopped at U1** — what it found is the second tail below, and U2 to U7 are sti
       price scale votes on `units × price = amount ∓ fee`, and `upsertTrade` keeps two overlapping
       statements from counting one purchase twice. **A broker's own tax bookkeeping is in that table
       as a perfectly reconciling purchase**, and what declines it is the position test rather than
-      any arithmetic ([D-196](../../09-decision-log.md)).
+      any arithmetic ([D-196](../09-decision-log.md)).
 - [x] **U3 · The holding detail view** at `#/wealth/investments/:holdingId`, reached by the row's
       name — the trades as the **walk** that produced the cost basis (`costBasis` folds
       `costBasisSteps`, so the summary is the last row rather than a second computation), the price
       history with the one `latestPrice` is using marked, and the first callers `deleteTrade` and
       `deletePrice` have ever had. The four ghost buttons moved off the row; it is a **screen rather
       than a pane** because the walk is eight columns and because a flow claiming the window inside
-      `ListDetail` unmounts the list rendering it ([D-197](../../09-decision-log.md)).
+      `ListDetail` unmounts the list rendering it ([D-197](../09-decision-log.md)).
 - [x] **U4 · Add-position, cut to what a statement prints** — `מספר נייר` is a field and sits with
       the name, Ticker/ISIN/Exchange go behind a disclosure, and the form's own copy of the security
       checks becomes `validateSecurity` plus a `normalizeSecurityNumber` the unique index shares, so
       a number typed by hand stops opening a twin of one read off a file. Units are **offered** from
       the trades rather than derived from them, `quantityDisagreement` being the reason. And editing
       loses the identity block and **saves the six fields it shows**, which it did not
-      ([D-199](../../09-decision-log.md)).
+      ([D-199](../09-decision-log.md)).
 - [x] **U5 · A bank transaction funds a trade** at schema 29 — one nullable
       `funding_transaction_id` on the trade rather than a link table, because nothing but a person
       writes it and a transfer pays for several purchases. The difference between the ₪11,000 that
       left the bank and the ₪11,000.00 of buys is **reported in a sentence rather than flagged**
       (`EXACT` / `LEFT_AS_CASH` / `FROM_CASH`), candidates are ranked and never chosen, and the
       third tab at `#/wealth/investments/funding` is a view across positions because one transfer
-      buys three securities ([D-200](../../09-decision-log.md)).
+      buys three securities ([D-200](../09-decision-log.md)).
 - [x] **U6 · The investments onboarding** — an eighth step between `documents` and `checklist`,
       a hub handing to the components the real screens use, and a plan that may name a security
       nobody holds, which `PurchasePlans` refused until now. The app **records an intention and
       never offers one**, said on the step and in the plugin's guidance for it
-      ([D-201](../../09-decision-log.md)).
+      ([D-201](../09-decision-log.md)).
 - [x] **U7 · Say why a security cannot be priced** — `providerMapping` replaces `providerSymbol` and
       returns the refusal with its reason, so the sentence a screen prints and the request the
       refresh makes are one decision. `securitiesToQuote` stops filtering on the ticker,
       which made a Tel Aviv holding invisible to the answer without making the request any smaller;
       what leaves the machine is unchanged. Three surfaces, one remedy: **transcription is the floor
-      and the fetch is the convenience on top of it** ([D-202](../../09-decision-log.md)).
+      and the fetch is the convenience on top of it** ([D-202](../09-decision-log.md)).
 
 ### The second tail — five units, in order (the review of 2026-09-04) — **all five landed**
 
@@ -258,28 +261,28 @@ number — which is also the answer to "what about other countries".
       rather than failed because an Israeli cash line prints inside the table. `unknown` is said out
       loud, the mapper reports whether its rows multiply out while the columns are still being
       chosen, and a bare `סה"כ` under the last row is read through the table's own value column when
-      nothing pointed at a total ([D-203](../../09-decision-log.md)).
+      nothing pointed at a total ([D-203](../09-decision-log.md)).
 - [x] **U9 · A price finer than an agora** — `UnitPrice` in millionths of a minor unit at schema 30,
       because a price is not an amount; `valueOf` moves to `core/price.ts` and is the one place a
       value is rounded. The trade key compares to the agora, since the migration could widen a stored
-      price and not recover digits it never had ([D-204](../../09-decision-log.md)).
+      price and not recover digits it never had ([D-204](../09-decision-log.md)).
 - [x] **U10 · Every figure a reader produces is a field, and what is edited is what is written** —
       per row the name, the three keys, the units, the price and the value; above them the as-of
       date, the cash and the printed total; the movements table on the same terms with its kind
       column a control; and the mapping reachable from the confirm surface, which is the one
       remedy for a whole column read wrongly. The edit goes into the reading rather than beside it,
       and `restateStatement` recomputes the sum and the verdict on every keystroke
-      ([D-205](../../09-decision-log.md)).
+      ([D-205](../09-decision-log.md)).
 - [x] **U11 · The same for the payslip, the fund report and the bank statement** — `restateSlip`
       and `restateReport` beside `restateStatement`, a figure the reader did not find drawn as a
       blank field rather than a missing row, and the import review screen as the fourth confirm
       surface, where the reading is rows in the staging table and an edit leaves the natural key
-      alone ([D-206](../../09-decision-log.md)).
+      alone ([D-206](../09-decision-log.md)).
 - [x] **U12 · The plugin gets investments** — one read and four writes, the first tools over any of
       F18's six tables, and **the write carries the confirm surface's checks**: the statement's own
       value column and printed total go in beside the units and the price, so a conversation that
       left a price in agorot is told so before anything is written
-      ([D-207](../../09-decision-log.md)).
+      ([D-207](../09-decision-log.md)).
 
 ---
 
@@ -305,7 +308,7 @@ row finds its card settlement; a plan proposes a deposit. What is missing is eve
 the labeling queue, the plan's own edge to a debt, and any screen at all that shows the chain end to
 end. **Four connections and one view** — D-179 named five and the first was already built (D-189);
 the milestone does not grow to replace it, and anything else goes to
-[08](./08-suggestions-and-open-questions.md).
+[08](../packs/ledger/08-suggestions-and-open-questions.md).
 
 All four have been carried as "small, none blocking" since M2 and M5. They are not small because
 they are easy; they are small because nothing ever made them anybody's milestone.
@@ -343,7 +346,7 @@ author on 2026-09-07 asking to *"drop the old milestone and start with the curre
 state"* — the three items he listed next were what he happened to say afterwards, and the cleanup
 itself went unwritten until 2026-09-15. **The list is still unfinished** (*"i have more"*), so the
 feature half is **not scoped** and must not be started as though it were. Smaller iterations than
-M16's, at his request: see [conventions](../../conventions.md).
+M16's, at his request: see [conventions](../conventions.md).
 
 ### The cleanup, which is the point of it
 
@@ -361,11 +364,11 @@ budget *precisely because milestones stopped closing*, and the system has no ges
       **2,669 against 1,400** — and D-209 to D-215 added to it without a milestone to carry them off. Either the rule grows a parked case or the budget is fiction.
 - [ ] **The roadmap condenses** — **604 against 420**, one line per finished unit and the rest to
       the private record.
-- [x] **[08](./08-suggestions-and-open-questions.md) is back under budget** (2026-09-15) — **1,021 →
-      800**, by lifting section H whole into [`engine.md`](../../engine.md) rather than by deleting
+- [x] **[08](../packs/ledger/08-suggestions-and-open-questions.md) is back under budget** (2026-09-15) — **1,021 →
+      800**, by lifting section H whole into [`engine.md`](../engine.md) rather than by deleting
       anything. The engine had outgrown being a section of a suggestions file: three decision entries,
       ten open questions and a counted feature surface is a subject, not a row.
-- [ ] **[04](./04-data-model.md) is over** — 1,338/1,300. It needs no work of its own and comes
+- [ ] **[04](../packs/ledger/04-data-model.md) is over** — 1,338/1,300. It needs no work of its own and comes
       right when the two above do. **`status.md` is back under** (200/200, 2026-09-15).
 
 ### The three features
@@ -374,11 +377,11 @@ budget *precisely because milestones stopped closing*, and the system has no ges
       recorded is visible before another is added. **Untouched by everything since** — it is exactly
       as valid as when he asked for it.
 - [ ] **Remove the investments "Read a statement" feature** — his words, *"useless feature"*.
-      **NEEDS RESCOPING against [D-210](../../09-decision-log.md) before it is taken.** This entry was
+      **NEEDS RESCOPING against [D-210](../09-decision-log.md) before it is taken.** This entry was
       written against a restructure that no longer has that shape: it names U8, U9, U10 and the
       stored-format table as things that hang off the reader, and those are now **the engine** —
       `restateStatement`, the identities, the confirm surface and the mapper are layers 2 and 3 of
-      [D-209](../../09-decision-log.md), not investments code. What should go is the investments-specific
+      [D-209](../09-decision-log.md), not investments code. What should go is the investments-specific
       **vocabulary and screens**; what must stay is the generic ladder, mapper, confirm surface and
       proof, because that is the machinery the engine is made of.
 - [ ] **A "using MCP" screen**, so a user discovers the plugin exists. **NEEDS RESCOPING, and it is
@@ -431,12 +434,12 @@ whatever remains Israeli is Israeli **on purpose and in writing**.
 
 ## Later, explicitly deferred
 
-- Any native mobile build. The web app is the product; moving would be a rewrite ([09 Decision Log](../../09-decision-log.md) D-019).
-- A phone layout. Deliberately undesigned; see [06 Navigation and Screens](./06-navigation-and-screens.md).
+- Any native mobile build. The web app is the product; moving would be a rewrite ([09 Decision Log](../09-decision-log.md) D-019).
+- A phone layout. Deliberately undesigned; see [06 Navigation and Screens](../packs/ledger/06-navigation-and-screens.md).
 - Additional card issuers and banks — no longer a milestone item at all, since the user maps
   any format themselves. Only the alias tables grow.
 - Importing from the Pension Clearing House (המסלקה הפנסיונית) or standardized fund reports —
-  a spike after M5; if tractable it becomes the primary entry path for [F13 Pension and Hishtalmut](./f13-pension-and-hishtalmut.md).
+  a spike after M5; if tractable it becomes the primary entry path for [F13 Pension and Hishtalmut](../packs/ledger/f13-pension-and-hishtalmut.md).
 - Transaction splitting across categories.
 - Amortization schedules for mortgages.
 - Widgets, notifications, quick-add shortcuts.
@@ -509,4 +512,4 @@ whatever remains Israeli is Israeli **on purpose and in writing**.
 
 ## Related
 
-[README](./README.md) · [decisions](./decisions.md)
+[README](../packs/ledger/README.md) · [decisions](../packs/ledger/decisions.md)

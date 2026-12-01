@@ -4,8 +4,8 @@
  *
  * **`docs/archive/` is not in the repository** (D-495): it is ignored, and kept
  * only in the maintainer's checkout. In the repository a moved entry's record is
- * its `decision` row in `docs/memory.emd`, so its index row names the milestone
- * without a link, and every link to it becomes the plain `D-NNN`.
+ * its `decision` row in `docs/memory.emd`, and every link to it becomes the
+ * plain `D-NNN`.
  *
  *   node scripts/archive-decisions.mjs            # write it
  *   node scripts/archive-decisions.mjs --dry      # say what would move, write nothing
@@ -14,8 +14,8 @@
  *   node scripts/archive-decisions.mjs --root <folder>
  *                                                 # another checkout's docs (the test's fixture)
  *
- * The log opens with an index of every decision and holds the open milestones'
- * entries in full; a closed milestone's entries live in an archive file, moved
+ * The log holds the open milestones' entries in full, and the decision rows are
+ * its index (D-665); a closed milestone's entries live in an archive file, moved
  * verbatim. That was a step somebody remembered when a milestone closed, and by
  * 2026-10-08 thirteen closed milestones were still in the log, at 5,500 lines
  * against a 1,200-line budget. So it is a script, and `npm run docs:check`
@@ -32,9 +32,7 @@
  *    `<a id="d-NNN"></a>`, which is what every link to an entry targets.
  * 2. Relative links inside a moved entry are rebased to the archive folder, and
  *    a `](#d-NNN)` points at wherever D-NNN now lives.
- * 3. The index rows of what moved name their milestone, from the decision row —
- *    never the link's text, which says `below` while the entry is in the log.
- * 4. Every Markdown link in a tracked `.md` file to an entry that is not in the
+ * 3. Every Markdown link in a tracked `.md` file to an entry that is not in the
  *    log any more becomes its text. Only a link: a code file's comment quoting
  *    a path to an entry as an example is left as written.
  *
@@ -81,11 +79,11 @@ export function readMemory() {
   return { decisions, milestones }
 }
 
-/** The log cut into its preamble (through the index and its rule) and its `## ` blocks. */
+/** The log cut into its preamble (everything before its first `## `) and its `## ` blocks. */
 function parseLog(text) {
   const lines = text.split('\n')
-  const index = lines.findIndex((line) => line === '## Index')
-  let start = lines.findIndex((line, i) => i > index && line.startsWith('## '))
+  let start = lines.findIndex((line) => line.startsWith('## '))
+  if (start < 0) start = lines.length
   const preamble = lines.slice(0, start)
   const blocks = []
   for (let i = start; i < lines.length; i++) {
@@ -255,13 +253,8 @@ function main() {
     }
   }
 
-  // The log: its index repointed, what stays in number order, the footer last.
-  const movedIds = new Set(moving.filter((block) => block.id).map((block) => block.id))
-  const preamble = log.preamble.map((line) => {
-    const row = /^(\| (D-\d+) \| [^|]* \| [^|]* \| )([^|]*)( \|.*)$/.exec(line)
-    if (!row || !movedIds.has(row[2])) return line
-    return `${row[1]}${memory.decisions.get(row[2])}${row[4]}`
-  })
+  // The log: what stays in number order, the footer last.
+  const preamble = log.preamble
   const staying = log.blocks.filter((block) => !moving.includes(block))
   const footer = staying.filter((block) => /^## Related\b/.test(block.body[0]))
   const sections = staying.filter((block) => !block.id && !footer.includes(block))

@@ -1,8 +1,7 @@
 // `scripts/archive-decisions.mjs` run on a fixture checkout (M52). When it
-// archived M42's nine entries on 2026-10-22 it named the milestone only on the
-// one index row whose link text already said `M42` — the other eight kept the
-// text of `[below](#d-NNN)` and docs:check failed on them — and it rewrote a
-// path quoted in a comment of `scripts/docs-check.mjs`. Both were fixed by hand.
+// archived M42's nine entries on 2026-10-22 it rewrote a path quoted in a
+// comment of `scripts/docs-check.mjs`, fixed by hand. The log has had no index
+// since D-665: the decision rows are the index.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -46,16 +45,11 @@ ${text}
 
 const LOG = `# Decision log
 
-## Index
+The rows are the index.
 
-| # | Date | Decision | Where |
-|---|---|---|---|
-| D-001 | 2026-10-01 | Decision 1 | [below](#d-001) |
-| D-002 | 2026-10-01 | Decision 2 | [M1](#d-002) |
-| D-003 | 2026-10-01 | Decision 3 | [below](#d-003) |
-| D-004 | 2026-10-01 | Decision 4 | [below](#d-004) |
+## Open milestones
 
----
+The entries of the milestones that are not closed.
 
 ${entry(1, 'The first.')}
 ${entry(2, 'Amends [D-001](#d-001).')}
@@ -91,15 +85,15 @@ async function fixture() {
 }
 
 describe('archive-decisions', () => {
-  it('names the milestone on every archived entry’s index row, and changes nothing outside docs/', async () => {
+  it('moves a closed milestone’s entries out of the log, and changes nothing outside docs/', async () => {
     const { root, git, read } = await fixture()
     execFileSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8' })
 
     const log = read('docs/09-decision-log.md')
-    const where = (id: string) => new RegExp(`^\\| ${id} \\|.*\\| ([^|]*) \\|$`, 'm').exec(log)?.[1]
-    expect(['D-001', 'D-002', 'D-003'].map(where)).toEqual(['M1', 'M1', 'M1'])
-    expect(where('D-004')).toBe('[below](#d-004)')
     expect(log).not.toMatch(/^## D-00[123] /m)
+    expect(log.startsWith('# Decision log\n\nThe rows are the index.\n\n## Open milestones\n')).toBe(true)
+    expect(log.indexOf('## Open milestones')).toBeLessThan(log.indexOf('## D-004 '))
+    expect(log.trimEnd().endsWith('- [Conventions](./conventions.md)')).toBe(true)
     expect(log).toContain('Follows D-003.')
 
     expect(read('docs/conventions.md')).toBe(

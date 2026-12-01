@@ -16,9 +16,10 @@
  *   3. A claim that quietly became false — "the installer has never been run",
  *      "next is the desktop shell" — left standing in a file nobody reopened.
  *   4. A decision entry with no row in the index, which makes it unfindable by
- *      the one method conventions.md tells a session to use.
+ *      the one method conventions.md tells a session to use. The index is the
+ *      `decision` rows now (D-665), and an entry with no row still fails.
  *
- * The index is still checked here, and so are the rows that replaced the rest.
+ * The fourth is still checked here, and so are the rows that replaced the rest.
  * The third is not, and no script will ever catch it — which is why the convention that
  * points at this file also asks for one grep.
  *
@@ -43,8 +44,9 @@ const docs = path.join(root, 'docs')
  * both files are in archive/.
  */
 const BUDGETS = [
-  ['docs/09-decision-log.md', 1200, 'a milestone may have closed — its entries move out of the log'],
+  ['docs/09-decision-log.md', 800, 'a milestone may have closed — its entries move out of the log'],
   ['docs/04-data-model.md', 300, 'the engine has few tables on purpose; a declared one is not a schema change'],
+  ['docs/04-data-model-beside.md', 220, 'the tables beside the declarations — few on purpose, as 04 is'],
   ['docs/conventions.md', 240, 'the contract, not a manual — a trap that belongs to one pack belongs in that pack'],
 ]
 
@@ -66,8 +68,8 @@ const READ_COST_LINES = 600
  * session runs `grep -n '^#\{2,3\} '` and slices with `sed -n`. That works only
  * while no single stretch is too long to slice, so this measures the longest run
  * of PROSE between headings — fenced blocks and table rows are excluded,
- * because the decision index is one 190-row table and the source tree is one
- * 185-line fence, and a heading in the middle of either would be vandalism.
+ * because the ledger's decision index is one long table and the source tree is
+ * one 185-line fence, and a heading in the middle of either would be vandalism.
  *
  * Every note passes today; the worst prose run in `docs/` is 79 lines. The
  * threshold is set just above it, like the budgets, so it bites on the drift
@@ -135,29 +137,13 @@ function checkLinks(files) {
 }
 
 /**
- * The index is how a session finds a decision — conventions.md says to grep it
- * rather than read the log. An entry missing from it is an entry nobody finds.
+ * An entry written out twice in the log. The log's index went in D-665 — the
+ * decision rows are the index, and `checkDecisionRows` fails on an entry with
+ * no row — so this is what is left of the index check.
  */
-function checkDecisionIndex() {
+function checkDecisionEntries() {
   const file = 'docs/09-decision-log.md'
-  const text = read(file)
-
-  const entries = [...text.matchAll(/^## (D-\d+) · /gm)].map((m) => m[1])
-  const rows = new Map()
-  for (const match of text.matchAll(/^\| (D-\d+) \| [^|]* \| [^|]* \| ([^|]*) \|/gm)) {
-    if (rows.has(match[1])) errors.push(`${file}: ${match[1]} has two index rows`)
-    rows.set(match[1], match[2].trim())
-  }
-
-  for (const id of entries) {
-    if (!rows.has(id)) errors.push(`${file}: ${id} is written out in full but has no index row`)
-  }
-  for (const [id, where] of rows) {
-    if (where.includes('below') && !entries.includes(id)) {
-      errors.push(`${file}: the index says ${id} is below, and it is not — did it move to the archive?`)
-    }
-  }
-
+  const entries = [...read(file).matchAll(/^## (D-\d+) · /gm)].map((m) => m[1])
   const duplicates = entries.filter((id, i) => entries.indexOf(id) !== i)
   for (const id of new Set(duplicates)) errors.push(`${file}: ${id} is written out twice`)
 }
@@ -501,7 +487,7 @@ function checkBudgets() {
  */
 function reportReadCost(files) {
   const heavy = files
-    .filter((file) => !file.startsWith('docs/archive/'))
+    .filter((file) => !file.startsWith('docs/archive/') && !file.startsWith('docs/history/'))
     .map((file) => ({ file, count: lines(file).length, chars: read(file).length }))
     .filter((entry) => entry.count > READ_COST_LINES)
     .sort((a, b) => b.chars - a.chars)
@@ -517,7 +503,8 @@ function reportReadCost(files) {
  */
 function checkHeadingMap(files) {
   for (const file of files) {
-    if (file.startsWith('docs/archive/')) continue
+    // History is prose moved out of a note verbatim (D-685): never sliced, never edited.
+    if (file.startsWith('docs/archive/') || file.startsWith('docs/history/')) continue
     const all = lines(file)
     if (all.length <= HEADING_MAP_LINES) continue
 
@@ -557,7 +544,7 @@ function checkHeadingMap(files) {
 
 const files = markdownFiles(docs)
 checkLinks([...files, ...orientationFiles()])
-checkDecisionIndex()
+checkDecisionEntries()
 checkDecisionAnchors([...files, ...orientationFiles()])
 checkClosedMilestonesArchived()
 checkDecisionRows()

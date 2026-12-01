@@ -46,8 +46,8 @@ on-ramp, the demo, and the whole evidence base.
 3. Read the specific note for the thing you're touching, plus [04 Data Model](./04-data-model.md).
 4. Do **not** read every note in the folder. Context is the scarce resource. There is no roadmap
    note: the plan is the `milestone` rows, in `position` order (D-438). Never read the decision log
-   whole: it opens with an index of every decision, one line each, and you grep from there.
-5. If a decision is missing, check [the decision log](./09-decision-log.md) before inventing one.
+   whole: the `decision` rows are its index (D-665), so ask them and grep the log for the entry.
+5. If a decision is missing, ask the rows (`format_rows decision search:"…"`) before inventing one.
 
 **The full record of earlier milestones is kept privately**; every decision is a `decision` row in
 `docs/memory.emd` (`format_rows decision search:"…"`). **A closed milestone's unit briefs and reports, its settled review entries and findings, and applied inbox bodies are in `docs/memory-archive.emd`**, the same formats asked by the same ref (`format_rows unit match:{ref:"M54 U3"}` with its path), which `start_here` and the hooks never read (D-664).
@@ -100,14 +100,14 @@ superseded decision, and fails when CLAUDE.md's block differs from the `always` 
   of there being no migration chain for them (D-214, D-216).
 - New architectural decision → append it to the **Open milestones** section of
   [the decision log](./09-decision-log.md), with date, decision, rationale and alternatives
-  rejected, and add its row to the index. Never edit past entries; supersede them. **Numbering
-  continues across both indexes** — the next decision is the next number whether it belongs to the
-  engine or to the pack.
+  rejected, and its `decision` row, which is its index line (D-665). Never edit past entries;
+  supersede them. **Numbering continues** across the engine and the pack — the next decision is the
+  next number whichever it belongs to.
 - Closed a milestone (the maintainer's call) → **`node scripts/archive-decisions.mjs`** and
   **`npm run archive:history`** in the same commit. The second moves its units' briefs and reports, its
   settled review entries and done findings, and every applied inbox row's body, into
   `docs/memory-archive.emd` (D-664). The first moves the milestone's log entries out of the log into the private record and repoints
-  their index rows and every link to them. `docs:check` fails while a closed milestone has an entry left in the log —
+  every link to them. `docs:check` fails while a closed milestone has an entry left in the log —
   thirteen closures went by without the move before it did (M43 U5).
 - New term, or a name changed → a `term` row in `docs/memory.emd` (`record_format_rows term`,
   D-436); there is no glossary note. `format_rows term search:"<word>"`
