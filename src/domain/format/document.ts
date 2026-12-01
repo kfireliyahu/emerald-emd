@@ -105,7 +105,8 @@ import { waysFor } from './view/ways.ts'
 import { readEntrySetting, writeEntrySetting } from './view/entry.ts'
 import { isBlockKind, BLOCK_KINDS, blockSizeRefusal, DOCUMENT_DASHBOARD, totalNameRefusal, type DashboardBlock } from './view/dashboard.ts'
 import { isSavedKind, savedAddress, savedNameRefusal, SAVED_KINDS, type SavedView } from './view/saved.ts'
-import { coerceValue, idsIn, offeredKeysOf, type StoredRow, type StoredValue } from './row.ts'
+import { coerceValue, offeredKeysOf, type StoredRow, type StoredValue } from './row.ts'
+import { idsIn } from './columnType.ts'
 import {
   DIMENSIONS,
   SEEDED_UNITS,

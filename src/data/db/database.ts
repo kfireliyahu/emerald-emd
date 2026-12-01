@@ -13,7 +13,7 @@ import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js'
 // Node build gets a database the same way a browser one does.
 import wasmBinary from 'sql.js/dist/sql-wasm.wasm?bytes'
 
-import { quoteIdentifier } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/sqlText.ts'
 
 import migration001 from './migrations/001_init.sql?raw'
 import migration002 from './migrations/002_categories.sql?raw'

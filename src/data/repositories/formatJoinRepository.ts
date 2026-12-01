@@ -50,7 +50,7 @@ import {
   type ColumnDeclaration,
   type FormatDeclaration,
 } from '@/domain/format/declaration.ts'
-import { quoteIdentifier } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/sqlText.ts'
 import {
   compileDerived,
   derivedSelectSql,

@@ -11,7 +11,8 @@ import type {
   ViewLine,
 } from '@/data/repositories/formatLinkViewRepository.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
-import { idsIn, readValue } from '@/domain/format/row.ts'
+import { readValue } from '@/domain/format/row.ts'
+import { idsIn } from '@/domain/format/columnType.ts'
 import { entryLabel } from '@/domain/format/view/entry.ts'
 import { relativeDaySaid } from '@/domain/format/view/days.ts'
 import { translate } from '@/i18n/catalogue.ts'

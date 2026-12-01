@@ -22,7 +22,8 @@ import { column, isLinkType, type ColumnDeclaration, type FormatDeclaration } fr
 import { derivedValueSql } from '@/domain/format/derived.ts'
 import { clockRange, clockText, parseClockWords, type DateRange } from '@/domain/format/clock.ts'
 import { aType } from '@/domain/format/span.ts'
-import { coerceMatch, idsIn, type StoredValue } from '@/domain/format/row.ts'
+import { coerceMatch, type StoredValue } from '@/domain/format/row.ts'
+import { idsIn } from '@/domain/format/columnType.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 
 import { fromDecimalString, minorUnitDigits } from '@/core/money.ts'

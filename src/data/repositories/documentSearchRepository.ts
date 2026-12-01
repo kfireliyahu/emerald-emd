@@ -41,7 +41,7 @@ import {
   tableNameFor,
   type FormatDeclaration,
 } from '@/domain/format/declaration.ts'
-import { quoteIdentifier } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/sqlText.ts'
 import type { SearchTerm } from '@/domain/format/searchTerms.ts'
 import { query } from '../db/database.ts'
 import { searchedText } from './formatRowRepository.ts'

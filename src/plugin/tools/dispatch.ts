@@ -28,7 +28,8 @@
 
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
-import { idsIn, type StoredRow } from '@/domain/format/row.ts'
+import { type StoredRow } from '@/domain/format/row.ts'
+import { idsIn } from '@/domain/format/columnType.ts'
 
 import { type Document, withDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'

@@ -74,7 +74,8 @@ import {
   type FormatDeclaration,
 } from './declaration.ts'
 import { filterMembers, isEmptyTest, type AggregateDeclaration, type AggregateFilter } from './aggregate.ts'
-import { filterConditionSql, quoteIdentifier as quote, quoteLiteral as literalText } from './ddl.ts'
+import { filterConditionSql } from './ddl.ts'
+import { quoteIdentifier as quote, quoteLiteral as literalText } from './sqlText.ts'
 import {
   evaluateExpression,
   isIdentityType,

@@ -25,7 +25,7 @@ import { money, toDecimalString } from '@/core/money.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 import { isLinkType, labelColumn, tableNameFor, ROW_ID_COLUMN, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { clockRange, OFFERED_WORDS, parseClockWords } from '@/domain/format/clock.ts'
-import { quoteIdentifier } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/sqlText.ts'
 import { readValue } from '@/domain/format/row.ts'
 import { query } from '../db/database.ts'
 

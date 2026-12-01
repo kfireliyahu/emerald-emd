@@ -37,7 +37,8 @@ import {
   type ColumnDeclaration,
   type FormatDeclaration,
 } from '@/domain/format/declaration.ts'
-import { quoteIdentifier, rollupFilterSql } from '@/domain/format/ddl.ts'
+import { rollupFilterSql } from '@/domain/format/ddl.ts'
+import { quoteIdentifier } from '@/domain/format/sqlText.ts'
 import { query } from '../db/database.ts'
 import { declared } from '../packs/ledger/tables.ts'
 import type { CategoryKind } from './categoryRepository.ts'

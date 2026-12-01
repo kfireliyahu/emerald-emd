@@ -28,7 +28,8 @@
 import { isLinkType, labelColumn, type FormatDeclaration } from './declaration.ts'
 import { figureIn } from './identity.ts'
 import { positionRow, type ReadResult, type ReadTable, type Reading } from './reading.ts'
-import { idsIn, type RowVerdict, type StoredRow } from './row.ts'
+import { type RowVerdict, type StoredRow } from './row.ts'
+import { idsIn } from './columnType.ts'
 
 /** A row, by what it is called — its naming column, or its id when that is empty. */
 export interface AuditRow {

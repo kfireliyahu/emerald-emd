@@ -28,7 +28,7 @@
  * (`<table>__check_…`) and no member table can be.
  */
 
-import { quoteIdentifier, quoteLiteral } from './ddl.ts'
+import { quoteIdentifier, quoteLiteral } from './sqlText.ts'
 import { isListType, memberTableNameFor, tableNameFor, type FormatDeclaration } from './declaration.ts'
 
 const EVENTS = ['insert', 'update', 'delete'] as const

@@ -5,7 +5,8 @@ import { filterMembers, type AggregateFilter } from './aggregate.ts'
 import { type Weekday } from './clock.ts'
 import { derivedSelectSql } from './derived.ts'
 import type { RollupDeclaration } from './rollup.ts'
-import { filterConditionSql, quoteIdentifier, undecidable } from './ddl.ts'
+import { filterConditionSql, undecidable } from './ddl.ts'
+import { quoteIdentifier } from './sqlText.ts'
 
 /* ------------------------------------------------------------- a rollup */
 

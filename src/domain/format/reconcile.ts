@@ -98,9 +98,10 @@ import {
   dropCheckTriggersSql,
   dropColumnSql,
   dropUniqueIndexSql,
-  quoteIdentifier,
   storedColumnsFor,
 } from './ddl.ts'
+import { quoteIdentifier } from './sqlText.ts'
+import { typeOf } from './columnType.ts'
 
 /** One SQL column as the database actually has it — `PRAGMA table_info` plus a count. */
 export interface ObservedColumn {
@@ -933,32 +934,7 @@ function indexOf(declaration: FormatDeclaration, column: ColumnDeclaration): rea
 
 /** What storage class one of a declared column's SQL columns should have. */
 function storageClassOfStored(column: ColumnDeclaration, stored: string): string {
-  if (column.type === 'money') return stored.endsWith('_minor') ? 'INTEGER' : 'TEXT'
-  // A quantity's figure keeps the declared name and its unit takes the suffix,
-  // which is the opposite arrangement to money and the reason this is a second
-  // line rather than a cleverer one.
-  if (column.type === 'quantity') return stored === column.name ? 'REAL' : 'TEXT'
-  switch (column.type) {
-    case 'integer':
-    case 'boolean':
-    case 'decimal':
-    case 'percent':
-      return 'INTEGER'
-    case 'real':
-      return 'REAL'
-    case 'text':
-    case 'date':
-    case 'time':
-    case 'month':
-    case 'instant':
-    case 'enum':
-    case 'link':
-    case 'links':
-    case 'enums':
-    case 'elsewhere':
-    case 'file':
-      return 'TEXT'
-  }
+  return typeOf(column).storage(column, stored)
 }
 
 function sameValues(a: readonly string[], b: readonly string[]): boolean {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { column } from './declaration.ts'
-import { cellValue, childrenByParent, exportText, decimalText } from './export.ts'
+import { cellValue, childrenByParent, exportText } from './export.ts'
+import { decimalText } from './jsonValue.ts'
 
 /** The figures written from their digits, never through a float (M63 U1, D-601). */
 describe('export values', () => {

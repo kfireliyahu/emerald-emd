@@ -14,7 +14,8 @@
 import type { Database } from 'sql.js'
 
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { idsIn, readValue, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
+import { readValue, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
+import { idsIn } from '@/domain/format/columnType.ts'
 import { clockRange } from '@/domain/format/clock.ts'
 import { agendaDays, agendaOf, meetWindows, type AgendaDay, type AgendaShape } from '@/domain/format/view/agenda.ts'
 import { foldUnder, inRoadmapOrder, byName, roadmapOf, type Fold, type RoadmapShape } from '@/domain/format/view/roadmap.ts'

@@ -35,61 +35,17 @@
  * a figure one place smaller.
  */
 
-import { minorUnitDigits } from '@/core/money.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 
 import type { AggregateValue } from './aggregate.ts'
+import { idsIn, typeOf } from './columnType.ts'
 import { edgesOf } from './connections.ts'
 import { ROW_ID_COLUMN, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
 import { formatDecimal } from './decimal.ts'
 import type { DerivedValue } from './derived.ts'
 import { parseElsewhere } from './elsewhere.ts'
-import { PERCENT_DENOMINATOR } from './percent.ts'
-import { currencyKeyOf, idsIn, readValue, unitKeyOf, type StoredRow } from './row.ts'
-
-/** A JSON number, as the digits it is written with. */
-interface JsonNumber {
-  readonly kind: 'number'
-  readonly digits: string
-}
-
-/** A JSON object whose keys keep the order they were put in. */
-interface JsonObject {
-  readonly kind: 'object'
-  readonly entries: readonly (readonly [string, JsonValue])[]
-}
-
-export type JsonValue = null | boolean | string | JsonNumber | JsonObject | readonly JsonValue[]
-
-/** The places of a percent's fraction: four of the percent, two more of the whole. */
-const FRACTION_PLACES = Math.log10(PERCENT_DENOMINATOR)
-
-function numberOf(digits: string): JsonNumber {
-  return { kind: 'number', digits }
-}
-
-/** `3.500000` → `3.5`, `2.000` → `2`, `-0.0` → `0`: the digits, without the places nobody wrote. */
-function trimmedFigure(figure: string): string {
-  if (!figure.includes('.')) return figure
-  const trimmed = figure.replace(/0+$/, '').replace(/\.$/, '')
-  return trimmed === '-0' ? '0' : trimmed
-}
-
-/** A stored integer at `scale` places, as a JSON number written from its digits. */
-function scaledNumber(stored: number, scale: number): JsonNumber {
-  return numberOf(scale === 0 ? String(stored) : trimmedFigure(formatDecimal(stored, scale)))
-}
-
-/** A number the database holds as a float or an integer — `real`, `integer` — as JavaScript prints it. */
-function plainNumber(value: number): JsonNumber {
-  return numberOf(Number.isFinite(value) ? String(value) : '0')
-}
-
-/** Minor units as the amount's text at the currency's places: `1290` ILS is `"12.90"`. */
-export function decimalText(minor: number, currency: string): string {
-  const places = minorUnitDigits(currency)
-  return places === 0 ? String(minor) : formatDecimal(minor, places)
-}
+import { decimalText, plainNumber, type JsonNumber, type JsonObject, type JsonValue } from './jsonValue.ts'
+import { currencyKeyOf, readValue, unitKeyOf, type StoredRow } from './row.ts'
 
 /**
  * **One column's value, for the column alone** — what a cell is when the export
@@ -99,41 +55,7 @@ export function decimalText(minor: number, currency: string): string {
  * out as, since that needs the rows they name.
  */
 export function cellValue(column: ColumnDeclaration, row: StoredRow): JsonValue | undefined {
-  const cell = row.cells[column.name]
-  switch (column.type) {
-    case 'money': {
-      const value = readValue(column, row)
-      return value !== undefined && typeof value === 'object' && 'minor' in value ? decimalText(value.minor, value.currency) : undefined
-    }
-    case 'quantity': {
-      const value = readValue(column, row)
-      return value !== undefined && typeof value === 'object' && 'amount' in value ? String(value.amount) : undefined
-    }
-    case 'percent':
-      return typeof cell === 'number' ? scaledNumber(cell, FRACTION_PLACES) : undefined
-    case 'decimal':
-      return typeof cell === 'number' ? scaledNumber(cell, column.scale ?? 0) : undefined
-    case 'integer':
-    case 'real':
-      return typeof cell === 'number' ? plainNumber(cell) : undefined
-    case 'boolean':
-      return typeof cell === 'number' ? cell === 1 : undefined
-    case 'links':
-    case 'enums': {
-      const members = idsIn(cell)
-      return members.length === 0 ? undefined : members
-    }
-    case 'text':
-    case 'date':
-    case 'enum':
-    case 'link':
-    case 'month':
-    case 'instant':
-    case 'time':
-    case 'elsewhere':
-    case 'file':
-      return typeof cell === 'string' && cell !== '' ? cell : typeof cell === 'number' ? String(cell) : undefined
-  }
+  return typeOf(column).exported(column, row)
 }
 
 /** The key and text that go beside a money or quantity column's figure, or nothing. */

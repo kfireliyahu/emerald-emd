@@ -41,7 +41,7 @@
  */
 
 import {
-  isListType,
+  
   MEMBER_COLUMNS,
   memberColumnOf,
   memberTableNameFor,
@@ -57,19 +57,9 @@ import {
 import { filterMembers, isEmptyTest, type AggregateFilter } from './aggregate.ts'
 import { clockRange, type Weekday } from './clock.ts'
 import { constraintKey, constraintText, isTableConstraint, type RowConstraint } from './constraint.ts'
-import { parseDecimal } from './decimal.ts'
-import { parsePercent } from './percent.ts'
 import type { RollupDeclaration } from './rollup.ts'
-
-/** SQLite identifier quoting. Doubling the quote is the whole of the escape. */
-export function quoteIdentifier(name: string): string {
-  return `"${name.replace(/"/g, '""')}"`
-}
-
-/** SQLite string-literal quoting, for an enum member. */
-export function quoteLiteral(value: string): string {
-  return `'${value.replace(/'/g, "''")}'`
-}
+import { quoteIdentifier, quoteLiteral } from './sqlText.ts'
+import { typeOf } from './columnType.ts'
 
 /**
  * A `CREATE TABLE` for a format, as one statement.
@@ -263,199 +253,11 @@ export function dropColumnSql(
  * through `ADD COLUMN`. SQLite accepts a `CHECK` on an added column, including
  * on a table that already holds rows — it is not re-verified against them, which
  * is worth knowing and is exactly why the reconciler refuses a *type* change
- * rather than adding a constraint over data it never saw.
+ * rather than adding a constraint over data it never saw. What each type
+ * compiles to is its own (`columnType.ts`, M67 U10).
  */
 export function columnClauses(column: ColumnDeclaration): readonly string[] {
-  // A `links` or an `enums` column is a table of its own and no column of this
-  // one (M27 U2, D-300; M34 U5, D-398) — `createMemberTableSql` below.
-  if (isListType(column.type)) return []
-
-  if (column.type === 'link') {
-    // Documentation rather than enforcement — see the head of this file. The
-    // target is a declaration name and the table is that name prefixed, which
-    // is the one place in this file that has to know the two differ.
-    const target = column.target ?? ''
-    const clause = [
-      quoteIdentifier(column.name),
-      'TEXT',
-      column.required ? 'NOT NULL' : '',
-      `REFERENCES ${quoteIdentifier(`${TABLE_PREFIX}${target}`)} (${quoteIdentifier(ROW_ID_COLUMN)})`,
-    ]
-      .filter((part) => part !== '')
-      .join(' ')
-    return [clause]
-  }
-
-  if (column.type === 'quantity') {
-    // **The figure keeps the declared name and the unit sits beside it** (U4c,
-    // D-225). Money renames its figure to `_minor` because minor units are not
-    // what the declaration called for; a quantity's amount is the amount, so
-    // `amount` and `amount_unit` is what somebody opening the file in another
-    // tool reads with nothing explained.
-    const names = quantityColumnNames(column)
-    const nullability = column.required ? ' NOT NULL' : ''
-    return [
-      `${quoteIdentifier(names.amount)} REAL${nullability}`,
-      // **Not an `IN (…)` of the units this document knows**, and the reason is
-      // the reason those units are rows at all (D-223): the list is closed at
-      // the moment it is used rather than at the moment the table was made, and
-      // a `CHECK` naming today's symbols would refuse a unit somebody adds
-      // tomorrow, in a table nothing would then reconcile. What holds here is
-      // that the cell is a symbol at all; that it is a symbol this document
-      // knows is `row.ts`, which can name the column and list the alternatives.
-      `${quoteIdentifier(names.unit)} TEXT${nullability} CHECK (${quoteIdentifier(names.unit)} IS NULL OR ${quoteIdentifier(names.unit)} <> '')`,
-    ]
-  }
-
-  if (column.type === 'money') {
-    const names = moneyColumnNames(column)
-    const nullability = column.required ? ' NOT NULL' : ''
-    return [
-      // Minor units as an integer. The app's oldest rule, kept in a table the
-      // user declared: no floating point in the money path, ever.
-      `${quoteIdentifier(names.minor)} INTEGER${nullability}`,
-      `${quoteIdentifier(names.currency)} TEXT${nullability} CHECK (${quoteIdentifier(names.currency)} IS NULL OR ${quoteIdentifier(names.currency)} GLOB '[A-Z][A-Z][A-Z]')`,
-    ]
-  }
-
-  const quoted = quoteIdentifier(column.name)
-  const checks = checksFor(column, quoted)
-  return [
-    [
-      quoted,
-      storageClassOf(column),
-      column.required ? 'NOT NULL' : '',
-      ...checks.map((check) => `CHECK (${check})`),
-    ]
-      .filter((part) => part !== '')
-      .join(' '),
-  ]
-}
-
-/** SQLite's five storage classes, as this language's eighteen types use them. */
-function storageClassOf(column: ColumnDeclaration): string {
-  switch (column.type) {
-    case 'integer':
-    case 'boolean':
-    // A decimal is the integer the ledger's `_micro` columns always were
-    // (M24 U6, D-257): the figure times ten to its scale. A percent is the same
-    // shape at a fixed scale — millionths of the whole (M29 U3, D-333).
-    case 'decimal':
-    case 'percent':
-      return 'INTEGER'
-    case 'real':
-      return 'REAL'
-    case 'money':
-    case 'quantity':
-      // Unreachable — both pairs are handled above — but the switch stays
-      // exhaustive so adding a type to the union is a compile error rather than
-      // a silent `TEXT`.
-      return 'INTEGER'
-    case 'text':
-    case 'date':
-    case 'time':
-    case 'month':
-    case 'instant':
-    case 'enum':
-    case 'link':
-    // A path and a name, as text (M47 U4, D-461).
-    case 'elsewhere':
-    // A path, or a local app's address, as text (M37 U6).
-    case 'file':
-    // Unreachable, like money's: a list stores no cell of this table.
-    case 'links':
-    case 'enums':
-      // A row id, which is `TEXT PRIMARY KEY` in every table this document has.
-      return 'TEXT'
-  }
-}
-
-/**
- * The checks a column's declared properties become.
- *
- * Each one is `column IS NULL OR …`, so an optional column may be empty and a
- * required one is already refused by `NOT NULL`. Writing it the other way — a
- * check that a `NULL` fails — would make every optional column secretly
- * mandatory, which is the kind of bug a declaration language gets to have once.
- */
-function checksFor(column: ColumnDeclaration, quoted: string): readonly string[] {
-  const checks: string[] = []
-  const nullable = `${quoted} IS NULL OR `
-
-  switch (column.type) {
-    case 'date':
-      // Date-only, `YYYY-MM-DD`, never an epoch (D-023). `GLOB` is the only
-      // pattern SQLite offers that distinguishes a digit, and it is what
-      // `024_holdings` already uses for the same shape.
-      checks.push(`${nullable}${quoted} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`)
-      break
-    case 'month':
-      // `YYYY-MM` (M24 U6, D-257). The GLOB holds the shape and the first digit
-      // of the month; `row.ts` refuses a thirteenth month with the column named.
-      checks.push(`${nullable}${quoted} GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]'`)
-      break
-    case 'instant':
-      // One spelling of a moment, in UTC to the millisecond — which is what
-      // makes the column sort by time as text, and two equal moments equal.
-      checks.push(
-        `${nullable}${quoted} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'`,
-      )
-      break
-    case 'time':
-      // `HH:MM` in twenty-four hours (M29 U4, D-335): the GLOB holds the shape
-      // and the comparison the hour, so `24:00` and `25:61` never reach a row.
-      checks.push(`${nullable}(${quoted} GLOB '[0-2][0-9]:[0-5][0-9]' AND ${quoted} <= '23:59')`)
-      break
-    case 'elsewhere':
-      // A path ending in `.emd`, a space, and a name (M47 U4, D-461). The shape
-      // and nothing else: whether the other file is there is a read's question.
-      checks.push(`${nullable}lower(${quoted}) GLOB '*.emd ?*'`)
-      break
-    case 'file':
-      // Not empty (M37 U6). Whether the file is there is a read's question,
-      // and a file that has gone never stops a write.
-      checks.push(`${nullable}length(trim(${quoted})) > 0`)
-      break
-    case 'boolean':
-      checks.push(`${nullable}${quoted} IN (0, 1)`)
-      break
-    case 'enum':
-      checks.push(`${nullable}${quoted} IN (${column.values.map(quoteLiteral).join(', ')})`)
-      break
-    case 'integer':
-    case 'real':
-    case 'decimal':
-    case 'percent':
-    case 'text':
-    case 'money':
-    case 'quantity':
-    case 'link':
-    case 'links':
-    // Its members' `CHECK` is on the member table (M34 U5, D-398).
-    case 'enums':
-      // A link's constraint is the `REFERENCES` clause above, and what actually
-      // holds it is `row.ts` — see the head of this file.
-      break
-  }
-
-  if (column.minimum !== undefined) checks.push(`${nullable}${quoted} >= ${boundOf(column, column.minimum)}`)
-  if (column.maximum !== undefined) checks.push(`${nullable}${quoted} <= ${boundOf(column, column.maximum)}`)
-  return checks
-}
-
-/**
- * A bound as the stored cell compares against it — the figure itself, or for a
- * `decimal` or a `percent` the integer it is stored as. `declaration.ts` has already refused a
- * bound the column could not hold, so the parse here cannot fail.
- */
-function boundOf(column: ColumnDeclaration, bound: number): string {
-  if (column.type === 'percent') {
-    const stored = parsePercent(String(bound))
-    return stored.ok ? String(stored.value) : String(bound)
-  }
-  if (column.type !== 'decimal' || column.scale === undefined) return String(bound)
-  const scaled = parseDecimal(String(bound), column.scale)
-  return scaled.ok ? String(scaled.value) : String(bound)
+  return typeOf(column).clauses(column)
 }
 
 /**

@@ -33,11 +33,12 @@ import {
   type ComputedValue,
   type ExportAsk,
   type ExportShape,
-  type JsonValue,
   type NestAsk,
   type NestedShape,
 } from '@/domain/format/export.ts'
-import { currencyKeyOf, idsIn, unitKeyOf, type StoredRow } from '@/domain/format/row.ts'
+import { type JsonValue } from '@/domain/format/jsonValue.ts'
+import { currencyKeyOf, unitKeyOf, type StoredRow } from '@/domain/format/row.ts'
+import { idsIn } from '@/domain/format/columnType.ts'
 import { savedExports } from '../packs/exports/saved.ts'
 import { derivedOf } from '../repositories/formatDerivedRepository.ts'
 import { filterQuery, type FilterRefusal, type RowFilter } from '../repositories/formatFilterRepository.ts'
