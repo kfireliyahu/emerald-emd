@@ -5437,6 +5437,16 @@ answer: Beside `values`, each edit takes `append` (text column to text, joined a
 state: live
 affects: "docs/plugin.md\nsrc/plugin/annotations.test.ts"
 
+### D-661
+date: 2026-12-01
+milestone: M66
+scope: plugin
+title: A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too
+question: How often does a write's answer repeat the notes about ids and backups, and how does a saved-exports run report files that were already current?
+answer: Once per document per server process (the process is the conversation): src/plugin/once.ts keys each note by topic and resolved path, the ids note by encoding too so a document stored the other way since is told again. Each document in a multi-document process is told once. Copies swept are said on whichever write sweeps them; a backup refusal still names where the earlier copies are; a store-refused write unsays what its work marked. Every saved export (savedLines) names each file written, refused, stale or missing, then 'N files are already current.' ('N files are current.' with check); the command line export prints the same summary.
+state: live
+affects: docs/plugin.md
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -19978,13 +19988,17 @@ report: M66 U1 built at 9acc311 on conversation-gaps. update_format_rows takes, 
 milestone: M66
 scope: plugin
 title: Quiet answers: an export names what it wrote, and the notes about ids and backups are said once per conversation
-state: in_progress
+landed: 2026-12-01
+decision: D-661
+state: built
 brief: "Over a long session the same text came back thousands of times: every write to a text-stored document ends with the paragraph about ids ending with the call; every committed write ends with where the backup went and how many were pruned; a saved-exports run prints a line for every file, current or not (19 lines when 2 changed).\n\nThe maintainer chose: once per conversation. The server process is the conversation: the first write in a process says the ids paragraph and the backup note in full, later ones say nothing of either, unless something differs (a backup failed or was refused, copies of a gone document swept, the encoding changed). A refusal still says where the earlier copies are. The every-saved-export answer names each file written or refused, then one line: N already current. The command line `export` keeps its own output, and decide whether it takes the same summary (a person at a terminal reads it once).\n\nTests: two writes in one process, the second without either note; a refused write still points at the copies; an export of 19 files with 2 changed answers in 3 lines. Keep `check: true` listing what differs."
-files: "src/plugin/write.ts\nsrc/plugin/backup.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts"
+files: "src/plugin/once.ts\nsrc/plugin/write.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts\nsrc/plugin/tools/formats.test.ts\nsrc/plugin/exportCommand.test.ts\ndocs/plugin.md\ndocs/09-decision-log.md"
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: conversation-gaps
+commit: 64f634e
 paths: "src/plugin/write.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts\nsrc/plugin/tools/formats.ts"
+report: M66 U2 built at 64f634e on conversation-gaps. New src/plugin/once.ts keeps what a server run has said, keyed by note and resolved document path; writeHeld collects what a write's work marked and unsays it when the store refuses the write (or the work throws). The copies note (write.ts) was already once per document (M52 F2); now a later write still says copies of a gone document were swept. record_format_rows' ids note is said once per document and encoding, so converting to text tells it again. Every saved export (exportCommand.ts savedLines, used by the CLI and export_format_rows) names only files written/refused/stale/missing, then 'N files are already current.' / 'N files are current.'; I chose the same summary for the command line (D-661). Tests: two writes in one process, second without either note; a document stored as text since is told about ids again; a failed backup refuses the write and still names where the earlier copies are; 19 saved exports with 2 changed answer in 3 lines; check lists only what differs. Full suite green (6154), typecheck green. No tool description changed, so no build:plugin or ask-cold. Not pushed.
 
 ### M66 U3
 milestone: M66
