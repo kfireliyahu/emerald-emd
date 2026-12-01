@@ -9,13 +9,10 @@ import { exportDatabase, openDatabase } from '../db/database.ts'
 import { createAccount } from './accountRepository.ts'
 import { createCategory, reparentCategory, setCategoryManually } from './categoryRepository.ts'
 import { addPayment, createDebt } from './debtRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  listHoldings,
-} from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
 import { type InsertableTransaction } from './transactionRepository.ts'
 import {
   bucketActuals,

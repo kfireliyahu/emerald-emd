@@ -11,17 +11,11 @@ import { listCategories } from '@/data/repositories/categoryRepository.ts'
 import { goalFeeds, holdingPutIn } from '@/data/repositories/goalDepositRepository.ts'
 import { saveGoalAnswer, whereChoices } from '@/data/repositories/goalWhereRepository.ts'
 import { isMovedKind } from '@/data/repositories/movedRepository.ts'
-import {
-  addDeposit,
-  deleteGoal,
-  listDeposits,
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  recordTransfer,
-  setGoalClosed,
-  updateDeposit,
-} from '@/data/repositories/savingsRepository.ts'
+import { addDeposit, listDeposits, recordTransfer, updateDeposit } from '@/data/repositories/depositRepository.ts'
+import { deleteGoal } from '@/data/repositories/goalDetailRepository.ts'
+import { listGoals, setGoalClosed } from '@/data/repositories/goalRepository.ts'
+import { listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { agreedGrowthAfter, balanceAfter, type GoalStatus } from '@/domain/goalPlan.ts'
 import { MOVED_MONTHS, type VersusPlan } from '@/domain/goalRhythm.ts'

@@ -15,22 +15,11 @@ import {
   setAccountArchived,
   type Account,
 } from '@/data/repositories/accountRepository.ts'
-import {
-  accountOfWhere,
-  accountWhereId,
-  confirmHolding,
-  createHolding,
-  deleteHolding,
-  deleteHoldingPlace,
-  isBarePlace,
-  listHoldingPlaces,
-  listHoldings,
-  setHoldingArchived,
-  setHoldingPlaceArchived,
-  setPlaceAccount,
-  updateHolding,
-  updateHoldingPlace,
-} from '@/data/repositories/savingsRepository.ts'
+import { accountOfWhere, accountWhereId } from '@/data/repositories/savingsCodec.ts'
+import { confirmHolding, createHolding, deleteHolding, listHoldings, setHoldingArchived, updateHolding } from '@/data/repositories/holdingRepository.ts'
+import { deleteHoldingPlace, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { isBarePlace } from '@/data/repositories/accountRepository.ts'
+import { listHoldingPlaces, setHoldingPlaceArchived, updateHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
 import type { HoldingWorth } from '@/domain/holdingReadings.ts'
 import type { Holding } from '@/domain/model/savings.ts'
 import { provenanceOf, type HoldingBalance } from '@/domain/savings.ts'

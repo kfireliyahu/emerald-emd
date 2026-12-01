@@ -10,13 +10,11 @@ import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { goalWorth, setGoalFeed } from '@/data/repositories/goalDepositRepository.ts'
 import { listHoldingReadings } from '@/data/repositories/holdingReadingRepository.ts'
-import {
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  setPlaceAccount,
-  setTransactionHolding,
-} from '@/data/repositories/savingsRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
+import { setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { setTransactionHolding } from '@/data/repositories/transactionHoldingRepository.ts'
 
 import { recordHoldingReadingsTool } from './holdingReadings.ts'
 import { NO_CLIENT } from './tool.ts'

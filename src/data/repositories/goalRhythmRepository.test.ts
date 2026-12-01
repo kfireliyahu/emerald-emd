@@ -5,7 +5,10 @@ import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
 import { applyGoalSplit, goalsPlan, setGoalMonthly, suggestGoalSplit } from './goalPlanRepository.ts'
 import { MaxPauseError, pauseGoal, pausedUntilByGoal, setAsideHeld, settleSetAside, staleSetAside } from './goalRhythmRepository.ts'
-import { addDeposit, createGoal, createHolding, createHoldingPlace, listDeposits } from './savingsRepository.ts'
+import { addDeposit, listDeposits } from './depositRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
 import { createSplitBucket, createSplitPlan } from './splitPlanRepository.ts'
 
 const asOf = localDate(2026, 10, 3)

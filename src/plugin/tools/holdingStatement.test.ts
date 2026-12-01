@@ -13,7 +13,9 @@ import { createAccount, listAccounts } from '@/data/repositories/accountReposito
 import { listHoldingReadings, readingChecks } from '@/data/repositories/holdingReadingRepository.ts'
 import { findCommittedFile } from '@/data/repositories/importSessionRepository.ts'
 import { countTransactions } from '@/data/repositories/transactionRepository.ts'
-import { createHolding, createHoldingPlace, holdingQuantity, listHoldings } from '@/data/repositories/savingsRepository.ts'
+import { createHolding, listHoldings } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
+import { holdingQuantity } from '@/data/repositories/transactionHoldingRepository.ts'
 import { listTransferPairs } from '@/data/repositories/transferPairRepository.ts'
 
 import { recordHoldingsStatementTool } from './holdingStatement.ts'

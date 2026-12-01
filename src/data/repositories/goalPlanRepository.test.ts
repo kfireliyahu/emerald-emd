@@ -6,7 +6,10 @@ import { localDate } from '@/core/time.ts'
 import { editGoalMonthly } from '@/domain/goalPlan.ts'
 import { goalsAfter, goalsPlan } from './goalPlanRepository.ts'
 import { planMonth } from './planMonthRepository.ts'
-import { addDeposit, createGoal, createHolding, createHoldingPlace } from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
 import { createSplitBucket, createSplitPlan, updateSplitPlan } from './splitPlanRepository.ts'
 
 const asOf = localDate(2026, 10, 3)

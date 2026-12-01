@@ -15,7 +15,8 @@ import { isStaleSetAside, type SetAsideHeld } from '@/domain/goalRhythm.ts'
 import { query } from '../db/database.ts'
 import { declared } from '../packs/ledger/tables.ts'
 import { updateRow } from './formatRowRepository.ts'
-import { addDeposit, findGoal } from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { findGoal } from './goalRepository.ts'
 
 /**
  * Pausing a goal and asking whether set-aside money is still there (M28 U8, S7

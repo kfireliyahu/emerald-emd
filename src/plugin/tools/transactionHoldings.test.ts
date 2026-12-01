@@ -8,12 +8,10 @@ import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
 import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
-import {
-  createHolding,
-  createHoldingPlace,
-  holdingQuantity,
-  setPlaceAccount,
-} from '@/data/repositories/savingsRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
+import { holdingQuantity } from '@/data/repositories/transactionHoldingRepository.ts'
+import { setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
 import { findTransactionById } from '@/data/repositories/transactionRepository.ts'
 
 import { setTransactionHoldingsTool } from './transactionHoldings.ts'

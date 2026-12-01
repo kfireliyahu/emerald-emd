@@ -15,13 +15,11 @@ import { createDebt, addPayment, debtDetail, debtsSummary } from '../../reposito
 import { listDeductionTypes } from '../../repositories/deductionTypeRepository.ts'
 import { addSnapshot, createFund, latestSnapshot } from '../../repositories/fundRepository.ts'
 import { createPaycheck, findPaycheck } from '../../repositories/paycheckRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  goalDetail,
-} from '../../repositories/savingsRepository.ts'
+import { addDeposit } from '../../repositories/depositRepository.ts'
+import { createGoal } from '../../repositories/goalRepository.ts'
+import { createHolding } from '../../repositories/holdingRepository.ts'
+import { createHoldingPlace } from '../../repositories/holdingPlaceRepository.ts'
+import { goalDetail } from '../../repositories/goalDetailRepository.ts'
 import { priceCheck } from '../../repositories/holdingReadingRepository.ts'
 import { adoptFormat, readFormat } from '../../repositories/formatRepository.ts'
 import { parseRollup, rollupText } from '@/domain/format/rollup.ts'

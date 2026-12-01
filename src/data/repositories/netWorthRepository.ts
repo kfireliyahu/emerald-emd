@@ -10,7 +10,9 @@ import { accountBalances } from './accountBalanceRepository.ts'
 import { listAccounts } from './accountRepository.ts'
 import { debtBalances, listDebts } from './debtRepository.ts'
 import { holdingValuations } from './holdingReadingRepository.ts'
-import { listDeposits, listHoldingPlaces, listHoldings } from './savingsRepository.ts'
+import { listDeposits } from './depositRepository.ts'
+import { listHoldingPlaces } from './holdingPlaceRepository.ts'
+import { listHoldings } from './holdingRepository.ts'
 
 /**
  * **The one net worth** (M36 U07) — what Overview, Home and the tools read, so no

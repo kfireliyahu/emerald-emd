@@ -22,19 +22,10 @@ import {
   type GoalFeedChoice,
 } from './goalDepositRepository.ts'
 import { latestHoldingReading } from './holdingReadingRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  findGoal,
-  findHolding,
-  listDeposits,
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  updateGoal,
-} from './savingsRepository.ts'
+import { addDeposit, listDeposits } from './depositRepository.ts'
+import { createGoal, findGoal, listGoals, updateGoal } from './goalRepository.ts'
+import { createHolding, findHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from './holdingPlaceRepository.ts'
 
 /**
  * **A goal asks one question: where is the money** (M30 F3, D-363).

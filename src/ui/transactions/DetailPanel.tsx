@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { toISODate } from '@/core/time.ts'
 import type { Account } from '@/data/repositories/accountRepository.ts'
 import type { Category } from '@/data/repositories/categoryRepository.ts'
-import type { HoldingQuantity, TransactionHolding } from '@/data/repositories/savingsRepository.ts'
+import type { HoldingQuantity, TransactionHolding } from '@/data/repositories/transactionHoldingRepository.ts'
 import {
   parseQuantity,
   quantityText,

@@ -5,17 +5,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { exportDatabase, openDatabase } from '@/data/db/database.ts'
-import {
-  addDeposit,
-  cashHoldingOf,
-  createGoal,
-  createHoldingPlace,
-  listDeposits,
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  setPlaceAccount,
-} from '@/data/repositories/savingsRepository.ts'
+import { addDeposit, listDeposits } from '@/data/repositories/depositRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { createGoal, listGoals } from '@/data/repositories/goalRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createSession, setBalanceCheck, setSessionStatus } from '@/data/repositories/importSessionRepository.ts'
 import { recordHoldingReading } from '@/data/repositories/holdingReadingRepository.ts'

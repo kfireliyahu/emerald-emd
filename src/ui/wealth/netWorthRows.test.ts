@@ -10,14 +10,11 @@ import { addSnapshot, createFund } from '@/data/repositories/fundRepository.ts'
 import { makePlace } from '@/data/repositories/goalWhereRepository.ts'
 import { recordHoldingReading } from '@/data/repositories/holdingReadingRepository.ts'
 import { createSession, setBalanceCheck, setSessionStatus } from '@/data/repositories/importSessionRepository.ts'
-import {
-  addDeposit,
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  setPlaceAccount,
-} from '@/data/repositories/savingsRepository.ts'
+import { addDeposit } from '@/data/repositories/depositRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
 import { insertTransactions } from '@/data/repositories/transactionRepository.ts'
 
 import { netWorthTable } from './netWorthRows.ts'

@@ -31,7 +31,7 @@ What a conversation can do and no screen can. M26 closed with these left (D-297)
 
 A screen reaches these and no tool does, which the plugin's *Not here* has said since D-109. The
 number may only fall. M25 rewrites what is under them, and M24's survey decides which the engine
-has to be able to hold first. Of the ledger's 185 writes, 18 more
+has to be able to hold first. Of the ledger's 188 writes, 21 more
 are only ever called by another write, and count with it.
 
 - **accountRepository** — `deleteAccount`, `mergeAccounts`, `setAccountArchived`, `setAccountInstitution`
@@ -40,16 +40,20 @@ are only ever called by another write, and count with it.
 - **categoryRuleRepository** — `deleteRule`, `reorderRules`, `setRuleEnabled`, `updateRule`
 - **columnRoleRepository** — `addColumnRole`
 - **debtRepository** — `confirmPayment`, `declineInstallmentGroup`, `deleteDebt`, `deletePayment`, `dismissAmbiguity`, `dismissPayment`, `promoteInstallmentGroup`, `resolveAmbiguity`, `setDebtClosed`, `setInstallmentOffers`, `setInstallmentThreshold`, `updateDebt`, `updatePayment`
+- **depositRepository** — `deleteDeposit`, `updateDeposit`
 - **documentTemplateRepository** — `correctTemplateField`, `deleteTemplate`, `nameDeductionRows`, `recordTemplateUse`, `renameTemplate`, `saveTemplate`
 - **fixedExpenseRepository** — `endFixedExpense`
 - **fundRepository** — `acknowledgeDepositGap`, `deleteFund`, `deleteSnapshot`, `setFundArchived`, `updateFund`, `updateSnapshot`
+- **goalDetailRepository** — `deleteGoal`
 - **guideRepository** — `saveGuideProgress`
+- **holdingPlaceRepository** — `setHoldingPlaceArchived`, `updateHoldingPlace`
+- **holdingRepository** — `confirmHolding`, `deleteHolding`, `setHoldingArchived`, `updateHolding`
 - **importMappingRepository** — `deleteMapping`, `duplicateMapping`, `renameMapping`, `setMappingAccount`
 - **institutionRepository** — `createInstitution`
 - **labelingQueueRepository** — `skipAll`
 - **paycheckRepository** — `deletePaycheck`, `updatePaycheck`
+- **placeAccountRepository** — `deleteHoldingPlace`
 - **reapplyRepository** — `undoReapply`
 - **ruleSetRepository** — `forkBuiltIn`, `setBuiltInEnabled`
 - **salaryRepository** — `setSalaryDecision`
-- **savingsRepository** — `confirmHolding`, `deleteDeposit`, `deleteGoal`, `deleteHolding`, `deleteHoldingPlace`, `setHoldingArchived`, `setHoldingPlaceArchived`, `updateDeposit`, `updateHolding`, `updateHoldingPlace`
 - **splitPlanRepository** — `reorderSplitBuckets`

@@ -44,7 +44,7 @@ import {
   type PlanYearReading,
 } from '@/data/repositories/planMonthRepository.ts'
 import { planYearByKind, type PlanYearTotal } from '@/domain/planYear.ts'
-import { listGoals } from '@/data/repositories/savingsRepository.ts'
+import { listGoals } from '@/data/repositories/goalRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import {
   makeStarterPlan,

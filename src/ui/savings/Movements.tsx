@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 
 import { money, type CurrencyCode } from '@/core/money.ts'
 import { toYearMonthString, yearMonthOf } from '@/core/time.ts'
-import { addDeposit, deleteDeposit } from '@/data/repositories/savingsRepository.ts'
+import { addDeposit, deleteDeposit } from '@/data/repositories/depositRepository.ts'
 import type { DepositSourceKind, Holding, HoldingPlace, SavingDeposit } from '@/domain/model/savings.ts'
 import { isContribution } from '@/domain/savings.ts'
 import { countKey } from '@/i18n/count.ts'

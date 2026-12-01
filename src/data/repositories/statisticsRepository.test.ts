@@ -18,12 +18,10 @@ import { isMovedKind, movedLines } from './movedRepository.ts'
 import { createDeductionType } from './deductionTypeRepository.ts'
 import { createFixedExpense } from './fixedExpenseRepository.ts'
 import { createPaycheck } from './paycheckRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-} from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
 import {
   categoryObservations,
   dayObservations,

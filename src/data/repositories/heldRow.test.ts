@@ -11,16 +11,10 @@ import { runRollup } from './formatRollupRepository.ts'
 import { acceptAllNew, listStagedRows } from './stagedRowRepository.ts'
 import { createCategory, setCategoryManually } from './categoryRepository.ts'
 import { movedLines } from './movedRepository.ts'
-import {
-  createHolding,
-  createHoldingPlace,
-  deleteHolding,
-  holdingQuantity,
-  setPlaceAccount,
-  setTransactionHolding,
-  TransactionHoldingError,
-  transactionHoldingProblem,
-} from './savingsRepository.ts'
+import { createHolding, deleteHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { holdingQuantity, setTransactionHolding, TransactionHoldingError, transactionHoldingProblem } from './transactionHoldingRepository.ts'
+import { setPlaceAccount } from './placeAccountRepository.ts'
 import { monthObservations } from './statisticsRepository.ts'
 import {
   findTransactionById,

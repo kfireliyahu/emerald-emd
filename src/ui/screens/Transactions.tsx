@@ -73,13 +73,7 @@ import { Amount } from '@/ui/components/Amount.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { CategoryPicker } from '@/ui/components/CategoryPicker.tsx'
 import { DetailPanel } from '@/ui/transactions/DetailPanel.tsx'
-import {
-  holdingQuantity,
-  holdingsForRow,
-  setTransactionHolding,
-  transactionHoldingProblem,
-  type HoldingQuantity,
-} from '@/data/repositories/savingsRepository.ts'
+import { holdingQuantity, holdingsForRow, setTransactionHolding, transactionHoldingProblem, type HoldingQuantity } from '@/data/repositories/transactionHoldingRepository.ts'
 import { LearningOffer } from '@/ui/transactions/LearningOffer.tsx'
 import { setTransferDecisions, transferPairFor } from '@/data/repositories/transferPairRepository.ts'
 import {

@@ -35,7 +35,7 @@ import {
 import { linkingSentences, rowsLinkingTo } from '@/data/repositories/formatRowRepository.ts'
 import { listFunds } from '@/data/repositories/fundRepository.ts'
 import { syncPayroll } from '@/data/repositories/payrollSyncRepository.ts'
-import { listGoals } from '@/data/repositories/savingsRepository.ts'
+import { listGoals } from '@/data/repositories/goalRepository.ts'
 import { allDeclared, declared } from '@/data/packs/ledger/tables.ts'
 import { DEDUCTION_KINDS, type DeductionKind, type DeductionType } from '@/domain/model/paycheck.ts'
 import { countsAsWords, defaultFlags, flagsAsGuessed, KIND_LABEL, kindChange } from '@/domain/paycheckEntry.ts'

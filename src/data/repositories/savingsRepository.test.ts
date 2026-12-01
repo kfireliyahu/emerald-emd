@@ -6,35 +6,13 @@ import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
 import { updateDeductionType } from './deductionTypeRepository.ts'
 import { createPaycheck, listPaychecksWithLines, updatePaycheck } from './paycheckRepository.ts'
-import {
-  addDeposit,
-  applyPlanDeposit,
-  createGoal,
-  confirmHolding,
-  createHolding,
-  createHoldingPlace,
-  deleteHolding,
-  findHolding,
-  GoalHasNoHoldingError,
-  HoldingInUseError,
-  listHoldings,
-  planDeposits,
-  deleteDeposit,
-  deleteGoal,
-  deleteHoldingPlace,
-  findGoal,
-  goalDetail,
-  GoalHasDepositsError,
-  HoldingPlaceInUseError,
-  listDeposits,
-  listGoals,
-  listHoldingPlaces,
-  monthlyExpenses,
-  recordTransfer,
-  savingsSummary,
-  updateGoal,
-  updateHolding,
-} from './savingsRepository.ts'
+import { addDeposit, applyPlanDeposit, planDeposits, deleteDeposit, listDeposits, recordTransfer } from './depositRepository.ts'
+import { createGoal, GoalHasNoHoldingError, findGoal, listGoals, updateGoal } from './goalRepository.ts'
+import { confirmHolding, createHolding, deleteHolding, findHolding, listHoldings, updateHolding } from './holdingRepository.ts'
+import { createHoldingPlace, HoldingInUseError, HoldingPlaceInUseError, listHoldingPlaces } from './holdingPlaceRepository.ts'
+import { deleteGoal, goalDetail, GoalHasDepositsError } from './goalDetailRepository.ts'
+import { deleteHoldingPlace } from './placeAccountRepository.ts'
+import { monthlyExpenses, savingsSummary } from './savingsRepository.ts'
 
 const ILS = 'ILS'
 const ils = (minor: number) => money(minor, ILS)

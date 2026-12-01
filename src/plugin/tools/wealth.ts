@@ -22,14 +22,10 @@ import { netWorth } from '@/data/repositories/netWorthRepository.ts'
 import { describeGap } from '@/domain/netWorth.ts'
 import { checksTable, uncheckedText } from './holdingReadings.ts'
 import { listAccounts } from '@/data/repositories/accountRepository.ts'
-import {
-  SPENDING_WINDOW_MONTHS,
-  cashHoldingOf,
-  findGoal,
-  listDeposits,
-  documentMoneyMap,
-  savingsSummary,
-} from '@/data/repositories/savingsRepository.ts'
+import { SPENDING_WINDOW_MONTHS, documentMoneyMap, savingsSummary } from '@/data/repositories/savingsRepository.ts'
+import { cashHoldingOf } from '@/data/repositories/placeAccountRepository.ts'
+import { findGoal } from '@/data/repositories/goalRepository.ts'
+import { listDeposits } from '@/data/repositories/depositRepository.ts'
 import type { HoldingPlace } from '@/domain/model/savings.ts'
 import type { PlaceBalance, StatementPlace } from '@/domain/savings.ts'
 import { originSplit } from '@/domain/goalDeposits.ts'

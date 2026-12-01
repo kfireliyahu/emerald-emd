@@ -10,12 +10,10 @@ import { createFund } from '@/data/repositories/fundRepository.ts'
 import { listPaychecksWithLines } from '@/data/repositories/paycheckRepository.ts'
 import { createDeductionType } from '@/data/repositories/deductionTypeRepository.ts'
 import { createDebt, listPayments } from '@/data/repositories/debtRepository.ts'
-import {
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  listDeposits,
-} from '@/data/repositories/savingsRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listDeposits } from '@/data/repositories/depositRepository.ts'
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
 

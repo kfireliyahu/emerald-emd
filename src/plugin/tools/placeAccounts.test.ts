@@ -6,12 +6,9 @@ import { describe, expect, it } from 'vitest'
 
 import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
-import {
-  cashHoldingOf,
-  createHolding,
-  createHoldingPlace,
-  listHoldingPlaces,
-} from '@/data/repositories/savingsRepository.ts'
+import { cashHoldingOf } from '@/data/repositories/placeAccountRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
 
 import { setPlaceAccountsTool } from './placeAccounts.ts'
 import { savingsTool } from './wealth.ts'

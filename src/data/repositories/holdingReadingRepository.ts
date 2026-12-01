@@ -12,7 +12,8 @@ import { countsCondition } from './movedRepository.ts'
 import { declaredFigures } from '../packs/ledger/figures.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
-import { findHolding, holdingQuantity } from './savingsRepository.ts'
+import { findHolding } from './holdingRepository.ts'
+import { holdingQuantity } from './transactionHoldingRepository.ts'
 
 /**
  * **A dated reading of what a holding is worth** (M30 U5, D-358): the

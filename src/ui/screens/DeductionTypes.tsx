@@ -16,7 +16,7 @@ import {
 import { createDebt, listDebts } from '@/data/repositories/debtRepository.ts'
 import { syncPayroll } from '@/data/repositories/payrollSyncRepository.ts'
 import { createFund, listFunds } from '@/data/repositories/fundRepository.ts'
-import { createGoal, listGoals } from '@/data/repositories/savingsRepository.ts'
+import { createGoal, listGoals } from '@/data/repositories/goalRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import type { Debt } from '@/domain/model/debt.ts'
 import type { FundAccount } from '@/domain/model/funds.ts'

@@ -6,16 +6,12 @@ import { createAccount } from './accountRepository.ts'
 import { addPayment, createDebt } from './debtRepository.ts'
 import { addSnapshot, createFund } from './fundRepository.ts'
 import { netWorth } from './netWorthRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  documentMoneyMap,
-  listHoldings,
-  savingsSummary,
-  setPlaceAccount,
-} from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { documentMoneyMap, savingsSummary } from './savingsRepository.ts'
+import { setPlaceAccount } from './placeAccountRepository.ts'
 
 const NOW = 1_755_000_000_000
 const AS_OF = localDate(2026, 10, 1)

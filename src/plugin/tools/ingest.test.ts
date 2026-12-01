@@ -106,7 +106,8 @@ describe('import_statement', () => {
     expect(accounts.map((one) => [one.name, one.last4])).toEqual([['Bank – 7890', '7890']])
     expect(listTransactions(after, {}, 500).length).toBeGreaterThan(0)
     // M30 F2: and its place, named as it, with its own cash — nothing for the person to do.
-    const { cashHoldingOf, listHoldingPlaces } = await import('@/data/repositories/savingsRepository.ts')
+    const { cashHoldingOf } = await import('@/data/repositories/placeAccountRepository.ts')
+    const { listHoldingPlaces } = await import('@/data/repositories/holdingPlaceRepository.ts')
     const id = accounts[0]?.id ?? ''
     expect(listHoldingPlaces(after).map((one) => [one.name, one.kind, one.accountId])).toEqual([['Bank – 7890', 'CHECKING', id]])
     expect(cashHoldingOf(after, id)).toMatchObject({ name: 'Cash', kind: 'CASH', isLiquid: true })

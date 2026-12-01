@@ -5,21 +5,16 @@ import { localDate } from '@/core/time.ts'
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
 import { createAccount } from './accountRepository.ts'
 import { setGoalFeed } from './goalDepositRepository.ts'
-import { addDeposit } from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
 import { holdingWorths, recordHoldingReading } from './holdingReadingRepository.ts'
 import { netWorth } from './netWorthRepository.ts'
-import {
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  documentMoneyMap,
-  goalDetail,
-  savingsSummary,
-  setPlaceAccount,
-  setTransactionHolding,
-  staleHoldings,
-} from './savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { documentMoneyMap, savingsSummary, staleHoldings } from './savingsRepository.ts'
+import { goalDetail } from './goalDetailRepository.ts'
+import { setTransactionHolding } from './transactionHoldingRepository.ts'
 import type { InsertableTransaction } from './transactionRepository.ts'
 
 const NOW = 1_755_000_000_000

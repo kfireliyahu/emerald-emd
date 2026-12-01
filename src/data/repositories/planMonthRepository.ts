@@ -46,7 +46,9 @@ import { goalFeeds } from './goalDepositRepository.ts'
 import { listPaychecks } from './paycheckRepository.ts'
 import { listRoles } from './planFixedRepository.ts'
 import { salaryLanded } from './salaryRepository.ts'
-import { applyPlanDeposit, goalDetail, listGoals, planDeposits } from './savingsRepository.ts'
+import { applyPlanDeposit, planDeposits } from './depositRepository.ts'
+import { goalDetail } from './goalDetailRepository.ts'
+import { listGoals } from './goalRepository.ts'
 import {
   bucketActuals,
   deleteSplitBucket,

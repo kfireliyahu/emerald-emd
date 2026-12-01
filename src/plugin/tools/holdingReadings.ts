@@ -27,7 +27,8 @@ import {
   type NewHoldingReading,
   type ReadingChecks,
 } from '@/data/repositories/holdingReadingRepository.ts'
-import { findGoal, listHoldings } from '@/data/repositories/savingsRepository.ts'
+import { findGoal } from '@/data/repositories/goalRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { parseQuantity, quantityText } from '@/data/repositories/transactionRepository.ts'
 import type { CostBasisCheck } from '@/domain/goalDeposits.ts'

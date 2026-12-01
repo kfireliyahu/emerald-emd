@@ -21,17 +21,10 @@
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'
 import { parseISODate, type LocalDate } from '@/core/time.ts'
-import {
-  addDeposit,
-  createHolding,
-  createHoldingPlace,
-  listDeposits,
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  recordTransfer,
-  type NewSavingGoal,
-} from '@/data/repositories/savingsRepository.ts'
+import { addDeposit, listDeposits, recordTransfer } from '@/data/repositories/depositRepository.ts'
+import { createHolding, listHoldings } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listGoals, type NewSavingGoal } from '@/data/repositories/goalRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { goalFeeds } from '@/data/repositories/goalDepositRepository.ts'
 import { goalAnswerProblem, saveGoalAnswer } from '@/data/repositories/goalWhereRepository.ts'

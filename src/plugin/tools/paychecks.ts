@@ -46,7 +46,7 @@ import {
   readNoPayMonths,
   type NewPaycheckLine,
 } from '@/data/repositories/paycheckRepository.ts'
-import { listGoals } from '@/data/repositories/savingsRepository.ts'
+import { listGoals } from '@/data/repositories/goalRepository.ts'
 import { syncPayroll } from '@/data/repositories/payrollSyncRepository.ts'
 import { salaryReconciliation, slipBankStatus } from '@/data/repositories/salaryRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'

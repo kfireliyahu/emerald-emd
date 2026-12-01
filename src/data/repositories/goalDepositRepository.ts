@@ -21,13 +21,9 @@ import type { CategoryKind } from './categoryRepository.ts'
 import { findAccountById } from './accountRepository.ts'
 import { listDeductionTypes } from './deductionTypeRepository.ts'
 import { listPaychecksWithLines } from './paycheckRepository.ts'
-import {
-  findGoal,
-  findHolding,
-  GoalHasNoHoldingError,
-  goalFigures,
-  listGoals,
-} from './savingsRepository.ts'
+import { findGoal, GoalHasNoHoldingError, listGoals } from './goalRepository.ts'
+import { findHolding } from './holdingRepository.ts'
+import { goalFigures } from './goalDetailRepository.ts'
 import { listHoldingReadings, rowsPutIn } from './holdingReadingRepository.ts'
 
 /**

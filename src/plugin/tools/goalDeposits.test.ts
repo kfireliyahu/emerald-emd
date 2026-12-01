@@ -10,16 +10,11 @@ import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { cushionReading } from '@/data/repositories/cushionRepository.ts'
-import {
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  listDeposits,
-  listGoals,
-  listHoldings,
-  setPlaceAccount,
-} from '@/data/repositories/savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { createGoal, listGoals } from '@/data/repositories/goalRepository.ts'
+import { createHolding, listHoldings } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listDeposits } from '@/data/repositories/depositRepository.ts'
 import { createSplitBucket, listSplitBuckets } from '@/data/repositories/splitPlanRepository.ts'
 import { insertTransactions } from '@/data/repositories/transactionRepository.ts'
 import { listTransferPairs, setTransferDecisions, suggestTransfers } from '@/data/repositories/transferPairRepository.ts'

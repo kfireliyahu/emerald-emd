@@ -19,7 +19,9 @@ import { targetAmountOf, type GoalProgress, type MonthlyExpenses } from '@/domai
 import { query } from '../db/database.ts'
 import { pausedUntilByGoal, staleSetAside } from './goalRhythmRepository.ts'
 import { planMonth, type PlanMonth } from './planMonthRepository.ts'
-import { listDeposits, listHoldings, savingsSummary } from './savingsRepository.ts'
+import { listDeposits } from './depositRepository.ts'
+import { listHoldings } from './holdingRepository.ts'
+import { savingsSummary } from './savingsRepository.ts'
 import { createSplitBucket, listSplitBuckets, reorderSplitBuckets, updateSplitPlan, type NewAllocation } from './splitPlanRepository.ts'
 
 /**

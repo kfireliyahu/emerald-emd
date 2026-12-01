@@ -59,15 +59,10 @@ import {
   setSessionCounts,
   setSessionStatus,
 } from '../repositories/importSessionRepository.ts'
-import {
-  cashHoldingOf,
-  createHolding,
-  createHoldingPlace,
-  holdingChoiceProblem,
-  listHoldingPlaces,
-  listHoldings,
-  setPlaceAccount,
-} from '../repositories/savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from '../repositories/placeAccountRepository.ts'
+import { createHolding, listHoldings } from '../repositories/holdingRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from '../repositories/holdingPlaceRepository.ts'
+import { holdingChoiceProblem } from '../repositories/transactionHoldingRepository.ts'
 import { existingNaturalKeys, insertTransactions } from '../repositories/transactionRepository.ts'
 import { suggestTransfers } from '../repositories/transferPairRepository.ts'
 import { directionOf } from './apply.ts'

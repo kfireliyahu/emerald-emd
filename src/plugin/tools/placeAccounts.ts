@@ -10,13 +10,9 @@
  */
 
 import { listAccounts, type Account } from '@/data/repositories/accountRepository.ts'
-import {
-  cashHoldingOf,
-  listHoldingPlaces,
-  listHoldings,
-  placeAccountProblem,
-  setPlaceAccount,
-} from '@/data/repositories/savingsRepository.ts'
+import { cashHoldingOf, placeAccountProblem, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
+import { listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import type { Holding, HoldingPlace } from '@/domain/model/savings.ts'
 
 import { type OpenDocument } from '../document.ts'

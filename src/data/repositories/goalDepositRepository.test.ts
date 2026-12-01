@@ -14,15 +14,11 @@ import {
   fedDeposits,
   setGoalFeed,
 } from './goalDepositRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  GoalHasNoHoldingError,
-  goalDetail,
-  listDeposits,
-} from './savingsRepository.ts'
+import { addDeposit, listDeposits } from './depositRepository.ts'
+import { createGoal, GoalHasNoHoldingError } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { goalDetail } from './goalDetailRepository.ts'
 import { applySuggestions, planMonth } from './planMonthRepository.ts'
 import { createSplitBucket, createSplitPlan } from './splitPlanRepository.ts'
 import { insertTransactions, type InsertableTransaction } from './transactionRepository.ts'

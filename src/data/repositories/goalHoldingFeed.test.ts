@@ -15,15 +15,12 @@ import {
   holdingPutIn,
   setGoalFeed,
 } from './goalDepositRepository.ts'
-import {
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  listDeposits,
-  setPlaceAccount,
-  setTransactionHolding,
-} from './savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { listDeposits } from './depositRepository.ts'
+import { setTransactionHolding } from './transactionHoldingRepository.ts'
 import { monthObservations } from './statisticsRepository.ts'
 import { listTransferPairs, setTransferDecisions, suggestTransfers } from './transferPairRepository.ts'
 import type { InsertableTransaction } from './transactionRepository.ts'

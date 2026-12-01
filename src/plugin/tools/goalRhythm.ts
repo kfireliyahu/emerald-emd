@@ -26,7 +26,8 @@ import {
   staleSetAside,
 } from '@/data/repositories/goalRhythmRepository.ts'
 import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
-import { closeGoal, goalHeld, listGoals, setGoalClosed } from '@/data/repositories/savingsRepository.ts'
+import { closeGoal, goalHeld } from '@/data/repositories/goalDetailRepository.ts'
+import { listGoals, setGoalClosed } from '@/data/repositories/goalRepository.ts'
 import { goalFeeds } from '@/data/repositories/goalDepositRepository.ts'
 import { SUGGESTION_WORDS, type Suggestion } from '@/domain/goalRhythm.ts'
 

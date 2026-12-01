@@ -15,17 +15,12 @@ import {
 } from './cushionRepository.ts'
 import { createFixedExpense, type NewFixedExpense } from './fixedExpenseRepository.ts'
 import { createSession, setBalanceCheck, setSessionStatus } from './importSessionRepository.ts'
-import {
-  addDeposit,
-  closeGoal,
-  createGoal,
-  createHoldingPlace,
-  documentMoneyMap,
-  goalHeld,
-  listDeposits,
-  listGoals,
-  setPlaceAccount,
-} from './savingsRepository.ts'
+import { addDeposit, listDeposits } from './depositRepository.ts'
+import { closeGoal, goalHeld } from './goalDetailRepository.ts'
+import { createGoal, listGoals } from './goalRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { documentMoneyMap } from './savingsRepository.ts'
+import { setPlaceAccount } from './placeAccountRepository.ts'
 import { createSplitBucket, createSplitPlan } from './splitPlanRepository.ts'
 import { insertTransactions } from './transactionRepository.ts'
 

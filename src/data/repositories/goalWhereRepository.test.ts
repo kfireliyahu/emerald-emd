@@ -7,17 +7,12 @@ import { createAccount } from './accountRepository.ts'
 import { createCategory } from './categoryRepository.ts'
 import { goalFeeds } from './goalDepositRepository.ts'
 import { GoalAnswerError, makePlace, saveGoalAnswer, whereChoices } from './goalWhereRepository.ts'
-import {
-  cashHoldingOf,
-  createHolding,
-  createHoldingPlace,
-  findGoal,
-  listDeposits,
-  listHoldingPlaces,
-  listHoldings,
-  setPlaceAccount,
-  setTransactionHolding,
-} from './savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace, listHoldingPlaces } from './holdingPlaceRepository.ts'
+import { findGoal } from './goalRepository.ts'
+import { listDeposits } from './depositRepository.ts'
+import { setTransactionHolding } from './transactionHoldingRepository.ts'
 import type { InsertableTransaction } from './transactionRepository.ts'
 
 const NOW = 1_755_000_000_000

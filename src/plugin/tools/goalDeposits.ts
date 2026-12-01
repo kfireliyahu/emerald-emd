@@ -37,12 +37,9 @@ import { documentCurrency } from '@/data/repositories/statisticsRepository.ts'
 import { findAccountById } from '@/data/repositories/accountRepository.ts'
 import { listSplitBuckets } from '@/data/repositories/splitPlanRepository.ts'
 import { listCategories } from '@/data/repositories/categoryRepository.ts'
-import {
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  updateGoal,
-} from '@/data/repositories/savingsRepository.ts'
+import { listGoals, updateGoal } from '@/data/repositories/goalRepository.ts'
+import { listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { isCushionMonths, MAX_CUSHION_MONTHS } from '@/domain/goalDeposits.ts'
 import { type Holding, type HoldingPlace } from '@/domain/model/savings.ts'
 

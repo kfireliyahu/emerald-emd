@@ -9,12 +9,8 @@
  * half, and both write through `setTransactionHolding`.
  */
 
-import {
-  holdingQuantity,
-  listHoldings,
-  setTransactionHolding,
-  transactionHoldingProblem,
-} from '@/data/repositories/savingsRepository.ts'
+import { holdingQuantity, setTransactionHolding, transactionHoldingProblem } from '@/data/repositories/transactionHoldingRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import {
   findTransactionById,
   parseQuantity,

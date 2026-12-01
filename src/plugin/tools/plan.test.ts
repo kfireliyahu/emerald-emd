@@ -13,7 +13,8 @@ import { listDeductionTypes } from '@/data/repositories/deductionTypeRepository.
 import { createFixedExpense, listFixedExpenses } from '@/data/repositories/fixedExpenseRepository.ts'
 import { createFund } from '@/data/repositories/fundRepository.ts'
 import { listRoles } from '@/data/repositories/planFixedRepository.ts'
-import { createGoal, listDeposits } from '@/data/repositories/savingsRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
+import { listDeposits } from '@/data/repositories/depositRepository.ts'
 import {
   createSplitBucket,
   createSplitPlan,

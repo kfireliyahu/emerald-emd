@@ -12,12 +12,10 @@ import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { createDebt } from '@/data/repositories/debtRepository.ts'
 import { createFixedExpense } from '@/data/repositories/fixedExpenseRepository.ts'
-import {
-  addDeposit,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-} from '@/data/repositories/savingsRepository.ts'
+import { addDeposit } from '@/data/repositories/depositRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
+import { createHolding } from '@/data/repositories/holdingRepository.ts'
+import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
 
 import { categoryTreeTool, transactionsTool, uncategorizedMerchantsTool } from './ledger.ts'
 import { monthSummaryTool, yearSummaryTool } from './insights.ts'

@@ -11,19 +11,12 @@ import {
   mergeAccounts,
   setAccountKind,
 } from './accountRepository.ts'
-import {
-  addDeposit,
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  documentMoneyMap,
-  findHoldingPlace,
-  listHoldings,
-  PlaceAccountError,
-  savingsSummary,
-  setPlaceAccount,
-} from './savingsRepository.ts'
+import { addDeposit } from './depositRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace, findHoldingPlace, PlaceAccountError } from './holdingPlaceRepository.ts'
+import { documentMoneyMap, savingsSummary } from './savingsRepository.ts'
 
 const NOW = 1_755_000_000_000
 

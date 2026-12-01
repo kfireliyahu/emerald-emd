@@ -12,21 +12,14 @@ import { holdingWorths, recordHoldingReading } from './holdingReadingRepository.
 import { netWorth } from './netWorthRepository.ts'
 import { createPaycheck } from './paycheckRepository.ts'
 import { syncPayroll } from './payrollSyncRepository.ts'
-import {
-  addDeposit,
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  documentMoneyMap,
-  goalFigures,
-  listDeposits,
-  listGoals,
-  listHoldings,
-  savingsSummary,
-  setPlaceAccount,
-  setTransactionHolding,
-} from './savingsRepository.ts'
+import { addDeposit, listDeposits } from './depositRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createGoal, listGoals } from './goalRepository.ts'
+import { createHolding, listHoldings } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { documentMoneyMap, savingsSummary } from './savingsRepository.ts'
+import { goalFigures } from './goalDetailRepository.ts'
+import { setTransactionHolding } from './transactionHoldingRepository.ts'
 import type { InsertableTransaction } from './transactionRepository.ts'
 import { setTransferDecisions, suggestTransfers } from './transferPairRepository.ts'
 

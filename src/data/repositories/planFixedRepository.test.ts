@@ -233,7 +233,7 @@ describe('one plan, one month', () => {
 describe('the buckets of a plan that point at something', () => {
   it('flags money with no job to do, and says when a goal is reached at this rate', async () => {
     const db = await ledger()
-    const goal = (await import('./savingsRepository.ts')).createGoal(
+    const goal = (await import('./goalRepository.ts')).createGoal(
       db,
       { name: 'Holiday', kind: 'SHORT_TERM', targetAmount: money(1_000_000, ILS) },
       1,

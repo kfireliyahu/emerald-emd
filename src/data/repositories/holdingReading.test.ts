@@ -16,16 +16,13 @@ import {
   readingChecks,
   recordHoldingReading,
 } from './holdingReadingRepository.ts'
-import {
-  cashHoldingOf,
-  createGoal,
-  createHolding,
-  createHoldingPlace,
-  goalDetail,
-  listDeposits,
-  setPlaceAccount,
-  setTransactionHolding,
-} from './savingsRepository.ts'
+import { cashHoldingOf, setPlaceAccount } from './placeAccountRepository.ts'
+import { createGoal } from './goalRepository.ts'
+import { createHolding } from './holdingRepository.ts'
+import { createHoldingPlace } from './holdingPlaceRepository.ts'
+import { goalDetail } from './goalDetailRepository.ts'
+import { listDeposits } from './depositRepository.ts'
+import { setTransactionHolding } from './transactionHoldingRepository.ts'
 import { monthObservations } from './statisticsRepository.ts'
 import type { InsertableTransaction } from './transactionRepository.ts'
 

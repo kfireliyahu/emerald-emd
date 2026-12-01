@@ -8,13 +8,10 @@ import { listDebts, planPayments } from '@/data/repositories/debtRepository.ts'
 import { listDeductionTypes } from '@/data/repositories/deductionTypeRepository.ts'
 import { listFunds } from '@/data/repositories/fundRepository.ts'
 import { listPaychecksWithLines } from '@/data/repositories/paycheckRepository.ts'
-import {
-  generatedDepositHoldings,
-  listGoals,
-  listHoldingPlaces,
-  listHoldings,
-  planDeposits,
-} from '@/data/repositories/savingsRepository.ts'
+import { generatedDepositHoldings, planDeposits } from '@/data/repositories/depositRepository.ts'
+import { listGoals } from '@/data/repositories/goalRepository.ts'
+import { listHoldingPlaces } from '@/data/repositories/holdingPlaceRepository.ts'
+import { listHoldings } from '@/data/repositories/holdingRepository.ts'
 import { listFixedExpenses } from '@/data/repositories/fixedExpenseRepository.ts'
 import { listRoles } from '@/data/repositories/planFixedRepository.ts'
 import { findSplitPlan, listSplitBuckets, planOnMonth } from '@/data/repositories/splitPlanRepository.ts'

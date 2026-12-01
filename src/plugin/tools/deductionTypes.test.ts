@@ -11,7 +11,7 @@ import { createDebt, listPayments } from '@/data/repositories/debtRepository.ts'
 import { createDeductionType, findDeductionType, listDeductionTypes } from '@/data/repositories/deductionTypeRepository.ts'
 import { createFund } from '@/data/repositories/fundRepository.ts'
 import { createPaycheck } from '@/data/repositories/paycheckRepository.ts'
-import { createGoal } from '@/data/repositories/savingsRepository.ts'
+import { createGoal } from '@/data/repositories/goalRepository.ts'
 
 import { setDeductionTypesTool } from './deductionTypes.ts'
 import { paychecksTool } from './paychecks.ts'
