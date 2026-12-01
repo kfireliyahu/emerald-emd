@@ -18726,10 +18726,13 @@ milestone: M67
 scope: practice
 title: The end-of-milestone pass: what a milestone changed, surveyed before the maintainer closes it
 decision: D-669
-state: planned
+state: in_progress
 brief: "D-669. The maintainer, 2026-12-01: drift is caught at the end of every milestone, not by a periodic survey, so it never again builds up to the 139 findings of M67 U0.\n\nWrite a skill, `milestone-pass`, that runs when a milestone's last unit has landed and before the maintainer closes it, scoped to what the milestone changed (`git diff` from the milestone branch's base, and `formats since:` on docs/memory.emd from the same commit, D-663). It surveys, read-only first, the five things M67 U0 surveyed, only within that diff: dead code the milestone left (an export nothing uses, a component no screen renders, a catalogue key nothing asks for, a CSS class nothing draws); a helper it wrote again that already exists; comments it added that break the comment rule; its own rows left stale (open review entries and questions it answered, inbox rows it applied, decisions it changed without `amends`); and what it left in the environment (worktrees, branches, root debris). The mechanical checks U12 and U9 added (stale names, import cycles) run as part of it.\n\nFindings become `finding` rows with `found_by` the pass's unit; the plain ones (a dead export, a false name, a stale row) are fixed in the same pass; anything that changes what a person or a tool can do is listed for the maintainer. It ends with the archive step U2 made. run-milestone calls it as its last step before saying the milestone is built, and conventions names it in the closing of a milestone. Aim: under 20 minutes for a milestone the size of M66. Its first run is on M67 itself, as the milestone's last step: the session that builds it runs it over M67's diff and reports what it found."
 files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL.md\ndocs/conventions.md\nscripts/docs-check.mjs"
 blocks: ["M67 U5","M67 U12"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run-milestone/SKILL.md\ndocs/conventions.md"
 
 ### M67 U18
