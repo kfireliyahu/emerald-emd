@@ -30,7 +30,7 @@ import { errorText } from '@/core/errorText.ts'
 import type { Format } from '@/domain/format/format.ts'
 
 /** The plugin's own version, which is not the schema version. */
-export const PLUGIN_VERSION = '0.5.0'
+export const PLUGIN_VERSION = '0.6.0'
 
 /**
  * **The open document, for the length of one call** (D-667): its path and
