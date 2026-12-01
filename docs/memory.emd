@@ -6760,7 +6760,8 @@ location: .claude/skills/run-milestone/SKILL.md step 3.2
 evidence: The step is manual: `git merge --no-edit` each child in ref order, hand-resolve append-only conflicts in docs/09-decision-log.md (entries and index rows, in number order), resolve plugin version-pin conflicts by taking a side then `node scripts/pin-plugin.mjs --plugin`, docs:check, land_units with other_branch:true, push, `git worktree remove`. Branch deletion is not in it at all: 7 worktree-agent branches and one 805 MB worktree survive from M65.
 action: new
 risk: Medium: a script that merges, auto-resolves only the two known conflict shapes (stopping on anything else), runs docs:check, then removes worktree + branch once merged. land_units stays an MCP call.
-state: open
+state: done
+outcome: M67 U5: scripts/land-worktree.mjs merges, resolves decision-log appends and the plugin pin, stops on anything else, runs docs:check, removes the worktree (refusing a node_modules junction) and deletes the branch; run-milestone step 3.2 uses it.
 
 ### ENV-19
 found_by: M67 U0
@@ -6771,7 +6772,8 @@ location: .claude/settings.local.json (disabledMcpjsonServers: emerald); commit 
 evidence: The repo's own stdio server (.mcp.json `emerald`, the fresh dist-plugin) is disabled locally, so sessions talk to emerald-ledger, the desktop app's build, which lags a pack change made this session. Keeping the pack after a change to src/data/packs/development therefore means starting dist-plugin/server.mjs by hand and speaking JSON-RPC to it. Four scripts already embed their own stdio client (try-frame.mjs 6 jsonrpc sites, check-package.mjs, mcpb.mjs, make-demo-document.mjs). Memory note memory-emd-schema-lag covers the migration case the same way (open in the app once).
 action: new
 risk: Low: `scripts/mcp-call.mjs <tool> <json-args>` over dist-plugin/server.mjs (build:plugin first) would make 'keep_packs on docs/memory.emd' and any fresh-build tool call one command; the four scripts could share it.
-state: open
+state: done
+outcome: M67 U5: scripts/mcp-call.mjs <tool> '<json>'|@file [--document]: one round trip to dist-plugin/server.mjs answering roots/list; try-frame, check-package, mcpb and make-demo-document share its connect(); conventions say mcp-call keep_packs after a pack change.
 
 ### ENV-2
 found_by: M67 U0
@@ -6794,7 +6796,8 @@ location: .claude/settings.json (node "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs
 evidence: dist-plugin/ is ignored, so a new worktree under .claude/worktrees has none until it builds; the project hooks then fail and the user-level fallback is skipped by its grep guard (it greps the worktree's own settings.json, which names dist-plugin/). The worktree prompt only asks for build:plugin before probe:screens, yet it tells the child to propose its landing to 'the document path your hooks printed'.
 action: fix
 risk: Low: point the project hooks at the main checkout's built hooks.mjs when the worktree has none (or have the hook fall back), or tell children the document path explicitly.
-state: open
+state: done
+outcome: M67 U5: hooks run through scripts/run-hook.mjs, which prints one line naming the main checkout's document when dist-plugin/ is missing; run-milestone hands a worktree child that path outright.
 
 ### ENV-21
 found_by: M67 U0
@@ -6805,7 +6808,8 @@ location: .claude/skills/closing-pass/SKILL.md lines 85-86, 202-204; .claude/ski
 evidence: "'push to origin main (every commit is pushed to main, 2026-10-03)'; 'commits on main'; child prompt 'on main'. Since M57 milestones run on their own branch (m57-drive-connector, m64-redesign, m65-typed-input, now conversation-gaps), so each driver has to override the skill by hand in every prompt.\n\nAsked the maintainer: Is a branch per milestone now the rule? If so the skills should say so. Ruled 2026-12-01 in the brief of M67 U5."
 action: fix
 risk: Low: say 'the milestone's branch (main unless the maintainer put the milestone on one)'.
-state: open
+state: done
+outcome: M67 U5 (D-666): closing-pass and run-milestone say a milestone runs on its own branch, units land there, no session pushes or touches main, the maintainer merges.
 
 ### ENV-22
 found_by: M67 U0
@@ -6816,7 +6820,8 @@ location: .claude/skills/redesign-screen/SKILL.md (152 lines)
 evidence: "Description: 'Use … for every M64 unit that redesigns a screen'; M64 closed (main's last commit 2026-11-26 moved its decisions to the archive). Still useful while routes sit on the density budget's exempt list and M64 F-units remain planned.\n\nAsked the maintainer: Keep redesign-screen as the standing way to rebuild a screen (and drop 'M64' from its trigger), or retire it with M64? Ruled 2026-12-01 in the brief of M67 U5."
 action: maintainer
 risk: Low.
-state: open
+state: done
+outcome: M67 U5: redesign-screen kept as the standing way a screen is rebuilt; M64 taken out of its trigger and text, and out of design-review's pointer to it.
 
 ### ENV-23
 found_by: M67 U0
@@ -6827,7 +6832,8 @@ location: .claude/skills/{declare-a-format,closing-pass,run-milestone,review-pha
 evidence: declare-a-format is byte-identical in both (229 lines). closing-pass (209 vs 147 lines), run-milestone (209 vs 166) and review-phase (66 vs 67) exist in both with diverging text; nothing checks the repo copy against the shipped one, so a fix lands in one.
 action: fix
 risk: Low for declare-a-format (load the shipped one or a test that they match). The others differ on purpose (repo-specific steps) but share most of their procedure.
-state: open
+state: done
+outcome: M67 U5: hosts/claude/skills/declare-a-format is the source; docs:check fails when the .claude copy drifts and --write copies it (skills.test already held them equal).
 
 ### ENV-24
 found_by: M67 U0
@@ -6850,7 +6856,8 @@ location: scripts/ask-cold.mjs (16.6 KB)
 evidence: "M42 F7, last changed 2026-10-20; referenced from docs/conventions.md and docs/plugin.md, no npm script. Possibly still a tool to rerun before a publish.\n\nAsked the maintainer: Is ask-cold a check to rerun before releases (then an npm script), or done? Ruled 2026-12-01 in the brief of M67 U5."
 action: maintainer
 risk: Low.
-state: open
+state: done
+outcome: M67 U5: npm run check:cold runs ask-cold; conventions name it the check before a release.
 
 ### ENV-26
 found_by: M67 U0
@@ -18419,15 +18426,18 @@ paths: "src/ui/savings/\nsrc/ui/home/\nsrc/ui/wealth/\nsrc/ui/theme/tokens.css\n
 milestone: M67
 scope: practice
 title: A branch per milestone in the skills, and scripts for the hand work: landing a worktree child, calling a tool on the fresh build
+landed: 2026-12-01
 decision: D-666
-state: in_progress
+state: built
 brief: "Maintainer's rulings, 2026-12-01 (decisions 12, 13, 15), and D-666. Findings: `format_rows finding match:{ref:[ENV-18, ENV-19, ENV-20, ENV-21, ENV-22, ENV-23, ENV-25]}`.\n\n(1) D-666: closing-pass and run-milestone say a milestone runs on its own branch, cut from main (or from the milestone it builds on), and lands there; no session pushes or touches main; the maintainer merges (ENV-21). A worktree child is given the main document's absolute path outright, never \"the path your hooks printed\" (ENV-20; a fresh worktree has no dist-plugin, so its hooks print nothing — make the hooks say so in one line instead of nothing). (2) `scripts/land-worktree.mjs <branch>…` (ENV-18): merges each child branch in order, resolves the two known conflict shapes (both sides appending decision-log entries, kept in number order; the plugin's version pin, then `node scripts/pin-plugin.mjs --plugin`), stops on any other conflict, runs docs:check, removes the worktree (refusing if node_modules inside it is a junction) and deletes the branch; run-milestone's step 3 uses it. (3) `scripts/mcp-call.mjs <tool> '<json args>' [--document <path>]` (ENV-19): one stdio round trip to dist-plugin/server.mjs that answers the server's own requests (roots/list) and prints the result; try-frame, check-package, mcpb and make-demo-document use it instead of their private clients; the pack-change steps in conventions say `node scripts/mcp-call.mjs keep_packs …`. (4) The repo's declare-a-format skill duplicates the shipped one (ENV-23): one source, and a check (a test or docs:check) that fails when the two drift. (5) redesign-screen stays as the way any screen is rebuilt, with M64 taken out of its trigger and text (ENV-22). (6) ask-cold becomes an npm script, named in conventions as the check before a release (ENV-25).\n\nEach finding taken: state `done` with an `outcome`."
-files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL.md\n.claude/skills/redesign-screen/SKILL.md\nscripts/try-frame.mjs\nscripts/check-package.mjs"
+files: "scripts/land-worktree.mjs\nscripts/mcp-call.mjs\nscripts/run-hook.mjs\nscripts/try-frame.mjs\nscripts/check-package.mjs\nscripts/mcpb.mjs\nscripts/make-demo-document.mjs\nscripts/ask-cold.mjs\nscripts/docs-check.mjs\n.claude/settings.json\n.claude/skills/closing-pass/SKILL.md\n.claude/skills/run-milestone/SKILL.md\n.claude/skills/redesign-screen/SKILL.md\n.claude/skills/design-review/SKILL.md\nhosts/claude/hooks/commands.test.ts\nhosts/claude/skills/skills.test.ts\n.github/workflows/package.yml\npackage.json\nCLAUDE.md\ndocs/conventions.md\ndocs/plugin.md\nsrc/frame/routes.test.ts"
 blocks: ["M67 U4"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 0b2fca0
 paths: ".claude/skills/\nhosts/claude/skills/\nscripts/land-worktree.mjs\nscripts/mcp-call.mjs\nscripts/try-frame.mjs\nscripts/check-package.mjs\nscripts/mcpb.mjs\nscripts/make-demo-document.mjs\nscripts/ask-cold.mjs\npackage.json"
+report: "Commits: ec315e0 (routes.test: the filtered-sheet assertion scoped to the table body, '>M43 U1<'), 0b2fca0 (the unit). docs:check green (0 errors).\n\nSkills (D-666): closing-pass and run-milestone say a milestone runs on its own branch, cut from main or from the milestone it builds on; units land there, no session pushes or touches main, the maintainer merges. run-milestone cuts the branch if the checkout is on main, hands a worktree child the main document's absolute path outright, drops the per-unit gh run check (CI runs only on main) for one full suite when the milestone is built, and step 3.2 is now `node scripts/land-worktree.mjs <branch>...` then land_units inbox. A stray '>>>>' line removed from closing-pass. redesign-screen is the standing way a screen is rebuilt, M64 out of its trigger and text (design-review's pointer too).\n\nscripts/land-worktree.mjs: refuses main/master; merges each branch --no-edit in order; resolves decision-log conflicts that are only whole ## D-xxx entries (kept in number order; same number twice, or a diff3 base, stops) and pin conflicts that are only version/digest lines (ours, then pin-plugin --plugin, in the merge commit); any other conflict aborts that merge with the file named and a hint for .claude/launch.json; rerun skips merged branches. Then docs:check (red does not keep worktrees: the usual red is a child decision whose row land_units inbox writes), git worktree remove (refused when node_modules is a junction), git branch -d. Tested in a throwaway repo in the scratchpad: fast-forward, log+pin conflict resolved (0.5.0+3 cut), launch.json stop with hint, rerun idempotent, junction kept, same-number stop, main refusal, an uncommitted docs/memory.emd left unstaged.\n\nscripts/mcp-call.mjs: `<tool> '<json>'|@file.json [--document] [--server] [--engine-only]`, default path from .claude/emerald.json; answers roots/list and ping; exits 1 on a refusal. Node built-ins only, so check-package keeps running on Node 20 with nothing installed. Its connect() replaced the private clients: check-package and mcpb (hand-rolled) and try-frame and make-demo-document (the SDK Client). All four run: check-package all ok, mcpb 29 tools, try-frame static and --live (forwarded tools/call, refused prompts/list), make-demo-document wrote every demo document.\n\nENV-20: hooks run through scripts/run-hook.mjs; with no dist-plugin/ start-here prints one line naming the main checkout's document (git --git-common-dir; git here is 2.24, no --path-format). The command still names dist-plugin/, so the user-level fallback's grep guard keeps skipping. docs-check HOOK_LINES and the hook-set test follow.\n\nENV-23: hosts/claude/skills/declare-a-format is the source; docs:check fails on drift, --write copies it (skills.test already held them equal, but vitest related never runs it for a .claude edit).\n\nENV-25: npm run check:cold; conventions name it the check before a release, and name mcp-call keep_packs after a development-pack change.\n\nTests: hosts/claude, src/plugin/init, privacy (84), vitest related on the changed scripts and package.json (6172, effectively the suite), typecheck.\n\nFound: the shipped hosts/claude run-milestone and closing-pass still say 'the document path your hooks printed' (right for plugin users, whose hooks come from npx); left alone, since changing them cuts a plugin release. docs/plugin.md and the inbox format's notes say the same, generically."
 
 ### M67 U6
 milestone: M67
