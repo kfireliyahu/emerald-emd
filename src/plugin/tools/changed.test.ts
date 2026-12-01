@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest'
 import { instantDay } from '@/core/instant.ts'
 
 import { markedSite } from '../../testing/markedSite'
-import { formatsTool, recordFormatRowsTool } from './formats.ts'
+import { formatsTool } from './formats/describe.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
 import { startHereTool } from './startHere.ts'
 import { NO_CLIENT } from './tool.ts'
 

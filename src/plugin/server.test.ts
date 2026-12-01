@@ -13,7 +13,7 @@ import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/databa
 import { APP_MIME, COPY_TOOL, KEY_META, SHEET_META, SHEET_URI, UI_EXTENSION } from '@/frame/contract.ts'
 
 import { ENGINE_INSTRUCTIONS, PLUGIN_INSTRUCTIONS } from './instructions.ts'
-import { DECLARE_ASK } from './tools/formats.ts'
+import { DECLARE_ASK } from './tools/formats/declare.ts'
 import { SERVER_NAME, type ServerOptions, clientLine, createServer } from './server.ts'
 import { drawnLine, FOR_THE_MODEL, NO_KEY, servedPage } from './tools/sheet.ts'
 import { tempDir } from '../testing/tempDir'

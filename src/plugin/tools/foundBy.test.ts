@@ -11,13 +11,11 @@ import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.t
 import { applyFoundLink, planFoundLink } from '@/data/repositories/formatRuleRepository.ts'
 import { insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 
-import {
-  applyRulesTool,
-  connectFormatsTool,
-  extendFormatTool,
-  recordFormatRowsTool,
-  updateFormatRowsTool,
-} from './formats.ts'
+import { applyRulesTool } from './formats/applyRules.ts'
+import { connectFormatsTool } from './formats/connect.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

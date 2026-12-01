@@ -9,7 +9,7 @@ import { packsKeptBy } from '@/data/packs/packs.ts'
 import { adoptFormat, listFormats, readFormat } from '@/data/repositories/formatRepository.ts'
 import { boardSettings, setBoardLanes, writeViewSettings } from '@/data/repositories/formatViewRepository.ts'
 
-import { formatsTool } from './formats.ts'
+import { formatsTool } from './formats/describe.ts'
 import { keepPacksTool } from './packs.ts'
 import { createDocumentTool } from './setup.ts'
 import { NO_CLIENT } from './tool.ts'

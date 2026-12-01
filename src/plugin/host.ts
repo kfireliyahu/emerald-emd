@@ -16,7 +16,9 @@
 export { err, ok, type Result } from '@/core/result.ts'
 
 export { matching, readFormat, readFormats, type RowMatch, type WatchedRow } from './formatWatch.ts'
-export { formatRowsTool, recordFormatRowsTool, updateFormatRowsTool } from './tools/formats.ts'
+export { formatRowsTool } from './tools/formats/read.ts'
+export { recordFormatRowsTool } from './tools/formats/record.ts'
+export { updateFormatRowsTool } from './tools/formats/update.ts'
 export { createDocumentTool } from './tools/setup.ts'
 export { FOR_THE_MODEL } from './tools/sheet.ts'
 export { startHereTool } from './tools/startHere.ts'

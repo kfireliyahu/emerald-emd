@@ -11,15 +11,13 @@ import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { serializeDocument } from '@/data/repositories/formatDocumentRepository.ts'
 
-import {
-  applyRulesTool,
-  connectFormatsTool,
-  deleteFormatRowsTool,
-  deleteFormatTool,
-  extendFormatTool,
-  recordFormatRowsTool,
-  updateFormatRowsTool,
-} from './formats.ts'
+import { applyRulesTool } from './formats/applyRules.ts'
+import { connectFormatsTool } from './formats/connect.ts'
+import { deleteFormatRowsTool } from './formats/deleteRows.ts'
+import { deleteFormatTool } from './formats/deleteFormat.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

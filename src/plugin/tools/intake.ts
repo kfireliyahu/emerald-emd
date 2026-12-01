@@ -132,7 +132,8 @@ import { verdictSentence } from '@/domain/format/identity.ts'
 import { openDocument, type OpenDocument } from '../document.ts'
 import { count, instant, paragraphs, plural, section, table as asTable, verb } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
-import { cutShort, resolveWritable, rowBlock } from './formats.ts'
+import { cutShort, rowBlock } from './formats/read.ts'
+import { resolveWritable } from './formats/record.ts'
 import {
   commitArg,
   PATH_PROP,

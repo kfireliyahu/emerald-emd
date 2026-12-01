@@ -7,13 +7,11 @@ import { createDatabase, exportDatabase } from '@/data/db/database.ts'
 import { isNamedCopyOf } from '../../../electron/bridge.ts'
 
 import { documentInfoTool } from './documentInfo.ts'
-import {
-  declareFormatTool,
-  extendFormatTool,
-  formatRowsTool,
-  recordFormatRowsTool,
-  updateFormatRowsTool,
-} from './formats.ts'
+import { declareFormatTool } from './formats/declare.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { formatRowsTool } from './formats/read.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor } from '../backup.ts'

@@ -78,20 +78,18 @@ import { formatProblemsTool } from './tools/audit.ts'
 import { keepCopyTool } from './tools/keepCopy.ts'
 import { storeDocumentAsTool } from './tools/storeAs.ts'
 import { arrangeViewsTool } from './tools/views.ts'
-import {
-  connectFormatsTool,
-  declareFormatTool,
-  deleteFormatTool,
-  extendFormatTool,
-  formatRollupTool,
-  applyRulesTool,
-  deleteFormatRowsTool,
-  formatRowsTool,
-  formatsTool,
-  recordFormatRowsTool,
-  recordUnitsTool,
-  updateFormatRowsTool,
-} from './tools/formats.ts'
+import { connectFormatsTool } from './tools/formats/connect.ts'
+import { declareFormatTool } from './tools/formats/declare.ts'
+import { deleteFormatTool } from './tools/formats/deleteFormat.ts'
+import { extendFormatTool } from './tools/formats/extend.ts'
+import { formatRollupTool } from './tools/formats/rollup.ts'
+import { applyRulesTool } from './tools/formats/applyRules.ts'
+import { deleteFormatRowsTool } from './tools/formats/deleteRows.ts'
+import { formatRowsTool } from './tools/formats/read.ts'
+import { formatsTool } from './tools/formats/describe.ts'
+import { recordFormatRowsTool } from './tools/formats/record.ts'
+import { recordUnitsTool } from './tools/recordUnits.ts'
+import { updateFormatRowsTool } from './tools/formats/update.ts'
 import { dispatchPlanTool } from './tools/dispatch.ts'
 import { claimUnitsTool, landUnitsTool } from './tools/landing.ts'
 import { searchDocumentTool } from './tools/searchDocument.ts'

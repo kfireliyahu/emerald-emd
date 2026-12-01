@@ -72,7 +72,7 @@ import { readDocument } from '../document.ts'
 import { paragraphs, plural } from '../format.ts'
 import { documentUri } from '../subscriptions.ts'
 import { markOf } from '../watch.ts'
-import { askedOn, cellText, filterArgs, formatRowsTool, MATCH_PROP, SEARCH_PROP } from './formats.ts'
+import { askedOn, cellText, filterArgs, formatRowsTool, MATCH_PROP, SEARCH_PROP } from './formats/read.ts'
 import { savedViewArgs, savedViewNamed, savedViewSaid } from './saved.ts'
 import { dashboardText } from './dashboard.ts'
 import {

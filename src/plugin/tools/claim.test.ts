@@ -11,7 +11,8 @@ import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { exportEncoded, openEncoded, type DocumentEncoding } from '@/data/storage/encoding.ts'
 
 import { lockPathFor, LOCK_STALE_MS } from '../write.ts'
-import { recordFormatRowsTool, updateFormatRowsTool } from './formats.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '@/data/db/database.ts'
 import { exportEncoded } from '@/data/storage/encoding.ts'
 
-import { declareFormatTool, formatRowsTool, recordFormatRowsTool, updateFormatRowsTool } from './tools/formats.ts'
+import { declareFormatTool } from './tools/formats/declare.ts'
+import { formatRowsTool } from './tools/formats/read.ts'
+import { recordFormatRowsTool } from './tools/formats/record.ts'
+import { updateFormatRowsTool } from './tools/formats/update.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 import { tempDir } from '../testing/tempDir'
 

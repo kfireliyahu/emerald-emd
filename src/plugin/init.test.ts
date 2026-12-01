@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { openDocument, PLUGIN_VERSION } from './document.ts'
 import { PANE_READS, parseInitArgs, runInit, SECTION_BEGIN, SECTION_END, withSection } from './init.ts'
-import { extendFormatTool } from './tools/formats.ts'
+import { extendFormatTool } from './tools/formats/extend.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 import { tempDir } from '../testing/tempDir'
 

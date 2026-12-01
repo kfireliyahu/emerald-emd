@@ -16,7 +16,9 @@ import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database
 import { agendaData } from '@/data/repositories/formatLinkViewRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 
-import { declareFormatTool, formatRowsTool, recordFormatRowsTool } from './formats.ts'
+import { declareFormatTool } from './formats/declare.ts'
+import { formatRowsTool } from './formats/read.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
 import { showFormatTool } from './sheet.ts'
 import { startHereTool } from './startHere.ts'
 import { NO_CLIENT } from './tool.ts'

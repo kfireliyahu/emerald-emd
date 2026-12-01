@@ -66,7 +66,8 @@ import type { OpenDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
 import { today } from '../today.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
-import { recordMutation, resolveWritable, updateMutation } from './formats.ts'
+import { recordMutation, resolveWritable } from './formats/record.ts'
+import { updateMutation } from './formats/update.ts'
 import {
   booleanProp,
   PATH_PROP,

@@ -21,7 +21,7 @@ import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
-import { recordFormatRowsTool } from './formats.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
 import { readOntoFormatTool } from './intake.ts'
 import { keepCopyTool } from './keepCopy.ts'
 import { NO_CLIENT } from './tool.ts'

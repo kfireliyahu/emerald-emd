@@ -28,7 +28,9 @@ import {
   tickWords,
   writeListSetting,
 } from '@/domain/format/view.ts'
-import { declareFormatTool, formatsTool, recordFormatRowsTool } from '@/plugin/tools/formats.ts'
+import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
+import { formatsTool } from '@/plugin/tools/formats/describe.ts'
+import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { showFormatTool } from '@/plugin/tools/sheet.ts'
 import { storeDocumentAsTool } from '@/plugin/tools/storeAs.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'

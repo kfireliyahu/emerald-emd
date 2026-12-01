@@ -36,7 +36,9 @@ import { paragraphs, plural } from '../format.ts'
 import { clockRange } from '@/domain/format/clock.ts'
 import { byName, dayText } from '@/domain/format/view.ts'
 
-import { askedOn, cellText, compactDeclarations, lastChanged } from './formats.ts'
+import { askedOn, cellText } from './formats/read.ts'
+import { compactDeclarations } from './formats/describe.ts'
+import { lastChanged } from './formats/text.ts'
 import { drawnLine, withView } from './sheet.ts'
 import { PATH_PROP, requireString, type PluginTool } from './tool.ts'
 

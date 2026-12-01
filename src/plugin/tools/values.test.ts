@@ -22,7 +22,7 @@ import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { coerceRow } from '@/domain/format/row.ts'
 import { addressFilter, filterAddress } from '@/ui/formats/addressFilter.ts'
 
-import { formatRowsTool } from './formats.ts'
+import { formatRowsTool } from './formats/read.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

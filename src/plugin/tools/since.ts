@@ -37,7 +37,7 @@ import { openDocument, openDocumentBytes, refusalText, type OpenDocument } from 
 import { paragraphs, plural } from '../format.ts'
 import { lastCommit, type GitRunner } from '../git.ts'
 import { documentStore, localFileStore } from '../store.ts'
-import { cellText } from './formats.ts'
+import { cellText } from './formats/read.ts'
 import { differingPassage } from './partEdit.ts'
 
 /** Rows listed per kind of change in one format, before the rest is counted. */

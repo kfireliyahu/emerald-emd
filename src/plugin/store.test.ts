@@ -7,7 +7,9 @@ import { createDatabase, exportDatabase } from '@/data/db/database.ts'
 
 import { createServer } from './server.ts'
 import { documentStore, localFileStore, withDocumentStore, type DocumentStore } from './store.ts'
-import { declareFormatTool, formatsTool, recordFormatRowsTool } from './tools/formats.ts'
+import { declareFormatTool } from './tools/formats/declare.ts'
+import { formatsTool } from './tools/formats/describe.ts'
+import { recordFormatRowsTool } from './tools/formats/record.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 
 /**

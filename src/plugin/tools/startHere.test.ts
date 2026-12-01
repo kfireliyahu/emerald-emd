@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 
-import { compactDeclarations } from './formats.ts'
+import { compactDeclarations } from './formats/describe.ts'
 
 function column(name: string, type: ColumnDeclaration['type'], more: Partial<ColumnDeclaration> = {}): ColumnDeclaration {
   return {

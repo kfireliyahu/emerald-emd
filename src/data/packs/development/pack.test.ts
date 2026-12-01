@@ -10,7 +10,7 @@ import { ok } from '@/core/result.ts'
 import { adoptFormat, listFormats, readFormat } from '../../repositories/formatRepository.ts'
 import { insertRows, listRows } from '../../repositories/formatRowRepository.ts'
 import { exportEncoded, openEncoded } from '../../storage/encoding.ts'
-import { formatRowsTool } from '@/plugin/tools/formats.ts'
+import { formatRowsTool } from '@/plugin/tools/formats/read.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
 import {
   boardSettings,

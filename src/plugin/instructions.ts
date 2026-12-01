@@ -137,7 +137,7 @@ and how a session run for a manager proposes its landing instead.`,
  *
  * What it said beyond that moved to the answer that needs it: how to work a
  * format out with the user is `declare_format`'s dry run (`DECLARE_ASK` in
- * `tools/formats.ts`), the units and converting across them are `formats`'
+ * `tools/formats/declare.ts`), the units and converting across them are `formats`'
  * own answer, and what each tool takes is its description.
  */
 const formats = (skills: boolean): string => `## Formats — what this document declares

@@ -28,7 +28,7 @@ import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts'
 
 import { openDocument, refusalText } from './document.ts'
-import { cellText } from './tools/formats.ts'
+import { cellText } from './tools/formats/read.ts'
 import { resolve } from './formatLookup.ts'
 import { watchDocument, type StopWatching } from './watch.ts'
 import { errorText } from '@/core/errorText.ts'

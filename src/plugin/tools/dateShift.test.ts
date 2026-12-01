@@ -20,7 +20,10 @@ import type { DerivedValue } from '@/domain/format/derived.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 
-import { declareFormatTool, extendFormatTool, formatRowsTool, recordFormatRowsTool } from './formats.ts'
+import { declareFormatTool } from './formats/declare.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { formatRowsTool } from './formats/read.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

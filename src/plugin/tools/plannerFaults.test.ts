@@ -23,7 +23,9 @@ import { insertRows, listRows } from '@/data/repositories/formatRowRepository.ts
 import { parseConstraint } from '@/domain/format/constraint.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
-import { extendFormatTool, recordFormatRowsTool, updateFormatRowsTool } from './formats.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { readOntoFormatTool } from './intake.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'

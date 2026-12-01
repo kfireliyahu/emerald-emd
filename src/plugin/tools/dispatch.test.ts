@@ -8,7 +8,7 @@ import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
 import { exportEncoded } from '@/data/storage/encoding.ts'
 
 import { dispatchPlan, dispatchPlanTool, ONLY_AS_GOOD, pathsOf, sharedPath } from './dispatch.ts'
-import { recordFormatRowsTool } from './formats.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 

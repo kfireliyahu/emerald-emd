@@ -20,19 +20,17 @@ import { chosenWeekStart, listUnits } from '@/data/repositories/unitRepository.t
 import { identity } from '@/domain/format/identity.ts'
 
 import { documentInfoTool } from './documentInfo.ts'
-import {
-  connectFormatsTool,
-  declareFormatTool,
-  deleteFormatTool,
-  extendFormatTool,
-  deleteFormatRowsTool,
-  formatRollupTool,
-  formatRowsTool,
-  formatsTool,
-  recordFormatRowsTool,
-  recordUnitsTool,
-  updateFormatRowsTool,
-} from './formats.ts'
+import { connectFormatsTool } from './formats/connect.ts'
+import { declareFormatTool } from './formats/declare.ts'
+import { deleteFormatTool } from './formats/deleteFormat.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { deleteFormatRowsTool } from './formats/deleteRows.ts'
+import { formatRollupTool } from './formats/rollup.ts'
+import { formatRowsTool } from './formats/read.ts'
+import { formatsTool } from './formats/describe.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { recordUnitsTool } from './recordUnits.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { BACKUPS_ROOT_VARIABLE } from '../../../electron/bridge.ts'

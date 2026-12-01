@@ -15,13 +15,11 @@ import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 
-import {
-  applyRulesTool,
-  declareFormatTool,
-  extendFormatTool,
-  recordFormatRowsTool,
-  updateFormatRowsTool,
-} from './formats.ts'
+import { applyRulesTool } from './formats/applyRules.ts'
+import { declareFormatTool } from './formats/declare.ts'
+import { extendFormatTool } from './formats/extend.ts'
+import { recordFormatRowsTool } from './formats/record.ts'
+import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
 import { tempDir } from '../../testing/tempDir'
 
