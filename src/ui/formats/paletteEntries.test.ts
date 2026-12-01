@@ -1,15 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { searchDocumentTool } from '@/plugin/tools/searchDocument.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
+import { reopen, saveDocument } from '@/testing/documents'
 import { tempDir } from '@/testing/tempDir'
 import { addressFilter } from '@/ui/formats/addressFilter.ts'
 import { entryAt } from '@/ui/RailFolder.tsx'
@@ -86,8 +85,7 @@ const PLACES = Array.from({ length: 90 }, (_, index) => ({
 async function notebook(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-palette-'), 'notebook.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run({ path, formats: [BOOK, RECIPE, PLACE], commit: true }, NO_CLIENT)
   expect(declared).not.toMatch(/refus/i)
   for (const [format, rows] of [['book', BOOKS], ['recipe', RECIPES], ['place', PLACES]] as const) {
@@ -103,7 +101,7 @@ async function notebook(): Promise<string> {
 }
 
 async function opened(path: string) {
-  const db = await openDatabase(readFileSync(path))
+  const db = await reopen(path)
   return { db, declarations: listFormats(db) }
 }
 

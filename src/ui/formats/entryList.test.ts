@@ -7,13 +7,11 @@
  * person pages through is what a conversation is told is there.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
@@ -22,6 +20,7 @@ import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { formatRowsTool } from '@/plugin/tools/formats/read.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
+import { reopen, saveDocument } from '@/testing/documents'
 import { tempDir } from '@/testing/tempDir'
 
 import { addressFilter, addressView } from './addressFilter.ts'
@@ -34,8 +33,7 @@ const SHAPE = { places: new Map(), chosen: new Map(), headers: new Set<string>()
 async function library(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-list-'), 'library.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run(
     {
       path,
@@ -61,7 +59,7 @@ async function library(): Promise<string> {
   expect(declared).not.toContain('refused')
   const authors = Array.from({ length: 30 }, (_, at) => ({ name: `Author ${String(at).padStart(2, '0')}` }))
   await recordFormatRowsTool.run({ path, format: 'author', rows: authors, commit: true }, NO_CLIENT)
-  const opened = await openDatabase(readFileSync(path))
+  const opened = await reopen(path)
   const author = listFormats(opened).find((each) => each.name === 'author')
   if (author === undefined) throw new Error('author is declared')
   const ids = heldIds(opened, author, {})
@@ -103,7 +101,7 @@ async function toolIds(
 describe('the list beside an entry (M37 U2b)', () => {
   it('holds the rows format_rows answers for the same match, search and order', async () => {
     const path = await library()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')
@@ -140,7 +138,7 @@ describe('the list beside an entry (M37 U2b)', () => {
    */
   it('holds the rows in the order the address carries, as format_rows answers them', async () => {
     const path = await library()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')
@@ -164,7 +162,7 @@ describe('the list beside an entry (M37 U2b)', () => {
 
   it('heads a row with its title over the first two columns of its header line', async () => {
     const path = await library()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('book is declared')

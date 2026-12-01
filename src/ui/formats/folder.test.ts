@@ -1,15 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { declareFormatTool } from '@/plugin/tools/formats/declare.ts'
 import { formatRowsTool } from '@/plugin/tools/formats/read.ts'
 import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
+import { reopen, saveDocument } from '@/testing/documents'
 import { tempDir } from '@/testing/tempDir'
 import { entryAt } from '@/ui/RailFolder.tsx'
 import { folderIsOpen, toggled } from '@/ui/railFolders.ts'
@@ -44,8 +43,7 @@ const BOOKS = Array.from({ length: 300 }, (_, index) => ({
 async function shelf(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-folder-'), 'shelf.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   expect(await declareFormatTool.run({ path, formats: [BOOK], commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
   for (const start of [0, 150]) {
     const rows = BOOKS.slice(start, start + 150)
@@ -64,7 +62,7 @@ function named(text: string): readonly string[] {
 describe('a format as a folder in the rail', () => {
   it('draws the first twelve in the format’s order, as format_rows reads them', async () => {
     const path = await shelf()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('no book format')
@@ -94,7 +92,7 @@ describe('a format as a folder in the rail', () => {
 
   it('always holds the entry open, after the twelve when it is past them', async () => {
     const path = await shelf()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const book = declarations.find((each) => each.name === 'book')
     if (book === undefined) throw new Error('no book format')

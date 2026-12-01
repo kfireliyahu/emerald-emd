@@ -5,12 +5,12 @@
  * `record_format_rows` adds (parity, D-227).
  */
 
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { setListSetting, viewSettings } from '@/data/repositories/formatViewRepository.ts'
@@ -23,6 +23,7 @@ import { showFormatTool } from '@/plugin/tools/sheet.ts'
 import { storeDocumentAsTool } from '@/plugin/tools/storeAs.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
 import { arrangeViewsTool } from '@/plugin/tools/views.ts'
+import { reopen, saveDocument } from '@/testing/documents'
 import { tempDir } from '@/testing/tempDir'
 
 import { filterImplies, groupKeyOf, listOrder, listPicture, quickAdd } from './listView.ts'
@@ -199,8 +200,7 @@ describe('a list’s groups and dues (M53 U4)', () => {
 async function tasks(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-list-'), 'tasks.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const project = { format: 'project', title: 'Project', columns: [{ name: 'name', type: 'text', required: true }], nothing_must_hold: true }
   const task = { format: 'task', title: 'Task', columns: TASK, nothing_must_hold: true }
   expect(await declareFormatTool.run({ path, formats: [project, task], commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
@@ -219,7 +219,7 @@ async function tasks(): Promise<string> {
 }
 
 async function read(path: string) {
-  return openDatabase(new Uint8Array(await readFile(path)))
+  return reopen(path)
 }
 
 describe('the task list, in the app and in a conversation (M53 U4, D-519)', () => {
