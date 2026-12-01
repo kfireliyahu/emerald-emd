@@ -18599,9 +18599,12 @@ paths: ".claude/skills/milestone-pass/\nhosts/claude/skills/\n.claude/skills/run
 milestone: M67
 scope: engine
 title: FormatRows' component body split into hooks and panels
-state: planned
+state: in_progress
 brief: M67 U9 moved FormatRows.tsx's module helpers out (2,422 -> 2,088 lines) and left the component body, 1,877 lines of state, handlers and one 500-line return, whole: splitting it threads its state through props, a rewrite rather than a move. Extract the header and its view tabs, the foot's refusals and the side panels (shape, making, rule plan) as components, and the data/editing memos as hooks, with the screen probe (unit table, entry, entry/new; light, dark, Hebrew) identical before and after. DUP-29's remainder.
 files: "src/ui/screens/FormatRows.tsx\nsrc/ui/formats/sheetData.ts\nsrc/ui/formats/foot.ts"
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 
 ### M67 U19
 milestone: M67
