@@ -32,6 +32,7 @@ import { query } from '../db/database.ts'
 import { filterQuery, type FilterRefusal, type RowFilter } from './formatFilterRepository.ts'
 import { countRows, holdsPassages, valueCounts } from './formatRowRepository.ts'
 import { documentWeekStart } from './unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** A value longer than a line is a passage, not a thing to filter by: such a column is searched instead. */
 const VALUE_LONGEST = 80
@@ -88,7 +89,7 @@ export function columnValues(
   /** The asking runtime's day — a window around today another column holds is around it (D-472). */
   today?: string,
 ): Result<ColumnValues, FilterRefusal> {
-  const column = declaration.columns.find((each) => each.name === name)
+  const column = Format.of(declaration).column(name)
   if (column === undefined) return err({ kind: 'NO_COLUMN', name })
   const read = filterQuery(db, declaration, otherHolds(filter, name), declarations, today)
   if (!read.ok) return read

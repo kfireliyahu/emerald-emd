@@ -26,6 +26,7 @@ import {
 } from '@/domain/format/rollup.ts'
 import { query } from '../db/database.ts'
 import { documentWeekStart } from './unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 interface RollupResult {
   readonly rollup: RollupDeclaration
@@ -64,13 +65,13 @@ export function runRollup(
     silent_row: textOrNull(row['silent_row']),
   }))
 
-  const figure = declaration.columns.find((column) => column.name === rollup.of)
+  const figure = Format.of(declaration).column(rollup.of)
   const groups = assembleRollup(rollup, declaration.name, queried, {
     money: figure?.type === 'money',
     scale: figure?.type === 'decimal' ? figure.scale : undefined,
   })
 
-  const link = declaration.columns.find((column) => column.name === rollup.by)
+  const link = Format.of(declaration).column(rollup.by)
   const target =
     link?.target === declaration.name ? declaration : formats.find((each) => each.name === link?.target)
   return { rollup, groups, labels: labelsOf(db, target, groups), target }

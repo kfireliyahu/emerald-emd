@@ -47,6 +47,7 @@ import type { StoredValue } from '@/domain/format/row.ts'
 import { createDatabase, SCHEMA_VERSION } from '../../db/database.ts'
 import { applyDocument } from '../../repositories/formatDocumentRepository.ts'
 import { exportEncoded } from '../../storage/encoding.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** How many of each kind of thing one run moved. */
 export interface HistoryMoved {
@@ -306,7 +307,7 @@ export async function archiveHistory(
 function keepResolving(format: ParsedFormat, row: ParsedRow, rows: Readonly<Record<string, readonly ParsedRow[]>>): ParsedRow {
   const links: Record<string, string | readonly string[]> = {}
   for (const [column, value] of Object.entries(row.links)) {
-    const target = format.declaration.columns.find((each) => each.name === column)?.target
+    const target = Format.of(format.declaration).column(column)?.target
     if (target === undefined) continue
     const held = new Set((rows[target] ?? []).map((each) => labelOf(target, each)))
     if (typeof value === 'string') {

@@ -44,6 +44,7 @@ import { declared } from '../packs/ledger/tables.ts'
 import type { CategoryKind } from './categoryRepository.ts'
 import { listFormats } from './formatRepository.ts'
 import { spentOn } from './monthBasis.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **A category on the Money moved tab is moved, not spent** (M28 F4, D-316).
@@ -186,7 +187,7 @@ export function spendingRuleSql(db: Database, alias = ''): string {
   const targets = new Set(
     spending.where.flatMap((filter) => {
       const [link, hop] = filter.column.split('.')
-      const column = transaction.columns.find((each) => each.name === link)
+      const column = Format.of(transaction).column(link)
       return hop === undefined || column?.target === undefined ? [] : [column.target]
     }),
   )

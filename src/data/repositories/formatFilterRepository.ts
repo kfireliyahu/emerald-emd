@@ -33,6 +33,7 @@ import { figureRangeSaid, parseFigureRange, type FigureRangeWords } from '@/doma
 import { indexOf, linksByName } from './formatJoinRepository.ts'
 import { documentWeekStart } from './unitRepository.ts'
 import type { FigureRange, HeldTo, RowQuery } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * What was asked, as a caller has it: column name to what it is held to, and a
@@ -105,7 +106,7 @@ export function matchCells(
   // Each column's values coerced, and whether it is turned round.
   const held = new Map<string, { values: StoredValue[]; readonly not: boolean; readonly one: boolean }>()
   for (const [name, value] of Object.entries(match)) {
-    const column = declaration.columns.find((one) => one.name === name) ?? computedDate(declaration, name, declarations)
+    const column = Format.of(declaration).column(name) ?? computedDate(declaration, name, declarations)
     if (column === undefined) return err({ kind: 'NO_COLUMN', name })
     if ('refused' in column) return err({ kind: 'REFUSED', column: name, reason: column.refused })
     const holding = heldAs(value)
@@ -283,7 +284,7 @@ function dateColumn(
   declarations: readonly FormatDeclaration[],
   today: string | undefined,
 ): { readonly date: true } | { readonly refused: string } | undefined {
-  const typed = declaration.columns.find((one) => one.name === name)
+  const typed = Format.of(declaration).column(name)
   const found = typed ?? computedDate(declaration, name, declarations, today)
   if (found === undefined) return undefined
   if ('refused' in found) return { refused: `${name} is a computed figure, and a window of days is a date's.` }

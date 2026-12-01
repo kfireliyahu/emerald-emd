@@ -80,6 +80,7 @@ import {
   forgetSavedViews,
   forgetViewSettings,
 } from './formatViewRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** Every declaration in the document, in the order they were created. */
 export function listFormats(db: Database): readonly FormatDeclaration[] {
@@ -367,7 +368,7 @@ function followRollups(
 function followRenames(db: Database, before: FormatDeclaration, plan: ReconcilePlan): void {
   for (const step of plan.steps) {
     if (step.kind !== 'RENAME_COLUMN') continue
-    const was = before.columns.find((column) => column.name === step.from)
+    const was = Format.of(before).column(step.from)
     if (was === undefined) continue
     db.run(
       'UPDATE OR REPLACE format_column_view SET column_name = ? WHERE format_name = ? AND column_name = ?',

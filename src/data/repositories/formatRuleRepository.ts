@@ -49,6 +49,7 @@ import {
 import { inTransaction } from '../db/database.ts'
 import { listFormats } from './formatRepository.ts'
 import { listRows, updateRow } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** Every rule set that sets this format's rows, ready to decide. */
 export function rulesSetting(
@@ -219,7 +220,7 @@ export function planFoundLink(
   column: string,
   formats: readonly FormatDeclaration[] = listFormats(db),
 ): FindPlan | string {
-  const declared = declaration.columns.find((each) => each.name === column)
+  const declared = Format.of(declaration).column(column)
   if (declared === undefined) {
     return `${declaration.name} has no column called ${column}.`
   }

@@ -34,6 +34,7 @@ import { inTransaction } from '../db/database.ts'
 import { insertRows, isQueryOnly, repeatedValues, tableRefusals } from './formatRowRepository.ts'
 import { findersFor, rulesSetting, withRules } from './formatRuleRepository.ts'
 import { listUnits } from './unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 type Cells = Readonly<Record<string, StoredValue>>
 
@@ -231,7 +232,7 @@ export function stageFamily(
   const elsewhere = new Map([[declaration.name, new Set(idAt.values())]])
   const stageAll = (): readonly StagedChildren[] =>
     children.map((child) => {
-      const many = child.declaration.columns.find((column) => column.name === child.link)?.type === 'links'
+      const many = Format.of(child.declaration).column(child.link)?.type === 'links'
       const rows = child.rows.map(({ parent: at, row }) => {
         const id = idAt.get(at) ?? null
         return { ...row, [child.link]: many && id !== null ? [id] : id }

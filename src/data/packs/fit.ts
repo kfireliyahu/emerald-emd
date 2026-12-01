@@ -14,6 +14,7 @@
  */
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
+import { Format } from '@/domain/format/format.ts'
 
 interface Fit {
   /** The optional columns the pack declares and the document's format lacks: what keeping the pack adds. */
@@ -27,7 +28,7 @@ export function fitOf(held: FormatDeclaration, theirs: FormatDeclaration): Fit {
   const missing: ColumnDeclaration[] = []
   const clashes: string[] = []
   for (const column of theirs.columns) {
-    const ours = held.columns.find((each) => each.name === column.name)
+    const ours = Format.of(held).column(column.name)
     const named = `\`${theirs.name}.${column.name}\``
     if (ours === undefined) {
       if (column.required) clashes.push(`${named} is required by the pack, and this document has no such column.`)

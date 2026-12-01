@@ -81,6 +81,7 @@ import { isPointType, pointOrdinal } from '@/domain/format/span.ts'
 import { query } from '../db/database.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 import { listRows, readRow, storedColumnsFor } from './formatRowRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** Every declaration in the document, by name — what a hop is resolved against. */
 export type FormatIndex = ReadonlyMap<string, FormatDeclaration>
@@ -220,7 +221,7 @@ export function foldAggregate(
   // `every course` gathers every row and names no link (M34 U4, D-397).
   const over = declaration.over.column
   if (over !== undefined) {
-    const link = source.columns.find((each) => each.name === over)
+    const link = Format.of(source).column(over)
     if (link === undefined || !isLinkType(link.type)) {
       return {
         kind: 'UNCHECKED',
@@ -821,7 +822,7 @@ export function linksByColumns(
     const one = (by: Record<string, unknown>): Result<string, string> => {
       const match = new Map<string, StoredValue>()
       for (const [name, wanted] of Object.entries(by)) {
-        const named = target.columns.find((each) => each.name === name)
+        const named = Format.of(target).column(name)
         if (named === undefined) {
           return err(`${column.name} names its ${target.name} by ${name}, which ${target.name} has not got.`)
         }

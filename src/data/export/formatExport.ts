@@ -46,6 +46,7 @@ import { indexOf, foldAggregate } from '../repositories/formatJoinRepository.ts'
 import { listFormats } from '../repositories/formatRepository.ts'
 import { linkLabels, listRows, readRow, type RowQuery } from '../repositories/formatRowRepository.ts'
 import { listUnits } from '../repositories/unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** A format found by name, or the sentence that says why it was not. */
 type Resolved = FormatNamed
@@ -79,7 +80,7 @@ export function chosenColumns(
 
   return raw.map((name) => {
     if (typeof name !== 'string') throw new ToolInputError('`columns` must be an array of names.')
-    const column = declaration.columns.find((one) => one.name === name)
+    const column = Format.of(declaration).column(name)
     if (column === undefined) {
       throw new ToolInputError(
         `${declaration.name} has no column ${name}. It has ` +
@@ -137,7 +138,7 @@ function linkedValues(
     const values = new Map<string, JsonValue>()
     const asked = chosen[column.name]
     const target = formats.find((each) => each.name === column.target)
-    const shown = asked === undefined || target === undefined ? undefined : target.columns.find((each) => each.name === asked)
+    const shown = asked === undefined || target === undefined ? undefined : Format.of(target).column(asked)
     for (const id of ids) {
       if (shown === undefined || target === undefined) {
         const label = labels.get(id)
@@ -155,7 +156,7 @@ function linkedValues(
 /** `--link`'s pairs held to the declaration: a link column, and a column of what it links to. */
 function checkedLinks(declaration: FormatDeclaration, formats: readonly FormatDeclaration[], chosen: Readonly<Record<string, string>>): void {
   for (const [name, wanted] of Object.entries(chosen)) {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     if (column === undefined || (column.type !== 'link' && column.type !== 'links')) {
       const links = declaration.columns.filter((each) => each.type === 'link' || each.type === 'links').map((each) => each.name)
       throw new ToolInputError(
@@ -164,7 +165,7 @@ function checkedLinks(declaration: FormatDeclaration, formats: readonly FormatDe
       )
     }
     const target = formats.find((each) => each.name === column.target)
-    const shown = target?.columns.find((each) => each.name === wanted)
+    const shown = Format.of(target)?.column(wanted)
     if (target === undefined) throw new ToolInputError(`${name} links to ${column.target ?? 'a format'}, which this document no longer declares.`)
     if (shown === undefined) {
       throw new ToolInputError(`\`link\` asks ${name} as ${wanted}, which ${target.name} has not got. It has ${target.columns.map((each) => each.name).join(', ')}.`)
@@ -247,7 +248,7 @@ function linkBack(child: FormatDeclaration, parent: FormatDeclaration, formats: 
   const backs = linksBack(formats, child.name, parent.name)
   if (named !== undefined) {
     if (backs.includes(named)) return named
-    const column = child.columns.find((each) => each.name === named)
+    const column = Format.of(child).column(named)
     throw new ToolInputError(
       `\`nest\` names ${child.name}.${named}, ${column === undefined ? `and ${child.name} has no column ${named}` : `which is not a link to ${parent.name}`}. ` +
         (backs.length === 0

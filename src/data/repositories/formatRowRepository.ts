@@ -58,6 +58,7 @@ import { newId } from '@/core/id.ts'
 import { MINOR_DIGITS_BY_CURRENCY } from '@/core/money.ts'
 import { inTransaction, query } from '../db/database.ts'
 import { errorText } from '@/core/errorText.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * What to show of a declared table.
@@ -1276,7 +1277,7 @@ function computedSql(declaration: FormatDeclaration, name: string, query_: RowQu
 }
 
 function columnOf(declaration: FormatDeclaration, name: string): ColumnDeclaration | undefined {
-  return declaration.columns.find((column) => column.name === name)
+  return Format.of(declaration).column(name)
 }
 
 /** `%`, `_` and the escape itself, so a search for "50%" finds one. */

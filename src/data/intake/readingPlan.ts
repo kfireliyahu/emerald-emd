@@ -78,6 +78,7 @@ import {
   type Tally,
 } from '@/domain/format/row.ts'
 import type { UnitTable } from '@/domain/format/unit.ts'
+import { Format } from '@/domain/format/format.ts'
 
 interface HeaderPlan {
   readonly declaration: FormatDeclaration
@@ -375,7 +376,7 @@ function withParentLinks(
 ): ReadResult {
   const keyed = reading.columns.flatMap((each) => {
     const source = table.keyedBy?.[each.index]
-    const column = declaration.columns.find((one) => one.name === each.key)
+    const column = Format.of(declaration).column(each.key)
     const target = column?.type === 'link' && column.target !== undefined ? formats.get(column.target) : undefined
     return source === undefined || target === undefined ? [] : [{ key: each.key, source, target }]
   })

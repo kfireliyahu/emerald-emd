@@ -70,6 +70,7 @@ import {
   restoreDocumentCurrency,
   restoreDocumentWeekStart,
 } from './unitRepository.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * This document's declared half as text.
@@ -274,7 +275,7 @@ function resolveLinks(
   const cells: Record<string, StoredValue> = {}
 
   for (const [column, written] of Object.entries(row.links)) {
-    const target = declaration.columns.find((each) => each.name === column)?.target ?? ''
+    const target = Format.of(declaration).column(column)?.target ?? ''
     // A `links` column is several names, each resolved the same way (M27 U2, D-300).
     const ids = (typeof written === 'string' ? [written] : written).map((label) => {
       const id = named.get(target)?.get(label)

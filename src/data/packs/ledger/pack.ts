@@ -61,6 +61,7 @@ import type { Language } from '@/i18n/language.ts'
 import SEEDED_IDS from './seededIds.json'
 import SEEDED_HEBREW from './seededIds.he.json'
 import VIEWS from './views.md?raw'
+import { Format } from '@/domain/format/format.ts'
 
 const SOURCES = import.meta.glob<string>('./formats/*.format.md', {
   query: '?raw',
@@ -439,7 +440,7 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       // account's own cash is in no place.
       const loosened = new Map(
         held.columns.flatMap((each) => {
-          const theirs = declaration.columns.find((one) => one.name === each.name)
+          const theirs = Format.of(declaration).column(each.name)
           return theirs !== undefined && each.required && !theirs.required ? [[each.name, { ...each, required: false }] as const] : []
         }),
       )
@@ -451,8 +452,8 @@ export function installLedgerPack(db: Database, now: number, language: Language 
       const retiredHere = new Set(rebuilt.filter((each) => each.change === 'RETIRED').map((each) => each.column))
       const relisted = new Map(
         rebuilt.flatMap((each) => {
-          const was = held.columns.find((one) => one.name === each.column)
-          const theirs = declaration.columns.find((one) => one.name === each.column)
+          const was = Format.of(held).column(each.column)
+          const theirs = Format.of(declaration).column(each.column)
           return each.change === 'RELISTED' && was !== undefined && theirs !== undefined && was.values.join() !== theirs.values.join()
             ? [[each.column, { ...was, values: theirs.values }] as const]
             : []
@@ -695,7 +696,7 @@ function seedsIn(format: ParsedFormat, language: Language): ParsedFormat {
       ),
       links: Object.fromEntries(
         Object.entries(row.links).map(([column, value]) => {
-          const target = format.declaration.columns.find((one) => one.name === column)?.target
+          const target = Format.of(format.declaration).column(column)?.target
           if (target !== name) return [column, value]
           return [column, typeof value === 'string' ? translate(value) : value.map(translate)]
         }),

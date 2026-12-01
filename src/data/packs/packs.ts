@@ -57,6 +57,7 @@ import {
   type PackPast,
   type SettingChange,
 } from './past.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** A view kind that is a place of its own — what a pack's rail section links to. */
 export type PlaceKind = 'roadmap' | 'board' | 'ready'
@@ -296,7 +297,7 @@ export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, 
     // Each column's note the same way (M52 F4), by the name the pack uses; a
     // column keeping it grows arrives with this build's note already.
     for (const column of declaration.columns) {
-      const note = following.columns.find((each) => each.name === column.name)?.note
+      const note = Format.of(following).column(column.name)?.note
       if (note === undefined || note === column.note) continue
       const place = `${declaration.name}.${column.name}`
       ;(columnNoteWasThePacks(past, declaration.name, column.name, note) ? columnNotes : columnNotesKept).push(place)
@@ -453,7 +454,7 @@ export function keepPack(
     if (held === undefined || declaration === undefined) continue
     const notes = plan.value.notes.includes(name) ? declaration.notes : held.notes
     const columns = held.columns.map((column) => {
-      const note = declaration.columns.find((each) => each.name === column.name)?.note
+      const note = Format.of(declaration).column(column.name)?.note
       return note !== undefined && columnNotes.has(`${name}.${column.name}`) ? { ...column, note } : column
     })
     const adopted = adoptFormat(db, { ...held, notes, columns }, now)
