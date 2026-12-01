@@ -1,16 +1,8 @@
 /**
- * The third storage adapter: a real file, on a real filesystem, in the shell.
- *
- * Same seam as the other two (D-021), so nothing above it changes — the store
- * calls `open`, `save`, `readMark`, `reread` and does not learn that the file
- * is a path rather than a handle. What this one adds is the thing neither
- * browser adapter can do: `watch`, which turns D-092's mtime comparison from a
- * question asked when the window regains focus into an answer that arrives
- * while the user is still looking at the screen.
- *
- * Everything below the bridge runs in the main process (`electron/documents.ts`).
- * This file holds the one piece of state a document-based app needs — which
- * file we are working on — and keeps the shell's watch pointed at it.
+ * The shell's storage adapter: a real file on a real filesystem, behind the same seam (D-021) —
+ * `open`, `save`, `readMark`, `reread` — plus `watch`, so an outside change arrives while the
+ * person looks rather than on focus (D-092). The rest runs in the main process
+ * (`electron/documents.ts`); this holds which file is open.
  */
 
 import {

@@ -27,8 +27,8 @@ const NOW = 1_755_000_000_000
 const ils = (minor: number) => money(minor, 'ILS')
 
 /**
- * M30 U4 (D-357): a goal is fed by one source — a Money moved category or the
- * rows that name its default holding — never both, so nothing counts twice.
+ * A goal is fed by one source (D-357) — a Money moved category or the rows naming its default
+ * holding — never both, so nothing counts twice.
  */
 async function setUp() {
   const db = await createLedgerDatabase()

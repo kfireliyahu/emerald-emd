@@ -1,38 +1,14 @@
 /**
- * **History moves to a committed archive document that `start_here` never reads** (D-664).
+ * History moves to a committed archive document `start_here` never reads (D-664),
+ * `docs/memory-archive.emd`, declaring the same formats — asked by the same ref on its path.
  *
- * `docs/memory.emd` had grown to 3 MB, and more than a third of it was the
- * record of finished work that no session starts from: the brief and report of
- * every unit under a closed milestone, the body of every inbox row already
- * applied, the settled review entries of closed milestones and the done
- * findings of a closed clean-up pass. This moves that text into a second
- * document beside it, `docs/memory-archive.emd`, stored as text and committed,
- * which declares the same formats — so a session asks it the same question by
- * the same ref (`format_rows unit match:{ref:"M54 U3"}` on the archive's path).
+ * - A built or dropped unit under a closed milestone keeps its row and loses `brief` and
+ *   `report`, which the archive holds; a still-planned one keeps its brief.
+ * - Settled review entries and done findings of a closed milestone move whole.
+ * - An applied inbox row loses its `body`. Decisions, rules, terms, open questions never move.
  *
- * What moves, and what stays so that no link in the live document breaks:
- *
- * - **A built or dropped unit under a closed milestone keeps its row** — ref, state, landed,
- *   decision, commit, files, paths, everything a link or a check reads — and
- *   loses its `brief` and `report`. The archive holds a row for it with the
- *   same ref, its milestone, scope, title, state, landed and commit, and the
- *   two texts. A unit still planned under a closed milestone (refiled, not
- *   yet taken) keeps its brief: somebody may build from it.
- * - **A settled review entry (accepted, fault or dropped) on a closed milestone
- *   and a done finding of one move whole**: nothing links to either.
- * - **An applied inbox row keeps its row and loses its `body`**; the archive's
- *   row has its subject, sender, date, refs, state, what it became, and the body.
- * - **Decision, rule, term and open question rows never move** (MEM-5).
- *
- * The archive holds every milestone row its units point at, and every link it
- * keeps resolves inside it; a link to something it does not hold is left out,
- * since the live row still has it. Run again it moves nothing twice: what was
- * moved is no longer in the live document, and an archive row is refreshed
- * from the live one without losing the text it already holds.
- *
- * It works on the parsed text and writes both documents through the engine —
- * `applyDocument` into a fresh document, then `exportEncoded` — so what it
- * writes is exactly what the next save would write, and opens.
+ * Re-running moves nothing twice. Both documents are written through `applyDocument` and
+ * `exportEncoded`, so the result is what a save would write.
  */
 import { err, ok, type Result } from '@/core/result.ts'
 import {

@@ -158,7 +158,7 @@ describe('what is ready (M27 U5)', () => {
     const ready = readyData(db, STEP, [STEP, NOTE])
     if (ready === undefined) throw new Error('no ready view')
     const ref = (line: { row: { cells: Readonly<Record<string, unknown>> } }) => line.row.cells['ref']
-    // Name order the way a person counts: U4 before U10.
+    // Name order the way a person counts: `U4` before `U10`.
     expect(ready.ready.map(ref)).toEqual(['U4', 'U5', 'U10'])
     expect(ready.held.map((each) => [ref(each.line), each.by.map(ref)])).toEqual([
       // In progress holds a row up: only what the view says is done is done.

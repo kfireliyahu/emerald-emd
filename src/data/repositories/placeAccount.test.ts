@@ -20,10 +20,7 @@ import { documentMoneyMap, savingsSummary } from './savingsRepository.ts'
 
 const NOW = 1_755_000_000_000
 
-/**
- * M30 U1 (D-354): a place names an account, the account has its own cash
- * holding, and an account can be one that holds things.
- */
+/** A place names an account, the account has its own cash holding, and an account can hold things (D-354). */
 describe('a place names an account', () => {
   async function setUp() {
     const db = await createLedgerDatabase()

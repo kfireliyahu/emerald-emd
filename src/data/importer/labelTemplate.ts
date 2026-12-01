@@ -1,26 +1,10 @@
 /**
- * Recognising a **label-value** document as one the user has already mapped, and
- * mapping it by its own words rather than by where they happen to fall.
+ * Recognising a label-value document (payslip, fund report) as one already mapped, by its own
+ * words. Its schema is the words that do not change between months — labels, employer, page
+ * furniture — normalized and sorted into a signature, as `signature.ts` does for a header row.
  *
- * `signature.ts` does this for the tabular half — statements, where the schema is
- * the header row. This is the other half of F17: payslips and fund reports, which
- * have no header row and no grid. Their schema is **the words that do not change
- * between months** — the field labels, the employer or provider name, the page
- * furniture — and the numbers are the data. Normalize those, sort them, and that
- * is a signature in exactly the sense `signature.ts` already means it.
- *
- * Two things follow from anchoring to labels rather than to coordinates, and both
- * are the point:
- *
- * 1. **A template survives the document moving.** A logo that grew a line, a page
- *    that reflowed, a footer that gained a disclaimer — every one of those changes
- *    every line number on the page and none of them changes a label.
- * 2. **A format change is detected rather than predicted.** The signature misses,
- *    or the arithmetic afterwards fails; both mean the same thing and both route
- *    to re-derivation. Nobody has to know in advance that the user changed jobs.
- *
- * Pure TypeScript over strings. No database: the caller supplies the candidates,
- * which is the rule `matchSavedMapping` already follows.
+ * Anchored to labels, a template survives the page reflowing, and a format change shows as a
+ * missed signature or failed arithmetic, both routed to re-derivation. Pure, over strings.
  */
 
 import { cleanText, containsLetter } from '@/core/text.ts'
@@ -42,50 +26,29 @@ import {
   type PayslipTemplate,
 } from '@/domain/model/templates.ts'
 
-/**
- * Versioned for `signature.ts`'s reason: a signature written by an older
- * normalization has to be recognised as unreadable rather than silently
- * mis-matched. `lv` for label-value, so the two never collide.
- */
+/** Versioned, so an older normalization reads as unreadable, not mis-matched. `lv` keeps it apart from tabular ones. */
 const SIGNATURE_VERSION = 'lv1'
 
 /** ASCII unit separator, which normalization cannot leave inside a label. */
 const SEPARATOR = '\u001f'
 
 /**
- * Below this share of labels in common, two documents are different formats.
- *
- * Higher than the tabular threshold, and it can afford to be: a slip carries
- * thirty-odd labels where a statement carries a dozen columns, so the noise a
- * single changed line contributes is smaller. What has to survive is the handful
- * of lines that legitimately differ month to month — the month's name in a title,
- * a seniority count that reads in words — and on the fixture that is one label in
- * thirty.
+ * Below this share of labels in common, two documents are different formats. Higher than the
+ * tabular threshold: a slip has thirty-odd labels, and on the fixture one in thirty differs
+ * month to month.
  */
 const CLOSE_ENOUGH = 0.8
 
-/**
- * And below this many labels in common, the share means nothing. Two unrelated
- * documents that both say "date" and "total" agree on 2 of 2.
- */
+/** Below this many labels in common the share means nothing: "date" and "total" agree on 2 of 2. */
 const MIN_COMMON_LABELS = 6
 
 /** A label shorter than this is a stray letter, not a word the format uses. */
 const MIN_LABEL_LENGTH = 2
 
 /**
- * The label a line carries: its words, with everything that varies removed.
- *
- * **Every token holding a digit goes**, which is the whole rule and the reason it
- * is this crude. An amount, a date, an ID number, a percentage and a seniority
- * count are all data, they are all what changes between two documents of one
- * format, and they all contain a digit. What is left is the words — and Hebrew
- * financial vocabulary keeps its punctuation through this untouched, because
- * `סה"כ` and `ח.פ.` have no digits in them. The label is read off the document
- * here, which is what stops a grammar mangling it (D-137); nothing upstream is
- * ever asked to copy one.
- *
- * Rules and ruled lines (`────`, `—`) carry no letter and contribute nothing.
+ * The label a line carries: every token holding a digit goes — amounts, dates, ids,
+ * percentages all have one. Hebrew punctuation survives (`סה"כ`, `ח.פ.`). Read off the
+ * document, so no grammar mangles it (D-137). Ruled lines carry no letter and give nothing.
  */
 export function labelOf(line: string): string {
   const words = cleanText(line)
@@ -141,12 +104,8 @@ type LabelMatch =
   | { readonly kind: 'none' }
 
 /**
- * What changed between a stored signature and the document in front of us.
- *
- * A set comparison, where the tabular side needs a sequence alignment: a header
- * has an order that a role points into by index, and a page's labels do not —
- * an anchor names a label, so a label that moved has not moved anything. Which
- * makes the intersection over the union the honest measure of "the same format".
+ * What changed between a stored signature and this document — a set comparison, since an
+ * anchor names a label and labels have no order. Intersection over union.
  */
 function diffLabels(
   saved: readonly string[],
@@ -188,14 +147,9 @@ interface TemplateMatch<T extends TemplateCandidate> {
 }
 
 /**
- * The stored template that best fits this document, if any.
- *
- * An exact match wins outright; otherwise the closest one does. There is no
- * re-pointing step here of the kind `fitMapping` performs, and that is the
- * dividend of anchoring: a stored template already describes where its fields are
- * in terms this document can answer, so a close match needs nothing done to it
- * before it is executed. Whether it *should* be executed is settled afterwards,
- * by the arithmetic.
+ * The stored template that best fits this document: exact wins, else the closest. No
+ * re-pointing as in `fitMapping` — anchors already find their fields; the arithmetic settles
+ * whether to trust it.
  */
 export function matchLabelTemplate<T extends TemplateCandidate>(
   text: string,
@@ -220,20 +174,9 @@ function rank(comparison: Exclude<LabelMatch, { kind: 'none' }>): number {
 }
 
 /**
- * The candidates close enough to each other that one document could match
- * either, as pairs — so a list can say so on both rows.
- *
- * This answers something reported from real use (08 C14): four months read in a
- * row produced two templates for one employer, and slips then seemed to be read
- * by “a random one of the same keywords”. It is not random and neither template
- * is wrong — a natively read slip and an OCR-read one carry *slightly different
- * labels* (D-146, D-147), so they sign differently even though a person calls
- * them one format, and the matcher then chooses between them by which was used
- * last. What was missing was anywhere to see that there were two.
- *
- * The same relation `matchLabelTemplate` uses, applied between stored templates
- * instead of between a template and a document: if a document could be exact for
- * one and close to the other, these two are competing for the same slips.
+ * Candidates close enough that one document could match either, as pairs, so a list can say so.
+ * A natively read slip and an OCR-read one carry slightly different labels (D-146, D-147) and
+ * sign differently though a person calls them one format.
  */
 export function pairsThatReadAlike<T extends TemplateCandidate>(
   candidates: readonly T[],
@@ -256,18 +199,9 @@ export function pairsThatReadAlike<T extends TemplateCandidate>(
 // --- Line numbers in, anchors out -------------------------------------------
 
 /**
- * Anchor a set of field-and-line pairs to the words on those lines.
- *
- * This is the step that turns a model's answer — which is about *one document* —
- * into a template, which is about a *format*. It runs once, before anything is
- * stored, and the line numbers do not survive it except as the hint on each
- * anchor.
- *
- * A field whose line carries no label is not anchored: a figure alone on a line
- * has nothing to find it by next month, and an anchor on the empty string would
- * match the first blank line in the document. Saying so is the whole of the
- * handling — the confirm surface is where a person supplies what a deriver
- * could not.
+ * Anchor field-and-line pairs to the words on those lines — a model's answer about one
+ * document made a template about a format; line numbers survive only as hints. A line with no
+ * label is not anchored: an empty anchor would match the first blank line.
  */
 export function anchorFields(
   entries: readonly FieldLine[],
@@ -306,13 +240,7 @@ export function anchorFields(
   return { anchors, unanchored }
 }
 
-/**
- * A model's payslip answer, anchored. The artifact that gets stored.
- *
- * The column flags travel with their row, because they were read off the same
- * line: a row that prints three figures has a basis, and that is a fact about
- * the format rather than about the month.
- */
+/** A model's payslip answer, anchored — what gets stored. Column flags travel with their row: a format fact. */
 export function anchorPayslip(
   template: PayslipLines,
   text: string,
@@ -344,15 +272,9 @@ export function anchorPayslip(
 }
 
 /**
- * A model's fund-report answer, anchored. The artifact that gets stored.
- *
- * The single figures are the payslip's code exactly — labels rather than line
- * numbers, an occurrence ordinal so a figure printed twice is two anchors. What
- * differs is the repeating part, and it differs because the two documents repeat
- * differently: a slip's deduction rows have stable names and a stable count, so
- * each is anchored to its own label, and a report's deposit rows have no labels
- * and a count that changes every quarter, so the table is anchored once at its
- * heading and its rows are found by shape (`anchorDepositTable`, D-153).
+ * A model's fund-report answer, anchored. Single figures as the payslip's, with an occurrence
+ * ordinal for one printed twice. Deposit rows have no labels and a varying count, so the table
+ * is anchored once at its heading and rows found by shape (`anchorDepositTable`, D-153).
  */
 export function anchorFundReport(
   template: FundReportLines,
@@ -374,13 +296,8 @@ export function anchorFundReport(
 }
 
 /**
- * The deposit table's heading, anchored, with the column order it was given.
- *
- * Separate from `anchorFields` for the reason `DepositTableAnchor` exists: a
- * heading is words and no figure, and the columns are not a field at all. Both
- * halves have to be present — a heading with no column order describes a table
- * nothing can read, and an order with no heading names no table — so a template
- * with one of them gets neither, and says which half was missing.
+ * The deposit table's heading with its column order — both or neither: a heading with no order
+ * reads nothing, an order with no heading names no table. Says which half was missing.
  */
 function anchorDepositTable(
   template: FundReportLines,
@@ -422,19 +339,10 @@ function deductionIndexOf(field: string): number | undefined {
 // --- Anchors in, this document's lines out ----------------------------------
 
 /**
- * Find each anchored field in a document, and say what could not be found.
- *
- * The reverse of `anchorFields`, and the path a *stored* template takes every
- * time — which is to say the path that runs with no model anywhere near it. The
- * lines it works out are then handed to the same guards a model's answer goes
- * through (`resolveFieldLines`), because a label that resolves to a heading is
- * the same error whichever route proposed it.
- *
- * A label the document repeats resolves by ordinal. Where the ordinal is gone —
- * the document dropped a row above this one — but the label is now unique, the
- * one line carrying it is taken: that is a document with *fewer* of something,
- * which is the ordinary shape of a month with no loan deduction, and refusing it
- * would re-derive a template that is working.
+ * Find each anchored field in a document — a stored template's path, with no model — then the
+ * same guards as a model's answer (`resolveFieldLines`). A repeated label resolves by ordinal;
+ * if the ordinal is gone but the label is now unique, that line is taken: a month with no loan
+ * deduction has fewer rows.
  */
 export function resolveAnchors(
   anchors: readonly FieldAnchor[],
@@ -478,14 +386,8 @@ function labelIndex(text: string): ReadonlyMap<string, number[]> {
 }
 
 /**
- * One anchor's line, found by its label alone — **without the digit guard**.
- *
- * `resolveAnchors` hands what it finds to `resolveFieldLines`, which rejects a
- * line carrying no digit because a model's cheapest error is to point a figure
- * field at a table's headings. The deposit table's anchor *is* those headings
- * (D-153), so it takes the same label lookup and stops before the guard. It is
- * the only caller that may, and the guard stays exactly as strong for
- * everything that does point at a figure.
+ * One anchor's line by label alone, without `resolveFieldLines`' no-digit guard — for the
+ * deposit table, whose anchor is its headings (D-153). The only caller that may skip it.
  */
 export function resolveAnchorLine(anchor: FieldAnchor, text: string): number | undefined {
   const matches = labelIndex(text).get(anchor.label) ?? []

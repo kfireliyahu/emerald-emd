@@ -65,13 +65,10 @@ export interface StorageAdapter {
    */
   watch?(onChange: () => void): () => void
   /**
-   * Keep a copy of the document as it was, in its folder of earlier copies
-   * (D-470) — M25 U2's conversion, and a named copy since D-399. Returns
-   * where it went, or `undefined` when one by that name is already there (the
-   * first copy is the one worth keeping) or the adapter has nowhere to put it.
-   *
-   * Optional, and only the shell has one: a browser adapter cannot write a
-   * file it was not handed, and a download never overwrites anything.
+   * Keep a copy of the document as it was, in its folder of earlier copies (D-399, D-470).
+   * Returns where it went, or `undefined` when that name exists (the first copy is the one
+   * worth keeping) or there is nowhere to put it. Only the shell has one: a browser cannot write
+   * a file it was not handed.
    */
   backup?(bytes: Uint8Array, label: string): Promise<string | undefined>
 }

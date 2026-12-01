@@ -1,10 +1,7 @@
 /**
- * **A format's column widths, kept in the document** — D-289.
- *
- * Presentation rather than the domain layer, so it is kept beside the
- * declaration and never in it (`domain/format/view/`). Written by the sheet
- * and by `arrange_views` (D-403): the person a conversation works for is
- * looking at the page.
+ * A format's view settings, kept in the document beside the declaration and never in it
+ * (D-289): presentation, not the domain. Written by the screens and by `arrange_views`
+ * (D-403), since the person a conversation works for is looking at the page.
  */
 
 import type { Database } from 'sql.js'
@@ -76,12 +73,8 @@ export function forgetColumnWidths(db: Database, format: string): void {
 }
 
 /**
- * **Where the bubbles sit on the connections canvas** — D-291.
- *
- * The same kind of thing as a width, kept the same way: per document, beside
- * the declarations, and written by the screen alone. A conversation draws no
- * canvas, so no tool writes here — `parity.test.ts` holds that refusal, which
- * D-403 left standing when it gave the other view settings a tool.
+ * Where the bubbles sit on the connections canvas (D-291) — written by the screen alone: a
+ * conversation draws no canvas, and `parity.test.ts` holds that refusal.
  */
 export function graphPlaces(db: Database): readonly GraphPlace[] {
   return query(db, 'SELECT kind, name, x, y FROM format_graph_place ORDER BY kind, name').flatMap(
@@ -97,10 +90,7 @@ export function graphPlaces(db: Database): readonly GraphPlace[] {
   )
 }
 
-/**
- * Put bubbles where a drag left them — several at once, because moving a
- * pack's folded group moves every member that has a place of its own too.
- */
+/** Put bubbles where a drag left them — several, since moving a pack's folded group moves its placed members. */
 export function setGraphPlaces(db: Database, places: readonly GraphPlace[]): void {
   if (places.length === 0) return
   inTransaction(db, () => {
@@ -130,13 +120,8 @@ export function forgetGraphPlace(db: Database, format: string): void {
 }
 
 /**
- * **How each column is shown on the entry** — D-294; Show as since
- * D-402.
- *
- * Kept as a width and a place are: per document, beside the declaration, and
- * written by the entry view and by `arrange_views` (D-403). Column name
- * — a worked-out column's too — to its way; a column never given one has none
- * and draws with its type's default.
+ * How each column is shown on the entry (D-294, D-402): column name — a worked-out one's too —
+ * to its way. A column never given one draws with its type's default.
  */
 export function entryInputs(db: Database, format: string): ReadonlyMap<string, ShowAs> {
   return new Map(
@@ -147,9 +132,8 @@ export function entryInputs(db: Database, format: string): ReadonlyMap<string, S
 }
 
 /**
- * **Where each column comes on the entry page** — D-296. Column name
- * to its place, counting from 1; a page nobody arranged has none, and runs in
- * the declaration's order (`entryOrder`). Written as a way is.
+ * Where each column comes on the entry page (D-296), counting from 1. An unarranged page has
+ * none and runs in declaration order (`entryOrder`).
  */
 export function entryPlaces(db: Database, format: string): ReadonlyMap<string, number> {
   return new Map(
@@ -160,10 +144,8 @@ export function entryPlaces(db: Database, format: string): ReadonlyMap<string, n
 }
 
 /**
- * **Which columns sit in the entry's header line** beyond the ones their type
- * puts there (D-401) — what a page's `line` used to say. Written by a
- * pack's views, a text document's views part and `arrange_views` (D-403); no
- * screen sets it yet.
+ * Which columns sit in the entry's header line beyond those their type puts there (D-401).
+ * Written by a pack's views, a text document and `arrange_views`; no screen sets it.
  */
 export function entryHeaders(db: Database, format: string): ReadonlySet<string> {
   return new Set(
@@ -189,10 +171,8 @@ export function setEntryHeader(db: Database, format: string, column: string, hea
 }
 
 /**
- * **Which columns this entry view keeps off the page** (D-517) —
- * written by the entry's Fields list, a column's ⋯ and `arrange_views`. A
- * hidden column is still in the format, the table and every tool; the title
- * and a required column are drawn whatever this says.
+ * Which columns the entry keeps off the page (D-517). Still in the format, the table and every
+ * tool; the title and required columns are drawn regardless.
  */
 export function entryHidden(db: Database, format: string): ReadonlySet<string> {
   return new Set(
@@ -206,11 +186,7 @@ export function setEntryHidden(db: Database, format: string, column: string, hid
   writeEntry(db, format, column, { ...kept, hidden: hidden ? true : undefined })
 }
 
-/**
- * **Which columns a new entry asks for** beside the required ones — the
- * *New entry* tick in the Fields list (D-517); M53 U3's new entry
- * reads it.
- */
+/** Which columns a new entry asks for beside the required ones — the Fields list's *New entry* tick (D-517). */
 export function entryAsked(db: Database, format: string): ReadonlySet<string> {
   return new Set(
     [...entrySettings(db, format)].flatMap(([column, entry]) => (entry.asked === true ? [column] : [])),
@@ -224,9 +200,8 @@ export function setEntryAsked(db: Database, format: string, column: string, aske
 }
 
 /**
- * Put the entry page's columns in this order — every column, as the page
- * shows them after a drag — or, given nothing, back in the declaration's. A
- * way a column was given stays with it either way.
+ * Put the entry page's columns in this order (every column, after a drag), or back in the
+ * declaration's given nothing. A column's way stays with it.
  */
 export function setEntryOrder(db: Database, format: string, columns: readonly string[] | undefined): void {
   inTransaction(db, () => {
@@ -276,9 +251,8 @@ function writeEntry(db: Database, format: string, column: string, entry: EntrySe
 }
 
 /**
- * **What a format's board keeps** — D-301. Column name to `lanes` or
- * `card`; a board nobody declared keeps nothing and draws by its first enum
- * (`boardOf`). A pack declares one in its `views.md`, beside its formats.
+ * What a format's board keeps (D-301): column name to `lanes` or `card`. An undeclared board
+ * keeps nothing and draws by its first enum (`boardOf`).
  */
 export function boardSettings(db: Database, format: string): ReadonlyMap<string, BoardPart> {
   return new Map(
@@ -295,11 +269,7 @@ export function boardSettings(db: Database, format: string): ReadonlyMap<string,
   )
 }
 
-/**
- * Lay a format's board by this enum column, or — given nothing — by its first
- * enum again. Written by the board and by `arrange_views` (D-403). The columns
- * a card shows are left as they are.
- */
+/** Lay a board by this enum column, or by its first enum again given nothing. Card columns are kept. */
 export function setBoardLanes(db: Database, format: string, column: string | undefined): void {
   inTransaction(db, () => {
     db.run(
@@ -316,9 +286,8 @@ export function setBoardLanes(db: Database, format: string, column: string | und
 }
 
 /**
- * **What one view of one format keeps**, column name to its word — the
- * roadmap's and the page's (D-302), read the same way as a board's.
- * A word the kind does not keep is skipped rather than trusted.
+ * What one view of one format keeps, column name to its word (D-302). A word the kind does
+ * not keep is skipped, not trusted.
  */
 export function viewSettings(db: Database, format: string, view: ViewKind): ReadonlyMap<string, string> {
   return new Map(
@@ -339,12 +308,10 @@ export function viewSettings(db: Database, format: string, view: ViewKind): Read
 export type WordView = 'roadmap' | 'ready' | 'start' | 'agenda'
 
 /**
- * **Set one column's word in a roadmap, a ready list or a start view, or clear
- * it**. What a pack's `views.md` writes, written by `arrange_views`
- * so a document made in a conversation gets the same views a pack declares. A
- * word only one column may hold (`soleWordOf`) is taken off the others first.
- * The word is the caller's to have checked against the column (`isViewSetting`
- * says only that the kind keeps it).
+ * Set or clear one column's word in a roadmap, ready list or start view — what a pack's
+ * `views.md` writes, so a conversation's document gets the same views. A word only one column
+ * may hold (`soleWordOf`) is taken off the others first. The caller has checked the word
+ * against the column; `isViewSetting` only says the kind keeps it.
  */
 export function setViewSetting(
   db: Database,
@@ -374,11 +341,7 @@ export function setViewSetting(
   })
 }
 
-/**
- * Run a format's roadmap in this number column, or — given nothing — in its
- * first number again. Written by the roadmap's *In the order of* and
- * by `arrange_views`, as a board's lanes are. A column's `line` is left alone.
- */
+/** Run a roadmap in this number column, or its first number again given nothing; `line` is kept. */
 export function setRoadmapOrder(db: Database, format: string, column: string | undefined): void {
   if (column !== undefined) {
     setViewSetting(db, format, 'roadmap', column, 'order')
@@ -387,11 +350,7 @@ export function setRoadmapOrder(db: Database, format: string, column: string | u
   db.run("DELETE FROM format_view_column WHERE format_name = ? AND view = 'roadmap' AND setting = 'order'", [format])
 }
 
-/**
- * Put a format on the agenda by this date column, or — given nothing — by its
- * first date again (D-473). Written by the agenda's *by* and by
- * `arrange_views`, as a roadmap's order is. A `done` or a `line` is left alone.
- */
+/** Put a format on the agenda by this date column, or its first date given nothing (D-473); `done` and `line` kept. */
 export function setAgendaDate(db: Database, format: string, column: string | undefined): void {
   if (column !== undefined) {
     setViewSetting(db, format, 'agenda', column, 'date')
@@ -401,12 +360,10 @@ export function setAgendaDate(db: Database, format: string, column: string | und
 }
 
 /**
- * **Set one column's words in a format's list, or clear them** — M53 U4,
- * D-519. The whole setting of the column (`group line`, `line due`, `line done done`), as
- * `readListSetting` reads it; nothing clears it. `group`, `due` and `done` are one
- * column's each, so saying one here takes it off whichever other column
- * held it, and leaves that column's other words. Written by the list's
- * *Group by*, *Due*, its tick (*Tick to mark…*, *No ticks*) and *Line*, and by `arrange_views`.
+ * Set or clear one column's words in a format's list (D-519) — the whole setting (`group line`,
+ * `line due`, `line done done`), as `readListSetting` reads it. `group`, `due` and `done` are
+ * one column's each, so setting one here takes it off any other column, leaving that column's
+ * other words.
  */
 export function setListSetting(db: Database, format: string, column: string, setting: string | undefined): void {
   const next = setting === undefined ? undefined : readListSetting(setting)
@@ -472,10 +429,9 @@ export function restoreViewSettings(db: Database, settings: readonly ViewSetting
 }
 
 /**
- * **Write view settings as a pack declares them, or take them off** (M51 U9,
- * D-491): each one's word, or — given none — its line gone. What keeping a pack
- * again writes where the document still held an earlier build's word; the
- * caller has already left out every place a person chose.
+ * Write view settings as a pack declares them, or remove them (D-491) — what keeping a pack
+ * again writes over an earlier build's word. The caller has already left out every place a
+ * person chose.
  */
 export function writeViewSettings(
   db: Database,
@@ -503,10 +459,8 @@ export function forgetViewSettings(db: Database, format: string): void {
 }
 
 /**
- * **A format's saved views** — D-514, D-520: a filter, order, columns
- * and kind under a name, kept beside the format's other views and written by
- * the FilterBand and the rail, and by `arrange_views`. In name order, which is
- * the order the rail lists them and a text document writes them.
+ * A format's saved views (D-514, D-520): filter, order, columns and kind under a name. In name
+ * order, as the rail lists them and a text document writes them.
  */
 export function savedViews(db: Database, format?: string): readonly SavedView[] {
   const rows =
@@ -525,9 +479,8 @@ export function savedViews(db: Database, format?: string): readonly SavedView[] 
 }
 
 /**
- * **A format's default input view** (D-533, D-536) — the one whose
- * defaults every new row starts from, on screen and in a conversation — or
- * nothing, where a new row starts from the address and a first member alone.
+ * A format's default input view (D-533, D-536), whose defaults every new row starts from — or
+ * nothing, and a new row starts from the address and a first member.
  */
 export function defaultInputView(db: Database, format: string): SavedView | undefined {
   return savedViews(db, format).find((each) => each.isDefault === true)
@@ -539,10 +492,8 @@ export function savedView(db: Database, format: string, name: string): SavedView
 }
 
 /**
- * Save a view, or write over the one of that name. Refused with a thrown
- * sentence when the name or the kind is not one a saved view takes — the
- * screen and the tool both ask `savedNameRefusal` first, so this is the gate
- * behind them.
+ * Save a view, or overwrite the one of that name. Throws a sentence on a name or kind a saved
+ * view does not take — the gate behind `savedNameRefusal`, which screen and tool ask first.
  */
 export function saveView(db: Database, view: SavedView): void {
   const refusal = savedNameRefusal(view.name)
@@ -591,11 +542,7 @@ export function forgetSavedViews(db: Database, format: string): void {
   db.run('DELETE FROM format_saved_view WHERE format_name = ?', [format])
 }
 
-/**
- * **A dashboard's blocks, in order** — D-514, D-521: a format's when
- * `dashboard` names it, the document's own when it is `undefined`. Written by
- * the dashboard's own screen and by `arrange_views view:dashboard`.
- */
+/** A dashboard's blocks in order (D-514, D-521): a format's when `dashboard` names it, the document's when `undefined`. */
 export function dashboardBlocks(db: Database, dashboard: string | undefined): readonly DashboardBlock[] {
   const rows =
     dashboard === undefined
@@ -635,9 +582,8 @@ function blockOf(row: Readonly<Record<string, unknown>>): readonly DashboardBloc
 }
 
 /**
- * A dashboard's blocks, all of them, in this order — what adding one, moving
- * one and removing one each write. A block on a format's dashboard reads that
- * format; two blocks of one name and format are refused by the index.
+ * A dashboard's blocks, all of them, in this order — what adding, moving and removing write.
+ * Two blocks of one name and format are refused by the index.
  */
 export function setDashboardBlocks(db: Database, dashboard: string | undefined, blocks: readonly DashboardBlock[]): void {
   inTransaction(db, () => {

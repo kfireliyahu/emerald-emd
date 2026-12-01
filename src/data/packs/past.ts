@@ -1,36 +1,10 @@
 /**
- * **What a pack declared before, so keeping it again can tell its value from a
- * person's** (D-491).
- *
- * Keeping a pack the document keeps already adds the columns it grew (D-405)
- * and follows the ones it renamed (D-443). Until this unit it left the rest of
- * what the pack writes as the document held it: a format's notes (and, until
- * M52 F4, its columns' notes), and the settings of its views — the board's `taken_by: card`, a ready view's states.
- * So every session that changed the development pack's `unit` or `inbox` edited
- * `docs/memory.emd` by hand to make the drift checks pass, three times in two
- * days.
- *
- * Bringing those along has one hazard: a person may have changed them in their
- * own document — `arrange_views` on a pack's format, or notes they rewrote — and
- * a newer pack must not quietly undo that. The document records nothing about
- * where a value came from, so **the pack records what it declared before**: the
- * fingerprint of every notes text, a format's and each column's, and every setting each view held, in every
- * build. The rule:
- *
- * - **The document holds a value an earlier build of the pack declared there**
- *   → it is the pack's, and keeping the pack again writes the new one (or takes
- *   the line away, when the pack has dropped it).
- * - **It holds anything else** → it is the person's: kept, and the dry run says
- *   so, naming the pack's value it was kept over.
- *
- * A place the pack never declared a line for until now counts its absence as
- * the pack's earlier value, so a new line is added; a place where the pack has
- * always had a line, and the document has none, was cleared by a person and
- * stays clear.
- *
- * `development/pack.test.ts` fails when the pack declares a value its past does
- * not list, and prints the line to add — which is the one hand edit left, and it
- * is in the pack's own code rather than in somebody's document.
+ * What a pack declared before, so keeping it again can tell its value from a person's (D-491).
+ * The document records no origin, so the pack lists the fingerprint of every notes text and
+ * view setting it ever declared: a value an earlier build declared is the pack's, and keeping
+ * again writes the new one (or removes it); anything else is the person's, kept and named in the
+ * dry run. A place newly declared counts its absence as the earlier value. `development/pack.test.ts`
+ * fails when a value is not listed here, and prints the line to add.
  */
 
 import type { ViewKind } from '@/domain/format/view/kinds.ts'

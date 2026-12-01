@@ -27,15 +27,10 @@ export interface TransactionHolding {
 }
 
 /**
- * Why this row cannot name this holding, in a sentence — or `undefined` when it
- * can, or when `choice` is undefined (clearing is always allowed). The one
- * judgement the screen, the tool's preview and the write share.
- *
- * **A row turns cash into a holding inside its own account**, so a holding at
- * a place that names another account is refused (M30 U1's link says where the
- * place's money shows), and so is an account's own cash holding — cash turning
- * into cash is no buy. A place that names no account refuses nothing: a
- * deposit with no statements is still somewhere money can go.
+ * Why this row cannot name this holding, in a sentence — or `undefined` when it can, or when
+ * clearing. One judgement for the screen, the tool's preview and the write. A row turns cash
+ * into a holding inside its own account, so a holding at a place naming another account is
+ * refused, as is the account's own cash. A place naming no account refuses nothing.
  */
 export function transactionHoldingProblem(
   db: Database,

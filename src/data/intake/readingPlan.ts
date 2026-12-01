@@ -1,23 +1,10 @@
 /**
- * **What reading one file would do, judged before anything is written** — the
- * plan `read_onto_format` has printed since M20 U7, moved here in M26 U5 so the
- * bulk reading screen judges a file with the same calls a conversation does.
+ * What reading one file would do, judged before anything is written — one copy for the bulk
+ * reading screen and `read_onto_format` (D-227); the tool says it, the screen draws it.
  *
- * Two surfaces with two copies of what a reading may write is how a screen and a
- * conversation come to disagree (D-227); this is the one copy. The tool keeps
- * how the plan is *said*, and the screen how it is *drawn*.
- *
- * ## Reconciled, and what that word is allowed to mean (D-138)
- *
- * Asked of the review step: *"Can we really know it was fully reconciled
- * without anything missing?"* — so `reconciles` is narrow on purpose. A file
- * reconciles when **every line read**, **nothing blocks the write**, and **every
- * check the format declares came back proved** — on every line, and on the
- * header row where the reading writes one, which is where a printed total
- * catches a line that is missing. A format that declares nothing to add up
- * cannot reconcile at all: there was no proof, and a reading with no proof is
- * not a proved one. A reconciled file is ticked on the review screen; it is
- * still never written past it.
+ * `reconciles` is narrow on purpose (D-138): every line read, nothing blocks the write, and
+ * every check the format declares proved — per line and on the header row, where a printed
+ * total catches a missing line. A format declaring nothing to add up never reconciles.
  */
 
 import type { Database } from 'sql.js'
@@ -267,15 +254,9 @@ export function planReading(
 }
 
 /**
- * The source read before, against this read — `undefined` when no reading of a
- * file by this name keyed its rows and no row of the format holds a line's
- * unique value, which is a first read.
- *
- * **Keyed by a unique column, every row of the format is a candidate** (M50
- * U3): the column says no two rows hold a value, whoever wrote them, so a line
- * whose value a row holds is that row — read from last month's file, typed by a
- * person — and is changed, not refused as a repeat. Its gone rows are still
- * only this source's.
+ * The source read before, against this read — `undefined` on a first read. Keyed by a unique
+ * column, every row of the format is a candidate, whoever wrote it: a line whose value a row
+ * holds is that row, changed, not refused. Its gone rows are still only this source's.
  */
 function rereadingOf(
   db: Database,

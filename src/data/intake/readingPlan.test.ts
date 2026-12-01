@@ -1,11 +1,6 @@
 /**
- * **Reconciled, and only that**.
- *
- * The question was whether a reading can really be known to be fully reconciled
- * with nothing missing. These hold the narrow answer `reconciles` gives: a
- * statement whose printed total matches its lines reconciles; one ten agorot
- * out does not; a format that declares nothing to add up never does, because no
- * proof ran; and a file read before is planned with its prior intake named.
+ * `reconciles` is narrow: a printed total matching its lines reconciles, ten agorot out does
+ * not, a format declaring nothing to add up never does; a file read before names its intake.
  */
 
 import { describe, expect, it } from 'vitest'

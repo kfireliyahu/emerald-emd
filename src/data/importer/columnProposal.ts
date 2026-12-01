@@ -1,26 +1,9 @@
 /**
- * A model's answer about a statement's columns, validated and applied — F17's
- * **tabular** rung 2, and the one place a model has something to beat.
- *
- * `headerAliases.ts` is the deterministic guesser and it is right most of the
- * time; D-114 measured it mapping a **reference column to `amount`**, which is
- * a statement that imports cleanly and is wrong in every figure. A proposal here
- * costs one call per format, is applied to a draft the user is already looking
- * at, and is verified by the two things the mapper already does: a live parse
- * preview, and the parsed total against the total the file prints (D-013).
- *
- * > A model decides the schema; code moves the data.
- *
- * **Nothing here is a value**, as everywhere else in F17: the answer is column
- * *indexes* and one enum, the same shape `guessMapping` produces, and this file
- * would drop a cell's contents if a runtime handed one over.
- *
- * **It replaces the column roles rather than merging with them.** The button
- * that calls this is pressed deliberately, on a grid the user can see, and every
- * column is one select away from being corrected — so a merge that silently kept
- * half of the old guess would be harder to reason about than a clean answer,
- * not easier. The header row, the currency and the date orders are untouched:
- * they are not what was asked about.
+ * A model's answer about a statement's columns, validated and applied — the tabular deriving
+ * rung. `headerAliases.ts` guesses right mostly, but once mapped a reference column to `amount`
+ * (D-114). The answer is column indexes and one enum, never a value; it is checked by the live
+ * preview and the printed total (D-013). It replaces the column roles rather than merging — the
+ * button is pressed deliberately on a visible grid; header row, currency and date order stay.
  */
 
 import type { SheetTable } from './sheetTable.ts'

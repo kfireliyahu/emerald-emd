@@ -14,10 +14,8 @@ import { addColumnRole, columnRoleIds, listColumnRoles } from './columnRoleRepos
 
 describe('the seeded vocabularies', () => {
   it('are in the document, and are exactly what the build shipped', async () => {
-    // **The assertion U1 exists to make true.** Migration 031 moved four `const`
-    // arrays into the document; if the rows and the arrays ever disagree, a
-    // model is being asked with a list nothing in the code understands. Same
-    // members, same order, every reading.
+    // The rows and the code's arrays must agree, member for member and in order, or a model is
+    // asked with a list nothing in the code understands.
     const db = await createLedgerDatabase()
 
     for (const vocabulary of ROLE_VOCABULARIES) {
@@ -162,10 +160,8 @@ describe('a mapping that names an added role', () => {
   })
 
   it('survives being written and read back', async () => {
-    // **The failure U1b exists to prevent, and it would have been silent.**
-    // Before this, `decode` filtered against the `const`: the column would map,
-    // the mapping would save, and reopening the document would quietly drop it
-    // — a role that reverts to unassigned every time the file is opened.
+    // Decoding against the `const` would quietly drop an added role on reopen — silently
+    // reverting the column to unassigned.
     const db = await createLedgerDatabase()
     addColumnRole(db, 'STATEMENT', 'settlementDate', 100)
 

@@ -1,24 +1,8 @@
 /**
- * The units this document knows — `measurement_unit`, seeded by migration 034
- * ([H7](../../../docs/engine.md), D-223).
- *
- * **The document's rows, not the build's array.** `SEEDED_UNITS` in
- * `@/domain/format/unit.ts` is what a new document is seeded with and what a
- * caller holding no document falls back to; this is what a conversion is
- * actually resolved against, so a person who added `slice` or corrected
- * `tbsp` to 20 ml gets their own answer rather than this build's opinion.
- * That is D-212's rule one level up — every check reads *what the document
- * declares* — and it is the reason the table exists at all.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` is a real SQLite
- * database the user can open in any tool, and a row that no longer makes sense
- * is skipped rather than thrown. A skipped unit is one a conversion cannot find,
- * which comes back as a sentence naming it — the failure a person can act on.
- *
- * **There is no remove.** Taking a unit away asks what becomes of every
- * declaration and identity that names it, which is H9 at a smaller scale and
- * deserves its own answer rather than a line here (D-212 made the same call
- * about a role).
+ * The units this document knows — `measurement_unit`, seeded by migration 034 (D-223). A
+ * conversion resolves against the document's rows, not `SEEDED_UNITS`, so a person's `slice`
+ * or corrected `tbsp` is honoured (D-212). A unit that does not decode is one a conversion
+ * reports missing by name. There is no remove: what becomes of what names it is unanswered.
  */
 
 import type { Database } from 'sql.js'

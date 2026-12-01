@@ -1,20 +1,7 @@
 /**
- * **The seam: a spreadsheet, as the engine reads one** — M19 U5,
- * [D-226](../../../docs/09-decision-log.md).
- *
- * `src/domain/format/` may import neither the pack nor a parser — that is a
- * test, not a promise (`boundary.test.ts`, D-221) — and the file reader this app
- * already has is `sheetTable.ts`, which has read every statement since M2. Both
- * halves are right and neither may reach the other, so this is the third
- * resolution of the same problem `modelTask.ts` solved in U2c: **the meeting
- * point goes where neither side owns it.**
- *
- * It is thirty lines, and that is the whole cost of the boundary here. What it
- * does is drop the two cell kinds the engine has no use for — an error cell, and
- * the time of day on a date — and nothing else.
- *
- * `SheetJS` is not imported from the engine at all: `readWorkbook` stays where
- * it is, and what crosses is a rectangle of typed cells.
+ * A spreadsheet as the engine reads one (D-226): `src/domain/format/` may import neither the
+ * pack nor a parser (`boundary.test.ts`, D-221), so this seam sits between `sheetTable.ts` and
+ * the engine. It drops error cells and the time of day on a date; nothing else.
  */
 
 import type { ReadCell, ReadTable } from '@/domain/format/reading.ts'

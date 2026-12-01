@@ -468,10 +468,8 @@ describe('findTransactionById', () => {
   })
 
   it('keeps what a rule since deleted did, and names no rule for it', async () => {
-    // Deleting a rule does not un-happen the categorization it did: the row
-    // keeps its category, as a rule's. A link names a row that is there (M25
-    // U3), so the rule's id goes with the rule, and the panel says "a rule that
-    // has since been deleted" — which is what happened.
+    // Deleting a rule keeps the category it gave, as a rule's; the id goes with the rule (a link
+    // names a row that is there), and the panel says the rule has since been deleted.
     const db = await seeded()
     const rule = createRule(
       db,

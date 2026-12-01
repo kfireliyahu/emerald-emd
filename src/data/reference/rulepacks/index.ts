@@ -1,14 +1,7 @@
 /**
- * The rule packs this build ships, and the built-in rules they add up to.
- *
- * Adding a market is adding a JSON file and a line in `SHIPPED`. There is
- * deliberately **no pack picker** in the UI: a chooser for one pack is a control
- * with one option, and what a second pack would need is not knowable until there
- * is one. Every shipped pack is on; that is the whole policy.
- *
- * Packs are **imported**, never fetched. Vite inlines a JSON import into the
- * bundle, so the rules are there before the first frame and no request is made
- * for them — in a shell that would block one anyway (docs/conventions.md).
+ * The rule packs this build ships and the built-in rules they make. A market is a JSON file and a
+ * line in `SHIPPED`; every shipped pack is on, with no picker. Imported, never fetched: Vite
+ * inlines the JSON, so no request is made.
  */
 
 import type { CategoryRule } from '@/domain/model/rules.ts'

@@ -1,15 +1,6 @@
 /**
- * **U6 against the only real document the engine has** — D-246.
- *
- * The claim is that a `.emd` may *be* text, so the test that means anything is
- * the real document going all the way round: `docs/memory.emd` — this
- * project's own decisions, units, review entries and open questions — written
- * as text, opened from that text, and written again. U4 proved the serializer
- * round-trips; what is proved here is the *file*, header and sniff and all.
- *
- * The refusal gets the same treatment. A text save that quietly dropped a
- * ledger is the one failure this app is named against, so the case below puts a
- * row in a pack table and expects the save to say so by name.
+ * `docs/memory.emd` round-trips as text — header, sniff and all — and a text save of a document
+ * holding a pack table's row refuses by name.
  */
 
 import { readFileSync } from 'node:fs'
@@ -66,16 +57,8 @@ function decode(bytes: Uint8Array): string {
 }
 
 /**
- * Every format with its row count, which is what "the same document" means here
- * — **sorted, because the order is not one of the things the text carries.**
- *
- * `listFormats` orders by `created_at` and then by name. A text document mints
- * every `created_at` at the moment it is read, so after a round trip the
- * tie-break decides and the formats come back alphabetically rather than in the
- * order they were declared. Deterministic, and deliberately not fixed: the
- * alternative is a timestamp in the text, which would put a line nobody wrote
- * in every diff. It is the same trade as U4's unwritten row id (D-245), one
- * level up.
+ * Every format with its row count, sorted: a text document mints `created_at` on read, so order
+ * is not carried (D-245).
  */
 function shapeOf(db: Database): readonly (readonly [string, number])[] {
   return [...listFormats(db)]
@@ -181,24 +164,15 @@ describe("this project's own memory, as a text file", () => {
     const bytes = exportDatabase(db)
     db.close()
 
-    // About half. It was under half until 048 dropped the ledger's old tables,
-    // which every document carried empty and which made the bytes larger. It
-    // crossed 0.60 on 2026-10-05 (0.6001 at bac23ba) as the memory filled with
-    // long-text rows — briefs and answers, which text carries one to one. It
-    // crossed 0.65 on 2026-11-02 (1866551 against 1863680) as M54's review rows
-    // filled it, and was raised to 0.70. It crossed 0.70 on 2026-11-26 (2974434
-    // against 2967552) as M64's units and reports filled it, and was raised to 0.75.
+    // Text against SQLite bytes for this document; at 0.70 on 2026-11-26 it was raised to 0.75.
     expect(text.length).toBeLessThan(bytes.length * 0.75)
   })
 })
 
 describe('the ids a text document has', () => {
   it('are the same ones the next open finds, because they come from the rows', async () => {
-    // **The bug U6 found by being driven rather than by being tested** (D-247).
-    // The plugin holds no document open between calls, so an id it answers with
-    // has to survive the file closing — and while the ids were drawn at random,
-    // writing a link over one refused every time with *no row with that id*,
-    // which reads as the caller's mistake and was not.
+    // The plugin holds no document open between calls, so an id it answers with must survive
+    // the file closing (D-247): random ids refused every link written over one.
     const { db } = await openEncoded(memoryBytes())
     const text = await textOf(db)
     db.close()
@@ -252,14 +226,10 @@ describe('a file from the future', () => {
     const text = decode(await textOf(db))
     db.close()
 
-    // The plugin's rule (D-094): it opens through here, reads the version, and
-    // refuses anything that is not its own. A text document rebuilt at *this*
-    // build's schema would tell it the version it wanted to hear.
-    // Without what only this schema can hold — a `links` column (M27 U2,
-    // D-300), which schema 52's `format_column` refuses by its CHECK — and
-    // without every value of it, in a row or in a view. A row naming a column
-    // its format no longer declares is refused, and the refusal surfaced as the
-    // format linking to it (`review_entry` points at `unit`) rather than its own.
+    // The plugin's rule (D-094): it reads the version and refuses any not its own, so a text
+    // document must not be rebuilt at this build's schema. Without what only this schema holds —
+    // a `links` column (D-300), refused by schema 52's CHECK — in a row or a view; a row naming
+    // a column its format no longer declares is refused as that format linking to it.
     const behind = text
       .replace(/schema \d+/, `schema ${String(SCHEMA_VERSION - 1)}`)
       .split('\n')
@@ -296,8 +266,8 @@ describe('a document the text cannot carry', () => {
     db.close()
   })
 
-  // M27 U3 found this missing from `CARRIED` since M26 U6: the views part held
-  // an entry's input, and the save refused the document for holding one.
+  // `CARRIED` must name the views part's per-column table, or a document with an entry input
+  // cannot be saved as text.
   it('carries what a view keeps per column, an entry’s input and a board’s lanes', async () => {
     const { db } = await openEncoded(memoryBytes())
     setEntryInput(db, 'unit', 'brief', 'markdown')

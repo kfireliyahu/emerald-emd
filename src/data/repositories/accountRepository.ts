@@ -7,13 +7,9 @@ import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { reaimBucketLink, unaimBuckets } from './relinkRepository.ts'
 
 /**
- * A card, a bank account, cash — or, since M30 U1, **an account that holds
- * things** (D-354): a broker, a savings account, whose cash buys what it holds.
- *
- * `HOLDINGS` is a kind of its own, stored as itself since M36 U09 — the pack
- * rebuilds an older document's list to take it. Every statement query that
- * asks for `kind = 'BANK'` leaves it out, so a broker's rows are never scanned
- * for card charges or a salary.
+ * A card, a bank account, cash, or an account that holds things (D-354) — a broker or savings
+ * account whose cash buys what it holds. Statement queries ask for `kind = 'BANK'`, so a
+ * `HOLDINGS` account's rows are never scanned for card charges or a salary.
  */
 export type AccountKind = 'CREDIT_CARD' | 'BANK' | 'CASH' | 'HOLDINGS'
 
@@ -35,10 +31,8 @@ export interface Account {
   readonly last4: string | undefined
   readonly institutionId: string | undefined
   /**
-   * The remembered answer to "should I ignore this card's monthly charge in the
-   * bank statement?" (F06). **`undefined` is a third state** — not yet asked,
-   * which prompts, as against `false`, which is an answer and must never prompt
-   * again (D-061).
+   * The remembered answer to "ignore this card's monthly charge in the bank statement?".
+   * `undefined` is not yet asked and prompts; `false` is an answer and never prompts (D-061).
    */
   readonly excludeSettlementsFromStats: boolean | undefined
   readonly isArchived: boolean
@@ -57,12 +51,8 @@ const SELECT = `SELECT id, name, kind, last4, institution AS institution_id, is_
                  WHERE 1 = 1`
 
 /**
- * The accounts, cards first and then by name.
- *
- * Archived accounts are out by default — that is what archiving is for, and
- * every picker in the app calls this. The accounts screen asks for them so it can
- * bring one back, and `findAccountByLast4` asks for them because identity does
- * not stop mattering when a card is put away.
+ * The accounts, cards first, then by name. Archived ones only on request: the accounts screen
+ * brings one back, and `findAccountByLast4` needs them because a put-away card keeps its identity.
  */
 export function listAccounts(
   db: Database,
@@ -81,13 +71,9 @@ export function findAccountById(db: Database, id: string): Account | undefined {
 }
 
 /**
- * The account carrying this card number, archived ones included.
- *
- * Archived ones included deliberately: the last-4 is the card's identity (D-014,
- * D-033), and the natural-key uniqueness that makes an import idempotent is
- * `(account_id, natural_key)`. Skipping an archived match would create a second
- * account for one card, which is exactly the split D-033 fixed — only reachable
- * through the archive button the accounts screen adds.
+ * The account carrying this card number, archived ones included: the last-4 is the card's
+ * identity (D-014, D-033), and skipping an archived match would split one card into two
+ * accounts and break the `(account_id, natural_key)` idempotence.
  */
 export function findAccountByLast4(db: Database, last4: string): Account | undefined {
   return query(db, `${SELECT} AND last4 = ? ORDER BY is_archived`, [last4]).map(decode)[0]
@@ -113,16 +99,9 @@ export function createAccount(db: Database, account: NewAccount, _now: number): 
 }
 
 /**
- * The account a file belongs to, created on the spot if this is the first time.
- *
- * Onboarding (F12) is where accounts are properly created, and where the user is
- * asked which card a file is for. This is still the path for a statement dropped
- * on a document that was never onboarded, and for a card that was skipped: the
- * last-4 is the identifier that makes "the same card" mean something across
- * files (D-014, D-033).
- *
- * A match that was archived comes back. A statement is evidence the card is in
- * use, and importing into a hidden account is worse than either alternative.
+ * The account a file belongs to, made on the spot the first time — for a statement dropped on
+ * a document never onboarded, or a skipped card (D-014, D-033). An archived match comes back:
+ * a statement is evidence the card is in use.
  */
 export function findOrCreateAccount(db: Database, account: NewAccount, now: number): Account {
   const match = findAccountFor(db, account)
@@ -132,22 +111,14 @@ export function findOrCreateAccount(db: Database, account: NewAccount, now: numb
 }
 
 /**
- * The account an incoming file belongs to, given everything known about it.
+ * The account an incoming file belongs to (D-033), in this order:
  *
- * The order matters, and it is the whole of D-033 plus the binding F12 adds:
+ * 1. the number the file states — a fact about this file;
+ * 2. the mapping's bound account, matched by header signature, so stable across months;
+ * 3. otherwise the mapping's name.
  *
- * 1. **The number the file states** wins. It is a fact about this file, and
- *    identity resting on it is what makes two statements of one card one account.
- * 2. **The mapping's bound account** answers when the file states nothing. A
- *    mapping is matched by header signature, so it is stable across months —
- *    which is exactly what a file name is not.
- * 3. Otherwise the name, which is the mapping's, not the file's.
- *
- * The interesting case is a bound account with no card number and a file that
- * states one: the binding says *which* account, and the file supplies the number
- * that account was missing. Adopting it there beats creating a second account for
- * a card the user has already told us about. A bound account whose number
- * disagrees with the file is a different card, and the file wins.
+ * A bound account with no card number adopts the number the file states; one whose number
+ * disagrees is a different card, and the file wins.
  */
 export function resolveAccountForImport(
   db: Database,
@@ -188,13 +159,9 @@ function findAccountFor(db: Database, account: { readonly name: string; readonly
 }
 
 /**
- * The account `resolveAccountForImport` would answer with, **without creating
- * one** — `undefined` when the import would make a new account.
- *
- * The read screen judges a sheet before anything is written, and judging it
- * against the bound account and the last-4 only, as it did, missed the third
- * rule: a bank file states no number, so it lands in the account named after
- * its reader, and a re-read of it counted every row as new.
+ * What `resolveAccountForImport` would answer, without creating one — `undefined` when the
+ * import would make an account. All three rules, or a bank file (no number, so the account
+ * named after its reader) reads every row as new.
  */
 export function peekAccountForImport(
   db: Database,
@@ -223,17 +190,9 @@ export function renameAccount(db: Database, id: string, name: string, _now: numb
 }
 
 /**
- * Correct what kind of account this is.
- *
- * Editable for the same reason the last-4 is: getting it wrong is silent and
- * everything downstream depends on it. A bank statement sitting on an account
- * marked as a card is invisible to the entire settlement mechanism —
- * `listBankRowsForScan` reads `kind = 'BANK'` and nothing else — so the card
- * charges in it are never matched and the month is quietly counted twice
- * (D-070).
- *
- * The caller rescans afterwards: which rows are bank rows has just changed, and
- * the reading that depends on it is derived rather than stored (D-060).
+ * Correct an account's kind. Silent when wrong: a bank statement on an account marked as a card
+ * is invisible to settlement (`listBankRowsForScan` reads `kind = 'BANK'`), so its card charges
+ * count twice (D-070). The caller rescans afterwards, since that reading is derived (D-060).
  */
 export function setAccountKind(db: Database, id: string, kind: AccountKind, _now: number): void {
   db.run('UPDATE fmt_account SET kind = ? WHERE id = ?', [kind, id])
@@ -245,14 +204,10 @@ export function setAccountKind(db: Database, id: string, kind: AccountKind, _now
 }
 
 /**
- * **A place that holds nothing yet** — one an older build made with a bank
- * account or cash (D-362), named as the account, with only that
- * account's own cash in it, no deposit, reading or row in that, and nothing
- * written on it. Since M36 U08 a bank account's own cash is in no place, so no
- * new one is made; the ones a document already has stay, and are still the
- * account's because its cash is in them. Naming the account from another place
- * moves its cash there and removes this one, and deleting or merging the
- * account takes it along.
+ * A place that holds nothing yet, made by an older build for a bank account or cash (D-362):
+ * named as the account, holding only its own cash, with no deposit, reading or row. None are
+ * made now; existing ones stay the account's. Naming the account from another place moves its
+ * cash there and removes this one.
  */
 export function isBarePlace(db: Database, placeId: string): boolean {
   const place = query(db, 'SELECT name, institution, note FROM fmt_holding_place WHERE id = ?', [placeId])[0]
@@ -295,12 +250,9 @@ export function ownCash(
 }
 
 /**
- * **An account lets go of its own cash** — deleted, merged away, or made a card.
- * Its cash goes while nothing was ever put in it, with the bare place an older
- * build made for it. Otherwise it stays, as a holding that is nobody's
- * own cash: in the place it is in, or — a bank account's, which is in none — in
- * a place made now and named as the account, so the money in it stays
- * somewhere (D-354: nothing is auto-deleted).
+ * An account lets go of its own cash — deleted, merged away, or made a card. The cash goes if
+ * nothing was ever put in it, with any bare place; otherwise it stays as nobody's own cash, in
+ * its place or a new one named as the account, since nothing is auto-deleted (D-354).
  */
 function letGoOfOwnCash(db: Database, accountId: string): void {
   const cash = ownCash(db, accountId)
@@ -331,11 +283,8 @@ function letGoOfOwnCash(db: Database, accountId: string): void {
 }
 
 /**
- * Correct a card's last 4 digits — docs/packs/ledger/f12's "last-4 entered wrong", which is
- * editable rather than permanent because settlement matching (F06) depends on it.
- *
- * Stored as `NULL` rather than an empty string when cleared: `findAccountByLast4`
- * compares against it, and an empty string is a value that could match.
+ * Correct a card's last 4 digits; settlement matching depends on them. Cleared as `NULL`, not
+ * an empty string, which `findAccountByLast4` could match.
  */
 export function setAccountLast4(
   db: Database,
@@ -356,18 +305,9 @@ export function setAccountInstitution(
 }
 
 /**
- * Remember — or forget — what the user said about this card's monthly charge in
- * the bank statement (F06, D-061).
- *
- * `undefined` writes `NULL` and puts the card back to "not yet asked", which is
- * what makes the setting reversible from the account screen rather than a
- * one-way door. The three states are the point: `false` is an answer and must
- * never re-prompt, `NULL` is the absence of one and must.
- *
- * This is the remembered answer only. It does not reach back and change
- * settlements already decided — `setSettlementDecision` and `decideAllForCard`
- * are what move those, and they carry the invariant that a decision and the
- * bank row's `counted_on_card` are written together.
+ * Remember or forget the answer about this card's monthly charge (D-061). `undefined` writes
+ * `NULL` — not yet asked, so it prompts again. Settlements already decided are untouched:
+ * `setSettlementDecision` and `decideAllForCard` move those, with `counted_on_card`.
  */
 export function setExcludeSettlementsFromStats(
   db: Database,
@@ -381,10 +321,7 @@ export function setExcludeSettlementsFromStats(
   )
 }
 
-/**
- * Hide an account from the pickers without losing its history — docs/04's
- * `isArchived`, "hidden from pickers, retained in history".
- */
+/** Hide an account from the pickers, keeping its history. */
 export function setAccountArchived(
   db: Database,
   id: string,
@@ -397,10 +334,8 @@ export function setAccountArchived(
 // --- Every bank account has its own cash ------------------
 
 /**
- * The holding that is an account's own cash, as a row: what `ensureOwnCash`
- * and `setPlaceAccount` both write, so the two cannot make a different Cash. A
- * bank account's is in no place (`placeId` null); an account with holdings
- * keeps it in the place with its holdings.
+ * An account's own-cash holding as a row, written by both `ensureOwnCash` and `setPlaceAccount`
+ * so they cannot differ. A bank account's is in no place; a holdings account's is in its place.
  */
 export function ownCashRow(placeId: string | null, accountId: string): Readonly<Record<string, string | number | null>> {
   return {
@@ -421,22 +356,13 @@ export function ownCashRow(placeId: string | null, accountId: string): Readonly<
 }
 
 /**
- * **A bank account or cash has its own Cash holding** (D-362), made
- * with the account — so a goal's money can be in it, and the Accounts screen,
- * Plan, every import and every tool get it with no call of their own.
+ * A bank account or cash has its own Cash holding (D-362), so a goal's money can be in it. It
+ * is in no place: the holding names its account, and a place is for money with no statements
+ * of its own (D-354).
  *
- * **It is in no place**: the holding names its account, and that is
- * enough. Before, every bank account was given a place named as it as well,
- * which every screen then showed beside the account it was. A place is for
- * money with no statements of its own — cash at home, a deposit — as D-354
- * meant it.
- *
- * Neither a card (it holds no money) nor an account with holdings (its
- * statement makes its own place, and its cash is there) nor an archived one.
- * Made with the account and when a card becomes a bank account — never on
- * open, for an account an older build wrote without one (D-385: no old-document
- * support). Archiving keeps it, so coming back needs none. Returns whether
- * anything was written.
+ * Not for a card (holds no money), a holdings account (its cash is in its place) or an archived
+ * one. Made with the account and when a card becomes a bank account — never on open (D-385).
+ * Returns whether anything was written.
  */
 export function ensureOwnCash(db: Database, accountId: string): boolean {
   const account = findAccountById(db, accountId)
@@ -484,15 +410,8 @@ export class AccountInUseError extends Error {
 }
 
 /**
- * Remove an account that never held anything — the institution unticked in
- * onboarding, or a card added by mistake.
- *
- * Refused rather than cascaded once it holds transactions, exactly as
- * `deleteCategory` is: deleting an account years of statements point at would
- * silently take the ledger with it. Archive and merge are the operations for a
- * card with history, and the error names both.
- *
- * Soft, like every delete in this document (docs/04).
+ * Remove an account that never held anything. Refused once it holds transactions, as
+ * `deleteCategory` is — archive and merge are for a card with history, and the error names both.
  */
 export function deleteAccount(db: Database, id: string, _now: number): void {
   const account = findAccountById(db, id)
@@ -523,20 +442,13 @@ export class AccountMergeError extends Error {
 export interface MergePreview {
   /** Transactions that move across. */
   readonly moved: number
-  /**
-   * Transactions the target already has under the same natural key — the same
-   * charge, filed twice because one card was split across two accounts.
-   */
+  /** Rows the target already has under the same natural key: one charge filed under a split card. */
   readonly duplicates: number
 }
 
 /**
- * What a merge would do, before it does it.
- *
- * The duplicate count is the interesting half. The reason this operation exists
- * is documents written before D-033, where two accounts hold overlapping months
- * of one card — so a merge is not a straight repoint, and the panel has to be
- * able to say how many rows it is about to drop.
+ * What a merge would do, before it does it — chiefly how many duplicate rows it will drop, from
+ * documents where one card became two accounts with overlapping months.
  */
 export function mergePreview(db: Database, fromId: string, intoId: string): MergePreview {
   const rows = query(
@@ -557,25 +469,13 @@ export function mergePreview(db: Database, fromId: string, intoId: string): Merg
 }
 
 /**
- * Fold one account into another: transactions, import sessions and mapping
- * bindings all move, and the source is removed.
+ * Fold one account into another — transactions, import sessions and mapping bindings move,
+ * and the source is removed. The repair for one card split into two accounts, which breaks
+ * the `(account_id, natural_key)` idempotence.
  *
- * This is the repair for documents written before D-033, where one card became
- * two accounts and re-importing an overlapping month was no longer caught as
- * duplicate — the unique index is `(account_id, natural_key)`, so a split card
- * breaks idempotence. Until this existed the only fix was starting a new
- * document.
- *
- * Rows the target already holds under the same natural key are removed rather
- * than moved. They cannot be moved — the index forbids it — and they are the
- * same charge, not a second one. **Removed, not soft-deleted, since M25 U3**
- * (D-275): what named the removed row — a correction, a settlement, a re-apply's
- * undo, a debt payment — names its twin in the survivor
- * instead, so nothing is left pointing at a row that is gone. The preview says
- * how many go before anything does, which is what makes it confirmable.
- *
- * Same kind only. A card and a bank account are different things, and merging
- * one into the other is a mis-click rather than an operation.
+ * Rows the target already holds under the same natural key are the same charge: removed
+ * (D-275), with whatever named them — a correction, settlement, re-apply undo, debt payment —
+ * repointed at the twin. Same kind only; a card into a bank account is a mis-click.
  */
 export function mergeAccounts(db: Database, fromId: string, intoId: string, now: number): void {
   if (fromId === intoId) throw new AccountMergeError('An account cannot be merged into itself.')
@@ -648,10 +548,8 @@ export function mergeAccounts(db: Database, fromId: string, intoId: string, now:
     // A rule limited to the merged account follows it, like its transactions.
     db.run('UPDATE fmt_category_rule SET scope_account = ? WHERE scope_account = ?', [intoId, fromId])
     reaimBucketLink(db, 'target_account', fromId, intoId)
-    // The source's own cash becomes the survivor's — and the place it is in with
-    // it — unless the survivor has its own already: then the source's goes
-    // while nothing is in it, and stays as a holding that is nobody's own cash
-    // otherwise (D-354). One own cash per account.
+    // One own cash per account: the source's becomes the survivor's, with its place, unless the
+    // survivor has one — then the source's is let go (D-354).
     if (ownCash(db, intoId) !== undefined) letGoOfOwnCash(db, fromId)
     else db.run('UPDATE fmt_holding SET account = ? WHERE account = ?', [intoId, fromId])
     deleteRows(db, declared(db, 'account'), [fromId], allDeclared(db).map((each) => each))

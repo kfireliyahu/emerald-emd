@@ -1,25 +1,8 @@
 /**
- * The rule set — every rule the document holds, the built-ins included.
- *
- * There is one answer in this app to "what rules are there", and this is it.
- * Every caller that used to ask `listRules` asks `loadRules` instead: the import
- * path, the rules screen, the test box, re-apply, and the transaction detail
- * panel's provenance. If two of them disagreed, the test box would stop being
- * the thing that makes the engine trustworthy (F03).
- *
- * **Built-ins are rows since M25 U2** (D-268), seeded by the ledger pack from
- * the rule packs. Until then they shipped with the build and the document held
- * only the person's opinions about them, in one setting (D-046); the pack folds
- * that setting into the rows on the first open and removes it. The two
- * opinions are what they were:
- *
- * - **switched off** is the row's `is_enabled`, and an edit — so the row is the
- *   person's from then on, and no later build turns it back on (D-264);
- * - **forked** is a normal `USER` rule plus the built-in switched off. F03's
- *   "editing a built-in forks it into a user rule" is exactly those two writes.
- *
- * A built-in whose category the document does not have is simply not seeded,
- * which is what "inert" was when built-ins were code.
+ * The rule set — every rule the document holds, built-ins included — the one answer every caller
+ * asks through `loadRules`. Built-ins are rows seeded by the pack (D-268): switched off is the
+ * row's `is_enabled`, an edit, so it is the person's (D-264); forked is a `USER` rule plus the
+ * built-in switched off. A built-in whose category is absent is not seeded.
  */
 
 import type { Database } from 'sql.js'

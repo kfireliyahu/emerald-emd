@@ -1,35 +1,10 @@
 /**
- * Reading the drawn page, locally, when the file will not say what it contains.
- *
- * **Everything here stays on this machine, and that is enforced rather than
- * intended.** Tesseract is C++ compiled to wasm and runs in this process: there
- * is no service behind it and no key for one. What it *ships* with, though, is
- * a set of defaults that would quietly reach a CDN for its core and its
- * language data and cache that data in IndexedDB — so all four are overridden
- * here, and the reasons are different for each:
- *
- * - `corePath` and `workerPath` are bundled assets, imported with `?url` so the
- *   build emits them and hands back an `app://` path. The **self-contained**
- *   core is used — the variant with its wasm embedded — because a second fetch
- *   is a second thing to get wrong offline.
- * - `langPath` is `public/tesseract/`, where `heb.traineddata` is vendored. It
- *   is a data file that never changes and it is 1MB; a build step to copy it
- *   would be more machinery than the file is worth.
- * - `cacheMethod: 'none'`, because the default writes the language data into
- *   **IndexedDB**, and this app keeps its state in the document and nowhere
- *   else (D-115). There is nothing to cache: the file is already local.
- *
- * If any of that were wrong it would fail loudly rather than phone home — the
- * shell cancels every request that is not `app://`, `blob:` or `data:` (D-124),
- * so a CDN default dies in development instead of shipping.
- *
- * **Hebrew only.** English was in the spike and came out again: the figures
- * come from the PDF, exactly, so the only thing asked of OCR is the words
- * (D-147). That is 5MB of language data not shipped.
- *
- * **Loaded on demand.** Everything here is behind a dynamic import in
- * `pdfText.ts`, so a person who never opens a document that needs it never
- * fetches four megabytes of it — the same bargain pdf.js already makes (D-141).
+ * Reading the drawn page locally when the file will not say what it contains. Tesseract's
+ * defaults reach a CDN and cache in IndexedDB, so all four are overridden: `corePath` and
+ * `workerPath` are bundled `?url` assets (the self-contained core, one fetch fewer), `langPath`
+ * is the vendored `public/tesseract/heb.traineddata`, and `cacheMethod: 'none'` — state lives
+ * in the document only (D-115). The shell refuses anything not `app://`, `blob:` or `data:`
+ * (D-124). Hebrew only: the figures come from the PDF (D-147). Loaded on demand (D-141).
  */
 
 import coreUrl from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url'

@@ -1,25 +1,8 @@
 /**
- * Management-fee benchmarks per fund type — the regulatory ceiling and what is
- * ordinarily negotiated.
- *
- * **Shipped with the app, overridable in the document** (D-066), which is the
- * posture D-046 took for the built-in rule packs and for the same two reasons:
- * nothing holds a foreign key to a benchmark, and a cap changes when the
- * regulator changes it rather than when a user does something. So it lives here
- * as data rather than in a migration, and a document that disagrees carries only
- * the disagreement.
- *
- * Nothing in `@/domain/funds.ts` imports this file. `feeBenchmark` is *given*
- * its references, so an override in the document outranks this table without the
- * domain knowing there was a table.
- *
- * **These numbers are stale the day the regulator moves**, which is why every
- * row carries `asOf` and `source` and why the screen shows both. docs/packs/ledger/f13 is
- * explicit that a stale cap presented as current would be worse than no
- * benchmark at all. The typical figures are what the large funds advertise
- * rather than a survey, and are only ever shown as a reference point — the app
- * does not rank funds and does not recommend switching (docs/packs/ledger/f13's deliberate
- * limit).
+ * Management-fee benchmarks per fund type — the regulatory ceiling and the usual negotiated rate.
+ * Shipped data, overridable in the document (D-066): `feeBenchmark` is given its references, so
+ * `@/domain/funds.ts` never imports this. Stale the day the regulator moves, so each row has
+ * `asOf` and `source`, shown on screen. A reference point only: the app ranks and recommends no fund.
  */
 
 import { localDate } from '@/core/time.ts'

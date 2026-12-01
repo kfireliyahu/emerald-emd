@@ -1,17 +1,8 @@
 /**
- * Saved import mappings — the `ImportMapping` of docs/04-data-model.md, rows
- * of the ledger pack's `import_mapping` since M25 U3b (D-277).
- *
- * The mapper edits a `DraftMapping`; this is where one is given identity, a
- * name, a header signature and usage counters, and where it comes back from.
- * Its two `Map`s are stored as JSON, because the shape is a map keyed by column
- * index whose meaning belongs to the importer rather than to SQL.
- *
- * Decoding is defensive throughout. A `.emd` file is a real SQLite
- * database the user owns and can open in any tool, so a row can hold anything;
- * a mapping that no longer decodes is skipped, never thrown, and the import
- * falls back to guessing exactly as it does when no mapping exists (f01,
- * "Mapping deleted while files still use it").
+ * Saved import mappings — rows of the ledger's `import_mapping` (D-277). The mapper edits a
+ * `DraftMapping`; here it gets identity, a name, a header signature and usage counters. Its two
+ * `Map`s are JSON, keyed by column index. A mapping that no longer decodes is skipped, and the
+ * import falls back to guessing as if none existed.
  */
 
 import { decodeEach, integerOf, objectOf } from './cells.ts'
@@ -240,14 +231,8 @@ export function duplicateMapping(db: Database, id: string, now: number): SavedMa
 }
 
 /**
- * Forget a mapping. **Removed, not soft-deleted**, since M25 U3b (D-277): a
- * link names a row that is there (D-275), so a statement it read names no
- * mapping afterwards — the file, the sheet and the counts are still on it.
- *
- * No in-use guard, deliberately. A mapping is a convenience, not a dependency —
- * f01's "Mapping deleted while files still use it" says the next import of that
- * format falls back to guessing, which is what the very first import did.
- * Nothing already committed refers to it for its meaning.
+ * Forget a mapping (D-277); a statement it read then names none, keeping file, sheet and counts.
+ * No in-use guard: a mapping is a convenience — the next import falls back to guessing.
  */
 export function deleteMapping(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
@@ -270,13 +255,7 @@ function copyName(name: string, taken: ReadonlySet<string>): string {
   }
 }
 
-/**
- * Record that a mapping was used to import something.
- *
- * Called from the commit, not from opening the mapper: a mapping that was
- * looked at and abandoned was not used, and "last used" is what the mappings
- * screen will sort and prune by.
- */
+/** Record that a mapping imported something — on commit, not when the mapper merely opened: "last used" sorts and prunes. */
 export function recordMappingUse(db: Database, id: string, now: number, accountId?: string): void {
   db.run('UPDATE fmt_import_mapping SET last_used = ?, use_count = use_count + 1 WHERE id = ?', [
     instantOf(now),

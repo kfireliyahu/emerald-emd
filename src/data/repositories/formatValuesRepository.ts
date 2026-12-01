@@ -1,22 +1,9 @@
 /**
- * **The values a column holds, each with how many rows hold it** —
- * what a table's header menu lists and `format_rows`' `values` answers, one
- * reading for both, so a count on screen and a count in a conversation cannot
- * differ.
- *
- * Counted in SQL (`valueCounts`) over the rows the *other* held columns and the
- * search leave, so a menu shows what is left to narrow: the column's own hold
- * is set aside, since a menu that showed only the values already ticked could
- * never tick another. Each value comes back as what a filter writes — an
- * enum's member, `yes`/`no`, a link's row by the name `matchCells` resolves —
- * so ticking one names exactly the rows its count promised.
- *
- * **A date's words around today come first** (D-528): `today`, `this
- * week`, `before today`… each with the rows it names now, counted from the same
- * values — so a view saved from the menu keeps the words and is current
- * tomorrow, where a ticked date would not be.
- *
- * Read-only.
+ * The values a column holds, each with its row count — one reading for a header menu and
+ * `format_rows`' `values`. Counted in SQL (`valueCounts`) over the rows the other filters leave,
+ * setting the column's own aside so another value can be ticked; each comes back as a filter
+ * writes it. A date's words (`today`, `this week`…) come first (D-528), so a saved view stays
+ * current. Read-only.
  */
 
 import type { Database } from 'sql.js'

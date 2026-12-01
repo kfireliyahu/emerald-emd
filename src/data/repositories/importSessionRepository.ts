@@ -1,14 +1,7 @@
 /**
- * Import sessions in and out of SQLite.
- *
- * A session is the unit an import can be resumed or abandoned as. It is created
- * at `AWAITING_REVIEW` by `stageImport` and moves to `COMMITTED` or `CANCELLED`
- * by the user's decision — never on its own, because nothing here is
- * auto-anything (docs/conventions.md).
- *
- * **A session is a row of the pack's `statement`** since M25 U3 (D-275): the
- * header of the file, which every transaction it wrote links to. The name
- * stays here because the importer's own word for it is a session.
+ * Import sessions: made at `AWAITING_REVIEW` by `stageImport`, moved to `COMMITTED` or
+ * `CANCELLED` only by a person. A session is a row of the pack's `statement` (D-275), which
+ * every transaction it wrote links to; the importer still calls it a session.
  */
 
 import type { Database } from 'sql.js'

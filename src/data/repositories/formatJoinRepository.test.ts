@@ -18,11 +18,8 @@ import {
 const NOW = Date.UTC(2026, 8, 17)
 
 /**
- * **The case D-210 moved the engine's line to permit**, built end to end:
- * ingredient ↔ recipe_line ↔ recipe, with per-serving nutrition as a sum across
- * a join. The vault does this by hand, in prose, from figures on twelve other
- * notes — and the whole claim of U4b is that a document can now do it and be
- * asked whether it adds up.
+ * The case D-210 permits, end to end: ingredient ↔ recipe_line ↔ recipe, with per-serving
+ * nutrition as a sum across a join, and the document asked whether it adds up.
  */
 function declarations(): readonly FormatDeclaration[] {
   const base = {
@@ -276,12 +273,8 @@ function never(): never {
 }
 
 /**
- * **The recipe in the units a recipe is written in** (D-225).
- *
- * The same three formats, with the line's amount as a `quantity` and the
- * density on the ingredient. This is the whole of what U4a, U4b and U4c were
- * each a third of, running through a real document: two tables, a join, a
- * per-row unit and a fact the app does not know.
+ * The recipe in the units a recipe is written in (D-225): the line's amount a `quantity`, the
+ * density on the ingredient — two tables, a join, a per-row unit and a fact the app does not know.
  */
 describe('a total over lines that are not in one unit', () => {
   async function measuredKitchen(): Promise<{
@@ -394,12 +387,9 @@ describe('a total over lines that are not in one unit', () => {
 })
 
 /**
- * **The payslip M24 U8 was opened for** (D-260), synthetic and end to end.
- *
- * Net is gross less the lines whose deduction type reduces net — and *not* less
- * the employer's pension, which is printed on the slip and never left the
- * gross. A fold over every line gets that wrong by exactly the employer's
- * share, and the identity says so; the filtered fold proves it.
+ * A payslip, synthetic and end to end (D-260): net is gross less the lines whose type reduces
+ * net — not less the employer's pension, printed and never out of gross. A fold over every line
+ * is off by exactly that share; the filtered fold is right.
  */
 describe('an aggregate over only the rows that match (U8)', () => {
   const base = { language: 8, notes: '', nothingMustHold: true, identities: [], aggregates: [] }
@@ -542,9 +532,8 @@ describe('an aggregate over only the rows that match (U8)', () => {
 })
 
 /**
- * **A fund's balance is what its latest report said** (M25 E3, D-272) — picked
- * in SQL when nothing filters, and by reading every row when something does.
- * The two have to agree, which is what most of this checks.
+ * A fund's balance is its latest report (D-272) — picked in SQL with no filter, by reading every
+ * row with one. The two must agree.
  */
 describe('the latest by an order (M25 E3)', () => {
   const base = { language: 11, notes: '', nothingMustHold: true, identities: [], aggregates: [] }

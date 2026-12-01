@@ -1,17 +1,6 @@
 /**
- * **U4 against the only real document the engine has** — `docs/memory.emd`,
- * which is this project's own decisions, units, review entries and open
- * questions (D-240).
- *
- * The whole unit is one claim — *the text is complete, deterministic and reads
- * back* — and the way to test a claim like that is not a fixture somebody wrote
- * to pass it. Four times here a real document destroyed a green suite, so the
- * round trip below runs over the real one: 36
- * rows across four formats, one of them self-referential, one of them carrying
- * an eighteen-link chain of `supersedes`.
- *
- * `document.test.ts` is where the shapes a real document does not have yet get
- * proved — money, quantities, a newline in a cell, a unit somebody corrected.
+ * `docs/memory.emd` round-trips through text (D-240) — the real document, self-referential
+ * `supersedes` chains and all; `document.test.ts` proves the shapes it lacks.
  */
 
 import { readFileSync } from 'node:fs'
@@ -45,9 +34,8 @@ async function openMemory(): Promise<Database> {
 }
 
 describe("this project's own memory, serialized", () => {
-  // And, since M27 U3, the development pack's two boards (D-301); since M40 U2,
-  // the project's own `rule` format beside the pack's formats (D-435), and since
-  // M40 U3 its `term` format (D-436); since M44 U1 the pack's sixth, `inbox` (D-439).
+  // And the development pack's two boards (D-301), the project's own `rule` and `term` formats
+  // (D-435, D-436) and the pack's `inbox` (D-439).
   it('writes a part per format, its views, and nothing for the units it was seeded with', async () => {
     const db = await openMemory()
     const parts = serializeDocument(db)

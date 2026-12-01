@@ -1,37 +1,10 @@
 /**
- * **The development pack**.
- *
- * The project's own memory, `docs/memory.emd`, as a pack: `decision`, `unit`,
- * `open_question`, `review_entry` (D-240) and, since this unit,
- * `milestone` — and, since M44 U1, `inbox`: what another project's session
- * hands this document, written with `record_format_rows` like any other row. Built the way M25 built the ledger's (D-265): one `.format.md`
- * per format beside this file, each the text a document stored as text already
- * is (D-244), so the pack's declaration and the document's are the same file.
- * `pack.test.ts` holds them to it — the pack and `docs/memory.emd` may not
- * drift apart.
- *
- * ## No seeds, no code, no lock
- *
- * **It seeds nothing.** A milestone or a decision is the project's record, not
- * something a build ships, so every row is the document's own.
- *
- * **It carries no code that writes.** Its rows are written by the engine's own
- * tools — `record_format_rows`, `update_format_rows` — and by the sheet. That is
- * why its formats declare no owner (D-269): an owner says rows are written only
- * through the pack's code, and this pack's code is the engine.
- *
- * **Kept by a document that declares these formats**, as `docs/memory.emd`
- * does — and, since M38 U7, by any document a person or a conversation asks to
- * keep it: the Packs screen's *Keep … here*, `keep_packs` and
- * `create_document`'s `packs`, all through `installDevelopmentPack` below.
- *
- * ## Its views are a line each, beside the formats (D-301)
- *
- * `views.md` is the views part a text document carries (D-294), so what the
- * pack declares and what `docs/memory.emd` holds are the same text again: two
- * boards, open questions by state and units by state. **No screen of its own**
- * — the engine draws a board for any format with an enum, and this file only
- * says which column the lanes are and what a card shows.
+ * The development pack — a project's memory as `decision`, `unit`, `open_question`,
+ * `review_entry` (D-240), `milestone` and `inbox`, one `.format.md` per format beside this
+ * (D-244, D-265); `pack.test.ts` keeps `docs/memory.emd` from drifting from them. It seeds
+ * nothing and has no code that writes, so its formats declare no owner (D-269); any document
+ * may keep it (`installDevelopmentPack`). `views.md` is its views part (D-294, D-301): boards
+ * and lists the engine draws, with no screen of its own.
  */
 
 import type { Database } from 'sql.js'
@@ -84,11 +57,9 @@ export function developmentViews(): Result<readonly ViewSetting[], string> {
 }
 
 /**
- * **`CLAUDE.md`'s *Ask the document* table, written from the pack** (M27 U5,
- * D-303): one line per question `start_here` answers, from the same
- * `startQuestions` the tool asks, so the table cannot promise an answer the
- * tool does not give. `pack.test.ts` fails when `CLAUDE.md` holds anything else
- * between its two markers, and prints the table to paste.
+ * `CLAUDE.md`'s *Ask the document* table, written from the pack (D-303): one line per question
+ * `start_here` answers, from the same `startQuestions`. `pack.test.ts` fails when the table
+ * between the markers differs, and prints the one to paste.
  */
 export function startHereTable(): Result<string, string> {
   const formats = developmentFormats()

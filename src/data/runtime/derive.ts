@@ -1,33 +1,10 @@
 /**
- * Asking the local model where a document's fields are — F17's second rung, from
- * the page's side. A payslip and a fund report both come through here.
- *
- * M10 built everything under this: `modelTasks.ts` declares the question,
- * `electron/generate.ts` enforces the ceilings and holds the socket, and the
- * bridge carries the answer back. This is the twenty lines that were missing —
- * a caller in the app, which is why none of it was reachable from a screen.
- *
- * **The answer is validated even though a grammar was sent.** Both runtimes
- * will constrain decoding to a JSON schema and neither is obliged to: a runtime
- * that ignored the grammar, a model that produced a valid-JSON answer with a
- * string where an integer belongs, an older build of either — all of them come
- * back through this function, and every one of them has to end as "no template"
- * rather than as a template whose `grossLine` is `"14"`. `toPayslipLines` is
- * that gate, and it is a pure function so the ugly shapes can be tested without
- * a model running.
- *
- * **Nothing here is a value.** No task's schema has a money field in it and
- * these validators would drop one; what comes back is line numbers and booleans,
- * and the figures are read off the document afterwards by `payslipTemplate.ts`
- * and `fundReportTemplate.ts` (D-132).
- *
- * **Four tasks, one pipe.** `ask` is everything about the socket, the ceilings
- * and the stop reasons; a task supplies the question and a validator judges the
- * answer. M19 U2c's format proposal added exactly one function here and nothing
- * else — and that one is not a reading at all, which is the point. It asks the engine's
- * question (`domain/format/proposal.ts`) rather than the pack's, it comes back
- * as a **draft** rather than as line numbers, and the pipe could not tell the
- * difference.
+ * Asking the local model where a document's fields are — the deriving rung, from the page's
+ * side. `modelTasks.ts` declares the question and `electron/generate.ts` holds the socket and
+ * ceilings. The answer is validated though a grammar was sent: a runtime may ignore it, and a
+ * `grossLine` of `"14"` must end as "no template" (`toPayslipLines`, pure and tested). Line
+ * numbers and booleans only, never a value (D-132). `ask` is the one pipe; each task brings a
+ * question and a validator — a format proposal comes back as a draft through the same pipe.
  */
 
 import type { Provider } from '../../../electron/bridge.ts'

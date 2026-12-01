@@ -1,24 +1,13 @@
 /**
- * **Transfers between two of your own accounts** (D-356) — the pairs,
- * the scan that suggests them, and the one function that answers them.
+ * Transfers between two of a person's own accounts (D-356): the card settlement generalised to
+ * any two non-card accounts — out of one, into the other, same amount within days
+ * (`matchTransfers`). A suggestion is `PENDING` until answered:
  *
- * The bank↔card settlement (`cardSettlementRepository.ts`) generalised to any
- * two accounts that are not cards: a row leaving one and a row arriving in the
- * other, the same amount within a few days (`matchTransfers`). A suggestion is
- * `PENDING`; the person answers it once:
+ * - `PAIRED`: the ordinary end is moved (`movedCondition`), counted in saved once; the end on an
+ *   account with holdings is in no flow (`heldCondition`, D-354, D-355).
+ * - `NOT_PAIRED`: both stay as they were and are never suggested again.
  *
- * - **`PAIRED`** — one transfer, so neither end is income or spending. The end
- *   on an ordinary account is *moved* (`movedCondition`): money that left the
- *   person's spending for something they own, counted in *saved* once. The end
- *   on an account with holdings (D-354) is the same money arriving there,
- *   and is in no flow at all (`heldCondition`), as a buy inside it is (D-355)
- *   — or *saved* would count the transfer in and take it straight back out.
- * - **`NOT_PAIRED`** — two rows that only looked like one. Both stay what they
- *   were, and neither is suggested again: a row is in one pair at most, which
- *   the format's two uniques hold.
- *
- * **A rescan never overwrites an answer and never re-asks one** (D-009): rows
- * already in a pair, answered or not, are not read again.
+ * A rescan never re-reads a row already in a pair (D-009).
  */
 
 import type { Database } from 'sql.js'

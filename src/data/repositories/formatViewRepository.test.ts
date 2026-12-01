@@ -409,7 +409,7 @@ describe('entry order', () => {
 })
 
 describe('input views', () => {
-  // M55 U2 (D-536): the table holds a format to one default, whatever writes.
+  // The table holds a format to one default, whatever writes (D-536).
   it('keep one default per format in the table itself', async () => {
     const db = await withBook()
     saveView(db, { format: 'book', name: 'Quick', kind: 'input', address: 'title', isDefault: true })

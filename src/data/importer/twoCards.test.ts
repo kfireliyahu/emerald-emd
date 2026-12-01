@@ -27,11 +27,8 @@ import {
 } from './statementBatch.ts'
 
 /**
- * **A statement holding two cards becomes one account per card** — M59 U2,
- * D-578. Her file is not available (D-576), so both shapes a card export holds
- * two cards in are made up in `fixtures/synthetic/` and proved here: two
- * sections of one sheet, each with its card line and its header, and a sheet
- * per card.
+ * A statement holding two cards becomes one account per card (D-578), for both synthetic
+ * shapes: two sections of one sheet, each with card line and header, and a sheet per card.
  */
 const fixture = (name: string): SheetWorkbook =>
   readWorkbook(name, new Uint8Array(readFileSync(fileURLToPath(new URL(`../../../fixtures/synthetic/${name}`, import.meta.url)))))

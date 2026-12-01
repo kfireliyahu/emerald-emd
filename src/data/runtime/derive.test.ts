@@ -1,9 +1,4 @@
-/**
- * The gate a model's answer goes through, tested without a model.
- *
- * A grammar was sent; a grammar is not a guarantee. Every shape here is one a
- * runtime that ignored it, or an older build of one, can hand back.
- */
+/** The gate a model's answer goes through, without a model: every shape a grammar-ignoring runtime can hand back. */
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,35 +1,11 @@
 /**
- * **What a file wrote, and the reading that wrote it** — M19 U5,
- * [D-226](../../../docs/09-decision-log.md).
+ * What a file wrote and the reading that wrote it (D-226): the rows and the record of them go
+ * in together; a file whose header matches an accepted reading gets it back unasked; and
+ * re-reading a file offers, with a name and a count, to remove what it wrote before.
  *
- * Three jobs, and they are one idea seen from three sides:
- *
- * 1. **Commit.** The rows a reading produced go into the declared table, and a
- *    record of which rows they are goes beside it, in one transaction. Half of
- *    that is the ordinary write; the other half is the only thing that can ever
- *    undo it.
- * 2. **The ladder's memory.** A file whose header looks like one already read
- *    gets the reading that read it back, with nothing asked — rung 1 of F17's
- *    ladder said about a declared format. **Every reading in here is one a
- *    person accepted**, because an intake row is only written on commit, so
- *    there is no `confirmed` flag to get wrong.
- * 3. **Supersede.** Re-reading the same file offers to remove what that file
- *    wrote before. Both non-negotiable rules meet here and neither bends: *every
- *    import is idempotent* and *nothing is auto-deleted* — so the offer is made
- *    with a name and a count in it, and a person says yes.
- *
- * ## What makes two rows the same row, and who says
- *
- * The pack knows, because a transaction has a date and an amount and a merchant
- * and `naturalKey.ts` is allowed to say so. Here it is a fact about a format,
- * and an engine that invented one would be teaching itself a density (D-223) —
- * the specific mistake H7 was opened to prevent, in a new place. So the
- * sameness this file asserts is only what the format or the file already says:
- * **the same file**, by hash — and, since M38 U3 (D-408), **the same line of a
- * source**, by a key the reading carries: a note's file name, or the value of a
- * column the format declared unique. A source read again updates its rows by
- * that key (`source_key`), and a row a person changed since is left alone
- * (`written`).
+ * Sameness is only what the file or format already says — never an engine guess (D-223): the
+ * same file by hash, or the same line of a source by a key the reading carries (D-408), a
+ * note's file name or a unique column's value. A row a person changed since is left alone.
  */
 
 import type { Database } from 'sql.js'
@@ -105,15 +81,11 @@ export interface IntakeRequest {
   readonly headerCells?: readonly string[] | undefined
   readonly rows: readonly Readonly<Record<string, StoredValue>>[]
   /**
-   * Per row, the line of the file it was read from — what a link to a
-   * row of this same read stands in for (`pendingRowId`) until the row's id is
-   * drawn here. Absent, no row links to another of its read.
+   * Per row, the file line it was read from — what a link to a row of the same read stands in
+   * for (`pendingRowId`) until the id is drawn. Absent when no row links to another.
    */
   readonly lines?: readonly number[] | undefined
-  /**
-   * The header row, as `readHeader` typed it, when the reading has one (M24
-   * U10). Written first, and every line's link is set to its id.
-   */
+  /** The header row as `readHeader` typed it, when the reading has one: written first, every line linked to it. */
   readonly header?: {
     readonly declaration: FormatDeclaration
     readonly cells: Readonly<Record<string, StoredValue>>
@@ -143,12 +115,8 @@ interface IntakeAgain {
 }
 
 /**
- * Write the rows and the record of them, together or not at all.
- *
- * One transaction, for `stageImport`'s reason a milestone earlier: a failure
- * half way that left the rows without the record would leave a document that
- * cannot be told what it just did, and superseding is the whole reason the
- * record exists.
+ * Write the rows and the record of them in one transaction: rows without the record could
+ * never be superseded.
  */
 export function recordIntake(db: Database, request: IntakeRequest): Intake {
   const id = intakeId(db, request.declaration.name, request.fileName, request.fileHash, request.now)
@@ -175,9 +143,7 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
       const own = withPendingRows(request.declaration, cells, (line) => idOfLine.get(line))
       return header === undefined || headerRowId === undefined ? own : { ...own, [header.link]: headerRowId }
     })
-    // A rule set over this format sets what it matches (M25 E4, D-273): a
-    // statement read onto `transaction` arrives sorted, as a row written by
-    // hand does.
+    // A rule set over this format applies to what it reads (D-273), as to a row written by hand.
     const rules = rulesSetting(db, request.declaration)
     // A link found by a date (D-350) is found here too, and a line with no row
     // to find — or two — refuses the file, naming it, rather than landing unlinked.
@@ -256,12 +222,9 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
       )
     }
 
-    // Each row with the key of its line and the mark of what was put in it
-    // (D-408). A row read before moves to this reading — from this source, or
-    // from another file that wrote it and this one found by its unique column
-    // (M50 U3): its records under the readings before go, so a row is held by
-    // the one reading that last wrote it, and superseding an older reading
-    // never takes back a row a later one updated.
+    // Each row with its line's key and the mark of what was put in it (D-408). A row read before
+    // moves to this reading, so a row is held by the one reading that last wrote it, and
+    // superseding an older reading never takes back a row a later one updated.
     for (const [at, rowId] of [...written.entries()].sort(([a], [b]) => a - b)) {
       const key = request.keys?.[at]
       const previous = again?.matched[at] === undefined ? undefined : priorRecord(db, request.declaration.name, rowId)
@@ -353,11 +316,8 @@ export function recordIntake(db: Database, request: IntakeRequest): Intake {
 }
 
 /**
- * The reading's id: **derived**, from the format, the file and the moment it
- * was read, so a text document — which mints its ids on open (D-247) — gives
- * the reading the same id every time, and `supersede_reading` can be handed one
- * from an earlier call. A second read of the same file in the same millisecond
- * draws one.
+ * The reading's id, derived from the format, file and moment read — so a text document, which
+ * mints ids on open (D-247), gives the same id each time. A same-millisecond re-read draws one.
  */
 function intakeId(db: Database, format: string, fileName: string, fileHash: string, readAt: number): string {
   const id = derivedId(['intake', format, fileName, fileHash, String(readAt)].join('\u0000'))
@@ -366,9 +326,8 @@ function intakeId(db: Database, format: string, fileName: string, fileHash: stri
 }
 
 /**
- * A line's cells over the row it is: every key this read fills, and the ones
- * this line left empty cleared — a note whose frontmatter lost a key is a row
- * that lost that value.
+ * A line's cells over the row it is: every key this read fills, and those the line left empty
+ * cleared — a note whose frontmatter lost a key lost that value.
  */
 function cleared(
   declaration: FormatDeclaration,
@@ -402,10 +361,8 @@ function priorRecord(
 }
 
 /**
- * Every row a source wrote before, by the key of its line (D-408) — the
- * readings of this format from a file of this name, newest first. A source is
- * its name, not its bytes: a corrected export has a new hash and is the same
- * source. A row without a key was read before keys existed and is not here.
+ * Every row a source wrote before, by its line's key (D-408), newest reading first. A source is
+ * its name, not its bytes: a corrected export is the same source. Keyless rows are not here.
  */
 export function sourceRecords(db: Database, format: string, fileName: string): readonly SourceRecord[] {
   return query(
@@ -422,9 +379,8 @@ export function sourceRecords(db: Database, format: string, fileName: string): r
 }
 
 /**
- * Each row's latest record, whichever file read it, by the key of its line —
- * for rows a read finds by a unique column rather than by its own source.
- * A row no reading wrote has none, and nothing marks it as written.
+ * Each row's latest record by its line's key, whichever file read it — for rows a read finds
+ * by a unique column. A row no reading wrote has none.
  */
 export function rowRecords(db: Database, format: string, rowIds: readonly string[]): ReadonlyMap<string, string | undefined> {
   const out = new Map<string, string | undefined>()
@@ -457,19 +413,9 @@ export function listIntakes(db: Database, format: string): readonly Intake[] {
 }
 
 /**
- * The last time this exact file was read onto this format **and still has rows
- * to show for it**.
- *
- * The narrowest true question about sameness, and the only one asked: a person
- * who exported the same file twice gets an offer to supersede, and a person who
- * exported a longer one gets no offer at all, because two files that differ by a
- * row are not the same file and the engine has nothing to say about which of
- * their rows are the same rows.
- *
- * `row_count > 0` is what keeps the offer honest after a supersede: the record
- * outlives the rows on purpose (see `supersedeIntake`), and offering to remove
- * rows that are already gone would be a button that does nothing — the shape
- * D-138 keeps finding a bug in.
+ * The last time this exact file was read onto this format and still has rows to show. Two
+ * files differing by a row are not the same file, so a longer export gets no offer.
+ * `row_count > 0`, since the record outlives a supersede and the offer must do something.
  */
 export function priorIntake(
   db: Database,
@@ -491,29 +437,17 @@ export function priorIntake(
 /* --------------------------------------------------------------- unmaking it */
 
 /**
- * Remove what one intake wrote — and **keep the reading that wrote it**.
- *
- * The rows go, the record of which rows they were goes, and the reading stays
- * with `row_count` at nothing. That asymmetry was found by driving the screen:
- * superseding and then re-reading the same file is the *ordinary* flow, and a
- * version that forgot the mapping at the same time took away the thing the
- * person was about to need one click later. **Removing rows is not the same act
- * as forgetting how to read a document**, and `forgetIntakes` is the one that
- * does the second.
- *
- * Returns how many rows actually went. A row somebody has since deleted by hand
- * is not an error here — the count is the truth about what happened, and a
- * caller that reported the intake's own `row_count` would be reporting what was
- * once true.
+ * Remove what one intake wrote and keep the reading: re-reading the same file right after is
+ * the ordinary flow. Forgetting how to read is `forgetIntakes`. Returns how many rows went — a
+ * row deleted by hand since is not an error.
  */
 export function supersedeIntake(
   db: Database,
   intakeId: string,
   declaration: FormatDeclaration,
   /**
-   * The document's formats, for a reading that wrote a header row into another
-   * one. Without it such a reading is refused whole rather than half
-   * taken back — the lines gone and their statement left standing.
+   * The document's formats, for a reading that wrote a header row into another. Without them
+   * such a reading is refused whole, never half taken back.
    */
   formats: ReadonlyMap<string, Format> = new Map(),
 ): number {
@@ -627,11 +561,7 @@ function headerOf(db: Database, intakeId: string, format: string, link: string):
 
 /* ------------------------------------------------------------------- readers */
 
-/**
- * The readers this format has: every accepted reading, grouped by the
- * header it was made for, newest first. `readersOf` is the grouping; this is
- * only where the readings come from.
- */
+/** The readers this format has: every accepted reading, grouped by header (`readersOf`), newest first. */
 export function listReaders(db: Database, format: string): readonly Reader[] {
   const names = new Map(
     query(db, `SELECT signature, name FROM format_reader WHERE format_name = ?`, [format]).map(
@@ -653,9 +583,8 @@ export function listReaders(db: Database, format: string): readonly Reader[] {
 }
 
 /**
- * Give a reader a name, or take the one it has back — an empty name is
- * the file it last read again. Kept by the header it was made for, so a reading
- * accepted later for the same layout keeps the name.
+ * Name a reader, or clear its name (it is then called by the file it last read). Kept by
+ * header, so a later reading of the same layout keeps it.
  */
 export function renameReader(db: Database, format: string, signature: string, name: string): void {
   const trimmed = name.trim()
@@ -671,12 +600,8 @@ export function renameReader(db: Database, format: string, signature: string, na
 }
 
 /**
- * Forget a reader: its readings stop being offered to a file, and its
- * name goes. **Nothing it wrote goes** — the rows stay, and so does the record of
- * which rows they are, so `supersedeIntake` can still take them back. Reading a
- * file of that layout again makes a new reader.
- *
- * Returns how many readings it forgot; nothing, for a reader the format has not got.
+ * Forget a reader: it stops being offered and loses its name. Nothing it wrote goes, nor the
+ * record of it, so `supersedeIntake` still works. Returns how many readings it forgot.
  */
 export function forgetReader(db: Database, format: string, signature: string): number {
   return inTransaction(db, () => {
@@ -696,11 +621,7 @@ export function forgetReader(db: Database, format: string, signature: string): n
 
 /* ------------------------------------------------------------------- as text */
 
-/**
- * Every reading the document holds, as the text writes them (D-408):
- * each with its mapping and the rows it wrote, by id — `writeDocument` turns
- * the ids into the names the text uses.
- */
+/** Every reading as the text writes them (D-408): its mapping and rows by id, which `writeDocument` names. */
 export function listIntakeContent(db: Database): readonly IntakeContent[] {
   const bindings = groupBy(
     query(db, `SELECT intake_id, key_name, source_index, fixed_value, separator FROM format_intake_column`),
@@ -750,11 +671,8 @@ export function listReaderNames(db: Database): readonly ReaderNameRecord[] {
 }
 
 /**
- * Write the readings a text held back into a document whose rows it has just
- * written — each row found by `rowOf` from the name the text gave it. A row the
- * text names and the document has not got is left out: it is no row the
- * reading can take back. Each reading's id is derived as `recordIntake`
- * derives it, so the same text gives the same ids on every open.
+ * Write a text's readings back into a document whose rows it has just written, each row found
+ * by `rowOf`. A row the document lacks is left out. Ids derive as in `recordIntake`.
  */
 export function restoreReadings(
   db: Database,

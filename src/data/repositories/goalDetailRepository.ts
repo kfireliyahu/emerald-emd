@@ -269,10 +269,9 @@ export function goalDetail(
 }
 
 /**
- * **A holding's rows, against the cost basis its latest reading printed** (M30 U4,
- * D-357; U5, D-358) — by the reading's own day, so a buy after it is not counted
- * against a cost that could not include it. `unchecked`, and why, until a reading
- * prints a cost: never a quiet `proved`.
+ * A holding's rows against the cost basis its latest reading printed (D-357, D-358), by the
+ * reading's own day, so a later buy is not counted against it. `unchecked`, and why, until a
+ * reading prints a cost — never a quiet `proved`.
  */
 export function holdingPutIn(db: Database, holdingId: string, currency: CurrencyCode): HoldingPutIn {
   const all = rowsPutIn(db, holdingId, currency)

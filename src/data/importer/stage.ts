@@ -1,11 +1,7 @@
 /**
- * Staging an import: pipeline steps 10 and 12 of
- * docs/packs/ledger/f01-card-statement-import.md.
- *
- * Every row of the file — parsed, failed or skipped — is classified and written
- * to the staging area, and the session is left at `AWAITING_REVIEW`. Nothing
- * reaches the ledger here. That separation is what makes the review screen
- * possible and what makes an import survive the tab closing.
+ * Staging an import (docs/packs/ledger/f01-card-statement-import.md, steps 10 and 12): every
+ * row — parsed, failed or skipped — is classified into the staging area and the session left
+ * at `AWAITING_REVIEW`. Nothing reaches the ledger, so an import survives the tab closing.
  */
 
 import type { Database } from 'sql.js'

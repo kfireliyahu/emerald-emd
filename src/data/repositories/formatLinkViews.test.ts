@@ -141,7 +141,7 @@ describe('a roadmap', () => {
     expect(roadmap?.loose[0]?.lines.map((each) => each.row.cells['ref'])).toEqual(['Stray'])
     expect(roadmap?.labels.get(phases.first)).toBe('P1')
 
-    // Nothing is kept: a write is on the next read (what M27 U6 needs).
+    // Nothing is kept: a write shows on the next read.
     updateRow(db, PHASE, phases.later, { position: 5 })
     expect(read()?.rows.map((each) => each.line.row.cells['ref'])).toEqual(['P2', 'P1'])
     db.close()

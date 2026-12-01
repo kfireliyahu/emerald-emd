@@ -1,17 +1,8 @@
 /**
- * **A format's rows as an export's bytes, worked out on an open database**
- * (moved here in D-605). The command line, the tool and the
- * desktop app's Settings › Export all work an export out here, so a file the app
- * calls current is the file `emerald-mcp export --check` calls current.
- *
- * Moved out of `src/plugin/exportCommand.ts` rather than copied: the app's
- * renderer has no Node, and what turns a saved request into bytes needs none.
- * The plugin keeps what does — opening a file, reading and writing on disk,
- * holding a path to the document's folder — and hands in its own clock and its
- * own way of naming a format it cannot find (`ExportContext`).
- *
- * Values are shaped by `src/domain/format/export.ts`; filtered by the same
- * `filterQuery` `format_rows` reads, its refusal in the same words.
+ * A format's rows as an export's bytes, on an open database (D-605) — for the command line, the
+ * tool and the app's Settings › Export, so all agree on what is current. No Node: the plugin
+ * keeps file access and hands in its clock and lookup (`ExportContext`). Values are shaped by
+ * `src/domain/format/export.ts` and filtered by `filterQuery`, refusing in its words.
  */
 
 import type { Database } from 'sql.js'
@@ -64,11 +55,7 @@ function declaredFormat(db: Database, name: string): Resolved {
   return formatNamed(listFormats(db), name)
 }
 
-/**
- * The columns a caller asked to see, or every one of them — `format_rows`'
- * reading of `columns` (moved here from `plugin/tools/formats.ts` in M63 U4, so
- * the app's export holds a saved row's columns to the same sentence).
- */
+/** The columns a caller asked to see, or all — `format_rows`' reading of `columns`, so a saved row's refusal is the same sentence. */
 export function chosenColumns(
   declaration: FormatDeclaration,
   args: Readonly<Record<string, unknown>>,

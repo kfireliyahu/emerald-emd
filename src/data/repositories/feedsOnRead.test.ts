@@ -28,25 +28,11 @@ const ils = (minor: number) => money(minor, 'ILS')
 const AS_OF = localDate(2026, 8, 12)
 
 /**
- * **M36 U05's done-test: every feed worked out on read gives the figures the
- * stored deposits gave.** One synthetic document with a goal of every feed —
- * a category, a holding with readings and a buy after the latest one, the
- * transfers into a bank account, a payslip line, a plan, a hand-typed deposit
- * with a typed gain — and every goal and holding figure the screens show,
- * captured before the change and held to after it.
- *
- * **What moved on purpose is `Spare`, and only `Spare`**: a holding a person
- * paid into by hand counts that money as put in, and what was put in after its
- * reading as part of its worth (D-381). Before, a ₪5,000 deposit and a ₪5,400
- * reading said ₪5,400 of growth, and the ₪300 a plan put in and the ₪50 gain
- * typed after the reading were in no worth. So `Spare` is ₪5,750 worth with
- * ₪5,300 put in and ₪450 growth, and every total it is in is ₪350 more —
- * `balances`, `liquidity`, `map` and `netWorth`. Every goal figure
- * and every deposit list is the same, to the agora.
- *
- * **And `netWorth` is the one net worth since M36 U07**: with no statement
- * balance in this document, what is set aside is inside none, so In the bank
- * keeps it and the figure is everything the holdings are worth.
+ * Every feed worked out on read gives the figures the stored deposits gave, on one synthetic
+ * document with a goal of every feed. Only `Spare` moves, on purpose (D-381): typed money counts
+ * as put in, and what went in after a reading as part of its worth — ₪5,750 worth, ₪5,300 put
+ * in, ₪450 growth — so its totals are ₪350 more. Every goal figure is the same to the agora.
+ * With no statement balance here, `netWorth` is everything the holdings are worth.
  */
 async function document(): Promise<Database> {
   const db = await createLedgerDatabase()

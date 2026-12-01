@@ -1,24 +1,8 @@
 /**
- * The two reading vocabularies as the document holds them — `ColumnRole` in
- * docs/04-data-model.md, the ledger pack's `column_role` since M25 U8.
- *
- * **`deduction_type` is the precedent and the argument** (012, D-049, D-209): a
- * real table whose rows the user creates. Correctness never came from a
- * vocabulary being fixed, only from its being real.
- *
- * **The roles this build ships are the code's, and only an added one is a row**.
- * Migration 031 seeded them as rows, but a shipped role's meaning is
- * compiled in — a reader switches on it — and nothing may add, remove or
- * reorder one without a build. So a vocabulary is `SEEDED_ROLES` in their
- * order, then what this document added, by the `position` each was given.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` is a real SQLite
- * database the user can open in any tool, and a row that no longer makes sense
- * is skipped rather than thrown.
- *
- * **There is no remove.** Adding a role is this unit's claim; taking one away
- * asks what becomes of the stored mappings that name it, which is H9 at a
- * smaller scale and deserves its own answer rather than a line here (D-212).
+ * The two reading vocabularies as the document holds them — the ledger's `column_role` (D-209).
+ * A shipped role's meaning is compiled in, so the vocabulary is `SEEDED_ROLES` in order, then
+ * the roles this document added, by `position`. There is no remove: what becomes of a mapping
+ * naming a removed role is unanswered (D-212).
  */
 
 import type { Database } from 'sql.js'

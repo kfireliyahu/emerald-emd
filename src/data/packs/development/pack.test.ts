@@ -94,7 +94,7 @@ describe('the development pack (M27 U1)', () => {
     db.close()
   })
 
-  // A link since M27 U2, when `match` learned to take a link's name.
+  // A link, since `match` takes a link's name.
   it('links every unit in docs/memory.emd to a milestone row', async () => {
     const { db } = await openEncoded(readFileSync(MEMORY))
     const unit = listFormats(db).find((each) => each.name === 'unit')
@@ -445,7 +445,7 @@ describe('keeping the pack again brings its notes and view settings (M51 U9, D-4
   })
 
   it('adds a line the pack newly declares for a column the document already had', async () => {
-    // A document kept before M51 U2 has `taken_by` and no `taken_by: card` on the board.
+    // An older document has `taken_by` and no `taken_by: card` on the board.
     const db = await keptToday()
     writeViewSettings(db, [{ format: 'unit', view: 'board', column: 'taken_by', setting: undefined }])
     const planned = planKeep(db, development)

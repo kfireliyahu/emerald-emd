@@ -1,17 +1,8 @@
 /**
- * "May the app write this document by itself, and when?" — the policy half,
- * with no DOM and no store in it, the same shape as `externalChange.ts`.
- *
- * D-155 in one sentence: **auto-save makes the file more reliable; it must not
- * make the document optional.** Every rule below is that sentence applied
- * somewhere, and the one it exists to protect is D-115 — the app is
- * document-based on purpose, and the failure mode named in advance is *making
- * the app stateful because it finally could*.
- *
- * So this never answers "yes" for a document with nowhere to write. That is not
- * a limitation working around a missing feature; it is the decision. A file the
- * user named is the only place this app puts money, and inventing a default
- * location would be the mistake D-115 exists to prevent.
+ * Whether the app may write this document by itself, and when — the policy, with no DOM or
+ * store, like `externalChange.ts`. Auto-save makes the file more reliable; it must not make the
+ * document optional (D-155, D-115). So never for a document with nowhere to write: a file the
+ * person named is the only place money goes.
  */
 
 import { wouldOverwrite, type DiskState } from './externalChange.ts'

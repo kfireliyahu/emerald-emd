@@ -1,13 +1,7 @@
 /**
- * **What a ledger document holds, as the rail asks it** (D-582, the
- * picks D-577 settled).
- *
- * A new ledger document shows the three workflows' places and holds the rest
- * back until the document has something for them. Each answer here is one place
- * coming back; they are asked every time the rail is drawn and never stored, so
- * a place returns the moment its first row exists and goes again if the last
- * one is deleted. Presentation only: nothing reads these to decide what a
- * person or a conversation may do.
+ * What a ledger document holds, as the rail asks (D-577, D-582): a new one shows the three
+ * workflows' places and holds the rest back until it has rows for them. Asked on every draw,
+ * never stored. Presentation only: nothing decides what anyone may do from it.
  */
 
 import type { Database } from 'sql.js'

@@ -229,8 +229,8 @@ export interface GoalAnswer {
   /** The advanced choice: a Money moved category feeds it instead of the answer's own way. */
   readonly categoryId?: string | undefined
   /**
-   * *Transfers into <account> are for this goal* (M30 F4): a bank account's answer only, and
-   * never beside a category — one source per goal.
+   * *Transfers into <account> are for this goal*: a bank account's answer only, never beside a
+   * category — one source per goal.
    */
   readonly transfersIn?: boolean | undefined
   /** The splitter's order; a new goal goes last without one. The form never asks it. */

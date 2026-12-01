@@ -1,19 +1,9 @@
 /**
- * **Which rows of a format are asked for — one reading of a filter, for every
- * reader**. `format_rows` took `match` and `search` since M19;
- * `show_format` takes them since M44 U6, and the app's format screen holds
- * them in its address. All three turn what was asked into a
- * `RowQuery` here and hand it to `listRows` and `countRows`, so a conversation
- * and a screen cannot disagree about which rows a filter names: there is no
- * second filter, and nothing re-filters a full list after it is read.
- *
- * **A date is held to a window around today as well as to a day** (M49 U2,
- * D-472): `match:{due: "within 14 days"}`, `"before today"`, `"after today"`,
- * `"today"` — the words a filter's `is` takes — worked out against the day the
- * asking runtime hands in, so the app and a conversation asked on one day name
- * the same rows. The clock is read by that caller, never here.
- *
- * Read-only: it asks the document what a link's name names, and writes nothing.
+ * Which rows of a format are asked for — one reading of a filter for `format_rows`,
+ * `show_format` and the app's format screen: each becomes a `RowQuery` for `listRows` and
+ * `countRows`, so a conversation and a screen name the same rows. A date may be held to a window
+ * around today (`"within 14 days"`, `"before today"`, D-472), against the day the asking runtime
+ * hands in — never a clock here. Writes nothing.
  */
 
 import type { Database } from 'sql.js'
@@ -36,13 +26,10 @@ import type { FigureRange, HeldTo, RowQuery } from './formatRowRepository.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * What was asked, as a caller has it: column name to what it is held to, and a
- * substring. A column is held to one value (`state: open`), to any of several
- * (`state: [planned, in_progress]`), or to none of them (`state: {not:
- * planned}`, `{not: [a, b]}`) — M37 U3, D-476 — and `null` (or `''`) is the
- * empty cell, alone or among several: `{owner: null}` is *is empty* and
- * `{owner: {not: null}}` *is not empty*. One shape for a tool's `match`, the
- * address and any screen that writes a filter.
+ * What was asked: column name to what it is held to, and a substring. One value
+ * (`state: open`), any of several (`state: [planned, in_progress]`) or none (`{not: planned}`,
+ * D-476); `null` or `''` is the empty cell — `{owner: null}` is empty, `{owner: {not: null}}`
+ * is not. One shape for a tool's `match`, the address and any screen.
  */
 export interface RowFilter {
   readonly match?: Readonly<Record<string, unknown>>
@@ -87,15 +74,9 @@ export type FilterRefusal =
   | { readonly kind: 'REFUSED'; readonly column: string; readonly reason: string }
 
 /**
- * A `match`, checked against the declaration and turned into the cells it
- * compares — with every link named the way a person names it resolved to the
- * row id it is stored as. **A link is matched by its target's name as
- * well as by its id**: in a document stored as text an id is regenerated on
- * every write, so `match:{milestone:M20}` was the only spelling that could
- * survive one. The resolution is `linksByName`'s — an id, else the target's
- * unique name, exactly — so a match and a write have one answer to *which row
- * is that*; a name that names nothing stays as written and matches nothing,
- * which is the honest answer.
+ * A `match` checked against the declaration, with every link a person named by name resolved to
+ * its id — in a text document ids are regenerated on every write, so `match:{milestone:M20}`
+ * must work. Resolved as `linksByName` does; a name naming nothing matches nothing.
  */
 export function matchCells(
   db: Database,
@@ -122,9 +103,8 @@ export function matchCells(
     held.set(column.name, { values, not: holding.not, one: !holding.not && values.length === 1 })
   }
 
-  // **A link is read by name, each value of it** (several since M37
-  // U3): one row per value asked, beside every other column's first, so a name
-  // resolved within its parent still has the parent to read.
+  // A link is read by name, each value of it: one row per value asked, beside every other
+  // column's first, so a name resolved within its parent still has the parent.
   const linked = declaration.columns.filter((one) => isLinkType(one.type) && held.has(one.name))
   if (linked.length > 0) {
     const base = Object.fromEntries([...held].map(([name, each]) => [name, each.values.find((value) => value !== null) ?? null]))
@@ -160,10 +140,8 @@ export function matchCells(
 const ANY_DAY = '1970-01-01'
 
 /**
- * **A computed column held to a value, as the date column it reads like** (M49
- * U1, D-471): a computed date is matched as a typed one is, in the SQL its view
- * is. A computed figure is refused — a worked-out fraction equal to what was
- * typed is an accident — and anything else is no column.
+ * A computed column held to a value (D-471): a computed date matches as a typed one, in its
+ * view's SQL. A computed figure is refused — a worked-out fraction equal to the typed one is luck.
  */
 function computedDate(
   declaration: FormatDeclaration,

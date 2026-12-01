@@ -1,9 +1,6 @@
 /**
- * **The half of U1 no pure test can prove**: that a declaration becomes a table
- * SQLite actually accepts, with types and `CHECK`s that actually bite.
- *
- * The domain tests say what the plan is. These say the plan runs — which is the
- * difference between a declaration language and a table you can put a row in.
+ * A declaration becomes a table SQLite accepts, with types and `CHECK`s that bite — what no
+ * pure test of the plan can prove.
  */
 
 import { readFileSync } from 'node:fs'
@@ -332,8 +329,7 @@ describe('a pack rebuilding its own table (M36 U09)', () => {
   it('drops a column holding data and re-lists an enum, keeping every row, only where the pack vouches', async () => {
     const db = await filled()
     const kept = rowsOf(db)
-    // Unvouched, the drop is D-216's refusal; a list every row fits needs no
-    // vouch since M38 U6 (D-412).
+    // Unvouched, the drop is D-216's refusal; a list every row fits needs no vouch (D-412).
     expect(planFor(db, after()).refusals.map((each) => [each.reason, each.column])).toEqual([
       ['DROP_WITH_DATA', 'stale'],
     ])
@@ -511,10 +507,8 @@ describe('the fmt_ prefix', () => {
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'fmt_%'",
     ).map((row) => String(row['name']))
 
-    // Every table the engine keeps for itself, untouched and unnamed by any
-    // plan the reconciler can produce. The same guard let the engine be built
-    // beside the ledger rather than on top of it (D-214), until U8 left the
-    // ledger no table that is not one of these.
+    // Every table the engine keeps for itself, untouched and unnamed by any plan the reconciler
+    // can produce (D-214).
     expect(touched).toContain('format')
     expect(touched).not.toContain('fmt_ingredient')
   })

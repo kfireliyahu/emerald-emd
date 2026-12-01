@@ -1,19 +1,8 @@
 /**
- * **The exports pack** (D-601).
- *
- * One format, `export`: a file a document's rows are written to, as a row. With
- * M63 U1 and U2 a project still listed its `emerald-mcp export` calls in a
- * script beside the document; the maintainer's pick was that saved exports are
- * rows of a format the document declares, seen and corrected in the app like
- * any table, and written from the command line, a conversation and the app.
- *
- * Built the way the development pack is: a `.format.md` beside this file, no
- * seeds and no code that writes — its rows go through `record_format_rows`,
- * `update_format_rows` and the sheet, and keeping it is `keep_packs` or the
- * Packs screen (`installDeclared`). What reads its rows into exports is
- * `saved.ts`, which imports nothing of Node, so the app's button reads
- * them the way the command line does. **The engine touches none of it**:
- * `src/domain/format/` imports nothing from here (`boundary.test.ts`).
+ * The exports pack (D-601): one format, `export` — a file a document's rows are written to, as a
+ * row, seen and corrected like any table. No seeds, no code that writes; kept through
+ * `keep_packs` or the Packs screen (`installDeclared`). `saved.ts` reads its rows without Node,
+ * so app and command line agree. `src/domain/format/` imports nothing here (`boundary.test.ts`).
  */
 
 import type { Database } from 'sql.js'

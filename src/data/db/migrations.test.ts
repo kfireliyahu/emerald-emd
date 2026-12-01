@@ -4,27 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase, migrate, query, readSchemaVersion, SCHEMA_VERSION } from './database.ts'
 
 /**
- * The migration walk — M6.5's line that carries the milestone.
- *
- * `database.test.ts` already proves that a *new* database reaches the current
- * schema, that re-running is a no-op, that a file from the future is refused,
- * and that migration 019 does not lose the row it rebuilds around. What none of
- * that covers is the shape that actually costs a user their data: **an empty
- * database cannot lose anything**, so 0→20 shows the SQL parses and no more.
- *
- * Why this is the one failure the app cannot walk back: D-021 made the file the
- * backup and the app the only thing that writes it, so there is no server, no
- * snapshot and no restore. `migrate()` runs, a column goes NULL for every
- * existing row, the file saves, it still opens, and nothing anywhere says so.
- *
- * So the test seeds a row into every table **at the version that first makes
- * the insert legal**, walks the document all the way to current, and reads each
- * one back. A row written by the v1 build survives nineteen migrations or this
- * fails.
- *
- * **Adding a migration means adding a `SEEDS` row for anything it creates**,
- * and — if it rebuilds a table rather than adding a column — a targeted test
- * beside 019's, which is the shape that silently drops data.
+ * The migration walk: a row seeded into every table at the version that first makes it legal
+ * survives to current — an empty database cannot lose anything, and the file is the only
+ * backup (D-021). A new migration adds a `SEEDS` row; one that rebuilds a table adds a test.
  */
 
 type Seed = {
@@ -756,9 +738,7 @@ const SEEDS: readonly Seed[] = [
     },
   },
   {
-    // U3's table (D-222). The expression is stored as it was typed and
-    // is never rewritten, so a document that crossed this version keeps the
-    // arithmetic it was written with — down to the spaces.
+    // The expression is stored as typed and never rewritten (D-222), down to the spaces.
     version: 33,
     table: 'format_identity',
     key: 'name',
@@ -797,10 +777,7 @@ const SEEDS: readonly Seed[] = [
     },
   },
   {
-    // U4b's table (D-224). An aggregate is unregenerable by construction — it
-    // is a thing a person worked out and nothing in the build knows it
-    // existed — and it is folded on read, so what has to survive is the
-    // declaration and never a figure.
+    // Aggregates (D-224) are folded on read, so what survives is the declaration, never a figure.
     version: 35,
     table: 'format_aggregate',
     key: 'name',
@@ -821,10 +798,7 @@ const SEEDS: readonly Seed[] = [
     },
   },
   {
-    // U5's three tables (D-226). What has to survive here is **provenance** —
-    // which file wrote which rows — because it is the only thing that can offer
-    // to supersede a re-read of the same file, and a document that lost it
-    // would start duplicating four hundred rows at a time.
+    // Provenance (D-226) — which file wrote which rows — or a re-read duplicates them all.
     version: 37,
     table: 'format_intake',
     key: 'id',
@@ -1020,12 +994,8 @@ describe('a document seeded at every version and walked to the current schema', 
       ],
     ).toBe('מס הכנסה')
 
-    // **Migration 024's own row, and the one figure it may not move.** Each
-    // place gets exactly one holding carrying what the place used to carry, at
-    // `'h-' || place.id` — the id `saving_deposit` and `saving_goal` above are
-    // rewritten to point at. A rate or a liquidity that did not come across
-    // here is a per-place total, a liquidity subtotal and a projection all
-    // quietly different from what the document said yesterday (D-175).
+    // Migration 024's row: each place gets one holding at `'h-' || place.id` carrying what the
+    // place carried; a rate or liquidity lost here changes totals silently (D-175).
     const derived = query(db, `SELECT * FROM holding WHERE id = 'h-place-1'`)[0]
     expect(derived?.['holding_place_id']).toBe('place-1')
     expect(derived?.['is_liquid']).toBe(0)

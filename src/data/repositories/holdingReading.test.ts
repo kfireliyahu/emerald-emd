@@ -77,9 +77,8 @@ const growthOf = (db: Awaited<ReturnType<typeof setUp>>['db'], goalId: string) =
     .sort((a, b) => a[0].localeCompare(b[0]))
 
 /**
- * M30 U5 (D-358): a dated reading of what a holding is worth. A goal fed by the
- * holding is worth its latest reading, with what went in beside it; growth is
- * derived and keyed by the reading; the reading checks the rows.
+ * A dated reading of what a holding is worth (D-358): a goal fed by the holding is worth its
+ * latest reading plus what went in after; growth is derived and keyed by the reading.
  */
 describe('a reading of what a holding is worth (M30 U5)', () => {
   it('makes a goal worth its latest reading, can go down, and re-recording a day changes nothing', async () => {

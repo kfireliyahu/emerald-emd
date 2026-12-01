@@ -70,7 +70,7 @@ describe('institutions', () => {
     expect(created.id).not.toBe('inst:cal')
   })
 
-  /** The aliases are rows of their own since M25 U2, read back into the list every caller uses. */
+  /** The aliases are rows of their own, read back into the list every caller uses. */
   it('reads its aliases from the rows that hold them', () => {
     const cal = findInstitutionById(db, 'inst:cal')
     expect(cal?.aliases).toContain('כאל')

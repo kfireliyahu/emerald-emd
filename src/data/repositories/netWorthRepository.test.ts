@@ -19,9 +19,8 @@ const ils = (minor: number) => ({ minor, currency: 'ILS' as const })
 const usd = (minor: number) => ({ minor, currency: 'USD' as const })
 
 /**
- * In the bank counted the money a goal holds at a broker, because a goal
- * fed by a holding there (D-357) is liquid goal money — and F10 added every
- * liquid goal holding to the statements. An account with holdings is not the bank.
+ * A goal fed by a holding at a broker (D-357) is liquid goal money, but an account with holdings
+ * is not the bank: In the bank must not count it.
  */
 describe('goal money outside the bank', () => {
   async function setUp() {
@@ -109,10 +108,8 @@ describe('the declared parts', () => {
 })
 
 /**
- * M36 U12 (D-389): **a fund is a holding**, so it is counted once — by net worth,
- * by the savings split and by the money map alike — and nowhere as a place's
- * line. Before, its balance came in beside the holdings, and a pension kept both
- * ways counted twice.
+ * A fund is a holding (D-389), counted once — by net worth, the savings split and the money map —
+ * and never also as a place's line.
  */
 describe('a fund is a holding', () => {
   it('counts once everywhere a total is drawn', async () => {

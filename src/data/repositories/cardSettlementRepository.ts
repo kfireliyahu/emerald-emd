@@ -1,21 +1,11 @@
 /**
- * Card settlement links — the bank row that pays a card statement, and the
- * answer the user gives about it once. Migration `015`, docs/04's
- * `CardSettlementLink`, docs/packs/ledger/f06 and D-061.
+ * Card settlement links — the bank row that pays a card statement, and the person's answer
+ * about it (migration 015, D-061).
  *
- * Two rules live here and nowhere else:
- *
- * - **Excluding writes both rows.** docs/04's invariant is that an `EXCLUDED`
- *   link's bank transaction is `counted_on_card` — **the settlement's own
- *   column, never the person's `is_excluded_from_stats`**, so taking
- *   a settlement back cannot undo a row somebody left out by hand. It spans two
- *   tables, so nothing in SQL can hold it; `setSettlementDecision` is the one
- *   function that writes a decision, and it writes the column in the same
- *   transaction. There is no setter that can leave the two disagreeing.
- * - **A sync never overwrites an answer.** `syncSettlementLinks` runs on every
- *   import and re-derives what it can — the card, the period, the confidence.
- *   `userDecision` is not derived and is never touched, which is D-009 ("user
- *   overrides win") applied to the one column in this table that is a user's.
+ * - Excluding writes both rows: an `EXCLUDED` link's bank row is `counted_on_card` — never the
+ *   person's `is_excluded_from_stats` — and only `setSettlementDecision` writes the pair, in
+ *   one transaction, since no SQL constraint spans two tables.
+ * - A sync re-derives card, period and confidence, and never touches `userDecision` (D-009).
  */
 
 import type { Database } from 'sql.js'
@@ -72,13 +62,8 @@ export function findSettlementForTransaction(
 }
 
 /**
- * One card's charge for one period, with everything the prompt has to show.
- *
- * docs/packs/ledger/f06's prompt is a list of *claims* — "Cal ···1234, ₪4,210.55, matches 63
- * transactions totalling ₪4,210.55" — and a claim the user cannot check is worth
- * less than no claim at all. So the corroboration comes back with it: what the
- * bank charged, what that card's statement for the period came to, and how many
- * rows made it up.
+ * One card's charge for one period, with the corroboration the prompt shows: what the bank
+ * charged, what that card's statement came to, and how many rows made it up.
  */
 export interface SettlementSummary {
   readonly cardAccountId: string
@@ -104,12 +89,8 @@ interface SettlementRow {
 }
 
 /**
- * The settlements, grouped as they were decided — one card, one month.
- *
- * Grouped here rather than in the screen because the grouping is a domain fact,
- * not a layout one: the split charge reconciles as a group or not at all, and a
- * screen that regrouped by something else would show a number that disagreed
- * with the confidence beside it.
+ * The settlements grouped as decided — one card, one month. A split charge reconciles as a
+ * group or not at all, so the grouping is here, not in a screen.
  */
 export function listSettlementSummaries(
   db: Database,
@@ -203,12 +184,8 @@ function statementTotalFor(
 }
 
 /**
- * One settlement group's rows, ready to be written.
- *
- * A group is per card per month and may hold several bank rows (docs/packs/ledger/f06's
- * split charge), so this is flattened by the caller — each bank row gets its own
- * link, all carrying the group's period and confidence, because the group is how
- * they were *decided* and the row is what carries the money.
+ * One settlement group's rows to write. A group may hold several bank rows (a split charge), so
+ * each gets its own link carrying the group's period and confidence.
  */
 export interface SettlementLinkInput {
   readonly bankTransactionId: string
@@ -219,13 +196,7 @@ export interface SettlementLinkInput {
   readonly decision: SettlementDecision
 }
 
-/**
- * Turn a plan's settlement groups into link inputs, given a way to name each
- * row's committed transaction.
- *
- * Rows whose transaction is not in the ledger — skipped in review, or not yet
- * committed — are dropped rather than linked to nothing.
- */
+/** A plan's settlement groups as link inputs; rows whose transaction is not in the ledger are dropped. */
 export function linkInputsFor(
   groups: readonly SettlementGroup[],
   transactionIdForRow: (ref: string) => string | undefined,
@@ -254,26 +225,16 @@ export interface SyncResult {
   /** Links whose `userDecision` was left alone. Always all of the answered ones. */
   readonly answersKept: number
   /**
-   * Links whose row has stopped being a settlement, soft-deleted. Zero unless
-   * the caller said which rows it scanned — a link cannot be judged stale
-   * against a reading that never looked at it.
+   * Links whose row stopped being a settlement, dropped. Zero unless the caller named the rows
+   * it scanned — a link cannot go stale against a reading that never looked at it.
    */
   readonly dropped: number
 }
 
 /**
- * Reconcile the stored links against a freshly derived reading of the ledger.
- *
- * This is what makes docs/packs/ledger/f06's "order of import must not matter" true of the
- * stored half as well as the derived half. A settlement matched at `MEDIUM`
- * because no statement had been imported becomes `HIGH` with a billing period
- * the moment the card statement lands, and a row that was not a settlement at
- * all becomes one — without asking again about anything already answered.
- *
- * **`userDecision` is never written here.** A link the user excluded stays
- * excluded even if the re-derivation now reads it differently; the decision was
- * about the money, and the money has not moved. Only `setSettlementDecision`
- * changes an answer.
+ * Reconcile the stored links with a fresh reading, so import order does not matter: a `MEDIUM`
+ * match becomes `HIGH` when the card statement lands. `userDecision` is never written here;
+ * only `setSettlementDecision` changes an answer.
  */
 export function syncSettlementLinks(
   db: Database,
@@ -331,25 +292,15 @@ export function syncSettlementLinks(
       updated += 1
     }
 
-    // A row that has stopped being a settlement loses its link. Scoped to the
-    // rows this scan actually read, because a link outside the window was not
-    // considered and must not be dropped for not appearing.
-    //
-    // This became reachable when the user gained a way to *take back* an answer
-    // about which merchant pays a card (D-069). Before that a link could only
-    // go stale if a card account was deleted; now it is an ordinary action, and
-    // a stale link would keep a row out of every total with nothing on screen
-    // to explain why.
+    // A row no longer a settlement loses its link — only among rows this scan read, since one
+    // outside the window was not considered. A stale link would hide a row from every total.
     const kept = new Set(inputs.map((input) => input.bankTransactionId))
     for (const id of scope?.scannedBankTransactionIds ?? []) {
       if (kept.has(id)) continue
       const existing = findSettlementForTransaction(db, id)
       if (existing === undefined) continue
 
-      // The settlement's answer goes with it, and the person's never does:
-      // M36 U01 stopped clearing `is_excluded_from_stats` here because it
-      // could not tell a settlement's from a hand answer, and since U04 the
-      // settlement's is a column of its own (`counted_on_card`).
+    // The settlement's answer (`counted_on_card`) goes with it; the person's never does.
       setCountedOnCard(db, id, false)
       deleteRows(db, links, [existing.id], allDeclared(db).map((each) => each))
       dropped += 1
@@ -360,16 +311,9 @@ export function syncSettlementLinks(
 }
 
 /**
- * Answer the prompt for one settlement — the only way a decision is written.
- *
- * Excluding sets `counted_on_card` on the bank row and keeping clears it,
- * both in the same transaction as the link, which is docs/04's invariant held in
- * the one place it can be. The link survives either answer, so the settlement
- * stays visible in the bank's cash-flow view and still drills through to the
- * card statement — docs/packs/ledger/f06 is explicit that excluding must not hide the row.
- *
- * `PENDING` is accepted and un-excludes: it is "put this back to unanswered",
- * which is what reversing a per-card setting has to be able to do.
+ * Answer the prompt for one settlement — the only writer of a decision. Excluding sets
+ * `counted_on_card` and keeping clears it, in the link's transaction. The link survives either
+ * answer, so the row still drills through to the statement. `PENDING` un-excludes.
  */
 export function setSettlementDecision(
   db: Database,
@@ -381,12 +325,8 @@ export function setSettlementDecision(
 }
 
 /**
- * Answer for every *unanswered* settlement of one card — the prompt's "Exclude
- * these" and "Keep them" buttons, which act on a group rather than a row.
- *
- * One transaction around the whole batch, not one per link: `inTransaction`
- * issues a real `BEGIN`, which SQLite refuses to nest, and half an answered
- * group is not a state this app should be able to reach anyway.
+ * Answer every unanswered settlement of one card — the prompt's group buttons — in one
+ * transaction: `inTransaction` issues a real `BEGIN`, which SQLite will not nest.
  */
 export function decideAllForCard(
   db: Database,
@@ -398,16 +338,9 @@ export function decideAllForCard(
 }
 
 /**
- * Answer for **every** settlement of one card, answered or not — the account
- * screen's per-card control.
- *
- * The difference from `decideAllForCard` is the whole point of having two: the
- * prompt is answering questions it just asked, so it must not overwrite an
- * answer given elsewhere; the account screen's control *is* the answer for this
- * card, so changing it has to move what it claims to describe. Setting it to
- * `PENDING` puts the settlements back in the prompt and un-excludes them, which
- * is what makes docs/packs/ledger/f06's "reversible from the account screen" true rather than
- * a sentence about one column.
+ * Answer every settlement of one card, answered or not — the account screen's per-card control,
+ * which is the answer, where the prompt must not overwrite one given elsewhere. `PENDING` puts
+ * them back in the prompt.
  */
 export function decideForCard(
   db: Database,
@@ -465,12 +398,9 @@ export function countedCardCharges(db: Database): ReadonlySet<string> {
 }
 
 /**
- * Answers docs/packs/ledger/f06's loud case without its statement: a card charge in the bank
- * for a card this document has no statement of, counted as the spending it
- * stands for. The row already counts — nothing excluded it — so this stores the
- * answer and moves no figure; the question stops being asked about these rows.
- * A statement read later still makes them a settlement to answer.
- * `counted: false` takes it back.
+ * A card charge in the bank for a card with no statement here, counted as the spending it
+ * stands for: stores the answer, moves no figure, stops the question. A statement read later
+ * still makes it a settlement. `counted: false` takes it back.
  */
 export function countCardCharges(
   db: Database,

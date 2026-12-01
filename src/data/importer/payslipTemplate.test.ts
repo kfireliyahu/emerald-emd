@@ -196,14 +196,9 @@ describe('readPayslip', () => {
 })
 
 /**
- * The condition M11 is finished on: a second document of a known format read
- * with no model involved.
- *
- * July's slip is derived once — the line numbers below are a model's answer —
- * and anchored. August's slip is then read through what that produced, and
- * August is not July: an overtime row was inserted at line 13, so every field
- * the template knows about sits one line lower than it was found at. Nothing
- * here re-derives anything, and the reading proves itself twice over.
+ * A second document of a known format read with no model: July's slip is derived and anchored,
+ * then August's — an overtime row inserted at line 13, every field one line lower — is read
+ * through it, and proves itself twice.
  */
 describe('a stored template, on the following month', () => {
   const JULY = readSlip('payslip-2026-07.txt')

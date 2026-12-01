@@ -1,27 +1,9 @@
 /**
- * Salary deposits against the payslips — docs/packs/ledger/f06's step 12.
- *
- * The last of F06's pipeline to be built, and the one that closes the other half
- * of the double-counting problem: card settlements would double a month's
- * *spending*, and a salary deposit doubles a month's **income**, because the
- * payslip entered in F04 already counts as one.
- *
- * Three things worth knowing before reading further:
- *
- * - **The match is re-derived, never stored.** The rows come out of the ledger
- *   and the payslips out of `paycheck`, and `matchSalaries` is run over both
- *   every time anything asks — which is what makes order of entry not matter,
- *   exactly as `RowClass` does for settlements (D-060). Enter January's slip in
- *   March and the January deposit becomes a match with nothing to repair.
- * - **What is stored is the user's answer**, and it is an `app_setting` rather
- *   than a table (D-078). Nothing holds a foreign key to it, it is keyed on a
- *   month rather than on anything with an id, and it carries no state beyond
- *   which answer was given — D-053's shape, not D-061's.
- * - **The answer is read beside the match, never written onto the row** (M36
- *   U04). `salaryCoveredRefs` leaves out what a slip already counts and what
- *   the person answered is the slip arriving; `is_excluded_from_stats` is the
- *   person's own answer about a row, and a month's answer taken back never
- *   undoes it.
+ * Salary deposits against the payslips: a deposit the slip already counts would double a
+ * month's income. The match is re-derived on every read (`matchSalaries`), so entry order does
+ * not matter (D-060); only the person's answer is stored, one `app_setting` per month (D-078).
+ * It is read beside the match (`salaryCoveredRefs`), never written onto the row, so taking it
+ * back never touches the person's own `is_excluded_from_stats`.
  */
 
 import type { Database } from 'sql.js'

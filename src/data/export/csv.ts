@@ -1,15 +1,7 @@
 /**
- * The two CSVs docs/packs/ledger/f10 asks for: the ledger as filtered, and the monthly
- * summary table.
- *
- * **Why only these two.** D-116 cut rule-set and mapping export because neither
- * had a named reader — a `.emd` is a plain SQLite file and `sqlite3`
- * opens it, so portability was never the thing missing. What was missing is the
- * one thing a database file cannot do: be opened in a spreadsheet by somebody
- * who wants to sort a year by amount. These two are that, and nothing else is.
- *
- * The rows are built here and turned into text by `domain/csv.ts`, which is
- * also where the formula-injection guard lives.
+ * The two CSVs: the ledger as filtered, and the monthly summary — for a spreadsheet, the one thing
+ * a `.emd` (plain SQLite) cannot be opened in (D-116). Text and the formula-injection guard are
+ * `domain/csv.ts`'s.
  */
 
 import { toDecimalString } from '@/core/money.ts'

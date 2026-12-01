@@ -1,18 +1,8 @@
 /**
- * **Keeping a pack of declared formats** — lifted out of the development pack
- * by M63 U3, when the exports pack became the second pack built only of
- * `.format.md` files and view lines, with no code that writes.
- *
- * Give a document the pack's declarations it does not hold yet, in link order,
- * and the views of each one it declares. Idempotent.
- *
- * **A format the document already declares** is completed when it is
- * the pack's — given the optional columns it lacks, and nothing else, so a
- * person's own column on it stays and so does how they chose to look at it
- * (D-265) — and refused, whole and before anything is written, when it clashes
- * (`fit.ts`): a column of another type, unit or target, or one the pack
- * requires that it has not got. **A column the pack renamed** (D-420) is renamed
- * in place first, its values kept (D-443).
+ * Keeping a pack of declared formats (no code that writes): its missing declarations in link
+ * order, and their views. Idempotent. A format already held is completed when it is the pack's,
+ * a person's column and views kept (D-265), and refused whole on a clash (`fit.ts`). A column the
+ * pack renamed (D-420) is renamed in place first, values kept (D-443).
  */
 
 import type { Database } from 'sql.js'

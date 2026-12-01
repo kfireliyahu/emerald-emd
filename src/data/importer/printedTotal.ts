@@ -1,22 +1,9 @@
 /**
- * The total the statement prints for itself — the verification in
- * docs/packs/ledger/f01-card-statement-import.md.
- *
- * With a user-defined mapping, a wrong mapping is the main risk, and comparing
- * the sum of what was parsed against a figure the file states independently is
- * the cheapest signal there is that something is pointed at the wrong column.
- *
- * Neither real file makes this easy, and they are wrong in different ways:
- *
- * - **Cal** buries it in preamble prose — `עסקאות בחיוב מיידי 2,600.00 ₪` — one
- *   string cell holding a sentence with a number in it.
- * - **Max** puts the label `סך הכל` in a trailing row and the value in the row
- *   *below* it, as the string `1200.00₪`, after the data rather than before.
- *
- * So the scan covers the preamble *and* the trailing rows, looks in the cell,
- * to its right, and in the row beneath it, and pulls a number out of a
- * surrounding string. Both files' totals reconciled exactly against the sum of
- * their parsed amounts, which is what makes the check worth having.
+ * The total a statement prints for itself — the cheapest check that a mapping points at the
+ * right column. Real files hide it differently: one in preamble prose
+ * (`עסקאות בחיוב מיידי 2,600.00 ₪`), another as `סך הכל` with the value in the row below
+ * (`1200.00₪`). So the preamble and trailing rows are scanned, in the cell, to its right and
+ * beneath, pulling a number out of a string.
  */
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'

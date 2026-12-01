@@ -1,11 +1,6 @@
 /**
- * Handing a CSV to the browser, through the same `downloadBlob` that hands over
- * a document.
- *
- * Separate from the storage adapter on purpose. That one is the *document* —
- * the thing the app opens, watches and can clobber. This is a derived file that
- * leaves and is never read back, so it has no handle, no mark and no
- * save-silently path to care about.
+ * Handing a CSV to the browser through `downloadBlob`. Apart from the storage adapter: a derived
+ * file that leaves and is never read back has no handle, mark or silent save.
  */
 
 import { instantDay } from '@/core/instant.ts'

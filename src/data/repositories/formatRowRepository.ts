@@ -1,32 +1,11 @@
 /**
  * Rows of a declared table — reading, writing, correcting and removing them (D-217).
  *
- * The one place SQL is written against a `fmt_` table, and every identifier in
- * it comes from a declaration the document itself holds: a table name from
- * `tableNameFor`, a column name from `storedColumnsOf`, both already matched
- * against `NAME_PATTERN` before they were stored and quoted again on the way
- * out. **Every value is bound, never interpolated.** There is no path from a
- * caller's string to an executed clause, which is the same discipline as the
- * rest of the model surface: what may arrive from outside is a mapping or a
- * value, never a program (D-137).
- *
- * ## Why the filters are this small
- *
- * `match`, `search`, `order` and `limit`, and nothing else. It is a deliberate
- * floor rather than a first instalment: the alternative to a shaped filter is a
- * general query, and D-095 closed that for reasons that did not stop applying
- * because the table is one the user declared. A question none of these four can
- * ask is a request for another shaped filter, decided on its own merits — a
- * window of days (D-472) was one, and a money or quantity column held to a
- * range in one currency or unit another.
- *
- * ## Why nothing here reconciles
- *
- * `reconcileFormats` makes a table match its declaration and is the document
- * store's business (D-216, and D-094 before it). These functions assume a
- * settled table and their callers check: a row written through a declaration
- * the table has not caught up with would be a row with a column missing from
- * it and nobody told.
+ * The one place SQL is written against a `fmt_` table. Every identifier comes from the
+ * document's own declaration, already matched against `NAME_PATTERN` and quoted; every value
+ * is bound, never interpolated (D-137). The filters stay shaped — `match`, `search`, `order`,
+ * `limit` and a few more — never a general query (D-095). Nothing here reconciles: callers
+ * hand in a table `reconcileFormats` has settled (D-216).
  */
 
 import type { Database } from 'sql.js'
@@ -60,53 +39,35 @@ import { errorText } from '@/core/errorText.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * What to show of a declared table.
- *
- * Every field is optional and an absent one is not a filter. `match` is exact
- * equality on a stored cell — case-insensitively for the text-shaped types,
- * because a name typed back from a conversation will not match the packet's
- * capitalisation and the user does not think of that as a different value.
+ * What to show of a declared table; an absent field is not a filter. `match` is exact
+ * equality, case-insensitive for text-shaped types: a name typed back from a conversation
+ * will not keep its capitals.
  */
 export interface RowQuery {
-  /**
-   * Stored column name to the cell it must equal — or, held to several, to any
-   * of them, or to none of them: a `HeldTo`.
-   */
+  /** Stored column to the cell it must equal — or a `HeldTo`, for several values or none of them. */
   readonly match?: ReadonlyMap<string, StoredValue | HeldTo>
   /**
-   * A date column — or a computed date — to the days it must fall in, both
-   * ends taken: a window around today already worked out by `filterQuery` (D-472).
-   * An empty date falls in none.
+   * A date column (or a computed date) to the days it must fall in, both ends taken, as
+   * `filterQuery` worked them out (D-472). An empty date falls in none.
    */
   readonly windows?: ReadonlyMap<string, DateRange>
   /**
-   * A money or quantity column to the range its figure must fall in, in one
-   * currency or unit: `filterQuery`'s reading of `10..50 ILS`, its
-   * ends already in what the column stores — minor units for money.
+   * A money or quantity column to its range in one currency or unit — `filterQuery`'s
+   * reading of `10..50 ILS`, ends already in what the column stores (minor units for money).
    */
   readonly ranges?: ReadonlyMap<string, FigureRange>
-  /**
-   * The asking runtime's day, `YYYY-MM-DD`, for a computed column that reads
-   * `today` — sorted or held by its value (D-472).
-   */
+  /** The asking runtime's day, `YYYY-MM-DD`, for a computed column that reads `today` (D-472). */
   readonly today?: string
   /** A substring, looked for in every column as it is shown — see `searchedText`. */
   readonly search?: string
-  /**
-   * The document's formats, so a search can read a link by what the row it
-   * names is called. Without them a link column is not searched.
-   */
+  /** The document's formats, so a search reads a link by its row's name; without them links are not searched. */
   readonly formats?: readonly Format[]
-  /**
-   * A stored column to order by — or a computed one (D-471), in the
-   * SQL its view is, which needs `formats` when it reads across a link.
-   */
+  /** A stored or computed column to order by (D-471); a computed one across a link needs `formats`. */
   readonly order?: string
   readonly descending?: boolean
   /**
-   * A stored column ties in `order` are broken by, ascending, before the id (D-601):
-   * an export orders its ties by the label column, so two
-   * documents holding the same rows write the same file whatever ids they drew.
+   * A stored column that breaks ties in `order`, before the id (D-601): an export orders ties
+   * by the label, so two documents holding the same rows write the same file.
    */
   readonly thenBy?: string
   readonly limit?: number
@@ -114,12 +75,9 @@ export interface RowQuery {
 }
 
 /**
- * **A column held to several values, or turned round** (D-476): the
- * row's cell is any of `values` — `null` among them is the empty cell — or,
- * `not`, none of them, and then an empty cell passes unless `null` is one of
- * them: D-380's `is one of`, `is not one of`, `is empty` and `is not empty`,
- * which a declared filter already said. A list column (`links`, `enums`) is
- * held by whether it lists any of them, and `null` is a list with nothing in it.
+ * A column held to several values, or turned round (D-476): the cell is any of `values`
+ * (`null` is the empty cell) — or, with `not`, none of them, where an empty cell passes unless
+ * `null` is listed. A list column (`links`, `enums`) is held by whether it lists any of them.
  * Compiled to one `IN`, never a re-filter of rows already read.
  */
 export interface HeldTo {
@@ -128,9 +86,8 @@ export interface HeldTo {
 }
 
 /**
- * **A figure held between two ends, in one currency or unit**: both
- * ends taken, either left open. A row in another currency or unit, or with no
- * figure, falls outside it.
+ * A figure held between two ends, in one currency or unit; either end may be open. A row in
+ * another currency or unit, or with no figure, falls outside.
  */
 export interface FigureRange {
   readonly unit: string
@@ -156,13 +113,10 @@ export function countRows(db: Database, declaration: FormatDeclaration, query_: 
 }
 
 /**
- * **One column summed over the rows a query finds** (D-521) — a
- * headline total's figure. The same `WHERE` `countRows` reads, so the sum is
- * of exactly the rows the count is of. Money sums its minor units per currency
- * — never across two — and comes back as minor units and the currency for the
- * caller to make a `Money` of; an integer, a real and a decimal (as stored,
- * scaled) sum as they are. `rows` is how many rows held a figure. A column of
- * any other type sums nothing.
+ * One column summed over the rows a query finds (D-521), with `countRows`' own `WHERE`. Money
+ * sums minor units per currency, never across two, and comes back as minor units for the
+ * caller to make a `Money`; integer, real and decimal (scaled, as stored) sum as they are.
+ * `rows` is how many rows held a figure. Any other type sums nothing.
  */
 export function sumColumn(
   db: Database,
@@ -229,10 +183,9 @@ export function listRows(
 }
 
 /**
- * **One value of a column and how many rows hold it**. `value` is the
- * stored cell — an id for a link, a member for a list, the currency or unit
- * for money and a quantity, with that figure's `least` and `most` — and `null`
- * is the empty cell, or a list with nothing in it.
+ * One value of a column and how many rows hold it: the stored cell (an id for a link, a member
+ * for a list, the currency or unit for a figure, with its `least` and `most`); `null` is the
+ * empty cell or an empty list.
  */
 export interface ValueCount {
   readonly value: string | number | null
@@ -242,13 +195,9 @@ export interface ValueCount {
 }
 
 /**
- * **What one column holds among the rows a query finds, counted**:
- * `GROUP BY` over the same `WHERE` `listRows` and `countRows` read, so a count
- * is the rows that holding the column to that value would leave — never a list
- * of rows tallied afterwards. Text is grouped folded, as `match` compares it,
- * the spelling shown being one of the group's; a list column counts the rows
- * listing each member; money and a quantity count per currency or unit, with
- * the least and most figure in each.
+ * What one column holds among the rows a query finds, counted by `GROUP BY` over the same
+ * `WHERE` as `listRows`, never tallied afterwards. Text groups folded, as `match` compares; a
+ * list column counts rows per member; a figure counts per currency or unit.
  */
 export function valueCounts(
   db: Database,
@@ -318,10 +267,7 @@ export function valueCounts(
   )
 }
 
-/**
- * Whether a column holds a passage anywhere — a value longer than `longest`, or
- * one with a line break: a thing to search, not to list.
- */
+/** Whether a column holds a passage — a value longer than `longest`, or a line break: to search, not to list. */
 export function holdsPassages(db: Database, declaration: FormatDeclaration, column: ColumnDeclaration, longest: number): boolean {
   if (isListType(column.type) || column.type === 'money' || column.type === 'quantity') return false
   const cell = quoteIdentifier(column.name)
@@ -336,9 +282,8 @@ export function holdsPassages(db: Database, declaration: FormatDeclaration, colu
 }
 
 /**
- * Rows with each `links` column's members put in their cells, in order (M27
- * U2, D-300) — read from the column's own table in one query per column and
- * chunk, never one per row. A row with none holds an empty list.
+ * Rows with each `links` column's members in their cells, in order (D-300) — one query per
+ * column and chunk, never one per row. A row with none holds an empty list.
  */
 export function withMembers(
   db: Database,
@@ -379,10 +324,7 @@ export function withMembers(
   }))
 }
 
-/**
- * Replace one row's members of every `links` column `cells` names — the whole
- * list, in the order given, since an edit to a list is the list it leaves.
- */
+/** Replace one row's members of every `links` column `cells` names — the whole list, in the given order. */
 function writeMembers(
   db: Database,
   declaration: FormatDeclaration,
@@ -410,27 +352,13 @@ function sqlBindings(values: readonly StoredValue[]): (string | number | null)[]
 }
 
 /**
- * What the rows a link *points at* are called, for every link in this batch.
+ * What the rows a link points at are called, for every link in this batch. A link stores a
+ * generated id only, so an identity does not move when a name is edited — and a reader wants
+ * `D-232`, not a uuid.
  *
- * **A link stores a generated id and nothing else** — which is right, because a
- * name is a column somebody may edit and an identity must not move when they do
- * — but it means a reader is handed
- * `supersedes: 0c0af4de-6da3-4935-9201-54246964ddca` where they expect
- * `D-232`. M22 U1 found that against this project's own memory, and it is the
- * engine's problem rather than that document's: it lands the first time anybody
- * declares two formats that point at each other.
- *
- * **Resolved by the ids actually referenced rather than by reading the target
- * whole.** The pickers this rule came from take the first page of the target
- * and accept missing the rest, which is fine when a person is choosing from a
- * list and wrong when they are reading a row: the one row a link names is the
- * one that must resolve, whether it is the third of three or the four
- * thousandth.
- *
- * One flat map across every link column, because an id is unique across the
- * whole document and a map per column would be the same entries under more
- * keys. An id with no entry is a link whose row is gone — `danglingLinks` is
- * what says so; this only declines to invent a name for it.
+ * Resolved by the ids actually referenced, never a first page of the target: the one row a
+ * link names must resolve, whether it is the third or the four-thousandth. One flat map, as
+ * ids are unique across the document; an id with no entry is a dangling link (`danglingLinks`).
  */
 export function linkLabels(
   db: Database,
@@ -493,18 +421,11 @@ export function readRow(
 
 
 /**
- * Write rows, and give each the identity U4b's links will name.
+ * Write rows and return their ids in the order the cells came, so the caller needs no search.
  *
- * The ids are returned in the order the cells came in, because a caller that
- * just wrote thirty rows is the one caller who can still say which is which,
- * and asking it to search for them afterwards is a round trip for something
- * this function already knows.
- *
- * **`ids` is for the one caller whose ids must not be random** (D-247):
- * a document read from text has no ids in the file and mints them here, so
- * drawing them at random would give the same file a different identity on every
- * open. `formatDocumentRepository` derives them from the rows instead. Every
- * other caller leaves this out and gets `newId`.
+ * `ids` is for the one caller whose ids must not be random (D-247): a document read from text
+ * has none in the file, and `formatDocumentRepository` derives them from the rows so the same
+ * file keeps its identity. Every other caller gets `newId`.
  */
 export function insertRows(
   db: Database,
@@ -536,11 +457,8 @@ export function insertRows(
 }
 
 /**
- * Change the cells named and leave the rest alone.
- *
- * Returns whether the row was there. A caller asking to edit a row that is gone
- * has a stale id rather than a failed write, and it is the difference between
- * "nothing changed" and "something is wrong" that the answer has to carry.
+ * Change the cells named and leave the rest. Returns whether the row was there: a gone row is
+ * a stale id, not a failed write, and the caller has to tell the two apart.
  */
 export function updateRow(
   db: Database,
@@ -579,18 +497,11 @@ export interface TableRefusal {
 }
 
 /**
- * **What the table itself would say to these rows** — asked by writing them and
- * taking the write back (D-343).
- *
- * Every check before this one is the engine's reading of the declaration, and
- * a write that passed them all once threw from inside `mutate`, where a button
- * press has nobody to tell: Add was pressed and *"nothing happened. not
- * even an error."* The table is the last word on what it holds, so it is asked
- * the same question the write will ask it, before the write — and a refusal
- * comes back as a row and a column like every other one.
- *
- * One dry run for the batch; only when that is refused is each row asked alone,
- * to say which. `{ existing }` asks about an edit of that row instead.
+ * What the table itself would say to these rows, asked by writing them and taking the write
+ * back (D-343). Every earlier check is the engine's reading of the declaration; a write that
+ * passed them all could still throw inside `mutate`, where a button press has nobody to tell.
+ * One dry run for the batch, then each row alone only when it is refused. `{ existing }` asks
+ * about an edit of that row.
  */
 export function tableRefusals(
   db: Database,
@@ -641,11 +552,8 @@ function dryRun(db: Database, work: () => void): unknown {
 }
 
 /**
- * SQLite's refusal, as the declared column it is about and a sentence.
- *
- * SQLite names the stored column — `CHECK constraint failed: start_hour`,
- * `NOT NULL constraint failed: fmt_shift.price_minor` — so a money's or a
- * quantity's half is read back to the column that was declared.
+ * SQLite's refusal as the declared column it is about and a sentence. SQLite names the stored
+ * column (`fmt_shift.price_minor`), so a money's or quantity's half is read back to its column.
  */
 export function describeTableError(
   declaration: FormatDeclaration,
@@ -660,10 +568,7 @@ export function describeTableError(
   }
 }
 
-/**
- * The rows of one format that name, through one link column, rows about to be
- * removed (D-263).
- */
+/** The rows of one format that name, through one link column, rows about to be removed (D-263). */
 export interface LinkingRows {
   readonly format: FormatDeclaration
   readonly column: string
@@ -672,11 +577,8 @@ export interface LinkingRows {
 }
 
 /**
- * Every link that removing these rows would leave naming nothing.
- *
- * A row that is itself among `ids` does not count: a batch that takes a row
- * and the row that links to it away together leaves nothing dangling. Ids are
- * sent in chunks so a reading's thousand lines stay under SQLite's bound limit.
+ * Every link removing these rows would leave naming nothing. A row itself among `ids` does not
+ * count. Ids go in chunks to stay under SQLite's bound-parameter limit.
  */
 export function rowsLinkingTo(
   db: Database,
@@ -723,11 +625,7 @@ export function rowsLinkingTo(
 
 const LINK_CHUNK = 500
 
-/**
- * What `rowsLinkingTo` found, as sentences — one per linking column, each row
- * named by its label where it has one. The same words on the screen and in a
- * conversation, because they are the same refusal.
- */
+/** `rowsLinkingTo` as sentences, one per linking column — the same words on screen and in a conversation. */
 export function linkingSentences(
   db: Database,
   declaration: FormatDeclaration,
@@ -748,11 +646,8 @@ export function linkingSentences(
 }
 
 /**
- * Refused: removing these rows would leave links naming nothing (D-263).
- *
- * Thrown by `deleteRows` rather than returned, so a caller that forgot to ask
- * first cannot delete through it — the rule lives in the one write both halves
- * share, not in each of them.
+ * Refused: removing these rows would leave links naming nothing (D-263). Thrown by `deleteRows`
+ * itself, so a caller that forgot to ask first cannot delete through it.
  */
 export class LinkedRowsError extends Error {
   constructor(
@@ -768,13 +663,10 @@ export class LinkedRowsError extends Error {
 }
 
 /**
- * Remove rows by id. Returns the ids that were actually there.
- *
- * **Refused whole, with `LinkedRowsError`, while any row of `formats` still
- * links to one of them** (D-263). No foreign key would stop it — this
- * app never turns them on (D-067) — so a write refused a dangling link and a
- * delete made one silently. Cascading instead would be the same silent loss one
- * step removed, so the caller re-links or clears first.
+ * Remove rows by id; returns the ids that were there. Refused whole with `LinkedRowsError`
+ * while any row of `formats` links to one (D-263): no foreign key stops it, since they are
+ * never turned on (D-067), and a cascade would be the same silent loss. The caller re-links or
+ * clears first.
  */
 export function deleteRows(
   db: Database,
@@ -818,11 +710,9 @@ export interface TakenLink {
 }
 
 /**
- * **What a delete takes away, kept so an Undo can put it back whole** (M64 F5,
- * D-628): each row as the table has it, under its own id; the names of those a
- * pack seeded, so the pack's record names them again; and every link another
- * row had to one of them — a caller usually clears those before `deleteRows`
- * would refuse, which is why they are read first.
+ * What a delete takes away, kept so an Undo can put it back whole (D-628): each row under its
+ * id, the names of those a pack seeded, and every link another row had to one of them —
+ * read first, because a caller usually clears those before `deleteRows`.
  */
 export interface TakenRows {
   readonly rows: readonly StoredRow[]
@@ -831,9 +721,8 @@ export interface TakenRows {
 }
 
 /**
- * Read what removing these rows will take, before anything is removed. Reads
- * only. A `links` list is not followed: `deleteRows` refuses while one names a
- * row, so nothing a caller cleared on the way is in one.
+ * Read what removing these rows will take, before anything is removed. A `links` list is not
+ * followed: `deleteRows` refuses while one names a row.
  */
 export function takeRows(
   db: Database,
@@ -884,12 +773,9 @@ export function takeRows(
 }
 
 /**
- * **Put back what `takeRows` read** (D-628) — the Undo of a delete,
- * never a way to make a row: each row under its own id with every cell it had,
- * the pack's record of the seeded ones back to seeded, and each link a row had
- * to one of them, where that row is still there and has not been linked
- * elsewhere since. A row that is already back is left alone, so a second Undo
- * changes nothing. Returns the ids put back.
+ * Put back what `takeRows` read — the Undo of a delete (D-628), never a way to make a row: each
+ * row under its own id, seeded ones back to seeded, and each link whose row is still there and
+ * not linked elsewhere since. A row already back is left alone. Returns the ids put back.
  */
 export function restoreRows(
   db: Database,
@@ -928,17 +814,10 @@ export function restoreRows(
 }
 
 /**
- * **A seeded row a person touches is theirs from then on** (D-264).
- *
- * Here and not in each caller, for D-263's reason: the screen, the tool and a
- * supersede all edit and remove through these two functions, so none of them
- * can forget. An edit deletes the record, and the pack never writes that row
- * again; a removal leaves `REMOVED`, so a reseed does not bring back a row
- * somebody took away. Read by the row's name *before* the write, because an
- * edit may be the rename.
- *
- * `format_seed` is otherwise `formatSeedRepository`'s; these two statements
- * are here because that file writes rows through this one.
+ * A seeded row a person touches is theirs from then on (D-264) — here, so no caller can
+ * forget. An edit deletes the seed record; a removal leaves `REMOVED`, so a reseed does not
+ * bring the row back. Read by name before the write, since the edit may be the rename.
+ * `format_seed` is otherwise `formatSeedRepository`'s, which writes rows through this file.
  */
 function releaseSeeds(
   db: Database,
@@ -976,13 +855,9 @@ function releaseSeeds(
   }
 }
 
-/** Every SQL column a declaration occupies, `id` first — the read order. */
 /**
- * Every SQL column a declaration occupies, `id` included.
- *
- * Exported since U4b so the join reads a linked row with the same column list
- * this file writes one with — two of these would eventually disagree about a
- * money pair, in a figure nobody was checking.
+ * Every SQL column a declaration occupies, `id` first — the read order. Exported so the join
+ * reads a linked row with the column list this file writes it with.
  */
 export function storedColumnsFor(declaration: FormatDeclaration): readonly string[] {
   return [ROW_ID_COLUMN, ...declaration.columns.flatMap(storedColumnsOf)]
@@ -1003,13 +878,8 @@ function toStoredRow(
 }
 
 /**
- * The filters, as one clause with its bindings.
- *
- * A `match` on a text-shaped column compares folded, and a `search` folds too —
- * `LOWER` rather than `COLLATE NOCASE`, because SQLite's built-in NOCASE folds
- * ASCII only and half the strings this app stores are Hebrew. `LOWER` folds no
- * more of them, but it folds the same amount on every column rather than
- * differing by how the column was declared.
+ * The filters as one clause with its bindings. Text compares folded with `LOWER`, not
+ * `COLLATE NOCASE`: neither folds Hebrew, but `LOWER` folds the same on every column.
  */
 function whereClause(
   declaration: FormatDeclaration,
@@ -1033,12 +903,8 @@ function whereClause(
       continue
     }
     const anyOf: string[] = []
-    // **A `links` column matches a row that lists the one named** (M27 U2,
-    // D-300) — membership, since a list equal to one id is not the question
-    // anybody asks — and `null` matches a row whose list is empty.
-    // So does an `enums` column, a row holding the one member named (M34 U5,
-    // D-398) — `match:{tags: vegan}` is the recipes tagged vegan. Several named
-    // is a row listing any of them.
+    // A list column (`links`, `enums`) matches a row listing the member named — or any of
+    // several (D-300, D-398); `null` matches an empty list.
     if (column !== undefined && isListType(column.type)) {
       const table = quoteIdentifier(memberTableNameFor(declaration, column))
       const row = quoteIdentifier(MEMBER_COLUMNS.row)
@@ -1121,26 +987,15 @@ function whereClause(
 }
 
 /**
- * **A column as the text a search looks in — every column, as it is shown**.
- * Until then a search read the text and enum columns only, so a
- * date, a figure or a link on screen was a thing nobody could find.
+ * A column as the text a search looks in — as the table prints it, so `12.9` finds `₪12.90`
+ * and `D-240` finds a row whose `supersedes` names it:
  *
- * The expression renders what the table prints, so `12.9` finds a price shown
- * as `₪12.90` and `D-240` finds a row whose `supersedes` names it:
+ * - money: minor units written back as major with the currency's digits (`core/money.ts`),
+ *   integer arithmetic only, the code searched too;
+ * - decimal and percent: the integer over ten to its scale, a percent at four places (D-333);
+ * - a link: the target's `labelColumn`, one hop (D-224) — not searched without `formats`.
  *
- * - **money** is minor units beside a code; it is written back as major units
- *   with the currency's own digits (`core/money.ts`), and the code is searched
- *   too. Integer arithmetic only — no float enters the money path to be found.
- * - **decimal** is the integer times ten to its scale, written back the same way;
- *   a **percent** too, at its four places and with its sign (D-333).
- * - **a link** is searched by what the row it names is called — the target's
- *   `labelColumn`, one hop (D-224) — and needs the document's formats handed in;
- *   without them it is not searched rather than searched as an id nobody reads.
- *
- * **A yes/no column is not searched, and it is the only one.** It prints `yes`
- * or `no`, so a search for `e` or `o` would match every row that holds a value;
- * a filter on it is `match`, which is exact. Nothing on screen says so — the
- * column is simply not something a substring can mean.
+ * A yes/no column is never searched: `e` or `o` would match every row holding a value.
  */
 export function searchedText(
   column: ColumnDeclaration,
@@ -1215,10 +1070,7 @@ export function searchedText(
   }
 }
 
-/**
- * A figure as JavaScript prints it: SQLite writes a whole `REAL` as `750.0`,
- * and the table shows `750`.
- */
+/** A figure as JavaScript prints it: SQLite writes a whole `REAL` as `750.0`, the table shows `750`. */
 function figureText(figure: string): string {
   return (
     `(CASE WHEN ${figure} = CAST(${figure} AS INTEGER) ` +
@@ -1227,10 +1079,8 @@ function figureText(figure: string): string {
 }
 
 /**
- * An integer with `places` implied decimals, as the decimal it stands for —
- * `-1290` at 2 is `-12.90`. `places` and `unit` (ten to the places) are SQL,
- * so money can ask its currency. Integer division and remainder only, and
- * `printf` pads the fraction.
+ * An integer with `places` implied decimals as the decimal it stands for (`-1290` at 2 is
+ * `-12.90`). `places` and `unit` are SQL so money can ask its currency; integer division only.
  */
 function scaledText(integer: string, places: string, unit: string): string {
   const magnitude = `ABS(${integer})`
@@ -1243,12 +1093,9 @@ function scaledText(integer: string, places: string, unit: string): string {
 }
 
 /**
- * Order by a *declared* column, or by the row's own identity.
- *
- * A name no declaration carries falls back to `id` rather than reaching SQLite
- * — it is quoted either way, so this is not about injection; it is that an
- * unknown column would abort the read with a message about a table nobody
- * asked about, where the caller's mistake was a typo in one argument.
+ * Order by a declared column, or by id. An unknown name falls back to `id` rather than reaching
+ * SQLite — not for injection (it is quoted) but because the error would name a table nobody
+ * asked about, for a typo in one argument.
  */
 function orderClause(declaration: FormatDeclaration, query_: RowQuery): string {
   const identity = ` ORDER BY ${quoteIdentifier(ROW_ID_COLUMN)} ASC`
@@ -1285,9 +1132,8 @@ function escapeLike(value: string): string {
 }
 
 /**
- * The row holding each value in a unique column, at the value's place — or
- * `undefined` where none does: how a read of any file finds the row a
- * line already is, by the one column the format says no two rows share.
+ * The row holding each value in a unique column, at the value's place, or `undefined`: how a
+ * read of any file finds the row a line already is.
  */
 export function rowsHolding(
   db: Database,
@@ -1314,24 +1160,13 @@ export interface Repeat {
 }
 
 /**
- * The values these rows would repeat in a `unique` column — held by a row
- * already in the table, or by an earlier row of the same batch.
+ * The values these rows would repeat in a `unique` column, held by a table row or an earlier
+ * row of the batch — refused naming the column and the row that holds it (D-242), where the
+ * `UNIQUE` index's own error names no row.
  *
- * **Refused at the moment it is written, naming the column and the row that
- * already holds the value** (D-242's first half). The `UNIQUE` index would
- * refuse it too, with *"UNIQUE constraint failed: fmt_decision.ref"* — which is
- * true, names no row, and is read by a model about to try again. This is
- * `danglingLinks`'s shape for the same reason, and every surface that writes
- * rows calls both.
- *
- * `ids` is for an update: a row keeping its own value is not a repeat of
- * itself. A column the cells do not name is not checked — an update of three
- * columns cannot collide in a fourth.
- *
- * **Judged by where the batch ends**: a row of the table that is also
- * a row of the batch holds what the batch hands in for it, not what it holds
- * now — so moving `Current` from one semester to the next is one batch, and
- * `update_format_rows` writes it in an order the table takes.
+ * `ids` is for an update: a row keeping its value does not repeat itself, and a column the
+ * cells do not name is not checked. Judged by where the batch ends, so moving `Current` from
+ * one row to another is one batch.
  */
 export function repeatedValues(
   db: Database,
@@ -1392,11 +1227,9 @@ export function repeatedValues(
     })
   }
 
-  // `one row per` (M25 E1, D-270): the same question over several columns,
-  // asked only of a row that fills every one of them and — when it has a
-  // `when` — is one of its members, since the index covers no other. An update
-  // has to hand in the row as it would stand, or a change to one column of two
-  // could not be judged.
+  // `one row per` (D-270): the same question over several columns, asked only of a row that
+  // fills them all and, with a `when`, is one of its members — the index covers no other. An
+  // update hands in the row as it would stand.
   for (const each of onePer) {
     const text = constraintText(each)
     const scope = each.when === undefined ? '' : ` AND ${quoteIdentifier(each.when)} IN (${each.is.map(() => '?').join(', ')})`
@@ -1439,10 +1272,8 @@ export function repeatedValues(
 }
 
 /**
- * The values a column holds more than once, most-repeated first — what a person
- * has to make different before the column can be unique (D-255). The
- * reconciler says *how many* rows repeat; this says *which*, because a count
- * is not something anybody can go and fix.
+ * The values a column holds more than once, most-repeated first (D-255): which ones a person
+ * must change before the column can be unique — the reconciler only counts them.
  */
 export function repeatsIn(
   db: Database,

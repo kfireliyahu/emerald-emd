@@ -40,10 +40,9 @@ function owned(db: Database) {
 }
 
 /**
- * M30 F2, as reported: the Everyday Bank "was generated when i was adding the excels at
- * the start. it doesn't have a cash holding and it doesn't seem like i can add
- * it." An account's cash existed only through a place, and only a broker
- * statement made one.
+ * As reported: the Everyday Bank "was generated when i was adding the excels at the start. it
+ * doesn't have a cash holding and it doesn't seem like i can add it." An account's cash existed
+ * only through a place, and only a broker statement made one.
  */
 describe('every bank account and cash has its place and its own cash', () => {
   it('is made with a bank account or cash, and not with a card or an account with holdings', async () => {
@@ -128,7 +127,7 @@ describe('every bank account and cash has its place and its own cash', () => {
   it('keeps an older document’s place the account’s, because the account’s cash is in it', async () => {
     const db = await createLedgerDatabase()
     const bank = createAccount(db, { name: 'Everyday Bank', kind: 'BANK' }, NOW)
-    // What M30 F2 wrote: a place named as the account, with its cash in it.
+    // The older shape: a place named as the account, with its cash in it.
     const old = createHoldingPlace(db, { name: 'Everyday Bank', kind: 'CHECKING' }, NOW)
     db.run('UPDATE fmt_holding SET holding_place = ? WHERE account = ?', [old.id, bank.id])
 
@@ -220,8 +219,8 @@ function withStatement(db: Database, accountId: string, closing: number): void {
 }
 
 /**
- * M30 F1 found it, and F2 makes it common: a goal's money in a bank account's
- * own cash is inside the statement balance, and Overview added it again on top.
+ * A goal's money in a bank account's own cash is inside the statement balance, and must not be
+ * added again on top.
  */
 describe('money in a bank account’s own cash is counted once', () => {
   it('leaves In the bank and Net worth at the statement balance after a 5,000 deposit there', async () => {
@@ -370,9 +369,9 @@ describe('net worth counts a locked holding that is not a fund', () => {
 })
 
 /**
- * M30 F7, as reported: "everyday says reachable x and the cash in everyday is 0.
- * aren't they supposed to be the same?" A bank account's own place adds up to
- * its statement: each goal's part, and the Cash is what no goal has taken.
+ * As reported: "everyday says reachable x and the cash in everyday is 0. aren't they supposed to
+ * be the same?" A bank account's own place adds up to its statement: each goal's part, and the
+ * Cash is what no goal has taken.
  */
 describe('an account’s own Cash is what no goal has taken', () => {
   async function everyday(statement: number) {

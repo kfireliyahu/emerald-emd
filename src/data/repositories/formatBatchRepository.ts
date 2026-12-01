@@ -1,20 +1,9 @@
 /**
- * **A batch of new rows, judged whole before any of it is written**.
- *
- * `record_format_rows` has done this since M19 U2, inside the plugin. A paste
- * on a format's sheet is the same thing — a block of rows, typed and checked
- * like any write, applied whole or not at all — so the plan moved here and both
- * halves call it. Two copies of *what makes a batch acceptable* is how a screen
- * and a conversation come to disagree about one document (D-227, D-234).
- *
- * **Read-only.** It asks the document and writes nothing; the write is still
- * the caller's `insertRows`, which is the capability both halves already share.
- *
- * The order is the tool's, unchanged: coerce each row (the document's own
- * units), draw ids so a link may name a row of the same batch (D-256), resolve
- * links written as names, apply the rule sets over this format (D-273), refuse
- * a link that names nothing and a broken row constraint (D-259), and last a
- * unique value repeated in the table or the batch (D-255).
+ * A batch of new rows judged whole before any is written — one plan for `record_format_rows`
+ * and a paste on a sheet (D-227, D-234). Writes nothing; the caller's `insertRows` does. In
+ * order: coerce each row (the document's units), draw ids so a link may name a row of the batch
+ * (D-256), resolve links by name, apply the rule sets (D-273), refuse dangling links and broken
+ * row constraints (D-259), and last a unique value repeated in table or batch (D-255).
  */
 
 import type { Database } from 'sql.js'
@@ -185,11 +174,9 @@ export function stageRows(
 }
 
 /**
- * **One child format's rows, offered with the rows they belong to** (M66 U6,
- * D-657): each names its parent by its place among the parents offered, and
- * `link` is the child's column back to the parent's format, which each row is
- * given its parent's id in. The child format and its link were settled by the
- * caller, off the graph (`linksBack`).
+ * One child format's rows offered with the rows they belong to (D-657): each names its parent by
+ * its place among the parents offered, and `link` is the child's column given the parent's id.
+ * The caller settled the format and link off the graph (`linksBack`).
  */
 export interface OfferedChildren {
   readonly declaration: FormatDeclaration

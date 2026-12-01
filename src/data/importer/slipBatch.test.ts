@@ -134,12 +134,9 @@ describe('reading a batch', () => {
 })
 
 /**
- * **August as a picture reads it** — M28 F1's fault (2), on real
- * slips: April to July share a layout, are read by OCR, and each month the
- * small print comes back garbled differently. Two of the months fell to 0.75
- * alike, under `CLOSE_ENOUGH`, so April's reader was never tried on May and the
- * model was asked again. The lines the reader anchors on are left alone, as
- * they were on the real ones; the small print around them is not.
+ * August read from a picture: OCR garbles each month's small print differently, and two months
+ * fell to 0.75, under `CLOSE_ENOUGH`, so a reader was never retried. The anchor lines stay
+ * intact here, the small print around them does not.
  */
 const NOISY = [1, 3, 4, 5, 12, 13, 14, 37, 38, 39, 40]
 function garbled(text: string): string {

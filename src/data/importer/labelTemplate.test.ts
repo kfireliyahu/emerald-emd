@@ -1,12 +1,6 @@
 /**
- * The label-value signature and its anchors, against two months of one slip.
- *
- * The two fixtures are the whole argument. `payslip-2026-08.txt` is July's slip
- * with the month changed, the figures moved, and **one payment row inserted** —
- * an overtime line — which shifts every line below it by one. A template that
- * remembered line numbers reads the wrong row off every field on that slip; a
- * template anchored to labels does not notice, and that is what these tests
- * check rather than assert about.
+ * The label-value signature against two months of one slip: `payslip-2026-08.txt` inserts one
+ * payment row, shifting every line below it — labels must not notice.
  */
 
 import { readFileSync } from 'node:fs'

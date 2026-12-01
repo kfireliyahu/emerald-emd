@@ -1,21 +1,8 @@
 /**
- * What the ledger's document says about each step of its guide, and where the
- * guide stopped (D-330).
- *
- * **The checks are onboarding's checklist, become the steps' done-tests**
- * (choice a, B): "is there any transaction, any paycheck, any plan" are exactly
- * the questions a step needs to tick itself, so they are asked once, here, and
- * the line on Home, the dialog and `guide_status` all read this answer — the
- * three cannot disagree.
- *
- * **A done step names what it found** (S1): "Read 3 statements and 2 payslips,
- * August and September." A guide that only says "Done" is a guide that did not
- * look.
- *
- * The progress lives in the ledger's `setting`, where onboarding's did: it is a
- * fact about *this* file, and opening someone else's document should not tell
- * them where you stopped. Reads never write, so opening a document never marks
- * it dirty.
+ * What the ledger's document says about each step of its guide, and where it stopped (D-330).
+ * The checks are asked once here, so Home's line, the dialog and `guide_status` agree; a done
+ * step names what it found. Progress lives in the ledger's `setting` — a fact about this file.
+ * Reads never write, so opening a document never marks it dirty.
  */
 
 import type { Database } from 'sql.js'
@@ -63,11 +50,7 @@ export function saveGuideProgress(db: Database, progress: GuideProgress, now: nu
   writeSetting(db, KEY, JSON.stringify(progress), now)
 }
 
-/**
- * Whether the document holds anything a person could lose: an account or a
- * transaction. What onboarding's first run used to answer for the tools that
- * take a backup only when there is something to back up.
- */
+/** Whether the document holds anything a person could lose — an account or a transaction — so a backup is worth taking. */
 export function holdsWork(db: Database): boolean {
   const row = query(
     db,
@@ -157,12 +140,7 @@ function categoriesCheck(db: Database) {
   }
 }
 
-/**
- * **Done when By merchant says nothing is left** — the screen's own
- * queue, so a skipped shop counts as decided here exactly as it does there. The
- * step used to count every uncategorized row, and a person who skipped one shop
- * and filed the rest saw *Everything is filed* beside an unticked step.
- */
+/** Done when By merchant says nothing is left — its own queue, so a skipped shop counts as decided. */
 function merchantCheck(db: Database, transactions: number) {
   if (transactions === 0) return { done: false }
   const queue = merchantQueue(db)

@@ -1,23 +1,10 @@
 /**
- * **Which packs a document keeps**.
+ * Which packs a document keeps: one entry here per pack, plus its own file. A document keeps a
+ * pack because it declares the pack's formats (D-266), checked per pack:
  *
- * Until this unit the question had one answer, `documentHasLedger`, and the
- * development pack — which `docs/memory.emd` keeps — showed nowhere: its views
- * were reachable only through each format's View menu. Now every pack is
- * asked, and a pack is one entry here plus its own file.
- *
- * **A document keeps a pack because it declares the pack's formats** (D-266),
- * and each pack says how that is checked:
- *
- * - **The ledger by what only it writes** — a seed record, because a
- *   person's own format called `account` must not make a ledger of a recipe
- *   book.
- * - **The development pack by its names, all of them.** It seeds nothing, so a
- *   name is all there is to read; requiring every one of them is what keeps
- *   a person's own `decision` from making a project tracker of their notes.
- *   **A document that declares some of them keeps nothing** — it is not shown
- *   partly, because a roadmap of milestones with no units under it is a sheet
- *   that looks broken. The Packs screen says which of the formats it holds.
+ * - the ledger by what only it writes, a seed record;
+ * - the development pack by all its names — some of them is none, since a roadmap of
+ *   milestones with no units looks broken. The Packs screen says which it holds.
  *
  * Nothing is stored to say a pack is shown (D-115): the formats are the answer.
  */
@@ -63,9 +50,8 @@ import { Format } from '@/domain/format/format.ts'
 export type PlaceKind = 'roadmap' | 'board' | 'ready'
 
 /**
- * Which setting makes a view a place. A roadmap needs a column to run in, a
- * board a column for lanes and a ready view the link it waits on; a format's
- * `roadmap` settings that only fold it under another (`unit`'s) are not one.
+ * Which setting makes a view a place: a roadmap's column, a board's lanes, a ready view's link.
+ * A `roadmap` setting that only folds a format under another (`unit`'s) is not one.
  */
 const PLACE_SETTING: Record<PlaceKind, string> = { roadmap: 'order', board: 'lanes', ready: 'waits' }
 
@@ -83,31 +69,21 @@ export interface PackDescription {
   /** Its declarations, each after the formats it links to — what keeping it compares a document against. */
   readonly declarations: () => Result<readonly ParsedFormat[], string>
   /**
-   * **How a document comes to keep it**: declare what it lacks, and
-   * complete what it holds of it. Idempotent. Returns the formats it declared.
-   * The Packs screen, `keep_packs` and `create_document` all go through
-   * `keepPack` below, which refuses a clash before this runs. `language` is
-   * what a pack seeding names a person reads seeds them in, where the
-   * document has none yet (D-587): the ledger's categories.
+   * How a document comes to keep it: declare what it lacks, complete what it holds.
+   * Idempotent; returns the formats it declared. Reached only through `keepPack`, which refuses a
+   * clash first. `language` seeds names where the document has none yet (D-587).
    */
   readonly install: (db: Database, now: number, language?: Language) => Result<readonly string[], string>
   /** Columns it renamed since a document may have kept it (D-443); `install` follows them. */
   readonly renames?: readonly PackRename[]
   /**
-   * **Its views and what it declared before** (D-491): with both, keeping
-   * it again brings a format's notes, its columns' notes and its views'
-   * settings to this build's
-   * wherever the document still holds what an earlier build wrote, and keeps —
-   * and says — whatever a person put there instead. A pack without them (the
-   * ledger, which brings itself up to date on every open, D-378) is not asked.
+   * Its views and what it declared before (D-491): keeping it again brings notes and view
+   * settings up to this build's where the document still holds an earlier build's, and keeps
+   * — and says — what a person changed. The ledger, updated on every open (D-378), has none.
    */
   readonly views?: () => Result<readonly ViewSetting[], string>
   readonly past?: PackPast
-  /**
-   * **Its guide** (S2, D-330): the steps it declares, what its document
-   * says about each, and where the guide stopped. The engine's walk reads this
-   * and knows nothing else about the pack; a pack with none has no guide.
-   */
+  /** Its guide (D-330): the steps it declares and where the guide stopped. A pack with none has no guide. */
   readonly guide?: PackGuide
 }
 
@@ -162,9 +138,8 @@ const DEVELOPMENT: PackDescription = {
 }
 
 /**
- * **The exports pack** (D-601): saved exports as rows of one format,
- * `export`, which `emerald-mcp export <document.emd>` writes. Kept by a document
- * that declares `export` in the pack's shape; it has no places and no guide.
+ * The exports pack (D-601): saved exports as rows of `export`, which `emerald-mcp export
+ * <document.emd>` writes. No places, no guide.
  */
 const EXPORTS: PackDescription = {
   id: 'exports',
@@ -185,23 +160,11 @@ const EXPORTS: PackDescription = {
 export const PACKS: readonly PackDescription[] = [LEDGER, DEVELOPMENT, EXPORTS]
 
 /**
- * **Bring a document up to what this build's packs declare** (D-378) —
- * the one step every opener takes, the app's and the plugin's, so a document is
- * never read in a shape older than the code reading it. That is what lets the
- * pack's repositories assume their own tables and columns, with no probe and no
- * second read path for a document the pack has grown since.
- *
- * The ledger is installed where the document keeps one (D-266) — idempotent, so
- * a document already up to date changes nothing. A bank account's own cash is
- * made with the account and nowhere else (D-385): an account an older
- * build wrote without one is not given it here, since this project converts no
- * old document. A document that keeps no ledger is left as it is; the
- * development pack seeds nothing and grows nothing a document already declares.
- * The deposits an older build stored for a goal's feeds go (D-381):
- * they are worked out on read now, and kept they would count twice.
- *
- * Returns how many rows that changed, so the app can say the document changed,
- * or the sentence saying why the ledger would not install.
+ * Bring a document up to what this build's packs declare (D-378) — the one step every opener
+ * takes, so no repository meets a shape older than its code. The ledger is installed where
+ * the document keeps one (D-266); older documents are not converted (D-385). Deposits an older
+ * build stored for goal feeds go (D-381): worked out on read, kept they would count twice.
+ * Returns the rows changed, or why the ledger would not install.
  */
 export function bringUpToDate(db: Database, now: number): Result<{ readonly changed: number }, string> {
   if (!documentHasLedger(db)) return ok({ changed: 0 })
@@ -215,10 +178,7 @@ export function packById(id: string): PackDescription | undefined {
   return PACKS.find((pack) => pack.id === id)
 }
 
-/**
- * **What keeping a pack would do to a document** (D-405) — the plan the
- * Packs screen draws under the button and `keep_packs` returns as its dry run.
- */
+/** What keeping a pack would do (D-405) — the plan the Packs screen draws and `keep_packs` dry-runs. */
 export interface KeepPlan {
   readonly pack: PackDescription
   /** The document keeps it already, and keeping it again changes nothing. */
@@ -248,10 +208,8 @@ export interface KeepPlan {
 }
 
 /**
- * Plan keeping `pack` in a document, writing nothing. **A document with rows
- * may keep a pack** (D-405): keeping one only adds — formats, and optional
- * columns on formats that are already the pack's — so no row is re-meant, and
- * a clash is the one thing refused.
+ * Plan keeping `pack`, writing nothing. A document with rows may keep one (D-405): keeping only
+ * adds formats and optional columns, so a clash is the one refusal.
  */
 export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, string> {
   const declarations = pack.declarations()
@@ -332,10 +290,9 @@ export function planKeep(db: Database, pack: PackDescription): Result<KeepPlan, 
 }
 
 /**
- * Every place where the document's setting for `format` is not the pack's: each
- * place the pack declares a line now, and each it declared one before. The
- * document's columns are read by the names the pack uses (`renamed`, old to
- * new); a place of the document's own the pack never declared is not asked.
+ * Every place where the document's setting for `format` differs from the pack's, now or
+ * before. Columns read by the pack's names (`renamed`, old to new); a place the pack never
+ * declared is not asked.
  */
 function settingChanges(
   format: string,
@@ -372,10 +329,8 @@ function settingChanges(
 }
 
 /**
- * **Whether keeping it again would change nothing** — kept, and holding every
- * column this build's pack declares by the name it declares it (D-443). A
- * document that kept the pack before it grew a column or renamed one is kept
- * and still behind, and keeping it again is how it catches up.
+ * Whether keeping it again would change nothing: kept, and holding every column this build's
+ * pack declares by its name (D-443). A pack that grew or renamed since is kept and behind.
  */
 export function upToDate(plan: KeepPlan): boolean {
   return (
@@ -389,11 +344,7 @@ export function upToDate(plan: KeepPlan): boolean {
   )
 }
 
-/**
- * **What keeping it does, a phrase each** — the one wording `keep_packs` and the
- * Packs screen both say (D-227, D-491), so a conversation and a person are
- * shown the same plan. `done` puts it in the past tense.
- */
+/** What keeping it does, a phrase each — one wording for `keep_packs` and the Packs screen (D-227, D-491). */
 export function planParts(plan: KeepPlan, done: boolean): readonly string[] {
   const verb = (now: string, then: string): string => (done ? then : now)
   return [
@@ -408,11 +359,7 @@ export function planParts(plan: KeepPlan, done: boolean): readonly string[] {
   ]
 }
 
-/**
- * **What a person chose that keeping it leaves** (D-491): notes they rewrote and
- * view settings they changed, which a newer pack never overwrites. Empty when
- * there are none.
- */
+/** What a person chose that keeping it leaves (D-491): rewritten notes and changed view settings. */
 export function keptParts(plan: KeepPlan): readonly string[] {
   return [
     ...(plan.notesKept.length > 0 ? [`the notes of ${plan.notesKept.join(', ')}, which this document rewrote`] : []),
@@ -424,11 +371,9 @@ export function keptParts(plan: KeepPlan): readonly string[] {
 }
 
 /**
- * **Keep a pack in a document** (D-405) — the one write behind the
- * Packs screen's *Keep … here*, `keep_packs` and `create_document`'s
- * `packs`. A pack the document keeps already is left alone and says so, unless
- * this build's pack has grown or renamed a column since (D-443); a clash is
- * refused, naming the column, before anything is written.
+ * Keep a pack in a document (D-405) — the one write behind the Packs screen, `keep_packs` and
+ * `create_document`'s `packs`. Already kept is left alone, unless the pack has grown or renamed
+ * a column since (D-443); a clash is refused, naming the column, before anything is written.
  */
 export function keepPack(
   db: Database,
@@ -481,10 +426,7 @@ export function packsKeptBy(db: Database | undefined): ReadonlySet<string> {
   return new Set(PACKS.filter((pack) => pack.keptBy(db)).map((pack) => pack.id))
 }
 
-/**
- * A pack's views that are places: the first view of each kind on each format
- * that carries the setting making it one, in the order the views are written.
- */
+/** A pack's views that are places: the first of each kind per format carrying its setting, in written order. */
 export function placesOf(
   views: readonly { readonly format: string; readonly view: string; readonly setting: string }[],
 ): readonly { readonly kind: PlaceKind; readonly format: string }[] {

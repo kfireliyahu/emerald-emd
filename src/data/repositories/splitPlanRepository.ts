@@ -1,27 +1,10 @@
 /**
- * Split plans, their buckets and their allocations — docs/04-data-model.md
- * ("Planning"), the ledger pack's `split_plan`, `split_bucket` and
- * `allocation` since M25 U7 (D-281).
+ * Split plans, their buckets and allocations — the ledger's `split_plan`, `split_bucket` and
+ * `allocation` (D-281). The math is `@/domain/splitter.ts`'s.
  *
- * The math is `@/domain/splitter.ts` and knows nothing about SQL. What is here
- * is identity, ordering, and the two rules a `CHECK` constraint cannot express.
- *
- * Three shapes worth knowing before reading further:
- *
- * - **Buckets are shared across plans.** A plan owns its allocations, not its
- *   destinations; that is what makes two plans comparable.
- * - **A plan is loaded whole.** Six buckets and six allocations is the whole of
- *   it, and every figure on the splitter screen reads all of them.
- * - **Saving a plan replaces its allocations**, the way a payslip replaces its
- *   lines (012). Nothing outside the plan addresses an allocation, so there is
- *   no identity to preserve.
- * - **A bucket's target is three links, at most one set** (D-252), where the
- *   old table had a kind and an id. The kind still says which; `targetId` is
- *   whichever of the three it names.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` file is a
- * real SQLite database the user can open in any tool, and a row that no longer
- * makes sense is skipped rather than thrown.
+ * Buckets are shared across plans, which is what makes plans comparable; a plan is loaded
+ * whole; saving one replaces its allocations. A bucket's target is three links, at most one
+ * set (D-252), and the kind says which `targetId` names.
  */
 
 import type { Database } from 'sql.js'
@@ -148,11 +131,8 @@ export function findSplitPlan(db: Database, id: string): PlanWithAllocations | u
 }
 
 /**
- * The plan the splitter opens on: the one marked default, or the first there is.
- *
- * Never invents one. An empty document has no plan, and the screen's empty state
- * is where a first plan comes from — creating one as a side effect of looking is
- * the kind of thing that marks a file dirty for having been opened.
+ * The plan the splitter opens on: the default, or the first. Never invents one — looking must
+ * not mark a file dirty.
  */
 export function defaultSplitPlan(db: Database): PlanWithAllocations | undefined {
   const plan = listSplitPlans(db)[0]
@@ -208,11 +188,8 @@ export function createSplitPlan(db: Database, input: NewSplitPlan, _now: number)
 }
 
 /**
- * Change a plan in place. Fields left out are left alone.
- *
- * `allocations` is the exception and is all-or-nothing: given, it becomes the
- * whole plan. That is what the splitter screen submits — every slider is on
- * screen at once, so there is no partial edit to express.
+ * Change a plan in place; fields left out are kept. `allocations`, given, becomes the whole
+ * plan: the screen submits every slider at once.
  */
 export function updateSplitPlan(
   db: Database,
@@ -258,11 +235,8 @@ export function setDefaultPlan(db: Database, id: string, _now: number): void {
 }
 
 /**
- * Copy a plan and its allocations — docs/packs/ledger/f05's "save as", and how "Bonus month"
- * starts life as a variation of "Default" rather than as six sliders retyped.
- *
- * The copy is never the default: two defaults is the state `setDefaultPlan`
- * exists to prevent, and a duplicate is a draft rather than a promotion.
+ * Copy a plan and its allocations ("save as"). The copy is never the default: it is a draft,
+ * and two defaults is what `setDefaultPlan` prevents.
  */
 export function duplicateSplitPlan(
   db: Database,
@@ -297,10 +271,7 @@ export function duplicateSplitPlan(
   return copy
 }
 
-/**
- * Remove a plan and its allocations. **Removed, not soft-deleted**, since M25
- * U7: a declared row is there or it is not (D-266).
- */
+/** Remove a plan and its allocations (D-266). */
 export function deleteSplitPlan(db: Database, id: string, now: number): void {
   const wasDefault = findSplitPlan(db, id)?.plan.isDefault === true
   inTransaction(db, () => {
@@ -321,10 +292,7 @@ export function deleteSplitPlan(db: Database, id: string, now: number): void {
 
 // --- Which plan a month is on ------------------------------------------
 
-/**
- * **The months given a plan**, as `YYYY-MM` to the plan's id. A month that is not here is on the
- * default.
- */
+/** The months given a plan, `YYYY-MM` to plan id. A month not here is on the default. */
 export function listPlanMonths(db: Database): ReadonlyMap<string, string> {
   return new Map(
     query(db, 'SELECT month, plan FROM fmt_plan_month ORDER BY month').map(
@@ -339,10 +307,9 @@ export function planOnMonth(db: Database, month: YearMonth): string | undefined 
 }
 
 /**
- * **Give months a plan, or put them back on the default** — the Plan screen's month checkboxes and
- * `plan_month`'s `months`. Giving a month the default plan is putting it back, since a
- * month nobody gave a plan is on the default; taking a month off a plan only does so when it is that
- * plan's. The row is kept when the plan is edited: a month's plan is a choice, not a stamp.
+ * Give months a plan, or put them back on the default — the Plan screen's checkboxes and
+ * `plan_month`'s `months`. Taking a month off a plan only applies when it is that plan's. The
+ * row survives edits to the plan: a month's plan is a choice, not a stamp.
  */
 export function setPlanMonths(
   db: Database,
@@ -436,14 +403,8 @@ export function reorderSplitBuckets(
 }
 
 /**
- * Remove a bucket, and every allocation pointing at it.
- *
- * Cascaded rather than refused, which is the opposite of what deleting a
- * category or a deduction type does — and the difference is what the rows mean.
- * A paycheck line naming a deduction type is a record of what a payslip said,
- * and deleting the type would rewrite history. An allocation is a plan for money
- * that has not moved yet, so a destination that no longer exists has nothing to
- * say and no history to lose.
+ * Remove a bucket and every allocation pointing at it — cascaded, unlike a category or a
+ * deduction type: an allocation plans money not yet moved, so it has no history to lose.
  */
 export function deleteSplitBucket(db: Database, id: string, _now: number): void {
   inTransaction(db, () => {
@@ -620,52 +581,25 @@ export function setBucketInCushion(db: Database, bucketId: string, inCushion: bo
 // --- Plan versus actual (docs/packs/ledger/f05) ------------------------------------------
 
 /**
- * What each bucket's destination actually did in one month — the right-hand
- * column of docs/packs/ledger/f05's plan-vs-actual, measured.
+ * What each bucket's destination did in one month, for `planVersusActual`:
  *
- * The arithmetic is `planVersusActual`; this is the four measurements it takes,
- * and the only interesting thing about them is **where each one comes from**:
+ * - `CATEGORY`: the rolled-up line of `monthlyReport` — the same call as the insights screen,
+ *   so the figures match (D-088).
+ * - `SAVING_GOAL`: contributions only (`isContribution`, D-081) — not an opening balance or a
+ *   market gain.
+ * - `DEBT`: every payment recorded that month, reviewed or not (D-084), with the count.
  *
- * - A `CATEGORY` bucket reads the month's category breakdown **out of
- *   `monthlyReport`** — the same call the insights screen makes, not a query of
- *   its own. F05's third acceptance criterion is that these figures match F10's
- *   for the same month and category, and the only way to hold that is to read
- *   the same function rather than to write a query that ought to agree with it.
- *   The line is the **rolled** one, subcategories included, for D-088's reason:
- *   a plan that says "₪2,000 for Food" means Food and everything under it.
- * - A `SAVING_GOAL` bucket reads **contributions**, through `isContribution`
- *   (D-081). An opening balance and a market gain are real money in the goal and
- *   are not the user putting money in, and scoring a good quarter as a month
- *   where the plan was beaten by 8% is exactly the flattery that decision
- *   exists to stop.
- * - A `DEBT` bucket reads the payments recorded that month — **all of them**,
- *   including ones discovery found and nobody has reviewed. The review queue is
- *   about which debt a payment belongs to, not about whether the money left the
- *   account (D-084), and the count comes back so the screen can say how many
- *   rows the figure is of.
- *
- * A `FREE` bucket, and any bucket whose target has gone missing, is **absent
- * from the map**. That is not zero, and `planVersusActual` keeps it out of both
- * totals rather than reporting the plan as underspent by the whole of it.
+ * A `FREE` bucket, or one whose target is gone, is absent: not zero.
  */
 interface MeasuredMonth {
   readonly period: YearMonth
   /**
-   * Whether the ledger holds any row for this month.
-   *
-   * False is why the two ledger-backed bases are **absent** from the map rather
-   * than measured at zero: a month nobody imported did not cost nothing, it is
-   * unknown, and reporting it as a perfect underspend is the mistake D-087 named
-   * and the cumulative curve already refuses to make. Deposits and payments are
-   * measured either way — they are recorded by hand and do not need a statement.
+   * Whether the ledger holds any row for this month. False keeps the ledger-backed bases absent
+   * rather than zero (D-087); deposits and payments are measured either way.
    */
   readonly ledgerHasMonth: boolean
   readonly actuals: ReadonlyMap<string, BucketActual>
-  /**
-   * Each tracked fixed expense running in the month, against the charges the
-   * ledger holds for it (D-322) — the report's own lines, so the comparison and
-   * Home cannot disagree about what a bill cost.
-   */
+  /** Each tracked fixed expense running this month against its charges (D-322) — the report's own lines. */
   readonly fixed: readonly FixedLine[]
 }
 
@@ -757,16 +691,9 @@ export function categoryTree(db: Database): readonly { readonly id: string; read
 }
 
 /**
- * **What a budget on a category measures** (D-348): what was spent in
- * the category and in every category under it — `ids` is that subtree. A
- * category on the Money moved tab is moved and not spent (D-316), so it has no
- * outflow: what happened to it is the net that moved, never below nothing.
- * Undefined when nothing in the subtree moved at all; Plan reads that as zero
- * and Home leaves the line out.
- *
- * It was the breakdown's line for the category, which held its children only
- * when the parent had spending of its own — so a bucket on a heading nobody
- * files into directly measured nothing.
+ * What a budget on a category measures (D-348): spending in it and every category under it
+ * (`ids`). A Money moved category is not spent (D-316) — it measures the net that moved, never
+ * below nothing. Undefined when nothing in the subtree moved; Plan reads zero, Home drops it.
  */
 export function spendUnder(
   observations: readonly CategoryObservation[],

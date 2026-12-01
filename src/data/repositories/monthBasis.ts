@@ -1,23 +1,8 @@
 /**
- * **The day a row counts on, written once** (D-607).
- *
- * Every figure that says what a month came to — Home, Year, the comparisons,
- * the category breakdown, the ledger's month totals, `month_summary` and
- * `year_summary` — asks this file which month a row is in, so a change to the
- * basis changes them all together and none can disagree.
- *
- * **A card purchase counts in the month it was bought**, not the month its bill
- * was charged (which D-006 chose, and D-607 reversed for spending): a month read
- * as *October* shows October's shopping beside October's rent and payslip, not
- * September's. A row's own `transaction_date` is the purchase's day — a card
- * statement repeats it on every slice of an installment and varies only the
- * charge date (docs/04's `originalDate`).
- *
- * **An installment counts one payment a month from the purchase**: slice *k* of
- * *n* in the purchase's month plus *k − 1*, on the same day of the month, or the
- * month's last day when it is shorter. D-607 left installments unasked, and this
- * is its default — the other reading, the whole price in the purchase's month,
- * is one line here.
+ * The day a row counts on, written once (D-607), for every figure that says what a month came to.
+ * A card purchase counts in the month bought, not charged (reversing D-006 for spending): a
+ * row's `transaction_date` is the purchase's day, repeated on every slice. Installment slice
+ * *k* of *n* counts in the purchase month plus *k − 1*, same day or the month's last.
  */
 
 /** `t.` for an alias, nothing for the bare table. */

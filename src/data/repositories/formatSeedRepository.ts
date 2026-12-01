@@ -1,55 +1,11 @@
 /**
- * **A pack's seeded rows** — D-264.
+ * A pack's seeded rows (D-264): the `## rows` of its `.format.md` (D-244), links by name
+ * (D-241, D-256). The origin lives in `format_seed` beside the table, keyed by the row's name —
+ * so a seeded format's naming column is unique (D-255); text documents re-mint ids (D-247).
  *
- * A pack is more than declarations. The ledger ships a category tree, its
- * deduction types, the institutions and its built-in rules, and M25 moves all of
- * them onto declared tables. Units already answered the question underneath
- * (origin `SEEDED` or `USER`, D-223): a later build may correct its own rows,
- * and never a row a person made or changed.
- *
- * ## What a seed is
- *
- * **A row of the pack's `.format.md`, under its `## rows`** — the file a text
- * document already is (D-244), read by `readFormat`. No second syntax: a pack's
- * format and a document's format are the same text, and the only difference is
- * who wrote the rows. Links are by name, as the text writes them (D-241), and
- * resolve as a conversation's do (D-256).
- *
- * ## Where the origin lives
- *
- * **In `format_seed`, beside the table and never in it.** A declared table
- * holds what the document says (D-209); a column saying *the pack put this
- * here* would be the engine's own bookkeeping in a table somebody declared, and
- * would show up in every read, every text and every tool.
- *
- * **Keyed by the row's name, so a seeded format's naming column must be
- * unique** (D-255). The id cannot key it: a text document mints ids from content
- * (D-247), so an id moves when a row changes and every time the text is read.
- * The name is what the pack's file calls the row, and unique is what makes it
- * one row.
- *
- * ## The four cases, and the one rule behind them
- *
- * A row is the pack's while its record says `SEEDED`, and nothing else is.
- *
- * - **No record, no row** — added, and recorded `SEEDED`.
- * - **`SEEDED`** — corrected to what this build ships, in the cells the seed
- *   carries. A column a person added to the pack's format is left alone.
- * - **No record, a row by that name** — the person's. They made it, or made it
- *   theirs by editing it (`formatRowRepository` deletes the record on an edit),
- *   and a seed never overwrites either.
- * - **`REMOVED`** — a person took it away (`deleteRows` records that), and a
- *   reseed does not bring it back.
- *
- * A `SEEDED` record whose seed a later build no longer ships is **released**:
- * the record goes and the row stays, the person's now. Removing it would be the
- * silent loss D-263 refuses, one build later.
- *
- * ## Who calls it
- *
- * **Opening a document, once a pack has rows to seed** — M25's. Nobody chooses
- * to seed, which is why `parity.test.ts` holds it beside `reconcileFormats`
- * rather than asking for a screen and a tool.
+ * No record and no row: add it, `SEEDED`. `SEEDED`: correct it to this build's seed. No record
+ * but a row of that name: the person's — never overwritten. `REMOVED`: stays removed. A seed a
+ * later build drops is released, the row kept (D-263). Runs on open (`parity.test.ts`).
  */
 
 import type { Database } from 'sql.js'

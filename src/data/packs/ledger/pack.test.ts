@@ -19,7 +19,7 @@ import { startHere } from '../../repositories/formatLinkViewRepository.ts'
 
 const NOW = 1_700_000_000_000
 
-/** A fresh document, which since U8 keeps no old table for the pack to wait on. */
+/** A fresh document, which keeps no old table for the pack to wait on. */
 async function convertedDocument(): Promise<Database> {
   return createDatabase()
 }
@@ -154,8 +154,7 @@ describe('the ledger pack', () => {
     const again = installLedgerPack(db, NOW + 1)
     if (!again.ok) throw new Error(again.error)
     const grown = listFormats(db).find((each) => each.name === 'allocation')
-    // 13 and not 9: the lock came with it (M25 E5, D-269), and says the
-    // column somebody added is theirs rather than the pack's.
+    // 13 and not 9: the lock came with it (D-269), and says the column somebody added is theirs.
     expect(grown?.declaration.language).toBe(13)
     expect(grown?.declaration.constraints?.filter((each) => each.kind === 'ONE_PER')).toHaveLength(2)
     expect(grown?.columns.some((each) => each.name === 'mine')).toBe(true)
@@ -171,7 +170,7 @@ describe('the ledger pack', () => {
       if (found === undefined) throw new Error(`no ${name}`)
       return found
     }
-    // M30's shape: a place names its account, and a holding is always in a place.
+    // The shape before: a place names its account, and a holding is always in a place.
     const place = held('holding_place')
     expect(
       adoptFormat(db, { ...place.declaration, columns: [...place.columns, column('account', 'link', { target: 'account', unique: true })] }, NOW).refusals,
@@ -216,7 +215,7 @@ describe('the ledger pack', () => {
       if (found === undefined) throw new Error(`no ${name}`)
       return found
     }
-    // M30's shape: an account with holdings is CASH beside a flag, and a plan keeps a required setting.
+    // The shape before: an account with holdings is CASH beside a flag, and a plan keeps a required setting.
     const account = held('account')
     expect(
       adoptFormat(
@@ -253,10 +252,8 @@ describe('the ledger pack', () => {
   })
 
   /**
-   * **The ledger's declared picks** (M25 E3, D-272): a holding's `reading` folds
-   * its readings, which link the holding — a circle the link order cannot break,
-   * so the install declares every format and then the figures. **A fund is a
-   * holding** (D-389), so a pension's balance is the same pick.
+   * The ledger's declared picks (D-272): a holding's `reading` folds readings that link the
+   * holding — a circle link order cannot break. A fund is a holding (D-389), so the same pick.
    */
   it('declares a holding’s reading, and a fund reads its latest report', async () => {
     const db = await convertedDocument()
@@ -288,11 +285,9 @@ describe('the ledger pack', () => {
   })
 
   /**
-   * **The ledger's first rule set** (M25 E4, D-273). `categories` sets a
-   * transaction's category from the rule its merchant matches — and wherever it
-   * says anything, it says what the ledger's own `firstMatch` says. Where they
-   * part is a tie the ledger breaks by the kind's specificity and the engine
-   * refuses to break (U3 decides which is the answer).
+   * The ledger's first rule set (D-273): `categories` sets a transaction's category as
+   * `firstMatch` does, except a tie the ledger breaks by the kind's specificity and the engine
+   * refuses to break.
    */
   it('declares categories, and where it sets a category it is the one the ledger picks', async () => {
     const db = await convertedDocument()
@@ -362,11 +357,9 @@ describe('the ledger pack', () => {
   })
 
   /**
-   * **What the pack no longer declares, it takes away or hands over** (M28 U1,
-   * D-308). Investments left the ledger whole (D-283), and a document that got
-   * them before is locked out of tables nothing writes any more unless the pack
-   * says what becomes of them: an empty one goes, one holding rows becomes the
-   * person's own, and a format of the same name somebody declared is left alone.
+   * What the pack no longer declares, it takes away or hands over (D-308): an empty retired
+   * format goes, one holding rows becomes the person's own, and a same-named format somebody
+   * declared is left alone.
    */
   it('opens a document from before the groups became the top of the tree (M28 F29)', async () => {
     // What such a document holds: the pack's category_group, rows in it, and a

@@ -122,8 +122,7 @@ describe('the migration', () => {
   })
 
   it('lets a dropped link out of the way of a new one', async () => {
-    // A link is removed, not soft-deleted, since M25 U3 — so the row it was
-    // about can be linked again, once.
+    // A link is removed outright, so the row it was about can be linked again, once.
     const db = await seeded()
     syncSettlementLinks(db, [input()], 1)
     expect(syncSettlementLinks(db, [], 2, { scannedBankTransactionIds: ['row-1'] }).dropped).toBe(1)

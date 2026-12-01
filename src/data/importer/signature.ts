@@ -1,16 +1,7 @@
 /**
- * Recognising a file as one the user has already mapped: pipeline step 3 of
- * docs/packs/ledger/f01-card-statement-import.md.
- *
- * A mapping stores a **header signature** — the normalized header cells, in
- * order. On import the file's own header is signed the same way and compared
- * against every saved mapping. Exact means "this is the same format, use it";
- * close means "the format moved, show the user what moved" (f01, "Matching a
- * file to a saved mapping").
- *
- * Pure TypeScript over `SheetTable`. No database here: the caller supplies the
- * candidates, which keeps this testable with no sql.js and keeps the repository
- * out of the importer's imports.
+ * Recognising a file as one already mapped, by its header signature — the normalized header
+ * cells in order. Exact means use the mapping; close means show what moved. Pure over
+ * `SheetTable`; the caller supplies the candidates.
  */
 
 import type { ColumnRoleId } from '@/domain/model/columnRoles.ts'

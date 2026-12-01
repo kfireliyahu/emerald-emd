@@ -1,41 +1,12 @@
 /**
- * Executing a fund-report template: the figures, and whatever proof the report
- * happens to carry.
+ * Executing a fund-report template — pension, hishtalmut, provident, savings. A model said
+ * where each figure is (`modelTasks.ts`); this reads what is there, with no model reachable.
  *
- * The payslip's other half (`payslipTemplate.ts`), for pension, hishtalmut,
- * provident and savings reports. A model said *where* each figure is
- * (`modelTasks.ts`); this reads *what is there*, with no model involved and none
- * reachable from here.
- *
- * > A model decides the schema; code moves the data.
- *
- * **The verifier is the difference between this file and the payslip's, and it
- * is the one F17 called the weakest of the three.** A payslip carries its own
- * arithmetic on every slip ever printed. A fund report carries **three possible
- * proofs and often none of them**:
- *
- * - the **period**: opening + deposits + yield − fees = closing
- * - the **components**: employee + employer + severance = closing
- * - the **deposit table**: every row of it added up = deposits (D-153)
- *
- * The third is the one a report that prints a table can almost always run, and
- * it proves the table's *amounts* and nothing else — not which salary month each
- * row is for, which is the field the whole reconciliation turns on.
- *
- * So a reading is `proved`, `failed`, or **`unchecked`** — and that third state
- * is a fact about Israeli fund reports rather than a hedge. Collapsing it into
- * `false` would mean no report that prints only a balance could ever be read
- * twice, and collapsing it into `true` would mean an unchecked misreading is
- * indistinguishable from a checked one. It is D-138's finding stated for a
- * different document: **a verifier proves what it checks and nothing else**, and
- * where nothing checks, the person in front of the screen is the check.
- *
- * **A percentage is not an amount.** Reports print תשואה as a percentage beside
- * a shekel figure, one line apart, and a percentage read as money is the
- * expensive error here — it would sail through the period proof by making the
- * arithmetic fail, which is fine, and through *no* proof at all on a report that
- * prints nothing else, which is not. A line whose only figure carries a `%` is
- * read as no figure.
+ * A report carries up to three proofs, often none: the period (opening + deposits + yield −
+ * fees = closing), the components (employee + employer + severance = closing) and the deposit
+ * table (rows sum to deposits, D-153). So a reading is `proved`, `failed` or `unchecked`, and
+ * the person is the check where nothing else is (D-138). A line whose only figure carries `%`
+ * is no figure: a return rate read as money passes a report with no other proof.
  */
 
 import {
@@ -101,13 +72,9 @@ export function readFundReport(
 }
 
 /**
- * The deposit rows a **stored** template finds, which is the rung with no model
- * on it.
- *
- * The heading is located by its label alone (`resolveAnchorLine`) rather than
- * through the guard every figure field goes through: that guard rejects a line
- * with no digit on it because that is how a model points at a table's headings
- * instead of at a row, and here the headings are exactly what is wanted (D-153).
+ * The deposit rows a stored template finds. The heading is located by label alone
+ * (`resolveAnchorLine`), skipping the no-digit guard every figure field passes, since here the
+ * headings are what is wanted (D-153).
  */
 function depositsFromAnchor(
   table: DepositTableAnchor | undefined,
@@ -121,11 +88,8 @@ function depositsFromAnchor(
 }
 
 /**
- * The figures, from a template already pointed at this document's lines.
- *
- * Both routes meet here, for `readResolved`'s reason: a template's worth is
- * settled by what its reading proves, and a reading that remembered where it
- * came from would invite a caller to weigh the two differently.
+ * The figures from a template already pointed at this document's lines. Both routes meet here:
+ * a template's worth is what its reading proves, not where it came from.
  */
 function readResolvedReport(
   resolved: ResolvedTemplate,
@@ -143,13 +107,8 @@ function readResolvedReport(
   }
 
   /**
-   * A charge is a **magnitude**, whatever the page did with the sign.
-   *
-   * The first real report prints `-295` where the synthetic one printed
-   * `226.77`, and both mean the same thing: money left the fund. Reading a fee
-   * "as printed" therefore adds it on one report and subtracts it on the other,
-   * which is how a correct document came out ₪921 wrong (D-152). A fee is never
-   * a credit, so the sign carries no information and the magnitude does.
+   * A charge is a magnitude, whatever the sign: one real report prints `-295` where another
+   * prints `226.77`, and reading the sign put a correct report ₪921 out (D-152).
    */
   const charge = (field: string): Money | undefined => {
     const value = amount(field)
@@ -174,20 +133,9 @@ function readResolvedReport(
   const periodStart = startLine === undefined ? undefined : readReportDate(startLine, 'earliest')
 
   /**
-   * Every **other** line that moves the balance — and *other* is now enforced
-   * rather than assumed (D-165).
-   *
-   * D-152's finding is that the movements block is exhaustive: whatever else is
-   * in it left the fund, so it belongs in the equation. Applied to a document
-   * whose block has five lines, a derivation can name line 26 as the fee *and*
-   * as a cost, and line 24 as the yield *and* as a cost — which is what the
-   * second real report ever read did, and it put a report that balances to the
-   * shekel ₪20 out by subtracting its own fee and its own loss twice.
-   *
-   * A line carries one figure here, so a charge anchored to a line an equation
-   * term already reads is that term restated, never a second charge. The set is
-   * the five named terms' lines, and what it removes is a **duplicate**: the
-   * figure is still shown, once, under the name the template gave it.
+   * Every other line that moves the balance (D-152, D-165). A charge anchored to a line an
+   * equation term already reads is that term restated, not a second charge — a real report
+   * came out ₪20 wrong counting its fee and loss twice. The duplicate still shows once.
    */
   const named = new Set(
     ['closingBalanceLine', 'openingBalanceLine', 'depositsLine', 'feesLine', 'yieldLine']
@@ -244,22 +192,10 @@ function readResolvedReport(
 }
 
 /**
- * A reading's three equations, worked out again from the figures it now holds.
- *
- * **The reader is a proposer, so its verdict cannot be a fact it stated once**
- * (`restateSlip` is this function for a
- * payslip). Every figure on the confirm surface is a field, and a
- * report is the document where that matters most: F17 calls its verifier the
- * weakest of the three, the common case prints none of the terms any equation
- * needs, and the figure the whole feature exists for — the management fee — is
- * checked by nothing at all. A fee typed in changes the period equation from
- * absent to running.
- *
- * The figures, the charges, the adjustments and the deposit rows are the
- * inputs. Everything else on the reading is carried through untouched:
- * `borrowed` and `unresolved` especially, which are the record of what the
- * *template* did, and correcting a figure does not unmake the fact that it came
- * off a line nobody pointed at.
+ * A reading's three equations worked out again from the figures it now holds (`restateSlip`
+ * is the payslip's): every figure on the confirm surface is editable, and a typed-in fee turns
+ * the period equation from absent to running. `borrowed` and `unresolved` carry through — a
+ * corrected figure still came off a line nobody pointed at.
  */
 export function restateReport(
   reading: FundReportReading,
@@ -298,18 +234,9 @@ export function restateReport(
   }
 
   /**
-   * The **third** equation: the deposit rows summed against the deposits figure.
-   *
-   * The one a report that prints a table can almost always run, and it is worth
-   * having for exactly that reason — a report can print a deposit table and none
-   * of the movements block, and before this it would have come back `unchecked`
-   * with nine transcribed rows nothing had looked at.
-   *
-   * **It proves the amounts and nothing else.** Which salary month a row is for,
-   * and who paid it, are read off the same lines and are checked by no
-   * arithmetic anywhere — and the salary month is the field the whole
-   * reconciliation turns on. D-138 one more time, and the surface says so rather
-   * than letting a green tick cover the page.
+   * The third equation: the deposit rows against the deposits figure, runnable on most reports
+   * with a table. It proves the amounts only — never which salary month a row is for, which
+   * the reconciliation turns on (D-138).
    */
   let depositTableDelta: Money | undefined
   if (deposits !== undefined && depositRows.length > 0) {
@@ -332,10 +259,8 @@ export function restateReport(
   }
 
   const restated = { ...reading }
-  // Deleted rather than spread over: `exactOptionalPropertyTypes` keeps "the
-  // report prints nothing this equation needs" and "the equation came out to
-  // nothing" apart, and a spread that carried an old delta through would be a
-  // proof answering for a term that has since been cleared.
+  // Deleted, not spread over: `exactOptionalPropertyTypes` keeps "nothing to run" apart from
+  // "came out to nothing", and a carried delta would answer for a cleared term.
   delete (restated as { periodDelta?: Money }).periodDelta
   delete (restated as { tolerance?: Money }).tolerance
   delete (restated as { componentDelta?: Money }).componentDelta
@@ -352,14 +277,9 @@ export function restateReport(
 }
 
 /**
- * What one deposit row came to — its own total column where it printed one, and
- * otherwise its three components added up.
- *
- * The printed total is preferred rather than checked against the sum, because a
- * report that rounds to the shekel rounds each of the four figures separately
- * and the sum genuinely misses. What checks the transcription is the whole table
- * against the period's deposits figure: one comparison over the table, rather
- * than one per row over four rounded numbers.
+ * What one deposit row came to: its printed total, else its components summed. The printed
+ * total is preferred, not checked — a report rounding each figure to the shekel misses its
+ * own sum; the whole table is checked against the deposits figure instead.
  */
 export function depositTotal(row: ReadDeposit, currency: CurrencyCode = 'ILS'): Money {
   if (row.total !== undefined) return row.total
@@ -394,17 +314,9 @@ function collect(
 }
 
 /**
- * How far out an equation is allowed to be, because the report rounds.
- *
- * The first real one says so at its foot — *הנתונים הכספיים המוצגים בדוח
- * מעוגלים לשקל הקרוב* — and with seven terms rounded to the shekel the sum can
- * legitimately miss by several. Demanding zero there makes a correct report
- * unreadable, which is worse than the alternative by the width of one shekel.
- *
- * **The trigger is the figures, not the sentence.** Every term being a whole
- * number of shekels is what says a report was rounded; a report carrying agorot
- * is exact and gets no slack at all. Half a unit per term, rounded up, which is
- * the largest error rounding can produce.
+ * How far out an equation may be because the report rounds. Triggered by the figures, not the
+ * footer: when every term is whole shekels, half a unit per term rounded up — the largest
+ * error rounding can make. A report with agorot gets no slack.
  */
 function roundingTolerance(terms: readonly Money[], currency: CurrencyCode): Money {
   const rounded = terms.every((term) => term.minor % 100 === 0)
@@ -430,11 +342,8 @@ function rate(line: string | undefined, field: 'feeOnDepositBasisPoints' | 'feeO
 }
 
 /**
- * The value on a labelled line — a track name, an employer.
- *
- * The only place this file reads *text* rather than a figure, and it is read off
- * the document by code exactly as a payslip's labels are (D-137): a model gave
- * the line, never the words.
+ * The value on a labelled line — a track name, an employer — read off the document by code;
+ * a model gave the line, never the words (D-137).
  */
 function phrase(line: string | undefined, field: 'investmentTrack' | 'employerName') {
   if (line === undefined) return {}
@@ -443,27 +352,17 @@ function phrase(line: string | undefined, field: 'investmentTrack' | 'employerNa
 }
 
 /**
- * What follows the **last** colon on a line, with the figures dropped.
- *
- * A real report prints three facts on one line — `שם העמית/ה: … מספר ת"ז: …
- * שם המעסיק: אקמי` — and a line number cannot say which of them was meant. The
- * first attempt took the first segment and returned the member's own name where
- * the employer belonged (D-152). The last colon gets that line right and leaves
- * an unlabelled one (`מסלול מניות 10.95%`) alone.
- *
- * It is a heuristic and it is allowed to be, because nothing downstream trusts
- * it: these facts sit in the half of the confirm surface that nothing checks,
- * and a wrong word is a word a person can see is wrong.
+ * What follows the last colon on a line, figures dropped. A real report prints three facts on
+ * one line (`שם העמית/ה: … מספר ת"ז: … שם המעסיק: אקמי`); the first segment returned the
+ * member's name as the employer (D-152). A heuristic, allowed because nothing downstream
+ * trusts it: a wrong word is visible.
  */
 export function valueOnLine(line: string): string {
   const colon = line.lastIndexOf(':')
   const tail = colon === -1 ? line : line.slice(colon + 1)
 
-  // With no label, the value is the **first column** rather than every word on
-  // the line. A deposit table's row reads `אקמי  04/01/2026  11/2025  17,500 …`
-  // and joining what is left of it after the figures gives a sentence from the
-  // far side of the page — which is what the first real report produced where an
-  // employer belonged.
+  // With no label, the first column, not every word: a deposit row reads
+  // `אקמי  04/01/2026  11/2025  17,500 …`, and joining its words gives a sentence.
   const columns = tail
     .split(/\s{2,}|	/)
     .map((part) => part.trim())
@@ -478,12 +377,8 @@ export function valueOnLine(line: string): string {
 }
 
 /**
- * A report with no closing balance has not been read at all, whatever else came
- * back: the balance is the one figure a fund report exists to state, and a
- * template that missed it is pointing at the wrong document.
- *
- * Otherwise: every proof that ran has to come out to zero, and a report where
- * none ran is `unchecked`.
+ * A report with no closing balance was not read: that is the figure it exists to state.
+ * Otherwise every proof that ran must come to zero, and one where none ran is `unchecked`.
  */
 function proofOf(
   closingBalance: Money | undefined,
@@ -500,24 +395,15 @@ function proofOf(
   // its components rounds them into the same total.
   if (periodDelta !== undefined) ran.push({ delta: periodDelta, slack })
   if (componentDelta !== undefined) ran.push({ delta: componentDelta, slack: 0 })
-  // The deposit table gets the period equation's slack, for the period
-  // equation's reason: a report that rounds every figure to the shekel rounds
-  // each row of the table too, and nine rounded rows against one rounded total
-  // can legitimately miss by several.
+  // The deposit table gets the period equation's slack: rounded rows against a rounded total.
   if (depositTableDelta !== undefined) ran.push({ delta: depositTableDelta, slack })
   if (ran.length === 0) return 'unchecked'
   return ran.every((entry) => Math.abs(entry.delta.minor) <= entry.slack) ? 'proved' : 'failed'
 }
 
 /**
- * The date a reading is *as of*, which is the **latest** date on the line.
- *
- * A payslip's line carries one date and `readPayDate` takes the first one. A
- * report's carries two — `לתקופה: 01/01/2026 — 31/03/2026` — and a snapshot is
- * dated at the end of the period it describes, not the start. Taking the latest
- * rather than the last is deliberate: the extracted order of a right-to-left
- * line is not something to depend on, and "the end of the period" is a fact
- * about the dates themselves.
+ * The date a reading is as of: the latest date on the line (`לתקופה: 01/01/2026 — 31/03/2026`
+ * dates the end). Latest, not last: a right-to-left line's extracted order is not reliable.
  */
 export function readReportDate(
   line: string,
@@ -544,12 +430,8 @@ function compareDates(one: LocalDate, other: LocalDate): number {
 }
 
 /**
- * The amount on a line, ignoring a percentage.
- *
- * `readSingleAmount` takes the last figure on the line, which is right for a
- * payslip and wrong here: `תשואה 4.2%   רווח 3,140.55` and `דמי ניהול 0.5%
- * 412.30` both print a rate and a sum on one line, in either order. A token
- * carrying a `%` is dropped before the line is read, so what is left is money.
+ * The amount on a line, ignoring a percentage: `תשואה 4.2%   רווח 3,140.55` prints a rate and
+ * a sum in either order, so a `%` token is dropped before the line is read.
  */
 export function readReportAmount(line: string): number | undefined {
   const cleaned = line
@@ -560,27 +442,11 @@ export function readReportAmount(line: string): number | undefined {
 }
 
 /**
- * Move a field's anchor to the line that actually carries the value a person
- * typed — a **value** correction turned into a **location** correction.
- *
- * This is the answer to the one thing a real report proved a better prompt
- * cannot fix (D-152). The two facts no equation runs through — the fee rate and
- * the employer — are the two the model got wrong, because a report prints its
- * own fee beside a market average and prints the employer's name in a deposit
- * table as well as at the top. D-138 again: **a figure nothing checks needs a
- * person, not a better prompt.**
- *
- * What makes the correction worth making once is that it does not stay a value.
- * The person corrects `1.05%` to `1.00%`; this finds the line on the page that
- * says `1.00%`, anchors the field to *that* line's label, and the template now
- * points at `דמי ניהול מהפקדה` for good. Next quarter reads it with no model and
- * no question — which is exactly what D-145 did for a deduction row's name, one
- * level down: a template stays a map of locations, and the correction sticks to
- * the format rather than to the document.
- *
- * A value that appears nowhere on the page moves nothing. The person typed
- * something the document does not say, which is their right and is not a
- * location.
+ * Move a field's anchor to the line carrying the value a person typed — a value correction
+ * made a location correction (D-152). The fee rate and the employer are what no equation
+ * checks, and a report prints both twice. Correcting `1.05%` to `1.00%` anchors the field to
+ * the line saying `1.00%`, so the next report reads it with no model (as D-145 does for a
+ * deduction row). A value the page does not show moves nothing.
  */
 export function retargetToValue(
   anchors: FundReportTemplate,

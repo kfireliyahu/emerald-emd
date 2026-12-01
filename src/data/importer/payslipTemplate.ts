@@ -1,23 +1,8 @@
 /**
- * Executing a payslip template: the figures, and the slip's own proof that they
- * are right.
- *
- * This is the other half of D-132. A model said *where* each field is
- * (`src/domain/modelTasks.ts`); this reads *what is there*, with no model
- * involved and none reachable from here. Which is the whole point — a template
- * is derived once and executed every month afterwards, and the executing is
- * `parseAmountText` rather than judgement.
- *
- * > A model decides the schema; code moves the data.
- *
- * **The verifier is what makes any of this safe to trust** (F17). A payslip
- * carries its own proof internally: gross, minus everything deducted from the
- * employee, equals net. If that comes out to zero the template read the slip
- * correctly, whatever route produced it; if it does not, the template is wrong
- * and is not trusted, and nobody has to have predicted *how* it was wrong. That
- * is the same rule the import path already applies to a statement's printed
- * total, and it is why the extraction below is allowed to be a first
- * approximation rather than a proof of its own.
+ * Executing a payslip template (D-132): a model said where each field is
+ * (`src/domain/modelTasks.ts`); this reads what is there with `parseAmountText`, no model
+ * reachable. The slip proves itself — gross less employee deductions equals net — so a
+ * template that does not reconcile is not trusted, however it went wrong.
  */
 
 import { fromMajorUnits, subtract, sum, zero, type CurrencyCode, type Money } from '@/core/money.ts'

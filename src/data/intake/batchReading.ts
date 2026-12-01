@@ -1,38 +1,10 @@
 /**
- * **Many files read in one go, each onto its format** — D-395.
- *
- * The trial's largest cost was rows typed through the chat: a person with three
- * linked spreadsheets — the parents, the children, the lines that name both —
- * could read one file per call, and the second call could not see the rows the
- * first was only about to write. This is the whole lot as one plan.
- *
- * ## In the order the links need
- *
- * A file onto a format that links to another format of the batch is read after
- * the file that writes that format's rows, so a line can name a row read
- * earlier in the same call. Otherwise the order given is kept. A ring — two
- * formats that link to each other — has no order that fills every link; it is
- * read in the order given, and the lines that name a row not yet there are
- * refused by line like any other line naming nothing.
- *
- * ## One plan, before anything is written
- *
- * The plan is the write, rehearsed (`rehearse`): each file is judged by
- * `planReading` — the one judgement a single file gets, on the screen and in a
- * conversation — and, when it may be written, written, so the next file is
- * judged against it; then every write is rolled back. So a link to a row from an
- * earlier file resolves exactly as it will on commit, a unique value repeated
- * across two files is refused like one repeated within one, and the plan is
- * never a second copy of what writing does.
- *
- * **A batch is written whole or not at all.** A file that may not be written —
- * a broken mapping, a repeated unique value, a fixed link to nothing, or no line
- * that reads — refuses the batch. A *line* that does not read, a link naming a
- * parent that is not there among them, is refused and named by file and line,
- * and the rest of its file is written: the same bargain a single file has.
- *
- * Nothing here knows what kind of file a table came from. A `.csv`, an `.xlsx`
- * and, from U7, a note are each a `ReadTable` by the time they get here.
+ * Many files read in one go, each onto its format (D-395). A file whose format links to another
+ * of the batch is read after the file writing it, so a line can name a row read earlier; a ring
+ * keeps the given order. The plan is the write rehearsed (`rehearse`): each file is judged by
+ * `planReading` and written, then all rolled back — so cross-file links and uniques resolve as
+ * on commit. A file that may not be written refuses the batch; a line that does not read is
+ * refused by file and line, the rest written.
  */
 
 import type { Database } from 'sql.js'

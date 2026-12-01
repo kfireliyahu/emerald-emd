@@ -1,17 +1,8 @@
 /**
- * **A document's saved exports, read into what each one asks** (D-601).
- *
- * Each `export` row becomes the `ExportAsk` the command line's flags would have
- * made: `columns` one per line, `match` one `column: value` per line (two lines
- * on one column are either, an empty value an empty cell), `nests` one per line
- * in the form `--nest` takes (`parseNest`, D-603). A row that cannot be read so
- * keeps its sentence beside its file, so whoever runs the exports reports it
- * and carries on with the others — never skips it.
- *
- * **Data, not Node**: the command line and the tool (`src/plugin/exportCommand.ts`)
- * read rows here, and so does the app's button. Whether a file is
- * inside the document's folder is the writer's question, asked where the file
- * is written.
+ * A document's saved exports, each read into the `ExportAsk` the command line's flags would make
+ * (D-601): `columns` one per line, `match` one `column: value` per line (two on one column mean
+ * either), `nests` as `--nest` takes them (`parseNest`, D-603). An unreadable row keeps its
+ * sentence, reported and never skipped. No Node: whether a file is inside the folder is the writer's.
  */
 
 import type { Database } from 'sql.js'

@@ -1,8 +1,4 @@
-/**
- * **When each format last changed** (D-462): one mark per format, moved
- * by every write to its rows and by nothing else, kept by a text document as
- * well as a binary one.
- */
+/** When each format last changed (D-462): one mark per format, moved only by writes to its rows, kept by text too. */
 
 import { describe, expect, it } from 'vitest'
 import type { Database } from 'sql.js'

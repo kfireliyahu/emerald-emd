@@ -1,37 +1,10 @@
 /**
- * F17's ladder, for any label-value document: **every document takes the first
- * rung that works, and the ladder always terminates.**
- *
- * 1. A stored template whose signature this document matches → execute it. No
- *    model, no network, nothing asked. This is the rung that makes a template
- *    worth storing, and it is the one M11's done-when clause is about.
- * 2. The stored template no longer verifies, or there is none → derive one. The
- *    deriver is a **parameter**, which is what "provider-agnostic" means here:
- *    the local model supplies one, the plugin could, a shipped seed could, and
- *    this file cannot tell them apart. It is also what makes the rung testable
- *    without a model on the machine running the test.
- * 3. Nothing derived one → the surface says so and a person fills the form in.
- *    That is the terminating rung and it needs nothing from here.
- *
- * **A reading is never thrown away because it failed.** A template that stops
- * verifying drops to the next rung — but if the next rung produces nothing, the
- * failed reading is still what gets returned, because the confirm surface exists
- * precisely to put a reading that did not check out in front of a person.
- * Returning "no template" for a document we read badly would hide the evidence.
- *
- * **Why this is generic and its two callers are twenty lines each.** A payslip
- * and a pension report are the same problem — words that do not change between
- * months, numbers that do — and everything above is a statement about *that*
- * rather than about payroll. What differs is only what a template's fields are
- * called, how a reading is executed and what counts as proof, and those are the
- * three functions a `LadderShape` supplies. The alternative was a second copy of
- * this file with `slip` replaced by `report`, which is how two rungs drift apart
- * without anybody deciding they should.
- *
- * No database here: the caller passes the templates it is willing to trust,
- * which is `readableTemplates` and therefore only the confirmed ones. That is
- * the same rule `matchSavedMapping` follows, and it keeps this testable with no
- * sql.js.
+ * The reading ladder for any label-value document: every document takes the first rung that
+ * works, and it always terminates — (1) a stored template whose signature matches, executed
+ * with no model; (2) else derive one, the deriver a parameter (local model, plugin or seed);
+ * (3) else a person fills the form. A failed reading is still returned when nothing better
+ * comes, since the confirm surface exists to show it. Generic over a `LadderShape`, so payslip
+ * and fund report share one ladder; no database — the caller passes `readableTemplates`.
  */
 
 import type { DocumentTemplate, TemplateAnchors } from '@/domain/model/templates.ts'

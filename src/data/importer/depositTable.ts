@@ -1,37 +1,10 @@
 /**
- * Reading the deposit table a fund report prints — the rows, off the page, with
- * no model anywhere near them (D-153).
- *
- * **The one table inside a label-value document**, and it is read differently
- * from everything else in `fundReportTemplate.ts` for a reason that is about the
- * document rather than about taste. Every other figure on a report sits at a
- * label that does not change between quarters, so it is anchored to that label.
- * A deposit table has no labels at all — every cell in it is data — and its
- * number of rows changes every quarter by construction, because a quarter has a
- * different number of deposits in it than the last one did.
- *
- * So a template stores the two things about the table that *are* stable — the
- * **heading line** and the **order of its columns** — and the rows are found
- * here, by shape, every time the document is opened:
- *
- * > Walk down from the heading. A line whose cells number what the heading's
- * > columns number, and whose declared date and month columns parse, is a row.
- * > The first line that is not one ends the table.
- *
- * **The count test is stricter than it looks.** A report prints a total line
- * under the table with the same layout; it fails because a word sits where a
- * month belongs. Prose fails on the count. A second table further down the page
- * is never reached, because the walk stops at the first line that is not a row
- * rather than scanning on for more.
- *
- * **A cell is a run of text separated from the next by two spaces or a tab**,
- * which is `valueOnLine`'s rule and the only notion of a column a flattened page
- * has. Empty cells collapse — nothing in extracted text distinguishes a blank
- * cell from the gap beside it — so a column index counts **values on the row**,
- * and a row that lost one is not a row. That is a limit stated rather than
- * worked around: a table with a genuinely empty cell mid-row reads as ending
- * there, and the surface shows the rows it got against the total it did not
- * reach.
+ * Reading the deposit table a fund report prints, by shape, with no model (D-153). Its rows
+ * have no labels and change in number every quarter, so a template stores only the heading
+ * line and column order. From the heading down, a line whose cell count matches and whose date
+ * and month columns parse is a row; the first that is not ends the table (a `סה"כ` line fails).
+ * A cell is text separated by two spaces or a tab; empty cells collapse, so a mid-row empty
+ * cell ends the table — a stated limit.
  */
 
 import { isDepositRole } from '@/domain/model/columnRoles.ts'

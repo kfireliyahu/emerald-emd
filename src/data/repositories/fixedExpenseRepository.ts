@@ -1,28 +1,11 @@
 /**
- * Fixed expenses in and out of SQLite — `FixedExpense` in docs/04-data-model.md,
- * the ledger pack's `fixed_expense` since M25 U7 (D-281).
+ * Fixed expenses in and out of SQLite — the ledger's `fixed_expense` (D-281). The math is
+ * `@/domain/fixedExpenses.ts`'s; here are the rows it groups, the answers stored and the
+ * merchants dismissed.
  *
- * The math is `@/domain/fixedExpenses.ts` and knows nothing about SQL. What is
- * here is the three jobs the detector cannot do for itself: reading the rows it
- * groups, storing the answers the user gives, and remembering the merchants they
- * said no to.
- *
- * Two shapes worth knowing before reading further:
- *
- * - **Candidates are not stored.** `listExpenseObservations` hands the detector
- *   the ledger and the detector produces candidates every time. There is no
- *   candidate table and no cache, because a cached candidate is wrong the moment
- *   a statement is imported (docs/packs/ledger/f09).
- * - **A dismissal is a setting, not a row** (D-053). One `app_setting` key holds
- *   the set of merchants the user has said no to, with when they said it.
- * - **What an expense is matched by is one of three columns**, the kind saying
- *   which: a merchant pattern, a category or a deduction type. The old table's
- *   one `match_ref` could name any of them, so it named each by an id nothing
- *   checked; `matchRef` is still whichever the kind names.
- *
- * Decoding is defensive, as everywhere else here: a `.emd` file is a
- * real SQLite database the user can open in any tool, and a row that no longer
- * makes sense is skipped rather than thrown.
+ * Candidates are never stored: a cached one is wrong at the next import. A dismissal is one
+ * `app_setting`, not a row (D-053). An expense matches by one of three columns — merchant
+ * pattern, category or deduction type — and the kind says which `matchRef` names.
  */
 
 import type { Database } from 'sql.js'
@@ -101,7 +84,7 @@ const MATCH_COLUMN: Readonly<Partial<Record<FixedExpenseMatchKind, string>>> = {
   PAYCHECK_DEDUCTION: 'match_deduction',
 }
 
-/** Every fixed expense, dearest first — the order the F09 list reads in. */
+/** Every fixed expense, dearest first. */
 export function listFixedExpenses(db: Database): readonly FixedExpense[] {
   return decodeAll(query(db, `${SELECT} ORDER BY ABS(expected_minor) DESC, name`))
 }
@@ -110,12 +93,7 @@ export function findFixedExpense(db: Database, id: string): FixedExpense | undef
   return decodeAll(query(db, `${SELECT} AND id = ?`, [id]))[0]
 }
 
-/**
- * What a merchant pattern already covers, live rows only.
- *
- * The detector's `alreadyTracked`: a merchant the user has already confirmed
- * must not come back next month as a fresh suggestion.
- */
+/** What merchant patterns already cover, live rows only — so a confirmed one is not suggested again. */
 export function trackedMerchants(db: Database): readonly string[] {
   return query(
     db,
@@ -214,17 +192,12 @@ function expenseColumns(expense: ExpenseFields): Record<string, StoredValue> {
   }
 }
 
-/**
- * Stop projecting this one from a date, without losing what it was.
- *
- * docs/packs/ledger/f09's "mark as ended" — a cancelled subscription. Separate from delete
- * because the history is still true: last March's Netflix charge happened.
- */
+/** Stop projecting this one from a date, keeping its history: last March's charge still happened. */
 export function endFixedExpense(db: Database, id: string, endedAt: LocalDate, _now: number): void {
   updateRow(db, declared(db, 'fixed_expense'), id, { ended: toISODate(endedAt), is_active: 0 })
 }
 
-/** Remove one. **Removed, not soft-deleted**, since M25 U7 (D-266). */
+/** Remove one (D-266). */
 export function deleteFixedExpense(db: Database, id: string, _now: number): void {
   // What plans said about it goes first, or the delete would be refused for a
   // link nobody can see (D-319).
@@ -233,18 +206,10 @@ export function deleteFixedExpense(db: Database, id: string, _now: number): void
 }
 
 /**
- * Turn a candidate into a fixed expense — **idempotently**, which is one of
- * F09's four acceptance criteria.
- *
- * Confirming the same merchant twice updates the row that already covers it
- * rather than adding a second. The lookup is on `MERCHANT_PATTERN` plus the
- * normalized merchant, which is the pair that decides whether two rows would
- * match the same future transactions — enforced here rather than by a unique
- * index, because one merchant legitimately billing for two things must stay
- * possible and a constraint error is not something a user can act on.
- *
- * `overrides` is what the review screen let the user change before agreeing:
- * the amount and the cadence, per docs/packs/ledger/f09.
+ * Turn a candidate into a fixed expense, idempotently: confirming a merchant twice updates the
+ * row covering `MERCHANT_PATTERN` plus the normalized merchant. Not a unique index — one
+ * merchant may bill for two things, and a constraint error is not actionable. `overrides` is
+ * the amount and cadence the review let the person change.
  */
 export function confirmCandidate(
   db: Database,
@@ -284,9 +249,8 @@ export function confirmCandidate(
 }
 
 /**
- * The cadence anchor: the first day of the earliest month the candidate was
- * seen in. Day 1 rather than the charge's own day, because the anchor answers
- * "which months", never "which day" — that is `dayOfMonthHint`.
+ * The cadence anchor: the first day of the earliest month seen. Day 1, since the anchor says
+ * which months; the day is `dayOfMonthHint`.
  */
 function firstSeen(candidate: FixedExpenseCandidate): LocalDate | undefined {
   const first = candidate.months[0]
@@ -298,12 +262,8 @@ function firstSeen(candidate: FixedExpenseCandidate): LocalDate | undefined {
 const DISMISSAL_KEY = 'fixedExpenses.dismissed'
 
 /**
- * Merchants the user has said no to, and when.
- *
- * One `app_setting` key rather than a table (D-053). A dismissal is respected
- * permanently until cleared (docs/packs/ledger/f09), so the value is a set with a timestamp
- * per member — enough to say "dismissed in June" on the screen that clears it,
- * and nothing more, because there is nothing more to say.
+ * Merchants dismissed, with when — one `app_setting` key (D-053), enough to say "dismissed in
+ * June" on the screen that clears it.
  */
 export function readDismissals(db: Database): ReadonlyMap<string, number> {
   const stored = readJsonSetting(db, DISMISSAL_KEY)
@@ -339,15 +299,9 @@ export function clearDismissal(db: Database, merchantNormalized: string, now: nu
 }
 
 /**
- * The ledger as the detector reads it, over an inclusive date range.
- *
- * On the same date basis as everything else — charge date falling back to
- * transaction date (D-006) — so a month's candidates and a month's totals cannot
- * disagree about which month a row was in.
- *
- * Rows the user excluded from statistics are left out: a card settlement is not
- * a recurring bill, it is the same money as the rows beneath it, and offering it
- * as a fixed expense would suggest subtracting a whole statement from net.
+ * The ledger as the detector reads it, over an inclusive range, by charge date falling back to
+ * transaction date (D-006). Rows excluded from statistics are left out: a card settlement is
+ * not a bill.
  */
 export function listExpenseObservations(
   db: Database,
@@ -367,15 +321,9 @@ export function listExpenseObservations(
 }
 
 /**
- * One merchant's charges, over the whole ledger — what the labeling queue's
- * promotion proposes from (docs/packs/ledger/f06).
- *
- * **The same filters as the detector's read, and no window.** The same filters
- * because a card settlement is no more a bill when somebody points at it than
- * when the detector finds it; no window because the promotion is not detection —
- * the user has already said what this name is, and the only question left is
- * what to propose, which is better answered from every charge than from the last
- * three months. `proposeFixedExpense` is what reads this.
+ * One merchant's charges over the whole ledger, for `proposeFixedExpense`: the detector's
+ * filters, no window — the person has named the merchant, and every charge proposes better
+ * than the last three months.
  */
 export function merchantObservations(
   db: Database,
@@ -424,12 +372,8 @@ function decodeObservations(
 }
 
 /**
- * This month's actual charge for each merchant-matched fixed expense, as a
- * magnitude — the left-hand side of `monthVariance`.
- *
- * Only `MERCHANT_PATTERN` expenses can be answered from the ledger. A
- * `PAYCHECK_DEDUCTION` is answered by the payslip and a `MANUAL_ONLY` by
- * nothing, which is what having no entry in this map means.
+ * This month's charge for each merchant-matched fixed expense, as a magnitude. A
+ * `PAYCHECK_DEDUCTION` is answered by the payslip and a `MANUAL_ONLY` by nothing: no entry.
  */
 export function actualsByMerchant(
   db: Database,
@@ -461,22 +405,9 @@ export function actualsByMerchant(
 }
 
 /**
- * The same question as `actualsByMerchant`, asked of a category.
- *
- * The other half of what the ledger can answer (`isLedgerMatched`). Without it a
- * `CATEGORY` expense would have no actual to compare against and would be
- * reported missing every month — the alert that cries wolf, which is the one
- * thing docs/packs/ledger/f09's variance tracking must not become.
- *
- * Rolled up to the category named, not through its children: a fixed expense
- * pointing at `Utilities → Electricity` means that category, and folding in its
- * siblings would compare a bill against a group total.
- *
- * **It is the ledger's declared `transaction.spending`, by month and category**
- * — so what a bill is compared against is what the Statistics screen
- * calls spent: not a card bill counted on the card, not a held line, not one
- * filed under Money moved. Whole months, from `from`'s to `to`'s, which is what
- * the Plan asks for.
+ * `actualsByMerchant` for a category, or a `CATEGORY` expense would read missing every month.
+ * The category named, not its siblings. Spent as the ledger's `transaction.spending` declares
+ * it, as Statistics counts it; whole months from `from`'s to `to`'s.
  */
 export function actualsByCategory(
   db: Database,
@@ -552,10 +483,8 @@ function decode(row: Record<string, unknown>): FixedExpense | undefined {
 }
 
 /**
- * The charges that look like a bill over the months ending `endingAt` — the
- * detector over the ledger, minus what is tracked or was said not to be one.
- * One reading for Plan and for Home's waiting list, so the two cannot
- * disagree about what is waiting.
+ * The charges that look like a bill over the months ending `endingAt`, minus what is tracked or
+ * dismissed — one reading for Plan and Home's waiting list.
  */
 export function billCandidates(
   db: Database,

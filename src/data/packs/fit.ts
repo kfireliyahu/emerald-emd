@@ -1,16 +1,7 @@
 /**
- * **Whether a format a document already holds is a pack's**.
- *
- * Keeping a pack declares the formats it lacks; a format of the same name that
- * the document holds already is either the pack's, perhaps from before the pack
- * grew a column, or a person's own that happens to share the name. The first is
- * **completed** — given the optional columns it lacks, the growth an install
- * already allows (D-270, D-319) — and the second is **a clash**, refused with
- * the column that makes it one, because declaring the pack over it would
- * re-mean the rows it holds.
- *
- * A column the document added of its own is no clash: it stays, as a person's
- * own column on a pack's format always has (D-265).
+ * Whether a format the document already holds is a pack's. The pack's (perhaps from before it grew
+ * a column) is completed with the optional columns it lacks (D-270, D-319); a person's own of the
+ * same name is a clash, refused naming the column. A column the document added is no clash (D-265).
  */
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'

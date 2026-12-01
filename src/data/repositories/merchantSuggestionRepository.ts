@@ -1,30 +1,9 @@
 /**
- * What has already been suggested about a merchant, so the same name is not
- * asked about twice.
- *
- * The cache began as the superseded in-app assistant's, where its job was to
- * stop the app paying to
- * ask the same question twice. Reached from a conversation, nobody pays per
- * merchant — but the user pays in attention, which is worse: without this, the
- * backlog hands back the identical forty names next week, including the ten
- * they already said they could not identify, and the conversation starts over.
- *
- * **A memo, not a decision.** Nothing here assigns anything, and nothing here
- * hides a merchant from the backlog. `uncategorized_merchants` shows the note
- * beside the merchant and lets the reader use it — the same choice the app's
- * bulk-categorize screen makes with its "already filed under" hint (D-047):
- * report the evidence, do not act on it.
- *
- * **An `app_setting` key, not a table**, weighed the way D-053, D-065 and D-069
- * weighed theirs and coming out the same way: nothing holds a foreign key to a
- * note, it is keyed on a **normalized merchant string** rather than on a row,
- * and it carries no state beyond what was suggested and when. It *points* at a
- * category id, which does have a row; a category later deleted simply reads as
- * a note with no category, which is how `read` decodes it.
- *
- * Keyed on `merchant_normalized` — the same key `listMerchantGroups` groups on
- * and the rules engine matches on — so the merchant a note is about and the
- * merchant it is shown against are the same set by construction (D-047).
+ * What has already been suggested about a merchant, so a conversation is not handed the same
+ * forty names next week. A memo, not a decision: nothing is assigned or hidden —
+ * `uncategorized_merchants` shows the note beside the merchant (D-047). One `app_setting` key,
+ * not a table: keyed on `merchant_normalized`, the key `listMerchantGroups` and the rules use;
+ * a deleted category reads as a note with none.
  */
 
 import type { Database } from 'sql.js'
