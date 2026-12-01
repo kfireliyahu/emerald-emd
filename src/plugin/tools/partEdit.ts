@@ -258,3 +258,25 @@ function shown(value: string): string {
 function visible(value: string): string {
   return value.replace(/\r?\n/g, '\\n')
 }
+
+/**
+ * **Where two values of a text column differ, shown the way a part edit is**
+ * (M66 U4, D-663): the stretch that changed with 40 characters either side, so
+ * a long note that gained a sentence reads as that sentence, not as the field twice.
+ */
+export function differingPassage(was: string, is: string): { readonly was: string; readonly is: string } {
+  const most = Math.min(was.length, is.length)
+  let start = 0
+  while (start < most && was[start] === is[start]) start += 1
+  let end = 0
+  while (end < most - start && was[was.length - 1 - end] === is[is.length - 1 - end]) end += 1
+  const opens = start > CONTEXT ? '…' : ''
+  const left = was.slice(Math.max(0, start - CONTEXT), start)
+  const piece = (value: string): string => {
+    const middle = value.slice(start, value.length - end)
+    const right = value.slice(value.length - end, value.length - end + CONTEXT)
+    const closes = end > CONTEXT ? '…' : ''
+    return visible(opens + left + shown(middle) + right + closes)
+  }
+  return { was: piece(was), is: piece(is) }
+}

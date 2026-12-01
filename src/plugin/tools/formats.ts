@@ -193,6 +193,7 @@ import type { Database } from 'sql.js'
 import { count, money, paragraphs, plural, section, table, verb } from '../format.ts'
 import { withFilesPlaced } from '@/domain/format/file.ts'
 import { changesPart, partValues, type Passage } from './partEdit.ts'
+import { changesSince } from './since.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import { matchCells, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { chosenColumns, filteredQuery, filterRefusalText } from '@/data/export/formatExport.ts'
@@ -727,12 +728,16 @@ export const formatsTool: PluginTool = {
       'prose the author wrote around them. The columns are declared per document: `start_here` ' +
       'ends with one line per format, enough to write a row, and this is the whole declaration. ' +
       'Name a `format` for its full column list; omit it for the list of ' +
-      'what is declared. Reads the file; never modifies it.',
+      'what is declared. Give `since` for the rows added, changed and removed since an earlier ' +
+      'version — before a commit message, or to close a sitting. Reads the file; never modifies it.',
     inputSchema: {
       type: 'object',
       properties: {
         path: PATH_PROP,
         format: stringProp('One declared format by name, for its full column list.'),
+        since: stringProp(
+          '`commit` for the document’s last git commit, or the absolute path of an earlier `.emd`, such as a copy Emerald kept.',
+        ),
       },
       required: ['path'],
       additionalProperties: false,
@@ -742,8 +747,11 @@ export const formatsTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const wanted = optionalString(args, 'format')
+    const since = optionalString(args, 'since')
 
     return readDocument(path, (document) => {
+      // M66 U4 (D-663): which rows changed, rather than when.
+      if (since !== undefined) return changesSince(document, since, wanted)
       if (wanted !== undefined) {
         return withFormat(document, wanted, (declaration) => describeFormat(document, declaration))
       }

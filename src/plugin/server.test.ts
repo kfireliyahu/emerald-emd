@@ -895,7 +895,10 @@ describe('the server makes zero network calls', () => {
     const client = await connected()
     await client.listTools()
     const result = await client.callTool({ name: 'document_info', arguments: { path } })
+    // Git is a local process (M66 U4, D-663): asking for the last commit opens no socket.
+    const since = await client.callTool({ name: 'formats', arguments: { path, since: 'commit' } })
     await client.close()
+    expect(textOf(since)).toMatch(/no last commit to compare with|nothing to compare with|never committed|Since the last commit/)
 
     expect(textOf(result)).toContain('Ready to serve')
     expect(fetchSpy).not.toHaveBeenCalled()

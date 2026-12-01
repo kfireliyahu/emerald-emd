@@ -548,6 +548,7 @@ written out here.
 | D-660 | 2026-12-01 | An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage | M66 |
 | D-661 | 2026-12-01 | A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too | M66 |
 | D-662 | 2026-12-01 | A `match` or `where` that finds nothing names, for each column that alone excludes every row, up to five values it holds near the one asked — the same after spacing and punctuation, ending with it, or holding it as a whole word — and the call that finds them; never an edit distance | M66 |
+| D-663 | 2026-12-01 | A format's rows changed since a point — added, changed with the columns that changed, removed — are `formats since:`, an argument rather than a tool: `commit` reads the last git commit by a local `git show`, or a path names any earlier `.emd`; rows match by a unique column, the naming one first, and a format with none by whole rows | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1071,6 +1072,33 @@ said before. `delete_format_rows` takes ids only, so it has no `where` to answer
 **Rejected.** An edit distance, or a prefix: `U10` and `U11` are near `U1` by either and are other
 rows — a guess that names an unrelated row is worse than the plain miss. Naming near values for
 every column of a several-column match: the column that excluded nothing is not the mistake.
+
+## D-663 · 2026-12-01 · A format's rows changed since a point — added, changed with the columns that changed, removed — are `formats since:`, an argument rather than a tool: `commit` reads the last git commit by a local `git show`, or a path names any earlier `.emd`; rows match by a unique column, the naming one first, and a format with none by whole rows <a id="d-663"></a>
+
+**Context.** M66 U4. To write a commit message or close a sitting, a session relied on its own
+memory of what it had touched. A format said when it last changed (D-462) but not which rows.
+
+**Decision.** `since` on `formats`, not a new tool: `formats` already answers *when did this
+change*, and an argument costs ~300 characters of the tool list where a tool costs a name, a title,
+annotations and its own description. `since: commit` runs `git log -1` and `git show
+HEAD:./<file>` in the file's folder (`src/plugin/git.ts`) — a local process reading the repository's
+own objects, no remote, so D-124 holds — and opens the bytes through the same gate and packs as the
+file (`openDocumentBytes`). `since: <path>` opens any `.emd`, such as a copy Emerald kept. Not
+installed, not a repository, no commit yet, the file never committed, or a document that is not a
+file on this machine: the answer says which and names the other way, with this document's copies
+folder. Per format (`src/plugin/tools/since.ts`): rows added (with their id now), changed (each
+column, `was → is`; a list as what it gained and lost; a long or multi-line text as the passage that
+changed, 40 characters either side, as D-660 shows an edit) and removed; columns declared or dropped
+since; a format declared since, or no longer. **Rows match by a unique column — the naming column
+when it is unique, else the first unique column both versions declare — since a text document
+renews ids.** A row with that column empty, and every row of a format with no unique column, is
+matched whole: a changed row is then one removed and one added, and the answer says so. Values
+compare as they print, a link by the linked row's name, so the two encodings compare equal. The
+answer scales with the changes: unchanged formats are one count, and each list stops at 25.
+
+**Rejected.** A tool of its own (`changed_rows`): a name and a description for what is the same
+question `formats` answers about time. Matching by id: a text document renews them. A per-row
+timestamp: D-462 rejected it. Reading git's objects without git: a second implementation of git.
 
 ## Related
 

@@ -178,8 +178,28 @@ export async function openDocumentForWriting(
 async function openGated(path: string): Promise<Result<OpenDocument, DocumentProblem>> {
   const read = await documentStore().read(path)
   if (!read.ok) return err({ code: 'UNREADABLE', message: `Cannot read ${path}: ${read.error}` })
-  const { bytes, version } = read.value
+  return openBytes(path, read.value.bytes, read.value.version)
+}
 
+/**
+ * **An earlier version of a document, from its bytes** (M66 U4, D-663): the last
+ * git commit's, read by `git show`, through the same gate and the same packs as
+ * the file itself, so the two are compared as this build reads them. Read-only.
+ */
+export async function openDocumentBytes(
+  label: string,
+  bytes: Uint8Array,
+): Promise<Result<OpenDocument, DocumentProblem>> {
+  const opened = await openBytes(label, bytes, '')
+  if (opened.ok) setQueryOnly(opened.value.db, true)
+  return opened
+}
+
+async function openBytes(
+  path: string,
+  bytes: Uint8Array,
+  version: string,
+): Promise<Result<OpenDocument, DocumentProblem>> {
   let db: Database
   let encoding: DocumentEncoding
   try {

@@ -1295,6 +1295,11 @@ rather than three decisions.
 > refused). Each comes to the column's whole new value and is judged as `values` is; the answer shows
 > the changed passage with forty characters either side, never the field twice
 > (`src/plugin/tools/partEdit.ts`). The tool is no longer idempotent: one `append` twice adds twice.
+> **M66 U4 says which rows changed since a point** (D-663): `formats since: commit` compares the
+> document with its repository's last commit, read by a local `git show` (`src/plugin/git.ts`), and
+> `since: <path>` with any earlier `.emd`; per format, the rows added, changed (each column `was → is`,
+> a long text by the passage that changed) and removed, matched by a unique column — the naming one
+> first — or, with none, by whole rows. No git, or the file not committed, says so and names the other way.
 > **U6 added three types** (D-257): `decimal` takes a `scale` and a
 > figure as `"3.5"`, stored as a whole number and refused rather than rounded past its places;
 > `month` is `2026-09`; `instant` is written with its offset. `bp` and `%` are units.
