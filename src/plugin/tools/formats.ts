@@ -146,7 +146,8 @@ import {
 } from '@/data/repositories/unitRepository.ts'
 import { parseWeekday, weekdayText } from '@/domain/format/clock.ts'
 import { parseCurrency } from '@/domain/format/currency.ts'
-import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
+import { stageFamily, type OfferedChildren } from '@/data/repositories/formatBatchRepository.ts'
+import { linksBack, NEST_ONE_LEVEL, parseNest, type NestAsk } from '@/domain/format/export.ts'
 import {
   aggregatesOf,
   foldAggregate,
@@ -434,6 +435,7 @@ function describeFormat(document: OpenDocument, declaration: FormatDeclaration):
     ),
     identitiesText(declaration),
     constraintsText(declaration),
+    variantsText(declaration),
     rollupsText(declaration),
     ruleSetsText(declaration),
     derivedText(declaration, listFormats(document.db)),
@@ -590,6 +592,38 @@ function constraintsText(declaration: FormatDeclaration): string {
       constraints.map((each) => [`\`${constraintText(each)}\``, each.note === '' ? '-' : each.note]),
     ),
   )
+}
+
+/**
+ * **Variants, named** (M66 U6, D-657): a format whose `x is required when kind
+ * is A` claims make each member of an enum a kind of row with its own columns.
+ * Per member, the columns it requires and — where a claim says `only` — the
+ * ones it must leave empty, so a writer reads the shape of each kind rather
+ * than working it out from the sentences above. Nothing without such a claim.
+ */
+function variantsText(declaration: FormatDeclaration): string {
+  const claims = (declaration.constraints ?? []).filter((each) => each.kind === 'REQUIRED_WHEN' && each.when !== undefined)
+  const deciders = [...new Set(claims.map((each) => each.when ?? ''))]
+  return deciders
+    .map((when) => {
+      const members = declaration.columns.find((column) => column.name === when)?.values ?? []
+      const mine = claims.filter((each) => each.when === when)
+      const names = (picked: readonly RowConstraint[]): string =>
+        picked.length === 0 ? '-' : picked.map((each) => `\`${each.columns[0] ?? ''}\``).join(', ')
+      const withEmpty = mine.some((each) => each.only)
+      return section(
+        `Variants — a row per kind of \`${when}\`, and the columns each kind requires`,
+        table(
+          [`When ${when} is`, 'Requires', ...(withEmpty ? ['Leaves empty'] : [])],
+          members.map((member) => [
+            member,
+            names(mine.filter((each) => each.is.includes(member))),
+            ...(withEmpty ? [names(mine.filter((each) => each.only && !each.is.includes(member)))] : []),
+          ]),
+        ),
+      )
+    })
+    .join('\n\n')
 }
 
 /**
@@ -1314,6 +1348,149 @@ interface RecordPlan {
   readonly refusals: readonly Refused[]
   /** With `view` (M55 U2, D-536): the input view's name, and per row the columns its defaults filled. */
   readonly through?: { readonly view: string; readonly filled: readonly (readonly string[])[] }
+  /** With `nest` (M66 U6, D-657): each child format's rows, written after the rows they belong to. */
+  readonly children: readonly ChildPlan[]
+}
+
+/** One child format's rows in a write, each with the parent it is written under, by place. */
+interface ChildPlan {
+  readonly declaration: FormatDeclaration
+  readonly link: string
+  readonly as: string
+  readonly cells: readonly Readonly<Record<string, StoredValue>>[]
+  readonly ids: readonly string[]
+  readonly shown: readonly Readonly<Record<string, StoredValue>>[]
+  readonly parents: readonly number[]
+}
+
+/**
+ * **A child format written with its parents** (M66 U6, D-657): `export_format_rows`'
+ * `nest` (D-603) taken back in — the child as `child` or `child.link`, the key
+ * each row holds its children under, and those children by the row they came in.
+ */
+export interface WrittenNest {
+  readonly format: string
+  readonly as: string
+  readonly rows: readonly { readonly parent: number; readonly row: Record<string, unknown> }[]
+}
+
+/** One of `nest`'s items: `{format, as}`, or the same as `export_format_rows`' one string. */
+function writtenNestOf(given: unknown): { readonly format: string; readonly as: string } {
+  let ask: NestAsk
+  if (typeof given === 'string') {
+    const parsed = parseNest(given)
+    if (!parsed.ok) throw new ToolInputError(parsed.error)
+    ask = parsed.value
+  } else if (typeof given === 'object' && given !== null && !Array.isArray(given)) {
+    const item = given as Record<string, unknown>
+    const format = item['format']
+    if (typeof format !== 'string' || format === '') throw new ToolInputError('Each `nest` names the child `format` written under each row.')
+    if ('nest' in item) throw new ToolInputError(NEST_ONE_LEVEL(format))
+    const unknown = Object.keys(item).find((key) => key !== 'format' && key !== 'as')
+    if (unknown !== undefined) throw new ToolInputError(`A nest written takes \`format\` and \`as\`; \`${unknown}\` is for \`export_format_rows\`.`)
+    const as = optionalString(item, 'as')
+    ask = { format, ...(as === undefined ? {} : { as }) }
+  } else {
+    throw new ToolInputError('Each `nest` is an object — `{format: "line", as: "lines"}` — or the same as one string.')
+  }
+  if (ask.order !== undefined || ask.descending === true || ask.columns !== undefined) {
+    throw new ToolInputError('A nest written takes its format and `as`; an order and columns are for `export_format_rows`.')
+  }
+  const [name = '', , deeper] = ask.format.split('.')
+  if (deeper !== undefined) throw new ToolInputError(NEST_ONE_LEVEL(name))
+  if (ask.as === '') throw new ToolInputError('A nest\'s `as` is the key each row holds its children under; leave it out for the format\'s name.')
+  return { format: ask.format, as: ask.as ?? name }
+}
+
+/**
+ * **Each row's children taken out of it** (M66 U6), under its nest's key, and
+ * the batch's ceiling counting them: a call is as long as everything it writes.
+ */
+export function familiesOf(
+  args: Args,
+  rows: readonly Record<string, unknown>[],
+): { readonly rows: readonly Record<string, unknown>[]; readonly nests: readonly WrittenNest[] } {
+  const raw = args['nest']
+  if (raw === undefined) return { rows, nests: [] }
+  if (!Array.isArray(raw)) throw new ToolInputError('`nest` must be an array, one child format each.')
+  const asked = raw.map(writtenNestOf)
+  const keys = asked.map((each) => each.as)
+  const twice = keys.find((key, at) => keys.indexOf(key) !== at)
+  if (twice !== undefined) throw new ToolInputError(`Two nests go under \`${twice}\`; give one an \`as\`.`)
+  const nests = asked.map((each) => ({ ...each, rows: [] as { parent: number; row: Record<string, unknown> }[] }))
+  const stripped = rows.map((row, parent) => {
+    const out: Record<string, unknown> = { ...row }
+    for (const nest of nests) {
+      if (!Object.hasOwn(out, nest.as)) continue
+      const children: unknown = out[nest.as]
+      delete out[nest.as]
+      if (!Array.isArray(children)) {
+        throw new ToolInputError(`\`rows[${String(parent)}].${nest.as}\` must be an array of ${nest.format} rows.`)
+      }
+      children.forEach((child: unknown, at) => {
+        if (typeof child !== 'object' || child === null || Array.isArray(child)) {
+          throw new ToolInputError(`\`rows[${String(parent)}].${nest.as}[${String(at)}]\` must be an object.`)
+        }
+        nest.rows.push({ parent, row: child as Record<string, unknown> })
+      })
+    }
+    return out
+  })
+  const total = rows.length + nests.reduce((sum, nest) => sum + nest.rows.length, 0)
+  if (total > BATCH_MAX) {
+    throw new ToolInputError(`That is ${String(total)} rows with their children; the ceiling is ${String(BATCH_MAX)} in one call, children counted.`)
+  }
+  return { rows: stripped, nests }
+}
+
+/**
+ * Each nest's child format and its link back, read off the graph as
+ * `export_format_rows` reads it (D-603) — refused when there is none, or two and
+ * the nest did not say which, or a child names the link it is given.
+ */
+function childrenOf(
+  document: OpenDocument,
+  parent: FormatDeclaration,
+  nests: readonly WrittenNest[],
+): Result<readonly (OfferedChildren & { readonly as: string })[], string> {
+  const listed = listFormats(document.db)
+  const out: (OfferedChildren & { readonly as: string })[] = []
+  for (const nest of nests) {
+    const [name = '', named] = nest.format.split('.')
+    if (parent.columns.some((column) => column.name === nest.as)) {
+      return err(`\`${nest.as}\` is a column of ${parent.name}, so children cannot go under it; give the nest another \`as\`.`)
+    }
+    const resolved = resolveWritable(document, name)
+    if ('refusal' in resolved) return err(resolved.refusal)
+    const child = resolved.declaration
+    const backs = linksBack(listed, child.name, parent.name)
+    const listedBacks = backs.map((each) => `${child.name}.${each}`).join(' or ')
+    let link: string
+    if (named !== undefined) {
+      if (!backs.includes(named)) {
+        return err(
+          `\`nest\` names ${child.name}.${named}, which is not a link to ${parent.name}. ` +
+            (backs.length === 0 ? `${child.name} has no link to ${parent.name}.` : `Its links to ${parent.name}: ${listedBacks}.`),
+        )
+      }
+      link = named
+    } else if (backs.length === 0) {
+      return err(`${child.name} has no link to ${parent.name}, so its rows cannot be written under one. A nest writes the rows of a format that links to the one written.`)
+    } else if (backs.length > 1) {
+      return err(`${child.name} links to ${parent.name} through ${backs.join(' and ')}; say which its rows are written under: ${listedBacks}.`)
+    } else {
+      link = backs[0] ?? ''
+    }
+    const naming = nest.rows.find((each) => Object.hasOwn(each.row, link))
+    if (naming !== undefined) {
+      return err(
+        `Row ${String(naming.parent + 1)}'s ${nest.as} give \`${link}\`, their link back to ${parent.name}; leave it out — ` +
+          'the row they are written under is that row.',
+      )
+    }
+    out.push({ declaration: child, link, as: nest.as, rows: nest.rows })
+  }
+  return ok(out)
 }
 
 /**
@@ -1371,34 +1548,42 @@ export function resolveWritable(
   return locked === undefined ? resolved : { refusal: locked }
 }
 
-export function recordMutation(name: string, given: readonly Record<string, unknown>[], viewName?: string): Mutation<RecordPlan> {
+export function recordMutation(
+  name: string,
+  given: readonly Record<string, unknown>[],
+  viewName?: string,
+  nests: readonly WrittenNest[] = [],
+): Mutation<RecordPlan> {
   return {
     // A batch of many rows keeps a named copy first (M34 U6, D-399).
-    copyBefore: (plan) => ({ what: `adding ${plan.cells.length} rows to ${name}`, rows: plan.cells.length }),
+    copyBefore: (plan) => {
+      const rows = plan.cells.length + plan.children.reduce((sum, child) => sum + child.cells.length, 0)
+      return { what: `adding ${String(rows)} rows to ${name}`, rows }
+    },
     // Whole or not at all, so a refused batch takes no copy of the document
     // to explain that nothing happened.
     refuses: (plan) => plan.blocked !== undefined || plan.refusals.length > 0,
 
     plan: (document) => {
+      const blocked = (why: string): RecordPlan => ({
+        declaration: undefined,
+        blocked: why,
+        existing: 0,
+        cells: [],
+        ids: [],
+        shown: [],
+        refusals: [],
+        children: [],
+      })
       const resolved = resolveWritable(document, name)
-      if ('refusal' in resolved) {
-        return {
-          declaration: undefined,
-          blocked: resolved.refusal,
-          existing: 0,
-          cells: [],
-          ids: [],
-          shown: [],
-          refusals: [],
-        }
-      }
+      if ('refusal' in resolved) return blocked(resolved.refusal)
 
       // Through an input view (M55 U2, D-536): its defaults fill what each row leaves out.
       let offered = given
       let through: RecordPlan['through']
       if (viewName !== undefined) {
         const laid = throughInputView(document.db, resolved.declaration, viewName, given, askedOn())
-        if (!laid.ok) return { declaration: undefined, blocked: laid.error, existing: 0, cells: [], ids: [], shown: [], refusals: [] }
+        if (!laid.ok) return blocked(laid.error)
         offered = laid.value.rows
         through = { view: viewName, filled: laid.value.filled }
       }
@@ -1406,7 +1591,28 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
       // by the same function, so a screen and a conversation cannot disagree
       // about what a batch of rows may hold (D-227).
       // A file under the document's folder is kept beside it (M37 U6).
-      const batch = stageRows(document.db, resolved.declaration, withFilesPlaced(resolved.declaration, offered, document.path))
+      const families = childrenOf(document, resolved.declaration, nests)
+      if (!families.ok) return blocked(families.error)
+      // **A row and its children, judged whole** (M66 U6, D-657): a child that
+      // fails refuses its parent, and the batch, like any other refusal.
+      const family = stageFamily(
+        document.db,
+        resolved.declaration,
+        withFilesPlaced(resolved.declaration, offered, document.path),
+        families.value.map((child) => {
+          const placed = withFilesPlaced(child.declaration, child.rows.map((each) => each.row), document.path)
+          return { ...child, rows: child.rows.map((each, at) => ({ parent: each.parent, row: placed[at] ?? each.row })) }
+        }),
+      )
+      const batch = family.parent
+      const childRefusals = family.children.flatMap((child, at) => {
+        const as = families.value[at]?.as ?? child.declaration.name
+        return child.batch.refusals.map((refused) => {
+          const parent = child.parents[refused.index] ?? 0
+          const nth = child.parents.slice(0, refused.index).filter((each) => each === parent).length + 1
+          return { index: parent, reason: `Its ${as} #${String(nth)}: ${refused.reason}` }
+        })
+      })
       return {
         ...(through === undefined ? {} : { through }),
         declaration: resolved.declaration,
@@ -1418,7 +1624,16 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
           ...each.typed,
           ...ruledOnly(each.typed, each.named, each.cells),
         })),
-        refusals: batch.refusals.map(({ index, reason }) => ({ index, reason })),
+        refusals: [...batch.refusals.map(({ index, reason }) => ({ index, reason })), ...childRefusals].sort((a, b) => a.index - b.index),
+        children: family.children.map((child, at) => ({
+          declaration: child.declaration,
+          link: child.link,
+          as: families.value[at]?.as ?? child.declaration.name,
+          cells: child.batch.accepted.map((each) => each.cells),
+          ids: child.batch.accepted.map((each) => each.id),
+          shown: child.batch.accepted.map((each) => each.typed),
+          parents: child.batch.accepted.map((each) => child.parents[each.index] ?? 0),
+        })),
       }
     },
 
@@ -1430,7 +1645,8 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
 
       return paragraphs(
         `${plural(plan.cells.length, 'row')} would be added to ${declaration.title} ` +
-          `(\`${declaration.name}\`), which already holds ${plural(plan.existing, 'row')}.`,
+          `(\`${declaration.name}\`), which already holds ${plural(plan.existing, 'row')}` +
+          `${childrenCount(plan.children)}.`,
         plan.shown
           .map((row, index) =>
             [
@@ -1443,6 +1659,7 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
                     `- ${one.column.name}: ${one.text}` +
                     `${one.column.unit === undefined ? '' : ` ${one.column.unit}`}`,
                 ),
+              ...childLines(plan.children, index),
             ].join('\n'),
           )
           .join('\n\n'),
@@ -1458,13 +1675,22 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
       const declaration = plan.declaration
       if (declaration === undefined) return 'No format resolved.'
 
+      // One transaction already holds the call (`mutatingCall`), so a child that
+      // fails at the table takes its parent back with it.
       const ids = insertRows(document.db, declaration, plan.cells, plan.ids)
+      const written = plan.children.map((child) => insertRows(document.db, child.declaration, child.cells, child.ids))
       return paragraphs(
         `${plural(ids.length, 'row')} added to ${declaration.title}, which now holds ` +
-          `${plural(rowCountOf(document.db, declaration), 'row')}.`,
+          `${plural(rowCountOf(document.db, declaration), 'row')}${childrenCount(plan.children)}.`,
         table(
           ['Row', 'Id'],
           ids.map((id, index) => [`#${String(index + 1)}`, id]),
+        ),
+        ...plan.children.map((child, at) =>
+          table(
+            [`${child.declaration.title} row`, 'Under', 'Id'],
+            (written[at] ?? []).map((id, index) => [`#${String(index + 1)}`, `#${String((child.parents[index] ?? 0) + 1)}`, id]),
+          ),
         ),
         // **And a text document's are already stale** (M22 U6, D-247). Its
         // rows have no ids in the file: the ids above are the ones this write
@@ -1496,10 +1722,8 @@ export const recordFormatRowsTool: PluginTool = {
     name: 'record_format_rows',
     title: 'Record rows of a declared format',
     description:
-      'Write rows into a declared format — **a list of them in one call**. The columns belong ' +
-      'to the document — `start_here` lists them, `formats` in full — and a key the format has not got ' +
-      'refuses the batch rather than being dropped, because a figure you believe you stored ' +
-      'and did not is worse than one you know is missing. A `money` column takes the amount in ' +
+      'Write rows into a declared format — **a list of them in one call**, a row’s children too (`nest`). The columns are ' +
+      'the document’s (`formats`), and a key the format has not got refuses the batch rather than being dropped. A `money` column takes the amount in ' +
       'major units beside its own `<column>_currency` key, and a `quantity` column takes the ' +
       'figure beside a `<column>_unit` key naming a unit this document knows — `amount: 200` ' +
       'with `amount_unit: ml`. A `link` takes the row’s id, its name (first text column) when ' +
@@ -1507,8 +1731,7 @@ export const recordFormatRowsTool: PluginTool = {
       'brand: "Fine"}`, or one unique column alone: `course: {notion_id: "a1b2"}`; a row may name another of the same batch. ' +
       'Types, bounds and enum members are ' +
       'checked before anything is written and the whole batch applies or none of it does. ' +
-      'Writes on this call and answers with what it wrote; a refused batch writes nothing and says why. ' +
-      '`commit: false` previews instead.',
+      'Writes on this call; a refused batch writes nothing and says why. `commit: false` previews instead.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1521,6 +1744,13 @@ export const recordFormatRowsTool: PluginTool = {
           items: { type: 'object', additionalProperties: true },
         },
         view: stringProp('An input view: its defaults fill left-out fields.'),
+        nest: {
+          type: 'array',
+          description:
+            'Child formats written under each row: its children, an array under `as` (default the child’s name). ' +
+            '`format` is `child.link` if it links here twice. One level; a refused child refuses its row; counted in the limit.',
+          items: { type: 'object', properties: { format: { type: 'string' }, as: { type: 'string' } }, required: ['format'] },
+        },
         commit: WRITES_NOW_PROP,
       },
       required: ['path', 'format', 'rows'],
@@ -1531,10 +1761,36 @@ export const recordFormatRowsTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const name = requireString(args, 'format')
-    const rows = batchOf(args, 'rows', 'row')
+    const { rows, nests } = familiesOf(args, batchOf(args, 'rows', 'row'))
     const view = args['view'] === undefined ? undefined : requireString(args, 'view')
-    return mutatingCall(path, writesNow(args), recordMutation(name, rows, view))
+    return mutatingCall(path, writesNow(args), recordMutation(name, rows, view, nests))
   },
+}
+
+/** `, with 3 rows of Line under them`: what a write's nests add, or nothing. */
+function childrenCount(children: readonly ChildPlan[]): string {
+  const each = children.filter((child) => child.cells.length > 0).map((child) => `${plural(child.cells.length, 'row')} of ${child.declaration.title}`)
+  return each.length === 0 ? '' : `, with ${each.join(' and ')} under them`
+}
+
+/** A row's children in a dry run, one line each, their link back left out: the row above is that row. */
+function childLines(children: readonly ChildPlan[], parent: number): readonly string[] {
+  return children.flatMap((child) => {
+    const mine = child.parents.flatMap((each, at) => (each === parent ? [at] : []))
+    if (mine.length === 0) return []
+    return [
+      `- ${child.as}: ${plural(mine.length, 'row')} of ${child.declaration.title}`,
+      ...mine.map((at) => {
+        const cells = child.shown[at] ?? {}
+        const shown = child.declaration.columns
+          .filter((column) => column.name !== child.link)
+          .map((column) => ({ column, text: cellText(column, { id: '', cells }) }))
+          .filter((one) => one.text !== '-')
+          .map((one) => `${one.column.name}: ${one.text}`)
+        return `  - ${shown.join(' · ')}`
+      }),
+    ]
+  })
 }
 
 /** ` — date and account from Card charge`: what a row took from the input view it was written through. */
@@ -2881,6 +3137,7 @@ function describeDeclaration(declaration: FormatDeclaration): string {
     ),
     identitiesText(declaration),
     constraintsText(declaration),
+    variantsText(declaration),
     rollupsText(declaration),
     ruleSetsText(declaration),
     derivedText(declaration, []),

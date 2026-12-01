@@ -619,7 +619,8 @@ export function tableRefusals(
   return refusals
 }
 
-function isQueryOnly(db: Database): boolean {
+/** Whether the document was opened for a dry run (D-094), which no write can be asked of. */
+export function isQueryOnly(db: Database): boolean {
   return db.exec('PRAGMA query_only')[0]?.values[0]?.[0] === 1
 }
 

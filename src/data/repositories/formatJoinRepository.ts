@@ -421,12 +421,15 @@ export function danglingLinks(
   cells: Readonly<Record<string, StoredValue>>,
   formats: FormatIndex,
   pending: ReadonlySet<string> = new Set(),
+  /** Rows of other formats this write makes first — a parent written with its children (M66 U6, D-657). */
+  elsewhere: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): readonly string[] {
   return missingTargets(
     declaration,
     cells,
     (format, id) => {
       if (format === declaration.name && pending.has(id)) return true
+      if (elsewhere.get(format)?.has(id) === true) return true
       const target = formats.get(format)
       return target !== undefined && readRow(db, target, id) !== undefined
     },

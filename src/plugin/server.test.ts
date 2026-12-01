@@ -1094,8 +1094,10 @@ describe('the server makes zero network calls', () => {
       // new tool — growth, ~1.2k chars, its `match` pointing at `format_rows`'
       // rather than saying it again. 61k since M66 U1 (D-660): `append`,
       // `replace`, `add` and `remove` on each of `update_format_rows`' edits —
-      // four parameters, ~700 chars, its description trimmed first.
-      expect(engineSize).toBeLessThan(61_000)
+      // four parameters, ~700 chars, its description trimmed first. 61.5k since
+      // M66 U6 (D-657): `nest` on `record_format_rows`, a row's children in
+      // the same call — one parameter, ~450 chars, its description trimmed first.
+      expect(engineSize).toBeLessThan(61_500)
     })
   })
 })

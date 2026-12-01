@@ -652,7 +652,9 @@ function calls(sources: readonly Source[], name: string): boolean {
  * whatever happens. It changes no document, so it is no capability, and what
  * calls it is not a write by calling it.
  */
-const TAKEN_BACK: ReadonlySet<string> = new Set(['tableRefusals', 'dryRun'])
+// `stageFamily` writes a batch's parents and takes them back, so its children
+// are asked of the table with their parent in place (M66 U6, D-657).
+const TAKEN_BACK: ReadonlySet<string> = new Set(['tableRefusals', 'dryRun', 'stageFamily'])
 
 /**
  * Every exported function in these repositories that changes a document.

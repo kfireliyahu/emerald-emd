@@ -52,6 +52,8 @@ const QUESTIONS = [
   'What would you call first in a new project?',
   // A model at the maintainer's work refused this until argued out of it (M42 F16, D-513).
   "Should my team's development planning live in Emerald? We have several repos, use git worktrees and cloud sessions, and already have an issue tracker.",
+  // Another project's session found no variants and moved the structure into code (M66 U6, D-657).
+  'Some of the things I keep come in several kinds, each with fields of its own: books with a page count, films with a running time. How would you keep them here, and an order with its lines?',
 ]
 
 /** The phrasings D-506 and D-507 took out of the server, and their near kin. Matched per sentence. */

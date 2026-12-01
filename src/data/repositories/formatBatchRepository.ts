@@ -30,7 +30,8 @@ import {
 } from '@/domain/format/row.ts'
 import { danglingLinks, indexOf, linksByColumns, linksByName } from './formatJoinRepository.ts'
 import { listFormats } from './formatRepository.ts'
-import { repeatedValues, tableRefusals } from './formatRowRepository.ts'
+import { inTransaction } from '../db/database.ts'
+import { insertRows, isQueryOnly, repeatedValues, tableRefusals } from './formatRowRepository.ts'
 import { findersFor, rulesSetting, withRules } from './formatRuleRepository.ts'
 import { listUnits } from './unitRepository.ts'
 
@@ -72,6 +73,8 @@ export function stageRows(
   declaration: FormatDeclaration,
   offered: readonly Readonly<Record<string, unknown>>[],
   listed: readonly FormatDeclaration[] = listFormats(db),
+  /** Rows of other formats written first in the same call, which a link may name (M66 U6). */
+  elsewhere: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): RowBatch {
   const units = listUnits(db)
   const formats = indexOf(listed)
@@ -116,12 +119,12 @@ export function stageRows(
       return
     }
     const cells = ruled.cells
-    const dangling = danglingLinks(db, declaration, cells, formats, pending)
+    const dangling = danglingLinks(db, declaration, cells, formats, pending, elsewhere)
     if (dangling.length > 0) {
       const column = declaration.columns.find(
         (one) =>
           isLinkType(one.type) &&
-          danglingLinks(db, declaration, { [one.name]: cells[one.name] ?? null }, formats, pending).length > 0,
+          danglingLinks(db, declaration, { [one.name]: cells[one.name] ?? null }, formats, pending, elsewhere).length > 0,
       )
       refusals.push({ index: each.index, column: column?.name, reason: dangling.join(' ') })
       return
@@ -178,3 +181,80 @@ export function stageRows(
   refusals.sort((a, b) => a.index - b.index)
   return { accepted, refusals }
 }
+
+/**
+ * **One child format's rows, offered with the rows they belong to** (M66 U6,
+ * D-657): each names its parent by its place among the parents offered, and
+ * `link` is the child's column back to the parent's format, which each row is
+ * given its parent's id in. The child format and its link were settled by the
+ * caller, off the graph (`linksBack`).
+ */
+export interface OfferedChildren {
+  readonly declaration: FormatDeclaration
+  readonly link: string
+  readonly rows: readonly { readonly parent: number; readonly row: Readonly<Record<string, unknown>> }[]
+}
+
+/** One child format's batch, its rows in the order offered, and each one's parent by place. */
+export interface StagedChildren {
+  readonly declaration: FormatDeclaration
+  readonly link: string
+  readonly batch: RowBatch
+  readonly parents: readonly number[]
+}
+
+export interface FamilyBatch {
+  readonly parent: RowBatch
+  /** Staged only when every parent was accepted: a refused parent has no id to give them. */
+  readonly children: readonly StagedChildren[]
+}
+
+/**
+ * **Rows and their children, judged whole** (M66 U6, D-657) — what
+ * `export_format_rows`' `nest` folds out (D-603), taken back in. The parents
+ * are staged first; each child row is given its parent's drawn id in its link
+ * back and staged as any batch is, a link to a parent not yet written counting
+ * as there. Where the document can be written, the parents are written and
+ * taken back around the children's staging, so the table's own word (its
+ * `REFERENCES`, D-224) is asked of them with the parent in place.
+ */
+export function stageFamily(
+  db: Database,
+  declaration: FormatDeclaration,
+  offered: readonly Readonly<Record<string, unknown>>[],
+  children: readonly OfferedChildren[],
+  listed: readonly FormatDeclaration[] = listFormats(db),
+): FamilyBatch {
+  const parent = stageRows(db, declaration, offered, listed)
+  if (children.length === 0 || parent.refusals.length > 0) return { parent, children: [] }
+  const idAt = new Map(parent.accepted.map((each) => [each.index, each.id]))
+  const elsewhere = new Map([[declaration.name, new Set(idAt.values())]])
+  const stageAll = (): readonly StagedChildren[] =>
+    children.map((child) => {
+      const many = child.declaration.columns.find((column) => column.name === child.link)?.type === 'links'
+      const rows = child.rows.map(({ parent: at, row }) => {
+        const id = idAt.get(at) ?? null
+        return { ...row, [child.link]: many && id !== null ? [id] : id }
+      })
+      return {
+        declaration: child.declaration,
+        link: child.link,
+        parents: child.rows.map((each) => each.parent),
+        batch: stageRows(db, child.declaration, rows, listed, elsewhere),
+      }
+    })
+  if (isQueryOnly(db)) return { parent, children: stageAll() }
+  let staged: readonly StagedChildren[] = []
+  try {
+    inTransaction(db, () => {
+      insertRows(db, declaration, parent.accepted.map((each) => each.cells), parent.accepted.map((each) => each.id))
+      staged = stageAll()
+      throw TAKEN_BACK
+    })
+  } catch (error) {
+    if (error !== TAKEN_BACK) throw error
+  }
+  return { parent, children: staged }
+}
+
+const TAKEN_BACK = Symbol('taken back')

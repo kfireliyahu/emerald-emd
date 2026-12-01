@@ -1014,6 +1014,23 @@ anywhere else on the machine; the command line writes wherever a person tells it
 answers whether the file is current. It reads the document and never writes it, so it is a read for
 parity; it writes a file, so its hints say it writes (D-602).
 
+**And taken back in: `record_format_rows` writes a row with its children** (M66 U6, D-657). Its
+`nest` takes the same `child` or `child.link` and `as`, as an object or the same one string (an
+order or columns are refused: they are for export); each row holds its children as an array under
+`as`, the child's name by default. The link back is read off the graph as above, refused when there
+is none or two unsaid, and a child that gives it is refused, since the row it is written under is
+that row. **The whole call is judged before any of it is written**: the parents are staged, each
+child is given its parent's drawn id and staged as any batch is, with the parents written and taken
+back around it so the table's own `REFERENCES` is asked; a child that fails refuses its parent and
+the batch, its refusal naming the parent's row and the child's place under it. One level; children
+count toward the 200-row ceiling. Writing children takes the parent from the call, so a screen's half
+is the sheet's two pastes, the parent's then the child's (D-227).
+
+**Variants are named in `formats`** (D-657): a format whose `x is required when kind is A` claims
+make each member of an enum a kind of row gets a table per deciding column, each member with the
+columns it requires and, where a claim says `only`, the ones it leaves empty — in `formats` with a
+format and in `declare_format`'s dry run.
+
 **Saved exports are rows** (M63 U3, D-601): **the exports pack** (`src/data/packs/exports/`) declares
 one format, `export` — `file`, `format`, `columns`, `order`, `descending`, `match`, `nests`, `note` —
 kept like any pack (`keep_packs` with `packs: ["exports"]`, or Settings › Packs) and written with the

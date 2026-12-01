@@ -144,16 +144,16 @@ const formats = (skills: boolean): string => `## Formats — what this document 
 
 **The columns belong to the document, not to this build**, so \`formats\` is the first call and
 the only thing that says what a row looks like here. Then \`format_rows\` reads them,
-\`record_format_rows\` writes them, \`update_format_rows\` corrects one and
-\`delete_format_rows\` removes one. A key the format has not got refuses the batch rather than
-being dropped — a figure you believe you stored and did not is worse than one you know is
-missing. Every declared format is also a screen, \`#/formats/<name>\`, which writes through the same
-checks, so a refusal reads the same in both.
+\`record_format_rows\` writes them — a row's child rows too, with \`nest\` — \`update_format_rows\`
+corrects one and \`delete_format_rows\` removes one. Every format is also
+a screen, \`#/formats/<name>\`, writing through the same checks.
 
 **If the user wants to track something the document has no format for, work it out with them and
 declare one** with \`declare_format\` — ask what **one row** is and what they will want to **ask of
-it later**, and propose the table saying why; its dry run says what else to ask before the yes. A
-format that exists is changed with \`extend_format\`, never redeclared.
+it later**, and propose the table saying why; its dry run says what else to ask before the yes.
+**One kind of thing in several kinds is one format — *variants***: an enum \`kind\`, and \`x is
+required only when kind is A\` per kind, which the database enforces. A format that exists is
+changed with \`extend_format\`, never redeclared.
 
 ${skills ? READ_FILE.skill : READ_FILE.full}
 
