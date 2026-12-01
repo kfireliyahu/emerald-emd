@@ -19932,9 +19932,12 @@ report: Plan rebuilt as the report (D-621). The answer first: net pay and what t
 milestone: M66
 scope: plugin
 title: Part of a field: add to its end, replace one passage, add or remove one item of a list
-state: planned
+state: in_progress
 brief: "The gap that sent another project's session around the tool: `update_format_rows` replaces a whole value, so adding a sentence to a 2,000-character field means reading it and sending all of it back, and the answer prints the field whole, before and after. The session edited the text-stored document with a script instead, where nothing checks the write.\n\nBuild, on `update_format_rows`, beside `values` in each edit: `append` (column to text added to the end of a text column; say how it joins, a space or a new line, and choose the plainer), `replace` (column to `{from, to}`: refused unless `from` occurs exactly once, the refusal saying how many times it does; an optional count for several), and for a list column `add` and `remove` (members, as `values` would take them; adding one already there and removing one absent are refusals that say so, never silent). Every one checked like any write (types, enum members, links, claims, `expect`), the batch whole or nothing. The answer shows only the changed passage with a little context either side, never the whole field twice. A text-stored document and a bytes document behave the same.\n\nTests: each operation in both encodings; a `from` matching zero and two times refused; a claim broken by an append refuses the batch; the answer's size does not grow with the field's length. The tool's description says when to use which, in one sentence each. Parity (D-227): a person edits part of a field on the screen already, so no screen half is owed; check `src/parity.test.ts` agrees."
 files: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/parity.test.ts"
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts"
 
 ### M66 U2
@@ -19968,9 +19971,12 @@ paths: "src/plugin/tools/\nsrc/plugin/server.ts"
 milestone: M66
 scope: plugin
 title: A decision amends others: an `amends` link on the development pack's decision
-state: planned
+state: in_progress
 brief: "A decision that changes earlier ones says so in prose (\"Amended by D-x\" in their answers), so finding what one amended is a text search, and the amended row's state is set by hand. `supersedes` exists, for a decision that replaces another whole.\n\nAdd `amends: → [decision]` to the development pack's `decision` format. A document made before it opens and carries forward with its rows (D-276, D-443, D-576), with the test, in both encodings. The pack's views and `start_here`'s column line follow (`pack.test.ts` prints the new table). `land_units`' decisions take `amends` too. Decide, and say in the report, whether landing a decision that amends another sets that one's state to `amended`; if it does, say it in the answer.\n\nNot in this unit: rewriting this project's own past \"amended by\" prose into links."
 files: "src/data/packs/development/formats\nsrc/data/packs/development/pack.test.ts\nsrc/plugin/tools/landing.ts"
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: src/data/packs/development/
 
 ### M66 U6
