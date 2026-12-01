@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { exportDatabase } from '@/data/db/database.ts'
 import { createAccount, findAccountById } from '@/data/repositories/accountRepository.ts'
 import { categoryBudgets } from '@/data/repositories/categoryBudgetRepository.ts'
 import { createCategory, listCategories } from '@/data/repositories/categoryRepository.ts'
@@ -23,6 +23,7 @@ import {
   skipMerchantsTool,
 } from './rows.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const SHUFERSAL = 'שופרסל דיל'
@@ -73,8 +74,6 @@ async function fixture() {
   await writeFile(path, bytes)
   return { path, card: card.id, bank: bank.id, food, groceries, spare }
 }
-
-const reopen = async (path: string) => openDatabase(await readFile(path))
 
 describe('set_excluded_from_totals', () => {
   it('previews, then leaves a row out and counts it again', async () => {

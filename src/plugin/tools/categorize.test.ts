@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { SCHEMA_VERSION, createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import {
   createCategory,
@@ -23,6 +23,7 @@ import { merchantSuggestionMap } from '@/data/repositories/merchantSuggestionRep
 
 import { assignCategoryTool, noteMerchantSuggestionsTool } from './categorize.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /** Every note, newest first, through the reader the listings use. */
@@ -99,11 +100,6 @@ async function fixture(): Promise<Fixture> {
   await writeFile(path, bytes)
   return { path, groceries, other }
 }
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
-}
-
 
 describe('the dry run is the default', () => {
   it('describes the change, and writes absolutely nothing', async () => {
@@ -409,8 +405,7 @@ describe('the preview and the commit agree', () => {
     // Somebody categorizes one of them by hand in the app, and saves.
     const db = await reopen(path)
     setCategoryManually(db, 'tx-1', other, Date.now())
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const committed = await assignCategoryTool.run(
       { path, assignments: [{ category_id: groceries, merchant: 'שופרסל דיל' }], commit: true },

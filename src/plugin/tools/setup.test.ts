@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { SCHEMA_VERSION, createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { SCHEMA_VERSION, createDatabase, exportDatabase } from '@/data/db/database.ts'
 import { listAccounts } from '@/data/repositories/accountRepository.ts'
 import { listCategories } from '@/data/repositories/categoryRepository.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
@@ -16,16 +16,12 @@ import { FRESH_GUIDE } from '@/domain/guide.ts'
 import { guideStatusTool } from './guide.ts'
 import { chooseCategoriesTool, createDocumentTool, updateAccountTool } from './setup.ts'
 import { NO_CLIENT, type ElicitOutcome, type ToolContext } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /** A directory nothing else is using, so a created path really is a fresh one. */
 async function scratch(name: string): Promise<string> {
   return join(await tempDir('emerald-setup-'), name)
-}
-
-/** Read a document back the way the app would, to check what the tools wrote. */
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
 }
 
 /** A client that fills a form in — the branch `NO_CLIENT` never reaches. */
@@ -101,8 +97,7 @@ describe('update_account', () => {
     const path = await scratch('named.emd')
     const db = await createLedgerDatabase()
     const account = createAccount(db, { name: 'Cal', kind: 'CREDIT_CARD' }, 1)
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const text = await updateAccountTool.run(
       { path, account_id: account.id, name: 'Cal – Visa 1234', last4: '1234' },

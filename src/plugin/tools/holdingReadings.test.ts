@@ -1,12 +1,11 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { goalWorth } from '@/data/repositories/goalDetailRepository.ts'
 import { setGoalFeed } from '@/data/repositories/goalDepositRepository.ts'
@@ -19,6 +18,7 @@ import { setTransactionHolding } from '@/data/repositories/transactionHoldingRep
 
 import { recordHoldingReadingsTool } from './holdingReadings.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 async function fixture(): Promise<{ path: string; fund: string; goal: string }> {
@@ -64,8 +64,7 @@ async function fixture(): Promise<{ path: string; fund: string; goal: string }> 
   const goal = createGoal(db, { name: 'Long run', kind: 'LONG_TERM', defaultHoldingId: fund.id }, 1)
   setGoalFeed(db, goal.id, { kind: 'HOLDING' }, 1)
   const path = join(await tempDir('emerald-holding-readings-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, fund: fund.id, goal: goal.id }
 }
 
@@ -86,7 +85,7 @@ describe('record_holding_readings (M30 U5)', () => {
     expect(done).toMatch(/Index fund \| 2026-06-30 \| ₪1,080.00 \| proved \| proved \| proved/)
     expect(done).toContain('Worth now')
 
-    const db = await openDatabase(new Uint8Array(await readFile(path)))
+    const db = await reopen(path)
     expect(listHoldingReadings(db, fund)).toHaveLength(1)
     expect(goalWorth(db, goal, 'ILS')).toEqual({ asOf: '2026-06-30', worth: money(1_080_00, 'ILS'), putIn: money(1_000_00, 'ILS') })
     db.close()

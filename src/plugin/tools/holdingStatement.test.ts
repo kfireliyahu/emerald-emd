@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { statementRowKey } from '@/data/importer/holdingStatement.ts'
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
 import { createAccount, listAccounts } from '@/data/repositories/accountRepository.ts'
@@ -20,6 +19,7 @@ import { listTransferPairs } from '@/data/repositories/transferPairRepository.ts
 
 import { recordHoldingsStatementTool } from './holdingStatement.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /** A document with a bank, a broker place holding one fund already, and two statement files to hash. */
@@ -54,8 +54,7 @@ async function fixture(): Promise<{ path: string; march: string; half: string }>
   )
   const dir = await tempDir('emerald-holdings-statement-')
   const path = join(dir, 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const march = join(dir, 'march.pdf')
   const half = join(dir, 'half.pdf')
   await writeFile(march, 'march statement')
@@ -84,7 +83,7 @@ const MARCH = {
 }
 
 async function counts(path: string) {
-  const db = await openDatabase(new Uint8Array(await readFile(path)))
+  const db = await reopen(path)
   const broker = listAccounts(db).find((one) => one.name === 'Broker')
   // The broker's holdings: the bank account has its own Cash too (M30 F2).
   const holdings = listHoldings(db, { includeArchived: true }).filter(
@@ -230,7 +229,7 @@ describe('record_holdings_statement (M30 U6)', () => {
 
   it('will not write a statement into an account that has no holdings', async () => {
     const { path, march } = await fixture()
-    const db = await openDatabase(new Uint8Array(await readFile(path)))
+    const db = await reopen(path)
     const bankId = listAccounts(db).find((one) => one.name === 'Checking')?.id ?? ''
     db.close()
     const answer = await recordHoldingsStatementTool.run({ path, file: march, account_id: bankId, as_of: '2026-03-31', cash: 0 }, NO_CLIENT)

@@ -1,10 +1,9 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { updateDeductionType } from '@/data/repositories/deductionTypeRepository.ts'
 import { createFund } from '@/data/repositories/fundRepository.ts'
 import { listPaychecksWithLines } from '@/data/repositories/paycheckRepository.ts'
@@ -19,6 +18,7 @@ import { localDate } from '@/core/time.ts'
 
 import { paychecksTool, recordPaychecksTool } from './paychecks.ts'
 import { NO_CLIENT } from './tool.ts'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { listBackups } from '../backup.ts'
 
@@ -42,14 +42,7 @@ async function fixture(options: { readonly withFund?: boolean } = {}): Promise<s
     updateDeductionType(db, 'ded:pension', { linkedFundId: fund.id }, now)
   }
 
-  const path = join(await tempDir('emerald-paychecks-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
+  return documentFile(db)
 }
 
 /** One ordinary Israeli slip: gross, net, and an itemization that reconciles. */
@@ -249,8 +242,7 @@ describe('record_paychecks', () => {
       now,
     )
     const path = join(await tempDir('emerald-paychecks-'), 'doc.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const written = slip('2026-06', '2026-07-01')
     await recordPaychecksTool.run(

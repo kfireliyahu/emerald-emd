@@ -1,11 +1,9 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { unmatchedSettlements } from '@/data/importer/settlementScan.ts'
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
@@ -13,7 +11,7 @@ import { readNoPayMonths } from '@/data/repositories/paycheckRepository.ts'
 
 import { countCardChargesTool, setNoPayMonthsTool } from './waiting.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '@/testing/documents'
 
 /** A bank statement with one charge for a card ending 9012, which the document has no statement of. */
 async function fixture(): Promise<string> {
@@ -43,14 +41,7 @@ async function fixture(): Promise<string> {
     },
     1,
   )
-  const path = join(await tempDir('emerald-waiting-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(new Uint8Array(await readFile(path)))
+  return documentFile(db)
 }
 
 describe('the two answers Home’s waiting list added (M31 U1)', () => {

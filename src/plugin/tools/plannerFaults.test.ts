@@ -11,13 +11,12 @@
  *   when the concept is one row per course and name.
  */
 
-import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { parseConstraint } from '@/domain/format/constraint.ts'
@@ -28,6 +27,7 @@ import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 14)
@@ -68,13 +68,12 @@ async function saved(
   }
   const dir = await tempDir('emerald-planner-')
   const path = join(dir, 'uni.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, dir }
 }
 
 async function rowsOf(path: string, name: string): Promise<readonly { id: string; cells: Record<string, unknown> }[]> {
-  const db = await openDatabase(readFileSync(path))
+  const db = await reopen(path)
   const declaration = listFormats(db).find((each) => each.name === name)
   const rows = declaration === undefined ? [] : listRows(db, declaration, { limit: 50 })
   db.close()
@@ -214,8 +213,7 @@ describe('a body link named within the course the read is fixed to (M48 U1, faul
     )
     const dir = await tempDir('emerald-planner-notes-')
     const path = join(dir, 'uni.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const folder = join(dir, 'units')
     await mkdir(folder)
     await writeFile(join(folder, 'Unit 1.md'), 'Starts with [[Recursion]], then [[Graphs]].\n', 'utf8')

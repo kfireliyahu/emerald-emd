@@ -1,12 +1,11 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createHolding } from '@/data/repositories/holdingRepository.ts'
 import { createHoldingPlace } from '@/data/repositories/holdingPlaceRepository.ts'
@@ -16,6 +15,7 @@ import { findTransactionById } from '@/data/repositories/transactionRepository.t
 
 import { setTransactionHoldingsTool } from './transactionHoldings.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 async function fixture(): Promise<{ path: string; fund: string }> {
@@ -58,8 +58,7 @@ async function fixture(): Promise<{ path: string; fund: string }> {
     )
   }
   const path = join(await tempDir('emerald-transaction-holdings-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, fund: fund.id }
 }
 
@@ -79,7 +78,7 @@ describe('set_transaction_holdings (M30 U2)', () => {
     expect(done).toContain('Named a holding on 2 rows')
     expect(done).toContain('10.5')
 
-    const db = await openDatabase(new Uint8Array(await readFile(path)))
+    const db = await reopen(path)
     expect(findTransactionById(db, 'buy')).toMatchObject({ holdingId: fund, quantityMicro: 12_500_000 })
     expect(holdingQuantity(db, fund)).toEqual({ kind: 'VALUE', quantityMicro: 10_500_000, rows: 2 })
     db.close()

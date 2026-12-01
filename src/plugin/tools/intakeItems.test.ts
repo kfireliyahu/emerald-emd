@@ -12,20 +12,20 @@
  * in their bodies and in a frontmatter link, are both filled in one read.
  */
 
-import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 6)
@@ -96,8 +96,7 @@ async function kitchen(): Promise<{ path: string; recipes: string }> {
   for (const declaration of [INGREDIENT, RECIPE, LINE]) expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   const dir = await tempDir('emerald-items-')
   const path = join(dir, 'kitchen.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const recipes = join(dir, 'recipes')
   await mkdir(recipes)
   await writeFile(join(recipes, 'Pancakes.md'), PANCAKES, 'utf8')
@@ -137,7 +136,7 @@ describe('read_onto_format with a note’s list items (M38 U4)', () => {
     const answer = await readOntoFormatTool.run({ path, files: FILES(recipes), commit: true }, NO_CLIENT)
     expect(answer).toContain('**10 rows written from 3 files**')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const ingredients = new Map(listRows(db, INGREDIENT, { limit: 10 }).map((row) => [row.id, row.cells['name']]))
     const [recipe, ...others] = listRows(db, RECIPE, { limit: 10 })
     expect(others).toEqual([])
@@ -176,7 +175,7 @@ describe('read_onto_format with a note’s list items (M38 U4)', () => {
     expect(dry).toContain('- “Butter, melted” (Pancakes.md, item 3): amount')
 
     await readOntoFormatTool.run({ path, files: FILES(recipes), commit: true }, NO_CLIENT)
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const lines = listRows(db, LINE, { limit: 10 })
     expect(lines).toHaveLength(6)
     expect(lines.map((row) => row.cells['amount']).sort((a, b) => Number(a) - Number(b))).toEqual([2, 10, 60, 120, 200, 1.5].sort((a, b) => a - b))
@@ -213,8 +212,7 @@ describe('a link between two notes of one folder (M38 U4, lifting M38 U2’s lim
     expect(adoptFormat(db, DISH, NOW).refusals).toEqual([])
     const dir = await tempDir('emerald-pairs-')
     const path = join(dir, 'dishes.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const folder = join(dir, 'dishes')
     await mkdir(folder)
     await writeFile(join(folder, 'Bread.md'), 'Good with [[Soup]].\n', 'utf8')
@@ -227,7 +225,7 @@ describe('a link between two notes of one folder (M38 U4, lifting M38 U2’s lim
     expect(dry).toContain(['- side: Bread', '- pairs: Bread'].join('\n'))
 
     await readOntoFormatTool.run({ path, format: 'dish', file: folder, commit: true }, NO_CLIENT)
-    const written = await openDatabase(readFileSync(path))
+    const written = await reopen(path)
     const rows = listRows(written, DISH, { limit: 10 })
     const id = new Map(rows.map((row) => [row.cells['name'], row.id]))
     const cells = new Map(rows.map((row) => [row.cells['name'], row.cells]))

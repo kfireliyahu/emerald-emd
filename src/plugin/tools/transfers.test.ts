@@ -1,17 +1,17 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { listTransferPairs, suggestTransfers } from '@/data/repositories/transferPairRepository.ts'
 
 import { answerTransfersTool, transfersTool } from './transfers.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 async function fixture(): Promise<{ path: string; pairId: string }> {
@@ -50,8 +50,7 @@ async function fixture(): Promise<{ path: string; pairId: string }> {
   suggestTransfers(db)
   const pairId = listTransferPairs(db)[0]?.id ?? ''
   const path = join(await tempDir('emerald-transfers-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, pairId }
 }
 
@@ -73,7 +72,7 @@ describe('transfers and answer_transfers (M30 U3)', () => {
     expect(done).toContain('Answered 1 pair')
     expect(done).toContain('No transfer is waiting')
 
-    const db = await openDatabase(new Uint8Array(await readFile(path)))
+    const db = await reopen(path)
     expect(listTransferPairs(db)[0]?.decision).toBe('PAIRED')
     db.close()
     expect(await transfersTool.run({ path, answer: 'transfer' }, NO_CLIENT)).toContain(pairId)

@@ -1,10 +1,9 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { addDeposit, listDeposits } from '@/data/repositories/depositRepository.ts'
 import { cashHoldingOf, setPlaceAccount } from '@/data/repositories/placeAccountRepository.ts'
 import { createGoal, listGoals } from '@/data/repositories/goalRepository.ts'
@@ -20,19 +19,13 @@ import { localDate } from '@/core/time.ts'
 import { goalProjectionTool, savingsTool } from './wealth.ts'
 import { createSavingGoalsTool, recordDepositsTool } from './savings.ts'
 import { NO_CLIENT } from './tool.ts'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { listBackups } from '../backup.ts'
 
 async function fixture(): Promise<string> {
   const db = await createLedgerDatabase()
-  const path = join(await tempDir('emerald-savings-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
+  return documentFile(db)
 }
 
 /**
@@ -636,8 +629,7 @@ describe('savings lists each account’s own Cash as the account has it', () => 
     recordHoldingReading(db, { holdingId: cashHoldingOf(db, broker.id)?.id ?? '', asOf: localDate(2026, 7, 31), value: money(95_94, 'ILS') }, {}, NOW)
 
     const path = join(await tempDir('emerald-savings-'), 'doc.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const read = await savingsTool.run({ path }, NO_CLIENT)
 
     expect(read).toContain('| Everyday Bank | The statement | ₪20,900.00 |')

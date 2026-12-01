@@ -1,12 +1,10 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import {
   dismissedMerchants,
@@ -19,7 +17,7 @@ import {
   trackFixedExpensesTool,
 } from './fixed.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '@/testing/documents'
 import { listBackups } from '../backup.ts'
 
 /**
@@ -80,14 +78,7 @@ async function fixture(): Promise<string> {
   // is asked to track on the user's own figures.
   charge(2026, 2, 11, 210.4, 'סופרמרקט')
 
-  const path = join(await tempDir('emerald-fixed-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
+  return documentFile(db)
 }
 
 async function expensesIn(path: string) {
@@ -96,7 +87,6 @@ async function expensesIn(path: string) {
   db.close()
   return all
 }
-
 
 const JUNE = { ending_at: '2026-06', window_months: 6 }
 

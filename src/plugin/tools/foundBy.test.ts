@@ -1,11 +1,9 @@
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { stageRows } from '@/data/repositories/formatBatchRepository.ts'
 import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { applyFoundLink, planFoundLink } from '@/data/repositories/formatRuleRepository.ts'
@@ -17,6 +15,7 @@ import { extendFormatTool } from './formats/extend.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -58,8 +57,7 @@ async function document(): Promise<string> {
   ])
   const directory = await tempDir('emerald-found-by-')
   const path = join(directory, 'days.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return path
 }
 
@@ -78,7 +76,7 @@ async function connected(): Promise<string> {
 }
 
 async function slipOf(path: string): Promise<Map<string, string>> {
-  const db = await openDatabase(readFileSync(path))
+  const db = await reopen(path)
   const formats = listFormats(db)
   const day = formats.find((each) => each.name === 'work_day')
   const slip = formats.find((each) => each.name === 'paycheck')
@@ -94,7 +92,7 @@ async function slipOf(path: string): Promise<Map<string, string>> {
 describe('a link found by a date', () => {
   it('is added to a link already there, and stored with the declaration', async () => {
     const path = await connected()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const day = listFormats(db).find((each) => each.name === 'work_day')
     expect(day?.columns.find((each) => each.name === 'paycheck')?.foundBy).toEqual({
       from: 'date',
@@ -198,7 +196,7 @@ describe('a link found by a date', () => {
       },
       NO_CLIENT,
     )
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const day = listFormats(db).find((each) => each.name === 'work_day')
     if (day === undefined) throw new Error('work_day missing')
     // The screen's paste and Add go through the same batch.
@@ -288,7 +286,7 @@ describe('a found-by rule applied to the rows already there', () => {
 
   it('is the same plan on the screen’s side: what it names, it places, and nothing else', async () => {
     const path = await entered()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const day = listFormats(db).find((each) => each.name === 'work_day')
     if (day === undefined) throw new Error('work_day missing')
     const plan = planFoundLink(db, day, 'paycheck')

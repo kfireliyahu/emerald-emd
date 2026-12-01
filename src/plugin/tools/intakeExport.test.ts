@@ -13,7 +13,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listIntakes } from '@/data/repositories/formatIntakeRepository.ts'
 import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
@@ -24,6 +24,7 @@ import type { StoredRow } from '@/domain/format/row.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { supersedeReadingTool } from './intake/supersede.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 22)
@@ -54,8 +55,7 @@ async function document(
   if (typed.length > 0) insertRows(db, declaration, typed)
   const dir = await tempDir('emerald-export-')
   const path = join(dir, 'board.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, dir }
 }
 

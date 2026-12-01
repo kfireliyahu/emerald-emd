@@ -1,11 +1,10 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
 import { createDebt, listPayments } from '@/data/repositories/debtRepository.ts'
 import { createDeductionType, findDeductionType, listDeductionTypes } from '@/data/repositories/deductionTypeRepository.ts'
@@ -16,6 +15,7 @@ import { createGoal } from '@/data/repositories/goalRepository.ts'
 import { setDeductionTypesTool } from './deductionTypes.ts'
 import { paychecksTool } from './paychecks.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = 1_700_000_000_000
@@ -44,13 +44,8 @@ async function fixture(): Promise<{ path: string; fundId: string; goalId: string
     NOW,
   )
   const path = join(await tempDir('emerald-deduction-types-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, fundId: fund.id, goalId: goal.id, debtId: debt.id, loanTypeId: loanType.id }
-}
-
-async function reopen(path: string) {
-  return openDatabase(new Uint8Array(await readFile(path)))
 }
 
 describe('set_deduction_types (M36 F1)', () => {

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { countRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -23,6 +23,7 @@ import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { declareFormatTool } from './formats/declare.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 6)
@@ -77,8 +78,7 @@ async function kitchen(): Promise<{ path: string; directory: string }> {
   }
   const directory = await tempDir('emerald-batch-')
   const path = join(directory, 'kitchen.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, directory }
 }
 
@@ -93,7 +93,7 @@ const FILES = [
 ]
 
 function counts(path: string): Promise<readonly number[]> {
-  return openDatabase(readFileSync(path)).then((db) => {
+  return reopen(path).then((db) => {
     const each = [INGREDIENT, RECIPE, LINE].map((declaration) => countRows(db, declaration))
     db.close()
     return each
@@ -125,7 +125,7 @@ describe('read_onto_format with several files (M34 U2)', () => {
     const answer = await readOntoFormatTool.run({ path, files: FILES, commit: true }, NO_CLIENT)
     expect(answer).toContain('**14 rows written from 3 files**')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const recipes = new Map(listRows(db, RECIPE, { limit: 10 }).map((row) => [row.id, row.cells['name']]))
     const ingredients = new Map(
       listRows(db, INGREDIENT, { limit: 10 }).map((row) => [row.id, row.cells['name']]),
@@ -239,8 +239,7 @@ describe('declare_format with several formats (M34 U2)', () => {
     const db = await createDatabase()
     const directory = await tempDir('emerald-declare-')
     const path = join(directory, 'bare.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     return path
   }
 
@@ -263,7 +262,7 @@ describe('declare_format with several formats (M34 U2)', () => {
     const answer = await declareFormatTool.run({ path, formats: wrong, commit: true }, NO_CLIENT)
     expect(answer).toContain('**Nothing will be declared.**')
     expect(answer).toContain('`ingredient`')
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     expect(listFormats(db).filter((each) => !each.name.startsWith('ledger'))).toEqual([])
     db.close()
   })

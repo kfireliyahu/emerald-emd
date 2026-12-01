@@ -6,13 +6,11 @@
  * a claim that names today is refused saying why.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { filteredQuery } from '@/ui/formats/FilterBand.tsx'
@@ -22,6 +20,7 @@ import { formatRowsTool } from './formats/read.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { showFormatTool } from './sheet.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const ASSIGNMENT = {
@@ -54,8 +53,7 @@ function pin(day: string): void {
 async function assignments(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-today-'), 'assignments.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run({ path, formats: [ASSIGNMENT], commit: true }, NO_CLIENT)
   expect(declared).not.toMatch(/refus/i)
   const written = await recordFormatRowsTool.run({ path, format: 'assignment', rows: ROWS, commit: true }, NO_CLIENT)
@@ -77,7 +75,7 @@ function listed(text: string): readonly string[] {
 
 /** The rows the app's format screen shows for a filter — `filteredQuery`, the reading its address goes through. */
 async function onScreen(path: string, match: Record<string, unknown>): Promise<readonly string[]> {
-  const db = await openDatabase(readFileSync(path))
+  const db = await reopen(path)
   const declarations = listFormats(db)
   const assignment = declarations.find((each) => each.name === 'assignment')
   if (assignment === undefined) throw new Error('no assignment')

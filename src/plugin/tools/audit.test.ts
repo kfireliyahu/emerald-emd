@@ -8,13 +8,11 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 import { identity } from '@/domain/format/identity.ts'
@@ -22,7 +20,7 @@ import { identity } from '@/domain/format/identity.ts'
 import { formatProblemsTool } from './audit.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile } from '@/testing/documents'
 
 const NOW = Date.UTC(2026, 9, 6)
 
@@ -73,10 +71,7 @@ async function school(): Promise<string> {
   for (const declaration of [COURSE, ASSIGNMENT]) {
     expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   }
-  const path = join(await tempDir('emerald-audit-'), 'school.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
+  return documentFile(db, { name: 'school.emd' })
 }
 
 function expectAllThree(answer: string): void {

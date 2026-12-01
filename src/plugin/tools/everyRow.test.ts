@@ -9,14 +9,10 @@
  * `format_problems`; changing one grade moves the verdict.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 
@@ -27,7 +23,7 @@ import { formatRowsTool } from './formats/read.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { emptyDocument, reopen } from '@/testing/documents'
 
 const FIXTURE = (name: string): string =>
   fileURLToPath(new URL(`../../../fixtures/synthetic/degree/${name}`, import.meta.url))
@@ -60,14 +56,6 @@ const DEGREE_COLUMNS = [
   { name: 'name', type: 'text', required: true },
   { name: 'stated_average', type: 'real' },
 ]
-
-async function emptyDocument(): Promise<string> {
-  const db = await createDatabase()
-  const path = join(await tempDir('emerald-every-'), 'degree.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
 
 const FILES = [
   { file: FIXTURE('courses.csv'), format: 'course' },
@@ -119,7 +107,7 @@ describe('a total over every row of a format (M34 U4)', () => {
   it('moves the verdict when one grade changes', async () => {
     const path = await degree()
     await readOntoFormatTool.run({ path, files: FILES, commit: true }, NO_CLIENT)
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const course = listFormats(db).find((each) => each.name === 'course')
     const writing = course === undefined ? undefined : listRows(db, course).find((row) => row.cells['name'] === 'Writing')
     db.close()

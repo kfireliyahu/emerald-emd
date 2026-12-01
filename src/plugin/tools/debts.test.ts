@@ -1,28 +1,19 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { listDebts, listPayments } from '@/data/repositories/debtRepository.ts'
 
 import { createDebtsTool, recordDebtPaymentsTool } from './debts.ts'
 import { debtsTool } from './wealth.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '@/testing/documents'
 import { listBackups } from '../backup.ts'
 
 async function fixture(): Promise<string> {
   const db = await createLedgerDatabase()
-  const path = join(await tempDir('emerald-debts-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
+  return documentFile(db)
 }
 
 const CAR_LOAN = {

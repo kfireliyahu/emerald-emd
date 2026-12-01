@@ -1,12 +1,11 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { categoryBudgets } from '@/data/repositories/categoryBudgetRepository.ts'
 import { listCategories } from '@/data/repositories/categoryRepository.ts'
 import { listDeductionTypes } from '@/data/repositories/deductionTypeRepository.ts'
@@ -34,6 +33,7 @@ import {
   startPlanTool,
 } from './plan.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { listBackups } from '../backup.ts'
 
@@ -77,13 +77,8 @@ async function fixture() {
   const groceries = listCategories(db).find((one) => one.name === 'Groceries')?.id ?? ''
   const groceriesBucket = createSplitBucket(db, { name: 'Groceries', targetKind: 'CATEGORY', targetId: groceries }, 1).id
   const path = join(await tempDir('emerald-plan-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, rent, gym, pension, goal, fund, free, plan, groceries, groceriesBucket }
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
 }
 
 describe('plans', () => {
@@ -281,8 +276,7 @@ describe('plan_month', () => {
     const f = await fixture()
     const opened = await reopen(f.path)
     const holiday = duplicateSplitPlan(opened, f.plan.id, 'Holiday', 1)?.id ?? ''
-    await writeFile(f.path, exportDatabase(opened))
-    opened.close()
+    await saveDocument(f.path, opened)
 
     const dry = await planMonthTool.run({ path: f.path, plan_id: holiday, months: ['2026-11', '2026-12'] }, NO_CLIENT)
     expect(dry).toContain('Holiday')
@@ -422,8 +416,7 @@ describe('start_plan (M59 U4, D-580)', () => {
     const db = await createLedgerDatabase()
     const mine = listCategories(db).length
     const path = join(await tempDir('emerald-starter-'), 'doc.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const dry = await startPlanTool.run({ path }, NO_CLIENT)
     expect(dry).toContain('| Living | Needs |')
@@ -440,7 +433,7 @@ describe('start_plan (M59 U4, D-580)', () => {
     expect(done).toContain('| Transport | Wants |')
     expect(done).toContain('You chose')
 
-    const after = await openDatabase(await readFile(path))
+    const after = await reopen(path)
     const plans = listSplitPlans(after)
     expect(plans.map((one) => one.name)).toEqual(['Default'])
     const transport = listSplitBuckets(after).find((one) => one.targetId === 'cat:transport')

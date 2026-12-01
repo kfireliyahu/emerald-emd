@@ -6,13 +6,11 @@
  * the computed one empty, never a date in 1970.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { derivedOf } from '@/data/repositories/formatDerivedRepository.ts'
 import { filterQuery } from '@/data/repositories/formatFilterRepository.ts'
 import { indexOf } from '@/data/repositories/formatJoinRepository.ts'
@@ -25,6 +23,7 @@ import { extendFormatTool } from './formats/extend.ts'
 import { formatRowsTool } from './formats/read.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const REVIEW = {
@@ -58,8 +57,7 @@ const ROWS = [
 async function reviews(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-dates-'), 'reviews.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run({ path, formats: [REVIEW], commit: true }, NO_CLIENT)
   expect(declared).not.toMatch(/refus/i)
   const written = await recordFormatRowsTool.run({ path, format: 'review', rows: ROWS, commit: true }, NO_CLIENT)
@@ -70,7 +68,7 @@ async function reviews(): Promise<string> {
 describe('a date moved by whole days (M49 U1)', () => {
   it('is a computed date, empty where the date it moves is', async () => {
     const path = await reviews()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     // The figures out of the SELECT the view is made of (D-334).
     const declarations = listFormats(db)
     const review = declarations.find((each) => each.name === 'review')
@@ -115,7 +113,7 @@ describe('a date moved by whole days (M49 U1)', () => {
 
   it('filters and sorts through the one reading the screen uses too', async () => {
     const path = await reviews()
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const declarations = listFormats(db)
     const review = declarations.find((each) => each.name === 'review')
     if (review === undefined) throw new Error('no review')

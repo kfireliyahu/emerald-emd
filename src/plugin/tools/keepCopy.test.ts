@@ -10,13 +10,13 @@
  * Emerald put there.
  */
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -25,6 +25,7 @@ import { recordFormatRowsTool } from './formats/record.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { keepCopyTool } from './keepCopy.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor } from '../backup.ts'
 
@@ -46,8 +47,7 @@ async function tasks(): Promise<{ path: string; directory: string }> {
   expect(adoptFormat(db, TASK, NOW).refusals).toEqual([])
   const directory = await tempDir('emerald-copy-')
   const path = join(directory, 'work.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, directory }
 }
 
@@ -83,7 +83,7 @@ describe('a named copy before a large write (M34 U6)', () => {
     expect(kept[0]).toMatch(/-reading-tasks-csv\.emd$/)
 
     // It is the document before the read: the format, and none of its rows.
-    const before = await openDatabase(readFileSync(copy))
+    const before = await reopen(copy)
     expect(countRows(before, TASK)).toBe(0)
     before.close()
 

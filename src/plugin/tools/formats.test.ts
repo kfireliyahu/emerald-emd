@@ -4,11 +4,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
-import type { Database } from 'sql.js'
 
 import { read } from '@/domain/format/artefact.ts'
 import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import {
   adoptFormat,
   listFormats,
@@ -35,6 +34,7 @@ import { NO_CLIENT } from './tool.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { BACKUPS_ROOT_VARIABLE } from '../../../electron/copies.ts'
 import { listBackups } from '../backup.ts'
+import { documentFile, emptyDocument, reopen } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -77,31 +77,13 @@ const PASTA_ROW = {
   price_currency: 'ILS',
 }
 
-async function save(db: Database, name: string): Promise<string> {
-  const bytes = exportDatabase(db)
-  db.close()
-  const directory = await tempDir('emerald-formats-')
-  const path = join(directory, name)
-  await writeFile(path, bytes)
-  return path
-}
-
 /** A document declaring the ingredient format, with its table already made. */
 async function withIngredients(...declarations: readonly FormatDeclaration[]): Promise<string> {
   const db = await createDatabase()
   for (const declaration of [PASTA, ...declarations]) {
     expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   }
-  return save(db, 'ingredients.emd')
-}
-
-async function emptyDocument(): Promise<string> {
-  return save(await createDatabase(), 'empty.emd')
-}
-
-/** The document as it is on disk now, for checking what a write actually did. */
-async function reopen(path: string): Promise<Database> {
-  return openDatabase(readFileSync(path))
+  return documentFile(db, { name: 'ingredients.emd' })
 }
 
 async function record(path: string, rows: readonly unknown[], commit: boolean): Promise<string> {
@@ -546,7 +528,7 @@ describe('a declaration the table has not caught up with', () => {
       { ...PASTA, columns: [...PASTA.columns, column('iodine_ug', 'real', { unit: 'ug' })] },
       NOW,
     )
-    const path = await save(db, 'behind.emd')
+    const path = await documentFile(db, { name: 'behind.emd' })
 
     const answer = await record(path, [PASTA_ROW], true)
     expect(answer).toContain('does not match its declaration')
@@ -776,7 +758,7 @@ describe('declare_format', () => {
     // The app says the same thing about the same document and also leaves it.
     const db = await createDatabase()
     saveFormat(db, { ...PASTA, name: 'book', title: 'Book', language: 99 }, NOW)
-    const path = await save(db, 'ahead.emd')
+    const path = await documentFile(db, { name: 'ahead.emd' })
 
     const answer = await declare(path, { commit: true })
     expect(answer).toContain('already declares')
@@ -2564,7 +2546,7 @@ describe('the latest by an order, through the tools (M25 E3, D-272)', () => {
 
 describe('a rollup by a month, through the tools (M25 E2, D-271)', () => {
   it('is declared, run per month and link, and added to', async () => {
-    const path = await save(await createDatabase(), 'purchases.emd')
+    const path = await documentFile(await createDatabase(), { name: 'purchases.emd' })
     await declareFormatTool.run(
       {
         path,

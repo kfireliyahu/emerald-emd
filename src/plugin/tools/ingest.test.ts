@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase, exportDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { listMappings } from '@/data/repositories/importMappingRepository.ts'
 import { listTransactions } from '@/data/repositories/transactionRepository.ts'
 
 import { importStatementTool, statementPreviewTool } from './ingest.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor, listBackups } from '../backup.ts'
 
@@ -38,11 +39,6 @@ async function fixture(): Promise<Fixture> {
   await writeFile(path, bytes)
   return { path, accountId: account.id }
 }
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
-}
-
 
 /** The columns a human would confirm for this file, by index. */
 const BANK_COLUMNS = { 0: 'date', 2: 'merchant', 4: 'debit', 5: 'credit', 6: 'balance' }
@@ -86,8 +82,7 @@ describe('import_statement', () => {
     const db = await createLedgerDatabase()
     const dir = await tempDir('emerald-ingest-')
     const path = join(dir, 'new.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const args = {
       path,
@@ -184,8 +179,7 @@ describe('import_statement', () => {
     const db = await createLedgerDatabase()
     const dir = await tempDir('emerald-ingest-')
     const path = join(dir, 'batch.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const fixtureText = await readFile(BANK, 'utf8')
     const preamble = fixtureText.split(/\r?\n/).slice(0, 6).join('\n')
@@ -509,8 +503,7 @@ describe('a statement holding two cards', () => {
     const db = await createLedgerDatabase()
     const dir = await tempDir('emerald-ingest-')
     const path = join(dir, 'cards.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     return path
   }
 

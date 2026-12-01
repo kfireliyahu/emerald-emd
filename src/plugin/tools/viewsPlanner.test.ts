@@ -8,13 +8,11 @@
  * set them, so a document made in a conversation could not be given one.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { viewSettings } from '@/data/repositories/formatViewRepository.ts'
 
 import { declareFormatTool } from './formats/declare.ts'
@@ -24,6 +22,7 @@ import { showFormatTool } from './sheet.ts'
 import { startHereTool } from './startHere.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 async function commit(tool: typeof declareFormatTool, args: Record<string, unknown>): Promise<string> {
@@ -34,8 +33,7 @@ async function commit(tool: typeof declareFormatTool, args: Record<string, unkno
 async function planner(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-planner-'), 'term.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   await commit(declareFormatTool, {
     path,
     format: 'course',
@@ -140,7 +138,7 @@ describe('arrange_views sets roadmaps, ready lists and start-here questions (M48
       NO_CLIENT,
     )
     expect(moved).toContain('| course | roadmap | week | setting | order | - |')
-    let db = await openDatabase(readFileSync(path))
+    let db = await reopen(path)
     expect([...viewSettings(db, 'course', 'roadmap')]).toEqual([['credits', 'order']])
     db.close()
 
@@ -148,7 +146,7 @@ describe('arrange_views sets roadmaps, ready lists and start-here questions (M48
       { path, settings: [{ format: 'course', view: 'roadmap', column: 'credits', setting: null }], commit: true },
       NO_CLIENT,
     )
-    db = await openDatabase(readFileSync(path))
+    db = await reopen(path)
     expect(viewSettings(db, 'course', 'roadmap').size).toBe(0)
     db.close()
   })
@@ -181,7 +179,7 @@ describe('arrange_views sets roadmaps, ready lists and start-here questions (M48
     expect(answer).toContain('`soonest 5` is not a start setting; a start keeps is <member>, latest <count>, line.')
     expect(answer).toContain('A start setting takes `setting`')
     expect(answer).toContain('is longer than the 32 characters a view keeps for a column')
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     expect(viewSettings(db, 'assignment', 'start').size).toBe(0)
     db.close()
   })

@@ -12,12 +12,11 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { deleteFormat, listFormats } from '@/data/repositories/formatRepository.ts'
 import { dashboardBlocks, deleteSavedView, renameSavedView, setDashboardBlocks } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
@@ -33,6 +32,7 @@ import { showFormatTool } from './sheet.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const TASK = {
@@ -83,8 +83,7 @@ function pin(day: string): void {
 async function document(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-dashboard-'), 'tasks.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run({ path, formats: [TASK, BOOK], commit: true }, NO_CLIENT)
   expect(declared).toContain('2 formats declared')
   expect(await recordFormatRowsTool.run({ path, format: 'task', rows: TASKS, commit: true }, NO_CLIENT)).not.toMatch(/refus/i)

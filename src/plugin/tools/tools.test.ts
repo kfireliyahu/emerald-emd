@@ -1,13 +1,10 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
-import type { Database } from 'sql.js'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { createDebt } from '@/data/repositories/debtRepository.ts'
@@ -24,7 +21,7 @@ import { documentInfoTool } from './documentInfo.ts'
 import { noteMerchantSuggestionsTool } from './categorize.ts'
 import { skipMerchantsTool } from './rows.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, ledgerDocument } from '@/testing/documents'
 
 /**
  * A document with enough in it that every tool has something to say, built the
@@ -127,21 +124,7 @@ async function seededDocument(): Promise<{ path: string; groceries: string }> {
     now,
   )
 
-  return { path: await save(db, 'seeded.emd'), groceries }
-}
-
-async function emptyDocument(): Promise<string> {
-  const db = await createLedgerDatabase()
-  return save(db, 'empty.emd')
-}
-
-async function save(db: Database, name: string): Promise<string> {
-  const bytes = exportDatabase(db)
-  db.close()
-  const dir = await tempDir('emerald-tools-')
-  const path = join(dir, name)
-  await writeFile(path, bytes)
-  return path
+  return { path: await documentFile(db, { name: 'seeded.emd' }), groceries }
 }
 
 describe('category_tree', () => {
@@ -259,7 +242,7 @@ describe('uncategorized_merchants', () => {
   })
 
   it('says so when there is nothing to do', async () => {
-    const path = await emptyDocument()
+    const path = await ledgerDocument()
     expect(await uncategorizedMerchantsTool.run({ path }, NO_CLIENT)).toContain('Nothing is uncategorized')
   })
 })
@@ -380,7 +363,7 @@ describe('fixed_expenses', () => {
   })
 
   it('says so when there are none', async () => {
-    const path = await emptyDocument()
+    const path = await ledgerDocument()
     expect(await fixedExpensesTool.run({ path }, NO_CLIENT)).toContain('No active bills')
   })
 })
@@ -397,7 +380,7 @@ describe('debts', () => {
   })
 
   it('says so when there are none', async () => {
-    const path = await emptyDocument()
+    const path = await ledgerDocument()
     expect(await debtsTool.run({ path }, NO_CLIENT)).toBe('This document has no debts.')
   })
 })
@@ -414,7 +397,7 @@ describe('savings', () => {
   })
 
   it('says so when there is nothing saved', async () => {
-    const path = await emptyDocument()
+    const path = await ledgerDocument()
     expect(await savingsTool.run({ path }, NO_CLIENT)).toContain('no goals or holdings')
   })
 })
@@ -424,7 +407,7 @@ describe('the gate guards every tool, not just the first one', () => {
     // The point of routing every tool through `readDocument`: tier 1 could not
     // have added eight ways to skip the schema check even carelessly.
     const db = await createDatabase(19)
-    const path = await save(db, 'old.emd')
+    const path = await documentFile(db, { name: 'old.emd' })
 
     for (const tool of [
       documentInfoTool,

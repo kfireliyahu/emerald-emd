@@ -1,21 +1,19 @@
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase } from '@/data/db/database.ts'
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
 
 import { guideStatusTool } from './guide.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 describe('guide_status (S7)', () => {
   it('lists the seven places, what is done, and the tool that does each', async () => {
     const path = join(await tempDir('emerald-guide-'), 'new.emd')
     const db = await createLedgerDatabase()
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const text = await guideStatusTool.run({ path }, NO_CLIENT)
     expect(text).toContain('0 of 7 places done. Next: **Read statements, paychecks and fund reports**')

@@ -1,15 +1,15 @@
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { formatRowsTool } from './formats/read.ts'
 import { declareFormatTool } from './formats/declare.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -36,8 +36,7 @@ const NOTE = {
 async function document(encoding: 'sqlite' | 'text', body = 'First line. The old word stays.'): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-part-'), 'notes.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   expect(await declareFormatTool.run({ path, ...NOTE, commit: true }, NO_CLIENT)).toContain('is declared')
   const recorded = await recordFormatRowsTool.run(
     {

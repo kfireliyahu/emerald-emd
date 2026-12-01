@@ -6,13 +6,12 @@
  * other columns held narrow the counts.
  */
 
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import type { Database } from 'sql.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { filterQuery, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows, insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
@@ -24,6 +23,7 @@ import { addressFilter, filterAddress } from '@/ui/formats/addressFilter.ts'
 
 import { formatRowsTool } from './formats/read.ts'
 import { NO_CLIENT } from './tool.ts'
+import { writeDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 14)
@@ -103,7 +103,7 @@ beforeAll(async () => {
   insertRows(db, TASK, rows)
   const directory = await tempDir('emerald-values-')
   path = join(directory, 'values.emd')
-  await writeFile(path, exportDatabase(db))
+  await writeDocument(path, db)
 })
 afterAll(() => db.close())
 

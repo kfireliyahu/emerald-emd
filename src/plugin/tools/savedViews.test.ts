@@ -10,12 +10,11 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { deleteFormat } from '@/data/repositories/formatRepository.ts'
 import { savedViews, saveView } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
@@ -30,6 +29,7 @@ import { showFormatTool } from './sheet.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const TASK = {
@@ -60,8 +60,7 @@ function pin(day: string): void {
 async function tasks(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-saved-'), 'tasks.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   expect(await declareFormatTool.run({ path, formats: [TASK], commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
   expect(await recordFormatRowsTool.run({ path, format: 'task', rows: ROWS, commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
   return path
@@ -69,10 +68,9 @@ async function tasks(): Promise<string> {
 
 /** The screen's half: what *Save this view* writes, from the address on screen. */
 async function saveOnScreen(path: string, name: string, kind: 'list' | 'table', address: string): Promise<void> {
-  const db = await openDatabase(readFileSync(path))
+  const db = await reopen(path)
   saveView(db, { format: 'task', name, kind, address: canonicalAddress(address) })
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
 }
 
 async function savedIn(path: string) {

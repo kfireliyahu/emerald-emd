@@ -1,10 +1,8 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { updateDeductionType } from '@/data/repositories/deductionTypeRepository.ts'
 import {
   listFundDeposits,
@@ -15,19 +13,12 @@ import {
 import { fundsTool, recordFundReadingsTool } from './funds.ts'
 import { recordPaychecksTool } from './paychecks.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen, saveDocument } from '@/testing/documents'
 import { listBackups } from '../backup.ts'
 
 async function fixture(): Promise<string> {
   const db = await createLedgerDatabase()
-  const path = join(await tempDir('emerald-funds-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
+  return documentFile(db)
 }
 
 /** One fund and two quarterly readings — the least a deposit check can run on. */
@@ -62,8 +53,7 @@ async function withPayslips(path: string, pensionPerMonth: number): Promise<void
   const db = await reopen(path)
   const fund = listFunds(db)[0]
   updateDeductionType(db, 'ded:pension', { linkedFundId: fund?.id }, Date.now())
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
 
   await recordPaychecksTool.run(
     {

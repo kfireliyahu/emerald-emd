@@ -1,10 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
 import { createCategory } from '@/data/repositories/categoryRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
@@ -19,7 +15,7 @@ import { extendFormatTool } from './formats/extend.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '@/testing/documents'
 
 /**
  * **A pack's formats: read anywhere, written only through the pack** — M25 E5,
@@ -30,14 +26,7 @@ const LOCKED = /Category belongs to the ledger pack, so its rows are written onl
 
 async function ledgerOnDisk(): Promise<string> {
   const db = await createLedgerDatabase()
-  const path = join(await tempDir('emerald-lock-'), 'ledger.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-function reopen(path: string) {
-  return openDatabase(readFileSync(path))
+  return documentFile(db, { name: 'ledger.emd' })
 }
 
 async function categories(path: string) {

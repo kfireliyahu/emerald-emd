@@ -1,12 +1,11 @@
 import { createLedgerDatabase, insertTransaction } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { cushionReading } from '@/data/repositories/cushionRepository.ts'
@@ -23,6 +22,7 @@ import { createSavingGoalsTool } from './savings.ts'
 import { setCushionTool, setGoalDepositCategoriesTool } from './goalDeposits.ts'
 import { savingsTool } from './wealth.ts'
 import { NO_CLIENT } from './tool.ts'
+import { documentFile, reopen, saveDocument, writeDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const CHECKING = {
@@ -66,8 +66,7 @@ async function fixture(): Promise<string> {
   )
   setCategoryManually(db, 't1', moved, 1)
   const path = join(await tempDir('emerald-goaldeposits-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   await createSavingGoalsTool.run(
     { path, commit: true, goals: [{ name: 'Holiday', kind: 'SHORT_TERM', target_amount: 8_000, default_holding: CHECKING }] },
     NO_CLIENT,
@@ -89,7 +88,7 @@ describe('set_goal_deposit_categories', () => {
     const done = await setGoalDepositCategoriesTool.run({ ...args, commit: true }, NO_CLIENT)
     expect(done).toContain('1 deposit read')
 
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     const [goal] = listGoals(db)
     const deposits = listDeposits(db, { goalId: goal?.id })
     expect(deposits.map((one) => [one.sourceKind, one.amount.minor])).toEqual([['FROM_TRANSACTION', 213_100]])
@@ -120,7 +119,7 @@ describe('set_goal_deposit_categories', () => {
     )
     expect(done).toContain('1 deposit read')
 
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     const car = listGoals(db).find((goal) => goal.name === 'Car')
     const holding = listHoldings(db).find((one) => one.name === 'Leumi current')
     expect(car?.defaultHoldingId).toBe(holding?.id)
@@ -141,7 +140,7 @@ describe('set_goal_deposit_categories', () => {
 
     await setGoalDepositCategoriesTool.run({ path, commit: true, goals: [{ goal: 'Car', default_holding: null }] }, NO_CLIENT)
     {
-      const db = await openDatabase(await readFile(path))
+      const db = await reopen(path)
       expect(listGoals(db).find((goal) => goal.name === 'Car')?.defaultHoldingId).toBeUndefined()
     }
 
@@ -178,7 +177,7 @@ describe('set_cushion', () => {
     expect(again).toContain('5 months')
     expect(again).toContain('Checking has no statement balance')
 
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     expect(cushionReading(db, localDate(2026, 10, 3), 'ILS').months).toBe(5)
     expect(listGoals(db).filter((goal) => goal.kind === 'EMERGENCY')).toHaveLength(0)
   })
@@ -186,9 +185,9 @@ describe('set_cushion', () => {
   it('ticks a bank account by name and answers with the split; a card never counts', async () => {
     const path = await fixture()
     {
-      const db = await openDatabase(await readFile(path))
+      const db = await reopen(path)
       createAccount(db, { name: 'Visa', kind: 'CREDIT_CARD' }, 1)
-      await writeFile(path, exportDatabase(db))
+      await writeDocument(path, db)
     }
     const card = await setCushionTool.run({ path, accounts: [{ account: 'Visa', counts: true }] }, NO_CLIENT)
     expect(card).toContain('no bank account "Visa" can count')
@@ -197,7 +196,7 @@ describe('set_cushion', () => {
     expect(text).toContain('**Checking** counts as the bank')
     // Its statement printed no balance, so nothing can be said about the split.
     expect(text).toContain('**Unchecked:** Checking has no statement balance')
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     expect(cushionReading(db, localDate(2026, 10, 3), 'ILS').accounts.map((one) => [one.name, one.counts])).toEqual([['Checking', true]])
   })
 
@@ -210,16 +209,16 @@ describe('set_cushion', () => {
   it('counts a Plan bucket in the cushion by name, and refuses one it does not have (M28 F10)', async () => {
     const path = await fixture()
     {
-      const db = await openDatabase(await readFile(path))
+      const db = await reopen(path)
       createSplitBucket(db, { name: 'Groceries', targetKind: 'FREE' }, 1)
-      await writeFile(path, exportDatabase(db))
+      await writeDocument(path, db)
     }
     const missing = await setCushionTool.run({ path, buckets: [{ bucket: 'Rent', counted: true }] }, NO_CLIENT)
     expect(missing).toContain('no bucket called "Rent"')
 
     const text = await setCushionTool.run({ path, buckets: [{ bucket: 'groceries', counted: true }], commit: true }, NO_CLIENT)
     expect(text).toContain('**Groceries** counts in the cushion')
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     expect(listSplitBuckets(db).find((one) => one.name === 'Groceries')?.inCushion).toBe(true)
   })
 })
@@ -263,10 +262,7 @@ describe('set_goal_deposit_categories, fed by a holding (M30 U4)', () => {
       },
       1,
     )
-    const path = join(await tempDir('emerald-holdingfeed-'), 'doc.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
-    return path
+    return documentFile(db)
   }
 
   it('feeds a goal from the rows that name its holding, and savings says what they put in, unchecked', async () => {
@@ -278,7 +274,7 @@ describe('set_goal_deposit_categories, fed by a holding (M30 U4)', () => {
     expect(done).toContain('the rows that name Broker place · World index')
     expect(done).toContain('1 deposit read')
 
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     const [goal] = listGoals(db)
     expect(listDeposits(db, { goalId: goal?.id }).map((one) => one.amount.minor)).toEqual([600_000])
     db.close()
@@ -333,8 +329,7 @@ describe('set_goal_deposit_categories and create_goals, fed by transfers (M30 F4
     )
     const cash = cashHoldingOf(db, savings.id)?.id ?? ''
     const path = join(await tempDir('emerald-transferfeed-'), 'doc.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     return { path, cash }
   }
 
@@ -349,7 +344,7 @@ describe('set_goal_deposit_categories and create_goals, fed by transfers (M30 F4
       NO_CLIENT,
     )
     expect(done).toContain('the transfers into Savings')
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     const [goal] = listGoals(db)
     expect(listDeposits(db, { goalId: goal?.id }).map((one) => one.amount.minor)).toEqual([100_000])
     db.close()

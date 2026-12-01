@@ -1,9 +1,9 @@
-import { readdir, writeFile } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { isNamedCopyOf } from '../../../electron/copies.ts'
 
 import { documentInfoTool } from './documentInfo.ts'
@@ -13,6 +13,7 @@ import { formatRowsTool } from './formats/read.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor } from '../backup.ts'
 import { SERVER_INSTRUCTIONS } from '../instructions.ts'
@@ -27,8 +28,7 @@ async function emptyDocument(): Promise<{ path: string; folder: string }> {
   const db = await createDatabase()
   const folder = await tempDir('emerald-trial-')
   const path = join(folder, 'kitchen.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { path, folder }
 }
 

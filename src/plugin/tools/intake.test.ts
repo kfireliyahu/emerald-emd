@@ -20,15 +20,13 @@
  * than a bug.
  */
 
-import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
-import type { Database } from 'sql.js'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase, exportDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows, insertRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { listIntakes } from '@/data/repositories/formatIntakeRepository.ts'
@@ -41,6 +39,7 @@ import { readersTool } from './intake/readers.ts'
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { supersedeReadingTool } from './intake/supersede.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 8, 19)
@@ -105,10 +104,6 @@ async function documentWith(...declarations: readonly FormatDeclaration[]): Prom
   const path = join(directory, 'intake.emd')
   await writeFile(path, bytes)
   return path
-}
-
-async function reopen(path: string): Promise<Database> {
-  return openDatabase(readFileSync(path))
 }
 
 /** A CSV written beside the document, because a reading needs a real file. */
@@ -313,8 +308,7 @@ describe('read_onto_format', () => {
     const path = await documentWith(SHOP, PANTRY)
     const db = await reopen(path)
     const [shopId] = insertRows(db, SHOP, [{ name: 'Rami Levy' }])
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const file = await csv(
       path,
@@ -394,8 +388,7 @@ describe('a column of the file fills a link (M24 U9, D-261; H10)', () => {
     const path = await documentWith(CARD, LINE)
     const db = await reopen(path)
     insertRows(db, CARD, [{ last4: '0417' }, { last4: '5521' }])
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     return path
   }
 

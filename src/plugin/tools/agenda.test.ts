@@ -6,13 +6,11 @@
  * and `start_here` asks what is due within 7 days once a date was chosen.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { agendaData } from '@/data/repositories/formatLinkViewRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 
@@ -23,6 +21,7 @@ import { showFormatTool } from './sheet.ts'
 import { startHereTool } from './startHere.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const FORMATS = [
@@ -93,8 +92,7 @@ function pin(day: string): void {
 async function planner(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-agenda-'), 'planner.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   expect(await declareFormatTool.run({ path, formats: FORMATS, commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
   for (const [format, rows] of Object.entries(ROWS)) {
     expect(await recordFormatRowsTool.run({ path, format, rows, commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
@@ -151,7 +149,7 @@ describe('the agenda (M49 U3)', () => {
     expect(agenda).toContain('`format_rows study_block match:{day:within 14 days} order:day`')
 
     // The screen's reading is the same function, on the app's day.
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const data = agendaData(db, listFormats(db), '2026-10-14', { match: { date: 'within 14 days' } })
     expect(data.days.flatMap((day) => day.rows.map((line) => String(line.row.cells['name'] ?? line.row.cells['course'] ?? line.row.cells['topic'])))).toEqual([
       'Lab report',
@@ -219,8 +217,7 @@ describe('the agenda (M49 U3)', () => {
   it('reads a done that names a member called done, spaced or with commas (M42 F11)', async () => {
     const db = await createDatabase()
     const path = join(await tempDir('emerald-agenda-'), 'chores.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const chore = {
       format: 'chore',
       title: 'Chore',
@@ -298,8 +295,7 @@ describe('the agenda (M49 U3)', () => {
   it('says so when nothing has a date', async () => {
     const db = await createDatabase()
     const path = join(await tempDir('emerald-agenda-'), 'undated.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     await declareFormatTool.run({ path, formats: [FORMATS[3]], commit: true }, NO_CLIENT)
     expect(await showFormatTool.run({ path, view: 'agenda' }, NO_CLIENT)).toContain('The agenda is empty: no format here has a date column.')
     await expect(showFormatTool.run({ path, view: 'table' }, NO_CLIENT)).rejects.toThrow(/format/)

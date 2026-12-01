@@ -1,10 +1,8 @@
 import { createLedgerDatabase } from '@/data/packs/ledger/testing.ts'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { cashHoldingOf } from '@/data/repositories/placeAccountRepository.ts'
 import { createHolding } from '@/data/repositories/holdingRepository.ts'
@@ -13,7 +11,7 @@ import { createHoldingPlace, listHoldingPlaces } from '@/data/repositories/holdi
 import { setPlaceAccountsTool } from './placeAccounts.ts'
 import { savingsTool } from './wealth.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile, reopen } from '@/testing/documents'
 
 async function fixture(): Promise<string> {
   const db = await createLedgerDatabase()
@@ -27,10 +25,7 @@ async function fixture(): Promise<string> {
     { holdingPlaceId: bank.id, name: 'Current account', kind: 'CASH', provenance: 'RECORDED', isLiquid: true },
     1,
   )
-  const path = join(await tempDir('emerald-place-accounts-'), 'doc.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
+  return documentFile(db)
 }
 
 describe('set_place_accounts (M30 U1)', () => {
@@ -49,7 +44,7 @@ describe('set_place_accounts (M30 U1)', () => {
     const done = await setPlaceAccountsTool.run({ path, links, commit: true }, NO_CLIENT)
     expect(done).toContain('Linked 2 places, and made 1 cash holding.')
 
-    const db = await openDatabase(new Uint8Array(await readFile(path)))
+    const db = await reopen(path)
     const places = listHoldingPlaces(db)
     const broker = places.find((one) => one.name === 'Broker place')
     expect(broker?.accountId).toBeDefined()

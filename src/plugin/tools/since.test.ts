@@ -4,10 +4,11 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 
 import { readDocument } from '../document.ts'
 import type { GitRunner } from '../git.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { declareFormatTool } from './formats/declare.ts'
 import { deleteFormatRowsTool } from './formats/deleteRows.ts'
@@ -68,8 +69,7 @@ async function write(path: string, format: string, rows: readonly Record<string,
 async function document(encoding: 'sqlite' | 'text', notes = 3): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-since-'), 'work.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   for (const format of [NOTE, TASK, TALLY]) {
     expect(await declareFormatTool.run({ path, ...format, commit: true }, NO_CLIENT)).toContain('is declared')
   }

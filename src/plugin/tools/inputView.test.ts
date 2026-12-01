@@ -10,12 +10,11 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { columnWidths, defaultInputView, savedViews, saveView } from '@/data/repositories/formatViewRepository.ts'
 import { openEncoded } from '@/data/storage/encoding.ts'
@@ -34,6 +33,7 @@ import { showFormatTool } from './sheet.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const ACCOUNT = {
@@ -66,8 +66,7 @@ function pin(day: string): void {
 async function charges(): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-input-'), 'charges.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   const declared = await declareFormatTool.run({ path, formats: [ACCOUNT, CHARGE], commit: true }, NO_CLIENT)
   expect(declared).not.toMatch(/refus/i)
   const accounts = [{ name: 'Visa' }, { name: 'Mastercard' }]
@@ -166,8 +165,7 @@ describe('input views (M55 U2)', () => {
   it('refuses a computed column asked', async () => {
     const db = await createDatabase()
     const path = join(await tempDir('emerald-input-'), 'computed.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const declared = await declareFormatTool.run(
       {
         path,

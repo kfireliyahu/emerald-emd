@@ -9,20 +9,20 @@
  * named by its file. The mapping is the guess: nothing is sent but the folders.
  */
 
-import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 6)
@@ -66,10 +66,7 @@ async function kitchen(): Promise<string> {
   for (const declaration of [INGREDIENT, RECIPE]) {
     expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   }
-  const path = join(await tempDir('emerald-notes-'), 'kitchen.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
+  return documentFile(db, { name: 'kitchen.emd' })
 }
 
 /** Recipes first, so the order the links need is the tool's to find. */
@@ -93,7 +90,7 @@ describe('read_onto_format with a folder of notes (M34 U7)', () => {
     expect(dry).toMatch(/\| Treacle tart\.md \| [^|]*Treacle/)
     expect(dry).toContain('**Nothing has been written.**')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     expect([countRows(db, INGREDIENT), countRows(db, RECIPE)]).toEqual([0, 0])
     db.close()
   })
@@ -103,7 +100,7 @@ describe('read_onto_format with a folder of notes (M34 U7)', () => {
     const answer = await readOntoFormatTool.run({ path, files: FILES, commit: true }, NO_CLIENT)
     expect(answer).toContain('**6 rows written from 2 files**')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const ingredients = listRows(db, INGREDIENT, { limit: 10 })
     const named = new Map(ingredients.map((row) => [row.id, row.cells['name']]))
     expect([...named.values()].sort()).toEqual(['Butter', 'Egg', 'Flour', 'Sugar'])
@@ -170,8 +167,7 @@ describe('read_onto_format over a folder with its small faults (M38 U1)', () => 
     expect(adoptFormat(db, MEAL, NOW).refusals).toEqual([])
     const dir = await tempDir('emerald-meals-')
     const path = join(dir, 'meals.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const folder = join(dir, 'meals')
     await mkdir(folder)
     await writeFile(join(folder, 'Porridge.md'), '# For 1 serving\n\nOats and milk. #breakfast\n', 'utf8')
@@ -195,7 +191,7 @@ describe('read_onto_format over a folder with its small faults (M38 U1)', () => 
     expect(dry.length).toBeLessThan(LONG.length / 2)
 
     await readOntoFormatTool.run({ path, format: 'meal', file: folder, commit: true }, NO_CLIENT)
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const rows = new Map(listRows(db, MEAL, { limit: 10 }).map((row) => [row.cells['name'], row.cells]))
     expect([...rows.keys()].sort()).toEqual(['Overnight oats', 'Porridge', 'Risotto'])
     expect(rows.get('Overnight oats')?.['tags']).toEqual(['breakfast', 'quick'])
@@ -256,8 +252,7 @@ describe('read_onto_format with links in a note’s body (M38 U2)', () => {
     for (const declaration of [INGREDIENT, DISH]) expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
     const dir = await tempDir('emerald-dishes-')
     const path = join(dir, 'dishes.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const folder = join(dir, 'dishes')
     await mkdir(folder)
     await writeFile(
@@ -290,7 +285,7 @@ describe('read_onto_format with links in a note’s body (M38 U2)', () => {
     expect(answer).toContain('**7 rows written from 2 files**')
     expect(answer).toContain('1 body link names no row, and is left out')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const named = new Map(listRows(db, INGREDIENT, { limit: 10 }).map((row) => [row.id, row.cells['name']]))
     const dishRows = new Map(listRows(db, DISH, { limit: 10 }).map((row) => [row.cells['name'], row.cells]))
     const names = (value: unknown): readonly unknown[] =>

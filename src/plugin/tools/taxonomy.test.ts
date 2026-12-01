@@ -1,25 +1,20 @@
-import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { listCategories, setCategoryArchived } from '@/data/repositories/categoryRepository.ts'
 
 import { createDocumentTool } from './setup.ts'
 import { editCategoriesTool } from './categoryEdits.ts'
 import { createCategoryTool } from './taxonomy.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 async function newDocument(): Promise<string> {
   const path = join(await tempDir('emerald-taxonomy-'), 'doc.emd')
   await createDocumentTool.run({ path, packs: ['ledger'] }, NO_CLIENT)
   return path
-}
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
 }
 
 async function categories(path: string) {
@@ -92,16 +87,15 @@ describe('create_category', () => {
     // the name a conversation cannot find usually still exists, with whatever
     // is already filed under it.
     const path = await newDocument()
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     const target = listCategories(db, { includeArchived: true }).find((one) => !one.isSystem)
     db.close()
     expect(target).toBeDefined()
     if (target === undefined) return
 
-    const writable = await openDatabase(await readFile(path))
+    const writable = await reopen(path)
     setCategoryArchived(writable, target.id, true, Date.now())
-    await writeFile(path, exportDatabase(writable))
-    writable.close()
+    await saveDocument(path, writable)
 
     const before = (await categories(path)).length
     const text = await createCategoryTool.run(

@@ -9,19 +9,19 @@
  * and one commit, as a `.csv` of them would.
  */
 
-import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat } from '@/data/repositories/formatRepository.ts'
 import { countRows, listRows } from '@/data/repositories/formatRowRepository.ts'
 import { column, type FormatDeclaration } from '@/domain/format/declaration.ts'
 
 import { readOntoFormatTool } from './intake/readOntoFormat.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 14)
@@ -47,8 +47,7 @@ async function documentWith(declaration: FormatDeclaration, prefix: string): Pro
   expect(adoptFormat(db, declaration, NOW).refusals).toEqual([])
   const dir = await tempDir(prefix)
   const path = join(dir, 'study.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return { dir, path }
 }
 
@@ -93,7 +92,7 @@ describe('read_onto_format over nested note folders (M48 U2)', () => {
     const answer = await readOntoFormatTool.run({ path, format: 'course', file: root, recursive: true, commit: true }, NO_CLIENT)
     expect(answer).toContain('5 rows written')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     const rows = listRows(db, COURSE, { limit: 10 })
     const byName = new Map(rows.map((row) => [row.cells['name'], row.cells]))
     const named = new Map(rows.map((row) => [row.id, row.cells['name']]))
@@ -168,7 +167,7 @@ describe('read_onto_format with a .json file of rows (M48 U2)', () => {
     const answer = await readOntoFormatTool.run({ path, format: 'enrolment', file, commit: true }, NO_CLIENT)
     expect(answer).toContain('300 rows written')
 
-    const db = await openDatabase(readFileSync(path))
+    const db = await reopen(path)
     expect(countRows(db, ENROLMENT)).toBe(300)
     const first = listRows(db, ENROLMENT, { limit: 400 }).find((row) => row.cells['ref'] === 'E-0002')
     expect(first?.cells).toMatchObject({ student: 'Student 2', grade: 51, passed: 1, enrolled_on: '2026-02-02', tags: ['evening', 'lab'] })

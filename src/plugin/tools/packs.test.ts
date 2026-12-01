@@ -1,9 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
 import { ledgerFormatNames } from '@/data/packs/ledger/pack.ts'
 import { packsKeptBy } from '@/data/packs/packs.ts'
 import { adoptFormat, listFormats, readFormat } from '@/data/repositories/formatRepository.ts'
@@ -13,6 +12,7 @@ import { formatsTool } from './formats/describe.ts'
 import { keepPacksTool } from './packs.ts'
 import { createDocumentTool } from './setup.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -28,7 +28,7 @@ async function scratch(name: string): Promise<string> {
 }
 
 async function declared(path: string): Promise<{ names: readonly string[]; kept: readonly string[] }> {
-  const db = await openDatabase(await readFile(path))
+  const db = await reopen(path)
   const names = listFormats(db).map((each) => each.name).sort()
   const kept = [...packsKeptBy(db)].sort()
   db.close()
@@ -109,14 +109,13 @@ describe('keep_packs', () => {
     const path = await scratch('older.emd')
     await createDocumentTool.run({ path, packs: ['development'] }, NO_CLIENT)
     // As a build before M51 U2 left it, and as the person arranged it since.
-    const db = await openDatabase(await readFile(path))
+    const db = await reopen(path)
     writeViewSettings(db, [{ format: 'unit', view: 'board', column: 'taken_by', setting: undefined }])
     setBoardLanes(db, 'unit', undefined)
     const decision = readFormat(db, 'decision')
     if (decision === undefined) throw new Error('no decision')
     adoptFormat(db, { ...decision, notes: 'My own notes.' }, Date.now())
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const dry = await keepPacksTool.run({ path, packs: ['development'] }, NO_CLIENT)
     expect(dry).toContain('Nothing has been written')
@@ -127,7 +126,7 @@ describe('keep_packs', () => {
 
     const done = await keepPacksTool.run({ path, packs: ['development'], commit: true }, NO_CLIENT)
     expect(done).toContain('brought up to date: set unit board taken_by to card.')
-    const after = await openDatabase(await readFile(path))
+    const after = await reopen(path)
     expect(boardSettings(after, 'unit').get('taken_by')).toBe('card')
     expect(boardSettings(after, 'unit').get('state')).toBeUndefined()
     expect(readFormat(after, 'decision')?.notes).toBe('My own notes.')

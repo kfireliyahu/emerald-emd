@@ -1,15 +1,15 @@
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { declareFormatTool } from './formats/declare.ts'
 import { formatRowsTool } from './formats/read.ts'
 import { formatsTool } from './formats/describe.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -60,8 +60,7 @@ const LINE = {
 async function document(...formats: readonly Record<string, unknown>[]): Promise<string> {
   const db = await createDatabase()
   const path = join(await tempDir('emerald-variants-'), 'things.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   for (const format of formats) {
     expect(await declareFormatTool.run({ path, ...format, commit: true }, NO_CLIENT)).toContain('is declared')
   }

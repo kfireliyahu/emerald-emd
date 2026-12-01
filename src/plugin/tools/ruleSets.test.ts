@@ -5,13 +5,11 @@
  * a value a person set.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
 
@@ -21,6 +19,7 @@ import { extendFormatTool } from './formats/extend.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const SETS =
@@ -31,8 +30,7 @@ async function pantry(): Promise<string> {
   const db = await createDatabase()
   const directory = await tempDir('emerald-rulesets-')
   const path = join(directory, 'pantry.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
 
   const declare = async (args: Record<string, unknown>): Promise<string> =>
     declareFormatTool.run({ path, nothing_must_hold: true, commit: true, ...args }, NO_CLIENT)
@@ -67,10 +65,6 @@ async function pantry(): Promise<string> {
     NO_CLIENT,
   )
   return path
-}
-
-function reopen(path: string) {
-  return openDatabase(readFileSync(path))
 }
 
 async function products(path: string): Promise<Record<string, Record<string, unknown>>> {

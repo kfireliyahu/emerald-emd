@@ -6,13 +6,11 @@
  * an unknown column, or a way the type does not offer, is refused by name.
  */
 
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { adoptFormat, saveFormat } from '@/data/repositories/formatRepository.ts'
 import {
   boardSettings,
@@ -33,6 +31,7 @@ import { formatsTool } from './formats/describe.ts'
 import { storeDocumentAsTool } from './storeAs.ts'
 import { NO_CLIENT } from './tool.ts'
 import { arrangeViewsTool } from './views.ts'
+import { documentFile, reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 const NOW = Date.UTC(2026, 9, 6)
@@ -60,14 +59,7 @@ const RECIPE: FormatDeclaration = {
 async function recipes(): Promise<string> {
   const db = await createDatabase()
   expect(adoptFormat(db, RECIPE, NOW).refusals).toEqual([])
-  const path = join(await tempDir('emerald-views-'), 'kitchen.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
-}
-
-async function reopened(path: string) {
-  return openDatabase(readFileSync(path))
+  return documentFile(db, { name: 'kitchen.emd' })
 }
 
 describe('arrange_views (M35 U4)', () => {
@@ -85,14 +77,14 @@ describe('arrange_views (M35 U4)', () => {
     const dry = await arrangeViewsTool.run({ path, settings }, NO_CLIENT)
     expect(dry).toContain('7 view settings')
     expect(dry).toContain('**Nothing has been written.**')
-    const untouched = await reopened(path)
+    const untouched = await reopen(path)
     expect(entryInputs(untouched, 'recipe').size).toBe(0)
     untouched.close()
 
     const done = await arrangeViewsTool.run({ path, settings, commit: true }, NO_CLIENT)
     expect(done).not.toContain('refused')
 
-    const db = await reopened(path)
+    const db = await reopen(path)
     expect([...entryInputs(db, 'recipe')]).toEqual(
       expect.arrayContaining([
         ['steps', 'markdown'],
@@ -140,7 +132,7 @@ describe('arrange_views (M35 U4)', () => {
       },
       NO_CLIENT,
     )
-    const db = await reopened(path)
+    const db = await reopen(path)
     expect(entryInputs(db, 'recipe').size).toBe(0)
     expect(entryHeaders(db, 'recipe').size).toBe(0)
     db.close()
@@ -171,7 +163,7 @@ describe('arrange_views (M35 U4)', () => {
     expect(answer).toContain('`share` is computed')
     expect(answer).toContain('show_as is not a table setting')
 
-    const db = await reopened(path)
+    const db = await reopen(path)
     expect(entryInputs(db, 'recipe').size).toBe(0)
     db.close()
   })
@@ -193,7 +185,7 @@ describe('arrange_views (M35 U4)', () => {
     expect(done).toContain('| recipe | entry | course | shown | shown | hidden |')
     expect(done).toContain('| recipe | entry | kcal | new entry | - | asks |')
 
-    const db = await reopened(path)
+    const db = await reopen(path)
     // What the screen reads: hidden and asked beside the order, which kept them.
     expect(entryHidden(db, 'recipe')).toEqual(new Set(['course', 'kcal']))
     expect(entryAsked(db, 'recipe')).toEqual(new Set(['kcal']))
@@ -232,7 +224,7 @@ describe('arrange_views (M35 U4)', () => {
       },
       NO_CLIENT,
     )
-    const back = await reopened(path)
+    const back = await reopen(path)
     expect(entryHidden(back, 'recipe').size).toBe(0)
     expect(entryAsked(back, 'recipe').size).toBe(0)
     back.close()
@@ -243,8 +235,7 @@ describe('arrange_views (M35 U4)', () => {
     const loose: FormatDeclaration = { ...RECIPE, name: 'note', title: 'Note', columns: [column('heading', 'text'), column('body', 'text')], derived: [] }
     expect(adoptFormat(db, loose, NOW).refusals).toEqual([])
     const path = join(await tempDir('emerald-views-'), 'notes.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
     const answer = await arrangeViewsTool.run(
       { path, settings: [{ format: 'note', view: 'entry', column: 'heading', hidden: true }], commit: true },
       NO_CLIENT,
@@ -286,8 +277,7 @@ describe('an entry order kept exactly (M42 F11)', () => {
     it(`keeps it through one commit of several settings and an extend_format, stored as ${encoding}`, async () => {
       const db = await createDatabase()
       const path = join(await tempDir('emerald-views-'), 'work.emd')
-      await writeFile(path, exportDatabase(db))
-      db.close()
+      await saveDocument(path, db)
       const area = { format: 'area', title: 'Area', columns: [{ name: 'name', type: 'text', required: true }], nothing_must_hold: true }
       const task = { format: 'task', title: 'Task', columns: COLUMNS, nothing_must_hold: true }
       expect(await declareFormatTool.run({ path, formats: [area, task], commit: true }, NO_CLIENT)).not.toMatch(/refus/i)
@@ -347,8 +337,7 @@ describe('a format whose table has not caught up with its declaration', () => {
     expect(adoptFormat(db, RECIPE, NOW).refusals).toEqual([])
     saveFormat(db, { ...RECIPE, columns: [...RECIPE.columns, column('salt_g', 'real')] }, NOW)
     const path = join(await tempDir('emerald-views-'), 'behind.emd')
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     for (const setting of [
       { format: 'recipe', view: 'entry', column: 'steps', show_as: 'markdown' },

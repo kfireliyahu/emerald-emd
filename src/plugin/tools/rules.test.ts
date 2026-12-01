@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fromMajorUnits } from '@/core/money.ts'
 import { localDate } from '@/core/time.ts'
-import { exportDatabase, openDatabase } from '@/data/db/database.ts'
+import { exportDatabase } from '@/data/db/database.ts'
 import { createAccount } from '@/data/repositories/accountRepository.ts'
 import { createCategory, setCategoryManually } from '@/data/repositories/categoryRepository.ts'
 import { createRule, listRules } from '@/data/repositories/categoryRuleRepository.ts'
@@ -14,6 +14,7 @@ import { listTransactions } from '@/data/repositories/transactionRepository.ts'
 
 import { createRuleTool } from './rules.ts'
 import { NO_CLIENT } from './tool.ts'
+import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 import { backupFolderFor, listBackups } from '../backup.ts'
 
@@ -77,11 +78,6 @@ async function fixture(options: { readonly builtIns?: boolean } = {}): Promise<F
   await writeFile(path, bytes)
   return { path, groceries, other }
 }
-
-async function reopen(path: string) {
-  return openDatabase(await readFile(path))
-}
-
 
 function tokenIn(text: string): string {
   const found = /confirmation: "([0-9a-f]{12})"/.exec(text)
@@ -161,8 +157,7 @@ describe('the evidence comes back before the rule is written', () => {
       },
       Date.now(),
     )
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const text = await createRuleTool.run(
       { path, category_id: groceries, pattern: 'שופרסל', commit: true, confirmation: token },
@@ -433,8 +428,7 @@ describe('what it warns about', () => {
       { name: 'User Shufersal', kind: 'CONTAINS', pattern: 'שופרסל', targetCategoryId: other },
       Date.now(),
     )
-    await writeFile(path, exportDatabase(db))
-    db.close()
+    await saveDocument(path, db)
 
     const text = await createRuleTool.run(
       { path, category_id: groceries, pattern: 'שופרסל' },
