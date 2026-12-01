@@ -20,7 +20,6 @@
  */
 
 import { open } from 'node:fs/promises'
-import { resolve } from 'node:path'
 
 import { err, ok, type Result } from '@/core/result.ts'
 import {
@@ -41,6 +40,7 @@ import {
   type DocumentProblem,
   type OpenDocument,
 } from './document.ts'
+import { collecting, firstTime, unsay } from './once.ts'
 import { BACKUPS_KEPT, type BackupResult } from './backup.ts'
 import { documentStore, type DocumentStore } from './store.ts'
 import { NAMED_COPIES_KEPT, NAMED_COPY_ROWS, ORPHANED_COPIES_DAYS } from '../../electron/bridge.ts'
@@ -218,11 +218,15 @@ async function writeHeld(
     await options.afterGate?.(document)
     // A bank account's own cash is made with the account (M36 U08), so nothing
     // is held to after the work any more.
-    const answer = inTransaction(document.db, () => work(document))
+    const { value: answer, marked } = collecting(() => inTransaction(document.db, () => work(document)))
     // The work's answer is said only when the store took it: a refused write
-    // changed nothing, and an answer naming what it changed would be false.
+    // changed nothing, and an answer naming what it changed would be false —
+    // nor was a note in it said, so the retry says it (D-661).
     const refused = await saveDocument(store, document)
-    if (refused !== undefined) return { text: refusalText(path, refused), written: false }
+    if (refused !== undefined) {
+      unsay(marked)
+      return { text: refusalText(path, refused), written: false }
+    }
     return { text: answer, written: true }
   } catch (error) {
     // Rolled back already; a ledger tool on a document with none says so (M36 U03).
@@ -279,24 +283,21 @@ export async function writeWithBackup(
 }
 
 /**
- * The documents this server's run has already told where their copies go
- * (M52 F2).
+ * **Where the copies go, said once per document per run** (M52 F2, M66 U2,
+ * D-661).
  *
  * Every write takes a copy, and every write used to say so in a paragraph: a
  * session of forty writes read the same paragraph forty times. **The first
  * write to a document in a run says where its copies go, and the rest are
- * silent.** The copy is still taken every time; `keep_copy`, a named copy and
- * a refusal still name where the copies are, because those are the moments
- * somebody is looking for them.
+ * silent** — unless something differs: copies of a gone document swept is said
+ * whenever it happens. The copy is still taken every time; `keep_copy`, a named
+ * copy and a refusal still name where the copies are, because those are the
+ * moments somebody is looking for them.
  */
-const toldWhereCopiesGo = new Set<string>()
-
-/** The rolling copy's note the first time this run writes `path`, and nothing after. */
 function backupNoteOnce(path: string, backup: BackupResult): string | undefined {
-  const key = resolve(path)
-  if (toldWhereCopiesGo.has(key)) return undefined
-  toldWhereCopiesGo.add(key)
-  return backupNote(backup)
+  if (firstTime('copies', path)) return backupNote(backup)
+  const swept = sweptNote(backup)
+  return swept === '' ? undefined : swept.trimStart()
 }
 
 /** What a refusal ends with: where this document's earlier copies are, so a failed write still says. */
@@ -313,10 +314,15 @@ function backupNote(backup: BackupResult): string {
     (backup.pruned.length === 0
       ? 'nothing was pruned.'
       : `${backup.pruned.length} older one(s) were pruned.`) +
-    (backup.swept === undefined || backup.swept.length === 0
-      ? ''
-      : ` The copies of ${backup.swept.length} document(s) gone for more than ${ORPHANED_COPIES_DAYS} days were removed.`)
+    sweptNote(backup)
   )
+}
+
+/** ` The copies of 2 document(s) gone for more than … were removed.`, or nothing. */
+function sweptNote(backup: BackupResult): string {
+  return backup.swept === undefined || backup.swept.length === 0
+    ? ''
+    : ` The copies of ${backup.swept.length} document(s) gone for more than ${ORPHANED_COPIES_DAYS} days were removed.`
 }
 
 // --- the shape every mutating tool has -------------------------------------

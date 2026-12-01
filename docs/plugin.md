@@ -98,7 +98,9 @@ it is three things rather than one:
   the full path in its answer (D-455, which moved it from
   beside the document) — **in the first write to that document in a server's run, and not again**
   (M52 F2): a session of forty writes read the same paragraph forty times. The copy is still taken
-  every time, and a named copy, `keep_copy` and a refusal still say where the copies are. The desktop app's File › *Earlier copies of this document* lists them and
+  every time, and a named copy, `keep_copy` and a refusal still say where the copies are; copies of a
+  gone document swept are said whenever they are (D-661). **`record_format_rows`' note on ids is said
+  once too**, per document and encoding, so one stored the other way since is told again (D-661). The desktop app's File › *Earlier copies of this document* lists them and
   restores one — a person's act on a screen, with no tool for it. It costs a file copy. **Each copy
   also sweeps** (D-457): a folder whose recorded document is gone goes
   30 days after its newest copy, the answer says when one did, and the Windows uninstaller takes
@@ -1029,7 +1031,8 @@ node dist-plugin/server.mjs export docs/memory.emd [--check]
 ```
 
 - **No `--format`: every saved export, by file.** Each is written, or with `--check` checked, as one
-  export is; the lines are the same. `--to` and the other flags of one export go with `--format`.
+  export is, and **only what is not current is named** — each file written, refused, stale or
+  missing — then one line for the rest, `17 files are already current.` (D-661). `--to` and the other flags of one export go with `--format`.
 - **`file` is relative to the document's folder, on the command line too** — unlike `--to` — and
   one outside it is refused while the others are still written: a document someone sends cannot make
   the command write anywhere else (D-601). `file` is unique, so two rows never write one file.
@@ -1037,8 +1040,8 @@ node dist-plugin/server.mjs export docs/memory.emd [--check]
   cannot be read, is reported on stderr naming its file, never skipped. Exit 2 when any was refused;
   else, with `--check`, 1 when any file is stale or missing; else 0.
 - **A document with no saved exports says so** in a sentence naming the pack, and exits 2.
-- **`export_format_rows` without `format`** does the same and answers with a line per file: written,
-  already current, or (with `check`) current, differs or missing.
+- **`export_format_rows` without `format`** does the same and answers in the same lines: one per file
+  written or refused, or (with `check`) that differs or is missing, then how many are current.
 
 ## A file on this computer (M37 U6)
 

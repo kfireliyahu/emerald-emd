@@ -224,6 +224,7 @@ import {
   type PluginTool,
 } from './tool.ts'
 import { arrangementText } from './views.ts'
+import { firstTime } from '../once.ts'
 
 /** One call. Beyond this the thing to reconsider is the batch, not the ceiling. */
 const BATCH_MAX = 200
@@ -1455,7 +1456,13 @@ export function recordMutation(name: string, given: readonly Record<string, unkn
         // instruction that cannot work and reading *no row with that id* as its
         // own mistake. A link no longer needs one (D-256): it may name its row
         // by a unique naming column, which a text document does keep.
-        document.encoding === 'text'
+        //
+        // **Said once per document and encoding in a run** (M66 U2, D-661): it
+        // explains the document, not this write, and a long session read it on
+        // every one. A document stored the other way since is told again.
+        !firstTime(`ids:${document.encoding}`, document.path)
+          ? undefined
+          : document.encoding === 'text'
           ? 'This document is stored as text, which holds no row ids, so the ids above end with ' +
             'this call. Ask `format_rows` for them again before `update_format_rows` or ' +
             '`delete_format_rows`. A link does not need one: it may name its row by the column ' +

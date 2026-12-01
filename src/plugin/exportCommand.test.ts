@@ -465,15 +465,15 @@ describe('every saved export (M63 U3, D-601)', () => {
 
     lines.length = 0
     expect(await run([path])).toBe(0)
-    expect(lines.every((line) => line.includes('nothing to write'))).toBe(true)
+    expect(lines).toEqual(['2 files are already current.'])
     expect(await run([path, '--check'])).toBe(0)
 
     await writeFile(`${root}/suppliers.json`, '[]\n')
     lines.length = 0
     expect(await run([path, '--check'])).toBe(1)
     expect(lines).toEqual([
-      `${root}/out/items.json is current: 2 rows of item.`,
       `${root}/suppliers.json differs from 2 rows of supplier, with 1 row of item folded in as the document holds them now.`,
+      '1 file is current.',
     ])
     expect(await readFile(`${root}/suppliers.json`, 'utf8')).toBe('[]\n')
   })
@@ -539,15 +539,34 @@ describe('every saved export (M63 U3, D-601)', () => {
     expect(lines.at(-1)).toContain('--match goes with --format')
   })
 
+  it('names only the files it wrote, then one line for the rest: 19 saved, 2 changed, 3 lines (M66 U2, D-661)', async () => {
+    const root = (await tempDir('emerald-saved-')).replace(/\\/g, '/')
+    const path = await shop(root)
+    expect(await keepPacksTool.run({ path, packs: ['exports'], commit: true }, NO_CLIENT)).toContain('export')
+    const rows = Array.from({ length: 19 }, (_, at) => ({ file: `out/items-${String(at + 1).padStart(2, '0')}.json`, format: 'item' }))
+    expect(await call(recordFormatRowsTool, { path, format: 'export', rows })).toContain('19 rows added')
+    expect((await exportFormatRowsTool.run({ path }, NO_CLIENT)).split('\n')).toHaveLength(19)
+
+    await writeFile(`${root}/out/items-03.json`, '[]\n')
+    await writeFile(`${root}/out/items-11.json`, '[]\n')
+    const said = (await exportFormatRowsTool.run({ path }, NO_CLIENT)).split('\n')
+    expect(said).toHaveLength(3)
+    expect(said[0]).toMatch(new RegExp(`^Wrote \\d+ rows of item to ${root}/out/items-03\\.json\\.$`))
+    expect(said[1]).toMatch(new RegExp(`^Wrote \\d+ rows of item to ${root}/out/items-11\\.json\\.$`))
+    expect(said[2]).toBe('17 files are already current.')
+  })
+
   it('the tool without format writes or checks every saved export, and says what each did', async () => {
     const root = (await tempDir('emerald-saved-')).replace(/\\/g, '/')
     const path = await saved(root)
     expect(await exportFormatRowsTool.run({ path }, NO_CLIENT)).toBe(
       `Wrote 2 rows of item to ${root}/out/items.json.\nWrote 2 rows of supplier, with 1 row of item folded in, to ${root}/suppliers.json.`,
     )
-    expect(await exportFormatRowsTool.run({ path }, NO_CLIENT)).toContain('nothing to write')
+    expect(await exportFormatRowsTool.run({ path }, NO_CLIENT)).toBe('2 files are already current.')
     await writeFile(`${root}/out/items.json`, '[]\n')
-    expect(await exportFormatRowsTool.run({ path, check: true }, NO_CLIENT)).toContain(`${root}/out/items.json differs`)
+    expect(await exportFormatRowsTool.run({ path, check: true }, NO_CLIENT)).toBe(
+      `${root}/out/items.json differs from 2 rows of item as the document holds them now.\n1 file is current.`,
+    )
     await expect(exportFormatRowsTool.run({ path, to: 'x.json' }, NO_CLIENT)).rejects.toThrow(/`to` goes with `format`/)
   })
 })

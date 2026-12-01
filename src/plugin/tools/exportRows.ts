@@ -24,6 +24,7 @@ import {
   fileState,
   parseNest,
   runSaved,
+  savedLines,
   shownPath,
   withinFolder,
   writeExport,
@@ -173,7 +174,7 @@ export const exportFormatRowsTool: PluginTool = {
         throw new ToolInputError(`${given.map((key) => `\`${key}\``).join(', ')} ${given.length === 1 ? 'goes' : 'go'} with \`format\`; without it, every saved export is written.`)
       }
       const run = await runSaved(path, check)
-      return run.ok ? run.value.outcomes.map((each) => each.line).join('\n') : run.error
+      return run.ok ? savedLines(run.value, check).map((each) => each.line).join('\n') : run.error
     }
     const to = exportTarget(path, requireString(args, 'to'))
     const ask = askOf(args)

@@ -270,7 +270,7 @@ export async function runExport(args: ExportArgs | SavedArgs, output: ExportOutp
       output.complain(run.error)
       return 2
     }
-    for (const each of run.value.outcomes) (each.state === 'refused' ? output.complain : output.line)(each.line)
+    for (const each of savedLines(run.value, args.check)) (each.refused ? output.complain : output.line)(each.line)
     return run.value.code
   }
   const exported = await exportFrom(args.path, args.ask)
@@ -304,6 +304,24 @@ export interface SavedRun {
   readonly outcomes: readonly SavedOutcome[]
   /** 0 all written or current; 1 a check found one stale or missing; 2 one was refused. */
   readonly code: number
+}
+
+/**
+ * **What a run of every saved export says** (M66 U2, D-661): each file written,
+ * refused, stale or missing by name, then one line for the rest — `17 files
+ * are already current.` A long session ran it after every write and read
+ * nineteen lines when two files changed. The command line says the same: a
+ * build's log is read for what changed too, and one function keeps the two
+ * answers from drifting apart.
+ */
+export function savedLines(run: SavedRun, check: boolean): readonly { readonly line: string; readonly refused: boolean }[] {
+  const said = run.outcomes
+    .filter((each) => each.state !== 'current')
+    .map((each) => ({ line: each.line, refused: each.state === 'refused' }))
+  const current = run.outcomes.length - said.length
+  if (current === 0) return said
+  const files = current === 1 ? '1 file is' : `${String(current)} files are`
+  return [...said, { line: `${files} ${check ? '' : 'already '}current.`, refused: false }]
 }
 
 /**

@@ -546,6 +546,7 @@ written out here.
 | D-657 | 2026-12-01 | A variant is one format with a kind column and the columns each kind requires, already enforced; Emerald names and teaches it and writes a row's children in one call, and builds no new concept for it | M66 |
 | D-658 | 2026-12-01 | A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` | M66 |
 | D-660 | 2026-12-01 | An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage | M66 |
+| D-661 | 2026-12-01 | A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
 | D-359 | 2026-10-04 | A broker statement is read by the conversation and written in one batch: each row keyed by its value date, amount and the printed balance after it, the balances checked row by row, and the holdings table as readings | M30 |
@@ -1024,6 +1025,30 @@ grow with the field. The tool's `idempotentHint` is now false.
 `
 ` already says. A `replace` that takes the first of several matches: the refusal that says how
 many is the point. A screen half: a person edits part of a field in the app already (D-227).
+
+## D-661 · 2026-12-01 · A note that explains the document rather than the write is said once per document in a server's run: where its copies go, and a text document's ids ending with the call (once per encoding); copies swept and a refusal's copies are said whenever they happen; every saved export answers with the files not current, then one line for the rest, on the command line too <a id="d-661"></a>
+
+**Context.** M66 U2. Over a long session on another project the same text came back thousands of
+times: the paragraph on a text document's ids after every `record_format_rows`, and a saved-exports
+run naming every file, current or not — nineteen lines when two changed. Where the copies go was
+already said once per document (M52 F2), but copies swept on a later write went unsaid.
+
+**Decision.** The server process is the conversation. `src/plugin/once.ts` keeps what a run has
+said, keyed by note and document: the copies note (`write.ts`) and the ids note (`formats.ts`) are
+said on the first write to a document and not after. **A process serving several documents tells
+each one**, since a model reading the second was never told about it; the ids note is keyed by the
+encoding too, so a document stored the other way since is told again. Copies of a gone document
+swept are said on whichever write sweeps them, and a refusal still ends with where the earlier
+copies are. A write the store refused takes back what its work marked as said, so the retry says
+it. Every saved export (`savedLines` in `exportCommand.ts`) names each file written, refused,
+stale or missing, then `N files are already current.` (with `check`, `N files are current.`).
+**The command line takes the same summary**: a build's log is read for what changed too, and one
+function keeps the tool's and the command's answers from drifting apart.
+
+**Rejected.** A note said once per process whatever the document: the second document's model
+would never hear that its ids end with the call. Keeping the command line's line per file: a person
+at a terminal reads it once, but a build reads it on every run, and the current files say nothing
+the count does not.
 
 ## Related
 

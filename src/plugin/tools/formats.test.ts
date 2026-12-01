@@ -34,6 +34,8 @@ import {
   updateFormatRowsTool,
 } from './formats.ts'
 import { NO_CLIENT } from './tool.ts'
+import { storeDocumentAsTool } from './storeAs.ts'
+import { BACKUPS_ROOT_VARIABLE } from '../../../electron/bridge.ts'
 import { listBackups } from '../backup.ts'
 import { tempDir } from '../../testing/tempDir'
 
@@ -182,9 +184,40 @@ describe('record_format_rows', () => {
     ]
 
     expect(answers.map((answer) => answer.includes('The document was copied to'))).toEqual([true, false, false])
+    // The ids note is said once too (M66 U2, D-661), and the ids themselves every time.
+    expect(answers.map((answer) => answer.includes('Those ids are what'))).toEqual([true, false, false])
+    expect(answers.every((answer) => answer.includes('| #1 |'))).toBe(true)
     expect(await listBackups(path)).toHaveLength(3)
     // Another document is told once too, whatever this one was.
-    expect(await record(await withIngredients(), [PASTA_ROW], true)).toContain('The document was copied to')
+    const other = await record(await withIngredients(), [PASTA_ROW], true)
+    expect(other).toContain('The document was copied to')
+    expect(other).toContain('Those ids are what')
+  })
+
+  it('tells a document stored the other way since about its ids again, and a refused write still where its copies are (M66 U2, D-661)', async () => {
+    const path = await withIngredients()
+    await record(path, [PASTA_ROW], true)
+    expect(await storeDocumentAsTool.run({ path, as: 'text', commit: true }, NO_CLIENT)).toContain('stored as text now')
+    const asText = await record(path, [{ ...PASTA_ROW, name: 'Rice' }], true)
+    expect(asText).toContain('which holds no row ids')
+    expect(asText).not.toContain('The document was copied to')
+    expect(await record(path, [{ ...PASTA_ROW, name: 'Oats' }], true)).not.toContain('which holds no row ids')
+
+    // A backup that fails refuses the write, and still says where the earlier copies are.
+    const root = process.env[BACKUPS_ROOT_VARIABLE]
+    const blocked = join(await tempDir('emerald-no-copies-'), 'a-file')
+    await writeFile(blocked, '')
+    process.env[BACKUPS_ROOT_VARIABLE] = blocked
+    try {
+      await expect(record(path, [{ ...PASTA_ROW, name: 'Rye' }], true)).rejects.toThrow(
+        /Refusing to write: the backup failed .*Nothing was changed\. Its earlier copies are in `/s,
+      )
+    } finally {
+      process.env[BACKUPS_ROOT_VARIABLE] = root
+    }
+    // Stored as text, so the file itself says what it holds.
+    expect(readFileSync(path, 'utf8')).toContain('Oats')
+    expect(readFileSync(path, 'utf8')).not.toContain('Rye')
   })
 
   it('writes on commit, returns the ids, and takes a copy first', async () => {
