@@ -1,5 +1,3 @@
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,13 +9,13 @@ import { recordFormatRowsTool } from '@/plugin/tools/formats/record.ts'
 import { updateFormatRowsTool } from '@/plugin/tools/formats/update.ts'
 import { startHereTool } from '@/plugin/tools/startHere.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
-import { createDatabase, exportDatabase } from '../db/database.ts'
+import { createDatabase } from '../db/database.ts'
 import { stageRows } from './formatBatchRepository.ts'
 import { readyData, startCount, startHere } from './formatLinkViewRepository.ts'
 import { adoptFormat } from './formatRepository.ts'
 import { insertRows, listRows, updateRow } from './formatRowRepository.ts'
 import { restoreViewSettings, viewSettings } from './formatViewRepository.ts'
-import { tempDirSync } from '../../testing/tempDir'
+import { documentFile } from '@/testing/documents'
 
 /**
  * What is ready, and where a session starts (M27 U5, D-303): units planned
@@ -238,9 +236,7 @@ describe('a row may not name itself (M27 U5)', () => {
 
   it('is refused by both tools, and start_here answers in one call', async () => {
     const { db, ids } = await withSteps()
-    const path = join(tempDirSync('emerald-ready-'), 'steps.emd')
-    writeFileSync(path, exportDatabase(db))
-    db.close()
+    const path = await documentFile(db, { name: 'steps.emd' })
 
     const edit = await updateFormatRowsTool.run(
       { path, format: 'step', edits: [{ id: ids.planned, values: { blocks: ['U4'] } }] },
@@ -321,9 +317,7 @@ taken_by: line
 
   it('is a list of its own in start_here, under Ready to start, with the day each was taken', async () => {
     const db = await withJobs()
-    const path = join(tempDirSync('emerald-stalled-'), 'jobs.emd')
-    writeFileSync(path, exportDatabase(db))
-    db.close()
+    const path = await documentFile(db, { name: 'jobs.emd' })
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 18, 12))
 
@@ -429,9 +423,7 @@ phase: under
 
   it('says what may close and what is still owed, from the views the document already has', async () => {
     const db = await withPhases()
-    const path = join(tempDirSync('emerald-owed-'), 'phases.emd')
-    writeFileSync(path, exportDatabase(db))
-    db.close()
+    const path = await documentFile(db, { name: 'phases.emd' })
     const answer = await startHereTool.run({ path }, NO_CLIENT)
     expect(answer).toContain(
       'Ready to close — phase not closed, with every piece under it built or dropped. ' +
@@ -478,9 +470,7 @@ phase: under
     expect(answer?.held).toEqual([])
     expect(answer?.counted).toEqual([{ name: 'P3', ready: 1, held: 1, call: 'format_rows piece match:{phase:P3, state:planned}' }])
     expect(answer?.question.what).toContain('; under a phase that is planned, one count line each')
-    const path = join(tempDirSync('emerald-folds-'), 'phases.emd')
-    writeFileSync(path, exportDatabase(db))
-    db.close()
+    const path = await documentFile(db, { name: 'phases.emd' })
     const text = await startHereTool.run({ path }, NO_CLIENT)
     expect(text).toContain('Counted rather than listed, 1 line:\n- P3 · 1 ready, 1 held · `format_rows piece match:{phase:P3, state:planned}`')
     // The folding link is on each listed line, as `line` put it.

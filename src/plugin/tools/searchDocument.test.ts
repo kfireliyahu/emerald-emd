@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase } from '@/data/db/database.ts'
 import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
 import { listFormats, saveFormat } from '@/data/repositories/formatRepository.ts'
-import { exportEncoded, type DocumentEncoding } from '@/data/storage/encoding.ts'
+import type { DocumentEncoding } from '@/data/storage/encoding.ts'
 
 import { deleteFormatRowsTool } from './formats/deleteRows.ts'
 import { formatRowsTool } from './formats/read.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { searchDocumentTool } from './searchDocument.ts'
 import { NO_CLIENT } from './tool.ts'
+import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
@@ -35,11 +36,8 @@ async function memory(encoding: DocumentEncoding, note?: string): Promise<string
     if (milestone === undefined) throw new Error('no milestone format')
     saveFormat(db, { ...milestone, notes: `${milestone.notes ?? ''}${note}` }, NOW)
   }
-  const bytes = await exportEncoded(db, encoding)
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
   const path = `${(await tempDir('emerald-search-')).replace(/\\/g, '/')}/memory.emd`
-  await writeFile(path, bytes.value)
+  await saveDocument(path, db, encoding)
   const record = async (format: string, rows: readonly Record<string, unknown>[]): Promise<void> => {
     const said = await recordFormatRowsTool.run({ path, format, rows, commit: true }, NO_CLIENT)
     expect(said).toMatch(/added/i)

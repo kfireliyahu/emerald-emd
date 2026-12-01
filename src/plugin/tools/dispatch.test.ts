@@ -1,16 +1,13 @@
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
 import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
-import { exportEncoded } from '@/data/storage/encoding.ts'
 
 import { dispatchPlan, dispatchPlanTool, ONLY_AS_GOOD, pathsOf, sharedPath } from './dispatch.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile } from '@/testing/documents'
 
 /**
  * **Which ready units can run at once** — M51 U4. A unit's `paths` are one
@@ -88,11 +85,7 @@ async function memoryOnDisk(): Promise<string> {
   const db = await createDatabase()
   const installed = installDevelopmentPack(db, Date.UTC(2026, 9, 18))
   if (!installed.ok) throw new Error(installed.error)
-  const bytes = await exportEncoded(db, 'text')
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
-  const path = join(await tempDir('emerald-dispatch-'), 'memory.emd')
-  await writeFile(path, bytes.value)
+  const path = await documentFile(db, { name: 'memory.emd', encoding: 'text' })
   const write = async (format: string, rows: readonly Record<string, unknown>[]): Promise<void> => {
     const said = await recordFormatRowsTool.run({ path, format, rows, commit: true }, NO_CLIENT)
     if (!said.includes('added to')) throw new Error(said)

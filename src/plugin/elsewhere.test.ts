@@ -5,12 +5,13 @@ import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
 import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
-import { exportEncoded, type DocumentEncoding } from '@/data/storage/encoding.ts'
+import type { DocumentEncoding } from '@/data/storage/encoding.ts'
 
 import { formatRowsTool } from './tools/formats/read.ts'
 import { recordFormatRowsTool } from './tools/formats/record.ts'
 import { startHereTool } from './tools/startHere.ts'
 import { NO_CLIENT } from './tools/tool.ts'
+import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -25,10 +26,7 @@ async function documentAt(path: string, encoding: DocumentEncoding): Promise<str
   const db = await createDatabase()
   const installed = installDevelopmentPack(db, NOW)
   if (!installed.ok) throw new Error(installed.error)
-  const bytes = await exportEncoded(db, encoding)
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
-  await writeFile(path, bytes.value)
+  await saveDocument(path, db, encoding)
   return path
 }
 

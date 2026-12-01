@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { utimes, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -8,13 +7,13 @@ import { createDatabase } from '@/data/db/database.ts'
 import { installDevelopmentPack } from '@/data/packs/development/pack.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { listRows } from '@/data/repositories/formatRowRepository.ts'
-import { exportEncoded, openEncoded, type DocumentEncoding } from '@/data/storage/encoding.ts'
+import { openEncoded, type DocumentEncoding } from '@/data/storage/encoding.ts'
 
 import { lockPathFor, LOCK_STALE_MS } from '../write.ts'
 import { recordFormatRowsTool } from './formats/record.ts'
 import { updateFormatRowsTool } from './formats/update.ts'
 import { NO_CLIENT } from './tool.ts'
-import { tempDir } from '../../testing/tempDir'
+import { documentFile } from '@/testing/documents'
 
 /**
  * **Claiming a unit** — M27 U6. A session addresses its unit by `ref`, never by
@@ -28,11 +27,7 @@ async function memoryOnDisk(encoding: DocumentEncoding): Promise<string> {
   const db = await createDatabase()
   const installed = installDevelopmentPack(db, NOW)
   if (!installed.ok) throw new Error(installed.error)
-  const bytes = await exportEncoded(db, encoding)
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
-  const path = join(await tempDir('emerald-claim-'), 'memory.emd')
-  await writeFile(path, bytes.value)
+  const path = await documentFile(db, { name: 'memory.emd', encoding })
 
   const milestone = await recordFormatRowsTool.run(
     {
