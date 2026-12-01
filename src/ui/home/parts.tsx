@@ -1,7 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { formatMoney, type Money } from '@/core/money.ts'
 import { SUPPORTED_EXTENSIONS } from '@/data/importer/sheetTable.ts'
 import { useLanguage, useT } from '@/i18n/current.ts'
 import { directionOf } from '@/i18n/language.ts'
@@ -16,25 +15,8 @@ import { addStatementFiles } from '@/ui/home/statementIntake.ts'
  * (`docs/mockups/m28-u5/home.html`).
  */
 
-/** The four flows (D-313): each a colour on a headline, a chart or a total, never on a row. */
-export type Flow = 'in' | 'out' | 'saved' | 'tax'
-
-export const FLOW_TEXT: Readonly<Record<Flow, string>> = {
-  in: 'text-flow-in',
-  out: 'text-flow-out',
-  saved: 'text-flow-saved',
-  tax: 'text-flow-tax',
-}
-
-export const FLOW_BG: Readonly<Record<Flow, string>> = {
-  in: 'bg-flow-in',
-  out: 'bg-flow-out',
-  saved: 'bg-flow-saved',
-  tax: 'bg-flow-tax',
-}
-
 /** Every file Home reads: statements, and the PDFs it hands to Paychecks or to a fund. */
-export const READ_ACCEPT = [...SUPPORTED_EXTENSIONS, '.pdf', '.txt', 'application/pdf'].join(',')
+const READ_ACCEPT = [...SUPPORTED_EXTENSIONS, '.pdf', '.txt', 'application/pdf'].join(',')
 
 /**
  * Read files: what Home's band, the header and the keyboard all do — add the
@@ -155,65 +137,3 @@ function PageButton({
   )
 }
 
-/** One headline figure: a keyed label, the figure in its flow's colour, a line under it. */
-export function Figure({
-  label,
-  flow,
-  value,
-  children,
-}: {
-  readonly label: string
-  readonly flow: Flow | undefined
-  readonly value: Money | undefined
-  readonly children?: ReactNode
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1 px-4 py-3.5 first:ps-0">
-      <span className="fc-label flex items-center text-ink-secondary uppercase">
-        {flow !== undefined && <span aria-hidden className={`me-1.5 inline-block size-2 ${FLOW_BG[flow]}`} />}
-        {label}
-      </span>
-      <span
-        // Scaled with the row's width, never past 24px: a year's ₪194,608.80 spilled out of a
-        // tile when five sat in a row at 48rem (M33 F12).
-        className={`text-[length:clamp(17px,2.25cqi,24px)] leading-tight font-medium tabular-nums ${
-          value === undefined ? 'text-ink-secondary' : flow === undefined ? '' : FLOW_TEXT[flow]
-        }`}
-      >
-        {value === undefined ? '—' : formatMoney(value)}
-      </span>
-      <small className="text-caption text-ink-secondary">{children}</small>
-    </div>
-  )
-}
-
-/** The row of five: came in, went out, saved, taxes, and left over in ink. */
-export function Figures({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-2 divide-x divide-hairline border-y border-hairline @[48rem]:grid-cols-5">{children}</div>
-  )
-}
-
-/** A key for a chart: a swatch and the flow's word, so colour is never alone. */
-export function Legend({ children }: { readonly children: ReactNode }) {
-  return <div className="flex flex-wrap gap-4 text-caption text-ink-secondary">{children}</div>
-}
-
-export function Key({ flow, children, bar = false }: { flow: Flow; children: ReactNode; bar?: boolean }) {
-  return (
-    <span className="inline-flex items-center">
-      <i aria-hidden className={`me-1.5 inline-block ${bar ? 'size-2' : 'h-0.5 w-3.5'} ${FLOW_BG[flow]}`} />
-      {children}
-    </span>
-  )
-}
-
-/** A small uppercase heading over a block, with an optional aside. */
-export function BlockHead({ title, aside }: { title: string; aside?: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 className="fc-label m-0 font-medium text-ink-secondary uppercase">{title}</h2>
-      {aside !== undefined && <span className="font-mono text-caption text-ink-secondary">{aside}</span>}
-    </div>
-  )
-}

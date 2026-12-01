@@ -54,14 +54,14 @@ export const COLUMN_ROLES = [
 
 export type ColumnRole = (typeof COLUMN_ROLES)[number]
 
-export const REQUIRED_ROLES = ['date', 'amount', 'merchant'] as const satisfies readonly ColumnRole[]
+const REQUIRED_ROLES = ['date', 'amount', 'merchant'] as const satisfies readonly ColumnRole[]
 
 /**
  * The same three, with the amount split in two. Both halves are required, not
  * just the debit one: a mapping that named only חובה would read every charge
  * correctly and drop every deposit, which is the kind of wrong that looks right.
  */
-export const REQUIRED_ROLES_SPLIT = [
+const REQUIRED_ROLES_SPLIT = [
   'date',
   'debit',
   'credit',
@@ -224,7 +224,7 @@ export type StagedRowStatus =
 export type UserDecision = 'PENDING' | 'ACCEPT' | 'SKIP' | 'EDIT'
 
 /** Statuses that can become a transaction. Everything else is a row to look at, not to commit. */
-export const COMMITTABLE_STATUSES = ['NEW'] as const satisfies readonly StagedRowStatus[]
+const COMMITTABLE_STATUSES = ['NEW'] as const satisfies readonly StagedRowStatus[]
 
 export function isCommittable(status: StagedRowStatus): boolean {
   return (COMMITTABLE_STATUSES as readonly StagedRowStatus[]).includes(status)

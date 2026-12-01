@@ -68,7 +68,7 @@ export function fingerprint(text: string): string {
 }
 
 /** Where one view setting lives. */
-export interface SettingPlace {
+interface SettingPlace {
   readonly format: string
   readonly view: ViewKind
   readonly column: string

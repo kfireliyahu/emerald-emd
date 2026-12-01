@@ -5,7 +5,6 @@ import {
   FRESH_GUIDE,
   decodeGuideProgress,
   firstOpen,
-  forwardLabel,
   move,
   resumeAt,
   stepState,
@@ -75,13 +74,5 @@ describe('what a step says', () => {
     expect(stepState(merchant, done('merchant'))).toEqual({ kind: 'done', says: 'merchant found' })
     expect(stepState(merchant, {})).toEqual({ kind: 'later', until: 'a statement is read' })
     expect(stepState(merchant, done('read'))).toEqual({ kind: 'waiting', test: 'merchant exists' })
-  })
-
-  it('labels the forward button as the mockup does', () => {
-    expect(forwardLabel(STEPS, {}, 0)).toBe('Skip, go to Transactions')
-    expect(forwardLabel(STEPS, done('read'), 0)).toBe('Next: Transactions')
-    expect(forwardLabel(STEPS, {}, 2)).toBe('Skip for now')
-    expect(forwardLabel(STEPS, done('fixed'), 2)).toBe('Next')
-    expect(forwardLabel(STEPS, {}, 3)).toBe('Finish')
   })
 })

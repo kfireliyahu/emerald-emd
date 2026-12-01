@@ -41,9 +41,9 @@ import { readDocument } from '../document.ts'
 import { count, paragraphs, plural, section, table } from '../format.ts'
 import { PATH_PROP, ToolInputError, requireString, stringProp, type Args, type PluginTool } from './tool.ts'
 
-export const TERMS_MAX = 50
+const TERMS_MAX = 50
 /** Rows an answer lists in full; the counts above them are always of every one. */
-export const HITS_SHOWN_MAX = 200
+const HITS_SHOWN_MAX = 200
 const AROUND = 40
 
 function termsFrom(args: Args): { readonly terms: readonly SearchTerm[]; readonly scan: string | undefined } {

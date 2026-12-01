@@ -83,7 +83,7 @@ const PROPOSABLE_TYPES = COLUMN_TYPES.filter(
 import { newColumn, suggestedName, type ColumnDraft, type FormatDraft } from './draft.ts'
 
 /** What the model is shown. One example, as text, whatever file it came off. */
-export interface ExampleContext {
+interface ExampleContext {
   readonly text: string
 }
 
@@ -97,9 +97,9 @@ export interface ExampleContext {
  * looked at first.
  */
 export const EXAMPLE_MAX_LINES = 60
-export const EXAMPLE_MAX_CHARS = 6000
+const EXAMPLE_MAX_CHARS = 6000
 
-export interface Excerpt {
+interface Excerpt {
   readonly text: string
   /** How many lines the example had, so a surface can say what it sent. */
   readonly lines: number

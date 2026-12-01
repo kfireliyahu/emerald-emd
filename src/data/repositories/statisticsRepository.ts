@@ -337,14 +337,14 @@ function depositMonths(db: Database, currency: CurrencyCode): ReadonlyMap<string
 }
 
 /** One saving line off a month's payslips: a pension, a study fund — the employee's part. */
-export interface SavedFromSlip {
+interface SavedFromSlip {
   readonly deductionTypeId: string
   readonly name: string
   readonly amount: Money
 }
 
 /** One goal's deposits that saved counts in a month. */
-export interface SavedIntoGoal {
+interface SavedIntoGoal {
   readonly goalId: string
   readonly name: string
   readonly amount: Money
@@ -360,12 +360,12 @@ export interface SavedIntoGoal {
  * the goals and what moved add to `MonthSummary.moved` exactly, and the slips to
  * `offPaycheck` — beside saved, never in it (D-607).
  */
-export interface SavedFrom {
+interface SavedFrom {
   readonly slips: readonly SavedFromSlip[]
   readonly goals: readonly SavedIntoGoal[]
 }
 
-export function savedFrom(db: Database, period: YearMonth, currency: CurrencyCode): SavedFrom {
+function savedFrom(db: Database, period: YearMonth, currency: CurrencyCode): SavedFrom {
   const types = listDeductionTypes(db)
   const slips = new Map<string, SavedFromSlip>()
   for (const entry of listPaychecksWithLines(db)) {
@@ -795,7 +795,7 @@ function inflowContext(
  * `variable` by subtracting from the month's own total, which is the figure the
  * headline already prints.
  */
-export function fixedMatches(
+function fixedMatches(
   db: Database,
   period: YearMonth,
   claims: readonly LedgerClaim[],
@@ -873,7 +873,7 @@ export function yearlyReport(
  * year is why the gross looks low, and a screen that printed the total without
  * the count would invite the wrong conclusion.
  */
-export interface PayrollYear {
+interface PayrollYear {
   readonly gross: Money
   readonly net: Money
   readonly tax: Money
@@ -969,7 +969,7 @@ export function yearCategoryObservations(
  * separates a habit from a one-off — a leaderboard without it puts a single
  * flight above a year of coffee and says nothing about either.
  */
-export interface MerchantTotal {
+interface MerchantTotal {
   readonly merchantNormalized: string
   readonly merchantRaw: string
   readonly outflow: Money

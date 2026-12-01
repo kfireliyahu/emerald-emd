@@ -17,7 +17,7 @@
 import type { Money } from './money.ts'
 
 /** 100% — the denominator every basis-point figure is against. */
-export const BASIS_POINTS_PER_WHOLE = 10_000
+const BASIS_POINTS_PER_WHOLE = 10_000
 
 /**
  * A share the document worked out — `principal_paid / principal`, a double —

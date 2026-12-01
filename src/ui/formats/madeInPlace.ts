@@ -194,7 +194,7 @@ export function chartWhere(filter: RowFilter, t: Translate = english): Result<st
 }
 
 /** The rollup a chart declares — `count by month of done_on where state is done` — or why none. */
-export function chartRollup(declaration: FormatDeclaration, made: ChartMade, t: Translate = english): Result<RollupDeclaration, string> {
+function chartRollup(declaration: FormatDeclaration, made: ChartMade, t: Translate = english): Result<RollupDeclaration, string> {
   if (made.sum !== undefined && !summableColumns(declaration).some((each) => each.name === made.sum)) {
     return err(t('dashboards.refuse.noSum', { format: declaration.title, column: made.sum }))
   }
@@ -215,7 +215,7 @@ export function chartRollup(declaration: FormatDeclaration, made: ChartMade, t: 
 }
 
 /** A chart judged and ready to write: the format with its rollup added, and the chart's block. */
-export interface ChartPlan {
+interface ChartPlan {
   readonly after: FormatDeclaration
   readonly rollup: RollupDeclaration
   readonly block: DashboardBlock

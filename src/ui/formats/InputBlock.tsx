@@ -95,13 +95,11 @@ export function InputBlock({
   const asks = JSON.stringify([shape.fields, shape.defaults])
   const startsAt = useMemo(
     () => inputStart(declaration, shape, day, undefined, documentCurrency(db)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, declaration, asks, day],
   )
   const { units, links } = useMemo(
     () => ({ units: listUnits(db), links: linkChoices(db, declaration, indexOf(declarations)) }),
     // `revision` is the dependency that matters: a row added elsewhere is a link's choice here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, declaration, declarations, revision],
   )
   const [draft, setDraft] = useState<RowDraft>(startsAt)
@@ -121,7 +119,6 @@ export function InputBlock({
     setDraft(startsAt)
     setProblems([])
     // By what it holds, not by identity: a write elsewhere — a width dragged here — reads the declaration afresh.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(startsAt)])
   useEffect(() => {
     if (round === 0) return

@@ -49,7 +49,7 @@ import { stageImport } from './stage.ts'
  */
 
 /** Which account a sheet goes to, as `resolveAccountForImport` takes it. */
-export interface AccountRequest {
+interface AccountRequest {
   readonly boundAccountId: string | undefined
   readonly last4: string | undefined
   readonly fallbackName: string
@@ -91,7 +91,7 @@ export interface StatementSheet {
  * reader knows yet — never dropped, because a second card is often a second
  * sheet (M59 U2, D-578).
  */
-export type WorkbookRead =
+type WorkbookRead =
   | { readonly kind: 'sheets'; readonly sheets: readonly StatementSheet[]; readonly rest: readonly SheetTable[] }
   | { readonly kind: 'new-layout' }
 
@@ -295,7 +295,7 @@ export function sheetFrom(input: {
  * Which card a file is for: a mapped column wins, then the number the file
  * states about itself (D-033). Account identity, not decoration.
  */
-export function cardLast4Of(
+function cardLast4Of(
   rows: readonly ParsedRow[],
   fileName: string,
   table: SheetTable,
@@ -351,7 +351,7 @@ function sheetNamedIn(db: Database, sheet: StatementSheet): StatementSheet {
 // --- Corrections -----------------------------------------------------------
 
 /** The sheet with every typed correction in its cells. */
-export function correctedTable(sheet: StatementSheet): SheetTable {
+function correctedTable(sheet: StatementSheet): SheetTable {
   if (sheet.corrections.size === 0) return sheet.table
   const rows = sheet.table.rows.map((cells, rowIndex) => {
     const fixes = sheet.corrections.get(rowIndex)
@@ -449,7 +449,7 @@ export interface SheetVerdict {
  * to — a real one by its id, or the one its request will make — and every sheet
  * after it is judged against this as well as the document.
  */
-export interface PendingAccount {
+interface PendingAccount {
   /** The account's id, or `new:` and what `findOrCreateAccount` will match it by. */
   readonly key: string
   /** Set when the account exists; a pending *new* account has none until Write. */
@@ -468,7 +468,7 @@ export interface PendingAccount {
  * Another account holding rows of a sheet: one the document has, or — when
  * `request` is set — one a sheet earlier in the batch is about to make.
  */
-export interface Elsewhere {
+interface Elsewhere {
   readonly key: string
   readonly accountId: string | undefined
   readonly accountName: string
@@ -481,7 +481,7 @@ export interface Elsewhere {
 }
 
 /** Where a request lands, and what it already finds there. */
-export interface Placement {
+interface Placement {
   /** The account the document already has for it, if any. */
   readonly account: Account | undefined
   readonly key: string
@@ -498,7 +498,7 @@ export interface Placement {
  * account: the last-4 when there is one, the name otherwise — so two requests
  * with one key are one account, made by whichever is written first.
  */
-export function newAccountKey(request: { readonly last4: string | undefined; readonly fallbackName: string }): string {
+function newAccountKey(request: { readonly last4: string | undefined; readonly fallbackName: string }): string {
   return request.last4 === undefined ? `new:@${request.fallbackName}` : `new:#${request.last4}`
 }
 
@@ -698,7 +698,7 @@ export function keepApart(sheet: StatementSheet): StatementSheet {
 
 // --- Write -----------------------------------------------------------------
 
-export interface WrittenSheet {
+interface WrittenSheet {
   readonly sheet: StatementSheet
   readonly result: CommitResult
 }

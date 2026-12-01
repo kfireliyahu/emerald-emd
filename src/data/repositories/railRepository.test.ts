@@ -9,7 +9,7 @@ import { heldBackOf } from '@/ui/heldBack.ts'
 import { createAccount } from './accountRepository.ts'
 import { setCategoryManually } from './categoryRepository.ts'
 import { saveFormat } from './formatRepository.ts'
-import { holdsPaycheck, ledgerHolds } from './railRepository.ts'
+import { ledgerHolds } from './railRepository.ts'
 
 type Db = Awaited<ReturnType<typeof createLedgerDatabase>>
 
@@ -48,7 +48,6 @@ describe('the places a ledger document holds back', () => {
   it('holds back everything but the three workflows’ places in a new document', async () => {
     const db = await createLedgerDatabase()
     expect(ledgerHolds(db)).toEqual({ severalMonths: false, paycheck: false, plan: false, wealth: false, dashboard: false })
-    expect(holdsPaycheck(db)).toBe(false)
     expect([...heldBackOf(db)].sort()).toEqual(
       ['/agenda', '/connections', '/dashboard', '/formats', '/paychecks', '/plan', '/wealth', '/year'].sort(),
     )

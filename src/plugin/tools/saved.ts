@@ -83,7 +83,7 @@ export function shownViewNamed(db: Database, format: string, name: string): Save
 }
 
 /** An input view in words: what it asks, in order, and what every row it adds starts at. */
-export function inputViewSaid(view: SavedView): string {
+function inputViewSaid(view: SavedView): string {
   const { fields, defaults } = inputShapeOf(view.address, view.format)
   const given = Object.entries(defaults).map(([column, value]) => `${column} ${Array.isArray(value) ? value.join(', ') : String(value)}`)
   return [

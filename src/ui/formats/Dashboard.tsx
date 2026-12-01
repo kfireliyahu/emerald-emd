@@ -156,7 +156,6 @@ export function DashboardView({
     const declarations = listFormats(db)
     return { declarations, blocks: dashboardBlocks(db, dashboard) }
     // `revision` is the dependency that matters: every write bumps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, dashboard, revision])
   if (db === undefined || data === undefined) return null
   const { declarations, blocks } = data

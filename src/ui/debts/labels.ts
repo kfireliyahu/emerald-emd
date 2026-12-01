@@ -6,14 +6,7 @@
  * file went with them.
  */
 
-import type { AutoTrackKind, PaymentSourceKind } from '@/domain/model/debt.ts'
-
-export const TRACK_KIND_LABEL: Readonly<Record<AutoTrackKind, string>> = {
-  NONE: 'I will enter payments myself',
-  MERCHANT_PATTERN: 'Charges from a merchant',
-  CATEGORY: 'Anything in a category',
-  CARD_INSTALLMENT_GROUP: 'The slices of one split purchase',
-}
+import type { PaymentSourceKind } from '@/domain/model/debt.ts'
 
 export const PAYMENT_SOURCE_LABEL: Readonly<Record<PaymentSourceKind, string>> = {
   MANUAL: 'Entered by hand',

@@ -27,7 +27,7 @@ import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/decla
 import type { StoredRow } from '@/domain/format/row.ts'
 
 /** The keys of an edit that change part of a field. */
-export const PART_KEYS = ['append', 'replace', 'add', 'remove'] as const
+const PART_KEYS = ['append', 'replace', 'add', 'remove'] as const
 
 /** How much of the field either side of a change the answer shows. */
 const CONTEXT = 40
@@ -42,14 +42,14 @@ export interface Passage {
   readonly is: string
 }
 
-export interface Parts {
+interface Parts {
   /** Each column a part changed, to its whole new value, offered as `values` would be. */
   readonly values: Readonly<Record<string, unknown>>
   readonly passages: readonly Passage[]
 }
 
 /** The steps a list member goes through on its way to what is stored, and back to a name. */
-export interface ListHelp {
+interface ListHelp {
   /** Members as `values` would take them, to the stored list — or why not. */
   readonly resolve: (column: ColumnDeclaration, members: unknown) => Result<readonly string[], string>
   /** Stored members, by name. */

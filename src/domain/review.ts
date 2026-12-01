@@ -52,7 +52,7 @@ import type {
 import type { DeductionType, PayslipReading } from '@/domain/model/paycheck.ts'
 
 /** One equation the document ran on itself, and what it came to. */
-export interface ReviewCheck {
+interface ReviewCheck {
   readonly label: string
   /** Absent when the slip does not print what the equation needs. */
   readonly delta: Money | undefined
@@ -68,7 +68,7 @@ export interface ReviewCheck {
  * says nothing about which of them moved. Marking the one that "looks wrong"
  * would be the surface inventing a diagnosis the arithmetic did not make.
  */
-export interface ReviewFigure {
+interface ReviewFigure {
   readonly field: string
   readonly label: string
   /**
@@ -122,7 +122,7 @@ export interface ReviewRow {
 }
 
 /** Something worth a second look, named above the accept rather than under it. */
-export interface Doubt {
+interface Doubt {
   readonly field: string
   readonly message: string
 }
@@ -908,7 +908,7 @@ export function accountChanges(
  * is shown on the reading, and it costs no migration — which is what makes this
  * the right home rather than four columns nothing else reads.
  */
-export function reportNote(reading: FundReportReading): string | undefined {
+function reportNote(reading: FundReportReading): string | undefined {
   const parts: string[] = []
   if (reading.periodStart !== undefined && reading.asOfDate !== undefined) {
     parts.push(`Covers ${toISODate(reading.periodStart)} to ${toISODate(reading.asOfDate)}`)

@@ -72,14 +72,14 @@ export interface LineBox {
 }
 
 /** One line of a document, and the box it was read off. */
-export interface PlacedLine {
+interface PlacedLine {
   readonly text: string
   /** Absent for the empty line a blank page contributes. */
   readonly box: LineBox | undefined
 }
 
 /** A page's own size in points, for a viewer that has to lay one out. */
-export interface PageSize {
+interface PageSize {
   readonly width: number
   readonly height: number
 }
@@ -96,7 +96,7 @@ export interface DocumentLayout {
   readonly lines: readonly (LineBox | undefined)[]
 }
 
-export type PdfExtract =
+type PdfExtract =
   | {
       readonly kind: 'text'
       readonly text: string

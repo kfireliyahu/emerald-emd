@@ -9,7 +9,6 @@ import {
   netTrend,
   effectiveTaxRateBasisPoints,
   employerTotal,
-  isIrregularCandidate,
   medianNet,
   missingPeriods,
   netReducingTotal,
@@ -289,30 +288,6 @@ describe('history', () => {
     expect(medianNet([slip('a', 2026, 1, 300), slip('b', 2026, 2, 100), slip('c', 2026, 3, 200)]))
       .toEqual(money(200, ILS))
     expect(medianNet([slip('a', 2026, 1, 100), slip('b', 2026, 2, 300)])).toEqual(money(100, ILS))
-  })
-
-  it('suggests a bonus month by comparing it against the other months only', () => {
-    const january = slip('a', 2026, 1, 1_750_000)
-    const regular = [january, slip('b', 2026, 2, 1_760_000), slip('c', 2026, 3, 1_740_000)]
-    const bonus = slip('d', 2026, 4, 3_500_000)
-    const history = [...regular, bonus]
-
-    expect(isIrregularCandidate(bonus, history)).toBe(true)
-    // The bonus is in the set it is measured against, and must not drag the line up.
-    expect(isIrregularCandidate(january, history)).toBe(false)
-  })
-
-  it('does not call a raise a bonus', () => {
-    const raised = slip('c', 2026, 3, 2_100_000)
-    const history = [slip('a', 2026, 1, 1_750_000), slip('b', 2026, 2, 1_750_000), raised]
-
-    expect(isIrregularCandidate(raised, history)).toBe(false)
-  })
-
-  it('has nothing to compare a first paycheck against', () => {
-    const only = slip('a', 2026, 1, 9_999_999)
-
-    expect(isIrregularCandidate(only, [only])).toBe(false)
   })
 
   it('averages the last N nets, excluding confirmed bonus months', () => {

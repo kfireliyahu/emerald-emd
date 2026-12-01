@@ -11,7 +11,7 @@ import type { Money } from '@/core/money.ts'
 import type { LocalDate } from '@/core/time.ts'
 import type { SalaryBank } from '@/domain/model/statistics.ts'
 
-export interface SalaryWords {
+interface SalaryWords {
   readonly money: (value: Money) => string
   readonly date: (value: LocalDate) => string
 }

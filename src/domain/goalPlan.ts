@@ -21,7 +21,7 @@ import type { Allocation, SplitBucket } from '@/domain/model/plan.ts'
 import { changedTo, type ComputedAllocation } from '@/domain/splitter.ts'
 
 /** The most months a projection looks ahead before saying never. Fifty years. */
-export const PROJECTION_LIMIT_MONTHS = 600
+const PROJECTION_LIMIT_MONTHS = 600
 
 export interface GoalLine {
   readonly goalId: string
@@ -163,7 +163,7 @@ export function goalMonthlyFromPlan(
  *   this file does not do).
  * - More than one: the sum is the figure and no single field is it. Edit on Plan.
  */
-export type GoalMonthlyEdit =
+type GoalMonthlyEdit =
   | { readonly kind: 'ALLOCATIONS'; readonly allocations: readonly Allocation[] }
   | { readonly kind: 'NEEDS_BUCKET'; readonly existingBucketId: string | undefined }
   | { readonly kind: 'SEVERAL_BUCKETS'; readonly count: number }

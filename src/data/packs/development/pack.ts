@@ -179,7 +179,7 @@ function linkOrder(texts: ReadonlyMap<string, string>): readonly string[] {
 export const DEVELOPMENT_RENAMES: readonly PackRename[] = [{ format: 'unit', from: 'claimed_by', to: 'taken_by' }]
 
 /** What keeping the pack did: the formats it declared, and those it completed. */
-export type DevelopmentInstall = DeclaredInstall
+type DevelopmentInstall = DeclaredInstall
 
 /**
  * Give a document the pack's declarations it does not hold yet, completing those

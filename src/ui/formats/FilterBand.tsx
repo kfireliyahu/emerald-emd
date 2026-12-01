@@ -429,7 +429,7 @@ function Drop({ label, onClick }: { readonly label: string; readonly onClick: ()
  * quantity by a range in what they are in since M37 U4, where `coerceMatch`
  * refuses them a value.
  */
-export function filterableColumns(declaration: FormatDeclaration): readonly ColumnDeclaration[] {
+function filterableColumns(declaration: FormatDeclaration): readonly ColumnDeclaration[] {
   return declaration.columns
 }
 

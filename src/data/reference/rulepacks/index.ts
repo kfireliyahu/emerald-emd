@@ -16,7 +16,7 @@ import ilCore from './il-core.json'
 import { decodePack, type RulePack } from './packFormat.ts'
 
 /** A pack as written, before anything has checked it. */
-export interface ShippedPack {
+interface ShippedPack {
   /** The file it came from, so a decode failure names something findable. */
   readonly file: string
   readonly raw: unknown

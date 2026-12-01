@@ -5,7 +5,7 @@ import { CATEGORY_COLOR_SLOTS, CATEGORY_COLOR_TOKENS, slotOf, token, UNCATEGORIZ
  * here rather than imported, so nothing in `src/ui/charts/` reaches into the
  * pack (M53 U6, `boundary.test.ts`).
  */
-export interface Category {
+interface Category {
   readonly id: string
   readonly name: string
   readonly parentId: string | undefined

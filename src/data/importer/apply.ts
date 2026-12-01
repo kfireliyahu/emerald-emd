@@ -32,7 +32,7 @@ import {
 } from './normalize.ts'
 import type { SheetCell, SheetTable } from './sheetTable.ts'
 
-export type RowOutcome =
+type RowOutcome =
   | {
       readonly kind: 'parsed'
       readonly transaction: DraftTransaction

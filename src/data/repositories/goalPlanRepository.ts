@@ -49,7 +49,7 @@ export interface GoalRow {
   readonly stale: readonly SetAsideHeld[]
 }
 
-export interface GoalsPlan {
+interface GoalsPlan {
   readonly month: YearMonth
   readonly currency: CurrencyCode
   readonly rows: readonly GoalRow[]
@@ -148,7 +148,7 @@ export function goalsPlan(
  * takes (M28 F10). A plan that ends in such a bucket gives every agora a job, and before F10 the
  * Goals page read that as nothing left, whatever the bucket held.
  */
-export function everythingElse(plan: { readonly result: { readonly balance: Money; readonly allocations: readonly ComputedAllocation[] } }): number {
+function everythingElse(plan: { readonly result: { readonly balance: Money; readonly allocations: readonly ComputedAllocation[] } }): number {
   return (
     plan.result.balance.minor +
     plan.result.allocations

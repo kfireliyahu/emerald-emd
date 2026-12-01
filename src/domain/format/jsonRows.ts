@@ -35,12 +35,12 @@ import type { ReadCell, ReadTable } from './reading.ts'
 const LIST_SEPARATOR = ';'
 
 /** One table of the file: its name (the key it sat under, or empty for a bare array) and the table. */
-export interface JsonRowsTable {
+interface JsonRowsTable {
   readonly name: string
   readonly table: ReadTable
 }
 
-export type JsonRowsResult =
+type JsonRowsResult =
   | { readonly ok: true; readonly tables: readonly JsonRowsTable[] }
   | { readonly ok: false; readonly reason: string }
 

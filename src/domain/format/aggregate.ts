@@ -186,7 +186,7 @@ export function sourceText(over: AggregateSource): string {
 }
 
 /** The word a total over every row of a format is written with (D-397). */
-export const EVERY = 'every'
+const EVERY = 'every'
 
 /**
  * Which of those rows are folded (U8): a column of the source, or one hop

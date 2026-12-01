@@ -29,7 +29,7 @@ import type { ModelCard, Provider, RuntimeKind, RuntimeProbe } from '../../elect
  * is whole with the feature off, which is the F11 rule that outlived the note
  * D-124 archived.
  */
-export type ProviderState =
+type ProviderState =
   /** No shell: a browser tab has no bridge, so it has no provider. */
   | { readonly kind: 'unsupported' }
   /** Nothing chosen. Off by default means this is where everyone starts. */
@@ -40,7 +40,7 @@ export type ProviderState =
   | { readonly kind: 'missing'; readonly provider: Provider; readonly reason: string }
 
 /** One model a person could pick, carrying the runtime that has it. */
-export interface ModelChoice {
+interface ModelChoice {
   readonly runtime: RuntimeKind
   readonly origin: string
   readonly model: ModelCard

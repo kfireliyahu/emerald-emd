@@ -24,7 +24,7 @@ import * as XLSX from 'xlsx'
  * own format parser and keep the parts. Turning this into the domain's
  * date-only value is a later step, in the normalizer.
  */
-export interface SheetDate {
+interface SheetDate {
   readonly year: number
   /** 1-12. */
   readonly month: number
@@ -353,18 +353,3 @@ function formatDate(date: SheetDate): string {
   return `${day} ${pad(date.hours)}:${pad(date.minutes)}:${pad(date.seconds)}`
 }
 
-/** How many cells of each kind the grid holds. The cheapest proof that types survived the read. */
-export function countCellKinds(table: SheetTable): Readonly<Record<SheetCellKind, number>> {
-  const counts: Record<SheetCellKind, number> = {
-    empty: 0,
-    string: 0,
-    number: 0,
-    boolean: 0,
-    date: 0,
-    error: 0,
-  }
-  for (const row of table.rows) {
-    for (const cell of row) counts[cell.kind]++
-  }
-  return counts
-}

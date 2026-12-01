@@ -127,7 +127,7 @@ function depositsFromAnchor(
  * settled by what its reading proves, and a reading that remembered where it
  * came from would invite a caller to weigh the two differently.
  */
-export function readResolvedReport(
+function readResolvedReport(
   resolved: ResolvedTemplate,
   currency: CurrencyCode = 'ILS',
   depositRows: readonly ReadDeposit[] = [],
@@ -406,7 +406,7 @@ function collect(
  * is exact and gets no slack at all. Half a unit per term, rounded up, which is
  * the largest error rounding can produce.
  */
-export function roundingTolerance(terms: readonly Money[], currency: CurrencyCode): Money {
+function roundingTolerance(terms: readonly Money[], currency: CurrencyCode): Money {
   const rounded = terms.every((term) => term.minor % 100 === 0)
   if (!rounded || terms.length === 0) return zero(currency)
   return money(Math.ceil(terms.length * 50), currency)

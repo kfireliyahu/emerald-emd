@@ -197,7 +197,7 @@ export const NO_LINKED: ReadonlyMap<string, LinkedRow> = new Map()
 const NO_LABELS: ReadonlyMap<string, string> = new Map()
 
 /** Where this entry is in the list it was opened from — the sheet's order and search. */
-export interface EntryPager {
+interface EntryPager {
   readonly at: number
   readonly of: number
   readonly previous: string | undefined

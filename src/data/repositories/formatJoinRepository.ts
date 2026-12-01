@@ -730,7 +730,7 @@ export function formatsNamed(
  * that same format by its one `link` column to it, that row — its id, and the
  * name it is called by, for a sentence.
  */
-export function parentOf(
+function parentOf(
   db: Database,
   declaration: FormatDeclaration,
   target: FormatDeclaration,
@@ -752,7 +752,7 @@ export function parentOf(
 }
 
 /** The rows of `target` called `name` — within one parent, when given — up to six. */
-export function namesHeldBy(
+function namesHeldBy(
   db: Database,
   target: FormatDeclaration,
   name: string,

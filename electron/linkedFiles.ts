@@ -27,7 +27,7 @@ import type { Shell } from 'electron'
 import { LOCAL_SCHEMES, PROGRAM_EXTENSIONS } from './bridge.ts'
 
 /** What a value asked to be opened turned out to be. */
-export type LinkedTarget =
+type LinkedTarget =
   | { readonly kind: 'path'; readonly path: string }
   | { readonly kind: 'address'; readonly address: string }
   | { readonly kind: 'refused'; readonly why: string }

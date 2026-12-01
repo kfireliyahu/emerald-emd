@@ -19,7 +19,7 @@
  * nothing, so a word missing from the list costs a dot its fill and never puts
  * accent on something nobody is working on.
  */
-export type Tone = 'live' | 'done' | 'struck' | 'waiting'
+type Tone = 'live' | 'done' | 'struck' | 'waiting'
 
 const LIVE: ReadonlySet<string> = new Set(['in_progress', 'open', 'active', 'doing'])
 const DONE: ReadonlySet<string> = new Set(['built', 'closed', 'done', 'live', 'answered', 'accepted', 'finished'])

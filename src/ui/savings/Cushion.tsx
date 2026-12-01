@@ -249,7 +249,7 @@ function LivesIn({ cushion, write }: { cushion: CushionReading; write: Write }) 
 }
 
 /** The months, as buttons: Overview's card and Plan's line both set them in place (M31 U5). */
-export function MonthChoice({ months, write }: { months: number | undefined; write: Write }) {
+function MonthChoice({ months, write }: { months: number | undefined; write: Write }) {
   const t = useT()
   const choices =
     months === undefined || (MONTH_CHOICES as readonly number[]).includes(months)
@@ -277,7 +277,7 @@ export function MonthChoice({ months, write }: { months: number | undefined; wri
 }
 
 /** Plan's buckets the months count beside the bills (M28 F10), ticked in place. */
-export function CountFromPlan({ cushion, write }: { cushion: CushionReading; write: Write }) {
+function CountFromPlan({ cushion, write }: { cushion: CushionReading; write: Write }) {
   const t = useT()
   if (cushion.buckets.length === 0) return null
   return (

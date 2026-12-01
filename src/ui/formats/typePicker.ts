@@ -26,7 +26,7 @@ export const MORE_TYPES: readonly { readonly group: TypeGroup; readonly heading:
 ]
 
 /** A heading's catalogue word (`formats.typeGroup.*`, M64 F37); `heading` stays the English. */
-export type TypeGroup = 'numbers' | 'dates' | 'several' | 'outside'
+type TypeGroup = 'numbers' | 'dates' | 'several' | 'outside'
 
 /** Whether a type is on the short list — a rare one opens the picker on the rest. */
 export function isCommonType(type: ColumnType): boolean {

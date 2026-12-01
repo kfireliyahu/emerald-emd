@@ -37,7 +37,7 @@ export function readTableOf(sheet: SheetTable): ReadTable {
  * D-004's *dates are date-only values* is the rule that has held since the first
  * commit, and the place it gets broken is a conversion like this one.
  */
-export function readCellOf(cell: SheetCell): ReadCell {
+function readCellOf(cell: SheetCell): ReadCell {
   switch (cell.kind) {
     case 'string':
       return cell.value.trim() === '' ? { kind: 'empty', text: cell.text } : { kind: 'text', text: cell.value }

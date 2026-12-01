@@ -809,6 +809,7 @@ function StartRow({ title, text, children }: { readonly title: string; readonly 
 function RecentDocuments() {
   const t = useT()
   const [recents, setRecents] = useState<readonly { path: string; name: string }[]>([])
+  const [unread, setUnread] = useState<string | undefined>(undefined)
   const requestOpen = useDocumentStore((state) => state.requestOpen)
 
   useEffect(() => {
@@ -818,19 +819,22 @@ function RecentDocuments() {
       .then((found) => {
         if (live) setRecents(found)
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        if (live) setUnread(error instanceof Error ? error.message : String(error))
+      })
     return () => {
       live = false
     }
   }, [])
 
-  if (recents.length === 0) return null
+  if (recents.length === 0 && unread === undefined) return null
 
   return (
     <section aria-labelledby="start-recent" className="flex flex-col">
       <h2 id="start-recent" className="m-0 mb-1 text-label font-medium text-ink-secondary uppercase">
         {t('chrome.start.recent')}
       </h2>
+      {unread !== undefined && <p className="m-0 text-caption text-negative">{t('chrome.start.recentFailed', { why: unread })}</p>}
       {/* The name a file came with, isolated: a Hebrew one keeps its start (M54 F6). */}
       <ul className="m-0 list-none border-t border-hairline p-0">
         {recents.map((entry) => (

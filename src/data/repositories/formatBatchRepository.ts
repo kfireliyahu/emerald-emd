@@ -56,13 +56,13 @@ export interface StagedRow {
  * marks it, and a refusal that names no cell sends a person reading every one.
  * A row constraint or an unknown key is about the row, and names none.
  */
-export interface RefusedRow {
+interface RefusedRow {
   readonly index: number
   readonly column: string | undefined
   readonly reason: string
 }
 
-export interface RowBatch {
+interface RowBatch {
   readonly accepted: readonly StagedRow[]
   /** In the order the rows were offered. Empty is the only state that writes. */
   readonly refusals: readonly RefusedRow[]
@@ -196,14 +196,14 @@ export interface OfferedChildren {
 }
 
 /** One child format's batch, its rows in the order offered, and each one's parent by place. */
-export interface StagedChildren {
+interface StagedChildren {
   readonly declaration: FormatDeclaration
   readonly link: string
   readonly batch: RowBatch
   readonly parents: readonly number[]
 }
 
-export interface FamilyBatch {
+interface FamilyBatch {
   readonly parent: RowBatch
   /** Staged only when every parent was accepted: a refused parent has no id to give them. */
   readonly children: readonly StagedChildren[]

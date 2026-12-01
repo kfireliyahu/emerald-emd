@@ -33,7 +33,7 @@ export interface ReapplyCandidate {
   readonly categoryId: string | undefined
 }
 
-export interface ReapplyChange {
+interface ReapplyChange {
   /**
    * The row that would move. A ledger transaction when re-apply runs over the
    * ledger, and a **staged row** when it runs over an import under review

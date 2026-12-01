@@ -111,7 +111,7 @@ export function addColumnSql(
 }
 
 /** The one index a `unique` column has. Its name is how `observe` finds it again. */
-export function uniqueIndexName(declaration: FormatDeclaration, column: string): string {
+function uniqueIndexName(declaration: FormatDeclaration, column: string): string {
   return `${tableNameFor(declaration)}__${column}__unique`
 }
 

@@ -16,7 +16,7 @@ import { reading } from '@/i18n/en/reading.ts'
  * "installments", and the counter pair reads "installment no." / "installment
  * of" rather than as two identifiers.
  */
-export const ROLE_LABEL: Readonly<Record<ColumnRole, string>> = reading.roles
+const ROLE_LABEL: Readonly<Record<ColumnRole, string>> = reading.roles
 
 /**
  * The roles' labels in the language now (M60 U4, D-589): the catalogue's

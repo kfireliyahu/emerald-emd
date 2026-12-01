@@ -108,6 +108,7 @@ export const settings: Translation<'settings'> = {
       allCurrent: 'כל הקבצים עדכניים.',
       wrote: { one: 'נכתב {files}.', other: 'נכתבו {n} קבצים: {files}.' },
       failed: 'שום דבר לא נכתב: {why}',
+      checkFailed: 'לא ניתן היה לבדוק מה כבר נמצא בתיקייה: {why}',
     },
   },
   accounts: {

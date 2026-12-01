@@ -6,7 +6,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 
 import { drawn, kitMoney, share, wholeMoney } from './kit.ts'
 
-export interface FlowPart {
+interface FlowPart {
   readonly key: string
   readonly label: string
   readonly value: Money

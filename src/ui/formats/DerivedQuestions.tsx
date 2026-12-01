@@ -107,7 +107,7 @@ export function DerivedQuestions({
 }
 
 /** `money`, `a number in g`, `a number`. */
-export function typeWords(type: DerivedType): string {
+function typeWords(type: DerivedType): string {
   if (type.kind === 'MONEY') return 'money'
   if (type.kind === 'DATE') return 'a date'
   return type.unit === undefined ? 'a number' : `a number in ${type.unit}`

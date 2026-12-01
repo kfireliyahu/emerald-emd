@@ -47,7 +47,7 @@ import { query } from '../db/database.ts'
 import { searchedText } from './formatRowRepository.ts'
 
 /** One column of one row that holds a term. */
-export interface ColumnHit {
+interface ColumnHit {
   readonly column: string
   /** The terms it holds, by `SearchTerm.name`. */
   readonly terms: readonly string[]
@@ -68,7 +68,7 @@ export interface FormatHits {
 }
 
 /** A table outside the declared rows with cells that hold a term — counted, never shown. */
-export interface BeyondHit {
+interface BeyondHit {
   readonly table: string
   readonly column: string
   readonly terms: readonly string[]

@@ -18,9 +18,9 @@ import type { TourSnapshot } from './player.ts'
  */
 export const EMBED_SOURCE = 'emerald-demo'
 
-export type EmbedEvent = 'step' | 'took-over' | 'reset'
+type EmbedEvent = 'step' | 'took-over' | 'reset'
 
-export interface EmbedMessage {
+interface EmbedMessage {
   readonly source: typeof EMBED_SOURCE
   readonly event: EmbedEvent
   readonly step: number

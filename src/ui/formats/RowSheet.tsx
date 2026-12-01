@@ -40,7 +40,7 @@ import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /** One stored entry, with what its identities and aggregates say. */
-export interface JudgedRow {
+interface JudgedRow {
   readonly row: StoredRow
   readonly verdicts: readonly RowVerdict[]
   readonly aggregates: readonly RowAggregate[]
@@ -60,7 +60,7 @@ export interface FootRefusal {
 }
 
 /** The empty rows at the foot, and what typing or pasting into them does. */
-export interface Foot {
+interface Foot {
   readonly drafts: readonly RowDraft[]
   /** Every cell the last write refused, each with its sentence (M55 U5, D-545). */
   readonly refused: readonly (FootRefusal & { readonly reason: string })[]

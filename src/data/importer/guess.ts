@@ -26,7 +26,7 @@ export const HEADER_SEARCH_DEPTH = 20
 /** Beyond this, a cell is prose, not a column name. */
 const MAX_HEADER_CELL_LENGTH = 40
 
-export interface HeaderCandidate {
+interface HeaderCandidate {
   readonly rowIndex: number
   readonly score: number
   readonly aliasHits: number
@@ -97,7 +97,7 @@ export function detectHeaderRow(table: SheetTable): HeaderCandidate | undefined 
 
 // --- Value-shape inference -------------------------------------------------
 
-export type ValueShape = 'date' | 'amount' | 'text' | 'empty' | 'mixed'
+type ValueShape = 'date' | 'amount' | 'text' | 'empty' | 'mixed'
 
 /** A column has a shape when most of its filled cells agree. */
 const SHAPE_THRESHOLD = 0.6

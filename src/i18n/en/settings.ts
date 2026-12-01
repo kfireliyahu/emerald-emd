@@ -112,6 +112,7 @@ export const settings = {
       allCurrent: 'Every file is current.',
       wrote: { one: 'Wrote {files}.', other: 'Wrote {n} files: {files}.' },
       failed: 'Nothing was written: {why}',
+      checkFailed: 'What is already in the folder could not be checked: {why}',
     },
   },
   accounts: {

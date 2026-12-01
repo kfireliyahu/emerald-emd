@@ -19,7 +19,7 @@ import { execFile } from 'node:child_process'
 import { basename, dirname } from 'node:path'
 
 /** What git says about the file's last committed version. */
-export type LastCommit =
+type LastCommit =
   | { readonly kind: 'COMMITTED'; readonly bytes: Uint8Array; readonly commit: string; readonly day: string }
   | { readonly kind: 'NO_GIT' }
   | { readonly kind: 'NO_REPOSITORY' }
@@ -28,7 +28,7 @@ export type LastCommit =
   | { readonly kind: 'FAILED'; readonly message: string }
 
 /** One run of git: its output, or that it is not installed, or what it said on failing. */
-export type GitOutcome =
+type GitOutcome =
   | { readonly ok: true; readonly stdout: Uint8Array }
   | { readonly ok: false; readonly missing: boolean; readonly stderr: string }
 
@@ -37,7 +37,7 @@ export type GitRunner = (args: readonly string[], cwd: string) => Promise<GitOut
 /** The largest committed document read back: far past any `.emd` worth comparing. */
 const MAX_BYTES = 512 * 1024 * 1024
 
-export const runGit: GitRunner = (args, cwd) =>
+const runGit: GitRunner = (args, cwd) =>
   new Promise((resolve) => {
     execFile(
       'git',

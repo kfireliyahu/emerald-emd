@@ -21,14 +21,14 @@ import type { DateSpan } from '../importer/printedPeriod.ts'
 import { declared, instantOf, millisOf } from '../packs/ledger/tables.ts'
 import { insertRows, updateRow } from './formatRowRepository.ts'
 
-export type ImportSessionStatus =
+type ImportSessionStatus =
   | 'PARSING'
   | 'AWAITING_REVIEW'
   | 'COMMITTED'
   | 'CANCELLED'
   | 'FAILED'
 
-export interface ImportSession {
+interface ImportSession {
   readonly id: string
   readonly accountId: string
   readonly accountName: string
@@ -53,7 +53,7 @@ export interface ImportSession {
   readonly balanceCheck: BalanceCheck | undefined
 }
 
-export interface PrintedTotalRecord {
+interface PrintedTotalRecord {
   readonly amount: Money
   /** The text it was read out of, so the user can check the claim against the file. */
   readonly text: string
@@ -61,7 +61,7 @@ export interface PrintedTotalRecord {
 }
 
 /** What `stageImport` opens a session with. */
-export interface NewSession {
+interface NewSession {
   readonly id: string
   readonly accountId: string
   readonly mappingId: string | undefined

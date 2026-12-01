@@ -32,6 +32,24 @@ interface PickerWindow {
   showSaveFilePicker(options?: PickerOptions): Promise<FileHandle>
 }
 
+/** Not in the DOM typings: Chromium's alone, so each may be missing. */
+declare global {
+  interface Window {
+    showOpenFilePicker?: PickerWindow['showOpenFilePicker']
+    showSaveFilePicker?: PickerWindow['showSaveFilePicker']
+  }
+}
+
+function hasPickers(found: Window): found is Window & PickerWindow {
+  return found.showOpenFilePicker !== undefined && found.showSaveFilePicker !== undefined
+}
+
+/** The window's pickers, or a plain sentence where it has none (`isFileSystemAccessAvailable` is asked first). */
+function pickers(): PickerWindow {
+  if (!hasPickers(window)) throw new Error('This browser cannot open or save a file in place.')
+  return window
+}
+
 const FILE_TYPES = [
   {
     description: 'Emerald document',
@@ -48,8 +66,6 @@ export function createFileSystemAdapter(): StorageAdapter {
   // does not ask again.
   let handle: FileHandle | undefined
 
-  const picker = window as unknown as PickerWindow
-
   return {
     id: 'file-system',
     canSaveSilently: true,
@@ -60,7 +76,7 @@ export function createFileSystemAdapter(): StorageAdapter {
         : `Saving to ${handle.name}.`,
 
     async open(): Promise<OpenedDocument | undefined> {
-      const [picked] = await picker.showOpenFilePicker({ types: FILE_TYPES, multiple: false })
+      const [picked] = await pickers().showOpenFilePicker({ types: FILE_TYPES, multiple: false })
       if (picked === undefined) return undefined
       handle = picked
       const file = await picked.getFile()
@@ -68,14 +84,14 @@ export function createFileSystemAdapter(): StorageAdapter {
     },
 
     async save(bytes: Uint8Array, suggestedName: string): Promise<string | undefined> {
-      handle ??= await picker.showSaveFilePicker({ suggestedName, types: FILE_TYPES })
+      handle ??= await pickers().showSaveFilePicker({ suggestedName, types: FILE_TYPES })
       return write(handle, bytes)
     },
 
     async saveAs(bytes: Uint8Array, suggestedName: string): Promise<string | undefined> {
       // Repoints the handle: after Save as, this session is working on
       // the new file, and the file that changed underneath us is left alone.
-      handle = await picker.showSaveFilePicker({ suggestedName, types: FILE_TYPES })
+      handle = await pickers().showSaveFilePicker({ suggestedName, types: FILE_TYPES })
       return write(handle, bytes)
     },
 

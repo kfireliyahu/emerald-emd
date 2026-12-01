@@ -18,7 +18,7 @@ import type { Category } from '@/data/repositories/categoryRepository.ts'
  * is a row you cannot read. It is marked as context rather than as a match, so
  * the screen can say which rows actually answered the search.
  */
-export interface TaxonomyRow {
+interface TaxonomyRow {
   readonly category: Category
   readonly children: readonly Category[]
   /** True when the row is only here to hold up a matching child. */

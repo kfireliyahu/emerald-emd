@@ -17,13 +17,13 @@ import type { WantedDeposit } from './goalDeposits.ts'
 import type { Unchecked } from './unchecked.ts'
 
 /** The key a reading's growth deposit carries: one deposit per reading. */
-export function readingGrowthKey(readingId: string): string {
+function readingGrowthKey(readingId: string): string {
   return `reading:${readingId}`
 }
 
 export const READING_GROWTH_PREFIX = 'reading:'
 
-export interface ReadingPoint {
+interface ReadingPoint {
   readonly id: string
   /** ISO date. */
   readonly asOf: string
@@ -31,7 +31,7 @@ export interface ReadingPoint {
 }
 
 /** A deposit the goal already holds in the holding, growth from readings left out. */
-export interface PutInPoint {
+interface PutInPoint {
   /** ISO date. */
   readonly date: string
   readonly minor: number

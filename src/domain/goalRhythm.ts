@@ -91,7 +91,7 @@ export function versusPlan(
 
 // --- S5: still set aside? ----------------------------------------------------
 
-export const SET_ASIDE_ASKS_AFTER_DAYS = 90
+const SET_ASIDE_ASKS_AFTER_DAYS = 90
 
 /** One set-aside deposit and the day it was last said to still be there. */
 export interface SetAsideHeld {
@@ -110,13 +110,13 @@ export function isStaleSetAside(held: SetAsideHeld, asOf: LocalDate): boolean {
 
 // --- S3: suggest a split -----------------------------------------------------
 
-export interface SuggestionInput {
+interface SuggestionInput {
   readonly line: GoalLine
   /** A paused goal is left alone: its month goes back to Plan. */
   readonly paused: boolean
 }
 
-export type SuggestionReason =
+type SuggestionReason =
   | 'ON_TIME' // the amount that gets it there on its date
   | 'A_YEAR' // no date, so a year's worth of the shortfall
   | 'WHAT_IS_LEFT' // wanted more than was left
@@ -125,7 +125,7 @@ export type SuggestionReason =
   | 'PAUSED'
   | 'NOTHING_LEFT'
 
-export interface SuggestedAmount {
+interface SuggestedAmount {
   readonly goalId: string
   readonly name: string
   /** What the goal gets each month under the suggestion. */

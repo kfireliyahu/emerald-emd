@@ -23,7 +23,7 @@ import { daysBetween, type LocalDate } from '@/core/time.ts'
  * reaches a broker on the Sunday; four covers that and a bank holiday's lag,
  * and no further — a wider window pairs the rent with somebody's repayment.
  */
-export const TRANSFER_WINDOW_DAYS = 4
+const TRANSFER_WINDOW_DAYS = 4
 
 export interface TransferRow {
   readonly id: string
@@ -34,7 +34,7 @@ export interface TransferRow {
   readonly currency: string
 }
 
-export interface TransferMatch {
+interface TransferMatch {
   readonly outId: string
   readonly inId: string
   /** Days between the two ends, never negative. */

@@ -44,11 +44,11 @@ export type ChartAxis =
 
 export type ChartKind = 'bars' | 'line'
 
-export function isMoney(point: ChartPoint): point is Money {
+function isMoney(point: ChartPoint): point is Money {
   return typeof point === 'object' && 'minor' in point
 }
 
-export function isSaid(point: ChartPoint): point is { readonly said: string } {
+function isSaid(point: ChartPoint): point is { readonly said: string } {
   return typeof point === 'object' && 'said' in point
 }
 

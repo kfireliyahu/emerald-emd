@@ -9,7 +9,7 @@ import { asNext, isDone, move, type GuideChecks, type GuideStep } from '@/domain
  * (`guide.steps.<id>`), and a step the catalogue has no words for — another
  * pack's — keeps its own.
  */
-export interface StepWords {
+interface StepWords {
   readonly where: string
   readonly title: string
   readonly asNext: string
@@ -48,9 +48,10 @@ function screenOf(step: GuideStep, t: Translate): string {
 }
 
 /**
- * The step's forward button — `forwardLabel` in `domain/guide.ts`, with the
- * screens' names in the language now: `Next`, `Next: Plan`, `Finish`, and while
- * a step is not done `Skip for now` or `Skip, go to Plan`.
+ * The step's forward button, with the screens' names in the language now:
+ * `Next` on the same screen, `Next: Plan` when the next step is on another,
+ * `Finish` at the end — and while a step is not done `Skip for now` or
+ * `Skip, go to Plan`.
  */
 export function forwardWords(steps: readonly GuideStep[], checks: GuideChecks, index: number, t: Translate): string {
   const step = steps[index]

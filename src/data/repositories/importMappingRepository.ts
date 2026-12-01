@@ -40,7 +40,7 @@ export interface SavedMapping {
   readonly useCount: number
 }
 
-export interface SaveMappingInput {
+interface SaveMappingInput {
   /** Supply this to update a mapping in place; omit it and the signature decides. */
   readonly id?: string | undefined
   readonly name: string

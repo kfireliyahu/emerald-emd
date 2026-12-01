@@ -34,7 +34,7 @@ const QUIET_CHOICE =
   'h-8 cursor-pointer border border-transparent bg-transparent px-2 hover:border-hairline-strong focus-visible:border-accent'
 
 /** What really left in the month the table is about, by each of the two things a bill is matched on. */
-export interface Actuals {
+interface Actuals {
   readonly byMerchant: ReadonlyMap<string, Money>
   readonly byCategory: ReadonlyMap<string, Money>
 }

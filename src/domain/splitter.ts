@@ -158,7 +158,7 @@ export interface ComputedAllocation {
   readonly shareBasisPoints: number | undefined
 }
 
-export type PlanStatus =
+type PlanStatus =
   /** Every agora assigned. What a plan with a remainder bucket always is. */
   | 'EXACT'
   /** Something is left over. Neutral — the user is still thinking. */
@@ -204,7 +204,7 @@ export interface SplitResult {
  * would be a second answer to a question that already has one.
  */
 /** What the plan's fixed expenses come to, by what each does to it (D-319). */
-export interface FixedForSplit {
+interface FixedForSplit {
   /** Comes off the basis before anything is divided. */
   readonly netOff: Money
   /** A share of the split, ahead of the buckets. */
@@ -378,7 +378,7 @@ function byBucketOrder(
   }
 }
 
-export interface Redistribution {
+interface Redistribution {
   readonly allocations: readonly Allocation[]
   /** What the dragged slider actually got. Not always what was asked for. */
   readonly appliedBasisPoints: number
@@ -502,7 +502,7 @@ export function effectiveTargetKind(
   return orphanedBuckets([bucket], knownTargetIds).length > 0 ? 'FREE' : bucket.targetKind
 }
 
-export type SuggestionKind =
+type SuggestionKind =
   /** Create a deposit toward a saving goal. Needed F07, so M4 never produced one. */
   | 'SAVING_DEPOSIT'
   /** Record a payment against a debt. Needed F08 and schema 27 (D-190). */
@@ -668,7 +668,7 @@ const SUGGESTION_OF_TARGET: Readonly<Record<'SAVING_GOAL' | 'DEBT', SuggestionKi
  * app's own reconstruction. A comparison that printed all four as "actual" with
  * no provenance would be the drill-through problem D-088 solved, one layer up.
  */
-export type ActualBasis =
+type ActualBasis =
   /** Outflow filed to the category, its subcategories rolled in. */
   | 'CATEGORY_SPEND'
   /** Contributions to the goal that month — `isContribution`, and only that (D-081). */

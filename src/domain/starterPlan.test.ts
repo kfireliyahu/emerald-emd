@@ -6,7 +6,6 @@ import {
   starterShareOf,
   starterWhy,
   starterWindow,
-  unplacedHeadings,
   type StarterHeading,
 } from './starterPlan.ts'
 
@@ -33,7 +32,6 @@ const seeded: readonly StarterHeading[] = [
 
 describe('the 50/30/20 starter, onto the categories', () => {
   it('places every seeded heading by itself, and leaves income, transfers and system ones out', () => {
-    expect(unplacedHeadings(seeded)).toEqual([])
     expect(starterShareOf(heading('cat:income', 'Income', 0, 'INCOME'))).toBe('NONE')
     expect(starterShareOf(heading('mine', 'Loans', 0, 'DEBT_PAYMENT'))).toBe('NEEDS')
     expect(starterShareOf(heading('mine', 'Jar', 0, 'SAVING'))).toBe('SAVING')
@@ -61,7 +59,6 @@ describe('the 50/30/20 starter, onto the categories', () => {
 
   it('asks about a heading of the person’s own, and follows the answer', () => {
     const mine = [...seeded, heading('cat:mine', 'Hobbies', 20_000)]
-    expect(unplacedHeadings(mine).map((one) => one.name)).toEqual(['Hobbies'])
 
     const wants = starterBuckets(mine, new Map([['cat:mine', 'WANTS']]))
     expect(wants.filter((one) => one.basisPoints > 0 && ['cat:lifestyle', 'cat:mine'].includes(one.categoryId ?? ''))).toEqual([

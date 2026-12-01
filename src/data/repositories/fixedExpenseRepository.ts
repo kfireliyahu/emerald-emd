@@ -70,7 +70,7 @@ export interface NewFixedExpense {
   readonly endedAt?: LocalDate | undefined
 }
 
-export interface FixedExpenseEdit {
+interface FixedExpenseEdit {
   readonly name?: string | undefined
   readonly categoryId?: string | undefined
   readonly matchKind?: FixedExpenseMatchKind | undefined

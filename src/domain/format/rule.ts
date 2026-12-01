@@ -68,14 +68,14 @@ import type { ColumnDeclaration } from './declaration.ts'
 import type { StoredValue } from './row.ts'
 
 /** The closed list (D-273). */
-export const MATCH_KINDS = ['EQUALS', 'CONTAINS', 'STARTS_WITH', 'REGEX'] as const
-export type MatchKind = (typeof MATCH_KINDS)[number]
+const MATCH_KINDS = ['EQUALS', 'CONTAINS', 'STARTS_WITH', 'REGEX'] as const
+type MatchKind = (typeof MATCH_KINDS)[number]
 
 /** Beyond this a pattern is not a rule, it is a paste accident. */
 export const MAX_PATTERN_LENGTH = 200
 
 /** Where a rule's match kind comes from: one for every rule, or an enum of its row. */
-export type RuleKindSource =
+type RuleKindSource =
   | { readonly fixed: MatchKind }
   | {
       /** An enum of the rule's own row — `kind`. */
@@ -338,7 +338,7 @@ export function patternMatches(
 }
 
 /** The match kind a rule's row is, or undefined when this rule set does not read it. */
-export function kindOf(each: RuleSetDeclaration, rule: Readonly<Record<string, StoredValue>>): MatchKind | undefined {
+function kindOf(each: RuleSetDeclaration, rule: Readonly<Record<string, StoredValue>>): MatchKind | undefined {
   if ('fixed' in each.kind) return each.kind.fixed
   const member = rule[each.kind.column]
   return each.kind.members.find(([name]) => name === member)?.[1]
@@ -380,7 +380,7 @@ export interface RuleRow {
 }
 
 /** What the rules say about one row of the target. */
-export type RuleDecision =
+type RuleDecision =
   | { readonly kind: 'NONE' }
   | { readonly kind: 'SET'; readonly value: string; readonly rule: string }
   /** The rules at the top name different rows; the row is left as it is. */

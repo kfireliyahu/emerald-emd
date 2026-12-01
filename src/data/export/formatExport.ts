@@ -45,10 +45,10 @@ import { linkLabels, listRows, readRow, type RowQuery } from '../repositories/fo
 import { listUnits } from '../repositories/unitRepository.ts'
 
 /** A format found by name, or the sentence that says why it was not. */
-export type Resolved = { readonly declaration: FormatDeclaration } | { readonly refusal: string }
+type Resolved = { readonly declaration: FormatDeclaration } | { readonly refusal: string }
 
 /** What the caller hands in: the day it is asked on, and how it names a format it cannot find. */
-export interface ExportContext {
+interface ExportContext {
   /** `YYYY-MM-DD`, the asking runtime's day — what a computed column and a window around today read (D-472). */
   readonly on: string
   /** The plugin's `resolve`, which knows to tell a model what to call; `declaredFormat` by default. */
@@ -56,7 +56,7 @@ export interface ExportContext {
 }
 
 /** A format this document declares, by name — or a sentence naming the ones it has. */
-export function declaredFormat(db: Database, name: string): Resolved {
+function declaredFormat(db: Database, name: string): Resolved {
   const declared = listFormats(db)
   const declaration = declared.find((one) => one.name === name)
   if (declaration !== undefined) return { declaration }

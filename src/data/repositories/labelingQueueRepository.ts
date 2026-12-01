@@ -61,7 +61,6 @@ export function skipMerchant(db: Database, merchantNormalized: string, now: numb
  */
 export function unskipMerchant(db: Database, merchantNormalized: string, now: number): void {
   const merchants = Object.fromEntries(readSkipped(db))
-  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
   delete merchants[merchantNormalized]
   writeSetting(db, SKIP_KEY, JSON.stringify({ merchants }), now)
 }

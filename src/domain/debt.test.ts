@@ -20,7 +20,6 @@ import {
   balanceOverTime,
   debtBalance,
   debtsClaiming,
-  debtFixedExpenseOverlaps,
   debtObligationBasis,
   debtWarnings,
   selfDiscoveringDebts,
@@ -619,29 +618,6 @@ describe('debtObligationBasis', () => {
 
     expect(basis.otherCurrency).toHaveLength(1)
     expect(basis.total).toEqual(ils(0))
-  })
-})
-
-describe('debtFixedExpenseOverlaps', () => {
-  it('finds a debt and an expense watching one merchant, whatever the spelling', () => {
-    const loan = debt({ tracking: { kind: 'MERCHANT_PATTERN', pattern: '  bank leumi loan ' } })
-
-    expect(debtFixedExpenseOverlaps([loan], [fixedExpense()])).toEqual([
-      { debtId: DEBT_ID, expenseId: 'expense-1', ref: '  bank leumi loan ' },
-    ])
-  })
-
-  it('finds one watching a category', () => {
-    const loan = debt({ tracking: { kind: 'CATEGORY', categoryId: 'cat-loans' } })
-    const expense = fixedExpense({ matchKind: 'CATEGORY', matchRef: 'cat-loans' })
-
-    expect(debtFixedExpenseOverlaps([loan], [expense])).toHaveLength(1)
-  })
-
-  it('does not confuse a category id with a merchant pattern', () => {
-    const loan = debt({ tracking: { kind: 'CATEGORY', categoryId: 'Bank Leumi Loan' } })
-
-    expect(debtFixedExpenseOverlaps([loan], [fixedExpense()])).toEqual([])
   })
 })
 

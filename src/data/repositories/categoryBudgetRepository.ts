@@ -114,7 +114,7 @@ export function starterHeadings(db: Database, asOf: LocalDate, currency: Currenc
 }
 
 /** The months the starter reads what went out over: the last three the ledger holds transactions in. */
-export function starterMonths(db: Database, asOf: LocalDate, currency: CurrencyCode): readonly YearMonth[] {
+function starterMonths(db: Database, asOf: LocalDate, currency: CurrencyCode): readonly YearMonth[] {
   return monthlySummaries(db, asOf, { currency })
     .filter((one) => one.transactionCount > 0)
     .slice(-3)

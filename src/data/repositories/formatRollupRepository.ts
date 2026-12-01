@@ -26,7 +26,7 @@ import {
 import { query } from '../db/database.ts'
 import { documentWeekStart } from './unitRepository.ts'
 
-export interface RollupResult {
+interface RollupResult {
   readonly rollup: RollupDeclaration
   readonly groups: readonly RollupGroup[]
   /** A linked row's id to what it is called, for the groups' `by`. */

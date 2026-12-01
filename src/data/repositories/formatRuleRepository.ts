@@ -80,7 +80,7 @@ export function findersFor(
 }
 
 /** A write with its rules applied, and the links a date could not find. */
-export interface WriteWithRules extends RuledWrite {
+interface WriteWithRules extends RuledWrite {
   /** A link found by a date with no row, or two, to find (D-350). Refuses the row. */
   readonly refusals: readonly FoundRefusal[]
 }
@@ -107,7 +107,7 @@ export function withRules(
 }
 
 /** One row a rule set would change. */
-export interface RuleChange {
+interface RuleChange {
   readonly id: string
   readonly from: string | null
   readonly to: string

@@ -72,7 +72,7 @@ export const NPM_URL = 'https://www.npmjs.com/package/emerald-mcp'
  * release's file — the page never names a version and never goes stale.
  * `rail.test.ts` fails when the names below stop being the ones the build writes.
  */
-export const LATEST_DOWNLOAD = `${SOURCE_URL}/releases/latest/download/`
+const LATEST_DOWNLOAD = `${SOURCE_URL}/releases/latest/download/`
 
 /** The newest release's own page: every file, and the notes. */
 export const LATEST_RELEASE = `${SOURCE_URL}/releases/latest`
@@ -84,7 +84,7 @@ export const LATEST_RELEASE = `${SOURCE_URL}/releases/latest`
  * is whatever is newest. Set it to `true` once a release made by M42 U9's build is
  * out; the review entry for that release says so.
  */
-export const NAMED_INSTALLERS_RELEASED = true
+const NAMED_INSTALLERS_RELEASED = true
 
 /** Every release, newest first: where the caption under the installers points. */
 export const RELEASES_URL = `${SOURCE_URL}/releases`

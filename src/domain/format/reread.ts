@@ -217,7 +217,7 @@ export interface SourceRecord {
 }
 
 /** A row of the source, named for a person. */
-export interface SourceRow {
+interface SourceRow {
   readonly key: string
   readonly rowId: string
   /** The row's name, when its format has a name column and the row fills it. */

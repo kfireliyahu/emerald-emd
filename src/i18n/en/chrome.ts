@@ -22,6 +22,7 @@ export const chrome = {
     offline: 'This computer could not reach GitHub: check the connection, then try again.',
     githubOdd: 'GitHub did not answer as expected: try again in a while.',
     downloadElsewhere: 'It could not be downloaded here, so Download opens its page instead.',
+    installFailed: 'It could not be installed: {why}',
     totals: {
       one: '{count} answer on Home changes this month’s totals until it is given.',
       other: '{count} answers on Home change this month’s totals until they are given.',
@@ -134,6 +135,7 @@ export const chrome = {
     openWhat: 'An .emd file on this computer.',
     openTitle: 'Open… (Ctrl+O)',
     recent: 'Recent',
+    recentFailed: 'The recent documents could not be read: {why}',
   },
   noLedger: {
     title: 'This document keeps no ledger',
@@ -159,7 +161,6 @@ export const chrome = {
     collapse: 'Collapse sidebar',
     back: 'Back',
     forward: 'Forward',
-    commands: 'Commands',
     folder: {
       entries: '{label} entries',
       close: 'Close',
@@ -229,7 +230,6 @@ export const chrome = {
     noPlan: 'Nothing planned',
     more: '{n} more',
     fewer: 'Fewer',
-    share: '{n}% of the whole',
     panelWidth: 'Panel width',
     panelWidthValue: '{width} pixels wide',
     panelWidthTitle: 'Drag to widen or narrow · double-click for the usual width',

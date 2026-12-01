@@ -27,7 +27,7 @@ export interface ExportFileSystem {
   write(path: string, text: string): Promise<void>
 }
 
-export const nodeExportFileSystem: ExportFileSystem = {
+const nodeExportFileSystem: ExportFileSystem = {
   read: (path) => readFile(path, 'utf8').catch(() => undefined),
   write: async (path, text) => {
     await mkdir(nodePath.dirname(path), { recursive: true })

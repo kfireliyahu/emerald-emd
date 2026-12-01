@@ -24,7 +24,7 @@ import { inTransaction, query } from '../db/database.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 
-export interface NewDeductionType {
+interface NewDeductionType {
   readonly name: string
   readonly hebrewName?: string | undefined
   readonly kind: DeductionKind
@@ -69,7 +69,7 @@ export function findDeductionType(db: Database, id: string): DeductionType | und
   return decodeAll(query(db, `${SELECT} AND id = ?`, [id]))[0]
 }
 
-export class DuplicateDeductionTypeError extends Error {
+class DuplicateDeductionTypeError extends Error {
   constructor(readonly typeName: string) {
     super(`There is already a deduction type called ${typeName}. Use that one, or give this one another name.`)
     this.name = 'DuplicateDeductionTypeError'

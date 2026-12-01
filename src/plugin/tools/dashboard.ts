@@ -40,7 +40,7 @@ import { plural } from '../format.ts'
 import { today } from '../today.ts'
 
 /** Whose dashboard, as a sentence says it. */
-export function dashboardTitle(dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
+function dashboardTitle(dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
   if (dashboard === undefined) return 'The document’s dashboard'
   return `${declarations.find((each) => each.name === dashboard)?.title ?? dashboard}’s dashboard`
 }
@@ -133,7 +133,7 @@ export interface DashboardChange {
 }
 
 /** The keys a dashboard's setting takes. */
-export const DASHBOARD_KEYS = ['format', 'view', 'add', 'size', 'order', 'remove'] as const
+const DASHBOARD_KEYS = ['format', 'view', 'add', 'size', 'order', 'remove'] as const
 
 /** The keys one block in `size` takes. */
 const SIZE_KEYS = ['name', 'width', 'height']

@@ -20,8 +20,8 @@ export interface ColumnWidth {
 }
 
 /** The bounds `049_column_view` checks, so a drag can never be refused by SQLite. */
-export const NARROWEST = 48
-export const WIDEST = 1200
+const NARROWEST = 48
+const WIDEST = 1200
 
 /** A dragged width as one the table will take: whole pixels, inside the bounds. */
 export function boundedWidth(width: number): number {
@@ -46,7 +46,7 @@ export interface GraphPlace {
 }
 
 /** The bounds `050_graph_place` checks: far enough to arrange anything, finite. */
-export const FARTHEST = 100_000
+const FARTHEST = 100_000
 
 /** A dragged coordinate as one the table will take: a whole pixel, inside the bounds. */
 export function boundedCoordinate(value: number): number {
@@ -72,7 +72,7 @@ export function boundedCoordinate(value: number): number {
  * word added here and a reading of what its settings mean, not a table of its
  * own.
  */
-export const VIEW_KINDS = ['entry', 'board', 'roadmap', 'page', 'ready', 'start', 'agenda', 'list'] as const
+const VIEW_KINDS = ['entry', 'board', 'roadmap', 'page', 'ready', 'start', 'agenda', 'list'] as const
 
 export type ViewKind = (typeof VIEW_KINDS)[number]
 
@@ -168,7 +168,7 @@ export const SHOW_AS_LABEL: Readonly<Record<ShowAs, string>> = {
  * What a way means, said beside it in the list — the mockup's examples, and
  * only where the label alone does not say it.
  */
-export const SHOW_AS_HINT: Readonly<Partial<Record<ShowAs, string>>> = {
+const SHOW_AS_HINT: Readonly<Partial<Record<ShowAs, string>>> = {
   line: 'one line',
   markdown: 'read as a note',
   mono: 'a code or a reference',
@@ -209,10 +209,10 @@ export function showAsHintKey(way: ShowAs): `formats.showAs.hint.${HintedWay}` |
  * name a `search`. Read as no choice — the type's default — and dropped on the
  * next write, so a document arranged before still opens.
  */
-export const RETIRED_WAYS: ReadonlySet<string> = new Set(['field', 'search'])
+const RETIRED_WAYS: ReadonlySet<string> = new Set(['field', 'search'])
 
 /** The part of a column a way needs to know: its type and its bounds. */
-export interface InputColumn {
+interface InputColumn {
   readonly type: string
   readonly minimum?: number | undefined
   readonly maximum?: number | undefined
@@ -416,7 +416,7 @@ export function isBoardPart(word: string): word is BoardPart {
 }
 
 /** The part of a column a board needs: its name, its type and an enum's members. */
-export interface BoardColumn {
+interface BoardColumn {
   readonly name: string
   readonly type: string
   readonly values?: readonly string[] | undefined
@@ -455,7 +455,7 @@ export function boardOf<C extends BoardColumn>(
 }
 
 /** One lane: a member, or `undefined` for the rows that have none, and the rows in it. */
-export interface Lane<R> {
+interface Lane<R> {
   readonly member: string | undefined
   readonly rows: readonly R[]
 }
@@ -513,13 +513,13 @@ export interface EntrySetting {
 }
 
 /** The word that puts a column in the entry's header line. */
-export const HEADER_WORD = 'header'
+const HEADER_WORD = 'header'
 
 /** The word that keeps a column off the entry view (M53 U2). */
-export const HIDDEN_WORD = 'hidden'
+const HIDDEN_WORD = 'hidden'
 
 /** The word that has a new entry ask for a column (M53 U2; read by U3). */
-export const ASKED_WORD = 'new'
+const ASKED_WORD = 'new'
 
 /**
  * A setting back into its parts, or nothing when it is not one the entry view
@@ -578,7 +578,7 @@ export function writeEntrySetting(entry: EntrySetting): string | undefined {
  * stop being the title. Single `*` and `_` are left out for the same reason
  * — a product and a snake_case name.
  */
-export const LONG_TEXT = 120
+const LONG_TEXT = 120
 
 const INLINE_MARKDOWN = /\*\*[^*\s][^*]*\*\*|__[^_\s][^_]*__|\[[^\]\n]+\]\([^)\s]+\)|^(?:#{1,6}|[-*+]|>|\d+\.)\s/
 
@@ -629,7 +629,7 @@ const FIGURE_TYPES: ReadonlySet<string> = new Set(['integer', 'real', 'decimal',
  *
  * Every column is in exactly one part, in the view's order.
  */
-export interface EntryLayout<C> {
+interface EntryLayout<C> {
   readonly title: C | undefined
   readonly header: readonly C[]
   readonly figures: readonly C[]
@@ -754,22 +754,9 @@ export function entryDefaults(
  * then the address's exact values (`heldExactly`), then a required enum's
  * first member. Each is already a draft's strings, a date worked out.
  */
-export interface EntryGiven {
+interface EntryGiven {
   readonly input?: Readonly<Record<string, string>>
   readonly address?: Readonly<Record<string, string>>
-}
-
-/**
- * **Why a new entry cannot be added yet, in one line** — M53 U3, D-518: the
- * first required column that holds nothing, said in the negative as the
- * mockup says it — "A task needs a title." — and nothing when every one holds.
- */
-export function entryNeeds(
-  one: string,
-  columns: readonly { readonly name: string; readonly unit?: string | undefined; readonly required: boolean }[],
-  holds: (name: string) => boolean,
-): string | undefined {
-  return entryNeedsEach(one, columns, holds)[0]?.reason
 }
 
 /**
@@ -790,7 +777,7 @@ export function entryNeedsEach(
 }
 
 /** What the entry draws of a layout, and what its foot offers — `entryShown`. */
-export interface EntryShown<C> {
+interface EntryShown<C> {
   /** The line under the title — with the figures, when two or fewer sit in it. */
   readonly header: readonly C[]
   readonly figures: readonly C[]
@@ -910,9 +897,9 @@ export function movedTo(names: readonly string[], from: number, to: number): rea
  * - `line` — a column shown on a row's line after its name, on the roadmap's
  *   own rows and on the rows folded under them.
  */
-export type RoadmapPart = 'order' | 'line' | 'under'
+type RoadmapPart = 'order' | 'line' | 'under'
 
-export function isRoadmapPart(word: string): word is RoadmapPart {
+function isRoadmapPart(word: string): word is RoadmapPart {
   return word === 'order' || word === 'line' || word === 'under'
 }
 
@@ -922,25 +909,25 @@ export function isRoadmapPart(word: string): word is RoadmapPart {
  * `markdown` and a line its `header`. The words are still read, so a document
  * that holds them opens; nothing draws them.
  */
-export type PagePart = 'body' | 'line'
+type PagePart = 'body' | 'line'
 
-export function isPagePart(word: string): word is PagePart {
+function isPagePart(word: string): word is PagePart {
   return word === 'body' || word === 'line'
 }
 
 /** The part of a column a link view needs: a board's, and where a link points. */
-export interface LinkViewColumn extends BoardColumn {
+interface LinkViewColumn extends BoardColumn {
   readonly target?: string | undefined
 }
 
 /** The part of a format a link view needs: its name and its columns. */
-export interface ViewFormat<C extends LinkViewColumn> {
+interface ViewFormat<C extends LinkViewColumn> {
   readonly name: string
   readonly columns: readonly C[]
 }
 
 /** Settings of one view kind, by format name: column name to its word. */
-export type SettingsOf = (format: string) => ReadonlyMap<string, string>
+type SettingsOf = (format: string) => ReadonlyMap<string, string>
 
 const NUMBERS: ReadonlySet<string> = new Set(['integer', 'real', 'decimal'])
 
@@ -954,7 +941,7 @@ function isLink(type: string): boolean {
 }
 
 /** One link column of one format. */
-export interface LinkPath<F, C> {
+interface LinkPath<F, C> {
   readonly format: F
   readonly column: C
 }
@@ -1127,7 +1114,7 @@ export function foldUnder<R>(
  * refused at the write, so one found here is a document somebody edited by hand,
  * and a row it holds up is shown as held rather than quietly ready.
  */
-export interface ReadyState {
+interface ReadyState {
   readonly ready: readonly string[]
   readonly done: readonly string[]
 }
@@ -1145,7 +1132,7 @@ export function readReadyState(setting: string): ReadyState | undefined {
 }
 
 /** The most days a `stalls` waits — a year; a claim older than that is stalled by any measure. */
-export const STALLS_MAX = 365
+const STALLS_MAX = 365
 
 /** `stalls 1` into its days — or nothing, when it is not one. */
 export function readStalls(setting: string): number | undefined {
@@ -1232,7 +1219,7 @@ export function stalledRows<R>(
 }
 
 /** A row the ready rows fold under that nothing of theirs holds open, and those rows. */
-export interface Closing<P, R> {
+interface Closing<P, R> {
   readonly parent: P
   readonly rows: readonly R[]
 }
@@ -1267,7 +1254,7 @@ export function closingRows<P, R>(
 }
 
 /** A row that would be ready but for the rows it waits on that are still open. */
-export interface Held<R> {
+interface Held<R> {
   readonly row: R
   /** The rows holding it up, by id, in the order its link names them. */
   readonly by: readonly string[]
@@ -1328,12 +1315,12 @@ export function readyRows<R>(
  * one format, and nothing to join — the plugin's rule (D-095) is that there is
  * no general query, and this is not one by construction.
  */
-export type StartSetting =
+type StartSetting =
   | { readonly kind: 'is'; readonly member: string }
   | { readonly kind: 'latest'; readonly count: number }
 
 /** The most rows a `latest` asks for — a start-here answer is read whole, every session. */
-export const LATEST_MAX = 50
+const LATEST_MAX = 50
 
 export function readStartSetting(setting: string): StartSetting | undefined {
   const [word, value, ...rest] = setting.trim().split(/\s+/)
@@ -1540,7 +1527,7 @@ export function weekdayOf(date: string): number | undefined {
 }
 
 /** The keys `relativeDaySaid` says a date against today with. */
-export type WhenKey = `views.when.${
+type WhenKey = `views.when.${
   | 'today'
   | 'tomorrow'
   | 'yesterday'
@@ -1586,32 +1573,6 @@ export function relativeMonth(month: string, today: string): string | undefined 
   const said = span < 24 ? `${String(span)} months` : `${String(Math.round(span / 12))} years`
   return months > 0 ? `in ${said}` : `${said} ago`
 }
-
-/**
- * **The agenda** — M49 U3, D-473.
- *
- * Every format the document holds that has a date, its rows on one list of
- * days from today, and — where a format says what finished is — the rows it
- * still owes above today, overdue. It is the step beyond a calendar per format
- * (M32 U7's candidate): a study planner's assignments, exams and study
- * blocks are three formats and one week, and a person reads them as one.
- *
- * A view like the others — kept per column in `format_view_column`, read on
- * every revision, holding nothing of its own — and three words:
- *
- * - `date` — on a date column: the day a row is on the agenda by. A format
- *   naming none is on it by its first date column, so the agenda needs nothing
- *   declared to exist; **a format with no date column is not on it**.
- * - `done <members>` — on the state's enum (`done handed_in dropped`), or
- *   `done true` on a boolean: what finished is. **Only then is anything before
- *   today drawn**: a date in the past is when a thing happened unless the format
- *   says it was owed, and a row owed and not finished is overdue.
- * - `line` — a column shown on a row's line, as everywhere.
- *
- * Today is an argument, as everywhere in `domain/` (D-472): a question may read
- * the clock, and the agenda is a question.
- */
-export type AgendaPart = 'date' | 'line'
 
 /**
  * `done handed_in dropped` into its members — or nothing, when it is not one.
@@ -1699,7 +1660,6 @@ export function meetWindows(
   if (from !== undefined && through !== undefined && from > through) return undefined
   return { from, through }
 }
-
 
 /**
  * **The list** — M53 U4, D-519, from U1's approved mockup
@@ -1890,7 +1850,7 @@ export function tickWords(
 }
 
 /** The keys `tickSaid` says a tick with. */
-export type TickKey = `formats.tick.${'header' | 'headerYes' | 'headerNo' | 'mark' | 'markYes' | 'markNo' | 'undo' | 'undoYes' | 'undoNo'}`
+type TickKey = `formats.tick.${'header' | 'headerYes' | 'headerNo' | 'mark' | 'markYes' | 'markNo' | 'undo' | 'undoYes' | 'undoNo'}`
 
 /**
  * `tickWords` as a screen says it (M64 F20): the same three sentences, by key —
@@ -1919,7 +1879,7 @@ export function tickSaid(
 }
 
 /** Where a date falls against today, as the list groups by a date. */
-export type DueBucket = 'late' | 'today' | 'tomorrow' | 'week' | 'later' | 'none'
+type DueBucket = 'late' | 'today' | 'tomorrow' | 'week' | 'later' | 'none'
 
 /** The bucket a date is in — `none` for no date, or text that is not one. */
 export function dueBucket(date: string | undefined, today: string): DueBucket {
@@ -1931,7 +1891,7 @@ export function dueBucket(date: string | undefined, today: string): DueBucket {
 }
 
 /** The day so many days after this one, as ISO — or nothing when it is not a date. */
-export function dayAfter(date: string, days: number): string | undefined {
+function dayAfter(date: string, days: number): string | undefined {
   const count = dayCount(date)
   return count === undefined ? undefined : new Date((count + days) * 86_400_000).toISOString().slice(0, 10)
 }
@@ -2141,9 +2101,6 @@ export const SAVED_KINDS = ['table', 'board', 'list', 'roadmap', 'ready', 'input
 
 export type SavedKind = (typeof SAVED_KINDS)[number]
 
-/** The kinds that show rows — every saved view's but an input view's (M55 U2, D-536). */
-export type ShownKind = Exclude<SavedKind, 'input'>
-
 export interface SavedView {
   readonly format: string
   readonly name: string
@@ -2160,7 +2117,7 @@ export interface SavedView {
 }
 
 /** The longest name a saved view takes — `063_saved_view`'s CHECK. */
-export const SAVED_NAME_LONGEST = 60
+const SAVED_NAME_LONGEST = 60
 
 /** The longest address a saved view keeps — `063_saved_view`'s CHECK. */
 export const SAVED_ADDRESS_LONGEST = 2000
@@ -2216,7 +2173,7 @@ export function savedAddress(address: string): string {
  */
 export const BLOCK_KINDS = ['saved', 'rollup', 'total'] as const
 
-export type BlockKind = (typeof BLOCK_KINDS)[number]
+type BlockKind = (typeof BLOCK_KINDS)[number]
 
 export interface DashboardBlock {
   /** The format whose dashboard it is on, or absent for the document's. */
@@ -2285,13 +2242,13 @@ export function blockSizeText(block: Pick<DashboardBlock, 'kind' | 'width' | 'he
 }
 
 /** The word `show_format` and `arrange_views` take for a dashboard, and a format's route ends in. */
-export const DASHBOARD_VIEW = 'dashboard'
+const DASHBOARD_VIEW = 'dashboard'
 
 /** Its heading's first word in a text document's views part for the document's own: no format is capitalised. */
 export const DOCUMENT_DASHBOARD = 'Document'
 
 /** The longest name a block takes — `064_dashboard_block`'s CHECK, as a saved view's. */
-export const BLOCK_NAME_LONGEST = 60
+const BLOCK_NAME_LONGEST = 60
 
 export function isBlockKind(word: string): word is BlockKind {
   return (BLOCK_KINDS as readonly string[]).includes(word)

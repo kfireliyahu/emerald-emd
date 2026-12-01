@@ -56,7 +56,7 @@ import { spentOn } from './monthBasis.ts'
  * one row in one `OR` test, not two sums. A row excluded from statistics (a
  * card bill the ledger already leaves out) is never moved.
  */
-export const MOVED_KINDS: readonly CategoryKind[] = ['TRANSFER', 'SAVING']
+const MOVED_KINDS: readonly CategoryKind[] = ['TRANSFER', 'SAVING']
 
 export const isMovedKind = (kind: CategoryKind): boolean => MOVED_KINDS.includes(kind)
 
@@ -74,7 +74,7 @@ function movesMoney(declaration: FormatDeclaration, column: ColumnDeclaration): 
  * declared format can name one — which is every document that has not declared
  * one, so the queries that read this stay exactly what they were.
  */
-export function movedTransactionsSql(db: Database): string | undefined {
+function movedTransactionsSql(db: Database): string | undefined {
   const selects: string[] = []
   for (const declaration of listFormats(db)) {
     for (const column of declaration.columns) {

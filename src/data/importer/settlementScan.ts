@@ -45,9 +45,9 @@ import { settlementAliasMap } from '../repositories/settlementAliasRepository.ts
  * different day — the same reason `detectFixedExpenses` takes its `endingAt`
  * from the caller instead of reading `Date.now()`.
  */
-export const RESCAN_MONTHS = 13
+const RESCAN_MONTHS = 13
 
-export interface ScanResult extends SyncResult {
+interface ScanResult extends SyncResult {
   readonly bankRowsScanned: number
   readonly settlements: number
   /** Card charges whose card this document does not have. docs/f06's loud case. */

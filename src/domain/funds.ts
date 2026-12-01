@@ -198,7 +198,7 @@ export function contributionsBetween(
 }
 
 /** How far back the contribution rate looks. A year, so a 13th salary is in it. */
-export const CONTRIBUTION_RATE_WINDOW_MONTHS = 12
+const CONTRIBUTION_RATE_WINDOW_MONTHS = 12
 
 /**
  * What a year of contributions to a fund currently comes to, and what that is
@@ -333,7 +333,7 @@ export function fundDepositTotal(deposit: FundDeposit, currency?: CurrencyCode):
  * single "mismatch" would say the same word about both.
  */
 /** The three kinds of money in a deposit, which the tax and withdrawal rules tell apart. */
-export type DepositPart = 'employee' | 'employer' | 'severance'
+type DepositPart = 'employee' | 'employer' | 'severance'
 
 export interface MonthlyDeposit {
   readonly period: YearMonth
@@ -586,7 +586,7 @@ function monthStatus(
  * and some do not, and the whole value of this check is that it stays quiet
  * until something is genuinely wrong (docs/f13).
  */
-export const DEFAULT_DEPOSIT_LAG_MONTHS = 1
+const DEFAULT_DEPOSIT_LAG_MONTHS = 1
 
 /**
  * How far the fund's figure may sit from the payslips' before it is a gap: 2% of
@@ -597,8 +597,8 @@ export const DEFAULT_DEPOSIT_LAG_MONTHS = 1
  * floor keeps a ₪25 discrepancy from being a headline. Both are overridable, and
  * both are stated in the result so the screen can explain why it said nothing.
  */
-export const DEFAULT_DEPOSIT_TOLERANCE_BASIS_POINTS = 200
-export const DEFAULT_DEPOSIT_TOLERANCE_FLOOR_MINOR = 2_500
+const DEFAULT_DEPOSIT_TOLERANCE_BASIS_POINTS = 200
+const DEFAULT_DEPOSIT_TOLERANCE_FLOOR_MINOR = 2_500
 
 export interface DepositTolerance {
   readonly basisPoints: number
@@ -613,7 +613,7 @@ export interface DepositTolerance {
  * first shifted back by the lag, and a user looking at a gap has to be able to
  * see exactly which slips were counted before they believe the number.
  */
-export interface ReconciliationWindow {
+interface ReconciliationWindow {
   readonly openingSnapshotId: string
   readonly closingSnapshotId: string
   readonly from: LocalDate
@@ -664,7 +664,7 @@ export type DepositReconciliation =
       readonly tolerance: Money
     }
 
-export interface DepositReconciliationInput {
+interface DepositReconciliationInput {
   readonly status: FundStatus
   /** Every snapshot of one fund, in any order. */
   readonly snapshots: readonly FundBalanceSnapshot[]
@@ -883,7 +883,7 @@ export function depositPeriods(input: DepositReconciliationInput): readonly Depo
  *   deposits, so zero is the right number and a return can be computed.
  * - `UNKNOWN` produces **no figure at all**. Not a zero, not a balance delta.
  */
-export type ContributionBasis =
+type ContributionBasis =
   | { readonly kind: 'FUND_REPORTED'; readonly amount: Money }
   | { readonly kind: 'PAYSLIP_DERIVED'; readonly amount: Money }
   | { readonly kind: 'NONE_EXPECTED' }
@@ -892,7 +892,7 @@ export type ContributionBasis =
 export type ContributionBasisKind = ContributionBasis['kind']
 
 /** The basis for one window, choosing the fund's own figure over the payslips'. */
-export function contributionBasisFor(
+function contributionBasisFor(
   reported: Money | undefined,
   fromPayslips: ContributionTotal | undefined,
   status: FundStatus,
@@ -977,7 +977,7 @@ export function periodReturn(
   }
 }
 
-export interface CumulativeReturn {
+interface CumulativeReturn {
   readonly gain: Money
   readonly contributions: Money
   readonly basisPoints: number | undefined
@@ -1001,7 +1001,7 @@ export type FundReturns =
       readonly unknownPeriods: number
     }
 
-export interface FundReturnsInput {
+interface FundReturnsInput {
   readonly status: FundStatus
   readonly snapshots: readonly FundBalanceSnapshot[]
   readonly contributions: readonly ExpectedContribution[]
@@ -1163,7 +1163,7 @@ export function effectiveFee(
  * the real case: an agreement that lapsed and reverted to a default, which moves
  * the fee by tenths of a percent, not hundredths.
  */
-export const FEE_DISCREPANCY_BASIS_POINTS = 10
+const FEE_DISCREPANCY_BASIS_POINTS = 10
 
 /** Whether a measured fee is far enough from the stated one to be worth saying. */
 export function feeDiffersMaterially(fee: EffectiveFee): boolean {
@@ -1174,7 +1174,7 @@ export function feeDiffersMaterially(fee: EffectiveFee): boolean {
   )
 }
 
-export type FeeStanding = 'NOT_STATED' | 'ABOVE_CAP' | 'ABOVE_TYPICAL' | 'AT_OR_BELOW_TYPICAL'
+type FeeStanding = 'NOT_STATED' | 'ABOVE_CAP' | 'ABOVE_TYPICAL' | 'AT_OR_BELOW_TYPICAL'
 
 export interface FeeComparison {
   readonly basisPoints: number | undefined
@@ -1183,7 +1183,7 @@ export interface FeeComparison {
   readonly standing: FeeStanding
 }
 
-export interface FeeBenchmark {
+interface FeeBenchmark {
   readonly onAccumulation: FeeComparison | undefined
   readonly onDeposit: FeeComparison | undefined
   /** The reference row used, so the screen can print its date and source. */
@@ -1282,7 +1282,7 @@ function asProjectionFees(fees: FundFees): {
   }
 }
 
-export interface FeeDragScenario {
+interface FeeDragScenario {
   readonly grossReturnBasisPoints: number
   readonly atCurrentFees: Money
   readonly atTargetFees: Money
@@ -1315,7 +1315,7 @@ export interface FeeDragScenario {
  * and to visibly change the answer, and a result that carried only numbers would
  * make that the screen's problem to remember.
  */
-export interface FeeDragIllustration {
+interface FeeDragIllustration {
   readonly years: number
   readonly openingBalance: Money
   readonly annualContribution: Money
@@ -1324,7 +1324,7 @@ export interface FeeDragIllustration {
   readonly scenarios: readonly FeeDragScenario[]
 }
 
-export interface FeeDragInput {
+interface FeeDragInput {
   readonly openingBalance: Money
   readonly annualContribution: Money
   readonly years: number
@@ -1376,14 +1376,14 @@ export function feeDragIllustration(input: FeeDragInput): FeeDragIllustration {
   }
 }
 
-export type FeeAgreementStatus =
+type FeeAgreementStatus =
   | { readonly kind: 'NONE' }
   | { readonly kind: 'ACTIVE'; readonly until: LocalDate }
   | { readonly kind: 'EXPIRING_SOON'; readonly until: LocalDate }
   | { readonly kind: 'LAPSED'; readonly since: LocalDate }
 
 /** How many months of warning a fee agreement's expiry gets. */
-export const FEE_EXPIRY_WARNING_MONTHS = 3
+const FEE_EXPIRY_WARNING_MONTHS = 3
 
 /**
  * Whether the negotiated fee is still negotiated.
@@ -1414,7 +1414,7 @@ export function feeAgreementStatus(fund: FundAccount, asOf: LocalDate): FeeAgree
  * remainder that the stated components do not account for is named
  * `unattributed` rather than being folded into one of them.
  */
-export interface ComponentSplit {
+interface ComponentSplit {
   readonly total: Money
   readonly employee: Money
   readonly employer: Money
@@ -1453,7 +1453,7 @@ export interface FundWithLatest {
   readonly latest: FundBalanceSnapshot | undefined
 }
 
-export interface LongTermSavings {
+interface LongTermSavings {
   readonly total: Money
   readonly employee: Money
   readonly employer: Money
@@ -1522,10 +1522,10 @@ export function longTermSavings(
  * quarterly statements has had two since. Twelve because at that point the
  * figure predates a whole year of contributions and fees.
  */
-export const SNAPSHOT_STALE_MONTHS = 6
-export const SNAPSHOT_VERY_STALE_MONTHS = 12
+const SNAPSHOT_STALE_MONTHS = 6
+const SNAPSHOT_VERY_STALE_MONTHS = 12
 
-export type SnapshotFreshness = 'NONE' | 'FRESH' | 'STALE' | 'VERY_STALE'
+type SnapshotFreshness = 'NONE' | 'FRESH' | 'STALE' | 'VERY_STALE'
 
 /**
  * How much to trust the balance on screen, judged in whole months.
@@ -1549,11 +1549,11 @@ export function snapshotFreshness(
 }
 
 /** Years from the first deposit before a study fund may be withdrawn. */
-export const STUDY_FUND_LIQUIDITY_YEARS = 6
+const STUDY_FUND_LIQUIDITY_YEARS = 6
 /** The shorter wait, which applies at retirement age and for study purposes. */
-export const STUDY_FUND_EARLY_LIQUIDITY_YEARS = 3
+const STUDY_FUND_EARLY_LIQUIDITY_YEARS = 3
 
-export interface StudyFundLiquidity {
+interface StudyFundLiquidity {
   readonly firstDepositDate: LocalDate
   readonly liquidAt: LocalDate
   readonly earlyLiquidAt: LocalDate

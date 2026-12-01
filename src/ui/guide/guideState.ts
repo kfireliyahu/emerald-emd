@@ -12,7 +12,7 @@ import { createStore } from '@/state/store.ts'
  * writing it on every press would mark the file dirty for walking through it.
  */
 
-export type GuideOpen =
+type GuideOpen =
   /** Open on a step, by its index in the pack's list. */
   | { readonly kind: 'step'; readonly index: number }
   /** Asked to open, at the place it stopped — the dialog resolves where that is. */

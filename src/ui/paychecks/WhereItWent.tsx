@@ -85,7 +85,7 @@ function fixedForSplit(db: Database, planId: string, period: YearMonth, currency
   return { netOff: parts.netOff, inSplit: parts.inSplit }
 }
 
-export function monthTrace(db: Database, period: YearMonth): MonthTrace {
+function monthTrace(db: Database, period: YearMonth): MonthTrace {
   const entries = listPaychecksWithLines(db)
   const currency = documentCurrency(db)
   const key = toYearMonthString(period)

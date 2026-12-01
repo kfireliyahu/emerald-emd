@@ -23,7 +23,7 @@ import type { SheetCell, SheetTable } from './sheetTable.ts'
  * A sheet with one section comes back as it went in — the single-card file is
  * read exactly as it always was.
  */
-export interface StatementSection {
+interface StatementSection {
   readonly table: SheetTable
   /** The mapping re-pointed at this section's own header. */
   readonly mapping: DraftMapping

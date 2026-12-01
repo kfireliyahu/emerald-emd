@@ -16,13 +16,14 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
 import type { RowFilter } from '@/data/repositories/formatFilterRepository.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
+import { listRows } from '@/data/repositories/formatRowRepository.ts'
 import { labelColumn } from '@/domain/format/declaration.ts'
 import { declareFormatTool, formatRowsTool, recordFormatRowsTool } from '@/plugin/tools/formats.ts'
 import { NO_CLIENT } from '@/plugin/tools/tool.ts'
 import { tempDir } from '@/testing/tempDir'
 
 import { addressFilter, addressView } from './addressFilter.ts'
-import { entryList, heldIds, listColumns, listQuery } from './entryList.ts'
+import { heldIds, listColumns, listQuery } from './entryList.ts'
 
 const DAY = '2026-10-14'
 const STATES = ['to_read', 'reading', 'read', 'dropped'] as const
@@ -119,13 +120,13 @@ describe('the list beside an entry (M37 U2b)', () => {
       '?finished!=&state!=read,to_read',
     ]) {
       const filter = addressFilter(address)
-      const listed = entryList(db, book, declarations, listQuery(db, book, declarations, filter, order, DAY), SHAPE)
+      const listed = listRows(db, book, listQuery(db, book, declarations, filter, order, DAY))
       const told = await toolIds(path, filter)
       expect(listed.map((row) => row.id), address).toEqual(told)
       expect(listed.length, address).toBeGreaterThan(0)
     }
     // Hundreds, not a page of them: the list is uncapped where the Table stops at 200.
-    expect(entryList(db, book, declarations, listQuery(db, book, declarations, {}, order, DAY), SHAPE)).toHaveLength(350)
+    expect(listRows(db, book, listQuery(db, book, declarations, {}, order, DAY))).toHaveLength(350)
     db.close()
   })
 
@@ -149,17 +150,17 @@ describe('the list beside an entry (M37 U2b)', () => {
     ] as const) {
       const { filter, order } = addressView(address)
       expect(order, address).toEqual({ column: told.order, descending: told.descending })
-      const listed = entryList(db, book, declarations, listQuery(db, book, declarations, filter, order, DAY), SHAPE)
+      const listed = listRows(db, book, listQuery(db, book, declarations, filter, order, DAY))
       expect(listed.map((row) => row.id), address).toEqual(await toolIds(path, filter, told))
     }
     // Most pages first: not the name's order the screen falls back to.
-    const [most] = entryList(db, book, declarations, listQuery(db, book, declarations, {}, { column: 'pages', descending: true }, DAY), SHAPE)
-    const [named] = entryList(db, book, declarations, listQuery(db, book, declarations, {}, { column: 'title', descending: false }, DAY), SHAPE)
+    const [most] = listRows(db, book, listQuery(db, book, declarations, {}, { column: 'pages', descending: true }, DAY))
+    const [named] = listRows(db, book, listQuery(db, book, declarations, {}, { column: 'title', descending: false }, DAY))
     expect(most?.id).not.toBe(named?.id)
     db.close()
   })
 
-  it('says a row as the entry heads it: its title over the first two columns of its header line', async () => {
+  it('heads a row with its title over the first two columns of its header line', async () => {
     const path = await library()
     const db = await openDatabase(readFileSync(path))
     const declarations = listFormats(db)
@@ -168,12 +169,6 @@ describe('the list beside an entry (M37 U2b)', () => {
     const { title, line } = listColumns(book, SHAPE)
     expect(title?.name).toBe('title')
     expect(line.map((column) => column.name)).toEqual(['state', 'author'])
-
-    const [first] = entryList(db, book, declarations, listQuery(db, book, declarations, {}, { column: 'title', descending: false }, DAY), SHAPE)
-    expect(first?.title).toBe('Book 000')
-    // An enum is its member, drawn as a dot; a link is the name of the row it names.
-    expect(first?.line[0]).toEqual({ column: 'state', text: 'to read', member: 'to_read' })
-    expect(first?.line[1]?.text).toMatch(/^Author \d\d$/)
     db.close()
   })
 })

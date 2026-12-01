@@ -57,7 +57,7 @@ export function summableColumns(declaration: FormatDeclaration): readonly Column
 }
 
 /** A headline total's figure, as the block draws it. */
-export interface Headline {
+interface Headline {
   /** The figure: `12`, `₪1,240.00`, `₪1,240.00 + $30.00` in two currencies. */
   readonly figure: string
   /** What a plain figure is in — a column's declared unit — drawn small beside it. */
@@ -69,7 +69,7 @@ export interface Headline {
 }
 
 /** A headline total's filter, read back from its address. */
-export function totalFilter(block: Pick<DashboardBlock, 'address'>): RowFilter {
+function totalFilter(block: Pick<DashboardBlock, 'address'>): RowFilter {
   return addressView(block.address).filter
 }
 
@@ -146,7 +146,7 @@ export function filterWords(filter: RowFilter, t: Translate = english): string {
 }
 
 /** One column held, as `heldText` says it, in the language now. */
-export function heldWords(column: string, value: unknown, t: Translate = english): string {
+function heldWords(column: string, value: unknown, t: Translate = english): string {
   if (t === english) return heldText(column, value)
   const clock = typeof value === 'string' ? parseClockWords(value) : undefined
   if (clock !== undefined) return t('dashboards.filter.is', { column, values: String(value).trim().replace(/\s+/g, ' ').toLowerCase() })
@@ -287,7 +287,7 @@ export function rollupSentence(
 }
 
 /** What *Add a block* offers of one format: its saved views and its rollups. */
-export interface Offered {
+interface Offered {
   readonly format: FormatDeclaration
   readonly saved: readonly SavedView[]
   readonly rollups: readonly string[]
@@ -357,7 +357,7 @@ export interface GridMeasure {
 }
 
 /** A height in pixels, snapped to the grid's rows. */
-export function rowsOf(pixels: number): number {
+function rowsOf(pixels: number): number {
   return Math.min(BLOCK_HEIGHT_MAX, Math.max(BLOCK_SIZE_MIN.height, Math.round((pixels + BLOCK_GAP) / (BLOCK_ROW + BLOCK_GAP))))
 }
 

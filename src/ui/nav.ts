@@ -776,15 +776,6 @@ export function tabsFor(pathname: string): readonly NavTab[] | undefined {
   return undefined
 }
 
-/**
- * True when a strip is a section's own views rather than a child's (M28 U4).
- * Since M64 U4 (D-615) the strip draws both and the rail neither, so nothing
- * on screen asks this any more; the tests still say which strip is which.
- */
-export function isSectionTabs(tabs: readonly NavTab[]): boolean {
-  return NAVIGATION.some((section) => section.tabs === tabs)
-}
-
 function matchesTabs(tabs: readonly NavTab[] | undefined, pathname: string): boolean {
   if (tabs === undefined) return false
   return tabs.some((tab) => tabHits(tab, pathname))

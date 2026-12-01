@@ -16,7 +16,7 @@ import { currencySymbol, formatMoney, minorUnitDigits, type Money } from '@/core
  */
 
 /** A figure's parts, so a large one can set its symbol and decimals smaller. */
-export interface MoneyParts {
+interface MoneyParts {
   /** `−` (U+2212, a minus and not a hyphen) or nothing. */
   readonly sign: '' | '−'
   readonly symbol: string
@@ -72,7 +72,7 @@ export function drawn(value: Money): number {
 }
 
 /** One display of the kit: its component, the shape it is for, and when not to use it. */
-export interface Display {
+interface Display {
   readonly name: string
   readonly shape: string
   readonly use: string

@@ -19,7 +19,7 @@ import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
  */
 
 /** How long an anchor may take to appear before the tour says it lost its place. */
-export const LOST_AFTER = 10_000
+const LOST_AFTER = 10_000
 
 export class TourCancelled extends Error {
   constructor() {
@@ -28,7 +28,7 @@ export class TourCancelled extends Error {
 }
 
 /** What a step looks for: where the ring points, or the box it outlines. */
-export type AnchorRole = 'anchor' | 'highlight'
+type AnchorRole = 'anchor' | 'highlight'
 
 export class TourLost extends Error {
   constructor(
@@ -153,7 +153,7 @@ export function waitForAnchor(
  * taken as come (M33 U3: in a pane that said visible and painted nothing, the
  * tour sat on one step for good).
  */
-export function nextFrame(win: Window): Promise<void> {
+function nextFrame(win: Window): Promise<void> {
   return new Promise((resolve) => {
     const hidden = win.document.visibilityState === 'hidden'
     const timer = win.setTimeout(resolve, hidden ? 16 : FRAME_AT_MOST)
@@ -166,10 +166,10 @@ export function nextFrame(win: Window): Promise<void> {
 }
 
 /** The longest a visible page's frame is waited for, in ms. */
-export const FRAME_AT_MOST = 100
+const FRAME_AT_MOST = 100
 
 /** The longest the screen an address names is waited for, in ms: past it the step goes on and its anchor says what is wrong. */
-export const ROUTE_AT_MOST = 3000
+const ROUTE_AT_MOST = 3000
 
 /** A path as the router keeps it and as the address bar spells it, compared alike. */
 function samePath(path: string): string {

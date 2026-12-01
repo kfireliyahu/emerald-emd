@@ -1049,7 +1049,6 @@ function Pick({
     setPlace({ top: box.bottom + 4, left: box.left })
     setActive(Math.max(0, options.findIndex((each) => each.value === value)))
     // Placed once, when it opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   useEffect(() => {

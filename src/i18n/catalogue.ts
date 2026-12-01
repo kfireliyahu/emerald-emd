@@ -90,8 +90,8 @@ export const ENGLISH = {
   dashboards: enDashboards,
 } as const
 
-export type English = typeof ENGLISH
-export type Area = keyof English
+type English = typeof ENGLISH
+type Area = keyof English
 
 /** A Hebrew area: every word optional, but a list is the whole list — twelve months, not nine. */
 type Partially<T> = T extends string
@@ -102,7 +102,7 @@ type Partially<T> = T extends string
 
 export type Translation<A extends Area> = Partially<English[A]>
 
-export const HEBREW: { readonly [A in Area]?: Translation<A> } = {
+const HEBREW: { readonly [A in Area]?: Translation<A> } = {
   rail: heRail,
   settings: heSettings,
   dates: heDates,
@@ -144,7 +144,7 @@ export type MessageKey = Leaves<English, ''>
 export type Fill = Readonly<Record<string, string | number>>
 
 /** The value at a dotted key, or `undefined` when a step is missing. */
-export function lookup(catalogue: unknown, key: string): unknown {
+function lookup(catalogue: unknown, key: string): unknown {
   let at: unknown = catalogue
   for (const part of key.split('.')) {
     if (typeof at !== 'object' || at === null) return undefined

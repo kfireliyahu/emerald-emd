@@ -184,7 +184,7 @@ export function filterImplies(
  * as the document writes it, a date as `dueSaid` says it, a yes-or-no column
  * by its name — the screen says each in its own words.
  */
-export type QuickWord =
+type QuickWord =
   | { readonly kind: 'value'; readonly text: string }
   | { readonly kind: 'date'; readonly column: string; readonly said: Said<DueKey>; readonly long: string }
   | { readonly kind: 'yes' | 'no'; readonly column: string }

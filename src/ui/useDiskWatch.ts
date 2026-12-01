@@ -7,7 +7,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
  * visible. A mark is a stat — `lastModified` and `size` — not a read, so this
  * costs nothing a person would notice.
  */
-export const POLL_MS = 2_000
+const POLL_MS = 2_000
 
 /**
  * Notice that the file changed underneath us — and, when nothing here is

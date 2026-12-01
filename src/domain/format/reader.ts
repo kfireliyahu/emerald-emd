@@ -84,7 +84,7 @@ export interface AcceptedReading {
 /** Below this much of a header in common, a reader is not even close. */
 const CLOSE = 0.5
 
-export type ReaderFit =
+type ReaderFit =
   | {
       readonly kind: 'FITS'
       readonly reader: Reader

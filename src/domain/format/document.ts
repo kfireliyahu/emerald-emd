@@ -189,7 +189,7 @@ export interface ReadingBinding {
 }
 
 /** A file read in, as `format_intake` holds it — less its id, which is derived (D-408). */
-export interface ReadingFields {
+interface ReadingFields {
   readonly format: string
   readonly file: string
   readonly hash: string
@@ -307,25 +307,25 @@ export interface ParsedDocument {
 }
 
 /** What the units part is called, when there is one. */
-export const UNITS_PART = 'units.md'
+const UNITS_PART = 'units.md'
 
 /** What the seeds part is called, when a pack has seeded anything (D-264). */
-export const SEEDS_PART = 'seeds.md'
+const SEEDS_PART = 'seeds.md'
 
 /**
  * What the views part is called, when a sheet's columns were sized (D-289) or
  * an entry's inputs chosen (D-294).
  */
-export const VIEWS_PART = 'views.md'
+const VIEWS_PART = 'views.md'
 
 /** What the canvas part is called, when a bubble was moved (D-291). */
-export const GRAPH_PART = 'graph.md'
+const GRAPH_PART = 'graph.md'
 
 /** What the document's own settings are called, when it has one — its currency (D-344) and week start (D-528). */
-export const SETTINGS_PART = 'settings.md'
+const SETTINGS_PART = 'settings.md'
 
 /** What the record of what was read in is called, when anything was (M38 U3, D-408). */
-export const READINGS_PART = 'readings.md'
+const READINGS_PART = 'readings.md'
 
 /**
  * What the record of when each format last changed is called, when any carries
@@ -1191,7 +1191,7 @@ function* blocksIn(lines: readonly string[], from: number): Generator<Result<Blo
  * The same block shape as a row, for the same reason: a unit's note is prose
  * somebody wrote and a pipe table cannot hold a newline in a cell.
  */
-export function writeUnits(units: UnitTable): string {
+function writeUnits(units: UnitTable): string {
   return [
     '---',
     'emerald: units',
@@ -1209,7 +1209,7 @@ export function writeUnits(units: UnitTable): string {
 }
 
 /** The units part back into a table, checked by the same rule that stores one. */
-export function readUnits(text: string): Result<UnitTable, string> {
+function readUnits(text: string): Result<UnitTable, string> {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
   const start = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
   if (lines[0]?.trim() !== '---' || start === -1) {
@@ -1260,7 +1260,7 @@ export function readUnits(text: string): Result<UnitTable, string> {
  * Which rows are a pack's (D-264): one block per record, named by the row, in
  * the order the table orders them — by format, then by name.
  */
-export function writeSeeds(seeds: readonly SeedRecord[]): string {
+function writeSeeds(seeds: readonly SeedRecord[]): string {
   const sorted = [...seeds].sort(
     (a, b) => compareText(a.format, b.format) || compareText(a.key, b.key),
   )
@@ -1279,7 +1279,7 @@ export function writeSeeds(seeds: readonly SeedRecord[]): string {
 }
 
 /** The seeds part back into records. */
-export function readSeeds(text: string): Result<readonly SeedRecord[], string> {
+function readSeeds(text: string): Result<readonly SeedRecord[], string> {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
   const start = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
   if (lines[0]?.trim() !== '---' || start === -1) {
@@ -1533,7 +1533,7 @@ function readSaved(format: string, cells: ReadonlyMap<string, string>, line: num
  * then one block per name a person gave a reader. The mapping and the rows are
  * JSON on one line each: bookkeeping a person rarely reads, kept exact.
  */
-export function writeReadings(readings: readonly ReadingRecord[], readerNames: readonly ReaderNameRecord[]): string {
+function writeReadings(readings: readonly ReadingRecord[], readerNames: readonly ReaderNameRecord[]): string {
   const sorted = [...readings].sort(
     (a, b) =>
       compareText(a.format, b.format) ||
@@ -1599,7 +1599,7 @@ export function writeReadings(readings: readonly ReadingRecord[], readerNames: r
 }
 
 /** The readings part back into its records. */
-export function readReadings(
+function readReadings(
   text: string,
 ): Result<{ readonly readings: readonly ReadingRecord[]; readonly readerNames: readonly ReaderNameRecord[] }, string> {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
@@ -1715,7 +1715,7 @@ function readingRowsOf(value: unknown): ReadingRecord['rows'] | undefined {
 }
 
 /** What the settings part holds: the currency (D-344) and the day a week starts on (D-528), each when chosen. */
-export interface DocumentSettings {
+interface DocumentSettings {
   readonly currency?: string | undefined
   readonly weekStart?: string | undefined
 }
@@ -1759,13 +1759,13 @@ export function readSettings(text: string): Result<DocumentSettings, string> {
 }
 
 /** When each format last changed (M47 U5, D-462): one `name: YYYY-MM-DD` line per format, in name order. */
-export function writeChanged(changed: ReadonlyMap<string, string>): string {
+function writeChanged(changed: ReadonlyMap<string, string>): string {
   const lines = [...changed].sort(([a], [b]) => compareText(a, b)).map(([name, day]) => `${name}: ${day}`)
   return ['---', 'emerald: changed', '---', '', ...lines, ''].join('\n')
 }
 
 /** The changed part back into format name → day. */
-export function readChanged(text: string): Result<ReadonlyMap<string, string>, string> {
+function readChanged(text: string): Result<ReadonlyMap<string, string>, string> {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
   const start = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
   if (lines[0]?.trim() !== '---' || start === -1) {

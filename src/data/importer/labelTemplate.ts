@@ -97,7 +97,7 @@ export function labelOf(line: string): string {
 }
 
 /** Every line's label, in document order, blanks kept so an index is a line. */
-export function labelsByLine(text: string): readonly string[] {
+function labelsByLine(text: string): readonly string[] {
   return text.split(/\r?\n/).map(labelOf)
 }
 
@@ -126,7 +126,7 @@ export function labelsFromSignature(signature: string): readonly string[] | unde
   return labels
 }
 
-export interface LabelDifference {
+interface LabelDifference {
   /** Labels the stored template has that this document does not. */
   readonly missingLabels: readonly string[]
   /** Labels this document has that the stored template does not. */
@@ -135,7 +135,7 @@ export interface LabelDifference {
   readonly similarity: number
 }
 
-export type LabelMatch =
+type LabelMatch =
   | { readonly kind: 'exact' }
   | ({ readonly kind: 'close' } & LabelDifference)
   | { readonly kind: 'none' }
@@ -148,7 +148,7 @@ export type LabelMatch =
  * an anchor names a label, so a label that moved has not moved anything. Which
  * makes the intersection over the union the honest measure of "the same format".
  */
-export function diffLabels(
+function diffLabels(
   saved: readonly string[],
   current: readonly string[],
 ): LabelDifference {
@@ -178,11 +178,11 @@ export function compareLabelSignatures(saved: string, current: string): LabelMat
 }
 
 /** The shape `matchLabelTemplate` needs. The repository's `DocumentTemplate` satisfies it. */
-export interface TemplateCandidate {
+interface TemplateCandidate {
   readonly labelSignature: string
 }
 
-export interface TemplateMatch<T extends TemplateCandidate> {
+interface TemplateMatch<T extends TemplateCandidate> {
   readonly candidate: T
   readonly comparison: Exclude<LabelMatch, { kind: 'none' }>
 }

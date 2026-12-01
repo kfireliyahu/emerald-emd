@@ -62,10 +62,10 @@ import {
  */
 
 /** How a choice's deposits are found once it is the answer. */
-export type WhereWay = 'ALREADY_THERE' | 'FOLLOWS_ROWS'
+type WhereWay = 'ALREADY_THERE' | 'FOLLOWS_ROWS'
 
 /** Which part of the list a choice sits in. */
-export type WhereGroup =
+type WhereGroup =
   | { readonly kind: 'BANK' }
   | { readonly kind: 'HELD'; readonly placeId: string; readonly placeName: string }
   | { readonly kind: 'BY_HAND' }
@@ -99,7 +99,7 @@ export interface WhereChoice {
 }
 
 /** Beside a choice's name: an account's last four digits, or the place a holding is at. */
-export type WhereDetail = { readonly last4: string } | { readonly at: string }
+type WhereDetail = { readonly last4: string } | { readonly at: string }
 
 /**
  * Every holding a goal's money can be in, by one name each: the bank accounts

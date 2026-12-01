@@ -594,7 +594,7 @@ export function readValue(column: ColumnDeclaration, row: StoredRow): ReadValue 
  * billing period may be the first day of September or a misread column, and
  * only the sender knows which.
  */
-export function parseMonth(text: string): string | undefined {
+function parseMonth(text: string): string | undefined {
   const match = /^(\d{4})-(\d{2})$/.exec(text)
   if (match === null) return undefined
   const month = Number(match[2])
@@ -613,7 +613,7 @@ const INSTANT_PATTERN =
  * column of guesses. Finer than a millisecond is refused rather than cut, for
  * `decimal.ts`'s reason.
  */
-export function parseInstant(text: string): Result<string, string> {
+function parseInstant(text: string): Result<string, string> {
   const match = INSTANT_PATTERN.exec(text)
   if (match === null) {
     return err(
@@ -887,7 +887,7 @@ export function missingTargets(
 }
 
 /** Who holds a name, and the parent it was looked for within, if one (M48 U1). */
-export interface NameHolders {
+interface NameHolders {
   readonly holders: readonly string[]
   readonly within: { readonly column: string; readonly label: string } | undefined
 }
@@ -930,7 +930,7 @@ export function brokenConstraints(
  * with it (M24 U5, D-256). Only a `unique` one may: a name two rows share is
  * not a name, and a link resolved to the first of them is a guess stored.
  */
-export interface NamingColumn {
+interface NamingColumn {
   readonly name: string
   readonly unique: boolean
 }

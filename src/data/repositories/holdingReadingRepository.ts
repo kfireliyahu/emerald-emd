@@ -183,7 +183,7 @@ export function holdingReadingProblem(db: Database, input: NewHoldingReading): R
 }
 
 /** What recording one reading did. */
-export type ReadingOutcome = 'CREATED' | 'UNCHANGED' | 'CORRECTED'
+type ReadingOutcome = 'CREATED' | 'UNCHANGED' | 'CORRECTED'
 
 function sameFigures(held: HoldingReading, input: NewHoldingReading): boolean {
   const sameMoney = (a: Money | undefined, b: Money | undefined): boolean =>
@@ -354,7 +354,7 @@ export function holdingValuations(db: Database, currency: CurrencyCode): Readonl
 // --- What a reading proves ---------------------------------------------------
 
 /** What a holding's rows put in, by a day or in all: their amounts summed and turned around. */
-export interface RowsPutIn {
+interface RowsPutIn {
   readonly rows: number
   readonly putIn: Money
   /** Rows in another currency, which a cost basis cannot be checked against. */
@@ -383,7 +383,7 @@ export function rowsPutIn(db: Database, holdingId: string, currency: CurrencyCod
 }
 
 /** The holding's rows by the reading's day, against the cost basis it printed. */
-export function readingCostCheck(db: Database, reading: HoldingReading): CostBasisCheck {
+function readingCostCheck(db: Database, reading: HoldingReading): CostBasisCheck {
   const by = rowsPutIn(db, reading.holdingId, reading.value.currency, reading.asOf)
   if (reading.costBasis === undefined) return { kind: 'UNCHECKED', why: { code: 'NO_COST_PRINTED' } }
   return costBasisCheck(by.putIn, reading.costBasis, by.otherCurrencies)

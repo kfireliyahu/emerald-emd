@@ -48,7 +48,7 @@ import type { ColumnType } from './declaration.ts'
 import type { Expression } from './identity.ts'
 
 /** The types that are points rather than figures. */
-export const POINT_TYPES = ['date', 'time', 'instant'] as const
+const POINT_TYPES = ['date', 'time', 'instant'] as const
 
 export type PointType = (typeof POINT_TYPES)[number]
 
@@ -120,7 +120,7 @@ export function timeOfDayFraction(fraction: number): string | undefined {
 }
 
 /** Whether a stored cell is a time: `HH:MM`, twenty-four hours. */
-export function isStoredTime(value: unknown): value is string {
+function isStoredTime(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 }
 

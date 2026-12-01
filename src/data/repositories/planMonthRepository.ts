@@ -61,7 +61,7 @@ import {
 } from './splitPlanRepository.ts'
 
 /** What a bucket's destination did over the months before the one planned. */
-export interface Trailing {
+interface Trailing {
   /** The average over the months that could be measured. */
   readonly average: Money
   /** How many of the asked months were measured at all. */
@@ -69,7 +69,7 @@ export interface Trailing {
 }
 
 /** When a goal bucket gets its goal, at the rate the plan gives it. */
-export type Reach =
+type Reach =
   | { readonly kind: 'reached' }
   | { readonly kind: 'in'; readonly months: number; readonly period: YearMonth }
 
@@ -101,7 +101,7 @@ export interface PlanMonth {
 }
 
 /** One fixed expense against what the ledger holds for it in a month (D-322). */
-export interface FixedComparisonLine {
+interface FixedComparisonLine {
   readonly expenseId: string
   readonly name: string
   /** What this plan does with it; a payslip deduction is outside the choice. */
@@ -278,7 +278,7 @@ export function removePlanBuckets(
 }
 
 /** How many months back a bucket's "what it actually got" looks. */
-export const TRAILING_MONTHS = 3
+const TRAILING_MONTHS = 3
 
 export function planMonth(
   db: Database,

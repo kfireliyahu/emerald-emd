@@ -62,7 +62,9 @@ export function SavedExports({ bridge }: { readonly bridge: EmeraldExports }) {
       .then((outcomes) => {
         if (current) setStates(new Map(outcomes.map((each) => [each.file, each.state])))
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        if (current) setAnswer(t('settings.export.saved.checkFailed', { why: error instanceof Error ? error.message : String(error) }))
+      })
     return () => {
       current = false
     }

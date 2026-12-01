@@ -37,13 +37,13 @@ import { ResizeHandle } from './ResizeHandle.tsx'
 
 
 /** A problem with the row being added: at its field, or about the row when it names none. */
-export interface InputProblem {
+interface InputProblem {
   readonly column: string | undefined
   readonly reason: string
 }
 
 /** What the form's draft is judged to be: its problems, and the write when there are none. */
-export interface InputJudged {
+interface InputJudged {
   readonly problems: readonly InputProblem[]
   readonly add?: (() => { readonly id: string } | { readonly refusal: string }) | undefined
 }
@@ -56,7 +56,7 @@ export interface InputLine {
 }
 
 /** What saving the view writes: its name, what it asks and sets, and whether Add opens it. */
-export interface InputSaving {
+interface InputSaving {
   readonly name: string
   readonly shape: InputShape
   readonly isDefault: boolean
@@ -218,7 +218,6 @@ export function InputView({
   const judged = useMemo(
     () => (tried ? judge(draft, startsAt(shape)) : undefined),
     // `revision` is the dependency that matters: a write elsewhere may settle a link.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [tried, draft, shapeKey, revision],
   )
   const problems = judged?.problems ?? []
@@ -643,7 +642,7 @@ export function InputView({
 }
 
 /** Each column whose row in Fields is refused, and why: a required one left empty, a default it cannot take. */
-export function rowRefusals(declaration: FormatDeclaration, shape: InputShape): ReadonlyMap<string, string> {
+function rowRefusals(declaration: FormatDeclaration, shape: InputShape): ReadonlyMap<string, string> {
   const refused = new Map<string, string>()
   for (const column of declaration.columns) {
     const held = defaultText(shape.defaults[column.name])

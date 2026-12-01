@@ -314,7 +314,7 @@ export function renameCategory(db: Database, id: string, name: string, _now: num
   updateRow(db, declared(db, 'category'), id, { name })
 }
 
-export class CategoryNameTakenError extends Error {
+class CategoryNameTakenError extends Error {
   constructor(readonly taken: Category) {
     super(
       `There is already a category called ${taken.name}` +
@@ -331,7 +331,7 @@ function refuseTakenName(db: Database, name: string, except: string | undefined)
   if (taken !== undefined) throw new CategoryNameTakenError(taken)
 }
 
-export class CategoryDepthError extends Error {
+class CategoryDepthError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'CategoryDepthError'
@@ -775,17 +775,7 @@ export function moveCategory(db: Database, id: string, direction: -1 | 1, _now: 
   })
 }
 
-export function countUncategorized(db: Database): number {
-  const rows = query(
-    db,
-    `SELECT COUNT(*) AS n FROM fmt_transaction
-      WHERE category IS NULL OR category = ?`,
-    [UNCATEGORIZED_ID],
-  )
-  return Number(rows[0]?.['n'] ?? 0)
-}
-
-export interface CategoryTotal {
+interface CategoryTotal {
   readonly categoryId: string | undefined
   readonly name: string
   readonly outflowMinor: number
@@ -973,7 +963,7 @@ export function categorySeries(
   return series
 }
 
-export interface CategoryMerchant {
+interface CategoryMerchant {
   readonly merchantRaw: string
   readonly count: number
   readonly outflowMinor: number

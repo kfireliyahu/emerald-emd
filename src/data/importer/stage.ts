@@ -33,7 +33,7 @@ import { findPrintedPeriod, spanOf } from './printedPeriod.ts'
 import { findPrintedTotal, type PrintedTotal } from './printedTotal.ts'
 import type { SheetCell, SheetTable } from './sheetTable.ts'
 
-export interface StageRequest {
+interface StageRequest {
   readonly accountId: string
   readonly fileName: string
   readonly fileHash: string
@@ -52,7 +52,7 @@ export interface StageRequest {
   readonly currency?: string | undefined
 }
 
-export interface StageResult {
+interface StageResult {
   readonly sessionId: string
   readonly total: number
   readonly newRows: number

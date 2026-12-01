@@ -79,7 +79,7 @@ import {
 } from '@/domain/format/row.ts'
 import type { UnitTable } from '@/domain/format/unit.ts'
 
-export interface HeaderPlan {
+interface HeaderPlan {
   readonly declaration: FormatDeclaration
   readonly read: ReadHeader
   /** Its link a fixed value named and nothing answered to, in a sentence each. */
@@ -146,7 +146,7 @@ export interface PlannedRereading extends Rereading {
 }
 
 /** One line whose check failed, and the sentence each failed check says. */
-export interface FailingLine {
+interface FailingLine {
   /** The staged row's id — `line 12`, the file's own line. */
   readonly id: string
   readonly sentences: readonly string[]

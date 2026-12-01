@@ -24,6 +24,7 @@
 
 import { CancellationToken, NsisUpdater } from 'electron-updater'
 import type { AppAdapter } from 'electron-updater/out/AppAdapter'
+import { Lazy } from 'lazy-val'
 
 import type { Downloader } from './updates.ts'
 import { releaseFeed, RELEASE_DOWNLOADS } from './updates.ts'
@@ -37,14 +38,14 @@ export const UPDATER_PARTITION = 'electron-updater'
  * every request.
  */
 export class QuietNsisUpdater extends NsisUpdater {
-  protected override readonly stagingUserIdPromise = { value: Promise.resolve('') } as unknown as NsisUpdater['stagingUserIdPromise']
+  protected override readonly stagingUserIdPromise = new Lazy(() => Promise.resolve(''))
 
   constructor(app?: AppAdapter) {
     super(null, app)
   }
 }
 
-export interface WindowsDownloaderOptions {
+interface WindowsDownloaderOptions {
   /** `app.getVersion()`, for the one header that names anything. */
   readonly version: string
   /** `RELEASE_DOWNLOADS`, or a local feed an unpackaged shell verifies against. */

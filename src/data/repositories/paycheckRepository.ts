@@ -74,7 +74,7 @@ export interface NewPaycheck {
   readonly lines?: readonly NewPaycheckLine[] | undefined
 }
 
-export interface PaycheckEdit {
+interface PaycheckEdit {
   readonly period?: YearMonth | undefined
   readonly paymentDate?: LocalDate | undefined
   readonly employerName?: string | undefined
@@ -187,7 +187,7 @@ export function listPaychecksWithLines(db: Database): readonly PaycheckWithLines
   }))
 }
 
-export function listPaycheckLines(
+function listPaycheckLines(
   db: Database,
   paycheckId: string,
   currency: CurrencyCode,
@@ -432,7 +432,7 @@ function decodeLine(row: Record<string, unknown>, currency: CurrencyCode): Paych
 }
 
 /** Where "no pay that month" lives: one key, a month-to-true map (M31 U1). */
-export const NO_PAY_MONTHS_KEY = 'paychecks.no_pay_months'
+const NO_PAY_MONTHS_KEY = 'paychecks.no_pay_months'
 
 /** The months somebody said had no pay, as `YYYY-MM`. */
 export function readNoPayMonths(db: Database): ReadonlySet<string> {

@@ -30,13 +30,13 @@ import type { MarkReading } from './externalChange.ts'
  * The shell's bridge, or nothing outside the shell — the one place the app reads it.
  *
  * The preload puts it on `window` under `BRIDGE_KEY` (`electron/preload.ts`), which
- * the DOM's `Window` type does not declare, so the property is read through a
- * record and trusted as the bridge once it is an object: what else could be there
- * is decided by our own preload, not by anything a document says.
+ * the DOM's `Window` type does not declare, so it is declared below as unknown and
+ * trusted as the bridge once it is an object: what else could be there is decided
+ * by our own preload, not by anything a document says.
  */
 export function shellBridge(): EmeraldBridge | undefined {
   if (typeof window === 'undefined') return undefined
-  const found = (window as unknown as Record<string, unknown>)[BRIDGE_KEY]
+  const found = window[BRIDGE_KEY]
   return typeof found === 'object' && found !== null ? (found as EmeraldBridge) : undefined
 }
 
@@ -207,4 +207,11 @@ function withExtension(name: string): string {
 function baseName(path: string): string {
   const cut = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
   return cut === -1 ? path : path.slice(cut + 1)
+}
+
+declare global {
+  interface Window {
+    /** The shell's bridge, put there by the preload; absent outside the shell. */
+    readonly [BRIDGE_KEY]?: unknown
+  }
 }

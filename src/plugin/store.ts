@@ -45,7 +45,7 @@ import { backupDocument, backupFolderFor, keepNamedCopy, type BackupResult } fro
 import { writeAtomically } from '../../electron/bridge.ts'
 
 /** A document's bytes as they were read, and the token a write gives back. */
-export interface StoredDocument {
+interface StoredDocument {
   readonly bytes: Uint8Array
   /**
    * What was read, as the store tells versions apart — a file's modification
@@ -56,7 +56,7 @@ export interface StoredDocument {
 }
 
 /** Earlier copies of a document, kept by the store before a write (D-098, D-399, D-455). */
-export interface EarlierCopies {
+interface EarlierCopies {
   /** The rolling copy, taken before a write. */
   before(path: string): Promise<BackupResult>
   /** A copy named for what it came before (`keep_copy`, and before a large batch). */

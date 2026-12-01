@@ -37,7 +37,7 @@ export type TransferDecision = 'PAIRED' | 'NOT_PAIRED' | 'PENDING'
 export const TRANSFER_DECISIONS: readonly TransferDecision[] = ['PAIRED', 'NOT_PAIRED', 'PENDING']
 
 /** One end of a transfer, as a screen or a tool shows it. */
-export interface TransferEnd {
+interface TransferEnd {
   readonly transactionId: string
   readonly accountId: string
   readonly accountName: string

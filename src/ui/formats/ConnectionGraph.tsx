@@ -343,7 +343,6 @@ export function ConnectionGraph({
     const y = tall ? 24 - placed.y * zoom : box.height / 2 - (placed.y + placed.height / 2) * zoom
     setView({ zoom, x, y })
     // The placement is read as it is on the render the search landed on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [foundAt])
 
   // **What the window is about stays in sight** (M29 F10). The canvas's height
@@ -391,7 +390,6 @@ export function ConnectionGraph({
       return dx === 0 && dy === 0 ? now : { ...now, x: now.x + dx, y: now.y + dy }
     })
     // The placement is read as it is when the window opens or the canvas resizes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusKey, tall])
 
   /** Everything drawn, for fitting the view to it. */
@@ -418,7 +416,6 @@ export function ConnectionGraph({
     fitted.current = true
     fit()
     // The placement is read as it is when the canvas first has a size.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tall])
 
   /** The points a link's "one" is already said at, on this render. */

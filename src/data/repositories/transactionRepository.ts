@@ -459,13 +459,13 @@ export function listTransactionIds(
   )
 }
 
-export interface CurrencyTotal {
+interface CurrencyTotal {
   readonly currency: string
   readonly outflowMinor: number
   readonly inflowMinor: number
 }
 
-export interface TransactionSummary {
+interface TransactionSummary {
   /** Every row the filter matches, including the ones beyond the list's limit. */
   readonly count: number
   /** How many of those are excluded from statistics, and so absent from the totals. */
@@ -551,7 +551,7 @@ export function countTransactions(db: Database): number {
   return Number(rows[0]?.['n'] ?? 0)
 }
 
-export interface MonthlyTotal {
+interface MonthlyTotal {
   readonly period: string
   readonly outflowMinor: number
   readonly inflowMinor: number
@@ -601,7 +601,7 @@ export function monthlyTotals(db: Database): readonly MonthlyTotal[] {
  * cal-2026-07.xlsx", docs/06), and this is the answer. Undefined for a row with
  * no session behind it, which today means one a test wrote directly.
  */
-export interface TransactionProvenance {
+interface TransactionProvenance {
   readonly fileName: string
   readonly sheetName: string | undefined
   readonly mappingName: string | undefined

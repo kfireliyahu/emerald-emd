@@ -43,12 +43,12 @@ import { err, ok, type Result } from '@/core/result.ts'
 
 import type { ColumnDeclaration, ColumnType } from './declaration.ts'
 
-export const CONSTRAINT_KINDS = ['REQUIRED_WHEN', 'AT_MOST_ONE', 'SIGN_WHEN', 'ONE_PER'] as const
-export type ConstraintKind = (typeof CONSTRAINT_KINDS)[number]
+const CONSTRAINT_KINDS = ['REQUIRED_WHEN', 'AT_MOST_ONE', 'SIGN_WHEN', 'ONE_PER'] as const
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number]
 
 /** Which side of zero, and zero is on both: the ledger's rule is `<= 0` and `>= 0`. */
-export const SIGNS = ['AT_MOST_ZERO', 'AT_LEAST_ZERO'] as const
-export type Sign = (typeof SIGNS)[number]
+const SIGNS = ['AT_MOST_ZERO', 'AT_LEAST_ZERO'] as const
+type Sign = (typeof SIGNS)[number]
 
 /**
  * One row constraint.

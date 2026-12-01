@@ -29,7 +29,7 @@ export interface Moving {
   readonly finished: Promise<unknown>
 }
 
-export interface Animated {
+interface Animated {
   getAnimations?: () => readonly Moving[]
 }
 

@@ -203,7 +203,7 @@ export type ReconcileStep =
   | { readonly kind: 'DROP_CHECK'; readonly column: string; readonly sql: readonly string[]; readonly kept?: true }
 
 /** Why it will not. */
-export type RefusalReason =
+type RefusalReason =
   | 'DROP_WITH_DATA'
   | 'TYPE_CHANGED'
   | 'UNIT_CHANGED'

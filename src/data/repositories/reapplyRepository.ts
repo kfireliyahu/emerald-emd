@@ -29,7 +29,7 @@ import { recordHits, unrecordHits } from './categoryRuleRepository.ts'
 import { buildTransactionWhere, type TransactionFilter } from './transactionRepository.ts'
 import { chargedOn } from './monthBasis.ts'
 
-export interface ReapplyRun {
+interface ReapplyRun {
   readonly id: string
   /** What the user chose, in the words the panel showed them. */
   readonly scope: string

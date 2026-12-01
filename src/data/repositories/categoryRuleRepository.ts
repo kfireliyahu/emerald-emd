@@ -43,7 +43,7 @@ export interface NewRule {
   readonly isEnabled?: boolean | undefined
 }
 
-export interface RuleEdit {
+interface RuleEdit {
   readonly name?: string | undefined
   readonly kind?: RuleKind | undefined
   readonly pattern?: string | undefined

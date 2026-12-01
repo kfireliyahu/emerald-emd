@@ -785,7 +785,7 @@ function longDay(date: LocalDate, dates: DateWords): string {
  * Where a holding's figure came from, when a reading says (M30 F5): the reading's
  * day, and the growth on what went in — or that what moved since is counted on it.
  */
-export function worthPhrase(worth: HoldingWorth, t: Translate, dates: DateWords): string {
+function worthPhrase(worth: HoldingWorth, t: Translate, dates: DateWords): string {
   const day = parseISODate(worth.asOf)
   const shown = day === undefined ? worth.asOf : dates.dayMonth(day)
   const read =

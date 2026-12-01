@@ -23,11 +23,11 @@ import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { columnValues } from '@/data/repositories/formatValuesRepository.ts'
 
 /** The most near values one column names. */
-export const NEAR_MOST = 5
+const NEAR_MOST = 5
 
 const NEAR_TYPES: ReadonlySet<string> = new Set(['text', 'enum', 'link'])
 
-export interface NearColumn {
+interface NearColumn {
   readonly column: string
   readonly asked: string
   /** What each is called (a link: the linked row's name) and what a call writes for it. */
@@ -83,7 +83,7 @@ const WORDY = /[\p{L}\p{N}]/u
  * with it, 2 holding it — or nothing. Ending and holding are at a word's edge:
  * the asked value is never part of a longer word or number.
  */
-export function nearness(held: string, asked: string): number | undefined {
+function nearness(held: string, asked: string): number | undefined {
   const a = asked.trim().toLowerCase()
   const h = held.trim().toLowerCase()
   if (a === '' || h === a) return undefined

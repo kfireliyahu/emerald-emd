@@ -48,7 +48,6 @@ export function useSavedViews(format: string | undefined): readonly SavedView[] 
   return useMemo(
     () => (db === undefined || format === undefined ? [] : savedViews(db, format)),
     // `revision` is the dependency that matters: every write bumps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, format, revision],
   )
 }

@@ -350,7 +350,7 @@ const FENCE = /```[^\S\n]*(?:json|landing)[^\S\n]*\r?\n([\s\S]*?)\r?\n[^\S\n]*``
  * or the whole body when it is nothing but the object. Throws `ToolInputError`
  * saying what is wrong, which the caller names the row with.
  */
-export function proposalOf(body: string | undefined): Landing {
+function proposalOf(body: string | undefined): Landing {
   const text = (body ?? '').trim()
   const blocks = [...text.matchAll(FENCE)].map((match) => match[1] ?? '')
   if (blocks.length > 1) {

@@ -30,7 +30,7 @@ import { COLUMN_TYPES, type ColumnType } from './declaration.ts'
  * No React, no DOM, no sql.js — it is a table of strings, and
  * `boundary.test.ts` is what keeps it that way.
  */
-export interface TypeWords {
+interface TypeWords {
   /**
    * What a screen calls the type (M55 U8, D-539) — the maintainer's pick of
    * three drafts. Shown, never stored: the declaration keeps the word.

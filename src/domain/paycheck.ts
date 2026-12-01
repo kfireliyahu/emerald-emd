@@ -32,13 +32,6 @@ import {
   type PaycheckWithLines,
 } from '@/domain/model/paycheck.ts'
 
-/**
- * How far above the median a net has to be before the app suggests the month
- * was a bonus. From docs/05; the user confirms, the app never decides.
- */
-export const IRREGULAR_MULTIPLE_NUMERATOR = 3
-export const IRREGULAR_MULTIPLE_DENOMINATOR = 2
-
 function index(types: readonly DeductionType[]): ReadonlyMap<string, DeductionType> {
   return new Map(types.map((type) => [type.id, type]))
 }
@@ -138,7 +131,7 @@ export function totalCompensation(entry: PaycheckWithLines): Money {
   return entry.figures?.compensation ?? add(entry.paycheck.gross, employerTotal(entry))
 }
 
-export interface PayrollSavings {
+interface PayrollSavings {
   readonly employee: Money
   readonly employer: Money
   readonly total: Money
@@ -166,7 +159,7 @@ export function payrollSavings(
 }
 
 /** One line of a slip that put money away: its type and the employee's amount. */
-export interface PayrollSavingLine {
+interface PayrollSavingLine {
   readonly deductionTypeId: string
   readonly name: string
   readonly employee: Money
@@ -297,30 +290,7 @@ export function medianNet(paychecks: readonly Paycheck[]): Money | undefined {
   return sorted[Math.floor((sorted.length - 1) / 2)]?.net
 }
 
-/**
- * Whether a slip looks like a bonus month, judged against the *others*.
- *
- * Comparing against a median that includes the candidate would let the month in
- * question pull the line it is being measured against — with three slips, one of
- * them double, the doubled one can end up being the median.
- *
- * Integer comparison: `net × 2 > median × 3` is `net > 1.5 × median` without a
- * float. Answering true is a suggestion; `isIrregular` is only ever set by the
- * user confirming it (docs/05).
- */
-export function isIrregularCandidate(
-  candidate: Paycheck,
-  others: readonly Paycheck[],
-): boolean {
-  const median = medianNet(others.filter((other) => other.id !== candidate.id))
-  if (median === undefined || median.minor <= 0) return false
-  return (
-    candidate.net.minor * IRREGULAR_MULTIPLE_DENOMINATOR >
-    median.minor * IRREGULAR_MULTIPLE_NUMERATOR
-  )
-}
-
-export interface AverageNet {
+interface AverageNet {
   readonly amount: Money | undefined
   /** How many slips the average is of. Shown with it: an average of two is not an average. */
   readonly sampleSize: number
@@ -369,7 +339,7 @@ export function averageNet(
   }
 }
 
-export interface YearToDate {
+interface YearToDate {
   readonly gross: Money
   readonly net: Money
   readonly tax: Money
@@ -405,7 +375,7 @@ export function yearToDate(
   }
 }
 
-export type WaterfallStepKind = 'GROSS' | 'DEDUCTION' | 'UNEXPLAINED' | 'NET'
+type WaterfallStepKind = 'GROSS' | 'DEDUCTION' | 'UNEXPLAINED' | 'NET'
 
 /**
  * One step of the gross→net waterfall.
@@ -504,7 +474,7 @@ export function grossToNetSteps(
   return steps
 }
 
-export interface NetPoint {
+interface NetPoint {
   readonly period: YearMonth
   /** Nothing recorded for this month. A gap is information (docs/f04). */
   readonly net: Money | undefined
@@ -624,7 +594,7 @@ export function unlinkedSavingTypes(
  * net, so the four always come back to the gross exactly (an addition or an
  * unexplained gap lands in *other*, and may make it negative).
  */
-export interface SlipParts {
+interface SlipParts {
   readonly gross: Money
   readonly tax: Money
   readonly saved: Money
@@ -641,7 +611,7 @@ export function slipParts(entry: PaycheckWithLines, types: readonly DeductionTyp
 }
 
 /** One deduction type's total over some slips: the employee's side, and the employer's beside it. */
-export interface TypeTotal {
+interface TypeTotal {
   readonly deductionTypeId: string
   readonly employee: Money
   readonly employer: Money

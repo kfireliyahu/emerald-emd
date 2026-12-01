@@ -16,7 +16,7 @@
 /** How deep the tree goes: a top-level category, its children, and theirs. */
 export const MAX_CATEGORY_DEPTH = 3
 
-export interface TreeNode {
+interface TreeNode {
   readonly id: string
   readonly parentId: string | undefined
 }

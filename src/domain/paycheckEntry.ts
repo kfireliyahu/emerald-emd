@@ -269,7 +269,7 @@ export function draftEntry(draft: PaycheckDraft, id = 'draft'): PaycheckWithLine
   }
 }
 
-export type DraftProblem = PaycheckProblem | 'LINE_WITHOUT_TYPE'
+type DraftProblem = PaycheckProblem | 'LINE_WITHOUT_TYPE'
 
 /**
  * What stops this draft being saved — and deliberately not much.

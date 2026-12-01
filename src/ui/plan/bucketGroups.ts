@@ -2,7 +2,7 @@ import type { BucketShare, SplitBucket } from '@/domain/model/plan.ts'
 import { tNow } from '@/i18n/words.ts'
 
 /** One heading of Plan's bucket table, and the buckets under it in the plan's own order. */
-export interface BucketSection<T> {
+interface BucketSection<T> {
   /** The share the heading is, or undefined for Other; a plan with no shares has one section and no heading. */
   readonly share: BucketShare | undefined
   readonly name: string

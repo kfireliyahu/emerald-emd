@@ -100,7 +100,7 @@ function sharedPaths(a: readonly string[], b: readonly string[]): readonly strin
 // --- the plan, pure ------------------------------------------------------------------
 
 /** One unit as the plan reads it. */
-export interface DispatchUnit {
+interface DispatchUnit {
   readonly ref: string
   readonly paths: readonly string[]
   /** Already at work, so first in any sequence it is part of. */
@@ -108,13 +108,13 @@ export interface DispatchUnit {
 }
 
 /** Two units that share paths. */
-export interface Overlap {
+interface Overlap {
   readonly a: string
   readonly b: string
   readonly paths: readonly string[]
 }
 
-export interface DispatchPlan {
+interface DispatchPlan {
   /** Ready units that share no path with any other, nor with one running. */
   readonly atOnce: readonly string[]
   /** Units joined by shared paths, each group one after another — a running unit first. */

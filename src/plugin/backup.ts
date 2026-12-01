@@ -169,7 +169,7 @@ export async function keepNamedCopy(
 }
 
 /** Copy `from` to `to` unless `to` is there already; `false` when it was. */
-export async function copyExclusive(from: string, to: string): Promise<boolean> {
+async function copyExclusive(from: string, to: string): Promise<boolean> {
   try {
     await copyFile(from, to, constants.COPYFILE_EXCL)
     return true

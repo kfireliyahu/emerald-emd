@@ -19,7 +19,6 @@ export const formats: Translation<'formats'> = {
     },
     changedHint: 'היום שבו נוספה, שונתה או נמחקה שורה לאחרונה, או שבו הפורמט עצמו שונה',
     readFile: 'קריאת קובץ אל {title}',
-    open: 'פתיחת {title}',
   },
   waiting: {
     label: 'ממתין',

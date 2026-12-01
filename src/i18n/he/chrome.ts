@@ -24,6 +24,7 @@ export const chrome: Translation<'chrome'> = {
     offline: 'המחשב הזה לא הצליח להגיע ל־GitHub: כדאי לבדוק את החיבור ולנסות שוב.',
     githubOdd: 'GitHub לא ענה כמצופה: כדאי לנסות שוב בעוד זמן מה.',
     downloadElsewhere: 'לא ניתן היה להוריד אותה כאן, ולכן הורדה פותחת את הדף שלה במקום.',
+    installFailed: 'לא ניתן היה להתקין אותה: {why}',
     totals: {
       one: 'תשובה אחת שממתינה בבית משנה את סיכומי החודש עד שתינתן.',
       other: '{count} תשובות שממתינות בבית משנות את סיכומי החודש עד שיינתנו.',
@@ -136,6 +137,7 @@ export const chrome: Translation<'chrome'> = {
     openWhat: 'קובץ ‎.emd במחשב הזה.',
     openTitle: 'פתיחה… (Ctrl+O)',
     recent: 'אחרונים',
+    recentFailed: 'לא ניתן היה לקרוא את המסמכים האחרונים: {why}',
   },
   noLedger: {
     title: 'המסמך הזה לא שומר ספר כספים',
@@ -161,7 +163,6 @@ export const chrome: Translation<'chrome'> = {
     collapse: 'כיווץ סרגל הצד',
     back: 'אחורה',
     forward: 'קדימה',
-    commands: 'פקודות',
     folder: {
       entries: 'הרשומות של {label}',
       close: 'סגירה',
@@ -229,7 +230,6 @@ export const chrome: Translation<'chrome'> = {
     noPlan: 'לא תוכנן',
     more: 'עוד {n}',
     fewer: 'פחות',
-    share: '{n}% מהכול',
     panelWidth: 'רוחב החלונית',
     panelWidthValue: 'ברוחב {width} פיקסלים',
     panelWidthTitle: 'גרירה להרחבה או להצרה · לחיצה כפולה לרוחב הרגיל',

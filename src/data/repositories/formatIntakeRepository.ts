@@ -130,7 +130,7 @@ export interface IntakeRequest {
 }
 
 /** What a read again writes, decided by its plan (`compareRereading`). */
-export interface IntakeAgain {
+interface IntakeAgain {
   /** Per row, the row of the source it is; `undefined` adds one. */
   readonly matched: readonly (string | undefined)[]
   /** Per row, whether its cells are written over that row. */

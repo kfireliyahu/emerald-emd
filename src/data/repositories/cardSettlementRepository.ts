@@ -30,7 +30,7 @@ import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 import { setCountedOnCard } from './transactionRepository.ts'
 
-export interface SettlementLink {
+interface SettlementLink {
   readonly id: string
   readonly bankTransactionId: string
   readonly cardAccountId: string
@@ -95,7 +95,7 @@ export interface SettlementSummary {
   readonly statementRowCount: number
 }
 
-export interface SettlementRow {
+interface SettlementRow {
   readonly linkId: string
   readonly transactionId: string
   readonly date: string
@@ -456,7 +456,7 @@ function decode(row: Record<string, unknown>): SettlementLink {
 }
 
 /** Where "count the charge as spending" lives: bank row ids, as a map to true (M31 U1). */
-export const COUNTED_CHARGES_KEY = 'settlements.counted_charges'
+const COUNTED_CHARGES_KEY = 'settlements.counted_charges'
 
 /** The bank rows somebody said to count as spending although no card statement matches them. */
 export function countedCardCharges(db: Database): ReadonlySet<string> {

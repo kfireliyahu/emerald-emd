@@ -77,7 +77,7 @@ export interface Note {
 }
 
 /** A frontmatter value: one scalar, or the members of a list. */
-export type NoteValue = string | readonly string[]
+type NoteValue = string | readonly string[]
 
 export interface ParsedNote {
   readonly file: string
@@ -121,7 +121,7 @@ export function isNoteFileName(name: string): boolean {
 }
 
 /** The file name without its folder and without `.md`. */
-export function noteStem(file: string): string {
+function noteStem(file: string): string {
   const base = file.split(/[\\/]/).pop() ?? file
   return base.replace(/\.(md|markdown)$/i, '')
 }
@@ -380,7 +380,7 @@ export function linkedNote(value: string): string | undefined {
  * case, as a notes app does; two notes that differ only in case are both kept
  * as written and neither is matched loosely.
  */
-export interface NoteIndex {
+interface NoteIndex {
   titleOf(name: string): string | undefined
 }
 
@@ -549,7 +549,7 @@ export function notesDigestText(notes: readonly Note[]): string {
 export type ItemsFrom = 'list' | 'table'
 
 /** One item of a note's body: the heading it is under, and what it holds. */
-export interface NoteItem {
+interface NoteItem {
   readonly section: string
   /** A list item as written, its checkbox taken off; a table row's cells joined, for a person. */
   readonly text: string
@@ -560,7 +560,7 @@ export interface NoteItem {
 }
 
 /** The header of a list's items table. */
-export const LIST_ITEM_HEADER = ['note', 'section', 'position', 'item', 'checked', 'figure', 'unit', 'link', 'text'] as const
+const LIST_ITEM_HEADER = ['note', 'section', 'position', 'item', 'checked', 'figure', 'unit', 'link', 'text'] as const
 
 const LIST_ITEM_PARTS: readonly (ItemPart | undefined)[] = [
   undefined,
@@ -734,7 +734,7 @@ function shownText(wiki: string | undefined, shown: string | undefined): string 
 }
 
 /** The parts of one list item, as the items table holds them. */
-export interface ItemParts {
+interface ItemParts {
   readonly figure: { readonly value: number; readonly written: string } | undefined
   readonly unit: string | undefined
   /** The first note the item links to, by the name the link writes (`linkedNote`). */
@@ -782,7 +782,7 @@ function knownUnit(word: string, units: readonly string[]): string | undefined {
   return undefined
 }
 
-export interface ItemsOptions {
+interface ItemsOptions {
   readonly from: ItemsFrom
   readonly under?: string | undefined
   /** The file name the folder's own rows were read from — what `note` is resolved against. */
