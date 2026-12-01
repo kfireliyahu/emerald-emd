@@ -20,7 +20,7 @@
  *   single word and anything with a space are not checked — they are columns,
  *   tool names and prose. In `a.b` each part is checked; in `f(x)`, `f` is.
  * - **A path** — `docs/…`, `src/…`, `electron/…`, `scripts/…`, `hosts/…`,
- *   backticked or not — when it exists as a file or a folder, with or without
+ *   backticked or not — when git ignores it, or when it exists as a file or a folder, with or without
  *   its extension, or when a file in its folder starts with it and a `-` or a
  *   `.` (`docs/packs/ledger/f06`). A glob or a placeholder (`*`, `<`, `{`,
  *   `NN`, `...`) is not checked.
@@ -231,7 +231,18 @@ export function staleCommentNames(root) {
       })
     }
   }
-  return stale
+  // A path git ignores (`docs/archive/`, kept privately, D-495) is real in the
+  // maintainer's checkout and absent from every clone, so absence proves nothing.
+  const paths = [...new Set(stale.filter((each) => each.kind === 'path').map((each) => each.name))]
+  if (paths.length === 0) return stale
+  let ignored = ''
+  try {
+    ignored = execFileSync('git', ['check-ignore', '--no-index', '--stdin'], { cwd: root, encoding: 'utf8', input: paths.join('\n') })
+  } catch {
+    // check-ignore exits 1 when it matched none.
+  }
+  const kept = new Set(ignored.split('\n').filter(Boolean))
+  return stale.filter((each) => each.kind !== 'path' || !kept.has(each.name))
 }
 
 if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/').replace(/^(?=[A-Za-z]:)/, '/')}`) {

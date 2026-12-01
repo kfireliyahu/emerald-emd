@@ -140,8 +140,10 @@ superseded decision, and fails when CLAUDE.md's block differs from the `always` 
   `electron/`, `src/plugin/`, `hosts/`, `scripts/` or the docs alone skips it and says so; it rebuilds
   the demo and plays nine runs, about four minutes, and no CI job runs it (it needs a display), so
   skipping it where nothing it watches changed costs nothing (2026-10-18).
-- Finished every unit of a milestone → say so, and **stop**. Closing it is the review phase, and
-  the review phase is the maintainer's.
+- Finished every unit of a milestone → **the milestone pass** (the `milestone-pass` skill, D-669):
+  what the milestone changed, surveyed for dead code, helpers written again, comments, its own stale
+  rows and leftovers, the plain faults fixed and the rest listed as `finding` rows. Then say so, and
+  **stop**. Closing it is the review phase, and the review phase is the maintainer's.
 - Handing a finding to another project → a row in **its** inbox, written once with `state: new`,
   with `about` naming the row it concerns (`../shop/shop.emd S1 U5`, D-461), and only what it lacks: read its `start_here` and latest decisions first (the inbox format's notes
   have the rest, and a document older than the pack gets the inbox by `keep_packs`).

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fingerprint64, folderHash, idHash } from './hash.ts'
 
-/** The values each hash wrote before M67 U8 moved them here: they are stored, so they never change. */
+/** The values each hash writes: they are stored, so they never change. */
 describe('the three FNV-1a hashes', () => {
   it.each([
     ['', '811c9dc5', '811c9dc501000193', '811c9dc5'],

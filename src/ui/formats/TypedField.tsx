@@ -12,7 +12,7 @@ import { today } from '@/ui/today.ts'
  * `87` shows a faint `%`, `0.87` shows `→ 87%`, `230pm` shows `→ 14:30` — the
  * engine's own reading (`completionOf`), so the field promises what the write
  * keeps, and leaving the field makes it that text (`settle`). The hint sits in
- * the field's right padding, which grows to hold it.
+ * the field's end padding, which grows to hold it.
  */
 export function useTyped(type: ColumnType, text: string): {
   readonly completion: Completion | undefined
@@ -25,7 +25,7 @@ export function useTyped(type: ColumnType, text: string): {
   const shown = hintText(completion)
   return {
     completion,
-    style: shown === undefined ? undefined : { paddingRight: `calc(${String(shown.length)}ch + 0.5rem)` },
+    style: shown === undefined ? undefined : { paddingInlineEnd: `calc(${String(shown.length)}ch + 0.5rem)` },
     settle: (typed) => settledText(type, typed, day),
   }
 }

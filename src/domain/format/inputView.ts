@@ -13,6 +13,7 @@ import { clockRange, parseClockWords, looksLikeClock } from './clock.ts'
 import type { ColumnDeclaration } from './declaration.ts'
 import { coerceValue, companionKeyOf } from './row.ts'
 import { Format } from './format.ts'
+import { computedNames } from './export.ts'
 
 /** The saved view's kind that asks for rows rather than showing them. */
 export const INPUT_KIND = 'input'
@@ -62,11 +63,6 @@ function figureAndUnit(text: string): { readonly figure: string; readonly unit: 
   return found === null ? undefined : { figure: found[1] ?? '', unit: found[2] ?? '' }
 }
 
-/** The names of a format's computed columns: what is worked out from the row, and what is counted over others. */
-function computedNames(format: Format): ReadonlySet<string> {
-  return new Set([...(format.declaration.derived ?? []).map((each) => each.name), ...format.declaration.aggregates.map((each) => each.name)])
-}
-
 /** Why one column's default is not one, or nothing. */
 export function defaultRefusal(column: ColumnDeclaration, held: unknown): string | undefined {
   const text = oneValue(held)
@@ -97,7 +93,7 @@ export function defaultRefusal(column: ColumnDeclaration, held: unknown): string
  */
 export function inputViewRefusals(format: Format, shape: InputShape): readonly string[] {
   const reasons: string[] = []
-  const computed = computedNames(format)
+  const computed = new Set(computedNames(format))
   const named = (name: string): ColumnDeclaration | undefined => format.column(name)
   const has = format.columns.map((each) => each.name).join(', ')
   const seen = new Set<string>()

@@ -1,5 +1,5 @@
 /**
- * **What a Claude Code hook runs** (moved here by M42 U6). `npm run
+ * **What a Claude Code hook runs**. `npm run
  * build:plugin` bundles this to `dist-plugin/hooks.mjs`, beside `server.mjs`:
  *
  *     node dist-plugin/hooks.mjs start-here <document.emd | folder>

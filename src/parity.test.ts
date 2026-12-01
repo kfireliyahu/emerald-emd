@@ -315,7 +315,7 @@ const CAPABILITIES: readonly Capability[] = [
     tool: 'arrange_views',
   },
   {
-    // M53 U4 (D-519): the list's *Group by*, its tick (D-524: *Tick to
+    // D-519: the list's *Group by*, its tick (D-524: *Tick to
     // mark…* and *No ticks*), its *Due* (D-532: the date a row is late
     // after, `due` on `arrange_views`) and *Line*; the
     // tick itself is `updateRow` and a row added in place `insertRows`, above.

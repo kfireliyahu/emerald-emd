@@ -40,7 +40,7 @@ const FEW = 3
 /** A field nobody has sized, in a block: a narrow type's and every other's (D-596). */
 export const BLOCK_FIELD = { narrow: 160, wide: 240 } as const
 
-/** One column wide, each field is a 40px row with its label at the left. */
+/** One column wide, each field is a 40px row with its label at its start. */
 const STACKED =
   '[&>section]:min-h-10 [&>section]:flex-row [&>section]:flex-wrap [&>section]:items-center [&>section]:gap-x-3 [&>section>span:first-child]:w-20 [&>section>span:first-child]:shrink-0 [&>section>*:nth-child(2)]:min-w-0 [&>section>*:nth-child(2)]:flex-1 [&>section>p]:basis-full [&>section>*:nth-child(2)_input]:min-w-0 [&>section>*:nth-child(2)_input:first-child]:w-0 [&>section>*:nth-child(2)_input:first-child]:flex-1 [&>section>*:nth-child(2)_input:not(:first-child)]:w-12'
 

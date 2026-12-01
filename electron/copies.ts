@@ -34,7 +34,7 @@ export const NAMED_COPIES_KEPT = 3
 export const NAMED_COPY_ROWS = 100
 
 /** `reading tasks.csv` → `reading-tasks-csv`: a word for a file name, at most 24 characters. */
-export function namedCopySlug(what: string): string {
+function namedCopySlug(what: string): string {
   return what
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -57,7 +57,7 @@ export function namedCopyLabel(what: string, at: Date): string {
 }
 
 /** `memory.emd` → `memory`: what a copy beside it is named after. */
-export function documentStem(name: string): string {
+function documentStem(name: string): string {
   return name.toLowerCase().endsWith(DOCUMENT_EXTENSION) ? name.slice(0, -DOCUMENT_EXTENSION.length) : name
 }
 
@@ -111,7 +111,7 @@ export function namedCopyBefore(documentName: string, candidate: string): string
 const ANY_NAMED_COPY = /\.before-(\d{8}T\d{6})(?:-[a-z0-9-]+)?\.emd$/
 
 /** The moment of a named copy of any document, from its name; `undefined` when it is not one. */
-export function anyNamedCopyMoment(candidate: string): number | undefined {
+function anyNamedCopyMoment(candidate: string): number | undefined {
   const found = ANY_NAMED_COPY.exec(candidate)
   return found?.[1] === undefined ? undefined : readStamp(found[1])?.at
 }

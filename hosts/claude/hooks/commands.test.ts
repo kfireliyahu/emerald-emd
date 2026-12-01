@@ -215,7 +215,7 @@ describe('the inbox, told once per session (M51 U6)', () => {
     expect((await prompt(folder, 'session-a')).out).toBe('')
   })
 
-  it('answers from what it saw while the document is unchanged, and opens it again once it changes (M67 U6, D-703)', async () => {
+  it('answers from what it saw while the document is unchanged, and opens it again once it changes (D-703)', async () => {
     const { path } = await aProject()
     // Named outright, so a document that will not open is said, never passed over.
     const ask = (session: string) => run(['rows', path, 'inbox', '--match', 'state=new', '--once-per-session'], process.cwd(), session)

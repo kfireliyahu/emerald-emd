@@ -86,7 +86,7 @@ async function sample(m2: string = 'planned'): Promise<string> {
   })
 }
 
-describe('archiveHistory (M67 U2, D-664)', () => {
+describe('archiveHistory (D-664)', () => {
   it('moves a closed milestone’s unit texts and leaves the row whole, decision and links included', async () => {
     const moved = await archiveHistory(await sample(), undefined, '2026-12-01')
     if (!moved.ok) throw new Error(moved.error)

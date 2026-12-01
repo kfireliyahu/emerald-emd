@@ -22,7 +22,7 @@ import { ThemeCycleButton, ThemeToggle } from '@/ui/components/ThemeToggle.tsx'
 import { toggleSidebar, useSidebarCollapsed } from '@/ui/hooks/useSidebar.ts'
 
 /**
- * The navigation, down the left side (D-130). A child is lit for its own tabs
+ * The navigation, down the start side (D-130). A child is lit for its own tabs
  * too (D-157). Sections expand by route, not by click, so a drill-through opens
  * what a click would; a format is the exception (D-475), a folder with its own
  * arrow (`RailFolder`). `accent` marks the item you are on and no figure (D-125).

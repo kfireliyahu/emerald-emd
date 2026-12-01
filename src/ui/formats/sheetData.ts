@@ -76,7 +76,7 @@ export const PAGE = 200
 const BOARD_PAGE = 1000
 
 /** A format's board, or nothing when it has no enum to lay lanes by. */
-export function boardData(
+function boardData(
   db: Database,
   declaration: FormatDeclaration,
   declarations: readonly FormatDeclaration[],

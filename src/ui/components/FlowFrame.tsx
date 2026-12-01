@@ -5,7 +5,7 @@ import { useClaimWindow } from '@/ui/hooks/useFullWindow.ts'
 
 /**
  * A flow that takes the whole window — the four that transcribe a document, as
- * onboarding and import already did (D-050) — and its one way out: top-right,
+ * onboarding and import already did (D-050) — and its one way out: top, at the end,
  * the same every time, so the forms inside keep only their primary action.
  *
  * Escape leaves, but never from inside a field, where it reverts what was

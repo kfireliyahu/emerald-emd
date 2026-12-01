@@ -196,8 +196,8 @@ document again, and the arithmetic re-runs over what was typed: what is edited i
 Two rules hold across all four of them. **A figure the reader did not find is a blank field rather
 than a missing row** — the remedy and the gap in one place, which is what turns "no management fee
 was read" from a doubt into something a person can answer. And **a reading's verdict is a function
-of the figures it holds, not something it stated once**: `restateStatement`, `restateSlip` and
-`restateReport` are the one arithmetic both the reader and the surface run, so a screen can never
+of the figures it holds, not something it stated once**: `restateSlip` and `restateReport`
+are the one arithmetic both the reader and the surface run, so a screen can never
 prove one set of numbers while another is written. What is *derived* stays text — an employer
 total, a deposit row's total, a transaction's direction — because the place to correct it is
 whichever input is wrong.

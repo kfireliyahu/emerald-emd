@@ -32,7 +32,7 @@ export function numberOf(digits: string): JsonNumber {
 }
 
 /** `3.500000` → `3.5`, `2.000` → `2`, `-0.0` → `0`: the digits, without the places nobody wrote. */
-export function trimmedFigure(figure: string): string {
+function trimmedFigure(figure: string): string {
   if (!figure.includes('.')) return figure
   const trimmed = figure.replace(/0+$/, '').replace(/\.$/, '')
   return trimmed === '-0' ? '0' : trimmed

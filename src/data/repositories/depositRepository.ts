@@ -214,7 +214,7 @@ export function recordTransfer(
  * the same goal on purpose — "house" and "house, from the bonus" — and keying on
  * the goal would make the second overwrite the first.
  */
-export function planDepositRef(planId: string, period: YearMonth, bucketId: string): string {
+function planDepositRef(planId: string, period: YearMonth, bucketId: string): string {
   return `${planId}:${toYearMonthString(period)}:${bucketId}`
 }
 

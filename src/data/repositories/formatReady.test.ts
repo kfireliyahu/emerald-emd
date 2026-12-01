@@ -456,7 +456,7 @@ phase: under
     db.close()
   })
 
-  it('counts what is under a phase still planned, one line each, and lists what is under an open one (M67 U6, D-700)', async () => {
+  it('counts what is under a phase still planned, one line each, and lists what is under an open one (D-700)', async () => {
     const db = await withPhases(VIEWED.replace('### piece ready\nblocks: waits\n', '### piece ready\nblocks: waits\nphase: folds planned\n'))
     const [p3 = ''] = listRows(db, PHASE, { match: new Map([['ref', 'P3']]) }).map((row) => row.id)
     const [c1 = ''] = insertRows(db, PIECE, [{ ref: 'C1', phase: p3, state: 'planned' }])

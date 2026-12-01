@@ -14,10 +14,9 @@ import { accountOfWhere, dateOrNull, decodeHoldings, returnColumns } from './sav
 /**
  * What form the money takes — a `Holding` (D-175).
  *
- * The rate, the liquidity and the term used to be columns on the place, because
- * the place was the only record there was to put them on. They are here now, on
- * the thing that actually earns the return and the thing that actually is or is
- * not reachable, and `provenance` (D-176) joins them: how the balance is known.
+ * The rate, the liquidity and the term are on the holding, not the place: it is
+ * what earns the return and what is or is not reachable. `provenance` (D-176)
+ * joins them: how the balance is known.
  */
 export interface NewHolding {
   readonly holdingPlaceId: string

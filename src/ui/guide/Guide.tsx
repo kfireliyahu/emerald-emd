@@ -45,9 +45,8 @@ export function Guide({ enabled }: { readonly enabled: boolean }) {
     </div>
   )
 
-  // **It never opens by itself** (D-581): a new document used to be
-  // asked "Walk through where things go?" over Home, unasked. Only a press
-  // opens it now — Help › Guide me, the palette, the rail's compass, Home's line.
+  // **It never opens by itself** (D-581): only a press opens it — Help › Guide
+  // me, the palette, the rail's compass, Home's line.
   if (!enabled || open === undefined) return createPortal(toastNode, document.body)
 
   if (guide === undefined) return createPortal(toastNode, document.body)
@@ -135,8 +134,8 @@ function Walk({ guide, onToast: say }: { readonly guide: OpenGuide; readonly onT
     if (step === undefined) return
     guide.save({ ...progress, started: true, step: step.id })
     setGuideOpen(undefined)
-    // **Only the guide goes**: it used to take you Home as well, and
-    // Esc over Read files closed the files you were reading. You stay put.
+    // **Only the guide goes**: you stay where you were, and Esc over Read files
+    // leaves the files you were reading open.
     onToast(
       progress.lineAway ? t('guide.toast.putAwayAway', { where: reopenedFrom(t) }) : t('guide.toast.putAway'),
     )

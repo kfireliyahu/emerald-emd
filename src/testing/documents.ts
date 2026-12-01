@@ -1,7 +1,4 @@
-// The one way a test makes a document on disk and reads it back (M67 U11,
-// DUP-19). Before this, nine test files each kept a private empty-document
-// maker, eighteen a private `reopen`, and some eighty sites wrote a database to
-// a temp path by hand.
+// The one way a test makes a document on disk and reads it back.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 

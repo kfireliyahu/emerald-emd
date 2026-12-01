@@ -59,6 +59,7 @@ import { listDeductionTypes, unlinkDeductionTypes } from './deductionTypeReposit
 import { listPaychecksWithLines } from './paycheckRepository.ts'
 import { unaimBuckets } from './relinkRepository.ts'
 import { moneyCells, textOf as text } from './cells.ts'
+import { dateOrNull } from './savingsCodec.ts'
 import { Format } from '@/domain/format/format.ts'
 
 export interface NewFundAccount {
@@ -735,10 +736,6 @@ export function fundMissingMonths(
 }
 
 // --- Decoding ---------------------------------------------------------------
-
-function dateOrNull(date: LocalDate | undefined): string | null {
-  return date === undefined ? null : toISODate(date)
-}
 
 /** A money column's two cells, both empty for no amount. */
 

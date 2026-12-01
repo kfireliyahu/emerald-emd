@@ -263,7 +263,7 @@ describe('claim_units (M47 U3)', () => {
     expect(await unit(path, 'M47 U4')).toMatchObject({ taken_by: 'session A' })
   })
 
-  it('opens the milestone a claim is under while it is planned, never Later, and leaves an open one alone (M67 U6, D-702)', async () => {
+  it('opens the milestone a claim is under while it is planned, never Later, and leaves an open one alone (D-702)', async () => {
     const path = await memoryOnDisk('text')
     await recordFormatRowsTool.run(
       {

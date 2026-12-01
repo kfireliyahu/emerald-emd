@@ -207,10 +207,14 @@ after the highest `decision` row, and its own `<n>` from 1 to 4 for its demo por
 
 ## 4. When to stop
 
-- The maintainer says stop, or every planned unit is built. **Every unit built → the full suite once**
-  (`npx vitest run`): CI runs only when the maintainer merges and pushes `main`, so this is the run
-  the branch gets; red is a stop. **Say the milestone is built, on which branch, and stop. Merging it
-  and closing it are the maintainer's** (`CLAUDE.md`).
+- The maintainer says stop, or every planned unit is built. **Every unit built → the milestone pass,
+  then the full suite once.** The pass (the `milestone-pass` skill, D-669) is a unit of its own,
+  `<M> P1` — *The end-of-milestone pass*, written planned with a brief naming the skill and the
+  milestone's base commit if the plan has none — claimed and handed to a child in this checkout like
+  any unit, and its report relayed: what it fixed, and what it lists for the maintainer. Then the
+  suite (`npx vitest run`): CI runs only when the maintainer merges and pushes `main`, so this is
+  the run the branch gets; red is a stop. **Say the milestone is built, on which branch, and stop.
+  Merging it and closing it are the maintainer's** (`CLAUDE.md`).
 - A child failed, or left the tree dirty or red.
 - This session's own context passes ~150k. Say so, and ask for a fresh driver. It resumes from
   the rows, since nothing lives in this session that isn't in them.
