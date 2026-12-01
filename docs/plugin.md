@@ -879,6 +879,8 @@ landing takes the builder's `report`, plain text up to 4,000 characters, kept on
 `format_rows unit match:{ref:"<ref>"} columns:[report]` is the whole of it. A child's proposal
 carries its `report` like any other key.
 
+### What start_here says about milestones
+
 **What a milestone still owes** (M61 U1, D-591). Under the ready answer, `start_here` says two
 more things, read from views the document already declares. **Ready to close** is every milestone
 its list does not tick done (`done closed`) whose units, at least one, are all built or dropped, with
