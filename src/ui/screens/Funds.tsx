@@ -52,22 +52,13 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Funds, answered first** (D-622): *are my pension and study funds
- * doing what they should, and what do their fees cost me?* One sentence says
- * what they hold and what the fees take a year; the total is the one display
- * figure; what needs a call — a missing deposit, a dormant fund still
- * charging, a fund with no reading, a fee agreement that ended — is one list
- * below it, a verb each. Then the funds, one row each.
+ * Funds (D-622): are my pension and study funds doing what they should, and what
+ * do their fees cost me? A row opens the fund beside the list (D-130); its fee
+ * opens `FeeImpact` and its deposits the deposit check, in the side panel (D-617),
+ * which `#/wealth/fees` and `#/wealth/deposits` open too.
  *
- * **What explains a fund opens beside the page** (D-617): the row opens the
- * fund itself (D-130's pane, beside this list); its fee opens what the fee
- * costs over the years (`FeeImpact`), its deposits the deposit check, both in
- * the side panel. `#/wealth/fees` and `#/wealth/deposits` still open this
- * screen with that panel open, as they did.
- *
- * **Dormant funds still say their fee** (docs/packs/ledger/f13): a balance from a job three
- * years ago is still paying a management fee every year, and it is the one line
- * here that exists to make someone pick up the phone.
+ * Dormant funds still say their fee: a balance from a job three years ago still
+ * pays a management fee every year, and this is the line that makes someone call.
  */
 export function Funds() {
   const db = useDocumentStore((state) => state.db)

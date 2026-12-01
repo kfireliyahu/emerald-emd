@@ -1,14 +1,7 @@
 /**
- * How far along a goal is, as a ring — docs/packs/ledger/f07's progress ring, hand-rolled in
- * SVG like every other chart here (docs/02).
- *
- * **A goal with no target has no ring**, and the caller renders its running
- * total instead. A ring with nothing to be a fraction of would have to pick an
- * arc, and any arc it picked would be a claim.
- *
- * **Over 100% keeps drawing the full circle** rather than wrapping round again:
- * a goal that is 140% funded is finished, and a ring that started a second lap
- * would read as 40%. The figure beside it is what carries the overshoot.
+ * How far along a goal is, as a ring, hand-rolled in SVG. A goal with no target
+ * has no ring — any arc would be a claim. Over 100% stays a full circle: a
+ * second lap would read 140% as 40%; the figure beside it carries the overshoot.
  */
 export function ProgressRing({
   basisPoints,

@@ -6,7 +6,7 @@ import { createStore } from '@/state/store.ts'
 /**
  * **What the shell says about updates** (D-502), held once for the window: the setting
  * About switches, and the notice the notice region shows. The main process asks GitHub and
- * decides; this only listens. Outside the shell, and in a shell older than M42 U8, it is
+ * decides; this only listens. Outside the shell, and in a shell too old to report updates, it is
  * `undefined` and nothing about updates is drawn.
  */
 const state = createStore<UpdateState | undefined>(undefined)

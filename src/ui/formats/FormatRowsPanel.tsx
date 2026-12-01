@@ -19,11 +19,10 @@ import { type Shaped, type SheetData, type Shaping } from '@/ui/formats/sheetDat
 import { today } from '@/ui/today.ts'
 
 /**
- * **Beside the rows, never under them** (D-625, after D-617): the
- * shape being changed — a column, the claims, the order — the view or chart
- * being made from the +, and what applying a rule set would change. One panel,
- * replaced rather than stacked; the sheet stays where it was, and the column
- * being shaped stays in sight beside it. Moved out of screens/FormatRows.tsx.
+ * **Beside the rows, never under them** (D-625): the shape being changed, the
+ * view or chart being made from the +, and what applying a rule set would
+ * change. One panel, replaced rather than stacked, so the column being shaped
+ * stays in sight beside it.
  */
 export function FormatRowsPanel({
   db,

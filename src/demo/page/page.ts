@@ -1,14 +1,9 @@
 /**
- * **What Emerald's page may reach for, and does not yet** (D-459).
- *
- * The page may make the two requests the app never makes — a form post and a
- * visit count — and D-124 is the app's rule, unchanged: the shell blocks every
- * request that is not its own, and this page is not the shell. Each of the two
- * is added only once PRIVACY.md says who processes it, how long it is kept and
- * how to have it deleted (D-452), and only once the maintainer has picked
- * the service. Until then both are off, which these two constants say: an
- * empty `FORM_ACTION` draws no form and offers the contact address instead, because a
- * form that posts nowhere is a lie; an empty `COUNT_SCRIPT` loads nothing.
+ * **What Emerald's page may reach for, and does not yet** (D-459): a form post
+ * and a visit count, which the app never makes (D-124). Each waits until
+ * PRIVACY.md says who processes it and how it is deleted (D-452). An empty
+ * `FORM_ACTION` draws no form but the contact address, since a form that posts
+ * nowhere is a lie; an empty `COUNT_SCRIPT` loads nothing.
  */
 
 /** The form service's endpoint; empty until the maintainer picks one. */
@@ -30,14 +25,10 @@ export const DEVELOPMENT_RECORDING: string = 'development.mp4'
 export type ClaudeClip = 'pane' | 'terminal' | 'inbox' | 'format'
 
 /**
- * **The recordings of the project inside Claude**: the pane opening as
- * a session starts (and the same in a terminal), a note from another project
- * arriving, and a format declared with its pane filling. Each is a file in
- * `fixtures/synthetic/demo/` with its poster frame beside it — the PNG of the
- * same name, `posterOf` — copied beside the page by the demo build. Empty draws
- * nothing, and the slot shows only once one clip is named; `recordings.test.ts`
- * fails when a named clip or its poster is not in the fixtures. Recorded on the
- * demo's made-up project, never on `docs/memory.emd` (docs/page-recording-claude.md).
+ * **The recordings of the project inside Claude**: each a file in
+ * `fixtures/synthetic/demo/` with its poster, the PNG of the same name
+ * (`posterOf`). Empty draws nothing. Recorded on the demo's made-up project,
+ * never on `docs/memory.emd` (docs/page-recording-claude.md).
  */
 export const CLAUDE_RECORDINGS: Readonly<Record<ClaudeClip, string>> = {
   pane: '',
@@ -81,8 +72,7 @@ export const LATEST_RELEASE = `${SOURCE_URL}/releases/latest`
  * **Until a release carries those names** (v0.1.0 is `Emerald-Setup-0.1.0.exe`), a
  * `releases/latest/download/` link would be a 404, so the installers link the newest
  * release's page instead — one click more, never broken, and never stale, because it
- * is whatever is newest. Set it to `true` once a release made by M42 U9's build is
- * out; the review entry for that release says so.
+ * is whatever is newest. `true` once a release carries the names below.
  */
 const NAMED_INSTALLERS_RELEASED = true
 
@@ -94,7 +84,7 @@ export const README_INSTALL_URL = `${SOURCE_URL}#installing-it`
 
 /**
  * The installers and the checksums beside them, by the name each is linked under, and
- * the Claude desktop extension the same release carries (F13), which the page
+ * the Claude desktop extension the same release carries, which the page
  * offers first to anyone with the Claude app.
  */
 export const INSTALLERS: Readonly<Record<'windows' | 'arm64' | 'x64' | 'sums' | 'extension', string>> = {

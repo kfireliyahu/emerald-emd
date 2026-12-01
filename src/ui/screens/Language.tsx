@@ -5,18 +5,11 @@ import { FIELD } from '@/ui/components/fieldLook.ts'
 import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
- * **Settings › Language** (D-583, D-584). The language of the app's
- * own words, on this machine.
- *
- * This computer's and not the document's — the opposite of Calendar beside it,
- * and for the reason D-583 gives: two people open one document in two
- * languages. Until a language is chosen here the app follows the computer's;
- * each is offered by its own name, so a person finds theirs whichever the app
- * is in. What a document holds is not translated, and the line under the row
- * says so.
- *
- * **The report** (D-624): the answer first — which language the app's
- * words are in here — and the one choice under it.
+ * Settings › Language (D-583, D-584): the language of the app's own words. This
+ * computer's and not the document's — the opposite of Calendar — since two people
+ * open one document in two languages. Until one is chosen the app follows the
+ * computer's; each is offered by its own name, so a person finds theirs whichever
+ * the app is in. What a document holds is not translated.
  */
 export function Language() {
   const t = useT()

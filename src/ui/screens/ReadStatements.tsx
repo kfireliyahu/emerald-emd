@@ -42,28 +42,13 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **Read files** — `#/read`, M28 U5; the report since M64 U7 (D-619). One
- * question: *how do I get my statements and payslips in?* Drop a file, see
- * what it was read as, fix what looks wrong, and be done.
- *
- * **It answers first, in words**: what the batch came to — how many files,
- * how many are ready to write and how many wait for you — then the files as
- * one list, in the order they were dropped. Each statement is read by the
- * reader it fits and **ticked when it adds up**; a row already in the document
- * is left out on its own, so there is nothing to accept. The ticked files'
- * action, Write, is in the list's own header row, as a mail client keeps a
- * selection's actions (D-617's addition), and it is the screen's one primary.
- *
- * **Where each thing opens (D-617)**: a file that does not add up opens its gap
- * and the rows that cause it **beside the list** (`GapPanel`; it was a page,
- * `#/read/<id>`, which now opens the same panel); a new layout goes to the
- * column mapper, the one job here that takes a page of its own, with one way
- * back; which account a file goes into, and which fund a PDF reports on, are
- * answered on the file's own line. Removing a file is at once, with
- * *Removed · Undo* where it was (and Ctrl+Z) — never a confirmation.
- *
- * Write writes every ticked file in one go and lands on the month, with what
- * was written in one line.
+ * Read files (`#/read`, D-619): how do I get my statements and payslips in? Each
+ * statement is read by the reader it fits and ticked when it adds up; a row
+ * already in the document is left out on its own. Write, the ticked files'
+ * action, sits in the list's own header row (D-617) and is the one primary. A file
+ * that does not add up opens its gap beside the list (`GapPanel`, which
+ * `#/read/<id>` opens too); a new layout goes to the column mapper, the one job
+ * here with a page of its own. Removing a file is at once, with Undo.
  */
 export function ReadStatements() {
   const db = useDocumentStore((state) => state.db)

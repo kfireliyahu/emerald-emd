@@ -1,20 +1,9 @@
 /**
- * **Where the ring sits**: the point on the frame's viewport the
- * ring's centre is placed at, from three boxes measured in the same frame —
- * the viewport, the iframe as drawn (scaled in a movie), and the anchor in the
- * app's own pixels. Kept out of `Frame.tsx` so a test can hold it.
- *
- * The ring is placed with the CSS `translate` property and pressed with
- * `scale`, never both in `transform`: CSS applies `translate`, then `scale`,
- * then `transform`, so a press scaling a ring whose position was in
- * `transform` scaled the position too, about the viewport's corner — the
- * ring jumped toward the top-left by a fifth of its distance from it and came
- * back on every click (the jitter found on 2026-10-07).
- *
- * **It travels on the app, not on the viewport**: its position is
- * worked out in the app's own pixels and mapped through the iframe as drawn
- * every frame (`travelled`, `onViewport`), so a pan or a scale moves it with
- * the app, and it lands on its anchor at whatever scale and wherever the crop is.
+ * **Where the ring sits** on the frame's viewport. It travels on the app, in
+ * the app's pixels, mapped through the iframe every frame (`travelled`,
+ * `onViewport`). It is placed with the CSS `translate` property and pressed
+ * with `scale`, never both in `transform`: a press scaling a position held in
+ * `transform` scales it about the viewport's corner, and the ring jumps.
  */
 
 export interface Box {
@@ -122,15 +111,11 @@ export function easeInOut(t: number): number {
 }
 
 /**
- * **Where the ring is, `elapsed` ms into a travel of `travel` ms**, in
- * the app's own pixels: from where it was to where its anchor is now. The ring
- * travels **on the app**, and the frame maps the result through the iframe as
- * drawn that frame (`onViewport`). A CSS transition on the ring's own position
- * could not: every frame the app moved under it — a crop's pan, the scale
- * easing when the paper comes in, a panel sliding — restarted the transition
- * toward a new point, so the ring trailed its anchor by up to a travel and was
- * 30 to 270 px off it when it pressed (measured on the host page, 2026-10-07).
- * At the end of the travel, and after it, this is the anchor exactly.
+ * **Where the ring is, `elapsed` ms into a travel of `travel` ms**, in the
+ * app's pixels, from where it was to where its anchor is now. Not a CSS
+ * transition: every move of the app under it (a pan, the scale easing, a panel
+ * sliding) would restart one, and the ring would trail its anchor. At the end
+ * of the travel, and after it, this is the anchor exactly.
  */
 export function travelled(from: Point, to: Point, elapsed: number, travel: number): Point {
   const k = travel > 0 ? easeInOut(elapsed / travel) : 1

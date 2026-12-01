@@ -16,16 +16,10 @@ export interface HoldingCheck {
 }
 
 /**
- * **How long since anybody checked, and whether anybody should**.
- *
- * A bank account's own Cash is what its statement leaves once the goals have
- * taken their parts (D-376): the bank counts it, so it says nothing about being
- * checked and offers neither *Checked today* nor a new figure. Home already left
- * it out of its stale holdings; the map said *never checked* beside a figure the
- * statement had just printed.
- *
- * Never-checked is its own phrase rather than a very large number of months,
- * because "nobody has ever counted this" is a different thing to know.
+ * How long since anybody checked, and whether anybody should. A bank account's
+ * own Cash is what its statement leaves after the goals' parts (D-376): the bank
+ * counts it, so it offers neither *Checked today* nor a new figure.
+ * Never-checked is its own phrase, not a very large number of months.
  */
 export function checkedOf(
   holding: Holding,

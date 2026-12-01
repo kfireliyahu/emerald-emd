@@ -1,4 +1,4 @@
-/** The sheet's foot: the rows typed or pasted and not yet written, and the batches left and refused. Moved out of screens/FormatRows.tsx (DUP-29). */
+/** The sheet's foot: the rows typed or pasted and not yet written, and the batches left and refused. */
 
 import { type RowDraft } from '@/domain/format/rowDraft.ts'
 import { type FootRefusal } from '@/ui/formats/RowSheet.tsx'

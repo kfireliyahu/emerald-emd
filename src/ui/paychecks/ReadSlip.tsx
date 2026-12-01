@@ -22,17 +22,10 @@ import { useReadFlow } from '@/ui/documents/useReadFlow.ts'
 import { SlipReview } from './SlipReview.tsx'
 
 /**
- * Reading a payslip: pick the text up, run F17's ladder over it, and hand what
- * came back to the confirm surface.
- *
- * **The ladder is what this component is** — `useReadFlow`, which a fund
- * report reads with too. A stored template that still verifies
- * answers with nothing asked of anything; a slip this document has never seen
- * goes to the local model, if and only if one is switched on; and when neither
- * answers, the way out is the form, typed by hand. That last rung is not a
- * failure state — it is the app being whole with the feature off, which is the
- * milestone's standing rule and the reason the button that opens this says
- * nothing about AI. What is left here is what a *payslip* is: its deduction
+ * Reading a payslip: pick the text up, run F17's ladder over it (`useReadFlow`,
+ * which a fund report reads with too), and hand what came back to the confirm
+ * surface. The last rung, the form typed by hand, is not a failure state: the
+ * app is whole with the model off. What is left here is a payslip's deduction
  * rows, named.
  */
 export function ReadSlip({
@@ -57,11 +50,7 @@ export function ReadSlip({
     named: ReadonlyMap<string, string>,
   ) => void
   onCancel: () => void
-  /**
-   * Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a
-   * constant when onboarding gained the same flow (D-166). "Back to the list"
-   * is a lie in a wizard step that has no list behind it.
-   */
+  /** Handed to `FlowFrame`, whose prop says why it is named. */
   leaveLabel: string
 }) {
   const flow = useReadFlow<PayslipReading, SlipRead, PayslipDocumentTemplate>({
@@ -97,12 +86,8 @@ export function ReadSlip({
 
   /**
    * What the format already says its rows are, with anything named on this
-   * screen laid over it.
-   *
-   * The stored half comes off the anchors rather than out of a second lookup:
-   * `outcome.anchors` is the stored template's own anchors on the rung that
-   * read this slip with one, and the deriving rung produces anchors with no
-   * naming on them at all — which is D-132 holding, not a gap.
+   * screen laid over it. The stored half comes off `outcome.anchors`; the
+   * deriving rung's anchors carry no naming at all, which is D-132 holding.
    */
   const resolved = useMemo(() => {
     const map = new Map<string, string>()

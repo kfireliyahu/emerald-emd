@@ -1,25 +1,11 @@
 import type { ColumnType } from '@/domain/format/declaration.ts'
 
 /**
- * **One glyph per column type** — and three more in M24 U6.
- *
- * Hand-drawn, for the reason `NavGlyph` gives and `docs/11` gives about the
- * charts: an icon set is a package, a build step and a licence for nine paths.
- * One weight, one size, `currentColor`, so a tile that is selected needs no
- * second rule for its glyph.
- *
- * **docs/11 rules out icons decorating list rows, and these are not that.** A
- * glyph here is on the control a person is *operating* — the tile being
- * chosen between, and the button that says what was chosen. It carries the
- * distinction the word alone does not, which is the whole of this unit: the
- * pair that actually costs people is `integer` against `real`, and a staircase
- * beside a curve says *whole steps* against *anywhere along here* faster than
- * either word does.
- *
- * Each says what the type *is about* rather than what it looks like: `text` is
- * a letter, `enum` is a list with one of them chosen, `link` is one thing
- * pointing at another, `quantity` is a vessel with graduations because the unit
- * travels with the figure.
+ * **One glyph per column type**, hand-drawn as `NavGlyph` is: one weight, one
+ * size, `currentColor`, so a selected tile needs no second rule for its glyph.
+ * These sit on a control being operated — the tile and the button saying what
+ * was chosen — never decorating a list row. Each says what the type is about:
+ * a staircase beside a curve tells `integer` from `real` faster than the words.
  */
 export function TypeGlyph({ type, className }: { type: ColumnType; className?: string }) {
   return (
@@ -86,8 +72,8 @@ const PATHS: Record<ColumnType, React.ReactNode> = {
       <circle cx="3.2" cy="11.5" r="1" />
     </>
   ),
-  // The same list with several chosen, ticked rather than dotted (M34 U5,
-  // D-398): boxes take more than one where a radio takes one.
+  // The same list with several chosen, ticked rather than dotted (D-398):
+  // boxes take more than one where a radio takes one.
   enums: (
     <>
       <path d="M7 4.5h6.5M7 8h6.5M7 11.5h6.5" />

@@ -5,24 +5,14 @@ import { EASING, MOTION_MS, motionOn } from '@/ui/motion/motion.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
- * **The pieces of a layout move to their new places** — motions (1) and (2) of
- * M39, one component (U1's mockup, on everywhere since U2).
+ * The pieces of a layout move to their new places: one element (`as`) whose
+ * keyed pieces FLIP whenever `flipKey` changes (`flip.ts`). A new piece grows
+ * in; a gone one shrinks out as a ghost outside React that takes no clicks.
  *
- * Renders one element (`as`) and FLIPs the keyed pieces inside it whenever
- * `flipKey` changes: each piece is measured before React commits and after, and
- * played back from where it was with a transform (`flip.ts`). A piece that is
- * new grows in; one that is gone shrinks out of where it was, as a ghost — a
- * copy outside React that takes no clicks, so nothing waits for it.
- *
- * **A class component, for the one lifecycle a hook has no equal of**:
- * `getSnapshotBeforeUpdate` runs after React has worked out the change and
- * before it touches the DOM, which is the only moment the old positions — and
- * the rows about to be removed — can still be measured.
- *
- * **With motion off it is the element and nothing else** — under reduced
- * motion nothing is measured and nothing plays. Every animation it starts
- * carries `LAYOUT_MOTION`, so the demo's tour can wait for it to stop
- * (`settle.ts`).
+ * A class component because `getSnapshotBeforeUpdate` has no hook equal: it is
+ * the only moment the old positions, and the rows about to go, can still be
+ * measured. Under reduced motion nothing is measured; every animation carries
+ * `LAYOUT_MOTION` so the demo's tour can wait for it (`settle.ts`).
  */
 
 type Props = {

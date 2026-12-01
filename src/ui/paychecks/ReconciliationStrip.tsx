@@ -3,18 +3,10 @@ import { useT } from '@/i18n/current.ts'
 import { Said } from '@/ui/components/PanelForm.tsx'
 
 /**
- * **Whether the slip adds up, said in words as it is typed** — F04's live
- * `gross − Σ(net-reducing lines) − net`, which was a strip pinned to the foot
- * of a page and is now the form's `Said` sentence under the figures it reads
- * (D-630; the maintainer: "the reconciliation said in words as you
- * type").
- *
- * It is the one sentence that tells the user the app has understood their
- * payslip, and it is **never a blocker**: Save stays enabled beside it at any
- * value — a real slip contains items nobody wants to itemize, and an app that
- * refuses the slip is an app arguing with the payroll department. So it is a
- * sentence in `ink-secondary` and no colour: a gap is said, not flagged
- * (*Figures are ink*; the problems that do stop a save are `PanelForm`'s).
+ * Whether the slip adds up, said in words as it is typed — F04's
+ * `gross − Σ(net-reducing lines) − net` as the form's `Said` sentence (D-630).
+ * Never a blocker: Save stays enabled at any value, since a real slip holds
+ * items nobody itemizes, so a gap is said in `ink-secondary`, never coloured.
  * Over, the gap is said as a magnitude: "−₪100 more than" reads as two minus
  * signs for one fact.
  */

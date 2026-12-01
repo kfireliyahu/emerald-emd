@@ -100,47 +100,22 @@ import { formatsByPack, useKeptPacks } from '@/ui/packs.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **Reading files onto a format, any number at once**.
+ * Reading files onto a format, any number at once. Each file is tried against
+ * every reader the format has and read by the one that fits (`fitReader`); when
+ * none does, it is read by the guessed mapping shown on its row, and the guess
+ * becomes its reader when it is written.
  *
- * Reported twice: bulk reading was *"still not in the UI"*, and a second
- * payslip layout got *"a dialog, not an answer"* (D-283). So each file is tried
- * against **every reader the format has** and read by the one that fits
- * (`fitReader`); when none does, the file says so in a sentence — *your reader
- * for card-08.xlsx doesn't fit this file* — and offers to make a new one, which
- * is the mapper this screen opens under it.
- *
- * ## A review step before anything is written
- *
- * 2026-10-01: *"Can we really know it was fully reconciled without
- * anything missing?"* — so nothing is written until a person presses Write, and
- * what they press it on is a list of files, each with its counts and its proof.
- * **A file that reconciles is ticked; it is never written past this screen.**
+ * Nothing is written until a person presses Write on the list of files, each with
+ * its counts and its proof. A file is ticked only when it reconciles, and
  * `reconciles` is narrow (D-138): every line read, nothing refused, and every
- * check the format declares proved — on the lines and on the header row, where a
- * printed total is what catches a line that is missing. A format that declares
- * nothing to add up has nothing to reconcile, and its files are left for a
+ * declared check proved — on the header row too, where a printed total catches a
+ * missing line. A format that declares nothing to add up leaves its files for a
  * person to tick.
  *
- * The plan for each file is `planReading` — the same one `read_onto_format`
- * prints — so this screen and a conversation cannot disagree about a file
- * (D-227). The write is `recordIntake` per file, all in one transaction: a
- * batch is written whole or not at all.
- *
- * ## Each file onto its format (D-395)
- *
- * A file goes onto the format whose reader fits it — this screen's first — or
- * the one picked beside it, so three linked spreadsheets are one drop. The
- * files are judged and written by `planBatch` and `writeBatch`, the same two
- * `read_onto_format` takes `files` through: in the order their links need, so a
- * line can name a row from a file above it.
- *
- * ## A folder of notes, and a guess shown in place
- *
- * Markdown notes picked, or a folder chosen or dropped, are one table per
- * folder (`noteFiles.ts`) — a note a row — read like any spreadsheet. A file no
- * reader fits is read **by the guessed mapping, shown on its row**, and the
- * guess becomes its reader when it is written: no step to make one first. It
- * goes onto the format its name names (`recipes/` onto Recipe) when one does.
+ * Each file goes onto the format whose reader fits it, or the one picked beside
+ * it, judged and written by `planBatch` and `writeBatch` — what `read_onto_format`
+ * takes `files` through — in the order their links need, whole or not at all
+ * (D-395). A folder of notes is one table per folder, a note a row.
  */
 export function ReadFiles() {
   const { name } = useParams<{ name: string }>()
@@ -164,7 +139,7 @@ export function ReadFiles() {
   const [added, setAdded] = useState<ReadonlyMap<string, ReadonlySet<number>>>(kept?.added ?? new Map())
   const [editing, setEditing] = useState<Editing | undefined>(undefined)
   const t = useT()
-  // A file dragged over the page (the whole page takes a drop, as the drop zone did).
+  // A file dragged over the page: the whole page takes a drop.
   const [over, setOver] = useState(false)
   const [problem, setProblem] = useState<string | undefined>(undefined)
   // Files dropped on the window anywhere but a format's page: each row asks
@@ -706,7 +681,6 @@ function withNoteTables(files: readonly Loaded[], units: readonly string[]): rea
 
 /** A reader a person made on this screen for one file, not written yet. */
 interface Made {
-  /** The format it reads onto. */
   readonly format: string
   readonly sheet: number
   readonly reading: Reading
@@ -724,7 +698,6 @@ type How =
 
 interface Reviewed {
   readonly file: Loaded
-  /** The format this file is read onto. */
   readonly declaration: FormatDeclaration
   readonly sheet: number
   readonly table: ReadTable
@@ -782,18 +755,11 @@ function refusalsOf(plan: ReadingPlan): readonly string[] {
 }
 
 /**
- * Each file, read by the reader that fits it, onto the format that reader is
- * for — the one asked for, else the first format with a reader that fits (this
- * screen's format first), else this screen's format.
- *
- * The readers made on this screen are tried first, so a reader made for one
- * file of a batch reads the rest of that layout too, before anything is
- * written. Every sheet of a workbook is tried; a file that no reader fits is
- * judged on its first sheet, with the reader that came closest named.
- *
- * **The files are judged as one batch** (D-395): in the order their
- * links need, each against the ones before it — so a line naming a row another
- * file of the batch writes reads — and listed in that order.
+ * Each file, read by the reader that fits it, onto that reader's format — the one
+ * asked for, else the first with a reader that fits (this screen's first), else
+ * this screen's. Readers made on this screen are tried first, so one made for a
+ * file reads the rest of its layout too; every sheet of a workbook is tried. The
+ * files are judged as one batch in link order (D-395), and listed in that order.
  */
 function review(
   db: Database,
@@ -1842,8 +1808,7 @@ function Written({
  * missing quietly between the file and the entries.
  */
 function LineAccount({ lines, notes }: { lines: NonNullable<ReadingPlan['lines']>; notes?: 'note' | 'item' | undefined }) {
-  // A folder's heading row is the table's, not a file's: count its notes (M34
-  // U7), or its items.
+  // A folder's heading row is the table's, not a file's: count its notes, or its items.
   if (notes !== undefined) {
     const count = lines.lines - lines.heading
     return (

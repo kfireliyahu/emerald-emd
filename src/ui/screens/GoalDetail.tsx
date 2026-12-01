@@ -38,7 +38,7 @@ import { whereDetail, whereName } from '@/ui/wealth/words.ts'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * A goal's drawer, as the approved mockup draws it (rebuilt in F10): what
+ * A goal's drawer, as the approved mockup draws it: what
  * the balance is made of, how its bank deposits are found, and the deposits
  * themselves with the two that are typed by hand. It opens over Goals on a solid
  * surface with a scrim (`ListDetail overlay`); Escape or the cross closes it.

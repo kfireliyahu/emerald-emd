@@ -35,45 +35,16 @@ import {
 } from '@/ui/formats/connectionLayout.ts'
 
 /**
- * **The graph** — [D-233](../../../docs/09-decision-log.md); a canvas
- * since M26 U4 (D-291).
+ * The graph (D-233, D-291): each format a bubble, its columns endpoints, a
+ * connection a drag between two. Endpoints are DOM `button`s, not SVG circles,
+ * so they focus and take keys; the SVG layer is `pointer-events: none` except on
+ * the curves. A press then a press, or Enter/Space, makes the same connection as
+ * a drag — the harness a session drives with sends keydowns and no click (D-232).
  *
- * Each format is a bubble, its columns are endpoints around it, and a
- * connection is a drag from one endpoint to another. The bubbles are ordinary
- * DOM and the edges are one SVG layer over them, which is not a compromise: an
- * endpoint is a control a person operates, so it is a `button` — focusable,
- * hoverable, and reachable by a keyboard — rather than a `circle` with a
- * listener. The SVG is `pointer-events: none` except on the curves themselves,
- * so it draws over the bubbles without standing in front of them.
- *
- * ## Three ways to make the same connection, because a drag is not always one
- *
- * A **drag** from an endpoint to another. A **press on one endpoint and then on
- * another**, which is the same gesture with the finger up in between and is what
- * makes this screen usable with a trackpad and a small window. And **a keyboard**
- * — Enter or Space on a focused endpoint is the press, Escape lets it go.
- *
- * That third one is not politeness. `useRowCursor` is the house rule for a
- * table and this is not a table, but the harness a session drives the shell
- * with delivers a keydown and synthesizes no click (D-232): an endpoint that
- * only answered a pointer would be an endpoint nothing but a person could ever
- * check.
- *
- * ## The canvas: a drag on the background pans, a wheel or a pinch zooms
- *
- * The bubbles and the curves sit in one layer under a single transform, so the
- * arithmetic in `connectionLayout.ts` stays in canvas pixels and only
- * `pointAt` knows the view exists. **A bubble moves by its grip**, not by its
- * head: the head is the row endpoint, and a drag from it is a connection. The
- * grip answers the arrow keys too, for D-232's reason. A move is written to the
- * document when the pointer lets go — one write per move, not one per frame.
- *
- * ## The drop is resolved against coordinates, not against the element
- *
- * `nearestPort` answers what the pointer is over, from the endpoints' own
- * positions. A curve, a label and a bubble all sit between a finger and the dot
- * it is aiming at, and a hit test through the DOM would make the drop depend on
- * which of them happened to be on top.
+ * One transform over bubbles and curves keeps `connectionLayout.ts` in canvas
+ * pixels; only `pointAt` knows the view. A bubble moves by its grip, because a
+ * drag from its head is a connection. A drop is resolved by `nearestPort` from
+ * coordinates, not a DOM hit test, which would depend on what lies on top.
  */
 
 /** How far the canvas is panned, in screen pixels, and how far it is zoomed. */
@@ -87,7 +58,7 @@ const NEAREST_ZOOM = 2.5
 const FARTHEST_ZOOM = 0.2
 /** A press that moves less than this is a click, not a drag. */
 const STILL = 4
-/** One arrow key on a grip. */
+/** One arrow key on a grip, in canvas pixels. */
 const NUDGE = 16
 
 function clampZoom(zoom: number): number {
@@ -141,15 +112,10 @@ export function ConnectionGraph({
   onOpenPack: (pack: string) => void
   /** A format somebody searched for: the view goes to it, each time it is asked. */
   found?: { readonly name: string; readonly at: number } | undefined
-  /** Where a person left things, from the document (D-291). */
   places: readonly GraphPlace[]
   /** Somebody let go of a bubble: these are its new places, to be written. */
   onPlace: (places: readonly GraphPlace[]) => void
-  /**
-   * The formats the connection window is open on. When the window
-   * takes some of the canvas's height, the view moves so these stay in sight —
-   * at 600 pixels tall the window used to push the bottom one out of view.
-   */
+  /** The formats the connection window is open on: the view moves so these stay in sight. */
   focus?: readonly string[] | undefined
 }) {
   const t = useT()
@@ -169,14 +135,9 @@ export function ConnectionGraph({
   const pinch = useRef<{ readonly view: View; readonly distance: number } | undefined>(undefined)
 
   /**
-   * The armed endpoint, readable *now* rather than after a render.
-   *
-   * `armed` is a prop, so between pressing an endpoint and the screen coming
-   * back with it there is a frame in which this component's handlers still see
-   * `undefined` — and the first `pointermove` of a quick drag lands in exactly
-   * that frame. A drag that dropped nothing because the press had not been
-   * acknowledged yet is the kind of intermittence nobody can reproduce, so the
-   * two pointer handlers read the ref and the drawing reads the prop.
+   * The armed endpoint, readable now: the `armed` prop is still `undefined` for a
+   * frame after the press, and a quick drag's first `pointermove` lands in it.
+   * The pointer handlers read the ref; the drawing reads the prop.
    */
   const armedNow = useRef<Port | undefined>(armed)
   armedNow.current = armed
@@ -194,7 +155,6 @@ export function ConnectionGraph({
     })
   }
 
-  /** The buttons zoom about the middle of the canvas. */
   const zoomCentre = (factor: number): void => {
     const box = viewport.current?.getBoundingClientRect()
     zoomAbout(factor, (box?.width ?? 0) / 2, (box?.height ?? 0) / 2)
@@ -224,12 +184,7 @@ export function ConnectionGraph({
     return { x: (event.clientX - box.left - x) / zoom, y: (event.clientY - box.top - y) / zoom }
   }
 
-  /**
-   * One endpoint touched: it either arms, or completes what was armed.
-   *
-   * The same function for a press and for a key, which is what keeps the three
-   * gestures from being three code paths that drift.
-   */
+  /** One endpoint touched — by press or key, one path for all three gestures: it arms, or completes what was armed. */
   const touch = (port: Port): void => {
     const held = armedNow.current
     if (held === undefined) {
@@ -328,9 +283,7 @@ export function ConnectionGraph({
           ? undefined
           : `M ${armedAnchor.x} ${armedAnchor.y} L ${cursor.x} ${cursor.y}`
 
-  // **A search goes to what it found**: once the pack it is in is
-  // open, the bubble is brought into the middle of the canvas at a zoom it can
-  // be read at. Keyed on the moment it was asked, so asking twice goes twice.
+  // Keyed on the moment it was asked, so asking twice goes twice.
   const foundAt = found?.at
   useEffect(() => {
     if (found === undefined) return
@@ -345,10 +298,8 @@ export function ConnectionGraph({
     // The placement is read as it is on the render the search landed on.
   }, [foundAt])
 
-  // **What the window is about stays in sight**. The canvas's height
-  // is watched, because the window docking under it is what takes it away; when
-  // either bubble is out of the box the view moves by the least that brings
-  // both back, and zooms out only when they cannot fit as they are.
+  // The window takes the canvas's height, so it is watched: the view moves by
+  // the least that brings both bubbles back, and zooms out only when they cannot fit.
   const [tall, setTall] = useState(0)
   useEffect(() => {
     const element = viewport.current
@@ -405,9 +356,7 @@ export function ConnectionGraph({
     setView({ zoom, x: 24 - left * zoom, y: 24 - top * zoom })
   }
 
-  // **The first view is fitted**: everything in the canvas, which
-  // stops at the side list, so the list never sits over a bubble — once, when
-  // the canvas first has a size, and never again behind a person's own pan.
+  // Fitted once, when the canvas first has a size, never again behind a person's own pan.
   const fitted = useRef(false)
   useLayoutEffect(() => {
     if (fitted.current) return
@@ -522,13 +471,11 @@ export function ConnectionGraph({
             if (from === undefined || to === undefined) return undefined
             const path = pathBetween(from, to)
             const key = edge.kind === 'LINK' ? `${edge.format}.${edge.column}` : `${edge.format}:${edge.figure}`
-            // **The many end is the column's**: a link runs from its
-            // column to the row it names, and a total back to that column.
+            // A link runs from its column to the row it names, a total back to that column.
             const manyEnd = edge.to.kind === 'COLUMN' ? to : from
             const oneEnd = edge.to.kind === 'COLUMN' ? from : to
             const tone = edge.dangling ? 'stroke-[var(--color-negative)]' : 'stroke-[var(--color-ink-secondary)]'
-            // **Its words once a point**: six links meeting at one
-            // header printed six "one"s on each other; the first says it.
+            // Links meeting at one point would print their "one"s on each other; the first says it.
             const meets = `${String(oneEnd.x)} ${String(oneEnd.y)}`
             const words = edge.kind === 'LINK' && !worded.has(meets)
             if (words) worded.add(meets)
@@ -650,8 +597,7 @@ export function ConnectionGraph({
                     : 'hover:bg-surface'
                 }`}
               >
-                {/* The title alone: its table's name is machinery, and it took the
-                    room the title was cut short for (*Words name the rule*). */}
+                {/* The title alone: its table's name is machinery. */}
                 <span className="flex min-w-0 font-medium">
                   <Bidi className="min-w-0 truncate">{placed.node.title}</Bidi>
                 </span>
@@ -713,10 +659,8 @@ function withMove(places: readonly GraphPlace[], moving: Moving): readonly Graph
 }
 
 /**
- * **A pack, folded** (D-269): one bubble for every format the pack declared.
- *
- * Its head is its grip — a pack's group has no endpoints to arm — so a drag
- * moves it, and a press that does not move opens it. Enter opens it too.
+ * A pack, folded (D-269). Its head is its grip — it has no endpoints to arm —
+ * so a drag moves it, and a press that does not move opens it.
  */
 function Group({
   group,
@@ -780,13 +724,9 @@ function Grip() {
 }
 
 /**
- * One endpoint, as a control.
- *
- * A quiet port — a column no connection runs through — is still an endpoint and
- * is still draggable, because making it a link is exactly what a person comes
- * here to do. What it is not is *advertised*: the two `NEW_` ports carry the
- * accent, because they are the ones whose whole job is to say the gesture
- * exists (D-125 — `accent` marks what you can act on).
+ * One endpoint, as a control. A column no connection runs through is still
+ * draggable; only the two `NEW_` ports carry the accent, since their whole job
+ * is to say the gesture exists (D-125).
  */
 function PortButton({
   port,
@@ -857,10 +797,8 @@ function PortButton({
 }
 
 /**
- * **One-to-many, drawn on the line**: a fork where it touches the
- * many, a bar where it touches the one, and on a link the two words. A total's
- * dashed line carries the same marks and leaves the words to the link it runs
- * along, which already says them.
+ * One-to-many on the line: a fork at the many, a bar at the one. A total's
+ * dashed line leaves the words to the link it runs along.
  */
 function Ends({
   many,
@@ -911,12 +849,8 @@ function Ends({
 }
 
 /**
- * Enter and Space are the press; Escape lets go.
- *
- * Handled rather than left to the browser's own activation, for the reason
- * D-232 records: the harness a session drives this with delivers the keydown
- * and synthesizes no click, so a control that relied on the default would have
- * shipped on the argument that it *ought* to work.
+ * Enter and Space are the press; Escape lets go. Handled rather than left to
+ * the browser, because the harness delivers the keydown and no click (D-232).
  */
 function onKey(
   event: ReactKeyboardEvent,

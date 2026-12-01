@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react'
 
 /**
- * Something read off a document, pointing at the line it came from (D-168).
- *
- * **The gesture is pointing, so there is nothing to pin.** Hovering or tabbing
- * onto a figure marks its line on the page beside it, and leaving unmarks it —
- * no selected state to get out of step with the page, and no third thing to
- * clear. Clicking opens the document if it is not open, which is the one
- * *action* here and the reason this is a real button: `accent`'s focus ring
- * marks something you can act on (D-125), and "show me this on the page" is.
- *
- * A field with no line behind it — a figure the template never resolved —
- * renders as plain content rather than as a button that would do nothing.
+ * Something read off a document, pointing at its line (D-168): hovering or
+ * tabbing onto it marks the line, leaving unmarks it, so there is no selected
+ * state to drift. A click opens the document, which is why it is a real button.
+ * A figure with no line renders as plain content.
  */
 export function Look({
   line,
@@ -49,15 +42,9 @@ export function Look({
 }
 
 /**
- * The line a reading took a field off, by whatever name the surface knows it.
- *
- * Three spellings meet here and none of them is worth changing upstream. A
- * payslip's review names the template field outright (`grossLine`); a fund
- * report's names the *reading* key (`closingBalance`) and the template calls
- * that line `closingBalanceLine`; and a doubt about a borrowed figure appends
- * its own suffix (`grossLine:borrowed`). Pointing at a page is not a reason to
- * renumber any of that, so the translation lives in the one place that needs
- * it.
+ * The line a reading took a field off, under any of three spellings: the
+ * template field (`grossLine`), the reading key (`closingBalance`, whose line is
+ * `closingBalanceLine`), or with a doubt's suffix (`grossLine:borrowed`).
  */
 export function lineOf(
   lines: Readonly<Record<string, number>>,

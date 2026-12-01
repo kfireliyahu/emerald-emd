@@ -1,6 +1,6 @@
 /**
  * **The list** — D-519: its settings, its groups, its tick and quick
- * add, on the synthetic task format of U1's mockup — and the same list set by
+ * add, on a synthetic task format — and the same list set by
  * `arrange_views`, drawn by `show_format view:list`, and added to as
  * `record_format_rows` adds (parity, D-227).
  */

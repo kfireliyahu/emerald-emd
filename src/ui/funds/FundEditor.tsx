@@ -13,27 +13,12 @@ import { useWealthWords } from '@/ui/wealth/words.ts'
 import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
- * One fund account, added or edited — a `PanelForm` beside the funds (M64 F3,
- * D-629): its name, its kind, who manages it and its two fees first, because
- * the fee is what the Funds screen is for; the rest of what a policy says
- * (status, policy number, track, dates, beneficiaries) only if wanted.
- *
- * **The fee fields are in percent and the model is in basis points.** 0.5 typed
- * here is `50` stored (D-066), and the conversion happens on the way in and out
- * of this form and nowhere else. Text lives in component state and the parsed
- * value lives in the draft (D-050), so a half-typed "0." is not parsed into 0.
- *
- * **The benchmark is said while the fee is typed**, not after saving: a person
- * entering 1.05% on a pension fund should read "above the ceiling" as they type
- * it, because the number copied off a statement is exactly the thing they have
- * never compared against anything.
- *
- * **A manager not in the list is made in place** (*Make it in place*): the
- * field is an autocomplete whose last choice is *+ New "Menora"*.
- *
- * `firstDepositDate` sits apart from `openedDate` with its own hint: a study
- * fund's liquidity date counts from the first deposit, and inferring it from the
- * opening date would be wrong by however long that took.
+ * One fund account, added or edited — a `PanelForm` beside the funds (D-629).
+ * The fee fields are in percent and the model is in basis points: 0.5 typed is
+ * `50` stored (D-066), converted in this form only. Text lives in component
+ * state and the parsed value in the draft (D-050), so a half-typed "0." is not
+ * 0. `firstDepositDate` is apart from `openedDate`: a study fund's liquidity
+ * date counts from the first deposit.
  */
 export function FundEditor({
   initial,

@@ -23,14 +23,10 @@ import { KIND_LABEL } from '@/ui/plan/planLook.ts'
 const SHARE_CHOICES: readonly (BucketShare | undefined)[] = ['NEEDS', 'WANTS', 'SAVING', undefined]
 
 /**
- * **One bucket, beside the plan** (D-621): what was the buckets
- * table's row and its menu, now the side panel a bucket's line opens — the
- * bar and the planned and got figures stay on the page. Every change is
- * written as it is made, as the table's were; a typed size lands when its
- * field is left or Enter is pressed, and Esc puts back what is stored.
- *
- * Removing asks first, at the button that asked and naming the bucket: a
- * removed bucket's share moves to its neighbour and no undo puts it back.
+ * One bucket, beside the plan (D-621), in the side panel its line opens. Every
+ * change is written as it is made; a typed size lands on leaving the field or
+ * Enter, and Esc puts back what is stored. Removing asks first, at the button:
+ * the bucket's share moves to its neighbour and no undo puts it back.
  */
 export function BucketEditor({
   entry,

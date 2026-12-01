@@ -11,7 +11,7 @@ import { FORMATS_PATH, railSections } from '@/ui/nav.ts'
 import { formatsByPack, keepsLedger, keptPacks, packRails, showingOf } from './packs.ts'
 
 /**
- * Which packs are showing — which took M20 U0's switch away (D-228).
+ * Which packs are showing (D-228).
  *
  * The rail follows the open document, and nothing else: no flag on the
  * machine, nothing written into the file to say it.

@@ -6,14 +6,9 @@ import type {
 import { tNow } from '@/i18n/words.ts'
 
 /**
- * What the fixed-expense vocabulary is called on screen.
- *
- * Here rather than generated from the identifiers, for the reason `ROLE_LABEL`
- * exists in the import folder: `PAYCHECK_DEDUCTION` reads as "Taken from my
- * payslip", which is the sentence the user recognizes, and no amount of
- * title-casing gets there from the enum.
- *
- * UI copy is English even though the data is Hebrew (docs/conventions.md).
+ * What the fixed-expense vocabulary is called on screen — written, not
+ * generated: `PAYCHECK_DEDUCTION` reads as "Taken from my payslip", which no
+ * title-casing of the enum reaches. UI copy is English though the data is Hebrew.
  */
 export const CADENCE_LABEL: Readonly<Record<Cadence, string>> = {
   get MONTHLY() {

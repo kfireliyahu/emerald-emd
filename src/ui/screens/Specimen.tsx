@@ -6,17 +6,12 @@ import { DISPLAYS } from '@/ui/charts/kit.ts'
 import { SPECIMENS } from './specimens.tsx'
 
 /**
- * **The specimen page** (D-611): `#/specimen`, one place where every
- * component and every way of showing data is seen in every state, light and
- * dark side by side — so the redesign judges the look on one page rather
- * than on twenty screens, and the contact sheet has one picture of it.
- *
- * **U16 built the frame; U4 filled it** (`specimens.tsx`, D-615). A specimen is a name, a line on what it is for, and its
- * states; each state is drawn twice, in a `.fc-theme-light` pane and a
- * `.fc-theme-dark` one (`tokens.css`), whichever theme the app is in.
- *
- * Opened by the dev server and the demo build only (`specimenOpens`), never by
- * the desktop release, so its words are a tool's and not the catalogue's.
+ * The specimen page (D-611), `#/specimen`: every component and way of showing data
+ * in every state, light and dark side by side, whichever theme the app is in —
+ * each state drawn in a `.fc-theme-light` and a `.fc-theme-dark` pane
+ * (`tokens.css`; the specimens are `specimens.tsx`, D-615). Opened by the dev
+ * server and the demo build only (`specimenOpens`), never the desktop release,
+ * so its words are a tool's and not the catalogue's.
  */
 
 export interface SpecimenState {

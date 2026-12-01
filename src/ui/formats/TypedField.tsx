@@ -8,17 +8,11 @@ import { ChoiceField, type Choice } from '@/ui/components/ChoiceField.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **What a typed percent or time will be kept as, drawn beside it** — M29 F3,
- * D-344.
- *
- * `87` shows a faint `%` after it, `0.87` shows `→ 87%`, `230pm` shows
- * `→ 14:30` — the engine's own reading (`completionOf`), so what the field
- * promises is what the write keeps. Leaving the field makes it that text
- * (`settle`), so the next look at it reads as it is stored.
- *
- * The hint sits in the field's right padding, which grows to hold it: on a
- * right-aligned figure the `%` lands straight after the digits, and on a time
- * it sits at the field's end.
+ * **What a typed percent or time will be kept as, drawn beside it** (D-344):
+ * `87` shows a faint `%`, `0.87` shows `→ 87%`, `230pm` shows `→ 14:30` — the
+ * engine's own reading (`completionOf`), so the field promises what the write
+ * keeps, and leaving the field makes it that text (`settle`). The hint sits in
+ * the field's right padding, which grows to hold it.
  */
 export function useTyped(type: ColumnType, text: string): {
   readonly completion: Completion | undefined

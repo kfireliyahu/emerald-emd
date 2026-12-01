@@ -1,19 +1,13 @@
 /*
- * Emerald's page (M33 U8, D-459), laid out as a report since M64 F71 (D-643),
- * in the language the app took in M64 (D-614 the report, D-615): an index of
- * words in the rail's plane (`surface`), the content on `background`, a
- * hairline between them; the answer to "what is it" first, at the display
- * step in the light face; then one sheet a section on a twelve-column grid —
- * its question small at the start, its answer as the heading, what backs it
- * beside them, the evidence across the whole width beneath. No icon heads, no
- * timeline: type, space, hairlines and one accent. Written in logical
+ * Emerald's page (D-459), laid out as a report (D-643): an index in the rail's
+ * plane, then one sheet a section on a twelve-column grid. Written in logical
  * properties, so a language that reads right to left mirrors the page (`dir`
  * on the root).
  */
 
 /* A page reads at the browser's own size (16px unless the reader set another) where the
    app's chrome reads at 14: `rem for type`, so a reader's font size is respected (M54 U7). */
-/* The page's own tokens (M54 F8, D-531; rule *Every value is a token*): its
+/* The page's own tokens (D-531; rule *Every value is a token*): its
    spacing, on the 8px scale of tokens.css with one step more for a row's room;
    its type, in rem so a reader's own size is respected, on the app's ramp
    (D-615: display 88, hero 40, lede 28, title 24, 20, body 16 here, 14, 12, 11);
@@ -64,7 +58,7 @@ html {
 body {
   margin: 0;
 }
-/* The skip link (M54 F8, WCAG 2.4.1): the first stop, out of sight until it has focus. */
+/* The skip link (WCAG 2.4.1): the first stop, out of sight until it has focus. */
 .skip {
   position: absolute;
   z-index: 3;
@@ -520,7 +514,7 @@ html.js .row.seen ul.points li {
   line-height: 1.5;
   color: var(--color-ink-secondary);
 }
-/* The page's one primary (M54 F8, D-531): Get Emerald, the app's filled button with its
+/* The page's one primary (D-531): Get Emerald, the app's filled button with its
    tile, on the first screen, scrolling to the ways in. */
 .hero .get {
   margin-top: var(--page-space-4);
@@ -594,7 +588,7 @@ html.js .row.seen ul.points li {
   }
 }
 
-/* The claim playing itself (M33 F8): a receipt, a card charge, and the claim
+/* The claim playing itself: a receipt, a card charge, and the claim
    between them, in the app's own figures — the receipt's lines arriving as
    rows arrive, the verdict marked once. */
 .claim {
@@ -664,7 +658,7 @@ html.js .row.seen ul.points li {
   }
 }
 
-/* The inbox across projects (M33 F11): three documents side by side, a note
+/* The inbox across projects: three documents side by side, a note
    sliding from the one that wrote it into the one that keeps it, its state in
    the app's tones. Stacked on a phone, where the slide runs downward. */
 .inbox {
@@ -754,7 +748,7 @@ html.js .row.seen ul.points li {
 .recording figcaption {
   margin-top: var(--page-space-2);
 }
-/* The recordings inside Claude (M56 U6): a label and a line, then the clips one under another. */
+/* The recordings inside Claude: a label and a line, then the clips one under another. */
 .recordings {
   margin: var(--page-space-12) 0 0;
 }
@@ -769,9 +763,9 @@ html.js .row.seen ul.points li {
   }
 }
 
-/* The ledger's screens as a reel (M33 F12), after an existing site's: the
-   pictures stacked in one frame as tall as the tallest, each centred in it,
-   numbered steps under it whose bars fill while their picture is shown. Each
+/* The ledger's screens as a reel: the pictures stacked in one frame as tall
+   as the tallest, each centred in it, numbered steps under it whose bars fill
+   while their picture is shown. Each
    picture is a pair, light and dark, and the one matching the page's theme is
    shown — the other is never fetched until the theme turns to it. Without
    script the first picture shows alone and the steps stay hidden. */
@@ -846,7 +840,7 @@ html.js .row.seen ul.points li {
 .reel-live .reel-toggle {
   display: block;
 }
-/* One name, Pause, and pressed while paused (M54 F8; the APG toggle button). */
+/* One name, Pause, and pressed while paused (the APG toggle button). */
 .reel-toggle[aria-pressed="true"] {
   color: var(--color-background);
   background: var(--color-ink);
@@ -922,7 +916,7 @@ html.js .row.seen ul.points li {
   min-height: 2.8em;
 }
 
-/* The foot: where to get Emerald (M42 F2). Each way in is the app's card
+/* The foot: where to get Emerald. Each way in is the app's card
    (`.fc-card`, one stretched link, the accent edge on hover) with its mark in a
    leading tile a shade deeper that turns emerald on hover, as a button with an
    icon does; the marks are filled in the ink, so the five read as one set. The
@@ -935,11 +929,11 @@ html.js .row.seen ul.points li {
   display: grid;
   gap: var(--page-space-2);
 }
-/* The ways in give their words the room (M54 F8): one grid for the cards, each card a
+/* The ways in give their words the room: one grid for the cards, each card a
    subgrid of it so the commands line up, the command column only as wide as the
    longest command; with less than 48rem the command goes under the words. The tile's
    column is `auto`, not 40px: a subgrid's padding lands on its edge tracks, and a
-   fixed track does not grow for it, so the tile ran into the gap (M54 F9). */
+   fixed track does not grow for it, and the tile runs into the gap. */
 .foot .ways {
   margin: 0 0 var(--page-space-8);
   grid-template-columns: auto minmax(20rem, 1fr) minmax(0, max-content);
@@ -1034,7 +1028,7 @@ html.js .row.seen ul.points li {
   font-size: var(--page-text-small);
   color: var(--color-ink-secondary);
 }
-/* The page's one filled action at the ways in (M54 F8, D-531): the desktop app for
+/* The page's one filled action at the ways in (D-531): the desktop app for
    the machine reading the page; main.ts marks it. */
 .foot .download.primary {
   background: var(--color-action);

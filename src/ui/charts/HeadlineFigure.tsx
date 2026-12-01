@@ -4,24 +4,17 @@ import { moneyParts } from './kit.ts'
 import { Sparkline } from './Sparkline.tsx'
 
 /**
- * **A headline figure** (D-615): a label, one figure, its change
- * against a named base, and, where the months behind it help, a sparkline.
+ * A headline figure (D-615): a label, one figure, its change against a named
+ * base, and where it helps, a sparkline. `size: 'display'` is the one figure a
+ * screen answers with — the light face, its symbol and decimals a step down in
+ * `ink-secondary` so the eye lands on the magnitude; `size: 'tile'` is a row
+ * of totals.
  *
- * `size: 'display'` is the one figure a screen answers with (D-614: Home's
- * left over) — the light face at the display step, proportional figures, the
- * symbol and the decimals at the hero step in `ink-secondary` so the eye lands
- * on the magnitude. `size: 'tile'` is a row of totals: the title step,
- * tabular, and the same parts.
- *
- * The figure is ink whatever it reports (D-614 retires the flows on figures);
- * a flow's colour, when a screen wants one, is the `mark` beside the label.
- * The one exception is `tone` (D-633): a figure that sums a period
- * up — left over, to split, net worth — is drawn in `positive` or `negative`
- * by its sign, and a statement's gap in `negative` whenever it is not nothing.
- * The minus sign and the label still say it; colour is never the only signal.
- * A negative figure keeps its minus sign; no figure at all is a dash and the
- * caller's one sentence in place of the change. With `onOpen` the whole tile
- * is a button and its arrow is visible at rest (D-614, from C).
+ * The figure is ink whatever it reports, and a flow's colour is the `mark`
+ * beside the label — except with `tone` (D-633): a figure that sums a period
+ * up is `positive` or `negative` by its sign, a statement's gap `negative`
+ * when not nothing, and the minus sign and label still say it. No figure at
+ * all is a dash and the caller's sentence in place of the change.
  */
 export function HeadlineFigure({
   label,
@@ -82,9 +75,8 @@ export function HeadlineFigure({
       )}
     </span>
   )
-  // The display figure says what it is beside it, never above (D-614 dropped
-  // Home's eyebrow; M64 U5's taste check): the figure first, then its name at
-  // the heading step and its change under the name.
+  // The display figure says what it is beside it, never above (D-614): the
+  // figure first, then its name at the heading step and its change under it.
   const body = display ? (
     <span className="flex flex-wrap items-end gap-x-6 gap-y-2">
       {figure}

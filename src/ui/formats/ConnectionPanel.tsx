@@ -42,47 +42,13 @@ import { joined } from '@/i18n/joined.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The window a connection is made in** (D-233), in plain words (D-352).
- *
- * A drag says *these two are connected*; this says what the connection is, the
- * way a person would say it out loud: **each work day belongs to one paycheck**.
- * One headline, built from the answers so it always says what will be true; a
- * few short questions; the name and note folded away. It docks under the graph,
- * so the two bubbles you just joined stay on the screen while you answer.
- *
- * ## It writes declarations and nothing else
- *
- * Every answer ends up in a `ColumnDeclaration` of type `link` or in an
- * `AggregateDeclaration` — the same two things the editor and `connect_formats`
- * write. The window builds a `FormatDraft` per affected format and hands it back
- * whole, so validation is `draftProblems` and the dry run is `planFor`: the same
- * two answers the editor gets, not a second opinion (D-138).
- *
- * ## A refusal is said plainly, and kept word for word underneath
- *
- * A link is a column and a column is SQL, so a connection can be refused — a
- * retype on a column with data in it is the reconciler's most dangerous refusal
- * (D-216). The window writes a plain headline for each kind of refusal, and the
- * reconciler's own sentence stays word for word under *Exactly why*: nothing
- * here decides on its own that a change is safe.
- *
- * ## Taking one away is the same machinery
- *
- * Delete rebuilds the drafts with the column or the total left out and asks the
- * plan again. The one thing the reconciler cannot see — a total somewhere else
- * that adds up **through** this link — is `foldsOver`, and it is asked before the
- * delete is even offered, so the window never says *Paycheck doesn't change*
- * while Paycheck's total depends on the link.
- *
- * ## Matching by date fills the rows already there only when asked
- *
- * A link found by a date fills itself when a row is saved (D-350), so the work
- * days entered before the rule stay empty. Beside *Match by date* the window
- * says how many — *8 work days have no paycheck yet — Apply* — and Apply says
- * what it will do before it does it (D-353): how many get one, and
- * every one that cannot, with why. A link already set is never asked about.
- * Right after the rule is first saved the screen opens the window straight on
- * that question.
+ * The window a connection is made in (D-233, D-352). It writes only whole
+ * `FormatDraft`s, so validation is `draftProblems` and the dry run `planFor` —
+ * the editor's answers, not a second opinion (D-138) — and a refusal keeps the
+ * reconciler's sentence word for word under its plain headline. The reconciler
+ * cannot see a total elsewhere that adds up through this link: `foldsOver` is
+ * asked before Delete is offered. A date rule fills only rows saved after it
+ * (D-350), so the window offers to fill the rows already there (D-353).
  */
 export function ConnectionPanel({
   proposal: asked,
@@ -97,7 +63,6 @@ export function ConnectionPanel({
   offerApply = false,
 }: {
   proposal: Proposal
-  /** The connection this was opened from, when it already exists. */
   existing: Edge | undefined
   declarations: readonly FormatDeclaration[]
   /** The problems and the dry run, from the screen, which is where the document is. */
@@ -137,10 +102,9 @@ export function ConnectionPanel({
     asked.kind === 'LINK_AND_FIGURE'
   const [withTotal, setWithTotal] = useState(asked.kind === 'LINK_AND_FIGURE')
   /**
-   * *has many…* dropped on a format that names nothing here (D-397):
-   * the rows that will belong to it, through a new link — or every row of it,
-   * through none. A degree's average is over every course, and no course
-   * belongs to a degree.
+   * *has many…* dropped on a format that names nothing here may total every
+   * row of it, through no link (D-397): a degree's average is over every
+   * course, and no course belongs to a degree.
    */
   const offersEvery = asked.kind === 'LINK_AND_FIGURE'
   const [every, setEvery] = useState(false)
@@ -173,7 +137,7 @@ export function ConnectionPanel({
     : asked
   const Many = title(pair.many)
   const One = title(pair.one)
-  /** The two formats, as the catalogue's sentences name them: as text, and each in its `Bidi`. */
+  /** The two formats as the catalogue's sentences name them: as text, and each in its `Bidi`. */
   const words = sideWords(Many, One)
   const sides = sideParts(Many, One)
 
@@ -183,7 +147,7 @@ export function ConnectionPanel({
   const linking = proposal.kind === 'LINK' || proposal.kind === 'LINK_AND_FIGURE'
   const figuring = proposal.kind === 'FIGURE' || proposal.kind === 'LINK_AND_FIGURE'
   const linkColumn = proposal.kind === 'LINK' ? proposal.column : undefined
-  /** The totals that add up through the link being deleted. Not the reconciler's to see. */
+  /** The totals that add up through the link being deleted: the reconciler cannot see them. */
   const through = linkColumn === undefined ? [] : foldsOver(declarations, pair.many, linkColumn)
   const changed = existing === undefined || JSON.stringify(fields) !== JSON.stringify(initial)
   const ready = problems.length === 0 && refused.length === 0 && changed
@@ -389,8 +353,8 @@ export function ConnectionPanel({
 
   /* ------------------------------------------- the drag the document refuses */
 
-  // A column dragged onto a format, when it already holds figures: the drag
-  // itself is what cannot happen, so the whole window says so (state 7b).
+  // A column dragged onto a format when it already holds figures: the drag
+  // itself cannot happen, so the whole window says so.
   const retyped =
     proposal.kind === 'LINK' && proposal.column !== undefined && existing === undefined
       ? refused.find(
@@ -441,15 +405,14 @@ export function ConnectionPanel({
   const source = figuring ? index.get(pair.many) : undefined
   const keeper = figuring ? index.get(pair.one) : undefined
   const orders = (source?.columns ?? []).filter((each) => ORDER_TYPES.has(each.type))
-  // **How the link fills itself** (D-350): one of the many side's
-  // dates, and the date or month of the one side it falls in.
+  // The link fills itself from a many-side date falling in a one-side date or month (D-350).
   const dates = linking ? (index.get(pair.many)?.columns ?? []).filter((each) => each.type === 'date') : []
   const periods = linking
     ? (index.get(pair.one)?.columns ?? []).filter((each) => each.type === 'date' || each.type === 'month')
     : []
   const periodType = periods.find((each) => each.name === fields.foundIn)?.type
   const byDate = fields.foundFrom !== ''
-  // **A total of money is in its rows' currency**: it asks for no unit.
+  // A total of money is in its rows' currency: it asks for no unit.
   const comesOut = source === undefined ? undefined : foldType(fields.expression, source, declarations)
   const money = comesOut?.kind === 'MONEY'
   const existingLink = existing?.kind === 'LINK' && !existing.dangling ? existing : undefined
@@ -501,8 +464,7 @@ export function ConnectionPanel({
     />
   )
 
-  // **No refusal of a blank nobody has filled yet**: while one is
-  // empty the button stays off quietly, and the blank is what says why.
+  // No refusal of a blank nobody has filled yet: the button stays off quietly.
   const blankLeft =
     (linking && fields.column.trim() === '') ||
     (figuring &&
@@ -1017,10 +979,8 @@ interface PickOption {
 }
 
 /**
- * **A word in a sentence that opens the app's own list** — D-290's rule: no
- * platform select element, which draws dark, in a font and a shape that are not
- * this app's. The look is `ChoiceField`'s list, fixed to the viewport so a
- * window that scrolls cannot cut it off.
+ * A word in a sentence that opens the app's own list, never a platform select
+ * (D-290). Fixed to the viewport so a window that scrolls cannot cut it off.
  */
 function Pick({
   label,
@@ -1180,11 +1140,9 @@ function ChoiceButton({
 /* ------------------------------------------------------------- the fields */
 
 interface Fields {
-  /** The link column's name. */
   readonly column: string
   readonly required: boolean
   readonly linkNote: string
-  /** The total's name. */
   readonly figure: string
   /** Somebody typed the name: it stops following what is added up. */
   readonly figureNamed: boolean
@@ -1215,13 +1173,9 @@ function endsOf(proposal: Exclude<Proposal, { kind: 'NOTHING' }>): { readonly ma
 }
 
 /**
- * What the fields start as.
- *
- * **A new link is named after the format it points at** — `paycheck`, which is
- * what every one of these is called by hand. **A new total starts as a count**,
- * the one kind that needs nothing else, and with a name already suggested — so
- * the window opens on something that could be saved, and never on a refusal
- * of a name nobody has typed yet.
+ * What the fields start as: a link named after the format it points at, a
+ * total as a count with a name suggested — so the window opens on something
+ * that could be saved, never on a refusal of a name nobody has typed.
  */
 function opening(
   proposal: Proposal,
@@ -1294,10 +1248,8 @@ function opening(
 }
 
 /**
- * The drafts this window would save, in the order they have to be saved in.
- *
- * **The link comes first when there are two**, because the total's own
- * validation asks whether a column aimed here exists.
+ * The drafts this window would save, in order: the link first, because the
+ * total's own validation asks whether a column aimed here exists.
  */
 function buildDrafts(
   proposal: Proposal,
@@ -1441,11 +1393,7 @@ function written(
 
 /* ------------------------------------------------------------- the words */
 
-/**
- * What will change, said rather than printed as a plan: *Adds a paycheck column
- * to Work day.* The old window printed `Add fmt_work_day.paycheck`, which is the
- * table's name and not a thing anybody declared.
- */
+/** What will change, said rather than printed as a plan: *Adds a paycheck column to Work day.* */
 function willSay(
   t: Translate,
   proposal: Proposal,
@@ -1644,11 +1592,8 @@ function Relation({ many, one }: { many: string; one: string }) {
 }
 
 /**
- * The form's plane, inside the screen's side panel (D-626, after
- * D-617): it was a band across the foot of the graph, and is now the
- * panel's body, beside the bubbles it is about. Each state passes its own
- * `key`, so a confirm arriving in place of the form pops in as the form itself
- * did — in the same panel, where its Delete was pressed.
+ * The form's plane, inside the screen's side panel (D-626). Each state passes
+ * its own `key`, so a confirm arriving in place of the form pops in as the form did.
  */
 function Frame({ children }: { children: ReactNode }) {
   return (

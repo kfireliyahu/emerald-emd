@@ -14,33 +14,16 @@ import { chatUpTo, type Tour } from './steps.ts'
 import './frame.css'
 
 /**
- * **The demo frame**: the real app in an iframe, a ring that walks
- * it, an outline drawn around what the eye should be on, and a strip **above**
- * it (P3 reversed on 2026-10-07) — the tour's title and line, a dot
- * per caption, Watch / Try it, one caption line, Reset, and the speed. The
- * chrome is the first mockup's (bc37f31), which was kept; what was
- * rejected was the drawing of the app under it, and there is none now.
- *
- * The app is never laid out narrower than `LAYOUT_LEAST`: a narrower frame
- * draws it scaled, filling the height the strip leaves (`layout.ts`).
- * Below `MOVIE_BELOW` nothing can be taken over (P6): the toggle goes, the
- * shield takes no click, and one line says where to try it — and the app is a
- * crop, a window on it at a size a phone reads, kept on the box the eye should
- * be on and panning between steps.
- *
- * **Embedded** (D-418): asked for without `autoplay` it holds the
- * tour's first frame, with one control over the app to start it (the poster
- * is later: the end of the first scene, D-419); and it tells the page around
- * it which step is up, a take-over and a Reset (`embed.ts`), and nothing else.
- *
- * **It plays while it is seen** (D-496): `?autoplay=1` holds the first
- * step until a third of the frame is in view, stops where it is when it leaves,
- * and goes on when it comes back (`seen.ts`) — on Emerald's page and on any
- * page that embeds it.
+ * **The demo frame**: the real app in an iframe, a ring that walks it, an
+ * outline round what the eye should be on, and a strip of controls above it.
+ * Below `MOVIE_BELOW` the app is a crop (`layout.ts`) and cannot be taken over.
+ * Embedded (D-418), without `autoplay` it holds the first frame and tells the
+ * page around it only the step, a take-over and a Reset (`embed.ts`). With
+ * `?autoplay=1` it plays only while a third of it is in view (D-496, `seen.ts`).
  */
 
 const TRY_CAPTION = 'It is yours now. Nothing you do leaves this page, and Reset puts it back.'
-/** Ruling 2 (2026-10-07): once a visitor has changed something, say what Watch does to it. */
+/** Once a visitor has changed something, say what Watch does to it. */
 const CHANGED_CAPTION = 'Yours now. Watch or Reset puts the document back as it was, and what you changed goes.'
 const CATCHING_UP = 'Putting the document back…'
 /** A dot's fast-forward, back or on: nothing is put back on a forward jump, so the strip says where it goes. */
@@ -50,10 +33,9 @@ const WIDER = 'Try it yourself on a wider screen.'
 const LOST_CAPTION = 'The tour lost its place. Watch picks it up again, and Reset starts it over.'
 
 /**
- * The visitor's speed, remembered in this browser only: a convenience, so
- * every read and write is guarded — an embed in somebody else's page can have
- * no storage at all, and the tour plays at its default without it (1x, or a
- * crop's 0.75x: `startingSpeed`). `undefined` is "never picked one".
+ * The visitor's speed, remembered in this browser only, and every read and
+ * write guarded: an embed in another page can have no storage at all, and then
+ * plays at `startingSpeed`'s default. `undefined` is "never picked one".
  */
 const SPEED_KEY = 'emerald-tour-speed'
 function rememberedSpeed(): number | undefined {
@@ -115,7 +97,7 @@ export function Frame({
   const layout = layoutOf(size.width, size.height, beside !== undefined || talks)
   const { movie, scale } = layout
 
-  // Seen or not, before anything plays. The check plays unwatched, as it always has.
+  // Seen or not, before anything plays. The check plays unwatched.
   useEffect(() => {
     const element = root.current
     if (check !== undefined || element === null) return
@@ -168,12 +150,9 @@ export function Frame({
     if (movie && trying && state.lost === undefined) player.watch()
   }, [movie, trying, state.lost, player])
 
-  // The ring travels on the app: where it is is worked out in the
-  // app's own pixels — from where it was to its anchor, over a travel at the
-  // visitor's speed on the frame's ease — and mapped through the iframe as drawn
-  // that frame. A crop's pan, the scale easing as the paper comes in, or a list
-  // that scrolls carries it along, and from the end of the travel it is on its
-  // anchor exactly. Kept across anchors, so the next travel starts where it is.
+  // The ring travels in the app's own pixels and is mapped through the iframe
+  // as drawn each frame, so a crop's pan, the scale easing, or a scrolling list
+  // carries it along. Kept across anchors, so the next travel starts where it is.
   const ringAt = useRef<Point | undefined>(undefined)
   useEffect(() => {
     const target = state.target
@@ -260,11 +239,9 @@ export function Frame({
     return () => cancelAnimationFrame(id)
   }, [state.highlight])
 
-  // A movie is a crop: the window follows the outlined box, else the
-  // ring's anchor, every frame, so a sheet that scrolls carries it along, and
-  // always keeps the ring in it; the frame's CSS eases each move, and
-  // under reduced motion it jumps. Where it is outlives the effect, so a box
-  // that is gone (a route changed under it) leaves the window where it was.
+  // A crop's window follows the outlined box, else the ring's anchor, every
+  // frame, always keeping the ring in it. Where it is outlives the effect, so a
+  // box that is gone (a route changed under it) leaves the window where it was.
   const cropWas = useRef({ x: 0, y: 0 })
   useEffect(() => {
     const frame = iframe.current
@@ -336,10 +313,9 @@ export function Frame({
   }, [trying])
 
   /**
-   * **A click mid-move lands** (D-531; rule *Nothing is blocked by
-   * motion*): the shield takes the click, hands the app to the visitor, and
-   * passes the click on to what was under it in the app — so the visitor never
-   * clicks twice. A click on the frame's own panel only takes over.
+   * A click mid-move lands (D-531): the shield hands the app to the visitor and
+   * passes the click on to what was under it, so nobody clicks twice. A click on
+   * the frame's own panel only takes over.
    */
   const takeOverAt = (event: React.MouseEvent): void => {
     const frame = iframe.current
@@ -631,11 +607,7 @@ function Chat({ lines, width }: { lines: readonly ChatLine[]; width: number }) {
   )
 }
 
-/**
- * In a crop, only the newest line, as a card along the window's bottom (M33
- * F5) — the receipt's card, laid flat — which the window keeps the outlined
- * row and the ring clear of (`windowOf`).
- */
+/** In a crop, only the newest line, as a card along the window's bottom, which `windowOf` keeps the outline and ring clear of. */
 function ChatCard({ line }: { line: ChatLine | undefined }) {
   if (line === undefined) return null
   return (
@@ -651,12 +623,7 @@ function ChatCard({ line }: { line: ChatLine | undefined }) {
   )
 }
 
-/**
- * The newest chat line, outlined as it arrives: the outline that
- * draws itself around a box on the app, drawn once around the line (square,
- * as the line is), and gone when a newer one comes. Mounted with the line, so
- * each line draws its own; under reduced motion it is there whole.
- */
+/** The newest chat line's outline, drawn once: mounted with the line, so each line draws its own. */
 function Drawn() {
   return (
     <svg className="tour-drawn" aria-hidden>
@@ -665,11 +632,7 @@ function Drawn() {
   )
 }
 
-/**
- * Text that crossfades when it changes (2026-10-07): the old line
- * fades out over the new one fading in, in the same place, rather than
- * snapping. Under reduced motion the CSS plays neither and hides the old one.
- */
+/** Text that crossfades in place when it changes. Under reduced motion the CSS plays neither and hides the old one. */
 function Crossfade({ text, reserve }: { text: string; reserve?: readonly string[] }) {
   const [shown, setShown] = useState<{ now: string; was: string | undefined; turn: number }>({
     now: text,
@@ -710,10 +673,7 @@ function Crossfade({ text, reserve }: { text: string; reserve?: readonly string[
   )
 }
 
-/**
- * The latest the old caption goes, in ms: frame.css's `--tour-fade-gone`, so
- * the sheet's durations are named in one place.
- */
+/** The latest the old caption goes, in ms: frame.css's `--tour-fade-gone`, so the durations are named in one place. */
 function fadeGone(): number {
   const named = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tour-fade-gone'))
   return Number.isFinite(named) ? named : 400
@@ -737,10 +697,9 @@ function textRuns(element: HTMLElement): DOMRect[] {
 const RING_EDGE = 14
 
 /**
- * **Where the ring rests on an element**, in the app's pixels: on a
- * box the row acts on, `anchorPoint`'s; on a box a `say` row only names, beside
- * the start of its text (`besidePoint`), so it points at what it names and the
- * label stays readable.
+ * Where the ring rests, in the app's pixels: `anchorPoint` on a box the row
+ * acts on; beside the start of its text (`besidePoint`) on a box a `say` row
+ * only names, so the label stays readable.
  */
 function restingPoint(element: HTMLElement, names: boolean): Point | undefined {
   const own = element.getBoundingClientRect()
@@ -750,10 +709,9 @@ function restingPoint(element: HTMLElement, names: boolean): Point | undefined {
 }
 
 /**
- * The box a crop keeps in view for an element: its own, except a
- * sheet's row, which is as wide as the sheet with its empty columns — there it
- * is what the row holds, from its first text to its last, so a charge's date,
- * merchant and amount are in the window together.
+ * The box a crop keeps in view: the element's own, except a sheet's row, as
+ * wide as the sheet with its empty columns — there it is from its first text to
+ * its last, so a charge's date, merchant and amount are in the window together.
  */
 function heldBy(element: HTMLElement): DOMRect {
   const own = element.getBoundingClientRect()
@@ -763,10 +721,9 @@ function heldBy(element: HTMLElement): DOMRect {
 }
 
 /**
- * **The crop's window for what the tour holds now** (F4): its corner
- * and the part of it nothing covers, in the app's own pixels — on the outline,
- * else the ring's anchor, and always with the ring's point in it. One function
- * for the frame's pan and the check's question, so they cannot disagree.
+ * The crop's window, in the app's pixels: its corner and the part nothing
+ * covers, on the outline else the ring's anchor, always holding the ring. One
+ * function for the frame's pan and the check's question, so they cannot disagree.
  */
 function windowOf(
   frame: HTMLIFrameElement,
@@ -800,10 +757,9 @@ function windowOf(
 }
 
 /**
- * The check's question at every anchor: in a crop, is the ring's
- * point inside the window the frame pans to? In a frame that shows the whole
- * app, is it on the frame at all — the ring is hidden while it is
- * not? Said when it is not.
+ * The check's question at every anchor: in a crop, is the ring inside the
+ * window the frame pans to; in a whole frame, is it on the frame at all (it is
+ * hidden while not)? Said when it is not.
  */
 function ringOutside(
   root: HTMLElement | null,

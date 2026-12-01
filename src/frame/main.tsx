@@ -25,28 +25,12 @@ import { firstCopy, startLive, type Live, type LiveState, type LiveTarget } from
 import { FrameRoutes, firstPath } from './routes.tsx'
 
 /**
- * **The frame's entry**: the app's own format page, drawn inside a
- * conversation by a client that draws MCP Apps.
- *
- * The same shape as the demo's entry: the document arrives as bytes —
- * here fetched through the host with `frame_copy` (F3) rather than
- * beside the page — and is opened with
- * the store's own `openBytes`, so the reconciler, the repositories and
- * `FormatRows` with its `RowSheet` are the app's and not a view rewritten for
- * a frame. **Nothing is a second data path.**
- *
- * **The one difference is which build of sql.js**: the frame bundles its
- * asm.js build (`vite build --mode frame`), because the spec's default CSP for
- * a frame has no `'wasm-unsafe-eval'` and a page cannot declare one, so the
- * wasm build cannot compile there. Same package, same SQLite, compiled to
- * JavaScript instead.
- *
- * **A copy, and read-only**: the server opened the file read-only and
- * the frame never writes it back, so every format page is drawn under
- * `ReadOnly` — locked as a pack's format is, and saying so once, at the top.
- * Which view it opens on is the tool's (`show_format`'s `view`, or
- * `start_here`'s picture); every other view is a click away, at the app's own
- * paths (`routes.tsx`).
+ * **The frame's entry**: the app's own format pages, drawn inside a
+ * conversation. The document arrives as bytes fetched through the host with
+ * `frame_copy` and opens with the store's `openBytes`: nothing is a second data path.
+ * Its sql.js is the asm.js build, because the spec's default CSP for a frame
+ * has no `'wasm-unsafe-eval'` and a page cannot declare one. The copy is
+ * read-only, so every format page is drawn under `ReadOnly`.
  */
 
 initTheme()
@@ -84,13 +68,10 @@ let lastSaid: string | undefined
 let lastHanded: string | undefined
 
 /**
- * **Drawn again in place**: the new copy opens through the same
- * `openBytes`, and every view re-reads on the store's revision as the app's
- * own window does when its watcher reloads (D-127). The router, the open
- * entry and every scroll region stay mounted, so nothing the person was
- * looking at moves but the rows that changed; the page's own scroll is put
- * back if the new height moved it. The copy it replaces is closed once the
- * views have let go of it.
+ * **Drawn again in place** (D-127): the new copy opens through `openBytes` and
+ * every view re-reads on the store's revision, while the router, the open entry
+ * and every scroll region stay mounted. The page's scroll is put back if the
+ * new height moved it; the old copy closes once the views let go of it.
  */
 async function redraw(bytes: Uint8Array): Promise<void> {
   if (shown.kind !== 'OPEN') return
@@ -136,8 +117,8 @@ new IntersectionObserver((entries) => {
 }).observe(document.body)
 
 /**
- * **What the host handed over: the call's input, and its result** (M41 F3,
- * D-447). The input says what to draw — VS Code passes the result without its
+ * **What the host handed over: the call's input, and its result**
+ * (D-447). The input says what to draw — VS Code passes the result without its
  * `_meta` — and the result says whether the call failed. The spec has the
  * input come first; a host that sends the result first is waited on for
  * `INPUT_GRACE_MS` before the frame says what it lacks.
@@ -240,9 +221,9 @@ const link = connect(
       if (shown.kind === 'WAITING' && typeof args['format'] === 'string') update({ kind: 'WAITING', format: args['format'] })
       begin()
     },
-    // **What to draw comes with the input; the view fetches the document**
-    // (F3): no result carries a copy, and the result's `_meta` is read
-    // only where no input came.
+    // **What to draw comes with the input; the view fetches the document**:
+    // no result carries a copy, and the result's `_meta` is read only where
+    // no input came.
     onResult: (value) => {
       result = { value }
       begin()
@@ -422,13 +403,11 @@ function DisplayBar() {
 const ENTRY_ROUTES = ['/formats/:name/entry/:entry', '/formats/:name/page/:entry'] as const
 
 /**
- * **The view hands things to the conversation**, as far as the host
- * offers: *Start this unit* on a ready row and *Ask about this* on an open
- * entry send a line as the person (`ui/message`); the rows a person
- * Ctrl-clicks (or `x` on a table's cursor) are what the model is told
- * "these" means (`ui/update-model-context`). A host that offers neither gets
- * the frame as it was: no button, no selection, no line about either.
- * **Nothing here writes the document.**
+ * **The view hands things to the conversation**, as far as the host offers:
+ * *Start this unit* and *Ask about this* send a line as the person
+ * (`ui/message`); the rows a person Ctrl-clicks are what the model is told
+ * "these" means (`ui/update-model-context`). A host that offers neither gets no
+ * button and no selection. Nothing here writes the document.
  */
 function Handing({ where, children }: { where: Where; children: ReactNode }) {
   const db = useDocumentStore((state) => state.db)

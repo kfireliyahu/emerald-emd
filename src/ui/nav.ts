@@ -1,35 +1,16 @@
 /**
- * The navigation, as data (D-130), in the order a person gets ready (D-157).
+ * The navigation, as data (D-130), intake first (D-157): a payslip, a
+ * statement and a fund report are brought in, a plan is made once they are in,
+ * and savings, debts and net worth are what they add up to.
  *
- * Until the sidebar, this lived in five places: a `Nav` in `App.tsx` and a
- * sub-nav inside each of `Plan`, `Wealth`, Insights and `Settings` —
- * four copies of the same five lines, which D-072 defended on the grounds that
- * a shared shell whose only variable is a list of links is not worth the
- * indirection. That was true while the lists were *drawn* in four places. They
- * are drawn in one now, so they are declared in one.
+ * Three levels, two of them in the sidebar: a section and its children are
+ * places; a child's `tabs` are views of one place, switched on the screen. The
+ * palette shows all three, for someone who knows a screen's name and not where
+ * it lives. Old routes still resolve through the redirects in `App.tsx` (D-031).
  *
- * **The order is intake first** (D-157). A payslip, a statement and a fund
- * report are things you *bring in*; a plan is what you make once they are in;
- * savings, debts and net worth are what they add up to. Paychecks is therefore
- * top level rather than Plan's first tab, and Insights is not a section at all:
- * the month *is* Home, and the year and trends are two more periods of it.
- *
- * **Three levels, and only two of them are in the sidebar.** A section and its
- * children are places; a child's `tabs` are views *of* one place, reached by a
- * control on the screen rather than by a link in the rail. The palette shows
- * all three, because a palette is read by someone who knows a screen's name and
- * not where it lives.
- *
- * Every route that ever worked still resolves — `#/insights/year`,
- * `#/plan/paychecks`, `#/wealth/fees` — through the redirects in `App.tsx`
- * (D-031).
- *
- * **Most of this list is the ledger pack's, and shows when the open document
- * keeps a ledger** (D-227). A place says whose it is with
- * `pack`, `railSections` leaves out the packs the document does not keep, and
- * nothing else in this file knows: a hidden place keeps its route, its section
- * and its tab strip, because the filter is about what you are offered and not
- * about what exists.
+ * A place names its pack (`pack`, D-227) and `railSections` leaves out the
+ * packs the document does not keep; a hidden place keeps its route, section and
+ * tab strip, because the filter is what you are offered, not what exists.
  */
 
 import { ENGLISH, type MessageKey } from '@/i18n/catalogue.ts'
@@ -51,26 +32,22 @@ export type NavGlyph =
   | 'pack'
 
 /**
- * A view of a place, not a place of its own.
- *
- * Drawn as a tab strip above the screen (`ViewTabs`) and never in the sidebar:
- * a rail that lists every view of every screen is the seven-item Wealth section
- * this replaced. The first tab's `to` is always its owner's own path, so the
+ * A view of a place, drawn as a tab strip above the screen (`ViewTabs`) and
+ * never in the sidebar. The first tab's `to` is its owner's own path, so the
  * strip has something to be on when you arrive from the sidebar.
  */
 export interface NavTab {
   readonly to: string
   readonly label: string
   /**
-   * The key its name is translated by, when the app names it (D-584);
-   * absent for a name the document gives — a format's title, a pack's.
-   * `label` is then the English, which the palette and the tests still read.
+   * The key its name is translated by when the app names it (D-584), here and
+   * on every place; absent for a name the document gives, a format's or a
+   * pack's. `label` is the English either way, which the palette and tests read.
    */
   readonly word?: MessageKey
   /**
-   * Paths that are this view's own screens without being views of their own —
-   * reading files is the month's: the rail keeps Month lit while it is
-   * open, and the root section owns it.
+   * Paths that are this view's screens without being views of their own —
+   * reading files is the month's, so Month stays lit while it is open.
    */
   readonly also?: readonly string[]
 }
@@ -78,11 +55,6 @@ export interface NavTab {
 export interface NavChild {
   readonly to: string
   readonly label: string
-  /**
-   * The key its name is translated by, when the app names it (D-584);
-   * absent for a name the document gives — a format's title, a pack's.
-   * `label` is then the English, which the palette and the tests still read.
-   */
   readonly word?: MessageKey
   /** Lit only on its own path, as Home is: Wealth's overview is `/wealth` itself. */
   readonly end?: boolean
@@ -92,11 +64,8 @@ export interface NavChild {
   /** Whose place this is. Absent means the engine's, which every document has. */
   readonly pack?: PackId
   /**
-   * An engine's place offered only to a document keeping one of these packs (D-605):
-   * Export, which holds the ledger's spreadsheets and the
-   * exports pack's files, and has nothing to offer a document keeping neither.
-   * It stays the engine's for every other question — its route opens in any
-   * document, with no ledger guard in front of it.
+   * An engine place offered only to a document keeping one of these packs
+   * (D-605), as Export is; its route still opens in any document, unguarded.
    */
   readonly anyOf?: readonly PackId[]
   /**
@@ -112,24 +81,15 @@ export interface NavChild {
 }
 
 /**
- * A pack a place can belong to (D-227).
- *
- * A name rather than a closed list since M27 U7: which packs a document keeps
- * is asked of every pack in `data/packs/packs.ts`, and a third one costs a
- * pack file there and no word here. The ledger is still the only pack with
- * hand-drawn places in `NAVIGATION`; a pack that declares views is drawn from
- * them instead (`PackRail`).
+ * A pack a place can belong to (D-227): a name, not a closed list, since every
+ * pack in `data/packs/packs.ts` is asked. Only the ledger has hand-drawn places
+ * in `NAVIGATION`; a pack that declares views is drawn from them (`PackRail`).
  */
 export type PackId = string
 
 export interface NavSection {
   readonly to: string
   readonly label: string
-  /**
-   * The key its name is translated by, when the app names it (D-584);
-   * absent for a name the document gives — a format's title, a pack's.
-   * `label` is then the English, which the palette and the tests still read.
-   */
   readonly word?: MessageKey
   readonly glyph: NavGlyph
   /** Whose place this is. Absent means the engine's, which every document has. */
@@ -160,50 +120,38 @@ export const NAVIGATION: readonly NavSection[] = [
     glyph: 'home',
     pack: 'ledger',
     end: true,
-    // The period control, which is what is left of Insights (D-157). **Month
-    // and Year** (D-313): the names chosen, without the "this" that
-    // made the month sound like the calendar's. Trends is not a third view any
-    // more — its three parts are the year's, and `/trends` lands there.
-    // Read files and the one Readers list are the month's own screens.
+    // The period control (D-157, D-313); `/trends` lands on the year. Read
+    // files and the one Readers list are the month's own screens.
     tabs: [
       { to: '/', ...named('month'), also: ['/read'] },
       { to: '/year', ...named('year') },
     ],
   },
-  // **The document's dashboard** (D-521): its own place, right under
-  // Home — first, and `#/` itself, in a document with no ledger. Blocks from any
-  // format, and nothing else (D-514).
+  // The document's dashboard (D-521): right under Home, and `#/` itself in a
+  // document with no ledger. Blocks from any format, and nothing else (D-514).
   { to: '/dashboard', ...named('dashboard'), glyph: 'dashboard' },
   {
     to: '/transactions',
     ...named('transactions'),
     glyph: 'transactions',
     pack: 'ledger',
-    // A statement's readers were a tab here until the one Readers list
-    // beside Read files took them. **All rows and By merchant are its
-    // tab strip** (D-618): they were a switch in each page's header,
-    // which was a second way of drawing a section's views.
+    // All rows and By merchant are a tab strip, not a switch in each page's
+    // header — one way of drawing a section's views (D-618).
     tabs: [
       { to: '/transactions', ...named('allRows') },
       { to: '/transactions/merchants', ...named('byMerchant') },
     ],
   },
   // Intake, not planning: a payslip is a document you bring in, and Plan is
-  // what you do once it is in. It was Plan's first tab for three milestones and
-  // `#/plan/paychecks` still lands here (D-157).
+  // what you do once it is in; `#/plan/paychecks` still lands here (D-157).
   {
     to: '/paychecks',
     ...named('paychecks'),
     glyph: 'paychecks',
     pack: 'ledger',
-    // **The payroll vocabulary is a view of payroll** (D-170). It was
-    // `/settings/deductions`, sixth of six children of the last section here —
-    // and four other screens had to send people to it in a sentence, which is
-    // the tell that a screen is not a setting. A tab, because a deduction type
-    // is not a *place* you go: it is what the slips on this screen are made of.
-    // **Where it went is part of a month**: it was a tab of its own
-    // (D-193), and it was asked for beside the slip it follows, so it is
-    // half of the month Paychecks opens on, and `/paychecks/trace` lands there.
+    // Deduction types are a tab and not a place: they are what the slips here
+    // are made of (D-170). Where a slip went is half of the month, and
+    // `/paychecks/trace` lands there (D-193).
     tabs: [
       { to: '/paychecks', ...named('paychecks') },
       { to: '/paychecks/deductions', ...named('deductionTypes') },
@@ -226,11 +174,7 @@ export const NAVIGATION: readonly NavSection[] = [
     ...named('wealth'),
     glyph: 'wealth',
     pack: 'ledger',
-    // **Four places, and a tab strip only where a place has views** (M28 U8,
-    // D-312's frame). It was three children and seven entries: savings, debts and
-    // the money map shared a strip, and net worth was a page of its own. Net worth
-    // is four figures on Overview now; the money map is a section of it; a goal
-    // names one place. Fee impact is a section of Funds and the deposit check a column of it. Every
+    // Four places, and a tab strip only where a place has views (D-312). Every
     // old path forwards (D-031).
     children: [
       { to: '/wealth', ...named('netWorth'), end: true, also: ['/wealth/places'] },
@@ -241,8 +185,7 @@ export const NAVIGATION: readonly NavSection[] = [
       { to: '/wealth/funds', ...named('funds'), also: ['/wealth/fees', '/wealth/deposits'] },
     ],
   },
-  // **Rules sit beside the categories they fill**: they were a child
-  // of Settings, and nine links on three screens sent people there.
+  // Rules sit beside the categories they fill.
   {
     to: '/categories',
     ...named('categories'),
@@ -253,56 +196,36 @@ export const NAVIGATION: readonly NavSection[] = [
       { to: '/categories/rules', ...named('rules') },
     ],
   },
-  // **The engine, and it is a place rather than a setting** (D-216).
-  // A declared format is a kind of thing this document can hold — the same sort
-  // of answer Transactions and Paychecks are, not a preference. It sits last of
-  // the places and before Settings because nothing else in the rail depends on
-  // it yet: finance keeps working untouched until the engine is good enough to
-  // eat it (D-214).
-  //
-  // The label collides with the Settings child below, which has called F17's
-  // stored templates "formats" since D-163 — and under the engine's four layers
-  // those are **templates**: how one issuer's actual file maps onto a format.
-  // Renaming that child is the smallest honest fix; the route is untouched, so
-  // every bookmarked hash still lands.
+  // The engine's, and a place rather than a setting (D-216): a declared format
+  // is a kind of thing this document can hold, as Transactions is.
   { to: '/formats', ...named('formats'), glyph: 'formats' },
-  // **The third arrow, as a place** (D-233). A `link` and an aggregate
-  // are facts about *two* formats, so they are authored between two bubbles
-  // rather than in a section of a form about one — and the rail said nothing
-  // about connections until there was a screen for them.
+  // The third arrow, as a place (D-233): a link and an aggregate are facts
+  // about two formats, so they are authored between two bubbles.
   { to: '/connections', ...named('connections'), glyph: 'connections' },
-  // **Every dated format's rows on one list of days** (D-473). A place
-  // of the engine's, drawn only while some format has a date (`railSections`).
+  // Every dated format's rows on one list of days (D-473), drawn only while
+  // some format has a date (`railSections`).
   { to: '/agenda', ...named('agenda'), glyph: 'agenda' },
-  // **Talking to the document from an assistant** (D-295): the tools
-  // the MCP server offers and the snippet that connects one. In the rail and
-  // not in Settings, by choice — it is a way into the document.
+  // An assistant's way into the document (D-295), so in the rail and not in
+  // Settings.
   { to: '/mcp', ...named('assistants'), glyph: 'mcp' },
   {
     to: '/settings',
     ...named('settings'),
     glyph: 'settings',
     children: [
-      // **Where a document takes the ledger on** (D-227). It is
-      // first because a rail this short is a rail somebody is looking for
-      // something in, and in Settings because that section is always there.
+      // Where a document takes the ledger on (D-227): in Settings because that
+      // section is always there.
       { to: '/settings/packs', ...named('packs') },
       { to: '/settings/accounts', ...named('accounts'), pack: 'ledger' },
-      // The ledger's readers left for the screens they feed in M28, and Rules
-      // for Categories in M36 U10.
-      // The engine's, and the one Settings child that is: U2c asks a local
-      // model to work a declaration out from an example (D-221).
+      // A local model works a declaration out from an example (D-221).
       { to: '/settings/model', ...named('localModel') },
-      // **The day this document's weeks start on** (D-528): what
-      // `this week` names, kept in the file beside its currency.
+      // The day this document's weeks start on (D-528): what `this week`
+      // names, kept in the file beside its currency.
       { to: '/settings/calendar', ...named('calendar') },
-      // **The language of the app's words on this machine** (D-584):
-      // this computer's, never the document's, so it is no pack's.
+      // This computer's language, never the document's, so no pack's (D-584).
       { to: '/settings/language', ...named('language') },
-      // **A spreadsheet of what the document holds** (D-313): the
-      // months' CSV was a button above the month on Home, and it was asked
-      // for here. The app's since M63 U4 (D-605): a document's saved exports
-      // are written from it too, so a document keeping either pack is offered it.
+      // The ledger's spreadsheets (D-313) and a document's saved exports
+      // (D-605), so a document keeping either pack is offered it.
       { to: '/settings/export', ...named('export'), anyOf: ['ledger', 'exports'] },
     ],
   },
@@ -326,31 +249,24 @@ export const CONNECTIONS_PATH = '/connections'
 export const AGENDA_PATH = '/agenda'
 
 /**
- * The route a format's rows are on.
- *
- * The *name* and not the table name: a declaration names declarations, and a
- * reader who had to know the `fmt_` prefix in order to read a URL would be
- * reading storage (D-216).
+ * The route a format's rows are on — its name, not its table: a reader who had
+ * to know the `fmt_` prefix to read a URL would be reading storage (D-216).
  */
 export function formatPath(name: string): string {
   return `${FORMATS_PATH}/${name}`
 }
 
 /**
- * **The table an entry page goes back to, as it was filtered**: by
- * its back button, after a delete, and when its row is gone. `search` is the
- * address's — `?state=open&search=bidi&order:date=descending`, or empty — so the
- * filter and the sort the entry was opened from are the ones the
- * table comes back with.
+ * The table an entry page goes back to, as it was filtered and sorted: `search`
+ * is the address's — `?state=open&search=bidi&order:date=descending`, or empty.
  */
 export function tablePath(name: string, search: string): string {
   return formatPath(name) + search
 }
 
 /**
- * One entry of a format — **the one view of a row** (D-401):
- * a row's id, or `new` for a row not written yet. An id is a uuid, so it is
- * never the word `new`. Every way in lands here; `page/:id` redirects.
+ * One entry of a format, the one view of a row (D-401): a row's id, or `new`
+ * for a row not written yet — an id is a uuid, so never the word `new`.
  */
 export function entryPath(name: string, entry: string): string {
   return `${formatPath(name)}/entry/${encodeURIComponent(entry)}`
@@ -377,10 +293,9 @@ export function listPath(name: string): string {
 }
 
 /**
- * **Where a saved view opens** (D-520): its kind's route with the
- * address it keeps — `#/formats/task/list?due=today`. A saved view is not a
- * route of its own, so a bookmark of it is the same address, and changing the
- * filter there is changing the view as it is drawn, never the one kept.
+ * Where a saved view opens (D-520): its kind's route with the address it keeps,
+ * `#/formats/task/list?due=today` — not a route of its own, so changing the
+ * filter there changes the view as drawn, never the one kept.
  */
 export function savedViewPath(
   format: string,
@@ -388,8 +303,7 @@ export function savedViewPath(
   address: string,
   name?: string,
 ): string {
-  // An input view opens its own form (D-535): a page under the
-  // format, not the address it keeps, which is what the form asks and sets.
+  // An input view opens its own form (D-535), not the address it keeps.
   if (kind === 'input') return inputPath(format, name)
   const path =
     kind === 'board'
@@ -405,9 +319,8 @@ export function savedViewPath(
 }
 
 /**
- * **An input view's form** (D-535): a page beside the format's list,
- * where entry/new opens, at its own address — `#/formats/card_charge/input/Card%20charge`.
- * With no name it is a new one being made, a draft until Save.
+ * An input view's form (D-535) — `#/formats/card_charge/input/Card%20charge`;
+ * with no name, a new one being made, a draft until Save.
  */
 export function inputPath(format: string, view: string | undefined): string {
   return `${formatPath(format)}/input${view === undefined ? '' : `/${encodeURIComponent(view)}`}`
@@ -422,9 +335,8 @@ export function dashboardPath(name: string): string {
 }
 
 /**
- * **Where a view opened from a dashboard goes back to**: a block's
- * title hands the route `{ from: 'dashboard', dashboard }` — a format's name,
- * or empty for the document's — and the view's back link reads it here.
+ * Where a view opened from a dashboard goes back to, from the route state
+ * `{ from: 'dashboard', dashboard }` — a format's name, or empty for the document's.
  */
 export function dashboardBack(state: unknown): string | undefined {
   if (typeof state !== 'object' || state === null) return undefined
@@ -439,10 +351,9 @@ export function dashboardState(dashboard: string | undefined): { readonly from: 
 }
 
 /**
- * **Where a dashboard's row or board card opens** (D-521): its
- * entry, with the block's saved view's address — so the list beside the
- * entry holds that block's rows, as opening from the full view does — and the
- * state its back link reads, `← Dashboard`.
+ * Where a dashboard's row or card opens (D-521): its entry with the block's
+ * saved-view address, so the list beside it holds that block's rows, and the
+ * state its `← Dashboard` link reads.
  */
 export function dashboardEntry(
   format: string,
@@ -454,9 +365,8 @@ export function dashboardEntry(
 }
 
 /**
- * **What an entry was opened from**, as its route's state carries it — a
- * list or a board, or a dashboard's row or card — or
- * nothing, the table. Every step between entries keeps it.
+ * What an entry was opened from, as its route state carries it; nothing means
+ * the table. Every step between entries keeps it.
  */
 export type EntryCame =
   | { readonly from: 'list' | 'board' }
@@ -464,17 +374,15 @@ export type EntryCame =
   | ReadLine
 
 /**
- * **A line a read refused, added by hand** (D-540): the format's Add,
- * opened from the read with what the line held — `read` is the format whose
- * read it came from, `file` and `line` which line — and its back link, and the
- * Add itself, go back to that read.
+ * A line a read refused, added by hand (D-540): the format's Add, opened with
+ * what the line held, whose back link and Add both return to that read.
+ * `read` is the format whose read it came from.
  */
 export interface ReadLine {
   readonly from: 'read'
   readonly read: string
   readonly file: string
   readonly line: number
-  /** What the line held, as the form's fields — the Add starts from it. */
   readonly prefill: Readonly<Record<string, string>>
 }
 
@@ -511,11 +419,8 @@ export function entryCame(state: unknown): EntryCame | undefined {
 }
 
 /**
- * **Where an entry's back link goes, and what it reads**: `← List` to the
- * list and `← Board` to the board, each with the address the entry kept;
- * `← Dashboard` to the dashboard it came from; `← Read` to the read
- * a refused line was added by hand from; and nothing — the
- * format's own title — to the table.
+ * Where an entry's back link goes and what it reads; no label means the
+ * format's own title, back to the table.
  */
 export function entryBack(
   came: EntryCame | undefined,
@@ -540,7 +445,6 @@ export function readPath(name: string): string {
 /** The formats a pack brought, under the pack's own name. */
 export interface PackFormats<T> {
   readonly pack: PackId
-  /** The pack's name as the app shows it everywhere else: *The ledger*, *Development*. */
   readonly title: string
   readonly formats: readonly T[]
 }
@@ -552,10 +456,8 @@ export interface FormatsByPack<T> {
 }
 
 /**
- * **Whose each format is**. A format is a pack's when the pack is
- * kept and declares that name (`packs` is the kept ones); every other is the
- * person's. Packs come in the order given, and formats within each group in
- * the order they came in. A pack holding none of them is left out.
+ * Whose each format is: a kept pack's when it declares that name (`packs` is
+ * the kept ones), else the person's. Order is kept; an empty pack is left out.
  */
 export function groupByPack<T>(
   formats: readonly T[],
@@ -576,9 +478,8 @@ export function groupByPack<T>(
 }
 
 /**
- * `Formats`' children: the person's own first, at the top, then each pack's
- * under the pack's name — so their own are found without reading past
- * a ledger's twenty.
+ * `Formats`' children: the person's own first, so they are found without
+ * reading past a ledger's twenty, then each pack's under its name.
  */
 function formatChildren(formats: readonly FormatPlace[], packs: readonly PackRail[]): readonly NavChild[] {
   const grouped = groupByPack(formats, packs, (format) => format.name)
@@ -595,19 +496,16 @@ function formatChildren(formats: readonly FormatPlace[], packs: readonly PackRai
 export type PackViewKind = 'roadmap' | 'board' | 'ready'
 
 /**
- * **A pack the document keeps, as the rail needs it**.
- *
- * Its views and its formats and nothing else: the section is drawn from them,
- * so a pack that declares a board gets a link to it without a line of rail
- * code naming the pack. Arrives as an argument for the reason the formats do —
- * this file is the navigation as data and reads no document.
+ * A pack the document keeps, as the rail needs it: the section is drawn from
+ * its views and formats, so no rail code names a pack. An argument, because
+ * this file reads no document.
  */
 export interface PackRail {
   readonly id: PackId
   readonly title: string
-  /** In the order the rail shows them; each names a format the pack declares. */
+  /** In rail order; each names a format the pack declares. */
   readonly views: readonly { readonly kind: PackViewKind; readonly format: string }[]
-  /** The pack's format names, which leave `Formats` for the pack's section. */
+  /** These leave `Formats` for the pack's section. */
   readonly formats: readonly string[]
 }
 
@@ -620,10 +518,9 @@ const VIEW_PATH: Record<PackViewKind, (name: string) => string> = {
 const VIEW_LABEL: Record<PackViewKind, string> = { roadmap: 'Roadmap', board: 'Board', ready: 'Ready to start' }
 
 /**
- * A pack's section: its views, then its formats. **A view the pack draws once
- * is named by its kind** — *Roadmap*, *Ready* — and one it draws on several
- * formats by the format's title as well, *Unit board*. Only formats the
- * document declares are drawn, and a section with nothing to show is none.
+ * A pack's section: its views, then its formats. A view drawn once is named by
+ * its kind (*Roadmap*); one drawn on several formats takes the format's title
+ * too (*Unit board*). Only declared formats are drawn; an empty section is none.
  */
 export function packSection(pack: PackRail, formats: readonly FormatPlace[]): NavSection | undefined {
   const title = new Map(formats.map((each) => [each.name, each.title] as const))
@@ -660,28 +557,16 @@ export function railSectionFor(rail: readonly NavSection[], pathname: string): N
 }
 
 /**
- * The rail, with the packs the document does not keep left out
- * (D-227), and the document decides since M25 U8.
+ * The rail, with the packs the document does not keep left out (D-227) — what
+ * the sidebar and palette offer. `sectionFor`, `tabsFor` and `activeTab` read
+ * the full `NAVIGATION` on purpose: a hidden place is not removed, so a
+ * bookmarked `#/wealth/funds/3` still lands with its section and tab strip.
+ * Children are filtered too, since Settings holds both engine and pack places.
  *
- * **`NAVIGATION` above is still the whole app and this is the only filter.**
- * Everything that answers a question *about a path* — `sectionFor`, `tabsFor`,
- * `activeTab` — keeps reading the full list, deliberately: a hidden place is
- * hidden, not removed, so `#/wealth/funds/3` out of a bookmark has to land on a
- * working screen with its section and its tab strip intact. What the filter
- * changes is what you are *offered*, which is the sidebar and the palette, and
- * both of them come through here.
- *
- * A child is filtered as well as a section, because Settings is the one place
- * the two halves share: four of its five children are the pack's and `Local
- * model` is the engine's.
- *
- * **`formats` is the one part of the rail the document decides**: a
- * format's name is a place, so every format this document declares is a child
- * of `Formats` — the person's own first, each kept pack's under its name (M33
- * F3, D-422), and a pack that declares views takes its own into its section.
- * It arrives as an argument rather than as a read, because `nav.ts` is the navigation *as data* and a list that opened a database would
- * be a list nothing could hold still. `ui/formats/places.ts` is where it is
- * fetched, once, for both surfaces that draw a rail.
+ * `formats` is the part the document decides: each declared format is a child
+ * of `Formats`, the person's own first, each kept pack's under its name
+ * (D-422), and a pack that declares views takes its own into its section. It
+ * is fetched once, in `ui/formats/places.ts`, for both surfaces that draw a rail.
  */
 export function railSections(
   showing: Readonly<Record<PackId, boolean>>,
@@ -689,11 +574,9 @@ export function railSections(
   packs: readonly PackRail[] = [],
 ): readonly NavSection[] {
   const shown = (pack: PackId | undefined): boolean => pack === undefined || showing[pack] === true
-  // **A kept pack's section sits just before `Formats`**, after the
-  // ledger's hand-drawn places, and its formats move into it: one format, one
-  // place in the rail.
-  // A pack with no views of its own — the ledger, whose places are hand-drawn
-  // above — keeps its formats in `Formats`, under its name.
+  // A kept pack's section sits just before `Formats` and its formats move into
+  // it: one format, one place. A pack with no views (the ledger) keeps its
+  // formats in `Formats`, under its name.
   const kept = packs.filter((pack) => shown(pack.id))
   const drawn = kept.filter((pack) => pack.views.length > 0).flatMap((pack) => packSection(pack, formats) ?? [])
   const claimed = new Set(drawn.flatMap((section) => (section.children ?? []).map((child) => child.to)))
@@ -708,23 +591,17 @@ export function railSections(
       declared ??
       section.children?.filter((child) => shown(child.pack) && (child.anyOf === undefined || child.anyOf.some((pack) => showing[pack] === true)))
     if (children === undefined) return [...before, section]
-    // Spread rather than a mutation, and the key is dropped when it empties:
-    // `exactOptionalPropertyTypes` is on, and a section whose `children` is an
-    // empty array draws an expander with nothing under it.
+    // The key is dropped when it empties: an empty `children` draws an
+    // expander with nothing under it, and `exactOptionalPropertyTypes` is on.
     const { children: _dropped, ...rest } = section
     return [...before, children.length === 0 ? rest : { ...rest, children }]
   })
 }
 
 /**
- * Which section a path is in, by longest matching prefix.
- *
- * The sidebar expands a section when you are inside it rather than when you
- * click it, so this has to answer for a path nobody navigated to from the
- * sidebar at all — a drill-through, a stale bookmark, `#/wealth/funds/3`.
- *
- * Home's tabs are the exception the root always is: `/year` and `/trends` are
- * not under `/` as a *prefix* — everything is — so they are matched by name.
+ * Which section a path is in, by longest matching prefix — for any path, since
+ * the sidebar expands where you are, not what you clicked. Home's tabs are
+ * matched by name: every path has `/` as a prefix.
  */
 export function sectionFor(pathname: string): NavSection | undefined {
   let best: NavSection | undefined
@@ -760,11 +637,8 @@ function startsAt(pathname: string, prefix: string): boolean {
 }
 
 /**
- * The tab strip a path belongs to, or nothing.
- *
- * One list, drawn in three places — the strip, the sidebar's active child, and
- * the palette — because a second copy of it is how the sub-navs drifted before
- * D-130 collected them.
+ * The tab strip a path belongs to, or nothing — one list for the strip, the
+ * sidebar's active child and the palette, so they cannot drift.
  */
 export function tabsFor(pathname: string): readonly NavTab[] | undefined {
   for (const section of NAVIGATION) {
@@ -793,7 +667,6 @@ export function activeTab(
   return best
 }
 
-/** True while `pathname` is the child's own page or any tab of it. */
 export function childIsActive(child: NavChild, pathname: string): boolean {
   if (child.end === true) {
     return pathname === child.to || (child.also ?? []).some((path) => startsAt(pathname, path))
@@ -804,12 +677,9 @@ export function childIsActive(child: NavChild, pathname: string): boolean {
 }
 
 /**
- * Whose place a path is — a pack's, or the engine's when `undefined`.
- *
- * A section's own pack, unless a child of it says otherwise: `#/settings` is
- * the engine's and `#/settings/accounts` under it is the ledger's. What the
- * guard in front of the ledger's screens asks before it lets one read a
- * document that keeps no ledger.
+ * Whose place a path is — a pack's, or the engine's when `undefined`. A child
+ * overrides its section: `#/settings` is the engine's, `#/settings/accounts`
+ * the ledger's.
  */
 export function packOf(pathname: string): PackId | undefined {
   const section = sectionFor(pathname)
@@ -819,9 +689,8 @@ export function packOf(pathname: string): PackId | undefined {
 }
 
 /**
- * **What a ledger document holds, as the rail needs it** (D-582, the
- * picks D-577 settled). `railRepository.ts` asks the document; this file only
- * reads the answers, as it reads `formats`.
+ * What a ledger document holds, as the rail needs it (D-582); `railRepository.ts`
+ * asks the document.
  */
 export interface Holds {
   readonly severalMonths: boolean
@@ -835,14 +704,11 @@ export interface Holds {
 export const YEAR_PATH = '/year'
 
 /**
- * **The places a ledger document holds back until it has something for them**
- * (D-582). A new ledger document's rail is Home (Month), Transactions
- * and Categories, then Assistants and Settings; each other place comes back
- * with the first row it would show. In a document whose only pack is the
- * ledger, the engine's Formats and Connections wait for a format of the
- * person's own, and Agenda for a dated one. **Held back is hidden, not
- * removed**: every route still opens, the palette lists every place, and a
- * held place you stand on takes its line (`holdBack`).
+ * The places a ledger document holds back until it has something for them
+ * (D-582); each comes back with the first row it would show. In a ledger-only
+ * document Formats and Connections wait for a format of the person's own, and
+ * Agenda for a dated one. Held back is hidden, not removed: every route opens
+ * and the palette lists every place.
  */
 export function heldPlaces(
   holds: Holds,
@@ -863,10 +729,8 @@ export function heldPlaces(
 }
 
 /**
- * The rail with the held places left out — except the one you are standing on,
- * which takes its line while you are there, lit as any page is (a
- * hidden place took none before). A section's own views are held the
- * same way: Home's Year.
+ * The rail with the held places left out, except the one you are standing on.
+ * A section's own views are held the same way (Home's Year).
  */
 export function holdBack(
   sections: readonly NavSection[],
@@ -888,10 +752,7 @@ export function holdTabs(tabs: readonly NavTab[], held: ReadonlySet<string>, pat
   return tabs.filter((tab) => !held.has(tab.to) || tabHits(tab, pathname))
 }
 
-/**
- * What a place is called in the language now (D-584): its word when
- * the app names it, else the name the document gave it — `t` is `useT()`'s.
- */
+/** What a place is called in the language now (D-584); `t` is `useT()`'s. */
 export function placeName(
   place: { readonly label: string; readonly word?: MessageKey | undefined },
   t: (key: MessageKey) => string,

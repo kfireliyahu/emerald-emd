@@ -1,23 +1,11 @@
 import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type SetStateAction } from 'react'
 
 /**
- * **How a popover is dismissed — one way, for all of them** (S-071).
- *
- * Six popovers wrote this six times and differed in ways a person could feel:
- * three ignored Escape, two let it through to the editor behind, so one key
- * closed both, and one decided "outside" by where a click's target was *now*
- * rather than by the path it took. The one rule:
- *
- * - **A press outside closes it** — on `pointerdown`, on the document, and
- *   outside by the event's `composedPath()`, so a target the press itself swapped
- *   out of the page is not outside (CategoryPicker's *+ New…*).
- * - **Escape closes it, and only it.** From outside the popover it is caught in
- *   the capture phase on the document and stopped there, as WherePicker did, so
- *   an editor, a drawer or a frame behind it never hears the key. From inside, the
- *   popover's own keyboard handling goes first — a search input, or the category
- *   picker's create form, where Escape goes back to the list — and whatever it
- *   leaves reaches the handler this returns, which closes the popover at its
- *   edge and stops the key there. Spread it as the box's `onKeyDown`.
+ * How every popover is dismissed (S-071). A press outside closes it — on
+ * `pointerdown`, judged by `composedPath()`, so a target the press swapped out
+ * of the page is not outside. Escape closes it and only it: from outside, caught
+ * in the capture phase and stopped; from inside, the popover's own handling goes
+ * first and what it leaves reaches the returned `onKeyDown`, which stops it there.
  */
 export function useDismiss(
   open: boolean,
@@ -59,13 +47,10 @@ export function useDismiss(
 }
 
 /**
- * **A question asked where its button was** (the walk of D-617's
- * conventions): *Delete Groceries? Delete · Keep* standing in the place of the
- * button that asked. It behaves as every popover does — its confirming button
- * has the focus, so Enter answers; Escape takes the question back and nothing
- * else, so the panel it was asked in stays open; a press outside takes it back
- * too — and focus returns to the button that asked. Spread `onKeyDown` and
- * `box` on the question, `back` on the button, and call `takeBack` for Keep.
+ * A question asked where its button was (D-617), *Delete Groceries? Delete ·
+ * Keep*: Enter answers; Escape or a press outside takes it back and nothing
+ * else, and focus returns to the button. Spread `onKeyDown` and `box` on the
+ * question, `back` on the button, and call `takeBack` for Keep.
  */
 export function useAskHere<Box extends HTMLElement>(
   asking: boolean,

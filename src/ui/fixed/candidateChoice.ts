@@ -4,12 +4,9 @@ import type { Cadence } from '@/domain/model/fixed.ts'
 
 /**
  * What the person agreed to on a candidate's card — the charge and how often —
- * **as the overrides `confirmCandidate` takes**, so the screen that writes it has
- * nothing left to translate and nothing it can quietly drop.
- *
- * the card let the person change the amount, and the screen confirmed the
- * candidate with no overrides at all, so the median was stored instead. The
- * card now hands this over, and the screen's `onTrack` cannot be called without it.
+ * as the overrides `confirmCandidate` takes, so the screen has nothing to
+ * translate and nothing to drop: `onTrack` cannot be called without it, or the
+ * median would be stored instead of the amount typed.
  */
 export interface CandidateChoice {
   readonly expectedAmount: Money

@@ -1,14 +1,8 @@
 /**
- * **An action as an icon** — D-288 and docs/11's verb list.
- *
- * Square, ghost until hovered, and named twice: `aria-label` for a screen
- * reader and `title` for a pointer that waits, so the word that used to be on
- * the button is still one hover away. `negative` is for the one action that
- * loses something, and it colours the hover only — the icon sits in
- * `ink-secondary` like its neighbours until a pointer is on it. Never `accent`
- * at rest: a row of green glyphs would be the accent spent as decoration.
- *
- * Shared since the style spread to a format's sheet.
+ * An action as an icon (D-288): square, ghost until hovered, named twice —
+ * `aria-label` and `title`. `negative`, for the one action that loses
+ * something, colours the hover only. Never `accent` at rest, which would spend
+ * the accent as decoration.
  */
 export function IconAction({
   label,

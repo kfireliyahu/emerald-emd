@@ -122,28 +122,13 @@ type Panel =
   | { readonly kind: 'bucket'; readonly id: string }
 
 /**
- * **Plan** — where next month's money goes (D-319; the report since
- * D-621).
- *
- * **It answers first, in words**: net pay, what the bills take first and what
- * is left to split, said as one sentence with whether every shekel has a job,
- * then *to split* as the screen's one display figure. What waits on the person
- * — a deposit the plan puts in this month, charges that look like bills, money
- * with no job, no net pay at all — is one quiet strip below the answer. Then
- * net pay, the bills out of net and the cushion as tiles; the split, its bar
- * and each bucket against the month it is held against; and the bills, one
- * row each with the one choice that says what it does to the plan.
- *
- * **Detail opens beside the page** (`SidePanel`): a bucket's line its editor, a
- * bill's name its form, net pay its basis, the cushion its months and
- * accounts, the plan's name the months it is for. A choice is a popover at its
- * line, and a removal asks at the button that asked.
- *
- * **Every edit is written as it is made**, as the splitter always did: a plan is
- * something you fiddle with. A divider drag is previewed and written once, when
- * the pointer comes up. **The screen never normalizes**: shares summing to 130%
- * stay at 130% and the answer says what that means (docs/packs/ledger/f05). A conversation
- * does all of it too (`set_plan`, `set_fixed_expense_roles`, `plan_month`).
+ * Plan (D-319, D-621): where next month's money goes — net pay, what the bills
+ * take first and what is left to split, with whether every shekel has a job.
+ * Every edit is written as it is made, since a plan is something you fiddle with;
+ * a divider drag is previewed and written once, when the pointer comes up. The
+ * screen never normalizes: shares summing to 130% stay at 130% and the answer
+ * says what that means (docs/packs/ledger/f05). A conversation does all of it too
+ * (`set_plan`, `set_fixed_expense_roles`, `plan_month`).
  */
 export function Plan() {
   const t = useT()
@@ -1126,7 +1111,7 @@ export function Plan() {
   )
 }
 
-/** The goals' amounts Plan would be given, shown for a yes first (S3; moved here from Goals in M28 F10). */
+/** The goals' amounts Plan would be given, shown for a yes first. */
 function Suggest({
   close,
   currency,

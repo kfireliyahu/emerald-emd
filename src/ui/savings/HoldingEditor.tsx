@@ -15,22 +15,11 @@ import { EditorField } from '@/ui/savings/EditorField.tsx'
 
 /**
  * One holding: the cash in a current account, the פק"מ beside it, the index
- * fund at the broker.
- *
- * **Name, kind and an optional fee — the rest is worked out**. It used
- * to ask four things the document already knows:
- *
- * - **Reachable** follows from the kind and the term (`reachableOf`): a deposit
- *   asks when its term ends, and a term not yet ended locks it. An existing
- *   holding keeps the answer it has unless its kind or term changes, so nothing
- *   moves across the liquid line on a save that only renames it.
- * - **Where the figure comes from** is read off its readings when it is saved
- *   (`provenanceOf`): a new holding has none, so it is what somebody wrote down.
- * - **Last checked** is what *Checked today* on its line and a new reading say.
- * - **What it is expected to earn** fed the scenario projection, which no screen
- *   showed and M45 U2 removed.
- *
- * A holding that already has a note shows it, so a save never hides one.
+ * fund at the broker. Name, kind and an optional fee; the rest is worked out —
+ * reachable from the kind and term (`reachableOf`), kept on a save that changes
+ * neither so nothing crosses the liquid line on a rename; where the figure comes
+ * from, off its readings (`provenanceOf`). A note it has is shown, so a save
+ * never hides one.
  */
 export function HoldingEditor({
   initial,

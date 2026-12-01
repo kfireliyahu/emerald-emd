@@ -8,17 +8,10 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { RuleEditor } from '@/ui/rules/RuleEditor.tsx'
 
 /**
- * **A rule made where it was asked for** (D-634) — the maintainer,
- * 2026-11-26: *"when creating a rule can we stay at the screen where we wanted
- * to create it? e.g im at transactions creating a rule for a transaction. i
- * dont wanna go to rules."*
- *
- * Transactions and By merchant open Rules' own editor in their side panel, with
- * the draft already in it, and save it there: the person stays where they were,
- * and the note that says it was made offers *Open in Rules* and an Undo. The
- * editor is the whole one — kind, pattern, category, conditions — so a broad
- * rule (a provider's heading) still has its reach on screen before it is saved
- * (D-042), which is why it used to go to Rules.
+ * A rule made where it was asked for (D-634): Transactions and By merchant open
+ * Rules' own editor in their side panel, the draft already in it, and the note
+ * offers *Open in Rules* and an Undo. It is the whole editor, so a broad rule
+ * still shows its reach before it is saved (D-042).
  */
 export function RuleFormPanel({
   draft,

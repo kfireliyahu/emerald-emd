@@ -3,15 +3,9 @@ import type { ReactNode } from 'react'
 import { Bidi } from '@/ui/Bidi.tsx'
 
 /**
- * A labelled input in one of the money editors — debts, payments, goals,
- * funds, fund snapshots, deposits, payslips and fixed expenses, and a
- * format's column questions: the label above, the field, and a hint
- * under it when there is one.
- *
- * The label is isolated with `Bidi` always, which five of the nine copies this
- * replaced forgot: a label can carry a name that came out of a document. So is
- * the hint, which the first cut printed raw while the fixed-expense
- * editor passed a merchant through it.
+ * A labelled input: the label above, the field, and a hint under it. Label and
+ * hint are always isolated with `Bidi`, since either can carry a name that came
+ * out of a document (a merchant's, in the fixed-expense editor).
  */
 export function Field({
   label,

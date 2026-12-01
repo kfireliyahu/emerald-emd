@@ -37,34 +37,12 @@ import { agendaAnswer } from '@/ui/formats/viewAnswers.ts'
 import { isolated } from '@/core/text.ts'
 
 /**
- * **The roadmap** — D-302; drawn as a timeline since D-306.
- *
- * One format's rows in the order of a number column, each a dot on one
- * vertical line, with the rows that name it folded beneath. Drawn the same for
- * any format that has a number and is named by another — the development pack
- * only says which column is the order, which link folds, and what a line shows.
- *
- * The line is solid up to the live row and dashed after it (`liveIndex`): what
- * happened, then what is ahead. Each row carries a bar with a segment per row
- * folded under it, so a milestone folded shut still says how far it got —
- * which is what keeps thirty of them scannable.
- *
- * A row whose state is its enum's **last** member starts folded shut (D-302);
- * the rest start open. A click on the dot or the chevron folds any of them.
- *
- * It keeps nothing: every line comes from `roadmapData`, read again on every
- * revision, so a write from anywhere is on the next render — and the
- * row it changed is the one that pulses (`useChanges`), keyed by what the row
- * is called, because a text document renews its ids on every write.
- *
- * **Which number it runs in is the screen's to choose too**: given
- * `orders` — the format's number columns — and more than one of them, *In the
- * order of* is a menu, as a board's *Lanes by* is, writing what
- * `arrange_views` writes.
- *
- * **And which columns the rows under each row draw** (D-478):
- * `columns`, per folded format, from the address — a unit by its title and
- * state alone. Given `onColumns`, *Columns* chooses them.
+ * The roadmap (D-302, D-306): any format with a number column that another
+ * names, as a timeline with the rows naming it folded beneath. A row in its
+ * enum's last member starts folded shut. It keeps nothing — every line is
+ * `roadmapData`, read again each revision — and the changed row pulses
+ * (`useChanges`) keyed by its name, because a text document renews ids on
+ * every write.
  */
 export function RoadmapView({
   data,
@@ -112,8 +90,7 @@ export function RoadmapView({
   const setAll = (open: boolean) =>
     setToggled(new Set(data.rows.filter(({ line }) => startsOpen(line) !== open).map((_, index) => keys[index] ?? '')))
 
-  // **The controls are one strip under the tabs** (D-632), the board's
-  // classes: what it folds held to some rows, the order, the columns, Fold all.
+  // One strip under the tabs, in the board's classes (D-632).
   const controls = (
     <>
             {onOrder !== undefined && orders.length > 1 && (
@@ -194,9 +171,8 @@ export function RoadmapView({
                     data-above={index === 0 ? 'none' : index <= at ? 'solid' : 'dashed'}
                     data-below={index === data.rows.length - 1 ? 'none' : index < at ? 'solid' : 'dashed'}
                   >
-                    {/* The dot folds too, for the pointer; the chevron beside the
-                        name is the one stop for the keyboard and a reader, so a
-                        row is not the same action twice (D-632). */}
+                    {/* The dot folds for the pointer only; the chevron is the one
+                        stop for the keyboard and a reader (D-632). */}
                     <button
                       type="button"
                       tabIndex={-1}
@@ -309,7 +285,6 @@ function Counts({ data }: { data: RoadmapData }) {
   )
 }
 
-/** Each fold's rows under one row, headed by the format's name when there is more than one. */
 function FoldGroups({
   folds,
   labels,
@@ -360,12 +335,7 @@ function FoldGroups({
   )
 }
 
-/**
- * One row as a line of a list: a dot in its tone, its name as a link to its
- * page, its first line column as its title with the rest beneath it, then its
- * links and its state. The roadmap's folds and the ready view both draw these.
- * `chosen` is which columns it draws; the name and the dot stay.
- */
+/** One row as a line of a list, for the roadmap's folds and the ready view; `chosen` never drops the name and the dot. */
 function RowLine({
   line,
   labels,
@@ -382,7 +352,6 @@ function RowLine({
   chosen?: readonly string[] | undefined
   /** Whether its group already says its state: under *Ready to start*, planned. */
   grouped?: boolean
-  /** What the row's end offers beside its state (*Start this unit*). */
   act?: ReactNode
 }) {
   const t = useT()
@@ -480,15 +449,9 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 /**
- * **What is ready** — D-303.
- *
- * The rows in a ready member that wait on nothing still open, and under them
- * the ones that are held, each with what holds it. Held is drawn rather than
- * left out: a row missing from *ready* with no reason given is the quiet kind
- * of wrong. Read on every revision, like the roadmap.
- *
- * Which columns its lines draw is `columns`, as on the roadmap; given
- * `choosing`, *Columns* chooses them.
+ * What is ready (D-303): the rows that wait on nothing still open, and under
+ * them the held ones with what holds each — a row missing from *ready* with no
+ * reason given is the quiet kind of wrong.
  */
 export function ReadyView({
   data,
@@ -516,7 +479,6 @@ export function ReadyView({
     )
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Its one control in the views' strip, as the board's and the roadmap's. */}
       {!titled && choice !== undefined && (
         <div className={VIEW_STRIP}>
           <span className="ms-auto">{choice}</span>
@@ -628,15 +590,9 @@ function orJoined(t: Translate, words: readonly string[]): string {
 }
 
 /**
- * **The agenda** — D-473: every dated format's rows on one list of
- * days, today first, and above today what a format says it still owes.
- *
- * A list grouped by day rather than a week's grid: a day with nothing on it is
- * not drawn, a row's name is a format's own text and is never cut to fit a
- * seventh of the width, overdue has a place to be, and it reads the same in a
- * conversation's narrow frame as in the window. Each row is a dot in its
- * state's tone, its format, its name opening its entry, its lines and its
- * state — the roadmap's line with the format said, since several share a day.
+ * The agenda (D-473): every dated format's rows on one list of days, today
+ * first, overdue above it. A list rather than a week's grid, so a row's name is
+ * never cut to a seventh of the width and it reads the same in a narrow frame.
  */
 export function AgendaView({
   data,
@@ -651,9 +607,7 @@ export function AgendaView({
   onDate?: (format: string, column: string) => void
   /** How far ahead it is held — `within 7 days` — or every day ahead. */
   window?: string | undefined
-  /** Let the window go, so every day ahead is drawn. */
   onAll?: () => void
-  /** The screen's own controls, at the end of the title's row. */
   action?: ReactNode
   /** What a filter holds back, under the answer. */
   band?: ReactNode
@@ -662,16 +616,14 @@ export function AgendaView({
   const dates = useDates()
   const { labels } = data
   const empty = data.overdue.length === 0 && data.days.length === 0
-  // **The words name the window** (*Words name the rule*): the subtitle and the empty line alike.
+  // The words name the window, in the subtitle and the empty line alike.
   const ahead = aheadWords(t, window, false)
   const many = data.formats.length > 3
   const choosable = onDate !== undefined && data.formats.some(({ declaration }) => declaration.columns.filter((column) => column.type === 'date').length > 1)
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex w-full flex-col gap-8 px-6 pt-5 pb-24">
-        {/* **The answer first** (D-626): what is late and what is
-            coming, in one sentence at the lede step under the title; the day
-            and which dates put each format here, a caption under it. */}
+        {/* The answer first (D-626), then the day and the dates as a caption. */}
         <header className="flex flex-col gap-1.5 border-b border-hairline pb-3">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <h1 className="m-0 text-title leading-tight font-medium">{t('rail.agenda')}</h1>
@@ -703,8 +655,7 @@ export function AgendaView({
               />
           </p>
           )}
-          {/* **Which date puts a format here, folded away**: thirteen
-              fields in a sentence pushed the agenda off its own screen. */}
+          {/* Folded away: a dozen dates in a sentence pushed the agenda off its screen. */}
           {(many || choosable) && (
             <details className="text-caption text-ink-secondary">
               <summary className="cursor-pointer select-none hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
@@ -899,19 +850,10 @@ function AgendaRow({ line, labels, today }: { line: AgendaLine; labels: Readonly
 }
 
 /**
- * **What names this row**, in the right-hand column of its entry — M35 U2,
- * D-401; it was the page's (D-302).
- *
- * Every link column, in any format, that names this one gets a section headed
- * by its format and column. **Where nothing does, it is still answered, once**:
- * the empty ones are named together on one line under *Nothing yet from*
- * rather than each as a heading over the word *Nothing* — a card line
- * with six of the ledger's own links empty was six headings saying so, above
- * the one that held something. An empty answer is still an answer; it is just
- * not a section. Each row is a dot in its
- * tone, its name opening its own entry, its state, and the title its entry
- * draws beneath when that is not its name. **One hop**: a link from a format to
- * itself — a decision's `supersedes` — shows its next step, never the chain.
+ * What names this row, in its entry (D-401): a section per link column that
+ * names it. The empty ones share one line under *Nothing yet from*, or six
+ * empty links are six headings above the one that holds something. One hop: a
+ * self-link such as a decision's `supersedes` shows its next step, never the chain.
  */
 export function NamedBy({
   groups,
@@ -1065,11 +1007,7 @@ function splitLines(
   return { lead, rest: { texts, links: links.length === 0 ? null : <>{links}</> } }
 }
 
-/**
- * **A row a link names, as words** — its name, its state, and the first line
- * of text its entry draws under the title — for a link shown as a card, and
- * several shown as a list or as cards (D-402).
- */
+/** A row a link names, as words, for a link shown as a card or a list (D-402). */
 export interface LinkedRow {
   readonly name: string
   readonly state: string | undefined

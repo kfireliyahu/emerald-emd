@@ -32,22 +32,11 @@ import { labelFor, useRoleLabels } from '@/ui/import/roleLabel.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * **Readers** — `#/read/readers` (the report since D-619).
- * One question: *how does Emerald know how to read each file?*
- *
- * **It answers first, in words** — how many readers, and that each reads one
- * kind of file on its own — then one list of them, a statement's, a paycheck's
- * and a fund report's alike, where four tabs and two lists used to draw them
- * apart (the mappings and the formats screens were its halves, and are
- * folded in here). Its way back is one link, to Read files.
- *
- * **Where each thing opens (D-617)**: a name is renamed in place, on its line;
- * the account a statement's reader imports into is a popover on its line;
- * Delete asks at the button that asked, naming the reader (*Delete Everyday
- * card?*), because a deleted reader has no undo — never the bar at the foot of
- * the screen it was until M64. Nothing is created here: a reader is made by
- * reading a file of a new kind, and changed by reading one again, which is what
- * the sentence under the answer says.
+ * Readers (D-619): how does Emerald know how to read each file? One list of
+ * them — a statement's, a paycheck's and a fund report's alike. A name is renamed
+ * in place; Delete asks at its button, naming the reader, because a deleted reader
+ * has no undo (D-617). Nothing is created here: a reader is made by reading a file
+ * of a new kind, and changed by reading one again.
  */
 export function Readers() {
   const db = useDocumentStore((state) => state.db)

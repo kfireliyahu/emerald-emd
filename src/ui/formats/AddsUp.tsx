@@ -12,13 +12,9 @@ import { WhatAddsUp } from '@/ui/formats/WorkedOut.tsx'
 import { CONNECTIONS_PATH } from '@/ui/nav.ts'
 
 /**
- * **A format's claims, and what it computes** — T4's question (D-236), asked in the
- * one editor a format is made and changed in since M29 U1 (D-331).
- *
- * It was the walk's third step until the walk went: an identity adds no SQL
- * and refuses no row, so it is the one change that loses nothing
- * (`M23 U2 #1`), and the question is the same whether the format exists yet
- * or not.
+ * A format's claims, and what it computes (D-236), asked in the one editor a
+ * format is made and changed in (D-331). An identity adds no SQL and refuses
+ * no row, so the question is the same whether the format exists yet or not.
  */
 export function AddsUp({
   draft,
@@ -178,11 +174,8 @@ export function AddsUp({
 }
 
 /**
- * The hopped names an identity of this format may use.
- *
- * This format's own links reach the columns of what they point at, and
- * `analogue.kcal` is the cooked-against-dry case the roadmap has carried since
- * U3.
+ * The hopped names an identity of this format may use: its own links reach the
+ * columns of what they point at (`analogue.kcal`, cooked against dry).
  */
 function linkedNumbers(
   draft: FormatDraft,

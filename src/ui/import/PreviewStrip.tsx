@@ -107,9 +107,9 @@ export function PreviewStrip({
           <span className="text-negative">{t('reading.preview.row', { row: firstError.rowIndex + 1 })}</span>{' '}
           <Bidi>{firstError.outcome.errors.map((error) => error.message).join('; ')}</Bidi>
           {summary.errors > 1 && <span>{t('reading.preview.more', { count: summary.errors - 1 })}</span>}
-          {/* **A row that does not read can be skipped from this read** (M55 U9,
-              D-540) — a printed total line, say: counted as skipped, never
-              written, and nothing kept in the reader. */}
+          {/* A row that does not read can be skipped from this read (D-540) —
+              a printed total line, say: counted as skipped, never written, and
+              nothing kept in the reader. */}
           {onSkip !== undefined && (
             <>
               {' '}

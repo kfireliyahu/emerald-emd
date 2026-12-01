@@ -8,20 +8,12 @@ import { folderOf } from '@/ui/formats/folder.ts'
 import { entryPath, formatPath } from '@/ui/nav.ts'
 
 /**
- * **The palette finds entries, as `search_document` does** (D-475).
- *
- * The rows are `searchDocument`'s, the repository the plugin's `search_document`
- * reads (D-463), so a person at the palette and a conversation find the
- * same entries for the same text (D-227) — no second search. What this file adds
- * is only the order a palette needs, the mockup's `results`:
- *
- * - **names first** — a name that starts with it, then a word in the name that
- *   does, then a name that holds it;
- * - **then any other column**, named, with the text around the match;
- * - **grouped by format**, the format with the best hit first and then the one
- *   with the most, **four a format** and the rest counted;
- * - **nothing at all under two characters**, where every entry in a document
- *   would match and none of them is what was meant.
+ * **The palette finds entries, as `search_document` does** (D-475): the rows
+ * are `searchDocument`'s, so a person and a conversation find the same entries
+ * (D-227). This adds only the palette's order: names first (starts with, then a
+ * word that does, then holds it), then any other column with the text around
+ * the match; grouped by format, best hit first, four a format and the rest
+ * counted; nothing under two characters, where every entry would match.
  */
 
 /** Below this many characters typed the palette looks for no entry. */

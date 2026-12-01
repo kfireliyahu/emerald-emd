@@ -1,16 +1,7 @@
 /**
- * The shared look of a text field and a select.
- *
- * Not a component, because the three screens that use these need to add their
- * own width and height and nothing else — wrapping that in a component would be
- * a prop for every utility it forwards. Class strings compose; a component that
- * forwards `className` is the same thing with more moving parts.
- *
- * Promoted here on the third copy (Categories, the mapper's mapping bar, and
- * the mappings screen), which is the point at which they had started to drift.
- *
- * Square, like a button and a menu: a field spends `--radius-control`
- * (`rounded-control`), never a radius of its own.
+ * The shared look of a text field and a select, as class strings — callers add
+ * only width and height, and strings compose. Square: `rounded-control`, never
+ * a radius of its own.
  */
 export const FIELD =
   'h-8 rounded-control border border-hairline-strong bg-elevated px-3 outline-none ' +

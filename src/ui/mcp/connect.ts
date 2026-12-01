@@ -1,18 +1,9 @@
 /**
- * The three things a person pastes to talk to this document from an
- * assistant: the line that adds the server to Claude Code, the block
- * a desktop assistant's configuration takes, and the sentence that tells the
- * conversation which file to open.
- *
- * **The document's path goes in the sentence and not in the configuration.**
- * Every tool takes an absolute `path` and the server holds nothing open
- * between calls (`tools/tool.ts`, `PATH_PROP`), so one server serves every
- * document and the path is part of each question rather than of the setup.
- *
- * **The server is the npm package** (D-497), so the command is the one
- * `docs/plugin.md` and the README give: `npx -y emerald-mcp`. It was
- * a placeholder path into a source checkout until then. A desktop assistant on
- * Windows starts `npx` through `cmd /c`, as `hosts/claude/README.md` says.
+ * What a person pastes to talk to this document from an assistant: the line
+ * for Claude Code, a desktop assistant's configuration block, and the sentence
+ * naming the file. The path goes in the sentence, since every tool takes one and
+ * one server serves every document. The server is `npx -y emerald-mcp` (D-497);
+ * on Windows a desktop assistant starts `npx` through `cmd /c`.
  */
 
 import { CATALOG_SERVER_NAME, ENGINE_ONLY_FLAG } from '@/plugin/catalog.ts'

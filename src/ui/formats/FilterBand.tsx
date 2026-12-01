@@ -45,21 +45,11 @@ function wordsSaid(text: string): string {
 }
 
 /**
- * **The filter the address holds, and the way to change it**.
- * `set` writes a new one into the address — replacing the entry while a search
- * is typed, so Back is not a keystroke — and `clear` drops it. `address` is the
- * query as it stands, which a link to another view of the same format carries
- * so the filter follows the person from the table to the board.
- *
- * **What a roadmap's folds are held to and which columns a line draws ride
- * beside it**: `folds` and `columns`, each with its own setter, and a
- * change to any one keeps the other two — a filter changed on the roadmap
- * keeps the units' columns chosen.
- *
- * **And the table's sort**: `order`, absent for the format's default,
- * and `setOrder`, which replaces the entry as a search does — Back is not a
- * click on a header. Every other change keeps it, so a filter cleared is the
- * same rows in the same order.
+ * The filter the address holds, and its setters. `set` replaces the history
+ * entry while a search is typed and `setOrder` always does, so Back is not a
+ * keystroke or a header click. `address` is the query a link to another view
+ * of the format carries, so the filter follows from table to board. `folds`,
+ * `columns` and `order` ride beside it; a change to one keeps the others.
  */
 export function useAddressFilter() {
   const location = useLocation()
@@ -127,11 +117,10 @@ function refusalSaid(declaration: FormatDeclaration, refusal: FilterRefusal, t: 
 }
 
 /**
- * **That the view is filtered, by what, how many of how many, and one way
- * out**. Drawn under a view's bar whenever its address holds a
- * filter, on every view of a format — the frame's included, where a person
- * reading `show_format`'s answer sees why it is not the whole format. Every
- * value is a document's, so each goes through `Bidi`.
+ * That the view is filtered, by what, how many of how many, and one way out —
+ * on every view of a format, the frame's included, so a reader of
+ * `show_format`'s answer sees why it is not the whole format. Every value is a
+ * document's, so each goes through `Bidi`.
  */
 export function FilterBand({
   filter,
@@ -220,7 +209,7 @@ export function FilterBand({
       )}
       {!bare && (
       <span className="tabular-nums">
-        {/* A format holds rows; an entry is one row's page (the term rows, M54 F2/F3). */}
+        {/* A format holds rows; an entry is one row's page. */}
         {refusal === undefined ? t(countKey('formats.filter.shownOf', total), { shown, count: total }) : refusal}
       </span>
       )}
@@ -427,8 +416,8 @@ function Drop({ label, onClick }: { readonly label: string; readonly onClick: ()
 
 /**
  * The columns a row can be held to: every declared one — an amount and a
- * quantity by a range in what they are in since M37 U4, where `coerceMatch`
- * refuses them a value.
+ * quantity by a range in what they are in, since `coerceMatch` refuses them a
+ * value.
  */
 function filterableColumns(declaration: FormatDeclaration): readonly ColumnDeclaration[] {
   return declaration.columns
@@ -438,10 +427,9 @@ function filterableColumns(declaration: FormatDeclaration): readonly ColumnDecla
 const VALUES_DRAWN = 200
 
 /**
- * **Hold a column to some of its values, in place** (several since M37
- * U3, D-476): one field names the column — a menu of the format's columns, a
- * held one marked — and then the same place opens the column's menu, the one
- * its header opens on the table. Two doors to one filter: both write
+ * **Hold a column to some of its values, in place** (D-476): one field names
+ * the column — a menu of the format's columns, a held one marked — and then
+ * opens the column's menu, the one its header opens on the table. Both write
  * the address, and the band reads it.
  */
 export function ColumnFilter({
@@ -549,19 +537,12 @@ function counted(count: number): string {
 }
 
 /**
- * **A column's menu**: every value the column holds, each with how
- * many rows hold it under the other filters — counted in SQL by `columnValues`,
- * the reading `format_rows`' `values` gives a conversation — with a search over
- * them, a tick per value, and *is* / *is not*. A date lists its words around
- * today above its ticks — `today`, `this week`, `before today`, each with the
- * rows it names now (D-528) — and choosing one writes the words, so a
- * view saved from it is current tomorrow. An enum lists every member in
- * the order declared, a zero dimmed; a link its rows by name; money and a
- * quantity a range in one currency or unit; a column of passages the search
- * alone. Sorting by the column sits at the top when the table is what opened
- * it. Each change writes the address at once — U3's filter, so the band says
- * what was ticked here, and ticks what the band holds. The first change is a
- * step Back can undo; the ones after it replace it.
+ * A column's menu: every value it holds, each counted under the other filters
+ * by `columnValues` (what `format_rows`' `values` gives a conversation), with
+ * a search, a tick per value, and *is* / *is not*. A date lists its words
+ * around today first and writes the words, so a view saved from it is current
+ * tomorrow (D-528). Each change writes the address at once; the first is a
+ * step Back can undo, the ones after replace it.
  */
 export function ColumnMenu({
   db,

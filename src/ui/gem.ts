@@ -1,14 +1,8 @@
 /**
- * The mark, cut into the pieces the indicator assembles.
- *
- * The same paths as `emerald.svg`, in its order: the eight outer facets, the
- * eight inner ones, then the core and its two glints. `gem.test.ts` reads the
- * file and fails when the two drift, so the indicator is always the mark and
- * never a drawing of it.
- *
- * Each facet carries the direction it flies in from: away from the centre of
- * the 64-unit box, along the line through its own centroid, a little over half
- * the distance. What the eye reads is the gem coming apart along its own cuts.
+ * The mark, cut into the pieces the indicator assembles: the paths of
+ * `emerald.svg` in its order — eight outer facets, eight inner, the core and two
+ * glints — and `gem.test.ts` fails when they drift. Each facet flies in from away
+ * from the centre of the 64-unit box, along the line through its own centroid.
  */
 interface Facet {
   readonly d: string

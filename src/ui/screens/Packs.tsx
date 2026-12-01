@@ -22,37 +22,14 @@ import { errorText } from '@/core/errorText.ts'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * **Which packs this document keeps** (D-227), per document since M25
- * U8.
- *
- * Until U8 this was a switch that hid the ledger from the rail on this machine
- * (D-228). The ledger has been per document since D-266 — a document keeps it
- * by declaring its formats — so what is left to do here is add a pack to a
- * document that does not keep it. There is no removing one from here: its
- * formats are the document's, and a person who wants them gone deletes them
- * where every format is deleted.
- *
- * **Every pack is listed**, each with whether this document keeps it,
- * and **every pack has the button** (D-405): *Keep this pack here* (since M54 F6 *Keep the ledger here*, naming its pack), the
- * one write `keepPack`, which `keep_packs` and `create_document` share. Under
- * it, what keeping it does to formats the document already holds of it —
- * completes the ones that are the pack's, and refuses, naming the column, the
- * ones that only share a name — and the button is not offered over a clash.
- * **A kept pack a newer build changed** is offered again, *Bring it up to
- * date*, with the same phrases `keep_packs` says (`planParts`, D-491): the
- * columns it grew or renamed, its formats' and columns' notes and its views' settings — and,
- * under it, what this document chose that keeping it leaves (`keptParts`).
- *
- * `accent` marks what you can act on and colours no figure (D-125); there are
- * none here, and the buttons are the actions.
- *
- * **One heading, one primary, and each button naming its pack**: the
- * first pack offered is the filled one and the rest are secondary, *Keep the
- * ledger here* rather than two alike; and the packs are sections between
- * hairlines, square and unboxed (No card borders by default).
- *
- * **The report** (D-624): the answer first — which packs this
- * document keeps — and then each pack, its button at its own heading.
+ * Which packs this document keeps (D-227), per document. A pack is added here and
+ * never removed: its formats are the document's, deleted where every format is.
+ * Every pack has the button (D-405), the one write `keepPack` that `keep_packs`
+ * and `create_document` share; it is not offered over a clash, where a format
+ * only shares a name with the pack's. A kept pack a newer build changed is
+ * offered again, *Bring it up to date*, in the phrases `keep_packs` says
+ * (`planParts`, D-491), with what this document chose that keeping leaves
+ * (`keptParts`). The first pack offered is the filled button, the rest secondary.
  */
 const PLACE_LABEL: Record<PlaceKind, MessageKey> = {
   roadmap: 'settings.packs.places.roadmap',

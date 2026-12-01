@@ -38,29 +38,11 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Paychecks** — the report (D-620; the direction D-614, the language
- * D-615, where things open D-617). One question: *what did my paycheck pay, and
- * where did it go?*
- *
- * **It answers first, in words**: the month's paycheck said as one sentence,
- * then net pay as the screen's one display figure, and under it the gross
- * divided into taxes, funds, the rest and the net (`MonthFlow`). What waits on
- * the person — a slip that does not add up, a deduction that pays into
- * nothing, the bank disagreeing, a month with no slip — is one strip below the
- * answer. Then net pay by month as the pager, and every paycheck in a table.
- *
- * **Detail opens beside the page** (`PaychecksPanel`), never on a page of its
- * own: each part of the flow its lines (taxes by deduction type, the funds and
- * where they pay into), the net where it went, a row of the table the slip in
- * full. The panel stays open while the months page. **Adding or editing a
- * paycheck by hand is a form in the same panel** (D-630, replacing
- * D-620's page of its own): the few fields first, whether it adds up said as
- * they are typed, the slip's lines only if wanted; saving closes it on the
- * screen, back to the panel it was opened from. A read slip is confirmed in the
- * same fields on the reading flow's page.
- *
- * **Deleting deletes at once** and says so where it happened, with Undo
- * (Ctrl+Z too): the note in the panel, and in the table where the row was.
+ * Paychecks (D-620): what did my paycheck pay, and where did it go? Net pay is
+ * the one display figure, the gross divided under it (`MonthFlow`); detail opens
+ * beside the page (`PaychecksPanel`). Adding or editing a paycheck by hand is a
+ * form in the same panel (D-630); a read slip is confirmed in the same fields on
+ * the reading flow's page. Deleting deletes at once, with Undo where it happened.
  */
 export function Paychecks() {
   const db = useDocumentStore((state) => state.db)
@@ -152,12 +134,7 @@ export function Paychecks() {
     setEditing(next)
   }
 
-  /**
-   * Add a deduction type from inside the form, and hand back its id so the line
-   * being typed can select it. Written immediately rather than on save: a type
-   * is a document-level record, and a half-entered slip is not a good enough
-   * reason to hold one in memory where a reload loses it.
-   */
+  /** Adds a deduction type at once, not on save, and hands back its id for the line being typed. */
   const createType = (name: string, kind: DeductionKind): string | undefined => {
     let created: string | undefined
     write((database, now) => {

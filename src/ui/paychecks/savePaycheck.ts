@@ -17,15 +17,11 @@ import { syncPayroll } from '@/data/repositories/payrollSyncRepository.ts'
 import { draftEntry, type PaycheckDraft } from '@/domain/paycheckEntry.ts'
 
 /**
- * Writing a slip, and the two things that have to run after it.
- *
- * Shared between the paychecks screen and `PayslipIntake` (D-166), because what
- * a saved paycheck *sets off* is the part nobody remembers: a slip whose lines
- * feed a saving goal owes it a deposit (D-075), and the debts the same slip
- * repays are the one mechanism of F08's four that runs on a save rather than on
- * an import. Both are idempotent, so a slip with nothing linked costs a query
- * and changes nothing — and a second call site that forgot them would be a
- * screen where the paycheck lands and the goal never moves.
+ * Writing a slip, and the two things that run after it — shared by the
+ * paychecks screen and `PayslipIntake` (D-166) so neither forgets them: the
+ * deposit owed to a goal the slip's lines feed (D-075), and the debts it repays,
+ * the one F08 mechanism that runs on a save rather than an import. Both are
+ * idempotent.
  */
 export function savePaycheckDraft(
   database: Database,
@@ -75,13 +71,10 @@ interface BatchWrite {
 }
 
 /**
- * **Write a batch of slips** — the ticked ones, whole or not at all.
- *
- * The single slip's two accept rules, per slip: a reader is stored or credited
- * **only while the slip reconciles** (F17), and the rows named on the screen are
- * kept against it (D-145). A reader worked out in this batch is stored once, by
- * the first ticked slip it read, and credited by the rest — twelve months of one
- * new employer is one reader, not twelve.
+ * Write a batch of slips — the ticked ones, whole or not at all — with the
+ * single slip's accept rules per slip (F17, D-145). A reader worked out in this
+ * batch is stored once, by the first ticked slip it read, and credited by the
+ * rest.
  */
 export function writeSlipBatch(database: Database, slips: readonly BatchWrite[], now: number): number {
   const stored = new Map<string, string>()

@@ -16,14 +16,8 @@ import {
 } from '@/ui/formats/connectionLayout.ts'
 
 /**
- * **The one piece of this screen a browser check could not catch**.
- *
- * The drop test is arithmetic, and the first version of it only answered for a
- * point within 28 pixels of an endpoint's dot or inside a bubble's head. A dot
- * sits on one edge of a bubble 236 pixels wide, so *drop a figure on the column
- * that gathers it* — the gesture the whole ordering problem is answered by —
- * silently did nothing wherever a person would actually aim. It took driving the
- * screen to find, which is exactly what a test is for.
+ * The drop test: a dot sits on one edge of a bubble 236 pixels wide, so a
+ * figure dropped on a column's words — where a person aims — must still land.
  */
 function format(name: string, columns: readonly ReturnType<typeof column>[]): FormatDeclaration {
   return {

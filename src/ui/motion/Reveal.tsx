@@ -4,22 +4,13 @@ import { EASING, FADE_MS, MOTION_MS, motionOn } from '@/ui/motion/motion.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
- * **A panel opens by making room, and closes by fading out of it** — M39's
- * motions (2) and (4), for a panel under a sheet (U1's mockup; on everywhere
- * since U2 and U3).
+ * A panel under a sheet opens by making room and closes by fading out of it.
+ * A dialog or popover needs none of this — what pops in fades out by itself
+ * (`closing.ts`); this is for a panel whose opening should make room.
  *
- * Opening, its height goes from nothing to what it needs, and the sheet above
- * gets shorter as it does rather than at once; closing, it fades and gives the
- * room back, in `FADE_MS`. A dialog or popover over the page needs none of
- * this: what pops in fades out by itself (`closing.ts`), and so does a panel
- * nobody wrapped — this is for the one whose *opening* should make room.
- *
- * **Closing keeps what was showing, inert, until it has gone** — the last
- * children, rendered as they were, taking no clicks and no focus, for 150 ms.
- * Nothing waits on it: the screen behind is usable the moment the panel was
- * told to close. The wrapper is always there, so the tree is one shape whether
- * anything moves. A room growing or closing carries `LAYOUT_MOTION`, so the
- * demo's tour waits for it (`settle.ts`).
+ * Closing keeps the last children, inert, for `FADE_MS`, and nothing waits on
+ * them. The wrapper is always there, so the tree is one shape whether anything
+ * moves. A room growing or closing carries `LAYOUT_MOTION` (`settle.ts`).
  */
 export function Reveal({ children }: { children?: ReactNode }) {
   const present = children !== null && children !== undefined && children !== false

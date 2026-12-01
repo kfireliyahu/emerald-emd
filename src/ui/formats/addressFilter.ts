@@ -1,38 +1,15 @@
 /**
- * **A format's filter, held in its address**:
- * `#/formats/finding?action=author&state=open&search=bidi`. Every key but
- * `search` is a column held to a value, and `search` is the substring looked
- * for in every column as shown — `format_rows`' `match` and `search`, spelled
- * as an address so back, forward, a reload and a bookmark keep it, and so the
- * frame opens on exactly the rows `show_format` was asked for.
+ * A format's filter spelled as its address — `format_rows`' `match` and
+ * `search` — so Back, a reload and a bookmark keep it. Only the spelling is
+ * here; the meaning is `filterQuery` (`formatFilterRepository.ts`).
  *
- * **Several values, and turned round** (D-476): `?state=planned,in_progress`
- * is any of them — a repeated key says the same — and `?state!=planned` none
- * of them, `match:{state:{not:planned}}`. An empty value is the empty cell:
- * `?owner=` is empty, `?owner!=` is not, and `?state=planned,` is planned or
- * empty. A value holding a comma is quoted, `"Smith, Ann"`, with a quote in it
- * doubled — a spreadsheet's way of writing one.
- *
- * Only the spelling is here. What the filter *means* is
- * `filterQuery` (`formatFilterRepository.ts`), the one reading every reader
- * hands `listRows`. A column named `search` cannot be held through the
- * address; the key is the search's.
- *
- * **What a roadmap folds, and what a line draws** (D-478): a key
- * naming a format and its column, `?unit.state=planned`, holds the rows a
- * roadmap folds under each of its own rather than its own — `match:{"unit.state":
- * planned}` in a conversation — and `?columns:unit=title,state` is which of a
- * format's columns its lines and cards draw. No column's name holds a `.` or a
- * `:`, so neither is ever read as a column held. `addressFilter` reads the
- * format's own filter alone; `addressView` all of them.
- *
- * **What the table is sorted by**: `?order:date=descending` — the
- * column after `order:`, and which way. Held here rather than in the screen,
- * because the table and an entry are two routes and the screen is drawn afresh
- * between them: a Back, a delete, a reload and a bookmark keep it, and the
- * entry's pager walks the rows in it. Absent is the format's default order.
- *
- * Pure, and no React: the frame's host code reads it too.
+ * `?state=planned,in_progress` is any of them, `?state!=planned` none (D-476);
+ * `?owner=` is the empty cell. A value holding a comma is quoted, a quote in it
+ * doubled. `?unit.state=planned` holds the rows a roadmap folds, and
+ * `?columns:unit=title,state` what its lines draw (D-478) — no column's name
+ * holds a `.` or a `:`. `?order:date=descending` lives here, not in the
+ * screen, because the table and an entry are two routes. A column named
+ * `search` cannot be held. No React: the frame's host reads it too.
  */
 
 import { heldValue, heldAs, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'

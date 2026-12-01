@@ -82,20 +82,11 @@ function reachOf(place: PlaceBalance | undefined): Reach {
 }
 
 /**
- * **Net worth as one table**: one row per account or place, then the
- * funds and the debts, so the rows add up to `netWorth` with nothing outside them.
- *
- * - **An account is one row.** A bank or cash account's row is its place on the
- *   money map — since D-384 its own row, `account:<id>`, or a place an older build
- *   made that holds its cash — whose figure is the statement plus anything else
- *   held there (D-376). An account with no holding at all is its statement.
- * - **An account with holdings** is its place: what its statement lists.
- * - **A place kept by hand** is every other place — cash at home, a deposit
- *   elsewhere — and the holdings the document no longer has, which still count.
- * - **Funds and debts** are rows too; they open on their own pages.
- *
- * Archived ones are rows like the rest: the screen hides them while they hold
- * nothing, since net worth still counts what they do hold.
+ * Net worth as one table: one row per account or place, then the funds and the
+ * debts, adding up to `netWorth` with nothing outside them. A bank or cash
+ * account's row is its place on the money map (`account:<id>`, D-384, or a
+ * place an older build made that holds its cash). Holdings the document no
+ * longer has still count; archived rows are hidden while they hold nothing.
  */
 export function netWorthTable(db: Database, asOf: LocalDate, currency: CurrencyCode): NetWorthTable {
   const map = documentMoneyMap(db, currency)

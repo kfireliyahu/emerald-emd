@@ -1,15 +1,12 @@
 import type { Copy } from '../copy.ts'
 
 /**
- * **Emerald's page, in English — every word of it**. The
- * words, approved on the mockup and the maintainer's to change here: edit a
- * string, and the page shows it. `{slots}` are links the markup provides and
- * stay as they are. Another language is a copy of this file, translated, added
- * to `LANGUAGES` in `../copy.ts`.
+ * **Emerald's page, in English — every word of it.** `{slots}` are links the
+ * markup provides and stay as they are.
  *
- * Two lines are not this page's own: `hero.tagline` is the README's first
- * line, and `words.local.body` says what the personal site says (D-459) —
- * "sends nothing anywhere itself", never "your data never leaves it".
+ * Two lines are not this page's own: `hero.tagline` is the README's first line,
+ * and `words.local.body` says what the personal site says (D-459) — "sends
+ * nothing anywhere itself", never "your data never leaves it".
  */
 export const en: Copy = {
   lang: 'en',

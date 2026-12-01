@@ -17,25 +17,11 @@ import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * **Settings › Export**. A spreadsheet of what this document holds.
- *
- * The months' CSV was a button above the month on Home; it was asked for
- * here, and a setting is where a person looks for *get my data out*. The
- * transactions' export is here too, of every row — Transactions keeps its own,
- * of whatever it is showing. Both are the same functions they always were.
- *
- * **The whole document is Save as…** (D-531): a button that does it,
- * with the keys that do it too — never a File menu a browser tab has not got.
- * One heading, as Packs has, and no eyebrow over it.
- *
- * **The app's, not only the ledger's, since M63 U4** (D-605): the months' and
- * the transactions' rows are there where the document keeps a ledger, and in
- * the desktop shell a document's **saved exports** — the exports pack's rows —
- * are written from here (`ui/export/SavedExports.tsx`). The rail offers the
- * place to a document keeping either pack.
- *
- * **The report** (D-624): the answer first — what can go out, and
- * how many rows of it — then one row a file, its button at the row's end.
+ * Settings › Export: a spreadsheet of what this document holds — the months' and
+ * the transactions' rows where it keeps a ledger, and in the desktop shell its
+ * saved exports (`src/ui/export/SavedExports.tsx`, D-605). Transactions keeps its
+ * own export of whatever it shows. The whole document is Save as… (D-531): a
+ * button, never a File menu a browser tab has not got.
  */
 export function Export() {
   const t = useT()

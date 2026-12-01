@@ -1,15 +1,8 @@
 /**
- * One call that measures what a session checking a screen used to measure by
- * hand — `window.emeraldProbe()`, in a dev build only (D-534).
- *
- * M54's units made 927 browser calls, and at least six of them wrote their own
- * contrast helper of about 2,000 characters, written again after every reload.
- * This is that helper once, over every route and theme asked for in a single
- * call: text under AA, type off the ramp, controls with no name or only a
- * placeholder, fields that are not square, platform selects and date inputs,
- * headings, and a page wider than its window. It reads the page and changes
- * nothing but the route and the theme, both put back when it is done.
- *
+ * `window.emeraldProbe()`, in a dev build only (D-534): one call over every
+ * route and theme asked for — text under AA, type off the ramp, controls with
+ * no name, fields not square, platform selects and date inputs, headings, a page
+ * wider than its window. It changes only the route and theme, and puts both back.
  * The arithmetic is exported and tested; what touches the DOM is `install`.
  */
 import { currentLanguage, showLanguage } from '@/i18n/current.ts'
@@ -378,7 +371,7 @@ export interface ProbeResult {
   readonly english: Listed<{ text: string }>
   /**
    * Every visible element's box, hashed: equal across two builds means the
-   * screen laid out identically — how M60 U3 showed English did not move.
+   * screen laid out identically, as when a change must leave English unmoved.
    */
   readonly boxes: string
   /** How much the screen holds (D-612), measured inside `screen`. */

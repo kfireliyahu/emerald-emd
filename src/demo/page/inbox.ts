@@ -2,19 +2,12 @@ import { EASING, MARK_MS, motionOn } from '@/ui/motion/motion.ts'
 import type { Copy } from './copy.ts'
 
 /**
- * **The inbox, playing itself**: three made-up projects, each its own
- * document, and a note crossing between them the way the development pack's
- * `inbox` carries one. A session in the first finds something the second must
- * know and writes it into the second's document; the second's next session
- * starts with it, triages it, and applies it as a unit of its own. Then
- * the third writes to the first, so it reads as a web and not a pipe.
- *
- * A note travels as rows arrive in the app: it is put where it lands and slid
- * there from where it was written (one FLIP, so it is right at any width and
- * when the cards stack on a phone). States wear the app's tones — `new` is
- * waiting, `triaged` live, `applied` done — and a change is marked once, as
- * `useMark` marks one. It plays each time the diagram comes into view and is
- * cleared when it leaves; under reduced motion it is drawn finished at once.
+ * **The inbox, playing itself**: three made-up projects, each its own document,
+ * and notes crossing between them as the development pack's `inbox` carries
+ * one — the third writing to the first, so it reads as a web and not a pipe.
+ * A note is put where it lands and slid there from where it was written (one
+ * FLIP, so it is right at any width and when the cards stack). Under reduced
+ * motion it is drawn finished at once.
  */
 
 const STEP_MS = 700

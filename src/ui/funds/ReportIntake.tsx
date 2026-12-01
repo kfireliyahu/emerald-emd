@@ -44,18 +44,9 @@ interface Editing {
 
 /**
  * Reading fund reports into one fund, whole: the stack, the confirm surface, the
- * form it fills, and the writes at either end.
- *
- * **One of these rather than one per screen**, which is what D-166 is for. The
- * loop lived inside the fund detail screen, and that was right while the fund
- * detail screen was the only place a person met a report. Onboarding is exactly
- * the other place — a first run is when somebody has the folder open — and
- * copying two hundred lines of accept rules into a wizard step is how the two
- * drift: one stores a format the other does not, one applies what the report
- * says about the fund and the other quietly drops it.
- *
- * It reads its templates and its readings itself and takes the fund and a way
- * out, so a caller needs a `FundAccount` and nothing else.
+ * form it fills, and the writes at either end — one of these, shared by the fund
+ * screen and onboarding, so the accept rules cannot drift (D-166). A caller
+ * needs a `FundAccount` and a way out.
  */
 export function ReportIntake({
   fund,
@@ -115,21 +106,10 @@ export function ReportIntake({
 
   /**
    * The accept at the end of the confirm surface — the paychecks screen's
-   * `acceptSlip` (D-140), for a document that often cannot prove itself.
-   *
-   * Two writes and no third. The **format** is stored or credited with a use,
-   * because the person in front of it just said this is how their reports are
-   * laid out. The **reading** is not written: the draft opens in the form a typed
-   * one opens in, and that form's own save button is the only thing that writes a
-   * snapshot.
-   *
-   * **A report that could not be checked is still remembered**, and that is the
-   * one place this differs from a payslip's rule. A payslip that does not
-   * reconcile was read by a map that has never once been right; a report with no
-   * arithmetic printed on it is not that, and refusing to store its format would
-   * mean asking a model about the same statement every quarter forever. What
-   * `failed` means here is that an equation ran and came out wrong, and that
-   * still stores nothing.
+   * `acceptSlip` (D-140): the format is stored or credited with a use, and the
+   * draft opens in the form whose own save is the only snapshot write. Unlike a
+   * payslip, an unchecked report still stores its format — with no arithmetic
+   * printed there is nothing to reconcile; `failed` stores nothing.
    */
   const acceptReport = (
     outcome: ReportRead,

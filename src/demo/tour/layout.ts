@@ -1,38 +1,23 @@
 /**
- * **How the app is laid out inside the frame**, from the frame's own
- * width and the height left under the strip — kept out of `Frame.tsx` so a test
- * can hold it, and so the check lays the app out the way a visitor gets it.
- *
- * **Down to `MOVIE_BELOW`, one rule**: the app is laid out at least
- * `LAYOUT_LEAST` wide — and the paper beside it on top of that, while it
- * shows — and both are drawn scaled to fit when the frame is narrower. The
- * height follows the same scale, so the app always fills what the strip
- * leaves, whatever the embed's height.
- *
- * **Below it, a crop** (D-415): a movie — watched, never taken over
- * (P6) — that no longer draws the whole app shrunk, which at 375 was a third of
- * its size and unreadable (2026-10-07). The app is still laid out
- * at desktop width and height, and the frame shows a window of it at
- * `CROP_SCALE` around where the action is (`cropAt`), panning between steps.
+ * **How the app is laid out inside the frame**, from its width and the height
+ * under the strip — out of `Frame.tsx` so the check lays it out as a visitor's.
+ * Down to `MOVIE_BELOW`, the app is laid out at least `LAYOUT_LEAST` wide (plus
+ * the paper beside it) and drawn scaled to fit, filling the strip's leftover
+ * height. Below it, a crop (D-415): the whole app shrunk is unreadable on a
+ * phone, so a window at `CROP_SCALE` shows the action (`cropAt`).
  */
 
 /**
- * The narrowest the app is laid out at; narrower frames draw it scaled.
- * Measured: the receipt's sheet is 904 px of fixed columns — the row
- * number, the four the tour declares, `holds`, the row icons and the `+` — and
- * the app beside it is the **200 px** sidebar, expanded because the tour clicks
- * a format under Formats, plus the 10 px scrollbar of the screen. U3 had 960,
- * from a 56 px rail the demo never shows: the sheet scrolled sideways in a
- * 760 screen, the `+` and the row icons sat off its edge, and opening the row
- * scrolled the shop column away while the band over the sheet wrapped its
- * button onto a second line (the overlaps found on 2026-10-07).
+ * The narrowest the app is laid out at, in px. Measured: the receipt's sheet is
+ * 904 px of fixed columns, beside the 200 px sidebar (expanded, since the tour
+ * clicks a format under Formats) and a 10 px scrollbar. Narrower, the sheet
+ * scrolls sideways and its `+` and row icons sit off its edge.
  */
 export const LAYOUT_LEAST = 1120
 
 /**
- * P6: below this frame width, a movie, drawn as a crop. 690 rather than U2's
- * 720, so a 768-wide tablet with a margin either side (a 719 frame on the host
- * page) can still take it over.
+ * Below this frame width, in px, a movie drawn as a crop: low enough that a
+ * 768-wide tablet with a margin either side (a 719 frame) can still take it over.
  */
 export const MOVIE_BELOW = 690
 
@@ -80,7 +65,7 @@ export const RING_ROOM = 2 * CROP_MARGIN
 interface AppLayout {
   /** Drawn size over laid-out size; 1 at or above `LAYOUT_LEAST`. */
   readonly scale: number
-  /** Watched, never taken over (P6) — and drawn as a crop. */
+  /** Watched, never taken over — and drawn as a crop. */
   readonly movie: boolean
   /** The app iframe's own width and height, before it is scaled. */
   readonly width: number
@@ -124,23 +109,12 @@ interface Area {
 }
 
 /**
- * **Where a crop's window sits on the app**: its top-left corner, in
- * the app's own pixels. The window is the viewport's size over `scale`; the box
- * the eye should be on is centred in it, or, when it is wider or taller than the
- * window (a whole sheet row), its start is kept in view a margin from the edge,
- * so a row is read from its first cell. Never past the app's own edges, except
- * under what holds the window's right: `held` is viewport pixels there that
- * something covers (the paper's card), the box is placed in what is left, and
- * the app's right edge may come to the card's edge so a box at it is not under
- * the card. With no box it stays where it was.
- *
- * **The ring wins**: `ring` is where the ring is going, and the window
- * moves as little as it takes to hold it `RING_ROOM` inside its edge. An
- * outline was held while the ring went on to the next click — the ledger
- * tour's Write button, right of and under the panel it outlines — and a window
- * kept on the outline alone left the ring off the phone
- * (2026-10-07). A row that acts lets go of the outline now; the ring
- * still wins wherever both are on screen.
+ * **Where a crop's window sits on the app**: its top-left corner, in the app's
+ * pixels. The box is centred, or, wider or taller than the window (a whole
+ * sheet row), its start is kept a margin from the edge so a row reads from its
+ * first cell. Never past the app's edges, except under `held` (viewport pixels
+ * the paper's card covers on the right). With no box it stays where it was. The
+ * ring wins: the window moves as little as it takes to hold `ring` `RING_ROOM` in.
  */
 export function cropAt(
   box: Area | undefined,

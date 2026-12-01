@@ -3,16 +3,9 @@ import type { PaycheckWithLines } from '@/domain/model/paycheck.ts'
 import { missingPeriods } from '@/domain/paycheck.ts'
 
 /**
- * Paging through the slips, one month at a time.
- *
- * Paychecks opens on one slip and moves between them three ways, all of them
- * kept — the arrows (and the arrow keys), a point on the net line, a row of
- * the table — and all three go through here, so they cannot disagree about
- * what *next* means.
- *
- * Oldest first, and a month with two slips (a second job, a bonus run) is two
- * stops in the order they were paid: paging never skips a slip that exists and
- * never stops on a month that has none.
+ * Paging through the slips. The arrows, a point on the net line and a table row
+ * all go through here, so they agree on *next*. Oldest first; a month with two
+ * slips (a second job, a bonus run) is two stops in the order they were paid.
  */
 export function inOrder(entries: readonly PaycheckWithLines[]): readonly PaycheckWithLines[] {
   return [...entries].sort((a, b) => {

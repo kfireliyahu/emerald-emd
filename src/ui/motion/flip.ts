@@ -1,11 +1,8 @@
 /**
- * What a FLIP does, decided with no DOM so it can be tested.
- *
- * *First, Last, Invert, Play*: measure every keyed piece before a change and
- * after it, put each one back where it was with a transform, and let the
- * transform go. The pieces themselves are laid out once, by the browser, in
- * their new places — nothing animates `top` or `height`, so a sheet of five
- * hundred rows lays out once per change and not once per frame.
+ * What a FLIP does (First, Last, Invert, Play), decided with no DOM so it can be
+ * tested. Pieces are laid out once, in their new places, and played back by a
+ * transform — nothing animates `top` or `height`, so five hundred rows lay out
+ * once per change, not once per frame.
  */
 
 export interface Box {
@@ -33,24 +30,15 @@ const NOTHING: FlipPlan = { moves: [], enters: [], exits: [] }
 const STILL = 0.5
 
 /**
- * The plan for one change.
+ * The plan for one change. `before` is the pieces in view before it; `after` is
+ * every one still there plus whatever is in view now. `existed` is every key
+ * there was, measured or not: a row scrolled into view by a removal above is
+ * not new, and one pushed out of view is not gone.
  *
- * `before` is what was measured before the change — the pieces in view — and
- * `after` is every one of those still there, wherever it went, plus whatever is
- * in view now. `existed` is every key there was before, measured or not: a row
- * scrolled up into view by a removal above it is not new, and a row pushed out
- * of view by an insertion is not gone.
- *
- * **A crowd is a list being replaced, not a row being made** (D-167's
- * rule, which `useChanges` keeps too): more than `crowd` pieces entering or leaving at once — a search
- * narrowing a sheet, a document reloaded under it — and nothing animates at
- * all, moves included, because the moves would be a whole table rearranging
- * itself and that is the decorative case docs/11 rules out.
- *
- * `parents` names, for a piece nested inside another keyed piece, the one it
- * is inside: a cell's move is measured on the page, and the row it sits in is
- * already being played back by its own delta, so the cell plays only what is
- * its own.
+ * A crowd is a list being replaced, not a row being made (D-167): more than
+ * `crowd` pieces entering or leaving at once and nothing animates, moves
+ * included. `parents` names the keyed piece a piece sits in, so a cell plays
+ * only its own delta on top of its row's.
  */
 export function planFlip({
   before,

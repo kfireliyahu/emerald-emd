@@ -23,14 +23,10 @@ function windowCode(days: number): string {
 }
 
 /**
- * **The agenda, as a screen** — D-473. Every dated format's rows from
- * today, read on every revision and kept nowhere, on the app's clock.
- *
- * **Its filter is the address's**, as every view's is, in the filter
- * band's words — `?date=within 14 days` holds each format by its own agenda
- * date, any other column the formats that have it — so the band picks
- * it up when it is built, and `show_format view:agenda` opens here on the
- * same rows. The bar's windows and the search write the same address.
+ * The agenda (D-473): every dated format's rows from today, read on every
+ * revision and kept nowhere, on the app's clock. Its filter is the address's —
+ * `?date=within 14 days` holds each format by its own agenda date — so
+ * `show_format view:agenda` opens here on the same rows.
  */
 export function Agenda() {
   const t = useT()
@@ -48,7 +44,7 @@ export function Agenda() {
     const filtered = Object.keys(filter.match ?? {}).length > 0 || (filter.search ?? '').trim() !== ''
     const whole = filtered ? agendaData(db, declarations, day) : drawn
     return { drawn, shown: rowsOn(drawn), total: rowsOn(whole) }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, revision, filter])
 
   if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>

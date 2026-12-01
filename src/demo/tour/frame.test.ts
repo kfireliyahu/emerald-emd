@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-/**
- * **The tour's chrome** (D-531, D-532): what U8's review found and
- * the maintainer ruled, held where a later edit would undo it.
- */
+/** **The tour's chrome** (D-531, D-532): what the maintainer ruled, held where a later edit would undo it. */
 const css = readFileSync('src/demo/tour/frame.css', 'utf8')
 const sheet = css.replace(/\n:root \{[^}]*\}/, '')
 const frame = readFileSync('src/demo/tour/Frame.tsx', 'utf8')

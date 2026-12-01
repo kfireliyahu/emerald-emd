@@ -91,30 +91,15 @@ interface Undoable {
 }
 
 /**
- * **Categories** — the report (D-623; the direction D-614, the
- * language D-615). One question: *what kinds of spending do I have, and what
- * is in each?*
+ * Categories (D-623): what kinds of spending do I have, and what is in each?
+ * Answered first in words, then the tree — spending, money moved and income as
+ * three parts of one list, the unused behind *n unused* in each group.
  *
- * **It answers first, in words** — how many categories of spending there are
- * and how many held something in the month shown — and what waits on the
- * person (a starter set nobody uses) is one line below it. Then the tree:
- * spending, money moved and income as three parts of one list (one level of
- * tabs is the section's own, Categories and Rules), each group a heading with
- * its total and each category a dot, its name, the month's bar in its own
- * colour and its figure. **The unused are behind *n unused*** in each group.
- *
- * **Where each thing opens (D-617)**: a category opens beside the list
- * (`SidePanel`) with its year, its shops, its rules, its bucket, where it sits
- * and its colour; a rename is in place on the line (F2, or the menu); a colour
- * is the dot's popover; a new category is a form in the panel. Merge into… and
- * a delete of a category still in use move rows for good, so each asks at its
- * button in the panel, with the category the rows go to. **Deleting an unused
- * one, and archiving, happen at once** with Undo where it happened (Ctrl+Z
- * too). The row's menu (right-click, ⋯, Shift+F10) holds the rest.
- *
- * **Unchanged**: a system category cannot be renamed, moved or deleted, a
- * delete moves what uses a category first (D-340), and the refusals
- * read the same.
+ * A category opens beside the list (`SidePanel`, D-617); a rename is in place on
+ * the line. Merge and deleting a category in use move rows for good, so each asks
+ * at its button; deleting an unused one and archiving happen at once, with Undo.
+ * A system category cannot be renamed, moved or deleted, and a delete moves what
+ * uses a category first (D-340).
  */
 export function Categories() {
   const db = useDocumentStore((state) => state.db)
@@ -905,14 +890,9 @@ function Row({
 }
 
 /**
- * **What one category holds**, beside the list: its month against its year,
- * the shops its money goes to, the rules that file into it, its bucket, where
- * it sits and its colour — the facts that decide whether it is worth keeping —
- * and what can be done to it. Merge and a delete that moves rows ask at their
- * buttons (D-617); where it sits is changed in place.
- *
- * The figures are the document's currency only and leave out every row left
- * out of the totals, so the panel and Home agree.
+ * What one category holds, beside the list, and what can be done to it. The
+ * figures are the document's currency only and leave out every row left out of
+ * the totals, so the panel and Home agree.
  */
 function CategoryPanel({
   category,
@@ -1144,16 +1124,10 @@ function CategoryPanel({
 }
 
 /**
- * A category's soft monthly target — docs/packs/ledger/f02's advisory figure, and the column
- * that has existed since migration 002 with nothing to edit it.
- *
- * **Advisory means advisory**: no alert, no blocking, no effect on what a
- * transaction may be. It is a line to compare against, and from M6 a line the
- * charts actually draw. The placeholder says "no target" rather than showing a
- * zero, because a target of nothing and a target of ₪0 are different claims.
- *
- * Empty clears it. Read with the importer's own `parseAmountText`, so a figure
- * pasted from anywhere in the app works.
+ * A category's soft monthly target, advisory: no alert, no blocking, only a line
+ * the charts draw. "No target" rather than a zero, because nothing and ₪0 are
+ * different claims. Empty clears it; read with the importer's `parseAmountText`,
+ * so a figure pasted from anywhere in the app works.
  */
 function MonthlyTarget({
   category,

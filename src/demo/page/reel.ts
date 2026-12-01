@@ -1,14 +1,10 @@
 import type { Copy } from './copy.ts'
 
 /**
- * **The ledger's screens as a reel**, after an
- * existing site's reel: the pictures stacked in one frame, a row of numbered
- * steps under it whose bars fill while their picture is shown, and the next
- * picture after a while, round and round — only while the reel is on screen and
- * the tab is shown. A step shows its picture and the round carries on from
- * there; the button, or a click on the frame, pauses and plays. Under reduced
- * motion nothing moves by itself: the first picture stays until a step is
- * picked. Without script the first picture shows alone, as the markup has it.
+ * **The ledger's screens as a reel**: numbered steps whose bars fill while
+ * their picture shows, round and round, only while the reel is on screen and
+ * the tab shown. Under reduced motion nothing moves by itself; without script
+ * the first picture shows alone.
  */
 
 /** How long a picture is shown before the next, in milliseconds. */

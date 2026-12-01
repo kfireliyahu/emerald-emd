@@ -6,15 +6,10 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * Where a reader comes from and what it is called. On screen it is a **reader**:
- * the code's `mapping` is the same thing, and the one word a person
- * sees for reader / mapping / layout / template is *reader*.
- *
- * The three outcomes of matching a file against the saved mappings (f01,
- * "Matching a file to a saved mapping") are all announced here, because the one
- * thing that must never happen is a file being parsed by a mapping the user
- * cannot see. An exact match saves them the whole screen; it does not get to
- * save them from knowing about it, and it never takes away the escape hatch.
+ * Where a reader comes from and what it is called — on screen always *reader*,
+ * the code's `mapping`. All three outcomes of matching a file against the saved
+ * mappings are announced here, so no file is parsed by a mapping the user cannot
+ * see, and an exact match never takes away the escape hatch.
  */
 export interface SavedMappingRef {
   readonly id: string

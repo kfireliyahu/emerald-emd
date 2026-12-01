@@ -1,7 +1,6 @@
 /**
  * **A link field makes what is missing in place** (D-550): the row
  * checked and written as `record_format_rows` writes it, so no new write.
- * Moved out of screens/FormatRows.tsx.
  */
 
 import type { Database } from 'sql.js'

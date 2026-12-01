@@ -24,38 +24,13 @@ import { DeductionTypeSelect } from '@/ui/paychecks/DeductionTypeSelect.tsx'
 import { ReviewFrame } from '@/ui/documents/ReviewFrame.tsx'
 
 /**
- * What a person is shown before a read payslip becomes anything — M11's confirm
- * surface.
- *
- * **The layout is the argument.** Two regions, and which region a figure is in
- * is the claim being made about it:
- *
- * - The **strip** at the top holds gross, what was deducted and net, beside the
- *   two equations the slip ran on itself. These are the figures the document
- *   proved, and they say so only while both equations came out to zero.
- * - The **table** below holds every deduction line. Nothing in it is proved —
- *   the *total* is, and a figure moved from one row to the next leaves that
- *   total exactly where it was. The employer column especially: no equation on
- *   an Israeli slip runs through it, and a real run had every employer amount on
- *   a two-figure row dropped while both proofs passed (D-138).
- *
- * **One accept, with the doubts above it** (D-092). Not forty confirmations —
- * that is the plugin's whole value handed straight back — and not a silent
- * accept either: everything that deserves a second look is a sentence over the
- * button, in the order that matters.
- *
- * **Accepting fills the form. It does not save a paycheck.** The slip lands in
- * the editor a typed one lands in, with the same validation and the same save
- * button, so "nothing is written without a human action" is kept by there being
- * no other way through.
- *
- * **And every figure on it is a field** (D-205). The template is a
- * proposer — a stored one executes somebody's proposal from months ago, a
- * derived one executes a local model's — so the last word sits here rather than
- * in the reader. Both equations are re-run over whatever was typed, so the strip
- * describes the figures the accept will use rather than the ones the template
- * produced. The regions still mean what they meant: what changes is that a
- * figure in the wrong one can be moved back.
+ * What a person is shown before a read payslip becomes anything. The region a
+ * figure sits in is the claim: the strip's gross, deductions and net are proved
+ * by the slip's two equations; the table's deduction lines are not — no equation
+ * on an Israeli slip runs through the employer column (D-138). One accept, with
+ * the doubts above it (D-092); accepting fills the paycheck form and saves
+ * nothing. Every figure is a field (D-205), and both equations re-run over what
+ * was typed.
  */
 export function SlipReview({
   outcome,
@@ -85,11 +60,8 @@ export function SlipReview({
   /** Something about the document itself, rather than about what it says. */
   notice?: string | undefined
   /**
-   * The PDF this reading came off, when it came off one (D-168).
-   *
-   * Absent for pasted text, and absent again the moment the text is edited —
-   * `DocumentTextInput` drops it, because the boxes describe lines that have
-   * since moved.
+   * The PDF this reading came off (D-168). Absent for pasted text, and again
+   * once the text is edited: the boxes describe lines that have since moved.
    */
   source?: DocumentSource | undefined
   /** What this format will be stored as. Only asked when there is nothing stored yet. */
@@ -97,13 +69,7 @@ export function SlipReview({
   onName: (name: string) => void
   /** The user saying what a row is. Kept against the format on accept (D-145). */
   onNameRow: (field: string, deductionTypeId: string) => void
-  /**
-   * A figure typed over — the reading as it now stands, restated.
-   *
-   * The edit goes into the reading rather than beside it, for D-205's reason:
-   * an overlay would be two versions of every figure with one of them reaching
-   * the accept, which is the shape D-138's law says goes wrong.
-   */
+  /** A figure typed over: the whole reading restated, never an overlay beside it (D-205). */
   onReading: (reading: PayslipReading) => void
   /** The currency a figure typed into a blank field is in. */
   currency: CurrencyCode
@@ -114,29 +80,16 @@ export function SlipReview({
   onDecline: () => void
   /** Out of the flow entirely. Discard only drops the reading. */
   onLeave: () => void
-  /**
-   * Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a
-   * constant when onboarding gained the same flow (D-166). "Back to the list"
-   * is a lie in a wizard step that has no list behind it.
-   */
+  /** Handed to `FlowFrame`, whose prop says why it is named. */
   leaveLabel: string
 }) {
 
-  /**
-   * Whether accepting also **stores** the template — and it does so only while
-   * the slip agrees with itself.
-   *
-   * "A template is trusted only while it reconciles" (F17) is a rule about the
-   * store, so the store is where it is kept: a template derived from a slip
-   * whose figures do not add up reads the form and is then thrown away, because
-   * remembering it would mean trusting next month's slip to a map that has
-   * never once been right. Nothing is lost — next month derives again.
-   */
+  // Accepting stores the template only while the slip reconciles: one whose
+  // figures do not add up reads the form and is dropped, and next month derives
+  // again.
   const remembers = storesTemplate(outcome) && review.reconciles
-  // A format chosen by hand for a document its own labels do not cover is
-  // stored a second time rather than named a second time: it already has a name
-  // and the user already chose it, and what is missing is only that this slip's
-  // labels find it next month.
+  // A format chosen by hand is stored again rather than named again: it has a
+  // name; what is missing is that this slip's labels find it next month.
   const names = remembers && outcome.stored === undefined
   const accept = names
     ? 'Accept and remember this format'
@@ -206,17 +159,10 @@ export function SlipReview({
 }
 
 /**
- * The strip: the two equations, and the three figures they vouch for.
- *
- * A failed equation does not put a mark against the figure that looks wrong —
- * the equations are over all three at once, so a failure says nothing about
- * which of them moved. What changes is the claim made about all three.
- *
- * **All three are drawn whether or not the slip printed them**, and
- * each is a field. A blank one is the honest drawing of "nothing was read as
- * the gross" *and* the place to correct it, and the second equation goes from
- * absent to running the moment a total is typed in — which is the whole of what
- * a person could not do here before.
+ * The strip: the two equations, and the three figures they vouch for. A failed
+ * equation marks no single figure — it runs over all three, so it cannot say
+ * which moved. All three are drawn as fields whether or not the slip printed
+ * them: a blank is "nothing was read" and the place to type it.
  */
 function Proved({
   reading,
@@ -342,14 +288,9 @@ const FIGURE_KEY: Readonly<Record<string, 'gross' | 'net' | 'statedDeductionsTot
 }
 
 /**
- * The deductions table — the half a person actually has to read, and now the
- * half they can correct.
- *
- * **This is where D-138's law and U11 meet.** The employer column is the one no
- * equation on an Israeli slip runs through, and a real run dropped every
- * employer amount on a two-figure row while both proofs passed. The column was
- * drawn for the eye; it is a field now, so noticing costs a correction rather
- * than a re-read of the same document by the same template.
+ * The deductions table — the half nothing proves. No equation on an Israeli
+ * slip runs through the employer column, which can lose every amount while both
+ * equations pass (D-138), so each figure is a field.
  */
 function Rows({
   reading,
@@ -425,16 +366,10 @@ function Rows({
             >
               <td className="py-1 pe-3">
                 {/*
-                  The document's own font says these glyphs are Latin symbols
-                  when the shapes are Hebrew (D-144), so an unreadable label is
-                  an empty field carrying the row's place rather than a string
-                  that says nothing — and a person holding the page can now
-                  write what it actually says.
-
-                  **What is typed names the row here; it does not move the
-                  anchor.** The format matches on the document's own bytes,
-                  which is what finds this line again next month, and those are
-                  exactly the bytes nobody can read.
+                  The document's font maps Hebrew shapes to Latin symbols
+                  (D-144), so an unreadable label is an empty field holding the
+                  row's place. What is typed names the row and never moves the
+                  anchor: the format matches the document's own bytes.
                 */}
                 <WordField
                   value={row.labelIsReadable ? row.label : undefined}
@@ -447,14 +382,10 @@ function Rows({
               </td>
               <td className="py-1 pe-3">
                 {/*
-                  The picker rather than a label, because this is the one column
-                  on the slip no arithmetic can ever check and the only one whose
-                  answer has to come from a person (D-138, D-145). Naming it here
-                  rather than in the form below means the answer is known while
-                  the template is being stored, which is what lets the format
-                  keep it — an employer's own wording for a fund never matches a
-                  deduction type by name, so without this the same question is
-                  asked every month forever.
+                  A picker, because no arithmetic checks this column (D-138,
+                  D-145). Named here, the answer is stored with the template: an
+                  employer's wording for a fund never matches a deduction type by
+                  name, so it would otherwise be asked every month.
                 */}
                 <DeductionTypeSelect
                   groups={groups}
@@ -496,12 +427,8 @@ function Rows({
 }
 
 /**
- * One figure in the table, as a field.
- *
- * **A blank cell is not a zero**: the slip printed a dash there, and committing
- * a zero would turn "this row has no employer side" into "this row's employer
- * paid nothing", which is a claim. The field commits nothing and the sum treats
- * it as absent, exactly as the reading did.
+ * One figure in the table, as a field. A blank cell is not a zero: the slip
+ * printed a dash, and a zero would claim the employer paid nothing.
  */
 function Cell({
   value,

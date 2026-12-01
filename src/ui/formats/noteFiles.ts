@@ -1,14 +1,10 @@
 /**
- * **Files a person picked or dropped, sorted into folders of notes**.
- *
- * A browser hands the screen files, never a folder: a multi-file pick, a
- * folder chosen with the folder picker (each file carrying the path under it),
- * or a folder dropped (walked here through its entries). However they came,
- * the Markdown notes are grouped by the folder they sit in, so a dropped vault
- * with `ingredients/` and `recipes/` in it is two tables, each read onto its own
- * format — as `read_onto_format` reads each folder it is given (D-227). A file
- * that is not a note but sat in a folder of notes is named as skipped, so every
- * file in it is accounted for.
+ * **Files a person picked or dropped, sorted into folders of notes.** A
+ * browser hands the screen files, never a folder — a multi-file pick, a folder
+ * picked (each file carrying its path) or dropped (walked through its entries) —
+ * so the Markdown notes are grouped by the folder they sit in, each read onto
+ * its own format as `read_onto_format` reads a folder (D-227). A file that is
+ * not a note is named as skipped, so every file is accounted for.
  */
 
 import { isHiddenFileName, isNoteFileName, noteIndex, notesTable, type Note, type ParsedNote } from '@/domain/format/notes.ts'

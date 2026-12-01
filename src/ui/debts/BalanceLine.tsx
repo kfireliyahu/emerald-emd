@@ -10,23 +10,11 @@ const HEIGHT = 96
 const PADDING = { top: 4, bottom: 4, left: 2, right: 2 } as const
 
 /**
- * What was owed, over time — docs/packs/ledger/f08's balance-over-time chart.
- *
- * **A step, not a slope**, and that is the whole design: a debt does not drift
- * downwards between payments, it sits still and then drops. A smooth line would
- * draw intermediate balances that were true on no day at all, and it would hide
- * the thing worth seeing — a payment that was mostly interest barely moves the
- * step, which is exactly what a payment's `principal_part` means and what a chart drawn from
- * the payment amounts would flatter away.
- *
- * One stroke, no gridlines, no axis, the figures printed beside it (docs/11).
- * The baseline is zero rather than the lowest point, because "how far down has
- * this come" is the question and a chart that started at the minimum would show
- * a debt 2% repaid as almost cleared.
- *
- * Drawn at the width it is shown (`useWidth`), so it grows with its
- * column and the stroke stays 2px: a `viewBox` stretched to the container would
- * give the stroke two different weights depending on the window.
+ * What was owed, over time — a step, not a slope: a debt sits still and then
+ * drops, and a smooth line would draw balances true on no day and hide a
+ * payment that was mostly interest (`principal_part`). The baseline is zero, so
+ * a debt 2% repaid does not look almost cleared; drawn at its shown width
+ * (`useWidth`), not a stretched `viewBox`, so the stroke stays 2px.
  */
 export function BalanceLine({ points }: { points: readonly BalancePoint[] }) {
   const t = useT()

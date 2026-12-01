@@ -10,22 +10,11 @@ import {
 import { BLANK, FIELD } from '@/ui/components/fieldLook.ts'
 
 /**
- * **A formula field that knows the format's columns** — D-346.
- *
- * Asked: *"when typing the works out new column formula, names of columns
- * should be autofilled and highlighted in green or linked."* So the line is
- * drawn twice: the input a person types in, with its own ink made
- * transparent, over a copy of the same text in which **every name the format
- * knows is in `positive`** — the app reporting what it found, which is what
- * `positive` is for (D-125); `accent` stays on what can be pressed — and every
- * name it does not know is underlined in `negative` before Save is pressed;
- * the sentence saying why is the grammar's, drawn by the panel, once. The word
- * being typed is neither yet.
- *
- * The word under the cursor is offered the names it could become: ↑ ↓ to
- * choose, Enter or Tab to take one, Escape to put the list away (and not the
- * panel). What the line *means* is still the grammar's to say (D-224) —
- * nothing here reads arithmetic.
+ * A formula field that knows the format's columns (D-346). The line is drawn
+ * twice: the input with its ink transparent, over a copy where every known name
+ * is in `positive` — the app reporting what it found (D-125) — and every unknown
+ * one underlined in `negative`; the word being typed is neither yet. Escape puts
+ * the list away, not the panel. Nothing here reads arithmetic (D-224).
  */
 export function FormulaField({
   value,

@@ -6,31 +6,10 @@ import { useHeldBack } from '@/ui/heldBack.ts'
 import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 
 /**
- * The views of one screen, as a strip above it (D-157).
- *
- * The sidebar lists *places*; this lists views of the place you are already in
- * — savings and debts, the funds list and what its fees cost you, the month and
- * the year. Wealth had seven sidebar children before this and three after, and
- * the four that left did not become harder to reach: they became tabs, which is
- * what they always were.
- *
- * **It is drawn from `nav.ts` and holds no list of its own** (D-130). Which
- * strip you get is decided by where you are standing, so a screen does not have
- * to declare its own siblings and cannot disagree with the palette about them.
- *
- * **The active tab is an underline, not a plane** — docs/11's "active nav
- * underline", and `accent` on it is exactly what D-125 permits: it marks a
- * thing you can act on, and there is no figure here to colour.
- *
- * **A section's own views came back here** (D-614, D-615): M28 U4
- * listed them under the section in the rail, and the redesign's rail is an
- * index of places in words, so the strip draws a section's views and a
- * child's alike, whatever width the rail is.
- *
- * **And it is gone while a flow has the window** (D-163). docs/packs/ledger/06 calls that
- * shape "outside the tabs" and it turns out to have meant it literally: a strip
- * offering to leave, above a form whose one way out is its own, is two answers
- * to the same question.
+ * The views of the place you are in, as a strip above it (D-157) — a section's
+ * and a child's alike (D-614, D-615). Drawn from `nav.ts` by where you stand,
+ * so it cannot disagree with the palette (D-130). The active tab is an accent
+ * underline (D-125). Gone while a flow has the window, whose way out is its own (D-163).
  */
 export function ViewTabs() {
   const { pathname } = useLocation()

@@ -3,15 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { arrowStep } from '@/ui/direction.ts'
 
 /**
- * **Keys for Home** (S5): ← → page the period, M and Y switch
- * between Month and Year, and Ctrl+Shift+O reads files.
- *
- * **Ctrl+Shift+O and not Ctrl+O**: Ctrl+O is File › Open in the shell's menu
- * (`electron/menu.ts`), a registered accelerator that reaches the window before
- * the page ever could, and opening another document is not something a key on
- * one screen gets to take over. Recorded in D-313.
- *
- * None of them fires while something that takes typing has focus.
+ * Keys for Home: ← → page the period, M and Y switch between Month and Year,
+ * and Ctrl+Shift+O reads files — not Ctrl+O, the shell menu's File › Open
+ * (`electron/menu.ts`), which reaches the window before the page could (D-313).
+ * None fires while something that takes typing has focus.
  */
 export function useHomeKeys(handlers: {
   readonly page?: (step: -1 | 1) => void

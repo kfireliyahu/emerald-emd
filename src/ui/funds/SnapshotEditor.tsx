@@ -21,28 +21,11 @@ import { DepositRows } from './DepositRows.tsx'
 import { NoteField } from '@/ui/components/PanelForm.tsx'
 
 /**
- * **One balance reading, typed off a fund's report** — the first form M64 F3
- * made easy (D-629). The maintainer, 2026-11-26: *"adding readings to funds and
- * such, looks like the old"*. So it asks for what every report leads with — the
- * balance and its date — and says in words what that figure means against the
- * fund's last reading as it is typed; everything else the report may print is
- * one verb further, *More from the report*, grown in place.
- *
- * **The rest keeps the report's order, not the schema's** (docs/packs/ledger/f13): what came
- * in, was charged and was earned since the last reading, then the balance broken
- * into its components. Every amount there is optional, and empty means **the
- * report did not say** — not zero; the reconciliation and the fee panel both
- * branch on it, so the form never fills one in helpfully.
- *
- * **The remainder is said while it is typed**: two of the three components in,
- * the form says what is left over, which catches a transposed digit when it is
- * made. `snapshotProblems` is the repository's — the domain's invariants and the
- * pack's `parts` identity — so the form, the tool and `format_rows` cannot
- * disagree about what a valid reading is.
- *
- * Typed by hand it is a `PanelForm` beside the fund (`SnapshotForm`, D-617);
- * read off a stack of reports it is the same fields on a page of their own
- * (`SnapshotEditor`, D-163/D-164), whose grids widen with the page.
+ * One balance reading, typed off a fund's report (D-629): the balance and its
+ * date first, the rest behind *More from the report*. An empty amount means the
+ * report did not say, not zero — the reconciliation and the fee panel branch on
+ * it. Typed by hand it is a `PanelForm` (`SnapshotForm`, D-617); off a stack of
+ * reports, the same fields on a page (`SnapshotEditor`, D-163/D-164).
  */
 export function SnapshotForm({
   initial,

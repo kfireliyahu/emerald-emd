@@ -1,11 +1,7 @@
 /**
- * **The input view's form, as words and lists** (D-533, D-535). Pure: what the page draws from an
- * input view's shape, and the small edits Fields makes to that shape.
- *
- * The form asks its fields in the view's order; a required column the view
- * neither asks nor sets (the format gained it after the view was saved) is
- * asked last, marked needed; what it sets without asking is the *Adds as*
- * line.
+ * The input view's form, as words and lists (D-533, D-535), and the edits
+ * Fields makes to its shape. A required column the view neither asks nor sets
+ * — the format gained it after the view was saved — is asked last, marked needed.
  */
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -66,7 +62,7 @@ export function dayWordOf(column: ColumnDeclaration, held: unknown): string | un
   return ONE_DAY_WORDS.find((word) => word === text)
 }
 
-/** The sentence a range word earns as a date's default (U1 §5). */
+/** The sentence a range word earns as a date's default. */
 export const ONE_DAY = english('formats.input.oneDay')
 
 /** Why one default cell is refused, at its row in Fields — or nothing. Empty is no default. */

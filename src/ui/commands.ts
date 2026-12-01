@@ -14,46 +14,22 @@ import { openDocumentKeptPacks, packRails, showingOf } from '@/ui/packs.ts'
 import { toggleSidebar } from '@/ui/hooks/useSidebar.ts'
 
 /**
- * Everything you can do, as a list (D-130).
+ * Everything you can do, as a list (D-130). Nothing here does work of its own:
+ * it names work that already has a button somewhere, as the shell's menu does.
  *
- * `useShellCommands.ts` was already half of this: the File menu sends a
- * `ShellCommand` and the renderer turns it into a call on the document store,
- * because the menu is a *second way to reach* an action rather than a second
- * implementation of it. The palette is the other half, and it holds the same
- * line — nothing here does any work of its own, it names work that already
- * exists somewhere with a button on it.
+ * Places come straight from `nav.ts` — every section, child and tab, which the
+ * sidebar never shows all of (D-157) — for someone who knows a screen's name
+ * and not where it lives. Operations are the rest: save, open, read, categorize,
+ * the recent documents.
  *
- * Two kinds, and the split is the point of a palette rather than a jump list:
- *
- * - **Places**, straight out of `nav.ts` — sections, their children, and the
- *   *tabs* of a child, which the sidebar never shows at all (D-157). The
- *   sidebar shows a section's children only while you are in it; the palette
- *   shows all of them always, which is what you want when you know the name of
- *   the screen and not where it lives. The four Wealth screens that became tabs
- *   are reached here by their own names, which is the whole reason a tab may
- *   leave the rail.
- * - **Operations** — save, open, import, categorize, the recent documents.
- *   These have never had one list. Save is a header button and a menu item and
- *   `Ctrl+S`; categorize is reachable from a count on two screens and nowhere
- *   else. A person who knows what they want should not have to know which
- *   screen keeps it.
- *
- * **An unavailable command is absent, not greyed.** A palette is a search box:
- * a disabled row you cannot act on is a result that wasted the keystroke.
- *
- * **A pack the open document does not keep has its places and operations
- * absent too** (D-227), for the same reason and off the same
- * filter the sidebar uses. A palette that
- * still offered *Read files…* while the rail had no finance in it would
- * be the second list this file exists to prevent.
+ * An unavailable command is absent, not greyed: in a search box a disabled row
+ * wastes the keystroke. So are a pack's places and operations when the document
+ * does not keep it (D-227), off the sidebar's own filter.
  */
 
 /**
- * Whether the palette is showing.
- *
- * Outside React for the reason the sidebar's collapse is (D-130): two things
- * open it — `Ctrl/Cmd+K` on the window, and the shell's View menu arriving as a
- * `ShellCommand` — and neither of them is in the component's tree.
+ * Whether the palette is showing — outside React, because `Ctrl/Cmd+K` on the
+ * window and the shell's View menu both open it, and neither is in its tree.
  */
 const paletteOpen = createStore(false)
 
@@ -90,20 +66,16 @@ export interface Command {
   readonly hint?: string
   /** Shown under the label when the label alone is ambiguous — a path, mostly. */
   readonly detail?: string
-  /**
-   * Drawn in the row's 16px leading slot, where an entry draws its note: set where
-   * words alone would leave two rows hard to tell apart — the read commands wear READ_GLYPH's.
-   */
+  /** Drawn in the row's 16px leading slot, where words alone would leave two rows hard to tell apart. */
   readonly glyph?: ActionGlyphName
   run(): void
 }
 
 export interface CommandContext {
-  /** Navigate. The palette does not import the router; its host passes this in. */
+  /** The palette does not import the router; its host passes this in. */
   readonly go: (to: string) => void
-  /** Open the file picker that starts an import. */
   readonly importStatement: () => void
-  /** The documents opened before, already loaded — the palette cannot await. */
+  /** Already loaded — the palette cannot await. */
   readonly recents: readonly { readonly path: string; readonly name: string }[]
 }
 
@@ -116,8 +88,7 @@ export function buildCommands(context: CommandContext): readonly Command[] {
   if (hasDocument) {
     const seen = new Set<string>()
     const place = (to: string, label: string, keywords?: string): void => {
-      // A tab's first entry is its owner's own path, so `Wealth · Savings &
-      // debts` and `Wealth · Savings & debts · Savings` are one row, not two.
+      // A strip's first tab is its owner's own path: one row, not two.
       if (seen.has(to)) return
       seen.add(to)
       commands.push({
@@ -129,15 +100,13 @@ export function buildCommands(context: CommandContext): readonly Command[] {
       })
     }
 
-    // The declared formats are places too, and the palette is where
-    // you reach one by name rather than by finding it in the rail.
+    // The declared formats are places too.
     for (const section of railSections(showingOf(kept), formatPlacesOf(store.db), packRails(kept))) {
       place(section.to, nameOf(section), alsoEnglish(section))
       for (const tab of section.tabs ?? []) place(tab.to, `${nameOf(section)} · ${nameOf(tab)}`, tab.label)
       for (const child of section.children ?? []) {
-        // Qualified, because "Savings" and "Funds" mean less on their own
-        // than they do under Wealth — and a palette is read out of context
-        // by definition.
+        // Qualified: a palette is read out of context, and "Funds" means
+        // less alone than under Wealth.
         place(child.to, `${nameOf(section)} · ${nameOf(child)}`, child.label)
         for (const tab of child.tabs ?? []) {
           place(tab.to, `${nameOf(section)} · ${nameOf(tab)}`, tab.label)
@@ -145,11 +114,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
       }
     }
 
-    // The two the ledger owns. Neither is a *place*, so neither came off the
-    // rail above, and both would be dead ends without a ledger: the
-    // categorize queue is a ledger screen, and the import lands in the ledger's
-    // mapper. The engine reads a document onto a format it declares, from that
-    // format's own screen (D-226).
+    // The ledger's operations, dead ends without one. The engine reads onto a
+    // format from that format's own screen (D-226).
     if (kept.has('ledger')) {
       commands.push(
         {
@@ -159,9 +125,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
           keywords: 'uncategorized file rows',
           run: () => context.go('/transactions/merchants'),
         },
-        // **One door per kind, each named for what it reads** (D-636). Paychecks go
-        // straight to their own reading; a fund report is picked as a statement is, and the
-        // batch hands it to the fund it names — whatever a file is, it is read as that.
+        // One door per kind, each named for what it reads (D-636); a fund report
+        // is picked as a statement is, and the batch hands it to the fund it names.
         {
           id: 'do:import',
           glyph: READ_GLYPH.statements,
@@ -199,13 +164,11 @@ export function buildCommands(context: CommandContext): readonly Command[] {
     run: toggleSidebar,
   })
 
-  // **The demo has no Document group and no recents** (D-413): a
-  // visitor has no file to make, open or save.
+  // The demo has no Document group and no recents: a visitor has no file (D-413).
   if (isDemo()) return [...commands, ...helpCommands(kept.has('ledger') && hasDocument)]
 
   commands.push(
-    // **One name per command, in sentence case** (D-531): New and Open… as the
-    // File menu and the title bar say them; the word *document* is a keyword, not a second name.
+    // One name per command, as the File menu says it; *document* is a keyword (D-531).
     {
       id: 'doc:new',
       label: tNow('palette.commands.new'),
@@ -242,8 +205,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
         keywords: 'save copy new file rename elsewhere',
         run: () => void useDocumentStore.getState().saveCopyAs(),
       },
-      // M34 U6 (D-399): `keep_copy`'s half on a screen — a named copy among the
-      // document's earlier copies (D-470), or held in a browser page until downloaded.
+      // `keep_copy`'s half on a screen (D-399): a named copy among the earlier
+      // copies (D-470), or held in a browser page until downloaded.
       {
         id: 'doc:keep-copy',
         label: tNow('palette.commands.backUp'),
@@ -255,9 +218,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
             : tNow('palette.commands.backUpPage'),
         run: () => void useDocumentStore.getState().keepCopy('now'),
       },
-      // M45 U4 (D-455): the shell's File › Earlier copies of this document —
-      // the copies taken before an assistant's write, in Emerald's own folder.
-      // Not in a browser, which has no such folder.
+      // The shell's File › Earlier copies (D-455): the copies taken before an
+      // assistant's write, in a folder a browser does not have.
       ...(canListEarlierCopies()
         ? [
             {
@@ -270,11 +232,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
             },
           ]
         : []),
-      // **The per-file choice, and the only place in the app that makes it**
-      // (D-246). A command rather than a setting, because it is not a
-      // preference: it changes what the file *is*, once, and every save
-      // afterwards keeps it. The label says which way it is going, so there is
-      // nothing to read a checkbox's state out of.
+      // The per-file storage choice, made only here (D-246): a command and not
+      // a setting, since it changes what the file is; the label says which way.
       store.encoding === 'text'
         ? {
             id: 'doc:as-sqlite',
@@ -303,9 +262,8 @@ export function buildCommands(context: CommandContext): readonly Command[] {
       label: entry.name,
       group: 'Recent',
       detail: entry.path,
-      // `requestOpen` rather than `openDocumentAt`: unsaved work is never
-      // thrown away by a document arriving, it becomes the notice at the top
-      // of the region instead.
+      // `requestOpen`, not `openDocumentAt`: over unsaved work it becomes a
+      // notice instead of throwing the work away.
       run: () => void useDocumentStore.getState().requestOpen(entry.path),
     })
   }
@@ -326,15 +284,9 @@ export function buildCommands(context: CommandContext): readonly Command[] {
 }
 
 /**
- * **Help, the menu's and the palette's** (D-458). The shell's Help menu
- * hides behind Alt with the rest of the menu bar, and a person who did not know
- * that could not find About at all; every item in it is here too, under the
- * same heading, so the palette's button reaches what the menu holds. The menu
- * test (`menuParity.test.ts`) fails when the menu gains an item this list —
- * or the Document group — has no row for.
- *
- * Unavailable is still absent: Guide me only where a ledger is kept (the guide
- * walks its screens), and the rest only in a shell that can open them.
+ * Every item of the shell's Help menu, which hides behind Alt (D-458);
+ * `menuParity.test.ts` fails when the menu gains one this list, or the Document
+ * group, lacks. Guide me only where a ledger is kept — the guide walks its screens.
  */
 function helpCommands(guide: boolean): Command[] {
   const help: Command[] = []
@@ -403,11 +355,7 @@ function helpCommands(guide: boolean): Command[] {
   return help
 }
 
-/**
- * The palette's own key, as this machine writes it: `⌘K` on a Mac, `Ctrl+K`
- * everywhere else. The shell knows its platform; a browser tab is
- * asked through `navigator`, and a tab that will not say is not a Mac.
- */
+/** The palette's key as this machine writes it; a browser tab that will not say is not a Mac. */
 export function commandPaletteKey(): string {
   const platform =
     shellBridge()?.platform ?? (typeof navigator === 'undefined' ? '' : navigator.platform)
@@ -425,21 +373,15 @@ export async function loadRecents(): Promise<readonly { path: string; name: stri
 }
 
 /**
- * Filter and rank, on a subsequence match rather than a substring one — "wsav"
- * should find "Wealth · Savings", which is the whole reason to type into a
- * palette instead of reading a menu.
- *
- * Ranked by where the match starts and how tightly it lands, so an exact
- * prefix beats a scattered hit. Stable within a score, so a tie leaves the
- * declared order — places before operations before recents — alone.
+ * Filter and rank on a subsequence match, so "wsav" finds "Wealth · Savings".
+ * Stable within a score: a tie keeps places before operations before recents.
  */
 export function filterCommands(
   commands: readonly Command[],
   query: string,
   /**
-   * Only the matches that cross at most one gap (the mockup's
-   * `s < 200`): when the palette has entries to show under the commands, a
-   * command found by walking the whole of its label is noise above them.
+   * Only matches that cross at most one gap: with entries shown under the
+   * commands, one found by walking its whole label is noise above them.
    */
   tight = false,
 ): readonly Command[] {
@@ -461,14 +403,9 @@ export function filterCommands(
 const TIGHT = 200
 
 /**
- * Lower is better: a gap crossed costs far more than a late start.
- *
- * The weighting is the whole of the ranking and it was wrong the first way
- * round. With the start index leading, "trend" put **Toggle the sidebar** above
- * **Insights · Trends** — t-r-e-n-d is in "toggle the sidebar" if you are
- * willing to walk the whole string, and it starts at character zero. What a
- * person means by typing "trend" is a word, so contiguity is the signal and the
- * start index is only the tie-break.
+ * Lower is better: a gap crossed costs far more than a late start. Start first
+ * would rank "trend" in *Toggle the sidebar* above *Trends*; a person types a
+ * word, so contiguity is the signal and the start only breaks ties.
  */
 function subsequenceScore(haystack: string, needle: string): number | undefined {
   let index = 0

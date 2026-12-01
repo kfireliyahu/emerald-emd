@@ -62,7 +62,7 @@ describe('the density budget (M64 U4, D-615)', () => {
 })
 
 /**
- * The routes U4 left exempt: every screen, since none is redesigned yet. **The
+ * The routes left exempt: every screen, since none is redesigned yet. **The
  * list only shrinks** — a unit that redesigns a route takes it off the file's
  * `exempt` and leaves this ceiling alone; a route back on the list fails here.
  */

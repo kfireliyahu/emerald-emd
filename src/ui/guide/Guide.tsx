@@ -23,19 +23,10 @@ import { reopenedFrom, useGuide, type OpenGuide } from './useGuide.ts'
 import { arrowStep } from '@/ui/direction.ts'
 
 /**
- * **Guide me** — a small dialog that walks the real screens (D-330).
- *
- * It sits beside the place it explains, never over it, with an outline round
- * the place and no scrim (S6): the screen underneath stays live, and doing the
- * thing on it is what ticks the step (choice b, A). ← and → move, Esc puts it
- * away (S3), and none of them fires while a field has the typing.
- *
- * `enabled` is the window's own rule: nothing floats over an import or a flow
- * that has the window.
- *
- * **Put away, it leaves a note where it stood** (D-624): *Put away.
- * Continue from…* is said near where it happened and fades, the way an
- * ordinary app answers — never a bar at the foot of the window (D-617).
+ * Guide me — a small dialog that walks the real screens (D-330), beside the
+ * place it explains with an outline and no scrim, so doing the thing ticks the
+ * step. ← and → move, Esc puts it away, none while a field has the typing. Put
+ * away, it leaves a fading note where it stood (D-624), never a bar (D-617).
  */
 export function Guide({ enabled }: { readonly enabled: boolean }) {
   const open = useGuideOpen()
@@ -341,14 +332,10 @@ function numberWord(count: number): string {
 }
 
 /**
- * **Placement: next to the place, never over it** — the mockup's `place()`.
- * Right of the place when there is room, else below, else above, else below and
- * held on screen; the arrow points at the place's middle, and the ring is drawn
- * 6px outside it. A step whose place this screen does not have (an empty Plan,
- * an Overview with no accounts yet) is centred near the top with no ring.
- *
- * Re-placed when the step changes (scrolling the place into view once), and on
- * every scroll, resize and change under `main`, without scrolling.
+ * Next to the place, never over it: right when there is room, else below, else
+ * above, else below and held on screen; the ring 6px outside. A step whose place
+ * is missing is centred near the top, unringed. Re-placed on step change
+ * (scrolling once) and on every scroll, resize and change under `main`.
  */
 function usePlacement(
   dialog: React.RefObject<HTMLDivElement | null>,

@@ -15,24 +15,11 @@ import { readStageText } from '@/ui/documents/openDocumentText.ts'
 import { openExampleText } from '@/ui/documents/openExampleText.ts'
 
 /**
- * **A format from an example** — D-221.
- *
- * The third way into the editor, beside *New format* and *Import a
- * declaration*: a product label, a receipt, a note or a spreadsheet goes in, and
- * a local model says what columns that kind of thing has. It is D-215's dial
- * pointed at the format rather than at the rows.
- *
- * **What comes back is a draft and the editor is where it lands** (D-219). The
- * columns arrive as fields with their problems drawn beside them, the plan is
- * still drawn before Save, and nothing is written until somebody presses it —
- * the same *see it before it happens* rule as the import box next to it.
- *
- * **The affordance is shown even with no model chosen**, which is the opposite
- * of what the mapper does with the same button (`MappingBar`). There it sits on
- * a crowded toolbar beside a guesser that is right most of the time; here it is
- * the only thing on the panel and a person who has never opened
- * `#/settings/model` would otherwise never learn the app can do this. Showing it
- * costs nothing — no socket is opened until the button is pressed (D-134).
+ * A format from an example (D-221): a local model says what columns a pasted
+ * thing has, and what comes back is a draft that lands in the editor (D-219).
+ * Shown even with no model chosen, unlike the mapper's (`MappingBar`), or a
+ * person would never learn the app can do this; no socket opens until it is
+ * pressed (D-134).
  */
 export function ExamplePanel({ onOpen }: { onOpen: (draft: FormatDraft) => void }) {
   // Read once: the choice is a machine preference and changing it is a trip to

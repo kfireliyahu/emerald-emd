@@ -17,13 +17,10 @@ export interface DeleteRefusal {
 }
 
 /**
- * **A delete that deletes at once** (D-625, after D-617): pressed, the
- * row is gone and the screen says *Deleted · Undo* near where it was — no
- * question first. Only when the delete is refused (another entry still links
- * to the row, D-300) does anything open, and then it opens **at this button**:
- * the sentence naming the row and what links to it, and Close — never a bar at
- * the foot of the screen. Esc or a press outside closes it (`useDismiss`), and
- * focus goes back to the icon.
+ * A delete that deletes at once, with *Deleted · Undo* near where it was
+ * (D-625). Only a refusal (another entry still links to the row, D-300) opens
+ * anything, and at this button, never a bar at the foot of the screen; closing
+ * it gives focus back to the icon.
  */
 export function DeleteAtOnce({
   label,
@@ -97,7 +94,7 @@ export function DeleteAtOnce({
 }
 
 /**
- * **What was just deleted, and its Undo** (M64 U6's line, D-618): a sentence
+ * **What was just deleted, and its Undo** (D-618): a sentence
  * that names the row and one text action, in a line that keeps its place.
  */
 export function DeletedNote({

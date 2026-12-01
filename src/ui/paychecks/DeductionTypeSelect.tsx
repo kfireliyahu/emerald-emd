@@ -9,22 +9,10 @@ import { FIELD, SELECT } from '@/ui/components/fieldLook.ts'
 
 /**
  * The deduction picker — recents first, then grouped by kind, with *+ New "…"*
- * at the end of what is typed (docs/packs/ledger/06, "Paycheck entry").
- *
- * **The kit's `ValueChoice`, not the platform's select** (D-630;
- * *Choices are ChoiceField*): an autocomplete, since the vocabulary is ten to
- * twenty entries picked once per line while typing numbers — typing "pe" lands
- * on Pension, and the slip's own Hebrew word finds its type too. Each kind is a
- * heading over its types, the type's name as the document holds it with the
- * slip's word beside it where they differ.
- *
- * **Inline add, because the alternative is losing the slip.** Discovering
- * halfway down a payslip that the employer has a deduction the app has never
- * heard of must not mean abandoning a half-entered form for a settings screen.
- * The name typed is kept, its kind asked in place, and it comes back chosen;
- * the new type gets its flags from its kind (`defaultFlags`) and Deduction
- * types is where they are corrected — a question about take-home pay is not
- * what someone copying a slip wants to answer right then.
+ * at the end of what is typed. The kit's `ValueChoice`, not a select (D-630):
+ * typing "pe" lands on Pension, and the slip's own Hebrew word finds its type
+ * too. Adding inline keeps a half-entered slip; the new type takes its flags
+ * from its kind (`defaultFlags`), corrected later under Deduction types.
  */
 export function DeductionTypeSelect({
   groups,

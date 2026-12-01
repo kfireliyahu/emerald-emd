@@ -1,8 +1,8 @@
 /**
  * **The foot's writes**: what is typed or pasted at the foot of the
  * sheet, and the batches it writes — whole or not at all — with what still
- * stops the ones refused. Moved out of screens/FormatRows.tsx; the
- * foot's state stays the screen's, and these are its handlers.
+ * stops the ones refused. The foot's state stays the screen's, and these are
+ * its handlers.
  */
 
 import type { Database } from 'sql.js'
@@ -42,11 +42,9 @@ export interface FootContext {
  * a block pasted.
  */
 export function footOf({ db, declaration, declarations, last, currency, filter, foot, setFoot, spent, mutate }: FootContext) {
-  // A blank row carries the currency and unit of the last entry, as Add does
-  // (`blankDraft`), and **starts where Add and quick add start** (M55 U2,
-  // D-536): the one defaults rule, drawn in its cells and not counted as typed
-  // — so a row given only a title takes its state, as Add's does, rather than
-  // being refused for it.
+  // A blank row carries the last entry's currency and unit (`blankDraft`) and
+  // starts at the one defaults rule (D-536), drawn but not counted as typed — so
+  // a row given only a title takes its state rather than being refused for it.
   const startsAt = newRowDefaults(db, declaration, filter, toISODate(today()))
   const blank: RowDraft = { ...blankDraft(Format.of(declaration), last, currency), ...startsAt }
   const untyped = (draft: RowDraft): boolean => isEmpty(typedOf(declaration, draft, startsAt))
@@ -63,13 +61,9 @@ export function footOf({ db, declaration, declarations, last, currency, filter, 
   ]
 
   /**
-   * **What still stops the rows that were left and refused**. Every
-   * refused batch is held until it is written, and judged again as it now
-   * stands — so a cell stops being red the moment it holds what was missing,
-   * the mark moves to whatever still stops it, and **a row written after a
-   * refused one never wipes the refused one's sentence**, which is how a page
-   * of rows typed one after another used to leave a row behind unwritten with
-   * nothing saying so.
+   * What still stops the refused rows: every refused batch is held and judged
+   * again as it now stands, so a row written after a refused one never wipes
+   * the refused one's sentence and leaves it unwritten with nothing saying so.
    */
   const judge = (
     drafts: readonly RowDraft[],

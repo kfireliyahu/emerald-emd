@@ -1,23 +1,10 @@
 /**
- * **How a state looks** — D-306.
- *
- * Four tones, and they are presentation and nothing else: a dot, a chip, a
- * segment of a bar and a card's edge read one, and no rule, count or view
- * reads it to decide anything. That is why it is a word list here rather than
- * a setting in the declaration — the engine never needs to know which member
- * is "done" to be right, only to look it.
- *
- * - `live` — work under way, which is where you act: `in_progress`, an `open`
- *   milestone. The one tone that wears `accent` (D-306 amends D-125: live work
- *   is something you act on, so marking it is not reporting a fact).
- * - `done` — filled ink: `built`, `closed`, a decision still `live`.
- * - `struck` — dashed and struck through: `dropped`, `superseded`.
- * - `waiting` — hollow: everything else, `planned` included, and any member a
- *   format somebody declared calls something this list has not heard of.
- *
- * An unknown member is `waiting` on purpose: hollow is the tone that claims
- * nothing, so a word missing from the list costs a dot its fill and never puts
- * accent on something nobody is working on.
+ * **How a state looks** (D-306): presentation only — no rule, count or view
+ * reads a tone to decide anything, so it is a word list, not a declaration.
+ * `live` (under way, the one tone that wears `accent`), `done` (filled),
+ * `struck` (dashed and struck through), `waiting` (hollow). An unknown member
+ * is `waiting` on purpose: hollow claims nothing, so a word missing from the
+ * list costs a dot its fill and never puts accent on something nobody works on.
  */
 type Tone = 'live' | 'done' | 'struck' | 'waiting'
 

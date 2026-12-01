@@ -1,16 +1,8 @@
 /**
- * **The synthetic year** (D-611): `scripts/demo-year.mjs` builds
- * `.demo/year.emd` from `fixtures/synthetic/demo/year/year.json`, and the
- * cases it was made for are in what the document says about itself.
- *
- * Built here in-process, through the plugin's own tools — the same calls the
- * demo builder makes over stdio — on a fixed day, so the running month is
- * always November 2026.
- *
- * Under the month rule of D-607 and D-609 (`src/data/repositories/monthBasis.ts`):
- * a card purchase counts in the month it was bought, a month is partial until
- * every card's statement covering it is read, and saved is capped at what the
- * month left over, the rest said to come from earlier savings.
+ * **The synthetic year** (D-611), built in-process through the plugin's own
+ * tools — the calls `scripts/demo-year.mjs` makes over stdio — on a fixed day,
+ * so the running month is always November 2026. The month rule is D-607 and
+ * D-609 (`src/data/repositories/monthBasis.ts`).
  */
 
 import { readFileSync } from 'node:fs'

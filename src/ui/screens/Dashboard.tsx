@@ -11,15 +11,9 @@ import { DashboardView } from '@/ui/formats/Dashboard.tsx'
 import { joined } from '@/i18n/joined.ts'
 
 /**
- * **The document's dashboard** — D-514, D-521, at `#/dashboard`: the
- * rail's own place, right under the ledger's Home, and what `#/` opens in a
- * document with no ledger. Its blocks may read any format, and each says which
- * under its title.
- *
- * **The answer first** (D-626): *What do my numbers add up to?* is
- * answered by the blocks, so the sentence above them says how many there are
- * and which formats they read — or that there are none yet, with the *Add a
- * block* tile as its one action.
+ * The document's dashboard (D-514, D-521) at `#/dashboard`: what `#/` opens in a
+ * document with no ledger. Its blocks may read any format, each saying which;
+ * the sentence above them says how many there are and which formats they read (D-626).
  */
 export function DocumentDashboard() {
   const t = useT()
@@ -31,7 +25,7 @@ export function DocumentDashboard() {
     const blocks = dashboardBlocks(db, undefined)
     const reading = [...new Set(blocks.map((each) => each.format))]
     return { blocks: blocks.length, formats: reading.map((format) => declarations.find((each) => each.name === format)?.title ?? format) }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, revision])
   if (db === undefined || read === undefined) return null
   return (

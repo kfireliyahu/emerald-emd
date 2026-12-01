@@ -15,34 +15,11 @@ import { FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 import { useWealthWords } from '@/ui/wealth/words.ts'
 
 /**
- * Every way a savings balance can change, as one form with six modes — a
- * `PanelForm` beside the goals (D-629): the kind, the amount, the goal
- * and where the money is first, what the kind means said under them, and the
- * date and a note only if wanted (a withdrawal asks why up front).
- *
- * **The sign is a mode, not a minus the user types.** A withdrawal is stored as
- * a negative deposit, which is what keeps a balance a single sum (docs/packs/ledger/f07), but
- * asking someone to express "I took ₪2,000 out" by typing a minus in front of an
- * amount is how a deposit gets recorded as a withdrawal at two in the morning.
- * The payslip form made the same call about its two amount columns (D-048).
- *
- * **A withdrawal has to say why**, which is the price of modelling it as a
- * negative: without the note there is nothing on the row to distinguish a
- * withdrawal from a correction.
- *
- * **Taking out more than the balance is allowed, and says so.** docs/packs/ledger/f07 is
- * explicit: the user's records may simply be incomplete, and an app that argues
- * with something that already happened is worse than one that notes it.
- *
- * **Moving between holdings is not a contribution**, and the third mode exists
- * so it cannot be recorded as one. It writes two legs that net to zero, so the
- * goal's balance is untouched and only the liquid/locked split moves — which
- * since D-175 can happen *inside* one place.
- *
- * **The last three modes are the same argument again** (D-081). Money already
- * there when tracking started, and money the market added or took away, are
- * really in the balance and neither is money the user set aside, so the mode
- * picks the `sourceKind`, the same way it picks the sign.
+ * Every way a savings balance can change, as one form with six modes (D-629).
+ * The sign is a mode, not a typed minus: a withdrawal is a negative deposit, so
+ * it must say why or nothing tells it from a correction. A move between
+ * holdings writes two legs that net to zero (D-175); opening money and market
+ * changes pick the `sourceKind` the same way (D-081).
  */
 export type DepositDraft =
   | { readonly kind: 'ENTRY'; readonly deposit: SavingDeposit }

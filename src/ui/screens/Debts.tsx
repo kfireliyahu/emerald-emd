@@ -63,18 +63,10 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Debts, answered first** (D-622): *how much do I still owe, and
- * when is it paid off?* One sentence says what is left, what goes in each
- * month and when the last one ends; what is left is the one display figure;
- * each debt is a meter, paid of what was borrowed. What waits — payments the
- * app found, a purchase split into payments it offers as a debt, a debt
- * nothing goes toward — is one list below, a verb each. Then the debts, one row
- * each, with Plan's extra typed in place.
- *
- * **Every figure comes from one `debtsSummary` call** (D-084), through
- * `debtsPlan`, so the meter, the row and the total cannot disagree. **The review
- * queue and the split purchases are views of this screen** (D-055, D-076): a
- * verb in the waiting list opens them, with one way back.
+ * Debts (D-622): how much do I still owe, and when is it paid off? Every figure
+ * comes from one `debtsSummary` call (D-084), through `debtsPlan`, so the meter,
+ * the row and the total cannot disagree. The review queue and the split purchases
+ * are views of this screen (D-055, D-076), opened from the waiting list.
  */
 type View = 'DEBTS' | 'REVIEW' | 'SPLIT'
 type Horizon = 6 | 12 | 24

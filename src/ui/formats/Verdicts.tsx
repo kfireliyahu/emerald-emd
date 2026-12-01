@@ -1,7 +1,5 @@
 /**
  * What an entry's claims say of it: the verdicts, each as a chip, and the concerns beneath them.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { type ReactNode } from 'react'
@@ -22,7 +20,7 @@ import { useChanges } from '@/ui/hooks/useChanges.ts'
 import { BalanceProof, verdictInk } from '@/ui/formats/Balance.tsx'
 
 /**
- * **What the row has to add up to**, under the figures it is about (S4): each
+ * **What the row has to add up to**, under the figures it is about: each
  * check by name with its verdict, the balance it was weighed on (D-232), and
  * the sentence.
  */
@@ -38,7 +36,7 @@ export function Verdicts({
   columns: readonly ColumnDeclaration[]
 }) {
   const t = useT()
-  // M39: a claim whose verdict changed while this entry is open is marked
+  // A claim whose verdict changed while this entry is open is marked
   // once, keyed by the claim's name (src/ui/motion/useMark.ts).
   const changes = useChanges(
     verdicts.map((each) => [each.identity.name, each.verdict.kind] as const),

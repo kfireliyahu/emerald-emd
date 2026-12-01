@@ -1,14 +1,8 @@
 /**
- * What the savings vocabulary is called on screen.
- *
- * Here rather than title-cased from the identifier, for the reason
- * `funds/labels.ts` did (gone with M64 F26): `EARMARKED` is "for something specific" and
- * `FROM_PAYCHECK_DEDUCTION` is "from a payslip", and neither survives a
- * mechanical transformation of its enum name.
- *
- * The Hebrew is in the hint, never the label. UI copy is English
- * (docs/conventions), and the Hebrew is what the user's bank calls the thing —
- * which is exactly what someone naming a holding needs beside the English word.
+ * What the savings vocabulary is called on screen — written, not title-cased:
+ * `EARMARKED` is "for something specific", which no transformation of the name
+ * reaches. The Hebrew is in the hint, never the label: it is what the bank calls
+ * the thing, which someone naming a holding needs beside the English word.
  */
 
 import type {

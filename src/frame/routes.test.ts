@@ -22,14 +22,10 @@ import { FRAME_VIEWS } from './contract.ts'
 import { FRAME_ROUTES, FrameRoutes, NOT_IN_FRAME, START_PATH, firstPath } from './routes.tsx'
 
 /**
- * **No control in the frame leads nowhere** (2026-10-08).
- *
- * Two halves. The app's format routes are held to the frame's: a route the app
- * gains is drawn in the frame or named in `NOT_IN_FRAME` with the control that
- * reaches it and why that is hidden, or this fails. And the frame's pages are
- * drawn, read-only, over this project's own memory and a synthetic ledger: every
- * link they render lands on a route the frame draws, and no control that writes
- * — or reaches a page the frame does not draw — is on them.
+ * **No control in the frame leads nowhere.** A format route the app gains is
+ * drawn in the frame or named in `NOT_IN_FRAME`; and the frame's pages, drawn
+ * over this project's memory and a synthetic ledger, link only to routes the
+ * frame draws and carry no control that writes.
  */
 
 const APP = fileURLToPath(new URL('../App.tsx', import.meta.url))

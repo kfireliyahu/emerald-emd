@@ -31,14 +31,9 @@ const PAGE = 200
 const NATURAL = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
 /**
- * **What each `link` column of this format may point at** (D-550), in
- * the target's own order — the column its roadmap is ordered by, else its
- * name, with a name's numbers read as numbers — each called by its name and
- * titled by its entry's title where that is another column. It was every row
- * in id order, so a unit's milestone listed M2, M3, M1.
- *
- * Capped, because a format with four thousand rows is not one you pick from a
- * list — the refusal for a link nobody could pick is `danglingLinks`, and a
+ * What each `link` column may point at (D-550), in the target's own order —
+ * its roadmap's order, else its name with numbers read as numbers, never id
+ * order. Capped: four thousand rows is not a list to pick from, and a
  * conversation can always name the row.
  */
 export function linkChoices(

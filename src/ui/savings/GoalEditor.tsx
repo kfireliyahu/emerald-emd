@@ -29,24 +29,11 @@ interface FoldCategory {
 }
 
 /**
- * **A goal asks one question: where is the money** — a `PanelForm` beside the goals
- * (D-629).
- *
- * Its name, where the money is, and — if it has one — what it is for and by
- * when, said back as a sum a month; **the answer to *where* decides the rest**.
- * A bank account, a broker's cash or a place kept by hand asks *how much of it
- * is already there*; a holding a broker's rows buy is followed by its rows, and
- * what it is worth shows before saving; **+ New…** makes a place without leaving
- * the form. A Money moved category is the advanced choice, folded away with the
- * note. Everything is one write (`saveGoalAnswer`), so Cancel leaves nothing.
- *
- * **Under a bank account's answer, one tick** (D-364): *Transfers into it
- * are for this goal*. Off by default, because a main account receives transfers
- * that are not for a goal. It and the fold's category are one source: choosing
- * one clears the other.
- *
- * **What a goal is for is not asked**: a goal keeps the kind it had;
- * a new one is `EARMARKED`, as `blankGoal` says.
+ * A goal asks one question, where the money is (D-629), and the answer decides
+ * the rest. One write (`saveGoalAnswer`), so Cancel leaves nothing. Under a bank
+ * account, one tick, off by default (D-364): *Transfers into it are for this
+ * goal* — a main account receives transfers that are not. It and the fold's
+ * category are one source; choosing one clears the other.
  */
 export function GoalEditor({
   initial,

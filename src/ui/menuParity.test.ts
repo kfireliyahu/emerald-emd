@@ -4,17 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { buildMenuTemplate } from '../../electron/menu.ts'
 
 /**
- * **Nothing is reachable only behind Alt** (D-458).
- *
- * The shell's menu bar hides until Alt is pressed (`autoHideMenuBar`), and
- * Help › About could not be found because of it. The palette has a button
- * on every screen now, so every item in the menu is a palette command too —
- * the way `parity.test.ts` holds a tool to its screen. A menu item added with
- * no palette row, and no reason written here why it needs none, fails this.
- *
- * The palette is built as the shell builds it, with everything it can offer:
- * a document open from a file, a ledger kept, a shell new enough for Help's
- * openers and for clearing the recents.
+ * Nothing is reachable only behind Alt (D-458): the menu bar hides until Alt
+ * (`autoHideMenuBar`), so every menu item is a palette command too. One added
+ * with no palette row, and no reason here why it needs none, fails this. The
+ * palette is built with everything it can offer: a file open, a ledger kept.
  */
 
 const platform = vi.hoisted(() => ({ name: 'win32' }))
@@ -92,7 +85,7 @@ function leaves(items: readonly MenuItemConstructorOptions[]): MenuItemConstruct
   })
 }
 
-// A role by its role: it carries a label of its own since M54 F7, and the reason is about the role.
+// A role by its role: it carries a label of its own, and the reason is about the role.
 const keyOf = (item: MenuItemConstructorOptions): string => item.role ?? item.label ?? '(unnamed)'
 
 const noActions = {

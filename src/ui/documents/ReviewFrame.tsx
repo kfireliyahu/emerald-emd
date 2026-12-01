@@ -15,18 +15,10 @@ export interface Pointing {
 }
 
 /**
- * **The confirm surface of a document flow**: what read it, said
- * first; the page beside the figures, off until asked for, with the line being
- * pointed at marked on it (D-168); naming a format nothing stored yet; and
- * Accept and Discard pinned under it all. A fund report and a payslip each drew
- * this frame around their own figures, which are what they hand in — `lead`
- * above the naming and `children` under it, each given the pointing.
- *
- * **Pinned, and drawn once.** Accept and Discard used to be at both ends of the
- * surface because it is long enough to scroll past either — which is two copies
- * of two controls, and D-152's whole finding is that the things a person has to
- * *correct* here are in the middle. A footer that does not scroll is the same
- * answer with half the buttons.
+ * The confirm surface of a document flow: what read it, the page beside the
+ * figures when asked for (D-168), naming a format, and Accept and Discard pinned
+ * once in a footer that does not scroll (D-152). The caller's figures go in
+ * `lead`, above the naming, and `children`, under it.
  */
 export function ReviewFrame({
   noun,

@@ -1,5 +1,5 @@
 /**
- * **A link field finds by name and makes what is missing in place** — M55 U6,
+ * **A link field finds by name and makes what is missing in place** —
  * D-550. On the development pack's own formats: a unit's milestone lists its
  * milestones in the roadmap's order, each by its ref with its title beside it;
  * a name no milestone has is made from the inline form, refused at its fields
@@ -82,7 +82,7 @@ function milestone(db: Database, ref: string, title: string, position: string): 
 describe('a link field’s choices (M55 U6, D-550)', () => {
   it('are in the target’s roadmap order, each by its name with its title beside it', async () => {
     const db = await project()
-    // Written out of order: the list was id order, M2, M3, M1.
+    // Written out of order, so id order would list M2, M3, M1.
     milestone(db, 'M2', 'Second', '20')
     milestone(db, 'M10', 'Tenth', '100')
     milestone(db, 'M1', 'First', '10')

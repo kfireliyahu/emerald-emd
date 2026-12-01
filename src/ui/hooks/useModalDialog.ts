@@ -2,15 +2,10 @@ import { useEffect, type KeyboardEvent, type RefObject } from 'react'
 import { createStore } from '@/state/store.ts'
 
 /**
- * **One modal dialog at a time, holding focus while it is open**.
- *
- * About and Earlier copies are each `aria-modal`, and the native menu can ask
- * for one while the other is open: both were drawn, one over the other. They
- * share this store, so opening one closes the other.
- *
- * While open, Tab and Shift+Tab move among the dialog's own controls and wrap
- * (WAI-ARIA's modal dialog); closed, focus goes back to what had it before —
- * the control that opened it, or wherever the person was when the menu did.
+ * One modal dialog at a time, holding focus while it is open. About and Earlier
+ * copies are each `aria-modal` and the native menu can ask for one while the
+ * other is open, so they share this store. Tab wraps among the dialog's own
+ * controls; closing returns focus to what had it before.
  */
 type ModalDialog = 'about' | 'earlier-copies'
 

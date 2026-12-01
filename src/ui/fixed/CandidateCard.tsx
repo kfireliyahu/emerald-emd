@@ -16,18 +16,10 @@ import { readCandidateChoice, type CandidateChoice } from '@/ui/fixed/candidateC
 import { CADENCE_LABEL } from '@/ui/fixed/labels.ts'
 
 /**
- * One detected candidate, with the evidence that produced it — docs/packs/ledger/f09's
- * candidate review.
- *
- * **The working is on the card.** Occurrences, the month-by-month amounts, the
- * day it usually lands on and how far the amounts move are all here, because the
- * user is being asked to agree with an inference and cannot do that from a
- * confidence badge alone. Confidence is shown, but it is the summary of what is
- * beside it rather than a substitute for it.
- *
- * The amount and the cadence are editable **before** confirming rather than
- * after: the median is a proposal, and the moment the user knows it is wrong is
- * while they are looking at the six months it came from.
+ * One detected candidate, with the evidence that produced it — occurrences,
+ * amounts, usual day and spread — since agreeing with an inference needs more
+ * than a confidence badge. The amount and cadence are editable before
+ * confirming, while the months the median came from are on screen.
  */
 export function CandidateCard({
   candidate,

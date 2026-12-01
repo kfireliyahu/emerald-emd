@@ -8,17 +8,10 @@ import type { ColumnChoice } from './addressFilter.ts'
 import type { Choosable } from './lineColumns.ts'
 
 /**
- * **Which columns a format's lines draw** (D-478) — the roadmap's
- * folds, the ready list's lines and the board's cards. Asked on 2026-10-14:
- * *"in roadmap user should be able to choose to hide columns under the item
- * that is being roadmapped"* — units with their title and state, and not the
- * rest. The name is never offered: a line is its name, and the link to its
- * entry. Neither is a state the view already draws another way (a board's
- * lanes), nor the link a roadmap folds through.
- *
- * The choice is the address's (`columns:unit=title,state`), beside the
- * filter, so reload, Back and a bookmark keep it; a format left as its view
- * declares has no key at all.
+ * Which columns a format's lines draw (D-478): the roadmap's folds, the ready
+ * list's lines, the board's cards. Never offered: the name, a state the view
+ * draws another way (a board's lanes), or the link a roadmap folds through. The
+ * choice is the address's (`columns:unit=title,state`), so reload and Back keep it.
  */
 export function ColumnsChoice({
   formats,

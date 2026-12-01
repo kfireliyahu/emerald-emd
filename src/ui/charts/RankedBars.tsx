@@ -23,15 +23,11 @@ export interface RankedRow {
 }
 
 /**
- * **Ranked bars** (D-615): a part of a whole read as a ranked list —
- * where it went. Rows are 40px: the name with its category's dot, an ink bar
- * as long as its share of the largest (data end rounded, baseline square), the
- * amount at the end. Past `limit`, the rest fold into one quiet line that
- * grows them in place, never in the side panel (D-617: *"More"
- * expands in place*), with *Fewer* under them to fold them again; the rows it
- * grows open as the others do. A negative row (refunds past what was
- * spent) draws its length on the quiet track and keeps its minus sign.
- * The caller sorts; the display never reorders what it was given.
+ * Ranked bars (D-615): a part of a whole read as a ranked list — where it
+ * went. Past `limit` the rest fold into one quiet line that grows them in place,
+ * never in the side panel (D-617). A negative row (refunds past what was spent)
+ * draws its length on the quiet track and keeps its minus sign. The caller
+ * sorts; the display never reorders.
  */
 export function RankedBars({
   rows,

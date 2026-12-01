@@ -2,20 +2,12 @@ import { choiceOf, rowOf, selectorOf, type TourStep } from './steps.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
 
 /**
- * **The runner's hands**: find an anchor on the real app, bring it
- * into view, and do to it what a person would — a click is the pointer and
- * mouse events a click is made of, a key is a keydown, and typing goes through
- * the input's own value setter so React sees every character.
- *
- * **It never waits on the clock for the app.** Whether the next anchor exists
- * is answered by watching the document change, a render by the frames the app
- * paints, and a layout still moving (a row growing in, a panel making
- * its room) by its animations finishing (`layoutSettled`); the clock paces only
- * the eye, in `player.ts`, and fast-forward has none of it. A missing anchor fails by name after `LOST_AFTER` rather than
- * hanging — the same failure U3's check reports.
- *
- * Everything here acts on the app's own document, which is inside the frame's
- * iframe, so every event and every prototype is that window's, not this one's.
+ * **The runner's hands**: find an anchor on the real app, bring it into view,
+ * and act as a person would; typing goes through the input's own value setter
+ * so React sees every character. It never waits on the clock for the app: an
+ * anchor by watching the document, a render by painted frames, a moving layout
+ * by its animations (`layoutSettled`). The app's document is in the iframe, so
+ * every event and prototype is that window's, not this one's.
  */
 
 /** How long an anchor may take to appear before the tour says it lost its place. */
@@ -72,8 +64,7 @@ export function findAnchor(doc: Document, anchor: string): HTMLElement | undefin
 /**
  * **A box of the app that scrolls sideways** at the width the frame laid it out
  * at: what is past its edge is off the screen, and a click there
- * scrolls what the tour just typed out of view — the overlaps found at U3,
- * where the receipt's sheet was wider than the screen it sat in. Answered as
+ * scrolls what the tour just typed out of view. Answered as
  * how much of how much shows, or `undefined`. A box drawn no taller than
  * nothing is not on the screen and is left out.
  */
@@ -145,13 +136,10 @@ export function waitForAnchor(
 }
 
 /**
- * The app's next frame. A page nobody can see paints none, so there it is the
- * next turn of the timer instead — which a hidden tab slows down, and that is
- * the tour pausing with the tab rather than racing it. **A page that says it
- * is visible can paint nothing too** — a window not shown, an iframe scrolled
- * out of its host's view — so a frame that has not come in `FRAME_AT_MOST` is
- * taken as come (in a pane that said visible and painted nothing, the
- * tour sat on one step for good).
+ * The app's next frame. A hidden page paints none, so there it is the next
+ * timer turn, which a hidden tab slows: the tour pauses with the tab. A page
+ * that says it is visible can paint nothing too (an iframe scrolled out of its
+ * host's view), so a frame not come in `FRAME_AT_MOST` is taken as come.
  */
 function nextFrame(win: Window): Promise<void> {
   return new Promise((resolve) => {
@@ -181,13 +169,10 @@ function samePath(path: string): string {
 }
 
 /**
- * **The screen the address names, drawn**. React Router 7 renders a
- * navigation as a transition: for a frame or more after a click the screen
- * that is leaving is still the one in the tree, and an anchor or an outline
- * looked up then is found on it — the timesheet tour's first outline went to
- * Home's September row, which was gone a frame later. The app's routed view
- * says the path it drew (`data-route`, `App.tsx`); this waits until that is the
- * address. A page with no routed view on show answers at once.
+ * **The screen the address names, drawn.** React Router 7 renders a navigation
+ * as a transition, so for a frame or more the leaving screen is still in the
+ * tree and an anchor looked up then is found on it. This waits until the routed
+ * view's `data-route` is the address; with no routed view it answers at once.
  */
 export async function routeDrawn(doc: Document, cancelled: () => boolean): Promise<void> {
   const win = doc.defaultView
@@ -213,13 +198,10 @@ export async function painted(doc: Document): Promise<void> {
 }
 
 /**
- * Scrolls whatever holds the element until it is in view — by hand, no
- * smoothing, and never past the app's own document: `scrollIntoView`
- * would also scroll the page the frame is embedded in. Says whether it moved
- * anything: **a scroll's event arrives a frame later**, and an app that closes
- * an open list on scroll closes the one the next action opens unless the
- * runner lets that frame pass first (found by the check at phone size,
- * where the sheet scrolls sideways to its last column).
+ * Scrolls whatever holds the element into view by hand, never past the app's
+ * document: `scrollIntoView` would also scroll the embedding page. Says whether
+ * it moved anything, because a scroll's event arrives a frame later, and an
+ * app that closes a list on scroll would close the one the next action opens.
  */
 export function bringIntoView(element: HTMLElement): boolean {
   const doc = element.ownerDocument
@@ -329,15 +311,11 @@ export function keystrokes(before: string, value: string): string[] {
 }
 
 /**
- * **Typing moves nothing**: types `value` after `before` a character
- * at a time, a frame apart, and names the first layout motion — a row, a
- * column or a panel growing or sliding (`LAYOUT_MOTION`) — that a keystroke
- * after the first one started, or `undefined`. A first character may make
- * something appear (a foot row, a header); after it, text changing is neither
- * an arrival nor a move, and a header that re-grew on every key is what
- * showed in the custom tour. Something leaving may still fade (its copy is
- * inert), and a list of choices may pop as a word starts — those are not layout.
- * `check:tours` types every field this way, so the rule holds wherever a tour types.
+ * **Typing moves nothing**: types `value` after `before` a character a frame
+ * apart, and names the first layout motion (`LAYOUT_MOTION`) a keystroke after
+ * the first started, or `undefined`. A first character may make something
+ * appear; something leaving may still fade, and a list of choices may pop —
+ * those are not layout. `check:tours` types every field this way.
  */
 export async function typedStill(element: HTMLElement, before: string, value: string): Promise<string | undefined> {
   const doc = element.ownerDocument

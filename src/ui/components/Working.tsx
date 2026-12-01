@@ -3,25 +3,11 @@ import { useId, type CSSProperties } from 'react'
 import { CORE, FACETS, GLINTS } from '@/ui/gem.ts'
 
 /**
- * **The one progress indicator**: the mark, cut into its facets,
- * flying in and assembling, holding, and coming apart again for as long as
- * something is in progress — reading, writing, opening, saving.
- *
- * Every loading or in-progress state in the app is this, at the size of where
- * it sits: 14 in a chip or a button, 16–24 in a row, 56 leading a screen. It
- * does not count. A batch of slips cycles until it is done and the count stays
- * in words beside it, which was chosen over a gem that fills
- * facet by facet.
- *
- * **It is the one idle animation the app allows** (docs/11, amended by this
- * unit's decision): a loading state may run longer than one cycle when it is
- * this, because it stands for work that is genuinely still going. Under reduced
- * motion nothing moves: the facets only light in turn, which `tokens.css` keeps
- * running past the global rule that stops every other animation.
- *
- * `label` names the work for a screen reader; leave it out when a sentence
- * beside the gem already says it, and it is hidden from the reader.
- * `still` is the mark at rest, for a place that shows the gem without work.
+ * The one progress indicator, and the one animation allowed to loop: the mark's
+ * facets assembling and coming apart while work runs — 14px in a button, 16–24
+ * in a row, 56 leading a screen. It never counts; a count stays in words beside
+ * it. Under reduced motion the facets only light in turn (`tokens.css` exempts
+ * it). Omit `label` when a sentence beside it says the work; `still` is at rest.
  */
 export function Working({
   size = 16,

@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react'
 
 /**
- * **A Settings page, as the report** (D-624): every page under
- * Settings — and Assistants beside them — answers its one question first, in
- * words, before anything is set (*The answer comes first, in words*). The
- * name is the `h1`, the answer one sentence at the lede step under it, and
- * then the page's rows: a few choices, one column, each a label, what it
- * means and its control (`SettingRow`). No eyebrow over the name (D-614
- * dropped them), and the one primary, where a page has one, at the top right.
- *
- * `aside` is the page's `SidePanel` when one is open: beside the page and
- * never over its own scroll, as on the ledger's screens.
+ * A Settings page, as the report (D-624): the name as the `h1`, the answer one
+ * sentence under it, then the page's rows, each a label, what it means and its
+ * control (`SettingRow`); no eyebrow, and the one primary at the top right.
+ * `aside` is the page's `SidePanel` when one is open: beside the page, never over
+ * its own scroll.
  */
 export function SettingsPage({
   title,

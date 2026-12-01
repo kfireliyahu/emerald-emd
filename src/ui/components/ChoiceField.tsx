@@ -25,31 +25,11 @@ export interface Choice {
 }
 
 /**
- * **A field with its choices under it**.
- *
- * From a review of the sheet: *"menus for the cells are dark and don't look
- * that well … i think it should have a auto complete instead of a menu, unless
- * the specific column type is one that fits a menu."* The cells were a
- * `<datalist>` and the editor's were `<select>`s, and both are drawn by the
- * platform: dark, in a font and a shape that are not this app's.
- *
- * So one control, two behaviours, decided by the caller from the column's type:
- *
- * - **`filter`** — an autocomplete. Typing narrows the list to what contains
- *   it, which is what a `link` over a format of two hundred rows needs.
- * - **otherwise a menu** — every choice, the current one marked. An enum's
- *   members and yes/no are a handful, and filtering five words is a step.
- *
- * **It stays a text field either way.** A sheet's foot is a row of fields a
- * pasted block lands across (D-289), so a cell that became a button would be a
- * cell a paste skips. A caller that wants a menu nothing can be typed into —
- * the entry editor's enum — passes `readOnly`.
- *
- * The list is fixed to the viewport, under the field: a sheet scrolls inside
- * its own box, and a list drawn inside it would be cut off at the box's edge.
- * It closes when anything outside it scrolls, rather than drifting away from
- * the field it is about. `accent-soft` marks the choice the keys are on — what
- * Enter would pick — and no figure (D-125).
+ * A field with its choices under it, drawn by the app rather than the platform:
+ * `filter` makes it an autocomplete (a `link` over two hundred rows), otherwise a
+ * menu. It stays a text field, so a pasted block lands across it (D-289);
+ * `readOnly` for a menu nothing is typed into. The list is fixed to the viewport,
+ * since a sheet's box would clip it, and closes when anything outside scrolls.
  */
 export function ChoiceField({
   text,
@@ -328,17 +308,10 @@ export function ChoiceMenu({
 export const MENU_MOST = 8
 
 /**
- * **A choice over a stored value** (made the kit's by F23, D-630) —
- * what the rule editor, the test box, re-applying, New category, a paycheck's
- * deduction and a form's *+ New…* choose with, where they drew the platform's
- * select.
- *
- * It shows the chosen one's label and stays a text field, so a paste lands on
- * it: a label or a stored value typed or pasted that names one of the choices
- * picks it (`ILS`, `Contains`, an account's name), and anything else is put
- * back to the chosen one's label when the field is left. A handful of choices
- * is a menu; `filter` makes it an autocomplete for a list that can be long,
- * and `make` ends that list with *+ New "…"*.
+ * A choice over a stored value (D-630). It shows the chosen label and stays a
+ * text field: a label or stored value typed or pasted picks its choice (`ILS`,
+ * `Contains`), anything else reverts on leaving. `filter` makes it an
+ * autocomplete; `make` ends the list with *+ New "…"*.
  */
 export function ValueChoice({
   value,

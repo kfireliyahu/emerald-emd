@@ -40,29 +40,16 @@ const FEW = 3
 /** A field nobody has sized, in a block: a narrow type's and every other's (D-596). */
 export const BLOCK_FIELD = { narrow: 160, wide: 240 } as const
 
-/** One column wide, each field is a 40px row with its label at the left (U1 §6). */
+/** One column wide, each field is a 40px row with its label at the left. */
 const STACKED =
   '[&>section]:min-h-10 [&>section]:flex-row [&>section]:flex-wrap [&>section]:items-center [&>section]:gap-x-3 [&>section>span:first-child]:w-20 [&>section>span:first-child]:shrink-0 [&>section>*:nth-child(2)]:min-w-0 [&>section>*:nth-child(2)]:flex-1 [&>section>p]:basis-full [&>section>*:nth-child(2)_input]:min-w-0 [&>section>*:nth-child(2)_input:first-child]:w-0 [&>section>*:nth-child(2)_input:first-child]:flex-1 [&>section>*:nth-child(2)_input:not(:first-child)]:w-12'
 
 /**
- * **An input view as a dashboard block** (D-533, D-535). The block is the
- * form, live: its fields laid out for its size (D-527) — one column wide,
- * stacked one per row with the label at the left; two to four, wrapping in
- * one row as on the page — then *Add*, a secondary button (one primary per
- * screen, and a dashboard is one screen), Enter adding as on the page. Under
- * it the rows just added, newest first with Undo, filling the height left;
- * those that do not fit are not drawn — they are in the format. A block
- * shorter than its fields scrolls inside itself with Add held at its foot.
- *
- * The block's title (the view's name) opens the full form, and the sentence
- * under it — *Adds a card charge as account Visa · date today* — is the
- * block's line (`blockWhat`). Read-only, its fields are drawn and nothing is
- * added.
- *
- * **A field is as wide as the view says** (Later U-input-widths, D-596): its
- * trailing edge is dragged, as a table's column is, and the width is written
- * to the input view — the form's own, so its page draws it too and the
- * format's tables keep theirs. One column wide the fields stack, and fill it.
+ * An input view as a dashboard block (D-533, D-535): the form, live, laid out
+ * for its size (D-527). *Add* is secondary — a dashboard is one screen, with one
+ * primary. A block shorter than its fields scrolls with Add held at its foot. A
+ * field's width is dragged and written to the input view, not the format's
+ * tables (D-596).
  */
 export function InputBlock({
   db,
@@ -126,7 +113,7 @@ export function InputBlock({
     if (round === 0) return
     fields.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
   }, [round])
-  // **The rows just added fill the height left** (U1 §6): as many whole lines as it holds.
+  // **The rows just added fill the height left**: as many whole lines as it holds.
   useEffect(() => {
     const box = room.current
     if (!fill || box === null) {
@@ -207,7 +194,7 @@ export function InputBlock({
         aria-label={one === '' ? t('dashboards.input.addRow') : t('dashboards.input.addOne', { one, title: declaration.title })}
         className={stacked ? 'flex shrink-0 flex-col' : 'flex shrink-0 flex-wrap items-start gap-x-4 gap-y-3 pt-1'}
         onKeyDown={(event) => {
-          // **Enter adds** from a one-line field, Ctrl+Enter from any (U1 §6): what a list took first is its.
+          // **Enter adds** from a one-line field, Ctrl+Enter from any: what a list took first is its.
           if (event.key !== 'Enter' || event.defaultPrevented || event.shiftKey || event.altKey || locked) return
           const target = event.target
           if (target instanceof HTMLElement && target.closest('[data-new-link]') !== null) return

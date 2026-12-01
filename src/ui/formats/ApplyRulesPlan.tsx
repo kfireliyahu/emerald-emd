@@ -1,4 +1,4 @@
-/** A rule set's dry run, shown before it writes (M25 E4, D-273). Moved out of screens/FormatRows.tsx (DUP-29). */
+/** A rule set's dry run, shown before it writes (D-273). */
 
 import { type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
@@ -8,7 +8,7 @@ import { countKey } from '@/i18n/count.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * What applying a rule set would change, before it does (M25 E4, D-273) — the
+ * What applying a rule set would change, before it does (D-273) — the
  * same counts `apply_rules` prints on its dry run.
  */
 export function ApplyRulesPlan({

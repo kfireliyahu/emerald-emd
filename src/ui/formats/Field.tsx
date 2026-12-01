@@ -1,7 +1,5 @@
 /**
  * **One field of an entry, and the control its type gets** — text, figure, date, choice, tick or link — with its show-as menu, what a worked-out column says, and the form that makes a linked row in place (D-550). One file because they draw one another: a field draws its control, a link control opens the form, and the form draws fields.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -158,9 +156,8 @@ export function NewLinkForm({
 
 /**
  * **One column on the entry**: its name over its value — or beside it, in the
- * header line — a hairline under it at rest and the box when pointed at (D-294, D-627). The glyph
- * beside the name, on hover, is how the column is shown (M35 U2's pick: on the
- * field, not in Arrange; D-402: Show as).
+ * header line — a hairline under it at rest and the box when pointed at (D-294,
+ * D-627). The glyph beside the name, on hover, picks how it is shown (D-402).
  */
 export function Field({
   column,
@@ -328,7 +325,7 @@ export function Field({
       onChange={onChange}
       onPick={onPick}
       onEnter={() => {
-        // Enter in a new entry's title adds it (U1's choice d).
+        // Enter in a new entry's title adds it.
         if (onSubmit !== undefined) {
           onSubmit()
           return
@@ -414,11 +411,10 @@ export function Field({
 }
 
 /**
- * **A field's ⋯** — how a column is shown, picked on the field (M35 U2's pick
- * 3; D-402), and since M53 U2 where Move up, Move down and Hide are
- * too. How it is shown is kept per format beside the declaration, so it holds
- * for every entry; it never reaches the sheet's cells or the board's cards
- * (pick 4). A worked-out column's has Show as alone.
+ * **A field's ⋯** — Show as (D-402), Move up, Move down and Hide. How it is
+ * shown is kept per format beside the declaration, so it holds for every entry
+ * and never reaches the sheet's cells or the board's cards. A worked-out
+ * column's has Show as alone.
  */
 function ShowAsMenu({
   name,
@@ -645,19 +641,12 @@ export function Folded({ each, marked }: { each: RowAggregate; marked: boolean }
 }
 
 /**
- * **The control a column's way deserves, where it sits** (D-402).
- * Editing follows from the way: a figure is typed where it stands; a bar, a
- * ring, a quantity in one unit and a relative day are drawn until pressed, and
- * then are their field; a slider drags; a chip or a menu opens the members;
- * buttons, steps and a tick are pressed; a link's name opens its row and the
- * pencil beside it names another.
- *
- * The two types that store as two cells get two controls side by side, named by
- * the same two words the tool takes — `price` beside `price_currency` — so the
- * word a person types here and the word a conversation types are one word.
- *
- * A pick — a menu's word, a button, a row found, a chip — writes as it is
- * picked (`onPick`); everything typed writes when its field is left.
+ * **The control a column's way deserves, where it sits** (D-402): a figure is
+ * typed where it stands; a bar, a ring, a quantity in one unit and a relative
+ * day are drawn until pressed, then are their field. A pick writes as it is
+ * picked (`onPick`), anything typed when its field is left. A type stored as two
+ * cells gets two controls named by the tool's two words — `price` beside
+ * `price_currency` — so a person and a conversation type one word.
  */
 function Control({
   column,
@@ -896,10 +885,8 @@ function Control({
   switch (way) {
     case 'line':
     case 'mono':
-      // Text, and it wraps: the prose somebody writes about one of these is
-      // half the reason the vault this engine came from was worth keeping
-      // (D-210). `dir="auto"` because it is as likely to be Hebrew. Mono is
-      // the same field in the code face — a reference, a file, a key.
+      // Text, and it wraps. `dir="auto"` because it is as likely to be Hebrew.
+      // Mono is the same field in the code face — a reference, a file, a key.
       return (
         <GrowingText
           className={`${SEAMLESS} resize-none ${way === 'mono' ? 'font-mono text-caption' : ''} ${part === 'title' ? 'w-full text-title font-semibold' : part === 'header' ? 'w-48' : 'w-full'}`}

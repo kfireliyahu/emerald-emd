@@ -5,7 +5,7 @@ import type { Answer } from './host.ts'
 import { CHECK_EVERY_MS, firstCopy, NO_PAGE_KEY, PUSH_GRACE_MS, STALE_KEY, startLive, type LiveDeps, type LiveState } from './live.ts'
 
 /**
- * **M44 U4**: the frame finds out which way its host keeps it live — a
+ * The frame finds out which way its host keeps it live — a
  * subscription it forwards, or a change check through `frame_copy` — and says
  * which; a check costs a stamp, not a copy; nothing is asked while hidden.
  * The host and the clock are played.
@@ -226,9 +226,9 @@ describe('a drawn view stays live (M44 U4)', () => {
 })
 
 /**
- * **M41 F2**: no result carries the copy, so a drawn view fetches it first —
- * and when it cannot, says which hop failed, in a line a person reads. **M41
- * F3**: with the key its page carries, and the copy in `structuredContent`.
+ * No result carries the copy, so a drawn view fetches it first, with the key
+ * its page carries and the copy in `structuredContent` — and when it cannot,
+ * says which hop failed, in a line a person reads.
  */
 describe('a drawn view fetches its document (M41 F2)', () => {
   it('asks frame_copy with its page’s key, and draws what comes back', async () => {

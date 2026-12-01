@@ -2,16 +2,10 @@ import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore } from '@/state/store.ts'
 
 /**
- * The light/dark preference, and how it reaches the DOM.
- *
- * Three states, not two: `system` follows the OS and is the honest default —
- * the app should look like the machine it opened on until the user says
- * otherwise. `light` and `dark` are explicit overrides that persist.
- *
- * No Zustand here. The resolved theme is a single string that also has to be
- * applied before React mounts (see `initTheme`, called from
- * `main.tsx`) to avoid a flash of the wrong palette, so a plain store the early
- * script and the hook can share is simpler than a framework one.
+ * The light/dark preference, and how it reaches the DOM. `system` follows the
+ * OS and is the default; `light` and `dark` are overrides that persist. A plain
+ * store rather than Zustand, because the theme is applied before React mounts
+ * (`initTheme`, from `main.tsx`) to avoid a flash of the wrong palette.
  */
 
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -64,13 +58,11 @@ function choose(preference: ThemePreference): void {
 }
 
 /**
- * Run once, as early as possible — from `main.tsx`, before the first render —
- * so the correct palette is on the element for the first paint. Also wires the
- * OS-preference listener, so `system` tracks a change made while the app is
- * open, and the storage one, so a choice made in another document of this
- * origin reaches this one: a tour frame follows the page it is embedded in, and
- * a second window the first. A `storage` event never fires in the
- * document that wrote the value, so this cannot loop.
+ * Run once, from `main.tsx` before the first render, so the first paint has the
+ * right palette. Also listens for the OS preference, so `system` tracks it, and
+ * for `storage`, so a choice made in another document of this origin (a tour
+ * frame's page, a second window) reaches this one; a `storage` event never fires
+ * in the document that wrote it, so this cannot loop.
  */
 export function initTheme(): void {
   choose(storedTheme())

@@ -21,12 +21,10 @@ import {
 } from '@/ui/nav.ts'
 
 /**
- * **The format's one tab strip** (U1's mockup (a)): Table, Board and
- * List, then the views a format has only when it has them, then its rollups —
- * what the View menu held. A view of its own is a route, so it can be
- * bookmarked; a rollup is a choice on the table's. **A saved view is one of its
- * tabs**: marked current while the address is the one it saved, and
- * then no other tab is. Moved out of screens/FormatRows.tsx.
+ * **The format's one tab strip**: Table, Board and List, then the views a
+ * format has only when it has them, then its rollups. A view of its own is a
+ * route, so it can be bookmarked; a rollup is a choice on the table's. A saved
+ * view is current while the address is the one it saved, and then no other tab is.
  */
 export function FormatRowsTabs({
   declaration,

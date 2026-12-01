@@ -1,27 +1,16 @@
 import type { Category, CategoryKind, NewCategory } from '@/data/repositories/categoryRepository.ts'
 
 /**
- * The two decisions behind *create the category you just typed* (D-158).
- *
- * They are here rather than inside `CategoryPicker` because they are the only
- * part of that feature a test can hold still, and they are both the kind of
- * rule that is wrong in a way nobody notices: an offer that does not appear
- * looks like the feature is missing, and a twin that gets created looks like it
- * worked.
+ * The two decisions behind *create the category you just typed* (D-158), kept
+ * out of `CategoryPicker` so a test can hold them: both fail silently — a
+ * missing offer looks like a missing feature, a twin looks like success.
  */
 
 /**
- * Whether to offer to create `typed`.
- *
- * **Not "nothing matched".** `Coffee` is a category you may well want while
- * `Coffee shops` exists, and the picker filters by substring — so withholding
- * the offer whenever something contains what you typed would withhold it
- * exactly when a new sibling is most likely what you meant. The offer goes when
- * the name is *taken*: an existing category's own name, or its full path.
- *
- * Case- and whitespace-insensitive, because `groceries` and `Groceries ` are
- * the same request and two categories differing by a space is a taxonomy bug
- * that takes a year to notice.
+ * Whether to offer to create `typed`: unless the name is taken (a category's own
+ * name or full path) — not "unless something matched", since the picker filters
+ * by substring and `Coffee` is a fair sibling of `Coffee shops`. Case- and
+ * whitespace-insensitive.
  */
 export function offersCreate(categories: readonly Category[], typed: string): boolean {
   const needle = typed.trim().toLocaleLowerCase()
@@ -33,17 +22,10 @@ export function offersCreate(categories: readonly Category[], typed: string): bo
 }
 
 /**
- * The category this create would duplicate, if there is one.
- *
- * Same name under the same parent. `createCategory` does not check — nothing in
- * the app stops two siblings sharing a name — so the form checks before it
- * writes, and the answer is to *choose* the one that exists rather than to
- * refuse: the user asked for a category with that name on that row, and one is
- * already there.
- *
- * The parent is compared as `id ?? ''` on both sides, because the form holds
- * the top level as `''` (a select's value cannot be `undefined`) and a
- * top-level category holds it as `undefined`.
+ * The category this create would duplicate: same name under the same parent.
+ * `createCategory` does not check, so the form does, and chooses the existing
+ * one rather than refusing. The parent compares as `id ?? ''` on both sides:
+ * the form holds the top level as `''`, a top-level category as `undefined`.
  */
 export function twinOf(
   categories: readonly Category[],

@@ -14,13 +14,8 @@ const READ_SLIPS = '/paychecks/read'
 
 /**
  * The payslips being read, at the foot of the window, while you are somewhere
- * else — `ReadingBar`'s bargain (D-171) for the batch.
- *
- * On leaving `#/paychecks/read` mid-batch, the batch was gone while the
- * model went on reading. The batch is the store's now, so leaving loses
- * nothing; this bar is what keeps it from reading *invisibly*: it names what is
- * being read, goes back to it, and stops it. Once the reading is over it stays
- * while slips wait to be written, because those are work somebody did.
+ * else — `ReadingBar`'s bargain (D-171) for the batch, so it never reads
+ * invisibly. It stays after the reading while slips wait to be written.
  */
 export function SlipBatchBar() {
   const batch = useSlipBatch()

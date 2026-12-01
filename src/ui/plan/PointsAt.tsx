@@ -31,7 +31,7 @@ export interface Pointable {
 }
 
 /**
- * What a new thing needs, as the approved mockup's form asks it (F10): a goal's
+ * What a new thing needs: a goal's
  * name, target, date and where it is kept; a debt's name and what is left; a fund's kind;
  * an account's kind and last four digits; a category's kind.
  */
@@ -57,8 +57,8 @@ const FORM_FIELD = 'h-[30px] min-w-0 border border-hairline-strong bg-background
 const FORM_CHOICE = `${FORM_FIELD} fc-select cursor-pointer`
 
 /**
- * What a bucket points at (D-319), drawn as the Wealth mockup's popover
- * (F10): one tab per kind, what the document already has of it, and a form to make
+ * What a bucket points at (D-319), as a popover: one tab per kind, what the
+ * document already has of it, and a form to make
  * a new one and point the bucket at it in one go. Escape and a click outside close it.
  */
 export function PointsAt({

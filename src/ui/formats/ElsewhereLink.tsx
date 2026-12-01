@@ -1,13 +1,8 @@
 /**
- * **A row in another document, in a cell** (D-461) — the row's name and
- * the document it is in, drawn as a link that opens that document.
- *
- * The page cannot read another file to say what the row holds now: the shell
- * hands the page only paths a person picked (D-128), and a browser hands it
- * none. So the cell names the row and opens the document, and what the row
- * holds is the conversation's to say (`format_rows`, `start_here`), which can
- * read the file. Outside the shell there is nothing to open, and the cell is
- * the name with the path on hover.
+ * A row in another document, in a cell (D-461): its name, as a link that opens
+ * that document. The page cannot read another file to say what the row holds —
+ * the shell hands it only paths a person picked (D-128) — so that is the
+ * conversation's to say. Outside the shell it is the name with the path on hover.
  */
 
 import { documentNameOf, parseElsewhere, pathFrom } from '@/domain/format/elsewhere.ts'

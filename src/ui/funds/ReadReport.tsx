@@ -36,21 +36,12 @@ import { BatchProgress, BatchStack, type ReportBatch } from './reportBatch.tsx'
 import { ReportReview } from './ReportReview.tsx'
 
 /**
- * Reading a pension, hishtalmut, provident or savings report: pick the text up,
- * run F17's ladder over it, and hand what came back to the confirm surface.
- *
- * `ReadSlip` with a different noun, and deliberately so — the read and its
- * confirm surface are one flow (`useReadFlow`, `ReadStep`, `ReviewFrame`, M67
- * U7), and every hard part is shared code (`documentLadder.ts`,
- * `DocumentTextInput`, `openDocumentText.ts`), so a report gets four decisions'
- * worth of PDF handling for free: lines rebuilt from glyph positions, a page
- * split into panels, a boxed total read from the line beside its name, a font
- * that lies about its own text, and a document that states no text at all read
- * from its glyph order with its words from a local OCR pass.
- *
- * **What is not shared is the proof**, because a report often has none — see
- * `fundReportTemplate.ts` and the strip in `ReportReview` — and the stack of
- * reports read in one sitting (D-164).
+ * Reading a pension, hishtalmut, provident or savings report: `ReadSlip` with a
+ * different noun. The flow (`useReadFlow`, `ReadStep`, `ReviewFrame`) and the
+ * PDF handling (`documentLadder.ts`, `DocumentTextInput`, `openDocumentText.ts`)
+ * are shared; the proof is not, since a report often lacks one
+ * (`fundReportTemplate.ts`, `ReportReview`), nor the stack read in one sitting
+ * (D-164).
  */
 export function ReadReport({
   templates,
@@ -90,11 +81,7 @@ export function ReadReport({
     facts: FundReportAccountFacts | undefined,
   ) => void
   onCancel: () => void
-  /**
-   * Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a
-   * constant when onboarding gained the same flow (D-166). "Back to the list"
-   * is a lie in a wizard step that has no list behind it.
-   */
+  /** Handed to `FlowFrame`, whose prop says why it is named. */
   leaveLabel: string
 }) {
   const db = useDocumentStore((state) => state.db)

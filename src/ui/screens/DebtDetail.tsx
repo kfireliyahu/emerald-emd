@@ -21,18 +21,11 @@ import { today } from '@/ui/today.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
- * One debt: what is left, how it got there, and when it runs out.
- *
- * Every figure comes from one `debtDetail` call (D-084), so the ring, the
- * outstanding figure, the chart and the projection cannot disagree — the rule
- * `fundAnalysis` exists for (D-071). What this screen adds over the card is the
- * working: the payments the balance is a subtraction of, each naming where it
- * came from, and the step chart that shows what a mostly-interest payment does
- * to a balance.
- *
- * **The history is the evidence, so it shows the split.** A payment's principal
- * is what moved the balance and its interest is what did not, and printing only
- * the amount would leave the reader unable to check the number above it.
+ * One debt: what is left, how it got there, and when it runs out. Every figure
+ * comes from one `debtDetail` call (D-084), so ring, figure, chart and projection
+ * cannot disagree. The history shows each payment's split: principal moved the
+ * balance and interest did not, and the amount alone would leave the figure above
+ * it uncheckable.
  */
 export function DebtDetail() {
   const { debtId } = useParams<{ debtId: string }>()

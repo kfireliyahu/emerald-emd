@@ -10,48 +10,20 @@ import {
 } from '@/domain/format/identity.ts'
 
 /**
- * **The balance** — D-232, and **reading only** since T4, D-236.
- *
- * *These things, weighted, equal that thing.* Two pans with a chip apiece for
- * every weighed column, the `=` between them, and how far apart they may be
- * under it — drawn over what a row actually did, chip by chip.
- *
- * ## The half of this that was built and then taken away
- *
- * U4 drew the same picture twice: a row being judged, and **a person
- * assembling one**. Both were driven and the two halves came back with
- * opposite verdicts — the verdict half was *"okay"*, the builder was
- * *counterintuitive* and the second surface in two milestones to be. **The
- * balance is a good way to read a verdict and a bad way to write one**: reading,
- * you are handed the picture and asked what it says; writing, you are handed two
- * empty pans and asked to assemble algebra.
- *
- * So the builder is gone and `WorkedOut.tsx` asks about one column instead
- * (D-236). Nothing about how a row is judged changed with it, which is what
- * *"must leave the reading half alone"* meant.
- *
- * ## Nothing here is stored, and nothing here proves anything
- *
- * A balance is a view over `IdentityDeclaration.expression`, which is still a
- * string and still the only storage (`balance.ts` argues it, and T4 writes
- * through the same file).
- *
- * The verdict drawn is `evaluateIdentity`'s, arrived at from the equation's own
- * two sides; the chips are a decomposition to read, never a second arithmetic
- * (D-138). **The sentence stays under the picture** for the same reason docs/11
- * pairs every chart with its numbers: take the balance away and nothing is lost.
+ * The balance (D-232), for reading only (D-236): two pans with a chip per
+ * weighed column and the `=` between, drawn over what a row did. A good way to
+ * read a verdict and a bad way to write one, so writing is `WorkedOut.tsx`'s.
+ * It stores nothing — a view over `IdentityDeclaration.expression` — and proves
+ * nothing: the verdict is `evaluateIdentity`'s, the chips only a decomposition
+ * (D-138), and the sentence stays under the picture.
  */
 
 /* ------------------------------------------------------------ the verdict */
 
 /**
- * What a row did, on the balance it was judged by.
- *
- * **The verdict is a prop and is never taken off the picture.** `weighed`
- * carries one of its own — the same function on the same row, so the same
- * answer — and reading it here would still make this the second place a screen
- * could learn what a row proved. It supplies chips and pan totals and nothing
- * else (D-138).
+ * What a row did, on the balance it was judged by. The verdict is a prop, never
+ * read off `weighed`'s own, which would make this a second place a screen
+ * learns what a row proved (D-138).
  */
 export function BalanceProof({
   declaration,

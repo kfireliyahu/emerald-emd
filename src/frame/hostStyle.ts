@@ -1,24 +1,10 @@
 /**
- * **The frame wears the host's colours and type, and keeps Emerald's meaning** (D-445).
- *
- * A host that draws MCP Apps hands the view its look in `hostContext` — at
- * `ui/initialize` and again in `ui/notifications/host-context-changed`, which
- * carries only what changed: `theme` (`light` or `dark`), `styles.variables`
- * (any subset of the spec's standard names, `McpUiStyleVariableKey`) and
- * `styles.css.fonts` (`@font-face` rules). This module says which of them
- * Emerald takes and onto which of its own tokens, and checks that what carries
- * meaning still reads on the host's surface. `applyHostStyle` is the one place
- * the page is touched.
- *
- * **Taken**: surfaces, ink, hairlines, the small radii and the type families —
- * what makes text and quiet controls look native. **Kept, in every host**: the
- * accent (it marks what you can act on, D-125), the action fill, the verdict
- * and figure colours (`positive`, `negative`), the flows, the categories, and
- * the square cards and controls (`--radius-card`, `--radius-control`). A
- * host's accent, ring or status colours never replace them. Every token the
- * host leaves out keeps Emerald's value for the theme the host named (or the
- * system's, when it names none). The page under all of it is the host's in
- * every case: `frame.css` paints none.
+ * **The frame wears the host's colours and type, and keeps Emerald's meaning**
+ * (D-445). The host's `hostContext` arrives at `ui/initialize` and again, only
+ * what changed, in `host-context-changed`. Taken: surfaces, ink, hairlines, the
+ * small radii and the type families. Kept in every host: the accent (D-125),
+ * the action fill, the verdict and figure colours, the flows, the categories,
+ * and the square cards and controls. An omitted token keeps Emerald's value.
  */
 
 /** The context fields this frame reads, as MCP Apps (2026-01-26) names them. */
@@ -186,21 +172,12 @@ type Applied =
 let applied: string[] = []
 
 /**
- * Put the host's look on the page: its fonts, and its variables mapped onto
- * Emerald's tokens as inline properties on `:root` (which win over both
- * themes' values, and are taken off again when a later context drops them).
- * **The page itself is transparent whatever the host sends** (M41 F4,
- * `frame.css`): the conversation's surface is what the frame sits on.
- *
- * Then the check: Emerald's accent, verdict colours and the text must each
- * read at 4.5:1 on the surface — the host's, when it names one; otherwise the
- * one the frame assumes, the usual surface of the theme the host named, which
- * is Emerald's own `--color-background` for that theme (a frame cannot read
- * its host's page). **Where one does not, the frame keeps Emerald's colours
- * whole** rather than let a host's surface swallow a verdict, and where the
- * host named the surface it paints its own over it (`data-own-surface`). Type
- * and radii are taken either way. Call after the theme is on the page, so
- * `light-dark()` values resolve to the right side.
+ * Put the host's look on the page: its fonts, and its variables as inline
+ * properties on `:root`, which win over both themes and come off when a later
+ * context drops them. Then the check: the accent, verdict colours and text must
+ * read at 4.5:1 on the host's surface, else Emerald's `--color-background` (a
+ * frame cannot read its host's page); where one does not, Emerald's colours are
+ * kept whole (`data-own-surface`). Call after the theme is on, for `light-dark()`.
  */
 export function applyHostStyle(context: HostContext, doc: Document = document): Applied {
   const root = doc.documentElement

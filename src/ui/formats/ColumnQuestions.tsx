@@ -33,30 +33,10 @@ export interface DocumentCurrency {
 }
 
 /**
- * **One column, asked as a sub-walk** — D-237.
- *
- * The editor drew every column as a row of eight controls, and the
- * verdict on it was *"defining a column is heavy, and full of context not
- * really needed and confusing. what is the unit? per what?"*. Both halves of
- * that are one fault: the row asked its eight questions at once, so the ones
- * this column could never use sat beside the ones it needed.
- *
- * So a column is two beats rather than a row:
- *
- * 1. **What it is called, and what it holds** — the name, and the types as
- *    tiles.
- * 2. **Only what that type needs** — a link's target, an enum's members, a
- *    number's unit and bounds. Nothing else exists.
- *
- * Asking the type first is what makes the second beat small, and it is where
- * most of T3 falls out for free: `acceptsUnit`, `acceptsRatio` and
- * `acceptsBounds` already knew which questions a type can use, and the row was
- * showing all the ones that survived them at once.
- *
- * **`per` waits for a unit.** It is the other half of a ratio — this column is
- * `g` per `ml` — so it is a question that does not exist until the first half
- * is answered. That is the sub-walk's own rule one level down, and it is the
- * exact pair the review named.
+ * One column, asked in two beats (D-237): its name and type first, then only
+ * what that type needs (`acceptsUnit`, `acceptsRatio`, `acceptsBounds` say
+ * which). `per` waits for a unit: it is the other half of a ratio — `g` per
+ * `ml` — and does not exist until the first half is answered.
  */
 export function ColumnQuestions({
   column,
@@ -198,14 +178,9 @@ export function ColumnQuestions({
       ) : !chosen ? (
         <div key="tiles" className="fc-view-enter mt-4">
           <p className="text-label text-ink-secondary uppercase">{t('formats.column.type')}</p>
-          {/* **U3's tiles, in the flow rather than behind a popover.** The
-              picker they were in existed because a row of eight controls had no
-              room for a 34rem grid, and it went with the row: a step has the
-              room, and a question you have to open a menu to answer is a
-              question the walk did not really ask. Since M55 U8 (D-539) the
-              common types come first in a person's words and the rest are one
-              step away — `typePicker.ts` says which, `TYPE_WORDS` what each is
-              called. */}
+          {/* The types as tiles in the flow, not behind a popover: the common
+              ones first in a person's words, the rest a step away (D-539,
+              `typePicker.ts`). */}
           <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
             {COMMON_TYPES.map((each) => tile(each))}
             {(onDerive !== undefined || underived !== undefined) && (

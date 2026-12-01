@@ -4,14 +4,10 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 
 /**
- * **Months on this plan**: twelve checkboxes, six months back and five ahead of the month
- * on screen, and under each the plan the month is on when it is not this one — so the row answers
- * which month has which plan as well as giving one in a click. A checkbox, not a menu per month:
- * one click, and the answer is visible rather than behind a closed menu.
- *
- * **The default covers every month nobody gave another plan**, so on the default its boxes are
- * ticked for those months and cannot be unticked there: a month comes off the default by being
- * ticked on another plan. Ticking a month another plan has puts it on this one.
+ * Months on this plan: twelve checkboxes, six months back and five ahead, each
+ * naming the plan the month is on when it is not this one. On the default plan
+ * the months nobody gave another plan are ticked and cannot be unticked: a
+ * month comes off the default by being ticked on another plan.
  */
 export function MonthRow({
   planId,

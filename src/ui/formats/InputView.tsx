@@ -100,20 +100,11 @@ function refusalWords(refusal: string, t: Translate): string {
 }
 
 /**
- * **An input view** (D-533, D-535): a form that stays open. It is where
- * entry/new opens — beside the format's list, at its own address — and it
- * asks its fields in one wrapping row, in its order, with what it sets but
- * does not ask named on the *Adds as* line. **Add writes through the same
- * write entry/new does**, then the fields go back to their defaults, focus
- * goes to the first, and the row joins *Just added* under the form, with an
- * Undo. A refusal is at its field, every problem at once, and nothing is
- * written.
- *
- * **Made in place**: with no view it is a draft — every required column
- * asked, *Fields* open beside it, Save and Cancel in its bar. *Fields* is the
- * entry's list with *Ask* and *Default* in place of *Shown* and *New entry*.
- * Saved, a change there is saved as it is made, unless it leaves a required
- * column neither asked nor set — then it waits at its row until it does.
+ * An input view (D-533, D-535): a form that stays open, where entry/new opens.
+ * Add writes as entry/new does, then resets to the defaults with the row under
+ * *Just added*. With no view it is a draft with every required column asked; a
+ * saved one saves a *Fields* change as it is made, unless that leaves a
+ * required column neither asked nor set.
  */
 export function InputView({
   declaration,
@@ -336,7 +327,7 @@ export function InputView({
             onOpen={() => undefined}
           />
         </div>
-        {/* A day's word after the day it names: `2026-11-03 · today` (U1 §5). */}
+        {/* A day's word after the day it names: `2026-11-03 · today`. */}
         {showsWord && <span className="pb-1.5 text-caption whitespace-nowrap text-ink-secondary">· {word}</span>}
         {/* **Its edge sets its width** (D-596): the view's own, as on a dashboard's block. */}
         {writable && (
@@ -406,7 +397,7 @@ export function InputView({
       className="fc-view-enter flex h-full min-h-0"
       onKeyDown={(event) => {
         // Escape closes Fields first, as it closes any panel (D-617); then it
-        // discards a new one (U1 §6). An open list or menu took it before either.
+        // discards a new one. An open list or menu took it before either.
         if (event.key === 'Escape' && fieldsOpen && writable && !event.defaultPrevented) {
           event.preventDefault()
           setFieldsOpen(false)
@@ -498,7 +489,7 @@ export function InputView({
       <div className="@container min-h-0 flex-1 overflow-auto">
         <div>
           <div className="flex w-full min-w-0 flex-col gap-7 px-6 pt-7 pb-16">
-            {/* No label naming the format: the bar's way back already does (as U13 did on the entry). */}
+            {/* No label naming the format: the bar's way back already does. */}
             {view !== undefined &&
               form.lacking.map((column) => (
                 <p key={column.name} className="flex flex-wrap items-baseline gap-x-2 text-caption text-ink-secondary" role="note">
@@ -525,7 +516,7 @@ export function InputView({
               aria-label={view === undefined ? t('formats.input.asked') : t('formats.input.addOne', { one })}
               className="flex flex-wrap items-start gap-x-6 gap-y-4"
               onKeyDown={(event) => {
-                // **Enter adds** from a one-line field, Ctrl+Enter from any (U1 §6):
+                // **Enter adds** from a one-line field, Ctrl+Enter from any:
                 // what a field or an open list took first is theirs.
                 if (event.key !== 'Enter' || event.defaultPrevented || event.shiftKey || event.altKey || view === undefined) return
                 const target = event.target
@@ -672,7 +663,7 @@ function notSaved(declaration: FormatDeclaration, refusals: ReadonlyMap<string, 
 }
 
 /**
- * **Fields, for an input view** (U1 §6): the entry's Fields list with *Ask*
+ * **Fields, for an input view**: the entry's Fields list with *Ask*
  * and *Default* in place of *Shown* and *New entry*. The asked rows come
  * first, in the order the form asks them, and are dragged by the grip or
  * moved a step with Alt+Up and Alt+Down; the rest follow in the format's order.

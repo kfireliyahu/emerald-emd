@@ -37,18 +37,11 @@ import { RoleSwitch } from '@/ui/plan/FixedSection.tsx'
 import { today } from '@/ui/today.ts'
 
 /**
- * One fixed expense, added or edited — docs/packs/ledger/f09's fixed expense editor.
- *
- * **Text lives here, `Money` lives in the draft**, the same split D-050 made in
- * the paycheck editor, and the amount is read by the importer's own
- * `parseAmountText` so a figure pasted off a bill works.
- *
- * The draft *is* a `FixedExpense`, so the form asks the domain the same
- * question the repository will: `validateFixedExpense` decides what cannot be
- * saved, and the editor has no opinion of its own. What it does add is one
- * defaulting rule — picking a non-monthly cadence fills in a start date if
- * there isn't one, because that field stops being optional the moment the
- * expense has a cycle to be counted from.
+ * One fixed expense, added or edited. Text lives here and `Money` in the draft
+ * (D-050); the amount is read by `parseAmountText`, so a figure pasted off a
+ * bill works. `validateFixedExpense` decides what cannot be saved; the one
+ * default added is a start date when a non-monthly cadence is picked, since a
+ * cycle needs a day to count from.
  */
 export function FixedExpenseEditor({
   initial,

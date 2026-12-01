@@ -1,4 +1,4 @@
-/** What the format's sheet opens on: the rollup a link asked for, the page sizes, a board's rows, the order rows are sorted in, and the shape being changed beside it. Moved out of screens/FormatRows.tsx (DUP-29); what the sheet reads, and the shape judged, since M67 U18. */
+/** What the format's sheet opens on: the rollup a link asked for, the page sizes, a board's rows, the order rows are sorted in, and the shape being changed beside it. */
 
 import { countRows, linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts'
 import {
@@ -95,17 +95,10 @@ export function boardData(
 }
 
 /**
- * Which column the table is in the order of.
- *
- * **It needs a default and the default cannot be the row's id.** `listRows`
- * orders by `id` when nobody says otherwise, which is right for a repository —
- * it is the one column every declared table has — and useless on a screen,
- * because an id here is a UUID and a table in UUID order is a table in no order
- * at all. So the first text column, which is what every format written against
- * this engine has been using as a name since D-216 — and since M22 U1 the
- * language does have a word for it: `labelColumn`, the same one a link is read
- * back through. This comment used to end "without the language having a word
- * for it", which is how the fourth copy of the rule got written.
+ * Which column the table is in the order of: never the row's id, which
+ * `listRows` falls back to — an id here is a UUID, and UUID order is no order
+ * at all — but `labelColumn`, the first text column, the one a link is read
+ * back through.
  */
 function defaultOrder(declaration: FormatDeclaration): Order | undefined {
   const first = labelColumn(declaration)
@@ -195,9 +188,8 @@ export function sheetDataOf(
     // Only the formats a `link` column of this one actually targets, and only
     // once each: two columns pointing at `ingredient` are one list.
     links: linkChoices(db, declaration, formats),
-    // **What the rows this page's links point at are called.** The picker
-    // above has had this since U1 and the table never did, so a column of
-    // uuids was the one thing on this screen nobody could read.
+    // **What the rows this page's links point at are called**, or a column of
+    // uuids is the one thing on this screen nobody can read.
     labels: linkLabels(db, rows, declaration, declarations),
     widths: columnWidths(db, declaration.name),
     // What this format is read from: its readers live on it, not in

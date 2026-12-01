@@ -1,7 +1,5 @@
 /**
  * The entry's fields as a list a person reorders, hides and shows.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { useEffect, useRef, useState } from 'react'

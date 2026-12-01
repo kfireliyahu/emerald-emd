@@ -5,9 +5,8 @@ import { contrast, parseColour } from '@/frame/hostStyle.ts'
 import { FIELD, FIELD_MULTILINE, SELECT } from '@/ui/components/fieldLook.ts'
 
 /**
- * **The ui rule rows a reviewed surface keeps**: the plain breaches a
- * design review fixed in place, held here so they do not come back. Each M54
- * unit that reviews a surface adds its files to `REVIEWED`.
+ * The ui rule rows a reviewed surface keeps, so the breaches a design review
+ * fixed do not come back. A reviewed surface adds its files to `REVIEWED`.
  *
  * - *Choices are ChoiceField*: no platform `<select>` or `<datalist>`.
  * - *Every value is a token*: no type size written in pixels where the ramp in
@@ -44,7 +43,7 @@ const REVIEWED = [
   'src/ui/formats/EntryValue.tsx',
   'src/ui/formats/EntryList.tsx',
   'src/ui/formats/RowSheet.tsx',
-  // M64 U13 (D-625): a row's delete at once, and its refusal at the button.
+  // A row's delete at once, and its refusal at the button (D-625).
   'src/ui/formats/DeleteAtOnce.tsx',
   'src/ui/formats/TypedField.tsx',
   'src/ui/formats/MembersField.tsx',
@@ -108,7 +107,7 @@ const REVIEWED = [
   'src/ui/home/HomePanel.tsx',
   'src/demo/tour/Frame.tsx',
   'src/ui/home/parts.tsx',
-  // the ledger's read screen (D-532 lets this one fix unit touch it).
+  // the ledger's read screen.
   'src/ui/screens/ReadStatements.tsx',
   // Rules and Categories' forms choose with ChoiceField.
   'src/ui/screens/Categories.tsx',
@@ -116,13 +115,13 @@ const REVIEWED = [
   'src/ui/rules/RuleEditor.tsx',
   'src/ui/rules/TestBox.tsx',
   'src/ui/rules/ReapplyPanel.tsx',
-  // M64 F2, F14, F23 (D-630): the kit's choices, the promotion panel, and a paycheck by hand.
+  // The kit's choices, the promotion panel, and a paycheck by hand (D-630).
   'src/ui/components/SelectOrNew.tsx',
   'src/ui/categories/PromotionPanel.tsx',
   'src/ui/paychecks/PaycheckEditor.tsx',
   'src/ui/paychecks/ReconciliationStrip.tsx',
   'src/ui/paychecks/DeductionTypeSelect.tsx',
-  // M64 F29 (D-634): the platform selects left outside the kit.
+  // The platform selects left outside the kit (D-634).
   'src/ui/savings/PlaceEditor.tsx',
   'src/ui/savings/HoldingEditor.tsx',
   'src/ui/fixed/FixedExpenseEditor.tsx',
@@ -136,7 +135,7 @@ const REVIEWED = [
 ]
 
 /**
- * *Hebrew needs bidi isolation* (M54 U4): the names that come out of a
+ * *Hebrew needs bidi isolation*: the names that come out of a
  * document — its file name, a format's title, a pack's group, a page's label
  * in the rail — are rendered inside `Bidi`, never as a bare child. Where it
  * truncates, the ellipsis is the `Bidi`'s own (`<Bidi className="min-w-0
@@ -261,8 +260,8 @@ describe('an empty state is ink-secondary', () => {
 })
 
 describe('Emerald’s page respects the reader’s font size', () => {
-  // *rem for type*: the page's root was `font-size: 16px`, which overrode a reader's own
-  // setting for every rem on the page. A percentage keeps 16px as the default.
+  // *rem for type*: a root of `font-size: 16px` overrides a reader's own setting for
+  // every rem on the page; a percentage keeps 16px as the default.
   it('sizes its root in a percentage, never in pixels', () => {
     const page = readFileSync('src/demo/page/page.css', 'utf8')
     const root = /\nhtml \{([^}]*)\}/.exec(page)?.[1] ?? ''
@@ -273,8 +272,7 @@ describe('Emerald’s page respects the reader’s font size', () => {
 
 describe('Emerald’s page spends a token set of its own (M54 F8)', () => {
   // *Every value is a token*: the page's hand-written sheet keeps its own spacing on the
-  // 8px steps, a rem ramp with no near-duplicates and named durations, and spends them —
-  // it wrote 10, 14, 6, 7 and 35px between the steps, thirteen rem sizes and 700ms for the gem.
+  // 8px steps, a rem ramp with no near-duplicates and named durations, and spends them.
   const page = readFileSync('src/demo/page/page.css', 'utf8')
   const body = page.replace(/\n:root \{[^}]*\}/, '')
 
@@ -321,8 +319,8 @@ describe('Emerald’s page spends a token set of its own (M54 F8)', () => {
 })
 
 describe('the page’s reel holds still under reduced motion', () => {
-  // *Reduced motion runs none of it*: a picked step un-paused the reel, so after one pick
-  // the pictures advanced every 6 s under reduced motion. Only Play starts it there.
+  // *Reduced motion runs none of it*: a picked step must not un-pause the reel there;
+  // only Play starts it.
   it('un-pauses on a picked step only when motion is on', () => {
     const reel = readFileSync('src/demo/page/reel.ts', 'utf8')
     const pick = /step\.addEventListener\('click', \(\) => \{([^}]*)\}\)/.exec(reel)?.[1] ?? ''
@@ -341,7 +339,7 @@ describe('an earlier copy keeps its label’s start', () => {
 })
 
 describe('the tour sizes its type from the ramp', () => {
-  // *Every value is a token*: frame.css wrote 12, 14 and 20px where the ramp has
+  // *Every value is a token*: frame.css's 12, 14 and 20px are the ramp's
   // `--text-caption`, `--text-body` and `--text-secondary-number`. Its 11, 13
   // and 17px have no step, and are a review entry.
   it('names the ramp’s step wherever the ramp has the size', () => {
@@ -352,9 +350,8 @@ describe('the tour sizes its type from the ramp', () => {
 })
 
 describe('the tour asks for reduced motion when it moves', () => {
-  // *Reduced motion runs none of it*: the player read the OS once, when the frame
-  // mounted, so asking for less motion mid-tour left the ring travelling and the
-  // typing typed. It is a getter now, read at each travel and each type.
+  // *Reduced motion runs none of it*: read at each travel and each type, never once
+  // at mount, so asking for less motion mid-tour stops the ring and the typing.
   it('reads the preference at the moment, never once at mount', () => {
     const frame = readFileSync('src/demo/tour/Frame.tsx', 'utf8')
     expect(frame).toMatch(/get reduced\(\) \{\s*return reducedMotion\(\)/)
@@ -364,8 +361,7 @@ describe('the tour asks for reduced motion when it moves', () => {
 
 describe('the tour’s play button casts no shadow', () => {
   // *No gradients, no shadows*: `--shadow-pop` belongs to the rooms that float, and
-  // Watch the tour is a control. The receipt's and the chat card's shadows
-  // are a question for the maintainer, recorded.
+  // Watch the tour is a control.
   it('keeps --shadow-pop off .tour-play', () => {
     const frame = readFileSync('src/demo/tour/frame.css', 'utf8')
     const play = /\n\.tour-play \{([^}]*)\}/.exec(frame)?.[1] ?? ''
@@ -398,7 +394,7 @@ describe('the shared looks every screen spends (M54 F1)', () => {
   })
 
   // *Contrast 4.5:1 for text*: a live chip, a flow and a negative figure on a selected
-  // row's plane, in both themes (accent 4.43:1 light, flow-saved 4.16:1 dark before).
+  // row's plane, in both themes.
   it('keeps every tone that sits on a selected row at AA', () => {
     const value = (token: string, theme: 'light' | 'dark') => {
       const blocks = theme === 'light' ? [tokens.slice(tokens.indexOf('@theme {'))] : tokens.split(/:root\[data-theme="dark"\](?:,\s*\.fc-theme-dark)? \{/).slice(1)
@@ -463,7 +459,6 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
   it('labels the format’s tabs in ink-secondary', () => {
     const tabs = readFileSync('src/ui/formats/SavedTab.tsx', 'utf8')
     expect(tabs).toMatch(/TAB_OFF =\s*'text-ink-secondary /)
-    // The format's tab strip, out of FormatRows since M67 U18.
     const rows = readFileSync('src/ui/formats/FormatRowsTabs.tsx', 'utf8')
     expect(rows).toContain('${tab.on ? TAB_ON : TAB_OFF}')
     expect(rows).not.toMatch(/text-ink-tertiary shadow-\[inset_0_-2px_0_transparent\]/)
@@ -472,7 +467,7 @@ describe('the formats and rows surface, swept (M54 F2)', () => {
   // *A screen names itself with a heading* (WCAG 2.4.6), and *Words name the rule*:
   // a format's table name is machinery, never on its page or its card.
   it('heads a format’s page with its title, and shows no table name', () => {
-    // A format's page heads itself in its header, out of FormatRows since M67 U18.
+    // A format's page heads itself in its header.
     for (const path of ['src/ui/formats/FormatRowsHeader.tsx', 'src/ui/screens/DeclaredFormats.tsx']) {
       const source = readFileSync(path, 'utf8')
       expect(source).toMatch(/<h1 className="m-0 text-title leading-tight font-medium/)
@@ -559,8 +554,8 @@ describe('the views and dashboards, swept (M54 F3)', () => {
     expect(field).toMatch(/\n\s*filter\n/)
   })
 
-  // *A screen names itself*: one h1, on the title step — and since M64 U14
-  // (D-626) its answer under it, one sentence at the lede step.
+  // *A screen names itself*: one h1, on the title step, and its answer under it,
+  // one sentence at the lede step (D-626).
   it('heads each screen with one h1 on the title step, and its answer under it', () => {
     for (const path of ['src/ui/screens/Dashboard.tsx', 'src/ui/screens/Connections.tsx', 'src/ui/screens/FormatLinkViews.tsx']) {
       const source = readFileSync(path, 'utf8')
@@ -568,7 +563,7 @@ describe('the views and dashboards, swept (M54 F3)', () => {
       expect(source).toMatch(/<h1 className="m-0 text-title leading-tight font-medium">/)
       expect(source.match(/text-lede/g)).toHaveLength(1)
     }
-    // Calendar is a Settings page since M64 U12 (D-624): its one h1 is the shared frame's.
+    // Calendar is a Settings page (D-624): its one h1 is the shared frame's.
     expect(readFileSync('src/ui/screens/Calendar.tsx', 'utf8')).toContain("<SettingsPage title={t('rail.calendar')}")
     expect(readFileSync('src/ui/screens/SettingsPage.tsx', 'utf8').match(/<h1 /g)).toHaveLength(1)
   })
@@ -584,7 +579,7 @@ describe('intake, swept (M54 F4)', () => {
     'src/ui/screens/Readers.tsx',
     'src/ui/screens/LocalModel.tsx',
   ]
-  // As F3's: no type, tracking or leading in pixels, no spacing between the
+  // As the views' sweep: no type, tracking or leading in pixels, no spacing between the
   // steps, no radius, no text in ink-tertiary, no shadow.
   it.each(SWEPT)('%s sizes, spaces, squares and inks from the tokens', (path) => {
     const source = readFileSync(path, 'utf8')
@@ -632,7 +627,7 @@ describe('intake, swept (M54 F4)', () => {
     expect(readFileSync('src/ui/documents/DocumentTextInput.tsx', 'utf8')).toContain('<Button icon="open"')
     expect(readFileSync('src/ui/screens/Readers.tsx', 'utf8')).not.toMatch(/opacity-0/)
     expect(readFileSync('src/ui/screens/Readers.tsx', 'utf8')).not.toMatch(/variant="primary"/)
-    // Its h1 is the Settings frame's since M64 U12 (D-624).
+    // Its h1 is the Settings frame's (D-624).
     expect(readFileSync('src/ui/screens/LocalModel.tsx', 'utf8')).toContain(`title={t('rail.localModel')}`)
   })
 
@@ -654,7 +649,7 @@ describe('the rail, the palette and the way back, swept (M54 F5)', () => {
     'src/ui/components/ThemeToggle.tsx',
     'src/ui/HistoryArrows.tsx',
   ]
-  // As F3's and F4's: no type, tracking or leading in pixels, no spacing between
+  // As the sweeps above: no type, tracking or leading in pixels, no spacing between
   // the steps, no control's radius (a dialog keeps its room's), no text or icon
   // in ink-tertiary but a placeholder's, and no inline pixel sizes.
   it.each(SWEPT)('%s sizes, spaces, squares and inks from the tokens', (path) => {
@@ -725,19 +720,19 @@ describe('the document’s own screens, notices and dialogs, swept (M54 F6)', ()
     'src/ui/screens/Mcp.tsx',
     'src/ui/screens/Packs.tsx',
     'src/ui/screens/Export.tsx',
-    // M64 U12 (D-624): the Settings frame and the accounts page on it.
+    // The Settings frame and the accounts page on it (D-624).
     'src/ui/screens/SettingsPage.tsx',
     'src/ui/screens/Accounts.tsx',
     'src/ui/screens/Overview.tsx',
-    // M64 U10 (D-622): the rest of Wealth, as it was redesigned.
+    // The rest of Wealth (D-622).
     'src/ui/screens/Funds.tsx',
     'src/ui/screens/Goals.tsx',
     'src/ui/screens/Debts.tsx',
     'src/ui/savings/Movements.tsx',
     'src/ui/wealth/rowMenu.tsx',
-    // M64 F72 (D-645): closing a goal, its question at the button and its Undo.
+    // Closing a goal, its question at the button and its Undo (D-645).
     'src/ui/savings/GoalClose.tsx',
-    // M64 F3 (D-629): Wealth's forms, in the side panel.
+    // Wealth's forms, in the side panel (D-629).
     'src/ui/components/PanelForm.tsx',
     'src/ui/funds/SnapshotEditor.tsx',
     'src/ui/funds/FundEditor.tsx',
@@ -759,7 +754,7 @@ describe('the document’s own screens, notices and dialogs, swept (M54 F6)', ()
     'src/ui/guide/Guide.tsx',
     'src/ui/guide/GuideLine.tsx',
   ]
-  // As F5's: no type, tracking or leading in pixels, no spacing between the
+  // As the sweeps above: no type, tracking or leading in pixels, no spacing between the
   // steps (a field's width is a measure, kept), no control's radius (a dialog
   // keeps its room's, a status dot is round), no text in ink-tertiary.
   it.each(SWEPT)('%s sizes, spaces, squares and inks from the tokens', (path) => {
@@ -774,9 +769,9 @@ describe('the document’s own screens, notices and dialogs, swept (M54 F6)', ()
   // One h1 a screen; a button named for what it does; colour for signal only.
   it('heads #/mcp, #/settings/packs and #/settings/export once, and names their buttons', () => {
     const mcp = readFileSync('src/ui/screens/Mcp.tsx', 'utf8')
-    // The words are the catalogue's since M60 U5 (D-590).
+    // The words are the catalogue's (D-590).
     const english = readFileSync('src/i18n/en/settings.ts', 'utf8')
-    // One h1, the Settings frame's, since M64 U12 (D-624).
+    // One h1, the Settings frame's (D-624).
     expect(mcp).toContain(`title={t('rail.assistants')}`)
     expect(mcp).toContain('<SettingsPage')
     expect(mcp).toContain(`copy={t('settings.assistants.copyCommand')}`)
@@ -818,7 +813,7 @@ describe('the document’s own screens, notices and dialogs, swept (M54 F6)', ()
     expect(notices).toContain('<span role="alert" className="min-w-0">')
     expect(notices.match(/working: true/g)?.length).toBe(2)
     expect(notices).not.toMatch(/Could not check for updates\. \{notice\.reason\}/)
-    // The words are the catalogue's since M60 U5 (D-590); the English is checked there.
+    // The words are the catalogue's (D-590); the English is checked there.
     expect(notices).toContain("label: t('chrome.notices.actions.tryAgain')")
     expect(readFileSync('src/i18n/en/chrome.ts', 'utf8')).toContain("tryAgain: 'Try again'")
     expect(notices).not.toContain("'Answer them'")
@@ -857,7 +852,7 @@ describe('the ledger screens a stranger meets, swept (M54 F13)', () => {
     'src/ui/import/PreviewStrip.tsx',
     'src/ui/import/StageBar.tsx',
   ]
-  // As F6's: no type, tracking or leading in pixels, no spacing between the
+  // As the sweeps above: no type, tracking or leading in pixels, no spacing between the
   // steps (a column's width is a measure, kept), no control's radius, no text
   // in ink-tertiary.
   it.each(SWEPT)('%s sizes, spaces, squares and inks from the tokens', (path) => {
@@ -869,8 +864,7 @@ describe('the ledger screens a stranger meets, swept (M54 F13)', () => {
     expect(source.match(/(?<![\w:-])text-ink-tertiary/g) ?? []).toEqual([])
   })
 
-  // Home is the report (D-616; it replaced D-531's All months, which
-  // is the Year screen's): the sentence, then the one display figure, then what
+  // Home is the report (D-616): the sentence, then the one display figure, then what
   // is waiting below them; the months paged by the strip; every detail in the
   // side panel; and every figure ink, the kit's and nothing hand-drawn.
   it('answers first, keeps what waits below the answer, and opens detail beside the page', () => {
@@ -890,10 +884,10 @@ describe('the ledger screens a stranger meets, swept (M54 F13)', () => {
   // One name per thing: one Read files, one Add a paycheck, one Keep the ledger here.
   it('names reading, adding a paycheck and keeping the ledger once', () => {
     expect(readFileSync('src/ui/home/WaitingList.tsx', 'utf8')).not.toMatch(/Read…|^\s*Add (?:by hand|a paycheck)\s*$/m)
-    // The words are the catalogue's since M60 U4 (D-589). Home adds no paycheck
-    // since M64 U5 (D-616): Paychecks does, and Home names none.
+    // The words are the catalogue's (D-589). Home adds no paycheck (D-616):
+    // Paychecks does, and Home names none.
     expect(readFileSync('src/i18n/en/home.ts', 'utf8').match(/: 'Add a paycheck',$/gm) ?? []).toEqual([])
-    // The catalogue's words since M64 U12 (D-624): one button, said once, for both of its pages.
+    // The catalogue's words (D-624): one button, said once, for both of its pages.
     const noLedger = readFileSync('src/ui/screens/NoLedger.tsx', 'utf8')
     expect(noLedger.match(/t\('chrome\.noLedger\.keep'\)/g)?.length).toBe(1)
     expect(readFileSync('src/i18n/en/chrome.ts', 'utf8')).toContain("keep: 'Keep the ledger here'")

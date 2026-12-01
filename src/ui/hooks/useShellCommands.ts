@@ -11,12 +11,9 @@ import { toggleSidebar } from '@/ui/hooks/useSidebar.ts'
 
 /**
  * The File menu, a double-clicked document, and the question the window asks
- * before it closes (D-128).
- *
- * All of it lands in the document store, which is the point: the menu and the
- * operating system are second ways to reach the actions the header already
- * has, never a second implementation of them. Outside the shell this hook does
- * nothing at all — there is no bridge to listen to.
+ * before it closes (D-128): second ways to reach the header's actions, all
+ * landing in the document store, never a second implementation. Outside the
+ * shell there is no bridge, and it does nothing.
  */
 export function useShellCommands(): void {
   useEffect(() => {

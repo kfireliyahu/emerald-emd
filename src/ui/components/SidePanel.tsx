@@ -7,22 +7,11 @@ import { PanelEdge } from '@/ui/components/PanelEdge.tsx'
 import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
- * **Detail opens beside the page** (D-614 from A, D-615): a figure's
- * breakdown or a category's rows in a panel at the inline end, so the screen
- * it came from stays where it was. Wide enough (1360px and over) it is a
- * column of the page's own grid that grows its room; narrower, it floats over
- * the page with the one soft shadow (`.fc-side-panel`, tokens.css). The way
- * out is its Close or Esc (from inside a field, the first Esc leaves the
- * field), and focus goes back to what opened it. Opening
- * another panel replaces this one's content (*a panel replaced by another is
- * not a close*). A screen keeps what is open in its own state, so a panel can
- * stay open while the month it explains pages.
- *
- * **Its width is the reader's** (D-644): the inner edge is a handle
- * (`PanelEdge`) that drags, steps with the arrow keys and goes back to 420px on
- * a double-click; the width is remembered for every side panel, across
- * restarts, on this machine — between a floor where a form still works and a
- * ceiling of half the window, so the page behind it stays readable.
+ * Detail opens beside the page, at the inline end (D-614, D-615): a column of
+ * the page's grid at 1360px and over, floating with the one soft shadow below.
+ * Close or Esc leaves (inside a field, the first Esc leaves the field) and focus
+ * returns; another panel replaces its content, which is not a close. Its width
+ * is the reader's (D-644, `PanelEdge`), up to half the window.
  */
 export function SidePanel({
   kicker,

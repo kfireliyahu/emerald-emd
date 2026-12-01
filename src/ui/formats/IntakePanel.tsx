@@ -15,29 +15,12 @@ import { useT } from '@/i18n/current.ts'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **The mapper: a file's columns pointed at a format's keys**
- * ([D-226](../../../docs/09-decision-log.md)), and since M26 U5 the part of
- * making a **reader** that a person does by hand.
- *
- * This file was the whole single-file reading panel until U5 moved reading to
- * its own screen (`ReadFiles`), where any number of files are read at once,
- * each by the reader that fits it. What is left here is what that screen opens
- * when no reader fits — the grid and the values that hold for the whole file —
- * and what made it worth keeping is unchanged:
- *
- * - **the mapping is on screen beside what it produces** (D-013), so a wrong
- *   guess costs a click rather than a bad import;
- * - **a link is read off the page only by the exact unique name of its row**
- *   (D-261) — or filled once, for the whole file, below the grid.
+ * The mapper (D-226): a file's columns pointed at a format's keys, which
+ * `ReadFiles` opens when no reader fits. The mapping sits beside what it
+ * produces (D-013); a link is read only by its row's exact unique name, or
+ * filled once for the whole file (D-261).
  */
-/**
- * The grid: the file as it is, with a select over every column.
- *
- * Six rows, which is the pack's answer too — enough to tell a date from a
- * reference number, and not so many that the selects leave the screen. The
- * header row is a select of its own because a real export puts two lines of
- * preamble above it as often as not.
- */
+/** The grid: six rows, enough to tell a date from a reference number; the header row is a select, since exports often put preamble above it. */
 export function Mapper({
   declaration,
   table,
@@ -186,13 +169,8 @@ export function Mapper({
 }
 
 /**
- * The keys no column of the file fills: one value for every row.
- *
- * Three things end up here and they are all the same thing — **a fact about the
- * file rather than about a row**. A currency, when every amount in the export is
- * in one. A unit, when every figure is in grams. And a **link**, which is the
- * only way one can be filled at all (H10): a person picks the recipe once, and
- * every line of the file points at it.
+ * The keys no column of the file fills: one value for every row — a currency,
+ * a unit, or a link, which can be filled no other way.
  */
 export function Fixed({
   db,
@@ -261,14 +239,8 @@ export function Fixed({
 }
 
 /**
- * The rows of the format a link points at, labelled by something a person can
- * recognise.
- *
- * **`labelColumn` is where that rule lives now**. It was written here
- * first and copied twice, and the copies were the reason a link read back as a
- * uuid everywhere a person was not choosing one from a list. The rule itself is
- * unchanged, including the half worth keeping: **a declaration has no display
- * column** and this was not the place to invent one.
+ * The rows of the format a link points at, labelled by `labelColumn`'s rule —
+ * a declaration has no display column, and this is not the place to invent one.
  */
 function targetRows(
   db: Database,

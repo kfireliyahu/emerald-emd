@@ -17,29 +17,11 @@ import type { LineCell, ListLine, ListPicture, QuickAdd, QuickField } from '@/ui
 import { toneOf } from '@/ui/formats/tone.ts'
 
 /**
- * **The list** (D-519).
- *
- * One row per line: the tick, the name (which opens the entry), and the
- * line's columns right-aligned — a list of members as dot-chips, a link's name,
- * a date relative to today — late, in negative, only on the column somebody
- * set as the date a row is due by (D-532). Grouped by one column, each group
- * folds, and its ticked rows fold at its foot as *N done*. A quick add line at
- * the top of each group that is one value writes a row with what typed and
- * what the group implies.
- *
- * **One list in two widths**: `wide` is the list view, `narrow` the list
- * beside an open entry (`EntryList`) — the same groups, ticks and quick add,
- * the title with due · link under it. Which groups are folded is kept per
- * format for the session, so it holds in both.
- *
- * A tick is the screen's `updateRow`, judged as `update_format_rows` judges it
- * (the caller's `onTick`), and a row added in place is `record_format_rows`'s
- * batch (`onAdd`).
- *
- * **A tick only where somebody said what done is** (D-524): with no
- * `done` set the list is plain lines, no circle; with one, the circle says
- * what it sets (*Mark done*, *Undo: back to open*), and a tick stays in place
- * a moment with an *Undo* that puts back the member the row held.
+ * The list (D-519), in two widths: `wide` the list view, `narrow` beside an
+ * open entry (`EntryList`). A date is late only on the column set as due-by
+ * (D-532); a tick shows only where somebody said what done is (D-524). A tick
+ * judges as `update_format_rows` does, and quick add is `record_format_rows`'s
+ * batch. Folded groups are kept per format for the session, so both widths agree.
  */
 
 /** How long a ticked row stays in place, struck and with its *Undo*, before it sinks into *N done*. */
@@ -593,16 +575,10 @@ function QuickTitleLine({
 const QUICK_NARROW: ReadonlySet<string> = new Set(['date', 'datetime', 'time', 'month', 'number', 'integer', 'money', 'quantity', 'percent', 'duration', 'boolean', 'enum'])
 
 /**
- * **Quick add with the view's fields** (D-533, U1's brief §6): where
- * the format has an input view used for Add, the line is that view's asked
- * fields in its order. The first takes the placeholder, which names what the
- * row takes besides (*Add a card charge · date today*); the others follow,
- * each with its column's name as a small label before it — never a
- * placeholder alone. Tab crosses them, Enter adds with the view's defaults,
- * Esc clears them all, and after Enter the line goes back to where it
- * started. Beside an entry the first field is the line, and the others open
- * under it, a 32px row each, while the line has focus or holds text. Nothing
- * is parsed from what is typed.
+ * Quick add with an input view's asked fields (D-533): the first takes the
+ * placeholder; the others each carry their column's name as a label, never a
+ * placeholder alone. Beside an entry the rest open under the line only while it
+ * has focus or holds text. Nothing is parsed from what is typed.
  */
 function QuickFieldsLine({
   placeholder,
@@ -727,13 +703,9 @@ function QuickFieldsLine({
 // ---------------------------------------------------------------- the settings, in place
 
 /**
- * **The list's settings, in place** (the mockup's (a)): one 32px row of menus
- * above the list — *Group by*, the tick, *Line* — never a settings screen. The
- * tick's says what a tick sets (*Ticking marks state done*) or *No ticks*, and
- * opens *Tick to mark…* — each enum's members and each yes/no — and *No ticks* (D-524):
- * nothing is ticked until somebody says what done is. *Due*
- * is the same for lateness (D-532): a date says *late* only once
- * somebody picks it as the date a row is due by.
+ * The list's settings, in place: one row of menus above the list, never a
+ * settings screen. Nothing is ticked until somebody says what done is (D-524),
+ * and nothing is late until somebody picks the due-by date (D-532).
  */
 function ListSettings({
   shape,

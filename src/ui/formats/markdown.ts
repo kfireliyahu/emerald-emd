@@ -1,17 +1,10 @@
 /**
- * **Markdown, read into blocks** — D-294.
- *
- * A long text column chosen to draw as markdown is read by this, so a format
- * that is mostly prose reads like the `.md` note it would otherwise have been
- * kept in. It is a small subset on purpose, and it is ours rather than a
- * dependency: headings, paragraphs, lists, quotes, fenced code, a rule, and
- * bold, italic, inline code and links inside a line.
- *
- * **It produces data, never HTML.** What is in a cell was written by somebody
- * else (D-114, D-120), so nothing here is ever handed to `innerHTML`: the page
- * draws these blocks as React elements, and a `<script>` in a note is the text
- * `<script>`. **A link is not followed** — the app makes no request it did not
- * serve itself — so it is drawn as its words, with where it points beside them.
+ * **Markdown, read into blocks** (D-294): a small subset, ours rather than a
+ * dependency — headings, paragraphs, lists, quotes, fenced code, a rule, and
+ * bold, italic, inline code and links inside a line. It produces data, never
+ * HTML: a cell was written by somebody else (D-114, D-120), so a `<script>` in
+ * a note is the text `<script>`. A link is not followed (the app makes no
+ * request it did not serve itself); it is drawn as its words and its target.
  */
 
 export type Inline =

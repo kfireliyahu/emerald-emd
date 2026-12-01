@@ -8,16 +8,11 @@ import { joined } from '@/i18n/joined.ts'
 import { isolated } from '@/core/text.ts'
 
 /**
- * **What each engine view answers first, in words** (D-626, after
- * D-616's *the answer comes first*). A view's question is its inventory row's
- * (`docs/redesign/screens.md`) — the board *where does each thing stand?*, the
- * list *what is on it and what is done?*, the roadmap *what comes next?*, ready
- * *what can start now?*, the agenda *what is coming up, and what is late?* —
- * and its answer is one sentence at the lede step above everything else.
- *
- * Plain functions of what the view already read, so a test can hold them; the
- * words are the catalogue's (`views.*`), and a member's name is the document's,
- * said as it is written.
+ * **What each engine view answers first, in words** (D-626): the board *where
+ * does each thing stand?*, the list *what is on it and what is done?*, the
+ * roadmap *what comes next?*, ready *what can start now?*, the agenda *what is
+ * coming up, and what is late?* — one sentence above everything else. The words
+ * are the catalogue's (`views.*`); a member's name is the document's, as written.
  */
 
 /** `4 planned, 1 in progress and 30 built`: each member that holds something, in its declared order. */

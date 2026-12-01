@@ -18,16 +18,9 @@ import { memberText, toneOf } from '@/ui/formats/tone.ts'
 import { parseMarkdown, type Block, type Inline } from '@/ui/formats/markdown.ts'
 
 /**
- * **A value, shown one way** — D-402: the drawing half of Show as, the
- * approved mockup's `shown()` (`docs/mockups/m35/entry.html`).
- *
- * What is drawn here is what a value *reads as*: an entry nobody writes here (a
- * pack's, D-269) draws every field with it, and an entry that is written draws
- * with it the ways that open a field when pressed — a bar, a ring, a relative
- * day, a quantity in one unit — and the ways that are pressed where they stand:
- * buttons, steps, a tick (`onPick`). The editing half is `EntryView`'s.
- *
- * `accent` marks what can be pressed and colours no figure (D-125).
+ * A value, shown one way (D-402): the drawing half of Show as; the editing half
+ * is `EntryView`'s. Buttons, steps and a tick are pressed where they stand
+ * (`onPick`). `accent` marks what can be pressed and colours no figure (D-125).
  */
 
 /** The part of a column a way draws from — a `ColumnDeclaration` is one. */

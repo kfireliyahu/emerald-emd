@@ -46,14 +46,10 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { Format } from '@/domain/format/format.ts'
 
 /**
- * **A format's roadmap, as a screen** — D-302. Read on every revision
- * and kept nowhere, so whatever wrote to the document last is what it draws.
- * A format that cannot have one (no number, or nothing naming it) goes back to
- * its sheet, as a board asked of a format with no enum does.
- *
- * **The rows under each row are held and drawn as the address says** (M37
- * U5, D-478): `unit.state=planned` holds the units folded under every
- * milestone — the band says it beside the milestones' own filter — and
+ * A format's roadmap (D-302), read on every revision and kept nowhere. A format
+ * that cannot have one (no number, or nothing naming it) goes back to its sheet.
+ * The rows under each row are held and drawn as the address says (D-478):
+ * `unit.state=planned` holds the units folded under every milestone, and
  * `columns:unit=title,state` is what each unit's line draws.
  */
 export function FormatRoadmap() {
@@ -88,7 +84,7 @@ export function FormatRoadmap() {
     const said = [refusal, ...refused].filter((each) => each !== undefined)
     const views = { roadmap: true, ready: readyOf(declaration, viewSettings(db, declaration.name, 'ready')) !== undefined }
     return { declaration, declarations, roadmap, views, counted: counted(db, declaration, query, said.length === 0 ? undefined : said.join(' ')) }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, name, revision, filter, folds])
 
   if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
@@ -186,7 +182,7 @@ export function FormatReady() {
     const { query, refusal } = filteredQuery(db, declaration, filter, declarations)
     const views = { roadmap: roadmapOf(declaration, declarations, (format) => viewSettings(db, format, 'roadmap')) !== undefined, ready: true }
     return { declaration, declarations, views, ready: readyData(db, declaration, declarations, query), counted: counted(db, declaration, query, refusal) }
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
   }, [db, name, revision, filter])
 
   if (db === undefined || data === undefined) return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
@@ -287,8 +283,8 @@ function back(
 }
 
 /**
- * **A roadmap and a ready list open under the format's one tab strip** (M54
- * F3, *One level of tabs*): the format's title is the screen's one heading, as
+ * **A roadmap and a ready list open under the format's one tab strip**
+ * (*One level of tabs*): the format's title is the screen's one heading, as
  * on its table, and the strip says which view is open — the same tabs, in the
  * same order, as `FormatRows` draws them: Table, Board, List, Roadmap, Ready to
  * start, the saved views, the rollups, and Dashboard apart.

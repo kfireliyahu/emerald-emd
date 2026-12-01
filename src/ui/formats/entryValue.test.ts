@@ -11,13 +11,9 @@ import { SHOW_AS_LABEL, waysFor, type ShowAs } from '@/domain/format/view/ways.t
 import { instantText, relativeInstant, Shown, type ShownColumn, type ShownProps } from './EntryValue.tsx'
 
 /**
- * **The entry draws each way as the approved mockup does** — D-402.
- *
- * The mockup's own script is the reference: its `shown()`, `waysFor()` and the
- * catalog's examples are read out of `docs/mockups/m35/entry.html` and run, and
- * what each way prints is diffed, as text, against what `Shown` prints for the
- * same value. A difference the build means is listed below with its reason;
- * any other is a failure.
+ * The entry draws each way as the approved mockup does (D-402): the mockup's
+ * own script, read from `docs/mockups/m35/entry.html` and run, is diffed as text
+ * against `Shown`. A difference the build means is listed below with its reason.
  */
 
 const MOCKUP = fileURLToPath(new URL('../../../docs/mockups/m35/entry.html', import.meta.url))

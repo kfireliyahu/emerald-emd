@@ -53,31 +53,11 @@ import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **A stack of payslips, read in one go** — `#/paychecks/read`; the
- * report since M64 U7 (D-619): the answer first — how many slips, how many
- * ready to write, how many wait — then the slips as one list whose header row
- * holds Write, the screen's one primary. A drop anywhere on the screen reads
- * here; a slip removed says *Removed · Undo* where it was (and Ctrl+Z); a row
- * the reader cannot name is named in place, on its line (D-617).
- *
- * Bulk reading was expected on the paychecks screen, and existed only on
- * declared formats and only for spreadsheets. This is `ReadFiles`' bargain
- * (D-292) for the document with no header row: every PDF goes through F17's
- * ladder — a stored reader first, the model if one is switched on, nothing
- * otherwise — and each slip is **ticked when its own arithmetic closes**.
- * Nothing is written until Write, and Write writes the ticked slips in one
- * transaction.
- *
- * What fits a slip, with no header to compare, is `slipBatch.ts`'s account: the
- * labels choose the reader and the arithmetic proves it. A row the reader cannot
- * name is asked here, once per reader — naming *income tax* on January's slip
- * names it on every slip that reader read. A slip that needs more than that (a
- * figure typed over, another reader chosen) is **opened alone**, in the single
- * slip's confirm surface, which is unchanged.
- *
- * **The batch is the store's, not this screen's**: leaving the screen
- * mid-batch keeps every slip read and the reading going, the foot bar says so
- * and offers the way back and a Stop, and coming back finds it where it was.
+ * A stack of payslips, read in one go — `#/paychecks/read` (D-619). Every PDF
+ * goes through F17's ladder (D-292) and is ticked when its own arithmetic
+ * closes; Write writes the ticked slips in one transaction. A row the reader
+ * cannot name is named in place, once per reader (D-617). The batch is the
+ * store's, not this screen's: leaving mid-batch keeps the reading going.
  */
 export function ReadSlips() {
   const db = useDocumentStore((state) => state.db)
@@ -85,8 +65,8 @@ export function ReadSlips() {
   const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
   const location = useLocation()
-  // Payslips dropped on Paychecks arrive here in the navigation's state (M28
-  // U4), and are added once this screen can read them.
+  // Payslips dropped on Paychecks arrive here in the navigation's state, and
+  // are added once this screen can read them.
   const addRef = useRef<((files: readonly File[]) => void) | undefined>(undefined)
   const dropped = (location.state as { files?: readonly File[] } | null)?.files
 

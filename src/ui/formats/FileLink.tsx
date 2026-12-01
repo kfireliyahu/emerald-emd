@@ -1,16 +1,9 @@
 /**
- * **A file on this computer, in a cell** — the `file` column, shown
- * and filled.
- *
- * In the desktop app the cell is the file's name, and a click hands the file
- * to the system's own app (`electron/linkedFiles.ts` is the gate), with *show
- * in folder* beside it; a file that has gone reads *missing*, and nothing else
- * changes — a save never waits on it. A page in a browser cannot open a file
- * on this computer, so there the cell copies the path instead.
- *
- * Filled three ways, each the same write: picked in the system's dialog, a file
- * dropped on the field, or a path typed or pasted. A file under the document's
- * folder is kept beside it (`fileValueFor`), so the folder can move.
+ * A `file` column's cell. In the desktop app a click hands the file to the
+ * system (`electron/linkedFiles.ts` is the gate); a gone file reads *missing*
+ * and a save never waits on it. A browser cannot open a local file, so there it
+ * copies the path. A file under the document's folder is kept relative
+ * (`fileValueFor`), so the folder can move.
  */
 
 import { useEffect, useState } from 'react'

@@ -3,54 +3,11 @@ import { useMemo } from 'react'
 import { isProviderSupported, readChosenProvider } from '@/data/runtime/provider.ts'
 
 /**
- * **The three ways a format begins**. All three open the one editor a
- * format is changed in since M29 U1 (D-331); the third opens it empty.
- *
- * ## Why they are doors and not three buttons on a toolbar
- *
- * They were three buttons on a toolbar, two ghost and one primary, sitting in
- * the header beside a row that said `0 formats`. All three worked. What they
- * did not do was make the choice look like a choice: *From an example* and
- * *Import a declaration* opened a panel above the list, *New format* went
- * somewhere else entirely, and the sentence explaining all three was a
- * paragraph in the empty state that a person reads once and never again.
- *
- * D-227's line is that **a format is the user's surface, not a declaration
- * made once**, and the first thing a surface owes the user is a legible way in. So
- * the three ways are the screen, in the middle of it, one card each, and the
- * word under each one says what it costs: something already at hand, a file
- * someone gave, or an empty form.
- *
- * ## Animated rather than disclosed
- *
- * A disclosure is a panel that appears beside the thing that opened it and
- * leaves you to work out what changed. These arrive as a set — the fade and
- * 4px rise every row in this app gets, staggered by `--fc-door-at`, which
- * docs/11 permits for exactly this: a cascade capped at three items. Choosing
- * one replaces the set rather than adding to it, so there is never a panel and
- * a chooser on screen at the same time arguing about which one you are in.
- *
- * ## The order is the order of the prior structure you have
- *
- * D-215's dial, left to right: a document in your hand, a declaration somebody
- * worked out, and nothing at all. It is the same axis the intake screen is
- * built on, and it is worth the cards being in that order even though nothing
- * enforces it.
- *
- * ## A door says what it costs before you go through it
- *
- * The example door needs the desktop shell and a model switched on, because the
- * only socket in this app is the main process's (D-124, D-134). As a ghost
- * button on a toolbar that could be found out afterwards; as a third of the
- * screen a person lands on it cannot. So the card reads what is missing in the
- * place where it would otherwise have promised something — which is the same
- * separation D-138 puts on a verifier, applied to an affordance.
- *
- * **The door stays, and is not hidden.** Somebody who has never opened
- * `#/settings/model` would otherwise never learn the app can do this, so a
- * desktop with no model switched on still offers it. **Where this build cannot
- * do it at all — a page in a browser — it is drawn unavailable, not offered**
- * (error prevention): no button, no hover, its words saying why.
+ * The three ways a format begins, as cards each opening the one editor (D-331),
+ * in the order of D-215's dial, which nothing enforces. Staggered by
+ * `--fc-door-at` (a cascade capped at three). The example door needs the shell
+ * and a model (D-124, D-134): with no model it still shows, saying what is
+ * missing; in a browser it is drawn unavailable, not offered.
  */
 export function FormatDoors({
   onExample,

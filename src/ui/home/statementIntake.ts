@@ -40,13 +40,9 @@ export async function addStatementFiles(db: Database, files: readonly File[]): P
 }
 
 /**
- * **A reader drawn for one file reads the files waiting behind it**.
- *
- * Four exports added at once are read before any reader exists, so two months
- * of one bank both wait on the mapper. Once the first is mapped, its reader
- * fits the second exactly; read it with that reader now, rather than mapping
- * the same columns twice — and the same reader names the same account, so the
- * second lands on the account the first is about to make.
+ * A reader drawn for one file reads the files waiting behind it: exports added
+ * at once all wait on the mapper before any reader exists, so once the first is
+ * mapped the rest of that layout read with it — and land on the same account.
  */
 export function readWaitingLayouts(db: Database, state: StatementBatchState): StatementBatchState {
   if (!state.files.some((file) => file.kind === 'new-layout')) return state

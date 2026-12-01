@@ -1,11 +1,7 @@
 /**
- * **Which way the page reads, for what CSS cannot mirror** (D-586).
- *
- * The layout mirrors by itself: every class is logical (`ms-`, `ps-`, `start-`,
- * `text-end`), so `<html dir="rtl">` puts the rail on the right and a pager's
- * Previous where Hebrew reads first. What does not mirror by itself is a key:
- * ← and → name sides of the keyboard, not the reading order, so a pager, a
- * board's lanes or a radio group step the way their buttons are drawn.
+ * Which way the page reads, for what CSS cannot mirror (D-586): a key. ← and →
+ * name sides of the keyboard, not the reading order, so under `dir="rtl"` a
+ * pager, a board's lanes or a radio group must step the way their buttons are drawn.
  */
 
 /** True while the page is drawn right to left. Asked at the moment, never cached. */

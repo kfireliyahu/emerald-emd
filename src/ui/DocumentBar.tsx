@@ -17,44 +17,15 @@ import { isDemo } from '@/ui/edition.ts'
 import { isMac } from '@/ui/platform.ts'
 
 /**
- * The document's state, always visible and never a modal (D-021).
+ * The document's state, always visible and never a modal (D-021). It names the
+ * operation in flight, not just that one is (D-116): opening must never say
+ * "saving…". Save is disabled while the file changed on disk — `save` refuses
+ * then — and the status says why in words, not a hover title on a disabled button.
  *
- * A dirty indicator that sits in the title bar is the difference between a
- * document-based app you can trust and one that loses your afternoon.
- *
- * **Save is disabled while the file has changed underneath us**, also D-116's
- * audit. `save` has always refused in that case — it re-checks the disk first
- * and returns — but the button stayed enabled, so clicking it did nothing and
- * said nothing. The notice above already carries the three answers; the button
- * now says why it is not one of them.
- *
- * **It says which operation is in flight, not just that one is** (D-116's
- * audit). `busy` was a boolean set by six operations and this rendered one
- * word for all of them, so opening a document announced "saving…" and so did
- * creating one — the single most alarming thing a document app can say while
- * it is not doing it.
- *
- * **Under auto-save the dot stops being a warning and becomes state** (D-155
- * rule 5): *unsaved → saving… → saved 14:32*, and the dot is hollow when there
- * is nothing outstanding. It said something was *wrong* before, which is the
- * right thing to say in a window where only the user can write the file and
- * exactly the wrong thing in one where the app does.
- *
- * **Where the app cannot write, the dot says so and still asks** (rule 6). The
- * download adapter has nowhere to write and a document that has never been
- * saved has no path yet, so both keep the `Ctrl+S` nudge. Pretending otherwise
- * would be the one lie the storage layer has never told.
- *
- * **The title bar holds no primary** (D-531): it is chrome, and a
- * screen's own primary is the one filled button in the window. Save and New
- * are secondary here. While the file has changed on disk the status says so
- * and points at the notice below it, in words rather than a hover title on a
- * disabled button that takes no focus.
- *
- * **Save stays, and goes quiet** (rule 7 keeps `Ctrl/Cmd+S`; the button is its
- * visible half). Under auto-save it is disabled almost all the time, which is
- * the honest reading: it is the way to write *now* rather than in a second, and
- * there is nothing to write the rest of the time.
+ * Under auto-save the dot is state, not a warning (D-155): *unsaved → saving… →
+ * saved 14:32*, hollow when nothing is outstanding. Where the app cannot write —
+ * the download adapter, a document never saved — it keeps the `Ctrl+S` nudge.
+ * The title bar holds no primary (D-531): Save and New are secondary here.
  */
 
 const BUSY_WORD = {
@@ -223,8 +194,8 @@ function SaveKeys() {
 }
 
 function DirtyDot({ dirty, busy }: { dirty: boolean; busy: boolean }) {
-  // Opening, saving, reloading: the one progress indicator, where the dot is
-  // (M28 U4). The word beside it says which.
+  // Opening, saving, reloading: the one progress indicator, where the dot is.
+  // The word beside it says which.
   if (busy) return <Working size={14} />
   return (
     <span

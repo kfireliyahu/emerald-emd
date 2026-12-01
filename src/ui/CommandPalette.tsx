@@ -33,29 +33,13 @@ import {
 } from '@/ui/commands.ts'
 
 /**
- * `Ctrl`/`Cmd`+`K`: everything you can do, one search box (D-130).
+ * `Ctrl`/`Cmd`+`K`: everything you can do, one search box (D-130). The list is
+ * `commands.ts`; this is the surface — type to filter, arrows to move, Enter to
+ * run, Escape to leave, and focus goes back where it came from.
  *
- * The thing that most makes this a desktop app rather than a page. A window
- * this size has more screens than a nav can hold at once — the sidebar already
- * hides a section's children until you are in it — and more *operations* than
- * it has ever shown anywhere: save is a button, a menu item and a key, and
- * categorize is a count on two screens.
- *
- * The list itself is `commands.ts`; this file is only the surface. Three rules
- * it keeps:
- *
- * - **Nothing here does work of its own.** Every row calls something that
- *   already has a button, which is the same line the File menu holds (D-128).
- * - **Unavailable is absent.** No greyed rows — a palette is a search box, and
- *   a result you cannot act on wasted the keystroke.
- * - **The keyboard is the whole point.** Type to filter, arrows to move, Enter
- *   to run, Escape to leave, and focus goes back where it came from.
- *
- * **And it finds entries** (D-475 3B): after the places and commands,
- * so *Save* is never buried, every entry that holds what was typed — the rows
- * `search_document` finds (`paletteEntries.ts`) — names first, four a format,
- * and *n more in X* opening that format's list holding the search. Choosing one
- * lands on the one entry view.
+ * After the places and commands, so *Save* is never buried, it finds entries
+ * (D-475): the rows `search_document` finds (`paletteEntries.ts`), four a
+ * format, and *n more in X* opening that format's list holding the search.
  */
 export function CommandPalette({ onImportStatement }: { onImportStatement: () => void }) {
   const t = useT()
@@ -97,7 +81,7 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
 
   const declarations = useMemo(
     () => (open && db !== undefined ? listDeclarations(db) : []),
-    // `revision` is the dependency that matters: every write bumps it.
+    // `revision`: re-read after every write.
     [open, db, revision],
   )
   const groups = useMemo(
@@ -306,15 +290,9 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
 }
 
 /**
- * **The way in that needs no knowledge** (D-458): the palette, behind a
- * button in the title bar beside Back and Forward — on every route, in the shell
- * and in a browser tab, at any width, because the arrows' corner is the one
- * place the title bar never gives up to a long document name.
- *
- * The palette exists so the screen can carry fewer controls, and a key nobody
- * told you about is not a way in. So the button's tooltip teaches the key —
- * `Commands (Ctrl+K)`, `Commands (⌘K)` on a Mac — and after that a person
- * needs the button less.
+ * The palette's button beside Back and Forward (D-458), on every route and at
+ * any width — that corner is never given up to a long document name. Its
+ * tooltip teaches the key, since a key nobody told you about is not a way in.
  */
 export function CommandPaletteButton() {
   const t = useT()

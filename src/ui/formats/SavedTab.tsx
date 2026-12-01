@@ -20,8 +20,8 @@ const QUIET =
   'inline-flex h-6 w-6 items-center justify-center text-ink-secondary hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
 
 /**
- * **A saved view is one of the format's tabs** — from M54 U2's row (One
- * level of tabs): its name in the strip, after the views every format has,
+ * **A saved view is one of the format's tabs**: its name in the strip, after
+ * the views every format has,
  * marked current while the address is the one it saved. The open one carries
  * its rename and delete where it stands, as the rail's row does — the band's
  * *Saved as …* says which it is, and this is where it is changed.

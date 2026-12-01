@@ -67,14 +67,10 @@ function filtersOn(fields: FilterFields): number {
 }
 
 /**
- * The filter bar of docs/packs/ledger/06: search in sight, and the rest behind **Filter** (D-582)
- * — account, category, the amount range and Clear, each a
- * `ChoiceField` or a field, never the platform's `<select>`. It was a row of
- * quiet controls on the grounds that a filter you have to open is one you stop
- * using; for someone who has not read a statement yet it was five controls
- * between the figures and the first row. The button says how many are on, so
- * a narrowed list is not mistaken for the whole one. The month is the header's
- * pager, as it was.
+ * The filter bar: search in sight, and account, category, the amount range and
+ * Clear behind Filter (D-582), each a `ChoiceField` or a field, never the
+ * platform's `<select>`. The button counts what is on, so a narrowed list is
+ * not mistaken for the whole; the month is the header's pager.
  */
 export function FilterBar({
   fields,
@@ -105,7 +101,7 @@ export function FilterBar({
     { value: '', label: t(cards ? 'transactions.filter.allCards' : 'transactions.filter.allAccounts') },
     ...accounts.map((account) => ({ value: account.id, label: account.name })),
   ]
-  // **Uncategorized once** (M54 U5's row): the option is the rows with no
+  // **Uncategorized once**: the option is the rows with no
   // category *and* the ones parked on the system category, so the system
   // category is not listed again beside it.
   const categoryChoices: readonly Choice[] = [

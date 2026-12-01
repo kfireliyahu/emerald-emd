@@ -31,12 +31,7 @@ type Outcome<Done> = Done | { readonly kind: 'unread'; readonly attempts: readon
 
 /**
  * One document, read — the whole of what survives leaving the screen (D-171).
- *
- * One object rather than five pieces of state because it is one fact — *this
- * document, as this app read it* — and because the store that outlives the
- * flow holds one value. The text is in it so that returning to a finished read
- * can still offer *read it with another format*, which needs the document's
- * text and would otherwise have an empty box behind it.
+ * The text is kept so a finished read can still be read with another format.
  */
 interface ReadValue<Done> {
   readonly text: string
@@ -49,19 +44,11 @@ interface ReadValue<Done> {
 type Provider = ReturnType<typeof readChosenProvider>
 
 /**
- * **Reading a document with a ladder: the one read-then-review flow** (M67 U7,
- * after D-171) that a fund report and a payslip each wrote — pick the text up,
- * run F17's ladder over it, keep the read in the store that outlives the
- * screen, and let the confirm surface name a format, type a figure over or
- * discard the reading. What differs is handed in: the ladder, the format by
- * hand, how an edited reading is restated, and the words.
- *
- * **The ladder is what this is.** A stored template that still verifies answers
- * with nothing asked of anything; a document this one has never seen goes to
- * the local model, if and only if one is switched on — which is why `ladder` is
- * handed the provider; and when neither answers, the way out is the form, typed
- * by hand. That last rung is not a failure state, it is the app being whole
- * with the feature off.
+ * The one read-then-review flow of a fund report and a payslip: run the ladder
+ * over the text, keep the read in the store that outlives the screen (D-171),
+ * and let the confirm surface name a format, type over a figure or discard. The
+ * ladder: a stored template that verifies, else the local model only if one is
+ * on (so `ladder` is handed the provider), else the form by hand — not a failure.
  */
 export function useReadFlow<Reading, Done extends Read<Reading>, Template extends { readonly id: string; readonly name: string }>({
   kind,
@@ -110,13 +97,9 @@ export function useReadFlow<Reading, Done extends Read<Reading>, Template extend
   const [text, setText] = useState(() => currentValue()?.text ?? '')
   const [name, setName] = useState(() => currentValue()?.outcome?.stored?.name ?? '')
   /**
-   * Which reading the confirm surface's fields were initialised from.
-   *
-   * Every figure there is a field holding its own text, so `2.` and `-` survive
-   * being half-typed (`ReadField.tsx`). Nothing resyncs that text from above,
-   * which is right for an edit and wrong for a *replacement* — another format,
-   * a fresh read, the next document in a batch. Bumping this remounts the
-   * surface, which is the whole of the resync.
+   * Which reading the confirm surface's fields were initialised from. Its fields
+   * keep their own text (`ReadField.tsx`), so a replacement — another format, a
+   * fresh read, the next in a batch — bumps this to remount them.
    */
   const [generation, setGeneration] = useState(0)
   const restart = (): void => setGeneration((count) => count + 1)
@@ -196,15 +179,9 @@ export function useReadFlow<Reading, Done extends Read<Reading>, Template extend
   }
 
   /**
-   * A figure typed over on the confirm surface.
-   *
-   * **The edit goes into the reading, not beside it** (D-205): an overlay would
-   * mean two versions of every figure with one of them reaching the accept,
-   * which is the shape D-138's law says goes wrong. Because the reading is what
-   * the read entry already holds, an edit survives leaving the flow mid-read
-   * exactly as the reading does (D-171), and the accept passes `outcome`
-   * through untouched. `restate` re-runs the document's own equations over the
-   * edited figures rather than leaving them as the template's claim.
+   * A figure typed over goes into the reading, not an overlay beside it (D-205,
+   * D-138), so it survives leaving mid-read (D-171). `restate` re-runs the
+   * document's own equations over the edited figures.
    */
   const editReading = (next: Reading): void => {
     const held = currentValue()

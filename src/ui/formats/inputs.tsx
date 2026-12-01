@@ -1,7 +1,5 @@
 /**
  * The plain inputs the controls are made of: a time, a figure, a slider, growing text and Markdown.
- *
- * Split from EntryView.tsx (DUP-28).
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'

@@ -1,4 +1,4 @@
-/** An entry's measures beside the sheet: its name, its verdicts folded, its linked rows, and where a problem is said. Moved out of screens/FormatRows.tsx (DUP-29). */
+/** An entry's measures beside the sheet: its name, its verdicts folded, its linked rows, and where a problem is said. */
 
 import { inputsWithAggregates } from '@/data/repositories/formatJoinRepository.ts'
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'

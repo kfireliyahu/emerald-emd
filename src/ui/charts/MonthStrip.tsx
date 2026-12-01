@@ -18,15 +18,11 @@ export interface StripMonth {
 }
 
 /**
- * **The month strip** (D-615, from D-614's B): fourteen months as
- * columns, and the way to page them. Each column is at most 24px, its data
- * end rounded and its baseline square; a negative month hangs below the
- * baseline. The open month is ink and the rest `bar-quiet`, which holds 3:1
- * on both planes (D-614); the running month is drawn hollow. The open month's
- * value is printed above it, every month's is in its tooltip, and each column
- * is a button named by its month and value. The strip is one stop for the
- * keyboard (a roving tab stop): ← → move along the reading order, Home and End
- * jump, Enter or Space opens.
+ * The month strip (D-615): fourteen months as columns, and the way to page
+ * them. The open month is ink, the rest `bar-quiet` (3:1 on both planes), the
+ * running month hollow; a negative month hangs below the baseline. One stop
+ * for the keyboard (a roving tab stop): ← → move along the reading order, Home
+ * and End jump, Enter or Space opens.
  */
 export function MonthStrip({
   months,
@@ -111,7 +107,7 @@ export function MonthStrip({
           >
             {on && value !== undefined && (
               // Held inside the strip: at either end it is anchored to that end,
-              // or the last month's value runs past the screen (M64 U5's tour).
+              // or the last month's value runs past the screen.
               <span className={`absolute top-0 flex gap-1.5 text-caption whitespace-nowrap ${index < 2 ? 'start-0' : index >= months.length - 2 ? 'end-0' : ''}`}>
                 <span className="font-semibold tabular-nums" dir="ltr">
                   {format(value)}

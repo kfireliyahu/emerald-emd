@@ -25,23 +25,18 @@ import { chatUpTo, readingTime, sceneAt, scenesOf, type Scene, type TourStep } f
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * **The tour, played**: Watch, Try it, Reset, a dot, and the loop —
- * the frame's whole behaviour, kept out of React so the view is only a view
- * and U3's check can drive the same thing.
+ * **The tour, played** — Watch, Try it, Reset, a dot, and the loop — kept out
+ * of React so the view is only a view and the check drives the same thing.
  *
- * Every way of starting over goes through `replay`: **reopen the document's
- * bytes, fast-forward to a row with no travel, no typing and no pause, then
- * play on**. So going back to Watch after Try it never plays over what a
- * visitor did (2026-10-07): it is thrown away, and the tour comes
- * back to the scene it had reached.
+ * Every way of starting over goes through `replay`: reopen the document's
+ * bytes, fast-forward to a row with no travel, typing or pause, then play on.
+ * So Watch after Try it never plays over what a visitor did.
  */
 
 /**
- * `ready` is a frame asked for without `autoplay`: the first caption
- * up, the app opening behind it, and nothing moving until the visitor asks.
- * `opening` is the first load: the first caption is up while the app page is
- * still opening its document, so the wait is reading time.
- * `catching-up` is a replay's fast-forward: the strip says so and the shield stays.
+ * `ready`: asked for without `autoplay` — the first caption up, nothing moving
+ * until the visitor asks. `opening`: the first load, its caption read while the
+ * app opens its document. `catching-up`: a replay's fast-forward, shield kept.
  */
 type TourMode = 'ready' | 'opening' | 'watch' | 'try' | 'catching-up'
 
@@ -62,11 +57,7 @@ export interface TourSnapshot {
   readonly highlight: HTMLElement | undefined
   /** The visitor's speed: every hold is divided by it, reading and actions alike. */
   readonly speed: number
-  /**
-   * **Paused** (D-532): the visitor pressed Pause. The scene holds
-   * where it is — before a row's next motion, or mid-hold with what is left of
-   * the hold kept — until they press it again. Try it lets go of it.
-   */
+  /** Pause (D-532): held before a row's next motion, or mid-hold with the rest kept. Try it lets go of it. */
   readonly paused: boolean
   /** The ring's anchor is a box a `say` row names, not one it acts on: the ring rests beside its label. */
   readonly names: boolean
@@ -75,30 +66,17 @@ export interface TourSnapshot {
 }
 
 /**
- * The clock for the eye, in ms (2026-10-07). **A caption moves at
- * once and is read while it does**: the ring sets off for its first
- * anchor `lead` after the caption comes up, and the caption's reading time —
- * capped at `read` — is held before the first click or keystroke, not before
- * any motion. Then every action runs at one tempo: the ring's travel, a beat after each
- * action, and the typing speed are constants, whatever the scene. Fast-forward
- * and a reduced-motion visitor skip the travel and the typing. **The visitor's
- * speed scales all of it** (2026-10-07): every hold is divided by
- * it, so at 2x a caption is held half as long and the ring travels twice as
- * fast, and the frame's CSS travel follows (`travelAt`).
- */
-/*
- * 1x was reset on 2026-10-07: what was 0.75x became 1x — travel 700,
- * key 65, beat 250 and the last hold 6000 over 0.75 — and the slider's range
- * moved with it, so it runs from half to twice this.
+ * The clock for the eye, in ms at 1x. A caption is read while the ring moves:
+ * the ring sets off `lead` after the caption comes up, and the caption's
+ * reading time (capped at `read`) is held before the first click or keystroke,
+ * not before any motion. Fast-forward and reduced motion skip the travel and
+ * the typing. Every hold is divided by the visitor's speed, and the frame's CSS
+ * travel follows (`travelAt`).
  */
 export const PACE = {
   /** The ring's travel to an anchor (Frame.tsx), and a crop's pan with it (the frame's CSS). */
   travel: 933,
-  /**
-   * A new caption to the ring setting off: long enough for the line
-   * to have faded in, so the eye goes to it first. U3 held the whole reading
-   * here, and the frame sat still for 5.4 to 5.8 s under every caption.
-   */
+  /** A new caption to the ring setting off: long enough for the line to fade in, so the eye goes to it first. */
   lead: 400,
   /**
    * The most a caption is read before its scene's first click or keystroke,
@@ -110,12 +88,9 @@ export const PACE = {
   key: 87,
   /** After every action, before the next travel. */
   beat: 333,
-  /** The last caption, at least, before the loop starts over (P5). */
+  /** The last caption, at least, before the loop starts over. */
   last: 8000,
-  /**
-   * After a row that outlines, at least: the outline drawing itself (1.4
-   * travels, the frame's CSS) and a beat to see it whole.
-   */
+  /** After a row that outlines, at least: the outline drawing itself (1.4 travels, the frame's CSS) and a beat. */
   outlined: Math.round(933 * 1.4) + 333,
 } as const
 
@@ -129,10 +104,8 @@ export function speedOf(value: unknown): number {
 }
 
 /**
- * **A crop starts at 0.75x** (2026-10-07): on a phone the
- * window pans as well as the ring travelling, and at 1x the eye has two things
- * to follow at once. Only a default — a speed the visitor picked on the slider
- * wins, here and on every later visit.
+ * A crop starts at 0.75x: on a phone the window pans as the ring travels, two
+ * things for the eye at once. Only a default — a speed the visitor picked wins.
  */
 export const MOVIE_SPEED = 0.75
 
@@ -147,10 +120,9 @@ export function travelAt(speed: number): number {
 }
 
 /**
- * **The rows the held first frame plays**: from the first, while each
- * is a click on a place in the rail (`nav-…`) inside the first scene — going
- * somewhere, changing nothing. A tour that opens on doing something holds on
- * the screen it opens on.
+ * The rows the held first frame plays: from the first, while each is a click
+ * on a place in the rail (`nav-…`) inside the first scene — going somewhere,
+ * changing nothing.
  */
 export function leadingRows(steps: readonly TourStep[]): number {
   let rows = 0
@@ -162,7 +134,6 @@ export function leadingRows(steps: readonly TourStep[]): number {
   return rows
 }
 
-/** The first row of a scene that outlines, or `undefined`. */
 export function firstOutline(steps: readonly TourStep[], scene: Scene | undefined): number | undefined {
   if (scene === undefined) return undefined
   for (let index = scene.first; index <= scene.last; index += 1) if (steps[index]?.highlight !== undefined) return index
@@ -170,9 +141,8 @@ export function firstOutline(steps: readonly TourStep[], scene: Scene | undefine
 }
 
 /**
- * **A scene read at its outline**: its caption's row outlines
- * nothing and a later row of it does — the caption is about what that row
- * brings on, so it is read there rather than over the screen before it.
+ * A scene read at its outline: its caption's row outlines nothing and a later
+ * row does — the caption is about what that row brings on, so it is read there.
  */
 export function readsAtOutline(steps: readonly TourStep[], scene: Scene | undefined): boolean {
   if (scene === undefined || steps[scene.first]?.highlight !== undefined) return false
@@ -193,11 +163,7 @@ export type TourCheck =
   | { readonly ok: true; readonly steps: number; readonly ms: number }
   | { readonly ok: false; readonly step: number | undefined; readonly said: string; readonly ms: number }
 
-/**
- * The check's question at every anchor, asked of the frame: with the
- * ring on `target` and `highlight` outlined, is the ring off what a visitor
- * sees? What is wrong, or `undefined`.
- */
+/** The check's question of the frame at every anchor: is the ring off what a visitor sees? What is wrong, or `undefined`. */
 type RingCheck = (target: HTMLElement, highlight: HTMLElement | undefined, names: boolean) => string | undefined
 
 /** The ring's point outside what the frame shows, found by the check. */
@@ -230,11 +196,7 @@ export class TourPlayer {
   /** Every replay takes a new generation; an older one's next await throws. */
   private generation = 0
   private unsubscribe: (() => void) | undefined
-  /**
-   * The app page has just opened the document and nobody has touched it: the
-   * first play needs no second open (that open was most of the first
-   * second, under a caption saying the document was being put back).
-   */
+  /** The app page has just opened the document and nobody has touched it: the first play needs no second open. */
   private fresh = true
   /** The check's run: every field is typed a key at a time, and a keystroke that moves anything fails it. */
   private checking = false
@@ -242,11 +204,7 @@ export class TourPlayer {
   private ringCheck: RingCheck | undefined
   /** Which caption is on screen, and since when: its reading counts from there. */
   private shown: { key: string; at: number } = { key: 'scene 0', at: performance.now() }
-  /**
-   * **Seen**: the frame is where a visitor can see it. Until the frame
-   * says otherwise it is, so a player nobody watches over — the check, a test —
-   * plays as it always did.
-   */
+  /** The frame is where a visitor can see it; true until the frame says otherwise, so the check and tests play. */
   private seen = true
   /** When it was last held — unseen or paused — while it is: the caption's reading starts again from there. */
   private heldAt = 0
@@ -263,10 +221,9 @@ export class TourPlayer {
   }
 
   /**
-   * **A tour plays only while it is seen** (D-496): unseen, it stops
-   * where it is — before a row's first motion, or mid-hold with what is left
-   * of the hold kept — and goes on from there when it is seen again. It never
-   * starts anything: a frame waiting for Watch, or taken over, stays as it is.
+   * A tour plays only while it is seen (D-496): unseen, it stops before a
+   * row's next motion, or mid-hold with the rest kept, and goes on when seen.
+   * It never starts anything: a frame waiting for Watch, or taken over, stays.
    */
   setSeen(seen: boolean): void {
     if (seen === this.seen) return
@@ -275,11 +232,7 @@ export class TourPlayer {
     this.heldChanged(was)
   }
 
-  /**
-   * **Pause, and Play again** (D-532): the same stop as an unseen
-   * frame's — nothing of the row moves, and a hold keeps what is left of it.
-   * A dot or Reset while paused goes there and holds at the scene's start.
-   */
+  /** Pause (D-532): the unseen frame's stop. A dot or Reset while paused goes there and holds at the scene's start. */
   pause(paused: boolean): void {
     if (paused === this.state.paused) return
     const was = this.held()
@@ -287,7 +240,6 @@ export class TourPlayer {
     this.heldChanged(was)
   }
 
-  /** Unseen, or paused: the tour stands still. */
   private held(): boolean {
     return !this.seen || this.state.paused
   }
@@ -313,10 +265,7 @@ export class TourPlayer {
     return () => this.listeners.delete(listener)
   }
 
-  /**
-   * Without `autoplay`: the tour's first frame, held. Watch, a click
-   * on the app, Reset or a dot starts it from here.
-   */
+  /** Without `autoplay`: the first frame, held until Watch, a click on the app, Reset or a dot. */
   wait(): void {
     const generation = this.next()
     this.set({ mode: 'ready', step: 0, scene: 0, target: undefined, highlight: undefined, lost: undefined, paused: false })
@@ -324,12 +273,10 @@ export class TourPlayer {
   }
 
   /**
-   * **The held first frame shows what its caption is about**: the
-   * rows the tour opens with that only go somewhere in the rail (`leadingRows`)
-   * are played at fast-forward under it, with the outline of the last, so a
-   * visitor reads the first caption over its screen — the card statement, the
-   * roadmap, the paycheck — rather than over an empty dashboard. Watch plays
-   * them again from the first, at the tour's pace.
+   * The held first frame shows what its caption is about: the rail-only rows
+   * the tour opens with (`leadingRows`) play at fast-forward under it, with the
+   * last one's outline, so the caption is not read over an empty dashboard.
+   * Watch plays them again at the tour's pace.
    */
   private async setTheScene(generation: number): Promise<void> {
     const rows = leadingRows(this.steps)
@@ -358,7 +305,7 @@ export class TourPlayer {
     if (target !== undefined) void this.replay(target.first, scene)
   }
 
-  /** Try it, or a click in the app while it plays (P4). */
+  /** Try it, or a click in the app while it plays. */
   takeOver(): void {
     if (this.state.mode === 'try') return
     this.next()
@@ -435,13 +382,10 @@ export class TourPlayer {
   }
 
   /**
-   * **The check** (`scripts/check-tours.mjs`): every row at
-   * fast-forward over the document as the app page opened it, once, with no
-   * loop — the first anchor or outline that never comes is the answer. It
-   * plays inside the frame itself, so the app is laid out as a visitor's is,
-   * the paper beside it included. At every anchor it asks the frame whether
-   * the ring is in view (`ringCheck`), so the ring and the outline
-   * are set as they are when the tour plays.
+   * The check (`scripts/check-tours.mjs`): every row once at fast-forward, no
+   * loop; the first anchor or outline that never comes is the answer. It plays
+   * inside the frame, so the app is laid out as a visitor's is, and at every
+   * anchor asks the frame whether the ring is in view (`ringCheck`).
    */
   async check(ringCheck?: RingCheck): Promise<TourCheck> {
     const generation = this.next()
@@ -528,9 +472,8 @@ export class TourPlayer {
     const reading = fresh === '' ? 0 : readingTime(fresh)
     const saying = step.action === 'say' || step.action === 'wait'
     const outlines = step.highlight !== undefined
-    // A scene whose caption is about a box a later row of it outlines is read
-    // at that outline, not before its first action: the card
-    // statement's grocery row, the claim's verdict.
+    // A scene whose caption is about a box a later row outlines is read at
+    // that outline, not before its first action.
     const atOutline = !fast && readsAtOutline(this.steps, this.scenes[scene])
     const opensScene = this.scenes[scene]?.first === index
 
@@ -546,8 +489,8 @@ export class TourPlayer {
     // Nothing of the row moves while the frame is unseen.
     if (!fast) await this.untilShown(generation)
     // A row that starts a scene and acts: the ring sets off under the caption
-    // at once, and the caption is read before the first click or keystroke (M33
-    // F1). A row that outlines what its caption is about acts first: the action
+    // at once, and the caption is read before the first click or keystroke.
+    // A row that outlines what its caption is about acts first: the action
     // brings the box on, the outline draws, and the caption is read with it in
     // view. A `say` is read after the ring is on its anchor.
     const reads = !fast && !saying && reading > 0 && !outlines && !(atOutline && opensScene)
@@ -634,8 +577,8 @@ export class TourPlayer {
       live()
       const highlight = await waitForAnchor(doc, step.highlight, index, cancelled, 'highlight')
       live()
-      // A box no action brought on — rows a `write` added at a list's foot
-      // (M33 F5) — is scrolled into view as an anchor is.
+      // A box no action brought on — rows a `write` added at a list's foot —
+      // is scrolled into view as an anchor is.
       if (bringIntoView(highlight)) {
         await painted(doc)
         live()

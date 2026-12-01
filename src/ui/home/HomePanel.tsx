@@ -268,7 +268,7 @@ function Taxes({ tax, period }: { readonly tax: Money | undefined; readonly peri
     <>
       <HeadlineFigure label={t('home.flows.taxes')} value={tax} change={t('home.month.taxesWhat')} empty={t('home.month.noPaycheck')} />
       <p className="m-0">
-        {/* Onto the same month's paycheck with its taxes open beside it (U8 built the landing). */}
+        {/* Onto the same month's paycheck with its taxes open beside it. */}
         <button
           type="button"
           className="fc-text-action"

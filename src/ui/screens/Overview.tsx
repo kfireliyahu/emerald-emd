@@ -36,19 +36,10 @@ import { Centered } from '@/ui/components/Centered.tsx'
 import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
- * **Net worth, answered first** (D-622; M36 U08 made it one table).
- *
- * The screen asks *what do I own, all together?* and says so in a sentence:
- * everything owned, less what is owed, is the one display figure, and what it
- * is made of — the bank, the accounts with holdings, what is locked — is one
- * thin bar under it. Then the table: one row per account or place, then the
- * funds and the debts, adding up to `netWorth` (D-383), the figure Home and the
- * savings tool read.
- *
- * **A row opens beside the page** (D-617): an account's statement, its opening
- * balance, its goals' parts and its holdings in the side panel, the table
- * staying where it was; a fund or a debt opens its own detail beside its list.
- * Adding an account or a place is a form in the same panel.
+ * Net worth (D-622): what do I own, all together? Everything owned less what is
+ * owed is the one display figure; the table — one row per account or place, then
+ * the funds and the debts — adds up to `netWorth` (D-383), the figure Home and
+ * the savings tool read. A row opens beside the page (D-617).
  */
 export function Overview() {
   const db = useDocumentStore((state) => state.db)

@@ -28,27 +28,16 @@ const MAX_BAR = 24
 const NAME_GAP = 13
 
 /**
- * **The general chart** (D-516): labels along the bottom, one or more
- * series of figures, bars or a line — hand-rolled SVG in the theme's tokens,
- * so it is right in the light and the dark alike.
+ * The general chart (D-516): labels along the bottom, one or more series as
+ * bars or a line, hand-rolled SVG in the theme's tokens. It takes plain series
+ * (`chart.ts`) and knows no ledger, rollup or format.
  *
- * What it keeps of the `scope: ui` rule rows: ink on nothing — no axis lines
- * and no gridlines; a line 1.5pt with no fill and no marker but the column
- * under the pointer; drawn once on first appearance and never again.
- *
- * **Every bar carries its figure** (*Charts are ink, labelled
- * directly*): across its top when it fits, stood on its end when the bar is
- * too narrow for that, and where not even that fits the figures are said in
- * text beneath. **Several series are named where they are drawn** — a line's
- * name at its end, a bar's in the figures beneath, beside the dot it is drawn
- * in — and wear category colours (D-531). **Every chart has its numbers**:
- * whenever the picture alone does not say every figure — a line, several
- * series, a bar or a month left unlabelled — they are a table under it,
- * visible, never a hover's alone; where the caller already shows them
- * (`figures: 'elsewhere'`, the rollup's own tab) the table is a screen
- * reader's only. The picture is hidden from a screen reader either way.
- *
- * It takes plain series (`chart.ts`) and knows no ledger, rollup or format.
+ * Every bar carries its figure — across its top, stood on end when the bar is
+ * too narrow, else in text beneath — and several series are named where they
+ * are drawn. Whenever the picture does not say every figure, the figures are a
+ * visible table under it, never a hover's alone; with `figures: 'elsewhere'`
+ * the table is a screen reader's only. The picture is hidden from a screen
+ * reader either way.
  */
 export function Chart({
   labels,

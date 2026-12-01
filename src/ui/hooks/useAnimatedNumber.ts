@@ -2,25 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { money, type Money } from '@/core/money.ts'
 
 /**
- * A figure counting to its new value — docs/11's "numbers animate when they
- * change", which that note has called *the app's signature interaction* since
- * M1 and which nothing had ever built.
+ * A figure counting to its new value (docs/11). Only a figure that changes in
+ * front of you animates, never one that merely appears, so the first value is
+ * not animated — that rule is what keeps it off every route change.
  *
- * **The boundary is the whole of the feature, and it is not "money animates".**
- * Animate a figure that **changes in front of you** — the splitter's amounts as
- * a slider moves, the fee-impact columns as a rate is typed, the ledger's total
- * as a filter narrows — and never one that merely *appears*. A hero number
- * counting up on every route change is the excess docs/11 warns about, so this
- * hook **does not animate its first value**: it mounts showing the truth, and
- * only a subsequent change is worth watching. That single rule is what keeps it
- * from spreading to every screen.
- *
- * **The money path is untouched.** The interpolation is float — it is a
- * position along 200ms, not an amount — and what comes out is a rounded integer
- * of minor units. `useAnimatedMoney` is the wrapper that keeps the currency
- * attached, and the last frame is the target itself rather than a rounded
- * approach to it, so a count-up can never leave a figure an agora short of what
- * the domain computed.
+ * The interpolation is float, a position along 200ms; what comes out is a
+ * rounded integer of minor units, and the last frame is the target itself, so
+ * a count never leaves a figure an agora short. `useAnimatedMoney` keeps the
+ * currency attached.
  */
 
 /** docs/11's "standard duration". A count that outlasts the gesture is a wait. */
@@ -40,13 +29,9 @@ export function easeOut(progress: number): number {
 }
 
 /**
- * Where a count is at, as a pure function of elapsed time — the whole of the
- * arithmetic, extracted so it is testable in Node with no DOM (the suite has no
- * jsdom, deliberately).
- *
- * Rounds to an integer, because every figure this drives is minor units. Past
- * the duration it returns `to` exactly: the final frame must be the value, not
- * a value near it.
+ * Where a count is at, as a pure function of elapsed time, so it tests in Node
+ * (the suite has no jsdom). Rounds to an integer of minor units; past the
+ * duration it returns `to` exactly.
  */
 export function countAt(
   from: number,
@@ -60,13 +45,9 @@ export function countAt(
 }
 
 /**
- * True when the machine has asked for less motion. Read per animation rather
- * than subscribed to: the answer only matters at the moment one would start,
- * and a count that is already running is 200ms from being over anyway.
- *
- * `tokens.css` collapses every CSS transition under the same query; this is the
- * JS half of the same promise, and it makes the figure **snap** — which is what
- * docs/11 asks for by name.
+ * True when the machine has asked for less motion — read per animation, since
+ * a running count is 200ms from over. The JS half of `tokens.css`'s rule: the
+ * figure snaps.
  */
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false

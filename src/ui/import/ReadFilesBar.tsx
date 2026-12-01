@@ -13,14 +13,9 @@ const READ_FILES = '/read'
 
 /**
  * The statements on Read files, at the foot of the window, while you are
- * somewhere else — `SlipBatchBar`'s bargain (D-311) for this batch.
- *
- * 2026-10-04: files were read, more were added, Esc put the guide away,
- * and Read files closed — *"it should be in the bottom bar if its closed,
- * like reading the payslips."* The batch was never thrown away (the store has
- * kept it since M28 U5); it was only invisible. This bar names it and goes back
- * to it. It offers no Discard, as the payslip bar does not: a file comes out of
- * the batch on Read files, row by row, where you can see what you are dropping.
+ * somewhere else — `SlipBatchBar`'s bargain (D-311) for this batch. It offers
+ * no Discard, as the payslip bar does not: a file comes out of the batch on Read
+ * files, row by row, where you can see what you are dropping.
  */
 export function ReadFilesBar() {
   const db = useDocumentStore((state) => state.db)

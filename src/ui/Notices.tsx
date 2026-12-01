@@ -23,45 +23,22 @@ import { answer, useUpdateState } from '@/ui/hooks/useUpdates.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**
- * Everything the app has to say, in one place and in one order (D-130).
+ * Everything the app has to say, in one region ranked by consequence (D-130,
+ * D-108), since several can be true at once (D-127):
  *
- * There used to be four independent bars — the disk conflict, the pending open,
- * the error strip and the resume banner — each added where it was needed, each
- * rendering its own bordered row, and each pushing the content down by another
- * 40px. Nothing had ever decided what happens when three of them are true at
- * once, and after D-127 they can be: a watcher can fire while a document is
- * waiting to open and an import is half-reviewed.
+ * 1. The disk conflict — `save` refuses while it stands.
+ * 2. A document waiting to open, or a New/Open held over unsaved work —
+ *    something outside the app is blocked on it. Unsaved work found at launch
+ *    leads this rank (D-532).
+ * 3. The error — the past, said as an alert.
+ * 3½. The copy kept before a large read (D-399): in a browser it is gone with
+ *    the page unless downloaded.
+ * 4. What waits for an answer (D-367) — about what is in the document, so
+ *    below the notices about the document as a file.
+ * 5. A newer Emerald (D-502), last and quiet: about the app, not the document.
  *
- * So they are one region, and the order is **consequence**, which is the shape
- * the home dashboard already ranks things in (D-108):
- *
- * 1. **The disk conflict**, because `save` *refuses* while it is true. Nothing
- *    else on this list can be finished until it is answered.
- * 2. **The document waiting to open**, because something outside the app is
- *    blocked on the answer — a double-click that appears to have done nothing.
- *    A new document asked for over unsaved work waits in the same rank and
- *    asks the same three things. **Unsaved work found at launch**
- *    leads this rank (D-532): Restore, Discard, or Not now, which keeps
- *    it to ask again next time — never a Cancel that throws it away.
- * 3. **The error**, because it reports something that already failed. It is
- *    the past; the two above are the present. It is said as an alert.
- * 3½. **The copy kept before a large read** (D-399), because where it
- *    is has to be said once, and in a browser it is gone with the page unless
- *    it is downloaded — a present-tense question, but about a file rather than
- *    about what is in the document.
- * 4. **What waits for an answer** (D-367): the card settlements that
- *    count the month twice (D-160), the transfers, and everything else Home's
- *    list holds, as one count. Below the three above because they are about the
- *    document as a file and this is about what is in it.
- * 5. **A newer Emerald** (D-502), last, because it is about the app
- *    and not about anything open in it — and quiet: no dialog, nothing that
- *    takes focus, gone on Later until the next start or the next day's check.
- *
- * **One primary action across the region, and it belongs to the notice at the
- * top** — docs/11's rule about a screen's single primary action, applied to a
- * stack that can hold four of them. A lower notice keeps its leading verb and
- * loses the fill, so the eye is told where to start rather than offered four
- * equally loud answers.
+ * One primary action across the region, on the top notice: a lower one keeps
+ * its leading verb and loses the fill, so the eye is told where to start.
  */
 
 interface NoticeAction {
@@ -78,9 +55,8 @@ interface Notice {
   readonly id: string
   readonly body: ReactNode
   readonly actions: readonly NoticeAction[]
-  /** Work still running: the one progress indicator where the dot is. */
+  /** Work still running: a spinner where the dot is. */
   readonly working?: boolean
-  /** Something failed: said as an alert, not politely. */
   readonly alert?: boolean
 }
 
@@ -88,10 +64,8 @@ export function Notices({
   offerResume,
 }: {
   /**
-   * False during onboarding and while the mapper has the window: onboarding is
-   * a flow with its own way out (docs/packs/ledger/06). The name is older than the notice it
-   * gated — an import walked away from mid-review — which went with the review
-   * screen in M28 U5 (D-313): nothing is staged before Write any more.
+   * False during onboarding and while the mapper has the window, flows with
+   * their own way out. Gates only the waiting notice, whatever the name says.
    */
   offerResume: boolean
 }) {
@@ -101,14 +75,12 @@ export function Notices({
   const replacing = usePendingReplaceNotice()
   const failure = useErrorNotice()
   const kept = useKeptCopyNotice()
-  // It reads the ledger's tables, which a document that keeps none has not
-  // got.
+  // It reads the ledger's tables, which a document that keeps none has not got.
   const keepsLedger = useKeepsLedger()
   const waiting = useWaitingNotice(offerResume && keepsLedger)
   const update = useUpdateNotice()
 
-  // The array order *is* the ranking. Written out rather than sorted by a
-  // number, because four fixed things in a fixed order is what this is.
+  // The array order is the ranking.
   const notices = [conflict, restore, pending, replacing, failure, kept, waiting, update].filter(
     (notice): notice is Notice => notice !== undefined,
   )
@@ -131,8 +103,7 @@ export function Notices({
 function Row({ notice, leading }: { notice: Notice; leading: boolean }) {
   return (
     <div className="fc-pop-enter flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-2 text-ink-secondary">
-      {/* The same marker the dashboard's ranked list uses, so a stack of two
-          reads as one list rather than as two unrelated bars. */}
+      {/* The dashboard's ranked-list marker, so a stack reads as one list. */}
       {notice.working === true ? (
         <Working size={14} />
       ) : (
@@ -170,21 +141,10 @@ function Row({ notice, leading }: { notice: Notice; leading: boolean }) {
 }
 
 /**
- * "This file changed on disk." The visible half of D-092.
- *
- * The app holds the document in memory and writes it back whole, so anything
- * else that touched the file — a second window, a sync client, the Claude
- * plugin — is undone by the next Save unless the user is told. Save refuses
- * while this is true, which is why it leads the region.
- *
- * Two situations, and only one of them has a safe answer:
- *
- * - **Nothing unsaved here.** Reloading loses nothing, so it leads.
- * - **Unsaved work here too.** Neither reloading nor overwriting is lossless,
- *   so neither is offered as *the* answer: saving a copy leads, because it is
- *   the only choice that keeps both versions, and the other two say plainly
- *   what they discard. Doing the arithmetic for the user here would mean
- *   picking whose work to throw away.
+ * "This file changed on disk" (D-092): the document is written back whole, so
+ * the next Save would undo whatever else touched the file. With nothing unsaved
+ * here, Reload leads; with unsaved work too, neither side is lossless, so
+ * saving a copy — the one choice that keeps both — leads.
  */
 function useDiskConflictNotice(): Notice | undefined {
   const t = useT()
@@ -257,10 +217,8 @@ function useDiskConflictNotice(): Notice | undefined {
 }
 
 /**
- * **Where the copy from before is** (D-399). In the shell it is a file
- * among the document's earlier copies already (D-470), so the notice says its
- * name and opens the list; in a browser it is held in this page, and
- * downloading it is the one way it is kept.
+ * Where the copy from before is (D-399): in the shell, a file among the earlier
+ * copies (D-470); in a browser, held in this page until downloaded.
  */
 function useKeptCopyNotice(): Notice | undefined {
   const t = useT()
@@ -316,12 +274,8 @@ function useKeptCopyNotice(): Notice | undefined {
 }
 
 /**
- * "Another document is waiting to open, and this one has unsaved work."
- *
- * The shell can hand the app a document at any moment — a double-click while
- * the app is already running, the File menu's Open recent, a second launch
- * (D-128). Opening replaces everything in the window, so when there is unsaved
- * work the arrival becomes a question instead of an event.
+ * A document the shell handed over while this one has unsaved work (D-128):
+ * opening replaces the window, so the arrival becomes a question.
  */
 function usePendingOpenNotice(): Notice | undefined {
   const t = useT()
@@ -336,8 +290,7 @@ function usePendingOpenNotice(): Notice | undefined {
 
   const saveThenOpen = async (): Promise<void> => {
     await save()
-    // A save that refused — because the file changed underneath us — leaves the
-    // conflict above this one, which is the notice to answer first.
+    // A refused save leaves the disk conflict above, to be answered first.
     if (useDocumentStore.getState().isDirty) return
     await openDocumentAt(pendingOpen)
   }
@@ -365,11 +318,7 @@ function usePendingOpenNotice(): Notice | undefined {
   }
 }
 
-/**
- * "untitled-2026-10.emd has unsaved changes." — New or Open…
- * asked for over unsaved work, held rather than obeyed, and answered like a
- * document waiting to open: save first, discard, or stay.
- */
+/** New or Open… asked for over unsaved work: held, and answered like a document waiting to open. */
 function usePendingReplaceNotice(): Notice | undefined {
   const t = useT()
   const pending = useDocumentStore((state) => state.pendingReplace)
@@ -417,13 +366,10 @@ function usePendingReplaceNotice(): Notice | undefined {
 }
 
 /**
- * **A newer Emerald, or the answer to Check for updates now** (D-502). The shell asks and
- * decides; this only says it. Download opens the release page in the browser, and Later hides it
- * until the next start or the next day's check. A scheduled check that finds nothing says nothing.
- *
- * **On Windows with the setting on** (D-503) the shell downloads it first, and this says
- * `<version> is ready` with **Install and restart**, which closes the window the ordinary way —
- * the unsaved-work question included — and opens Emerald again on the document open now.
+ * A newer Emerald, or the answer to Check for updates now (D-502): the shell
+ * decides, this only says it. Later hides it until the next start or day's check.
+ * On Windows with the setting on (D-503), Install and restart closes the window
+ * the ordinary way — the unsaved-work question included — and reopens this document.
  */
 function useUpdateNotice(): Notice | undefined {
   const t = useT()
@@ -529,9 +475,8 @@ function useUpdateNotice(): Notice | undefined {
 }
 
 /**
- * **A cause a person can act on, never the raw one**: Chromium's
- * `net::ERR_…` and electron-updater's `HttpError` say where it broke for a
- * developer. Offline is the one a person can fix; the rest is GitHub's.
+ * A cause a person can act on, never Chromium's `net::ERR_…` or the updater's
+ * `HttpError`: offline is the one they can fix; the rest is GitHub's.
  */
 export function plainCheckFailure(reason: string): string {
   if (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED|ERR_CONNECTION|ERR_TIMED_OUT|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT/i.test(reason)) {
@@ -563,25 +508,12 @@ function useErrorNotice(): Notice | undefined {
 }
 
 /**
- * "17 answers wait on Home, and 5 of them change this month's totals." (D-367)
+ * The answers that make the month's totals wrong until given (D-367, D-624),
+ * counted by the same call as Home's list so the two cannot disagree; not shown
+ * on Home, whose list says it.
  *
- * Two notices once — the card settlements (D-160) and the transfers (D-356) —
- * each a count pointing at the queue on the accounts screen, and nothing about
- * the other eight questions an import leaves. Now one, over everything Home's
- * *Waiting for an answer* lists, from the same call, so the bar and the list
- * cannot disagree. It points at the list and is not shown on Home, where the
- * list says the same a few lines lower.
- *
- * **"Not now" is a session, not a decision.** Nothing is written; it comes back
- * next time the document is opened — a permanently dismissible prompt for the
- * thing that doubles the month is how it got missed in the first place.
- *
- * **Only for what changes the month's totals** (D-624). It was every
- * answer Home waits on, on every screen but Home — thirteen on the synthetic
- * year, a bar over Settings saying a shop had no category. Home's own list
- * (D-616) says those a strip below its answer; this bar stays for the answers
- * that make the month's figures wrong until they are given, the thing it was
- * for (D-367), and names that, never only a count.
+ * "Not now" lasts the session and writes nothing: a permanently dismissible
+ * prompt for what doubles the month is how it got missed.
  */
 function useWaitingNotice(offer: boolean): Notice | undefined {
   const t = useT()
@@ -610,9 +542,8 @@ function useWaitingNotice(offer: boolean): Notice | undefined {
       />
     ),
     actions: [
-      // It goes to the list, where each is answered: the button says so.
-      // **Never filled** (D-630): it points away from the screen under
-      // it, which keeps its own one primary (*One primary action per screen*).
+      // Never filled (D-630): it points away from the screen under it, which
+      // keeps its own one primary.
       { label: t('chrome.notices.actions.openHome'), onClick: () => navigate('/') },
       { label: t('chrome.notices.actions.notNow'), onClick: () => setDismissed(true), quiet: true },
     ],
@@ -620,11 +551,8 @@ function useWaitingNotice(offer: boolean): Notice | undefined {
 }
 
 /**
- * **Unsaved work found at launch** (D-532), offered once the window is
- * up. It was `window.confirm`, whose Cancel cleared the snapshot, so the exit
- * that looks safe threw the work away. Now a notice naming the document:
- * **Restore** opens it; **Discard** clears it; **Not now** hides the notice and
- * keeps the snapshot, to be offered at the next launch.
+ * Unsaved work found at launch (D-532). Not now keeps the snapshot for the next
+ * launch: no exit that looks safe may throw the work away.
  */
 const recovery = createStore<Snapshot | undefined>(undefined)
 

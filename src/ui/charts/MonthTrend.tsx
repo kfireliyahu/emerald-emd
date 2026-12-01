@@ -30,13 +30,11 @@ const BOTTOM = 28
 const END = 72
 
 /**
- * **A trend over months** (D-615): one to four series as 2px lines,
- * each named at its end and in a key above when there are two or more; round
- * hairline gridlines with compact ticks; the running month dashed; the open
- * month a rule with a ringed dot per series. Every month has a tooltip, and
- * the chart is one stop for the keyboard: ← → move between months (in the
- * reading order, so mirrored in Hebrew), Enter opens one. Its values are also
- * a table a screen reader reads, so nothing lives only in the picture.
+ * A trend over months (D-615): one to four series as 2px lines, named at their
+ * ends and in a key when there are two or more; the running month dashed, the
+ * open month a rule with a ringed dot per series. One keyboard stop: ← → move
+ * between months in the reading order, so mirrored in Hebrew; Enter opens one.
+ * Its values are also a table a screen reader reads.
  */
 export function MonthTrend({
   months,

@@ -1,12 +1,8 @@
 /**
- * **An input view on a dashboard** (D-533, D-535). Pure on the document:
- * the sentence under a block's title, where its form starts, the row it adds
- * — judged and written as `record_format_rows` writes one, so no new write —
- * taking one back, and making a new input view with its block in one step.
- *
- * The page (`InputView.tsx`) judges its rows with the entry's own judge; a
- * block has no entry beside it, so it asks the batch the tool asks, which says
- * every refusal at once and at its column (D-545).
+ * An input view on a dashboard (D-533, D-535): its row is written as
+ * `record_format_rows` writes one, so no new write. A block has no entry beside
+ * it to judge with, as `InputView.tsx` has, so it asks the tool's batch, which
+ * says every refusal at once at its column (D-545).
  */
 
 import type { Database } from 'sql.js'
@@ -129,7 +125,7 @@ export interface InputMade {
   readonly isDefault: boolean
 }
 
-/** Its block: a saved view, as every view's is — so no migration (U1's brief). */
+/** Its block: a saved view, as every view's is — so no migration. */
 export function inputBlock(made: InputMade): DashboardBlock {
   return { dashboard: made.dashboard, format: made.format, kind: 'saved', name: made.name.trim(), address: '' }
 }

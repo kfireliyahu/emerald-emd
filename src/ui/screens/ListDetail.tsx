@@ -10,45 +10,20 @@ import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
- * A list, and the thing it names, in one window (D-130).
+ * A list, and the thing it names, in one window (D-130). The detail is a child
+ * route, so the list stays mounted beside it and a bookmark opens the detail in
+ * its list (D-031); with no child route the list has the whole width.
  *
- * Every detail screen in this app was a *navigation* away from the list that
- * named it — open a fund, lose the other eleven; go back, find your place
- * again. That is a browser habit rather than a decision, and it is the habit
- * this milestone had the width to drop: the window sets its own minimum size
- * now, so there is room for both.
- *
- * **The routes did not change** (D-031's rule, for the fourth time in this
- * milestone). `#/wealth/funds/3` is the same hash it was; what changed is that
- * it is a child route rather than a sibling, so the list stays mounted beside
- * it. A bookmark still opens the fund, and now it opens the fund *in* its list.
- *
- * When there is no child route the list simply has the whole width, which is
- * why this is a layout and not a two-pane component: the second pane does not
- * exist until a URL asks for it.
- *
- * **And the reverse, when the detail starts a flow** (D-163). A fund reading is
- * a dozen figures copied off paper, and the pane gave them 372px to be copied
- * into — three columns of about 100px for fields holding ₪1,234,567, because
- * Tailwind's breakpoints are the *viewport's* and did not know they were inside
- * a 30rem pane — with eleven other funds beside them competing for the eye.
- * While a `FlowFrame` is mounted the pane is the whole window and the list is
- * not rendered at all: unmounted rather than hidden, because a list that keeps
- * re-reading the document behind a form is work nobody asked for.
- *
- * **The pane keeps its place in the tree, which is the whole trick.** Returning
- * a different shape for the taken case would put the detail at a different
- * position, React would unmount and remount it, and the flow's state — the
- * half-typed reading — would go with it. Since the flow is what claims the
- * window, losing it releases the claim, which brings the list back, which
- * remounts the detail again: a loop, and one that would have looked like a
- * flicker rather than like a bug. So the list is what disappears, the `<aside>`
- * stays exactly where it was, and only its width changes.
+ * While a `FlowFrame` is mounted the pane takes the whole window (D-163) and the
+ * list is unmounted, not hidden, so it stops re-reading the document. The pane
+ * keeps its place in the tree either way: returned at another position, React
+ * would remount it and lose the flow's half-typed state, which would release the
+ * claim, bring the list back and remount again — a loop that looks like a flicker.
  */
 /**
- * **The lists that open a pane beside them**, by path — what `App.tsx`'s
- * routes nest a detail under with `ListDetail`. A route added there is added
- * here, or opening its pane remounts the whole screen.
+ * The lists that open a pane beside them, by path — what `App.tsx`'s routes nest
+ * a detail under with `ListDetail`. A route added there is added here, or opening
+ * its pane remounts the whole screen.
  */
 const LISTS = ['/wealth/funds', '/wealth/goals', '/wealth/debts'] as const
 
@@ -81,17 +56,12 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
   const location = useLocation()
 
   /**
-   * **Putting the pane away goes back to the list's own entry**. It
-   * used to navigate *to* the list, which pushed a second list entry after the
-   * pane's — so Back, pressed to leave the screen, opened the pane again. Now
-   * it steps back to the entry the list was on, and the history reads list,
-   * then whatever came before it. A pane that opened with no list entry behind
-   * it (a link from Home) is replaced by the list instead. The list's entry is
-   * the earliest it has been on since the window came to it — the goal drawer's
-   * Edit swaps the pane's own entry for the list's form and back, which is not
-   * a new list entry — and is forgotten when the window leaves the list.
-   * (`useNavigationType` cannot say which: inside the app's `<Routes>`, which
-   * are handed a location, every change reads as a pop.)
+   * Putting the pane away steps back to the list's own entry, so Back pressed to
+   * leave the screen does not reopen the pane; a pane opened with no list entry
+   * behind it (a link from Home) is replaced by the list. The list's entry is the
+   * earliest since the window came to it — the goal drawer's Edit swaps entries
+   * without making a new one. (`useNavigationType` cannot tell: inside the app's
+   * `<Routes>`, handed a location, every change reads as a pop.)
    */
   const t = useT()
   const list = useResolvedPath('.').pathname
@@ -214,14 +184,9 @@ export function useClosePane(): () => void {
 }
 
 /**
- * The detail pane's way out, and the one verb for it.
- *
- * The three details each had their own: a `← Savings` back-link, a `← Debts`
- * back-link, and a `Funds /` breadcrumb beside a Close button. A back-link is
- * what you write when the list is somewhere else; the list is *beside* this
- * now, so the only thing the control does is shut the pane, and all three say
- * so the same way. It steps back to the list's entry rather than adding one,
- * so the browser's own Back leaves the screen afterwards.
+ * The detail pane's way out, the same in all three details: the list is beside
+ * the pane, so the control only shuts it. It steps back to the list's entry
+ * rather than adding one, so the browser's own Back leaves the screen afterwards.
  */
 export function ClosePane() {
   const close = useClosePane()

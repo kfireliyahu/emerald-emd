@@ -34,33 +34,12 @@ interface EntryPager {
 }
 
 /**
- * **One entry, the one view of a row** — D-401, direction A of the
- * approved mockup (`docs/mockups/m35/entry.html`). It was the row editor (D-227), then a page of headings over inputs (D-294) beside a
- * read-only page of links (D-302); those were two views of one row,
- * each with half of it, and this is both.
- *
- * **The page's shape is the format's** (`entryLayout`): the title, then the
- * header line — every word, day, yes-or-no and single link — then the figures
- * as a grid with what they have to add up to under them, then the long texts,
- * and on the right the columns naming several rows above what names this one.
- * Nothing is on it a column did not put there (D-294); what a person arranges
- * is each column's place (D-296) and how it is drawn, chosen on the field
- * itself from the glyph beside its name.
- *
- * **A field writes when it is left** — the sheet's way — and a pick writes when
- * it is picked. No draft, no Save: a value the format refuses stays in its field
- * with the sentence, and nothing is written. Esc puts a field back. **A new
- * entry is a draft until Add**, because a row with a required column empty
- * cannot be written.
- *
- * **The page checks nothing of its own.** Every field collects a string, the
- * draft goes through `coerceRow` — the same function `record_format_rows`
- * calls (D-217) — and what is drawn is whatever sentence came back.
- *
- * **A pack's entry is read here and not written** (D-269): the same view, every
- * value as its text, and the sentence saying where it is written in the bar.
- *
- * `accent` marks what can be acted on and colours no figure (D-125).
+ * **One entry, the one view of a row** (D-401), shaped by the format
+ * (`entryLayout`); nothing is on it a column did not put there (D-294). A field
+ * writes when it is left and a pick when picked — no Save; a new entry is a
+ * draft until Add, since a row missing a required column cannot be written. The
+ * page checks nothing itself: the draft goes through `coerceRow`, as
+ * `record_format_rows` does (D-217). A pack's entry is read, not written (D-269).
  */
 export function EntryView({
   declaration,
@@ -121,7 +100,7 @@ export function EntryView({
   headers: ReadonlySet<string>
   /** The columns this entry view keeps off the page — never the title or a required one. */
   hidden: ReadonlySet<string>
-  /** The columns a new entry asks for beside the required ones (U3 reads it). */
+  /** The columns a new entry asks for beside the required ones. */
   asked: ReadonlySet<string>
   /** The text columns that read as markdown by default (`readsAsMarkdown`). */
   long: ReadonlySet<string>
@@ -189,16 +168,15 @@ export function EntryView({
   backLabel?: string | undefined
   onAdd: () => void
   /**
-   * Delete this entry at once (D-625, after D-617) — the next one opens
-   * and the bar says *Deleted · Undo* — or the refusal, said at the button.
+   * Delete this entry at once (D-625) — the next one opens and the bar says
+   * *Deleted · Undo* — or the refusal, said at the button.
    */
   onDelete: (() => DeleteRefusal | undefined) | undefined
   /** Open a row of a format in this same view. */
   onOpen: (format: string, id: string) => void
 }) {
   const t = useT()
-  // The Fields list: this view's order, what it shows, and what a new
-  // entry asks for — where the Arrange mode was.
+  // The Fields list: this view's order, what it shows, and what a new entry asks for.
   const [fieldsOpen, setFieldsOpen] = useState(false)
   // "N hidden" pressed: the hidden fields drawn in place, dimmed, until the
   // entry is left — the view is keyed per entry, so leaving it forgets this.
@@ -232,16 +210,15 @@ export function EntryView({
     const control = at?.querySelector<HTMLElement>('input, textarea, select, button:not([data-more]), [tabindex="0"]')
     if (control === null || control === undefined) return
     control.focus()
-    // A menu, or a way drawn until pressed, opens as the mockup's field does.
+    // A menu, or a way drawn until pressed, opens as well as taking focus.
     if (control instanceof HTMLButtonElement && (control.getAttribute('aria-haspopup') === 'menu' || control.hasAttribute('data-change'))) {
       control.click()
     }
   }, [focusing])
-  // "Add" pressed on a new entry: only then is what is missing said (U1's choice d).
+  // "Add" pressed on a new entry: only then is what is missing said.
   const [tried, setTried] = useState(false)
-  // A field moves within its part, as the order always worked (D-296): the
-  // part comes from the column's type, so a move across parts would change
-  // nothing a person could see.
+  // A field moves within its part (D-296): the part comes from the column's
+  // type, so a move across parts would change nothing a person could see.
   const parts = [layout.header, layout.figures, layout.texts, layout.links]
   const partOf = (name: string): readonly string[] =>
     (parts.find((part) => part.some((column) => column.name === name)) ?? []).map((column) => column.name)
@@ -321,7 +298,7 @@ export function EntryView({
     }
   }, [leaving])
 
-  // A failed check underlines, in red, every figure it names (S4).
+  // A failed check underlines, in red, every figure it names.
   const failing = new Set(
     verdicts
       .filter((each) => each.verdict.kind === 'FAILED')
@@ -381,8 +358,8 @@ export function EntryView({
     const text = (draft[column.name] ?? '').trim()
     return text !== '' && text !== '[]'
   }
-  // **A worked-out figure is drawn when it has a value**, as a typed one is
-  // (M53 U3); a check always is, since "unchecked" is its verdict, not nothing.
+  // A worked-out figure is drawn when it has a value, as a typed one is; a
+  // check always is, since "unchecked" is its verdict, not nothing.
   const workedOut = derived.filter((each) => each.value.kind !== 'EMPTY')
   const folded = aggregates.filter((each) => each.value.kind !== 'UNCHECKED')
   // What is drawn, and what the Empty line offers instead (`entryShown`).
@@ -411,7 +388,7 @@ export function EntryView({
     if (problems.length === 0) onAdd()
     else if (problems.some((each) => each.column !== undefined)) setFocusing(FIRST_PROBLEM)
   }
-  // The foot's line (U1's choice a): the names to fill, and "N hidden" at its end.
+  // The foot's line: the names to fill, and "N hidden" at its end.
   const emptyLine = (!readOnly && shown.empty.length > 0) || shown.hidden > 0
   // The column on the right: the links drawn, and what names a row that exists.
   const aside = !fresh || linkColumns.length > 0
@@ -547,9 +524,9 @@ export function EntryView({
               )}
               {texts.map((column) => field(column, 'text'))}
               {emptyLine && (
-                // **The Empty line** (U1's choice a): one line of names at
-                // the foot, after a hairline — each opens its field where it
-                // belongs, focused — and "N hidden" at its end.
+                // **The Empty line**: one line of names at the foot, after a
+                // hairline — each opens its field where it belongs, focused —
+                // and "N hidden" at its end.
                 <div className="flex flex-wrap items-center gap-1 border-t border-hairline pt-3.5" aria-label={t('formats.entry.emptyLine')}>
                   {!readOnly && shown.empty.length > 0 && (
                     <>
@@ -613,7 +590,7 @@ export function EntryView({
             {aside && (
               <aside className="flex flex-col gap-6" aria-label={t('formats.entry.sections.links')}>
                 {linkColumns.map((column) => field(column, 'links'))}
-                {/* A new entry has no "Links here": nothing names it yet (U1's choice d). */}
+                {/* A new entry has no "Links here": nothing names it yet. */}
                 {!fresh && (
                   <>
                     <NamedBy

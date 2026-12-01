@@ -40,28 +40,14 @@ import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite
 import { Field } from '@/ui/components/Field.tsx'
 
 /**
- * **Deduction types** — the report (D-620). One question: *what does
- * each line on my payslip mean?* The payroll vocabulary, and the two flags
- * that decide what every paycheck figure means — a **view of Paychecks**
- * rather than a setting since D-170.
- *
- * `reducesNet` decides whether an amount comes out of take-home pay, and
+ * Deduction types (D-620), a view of Paychecks: what each payslip line means.
+ * `reducesNet` decides whether an amount comes out of take-home pay and
  * `countsAsSaving` whether it is wealth or spending; get either wrong and the
  * reconciliation, the savings rate and total compensation are quietly wrong
- * together. **They are a guess to confirm**: the kind guesses them,
- * and a row says them in words.
+ * together — so the kind guesses them and a row says them in words, to confirm.
  *
- * **The table reads; a row opens its form beside it** (D-617): name, what the
- * paycheck prints, kind, what it counts as, what it pays into, its order. The
- * one value changed on the line itself is the link a row most likely wants —
- * *Pension fund?* links it in one click. A built-in can be edited and
- * reordered but never deleted (D-049); a type the user added deletes at once
- * while no paycheck names it, with Undo where it happened.
- *
- * **Pays into** (D-073, D-085): a fund or a goal where the money is still
- * yours (the `Saving` flag), a debt where the kind is a repayment; one
- * destination per line, so picking one clears the others in the same write,
- * and an existing link always shows whatever the flags now say.
+ * A built-in can be edited and reordered but never deleted (D-049); a type the
+ * user added deletes at once while no paycheck names it.
  */
 export function DeductionTypes() {
   const db = useDocumentStore((state) => state.db)
@@ -626,13 +612,10 @@ function NewTypeForm({ onCreate, onCancel }: { readonly onCreate: (name: string,
 }
 
 /**
- * Where this type's money goes — a fund, a goal or a debt, in one choice.
- *
- * **One question, not three columns**: picking one clears the others in the
- * same write, so a line cannot feed a fund *and* a goal and be counted twice.
- * Offered where it makes sense — a fund or a goal on a saving line, a debt on
- * a repayment — and an existing link always shows whatever the flags now say,
- * because a hidden link would go on producing contributions from behind it.
+ * Where this type's money goes — a fund, a goal or a debt, in one choice (D-073,
+ * D-085): picking one clears the others in the same write, so a line cannot be
+ * counted twice. An existing link always shows whatever the flags now say, since
+ * a hidden one would go on producing contributions.
  */
 function DestinationLink({
   type,

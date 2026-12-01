@@ -25,15 +25,10 @@ import { addressView, canonicalAddress, filterAddress, inputShapeOf } from './ad
 import { blockSentence } from './inputBlock.ts'
 
 /**
- * **What a dashboard's blocks say** — D-514, D-521. Pure, and no
- * React: the dashboard's screen and `show_format view:dashboard` read the same
- * words and the same figures from here, so the person and the model are told
- * one thing.
- *
- * A block is a saved view drawn compact in its kind, a rollup's chart, or a
- * headline total — a count of a format's rows, or the sum of one of its number
- * or money columns, under a filter held as an address spells it (a window
- * around today stays the phrase, as a saved view's does).
+ * What a dashboard's blocks say (D-514, D-521). No React: the screen and
+ * `show_format view:dashboard` read the same words and figures from here. A
+ * headline total's filter is held as an address spells it, so a window around
+ * today stays the phrase.
  */
 
 /**
@@ -238,7 +233,7 @@ export function blockGone(
 }
 
 /**
- * **A rollup's name, as words** — as M53 U3 did for a column's label:
+ * **A rollup's name, as words**, as a column's label is:
  * `landed_by_month` reads *Landed by month* wherever a person reads it (a
  * block's title, the format's tab, the rail, *Add a block*). Only the words:
  * the declaration, every tool and every key keep the name.
