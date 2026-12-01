@@ -18420,10 +18420,13 @@ milestone: M67
 scope: practice
 title: A branch per milestone in the skills, and scripts for the hand work: landing a worktree child, calling a tool on the fresh build
 decision: D-666
-state: planned
+state: in_progress
 brief: "Maintainer's rulings, 2026-12-01 (decisions 12, 13, 15), and D-666. Findings: `format_rows finding match:{ref:[ENV-18, ENV-19, ENV-20, ENV-21, ENV-22, ENV-23, ENV-25]}`.\n\n(1) D-666: closing-pass and run-milestone say a milestone runs on its own branch, cut from main (or from the milestone it builds on), and lands there; no session pushes or touches main; the maintainer merges (ENV-21). A worktree child is given the main document's absolute path outright, never \"the path your hooks printed\" (ENV-20; a fresh worktree has no dist-plugin, so its hooks print nothing — make the hooks say so in one line instead of nothing). (2) `scripts/land-worktree.mjs <branch>…` (ENV-18): merges each child branch in order, resolves the two known conflict shapes (both sides appending decision-log entries, kept in number order; the plugin's version pin, then `node scripts/pin-plugin.mjs --plugin`), stops on any other conflict, runs docs:check, removes the worktree (refusing if node_modules inside it is a junction) and deletes the branch; run-milestone's step 3 uses it. (3) `scripts/mcp-call.mjs <tool> '<json args>' [--document <path>]` (ENV-19): one stdio round trip to dist-plugin/server.mjs that answers the server's own requests (roots/list) and prints the result; try-frame, check-package, mcpb and make-demo-document use it instead of their private clients; the pack-change steps in conventions say `node scripts/mcp-call.mjs keep_packs …`. (4) The repo's declare-a-format skill duplicates the shipped one (ENV-23): one source, and a check (a test or docs:check) that fails when the two drift. (5) redesign-screen stays as the way any screen is rebuilt, with M64 taken out of its trigger and text (ENV-22). (6) ask-cold becomes an npm script, named in conventions as the check before a release (ENV-25).\n\nEach finding taken: state `done` with an `outcome`."
 files: ".claude/skills/run-milestone/SKILL.md\n.claude/skills/closing-pass/SKILL.md\n.claude/skills/redesign-screen/SKILL.md\nscripts/try-frame.mjs\nscripts/check-package.mjs"
 blocks: ["M67 U4"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: ".claude/skills/\nhosts/claude/skills/\nscripts/land-worktree.mjs\nscripts/mcp-call.mjs\nscripts/try-frame.mjs\nscripts/check-package.mjs\nscripts/mcpb.mjs\nscripts/make-demo-document.mjs\nscripts/ask-cold.mjs\npackage.json"
 
 ### M67 U6
@@ -18440,10 +18443,13 @@ paths: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\nsrc/
 milestone: M67
 scope: app
 title: One implementation per job in the screens: the empty state, the guarded write, the error text, the shared blocks, one reading flow
-state: planned
+state: in_progress
 brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings, with each twin's path and the proposed home: `format_rows finding match:{ref:[DUP-1, DUP-2, DUP-3, DUP-4, DUP-5, DUP-6, DUP-7, DUP-17, DUP-18]}`.\n\n`Centered` once, in src/ui/components/ (DUP-1, 24 screens, 7 variants: one component with the props the variants need); a `useDocumentWrite()` hook for the clear-mutate-catch closure (DUP-2, 13 files); `errorText(error)` in src/core/ for the 73 inlined idioms (DUP-3); fund-report and payslip reading as one read-then-review flow (DUP-4, about 250 cloned lines; the maintainer ruled merge); the per-screen display blocks once (DUP-5); the holding and place editors' form scaffolding once (DUP-6); `listed` from core for sentence lists, under one catalogue key per shape (DUP-7); one basis-points formatter (DUP-17); bidi isolation inside a string through one helper (DUP-18).\n\nNo screen changes how it looks or reads: check the routes touched with `npm run probe:screens` before and after, light, dark and Hebrew, and say any difference. Each finding taken: state `done` with an `outcome`."
 files: "src/ui/components/\nsrc/core/\nsrc/ui/documents/ReadReport.tsx\nsrc/ui/documents/ReadSlip.tsx"
 blocks: ["M67 U4"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/ui/\nsrc/core/"
 
 ### M67 U8
