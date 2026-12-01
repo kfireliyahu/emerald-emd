@@ -5447,6 +5447,15 @@ answer: Once per document per server process (the process is the conversation): 
 state: live
 affects: docs/plugin.md
 
+### D-662
+date: 2026-12-01
+milestone: M66
+scope: plugin
+title: A `match` or `where` that finds nothing names, for each column that alone excludes every row, up to five values it holds near the one asked — the same after spacing and punctuation, ending with it, or holding it as a whole word — and the call that finds them; never an edit distance
+question: When an exact match or an edit's where finds no row, what does the answer say about the value asked?
+answer: For each text, enum or link column held to one value that alone finds no row: up to five values it holds near the asked one, nearest first — equal once case, spacing, punctuation and symbols are gone; ending with it; holding it — both at a word's edge (U10 is never near U1); a link by the linked row's name. Then the `match` (that column alone) that finds them, or the `where` (other columns kept) that names the first. Columns that exclude everything only together, a miss with nothing near, and any `search` say what they said before. src/plugin/near.ts.
+state: live
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -20004,13 +20013,17 @@ report: M66 U2 built at 64f634e on conversation-gaps. New src/plugin/once.ts kee
 milestone: M66
 scope: plugin
 title: A filter that matches nothing names the near values
-state: in_progress
+landed: 2026-12-01
+decision: D-662
+state: built
 brief: "`format_rows unit match:{ref:\"U1\"}` answers `No unit rows match` while `M32 U1` exists, and the session concludes the row is missing. When an exact `match` on a text, enum or link column finds no row, the answer names up to five values that column holds that contain the asked value, end with it, or differ only in spacing or punctuation (`M32 U1`, `D-657` for `D657`), and the call that would find them. Same for `where` in `update_format_rows` and `delete_format_rows`, whose refusal today says no row. Under a `search` that finds nothing, nothing new. Never a fuzzy guess that names an unrelated row: no edit distance across words.\n\nTests: the three near kinds; a miss with nothing near says what it says today; a link column's near value is the linked row's name. The text stays one or two lines."
-files: src/plugin/tools/formats.ts
+files: "src/plugin/near.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/tools/formats.test.ts\ndocs/09-decision-log.md"
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: conversation-gaps
+commit: 71f7576
 paths: src/plugin/tools/formats.ts
+report: M66 U3 built at 71f7576 on conversation-gaps. format_rows' 'No … rows match' answer and update_format_rows' 'has no row where' refusal now name near values (src/plugin/near.ts, D-662): per text/enum/link column of match/where held to one string that alone finds no row, up to five held values nearest first — squashed-equal (D-657 for D657), ending with it, containing it, both word-bounded so U10 is never near U1 — and the call that finds them (match: that column alone; where: the others kept, names the first). A link names the linked row. Columns that only together exclude everything name nothing (no value of either is wrong). Still one or two lines. delete_format_rows takes ids only, so the brief's 'same for its where' had nothing to change. An enum value that is not a member is still refused earlier with the members listed, so the enum path matters only for a member no row holds. No tool description changed. Tests: 5 in formats.test.ts (the near kinds, a link by name, nothing-near unchanged, together-only and search unchanged, update's where).
 
 ### M66 U4
 milestone: M66
