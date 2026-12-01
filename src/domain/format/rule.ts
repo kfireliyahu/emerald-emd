@@ -1,62 +1,12 @@
 /**
- * **A matching rule** (M25 E4, D-267, D-273).
+ * **A matching rule** (D-267, D-273): a format's rows are rules that set a link of another format's rows —
+ * `transaction.category from target when merchant_normalized matches pattern by kind (EXACT_MERCHANT equals,
+ * CONTAINS contains) first by priority where is_enabled is true, recorded in category_source as RULE, never over MANUAL, noting matched_rule`.
  *
- * *`category_rule` sets `transaction.category` when `merchant_normalized`
- * matches `pattern`.* A format declared a rule set over another: each of its
- * rows is a rule, and the engine sets a link of the other format's rows from
- * the rule that matches them. The ledger's categories are the first, and every
- * pack that sorts things by what they are called would otherwise write the
- * same matcher again.
- *
- * ## One sentence, and nothing it could grow into
- *
- * `transaction.category from target when merchant_normalized matches pattern
- * by kind (EXACT_MERCHANT equals, CONTAINS contains, REGEX regex) first by
- * origin then priority where is_enabled is true, recorded in category_source
- * as RULE, never over MANUAL, noting matched_rule`
- *
- * - **what it sets** — a link of another format, `transaction.category`, from
- *   a link of the rule's own row, `target`, both pointing at one format;
- * - **what it reads** — one or more text columns of the target, `or`-ed;
- * - **the pattern** — a text column of the rule's row. A pattern is a value in
- *   a row and never an expression (D-137): it reads one text and says yes or
- *   no, and cannot name a column or write anything;
- * - **the match kind** — from a closed list, `equals`, `contains`, `starts
- *   with` and `regex`: fixed for every rule (`as contains`), or read from an
- *   enum of the rule's row with its members named against the list. A member
- *   left out is not this rule set's, and a row of it is left to whoever else
- *   reads it — the ledger's amount and account rules stay pack code;
- * - **the order** — `first by` one or more required columns of the rule's row,
- *   ascending: a number, a day, a month, a moment, or an enum by the order its
- *   members were declared in;
- * - **filters** on the rule's own row, D-260's, `and`-ed — and `is empty`, so a
- *   rule carrying a condition the sentence cannot say is left to pack code;
- * - **where its value came from** — an enum of the target the engine writes
- *   the rule's member into, and the member that says a person set it. **A rule
- *   never overwrites a person's value** (the conventions' *user overrides
- *   win*): a row is the rules' only while its source is empty or the rules'
- *   own, or while it holds no value that a person put there;
- * - and optionally a link of the target that records **which rule** set it.
- *
- * ## Two rules that disagree are not a choice the engine makes
- *
- * The rules that match, in the declared order; the first rank wins. When the
- * rules tied at the top name **different** rows, the row is left as it is and
- * the tie is said, naming the rules — D-272's refusal to guess, for the same
- * reason: a default tie-break is an opinion nobody declared. Tied rules naming
- * the same row agree, and the one noted is the first by its id.
- *
- * ## Matching is folded, and a regex is bounded
- *
- * Every kind compares text the way a person typed it rather than the way a
- * statement printed it: spaces collapsed, invisible marks dropped, and case
- * folded — a pattern `paypal` is a rule that fires on `PAYPAL`. A regex is
- * compiled case-insensitively and is at most `MAX_PATTERN_LENGTH` characters;
- * one that does not compile is refused at the write of its rule rather than
- * matching nothing forever.
- *
- * Plain functions over plain values: the repository reads the rules and writes
- * what they decide.
+ * - A pattern is a value in a row, never an expression (D-137); a kind member the set does not name is left to pack code.
+ * - A rule never overwrites a person's value: the source enum says who set it.
+ * - Rules tied at the top that name different rows leave the row alone and say so — no default tie-break (D-272).
+ * - Every kind matches folded text (spaces, invisible marks, case); a regex is case-insensitive and length-bounded.
  */
 
 import { cleanText, foldText } from '@/core/text.ts'
@@ -178,7 +128,7 @@ const TAIL_CLAUSE = /^(recorded in|never over|noting) /
 /**
  * The one spelling a rule set has, in the artefact's cell, the stored row and
  * a tool's `sets` alike. Only the shape is read here; whether the columns
- * exist and are the right types is `ruleSetRejection`'s in `declaration.ts`.
+ * exist and are the right types is `ruleSetRejection`'s in `declarationProblems.ts`.
  */
 export function parseRuleSet(name: string, text: string, note = ''): Result<RuleSetDeclaration, string> {
   const sentence = text.trim().replace(/\s+/g, ' ')
@@ -397,10 +347,9 @@ export interface PreparedRules {
 }
 
 /**
- * `is empty` — a rule set's filter may also ask that a column of the rule hold
- * nothing, so a rule carrying a condition the sentence cannot say (an account
- * it is limited to, an amount band) is left to whoever can (D-273). The word is
- * every filter's since M36 U04, so it lives beside them in `aggregate.ts`.
+ * `is empty` — a rule set's filter may ask that a column of the rule hold
+ * nothing, so a rule carrying a condition the sentence cannot say is left to
+ * whoever can (D-273). It lives with every filter in `aggregate.ts`.
  */
 export { EMPTY }
 
@@ -414,7 +363,7 @@ function filterTakes(
   const stored = columns.get(filter.column)?.type === 'money' ? `${filter.column}_minor` : filter.column
   const value = cells[stored]
   // The rule's own row, so a member is the cell as stored: a boolean's 1 or 0
-  // is `true` or `false` (M36 U04's spellings, through `filterDecides`).
+  // is `true` or `false`, as `filterDecides` spells them.
   const member =
     value === null || value === undefined || value === ''
       ? undefined
@@ -510,15 +459,11 @@ export interface RuledWrite {
  * writer sends — for an edit only the columns it names — and `before` the row
  * as it stood, empty for a new one.
  *
- * - **The writer changed the link** — a person set it: the source becomes the
- *   person's member, unless the writer said who set it, and no rule reads the
- *   row again until its source is emptied.
- * - **Otherwise, if the row is the rules'** (`isTheRules`, on the row as it
- *   would stand), the rules decide: a match sets the link, the rule's member and
- *   the noted rule; no match leaves what is there, since clearing a value on a
- *   write that did not touch it is a change nobody asked for; a tie leaves it
- *   and is said. A writer that names the person's member over an empty link has
- *   said *nothing*, and is taken at its word.
+ * - **The writer changed the link**: a person set it, and the source becomes the
+ *   person's member unless the writer said who set it.
+ * - **Otherwise, if the row is the rules'** (`isTheRules`), a match sets the
+ *   link, the rule's member and the noted rule; no match leaves what is there,
+ *   since clearing an untouched value is a change nobody asked for; a tie is said.
  */
 export function applyOnWrite(
   prepared: readonly PreparedRules[],

@@ -1,23 +1,10 @@
 /**
- * The categorization engine — F03.
+ * The categorization engine: rules and one transaction's facts to the rule that
+ * categorizes it.
  *
- * A pure function from a list of rules and one transaction's facts to the rule
- * that categorizes it. No database, no clock, no randomness: the same rules and
- * the same subject give the same answer forever, which is F03's first design
- * commitment and the thing that makes the rules screen's test box trustworthy.
- *
- * Two entry points, deliberately:
- *
- * - `firstMatch` stops at the winner, and is what an import calls.
- * - `explain` keeps going and reports what else matched, and is what the test
- *   box and the transaction's provenance view call.
- *
- * They share one comparator and one predicate, so the test box cannot disagree
- * with an actual import — F03 makes that an acceptance criterion, and two
- * separate implementations is the obvious way to fail it.
- *
- * Plain functions over plain values: no React, no sql.js, no DOM
- * (docs/conventions.md).
+ * - Deterministic: the same rules and subject give the same answer forever.
+ * - `firstMatch` (an import) and `explain` (the test box, provenance) share one
+ *   comparator and one predicate, so the test box cannot disagree with an import.
  */
 
 import { abs, type Money } from '@/core/money.ts'
@@ -27,11 +14,8 @@ import { compilePattern, MAX_PATTERN_LENGTH, patternMatches } from '@/domain/for
 import type { CategoryRule, RuleConditions, RuleKind, RuleSubject } from '@/domain/model/rules.ts'
 
 /**
- * How narrow a kind's claim is, lower being narrower.
- *
- * From F03's resolution order, with `AMOUNT_RANGE` — which F03's list omits —
- * placed above `ACCOUNT`: an amount band picks out some of an account's
- * charges, and "this account" picks out all of them.
+ * How narrow a kind's claim is, lower being narrower. `AMOUNT_RANGE` sits above
+ * `ACCOUNT`: a band picks out some of an account's charges.
  */
 const SPECIFICITY: Readonly<Record<RuleKind, number>> = {
   EXACT_MERCHANT: 0,
@@ -55,22 +39,13 @@ export { MAX_PATTERN_LENGTH }
 interface Explanation {
   /** The rule that assigns the category, or undefined for uncategorized. */
   readonly winner: CategoryRule | undefined
-  /**
-   * Rules that also matched and lost. Ordered as they were evaluated, so the
-   * first of them is the one that would win if the winner were deleted — which
-   * is what the rules screen's "shadowed by" link needs.
-   */
+  /** Rules that also matched and lost, in evaluation order: the first would win if the winner went. */
   readonly shadowed: readonly CategoryRule[]
 }
 
 /**
- * Rule order: origin tier, then the user's own priority, then how specific the
- * kind is, then age.
- *
- * The id is the final tiebreak and is never expected to be reached. It is here
- * because "deterministic" has to mean deterministic: two rules created in the
- * same millisecond with everything else equal would otherwise resolve by
- * whatever order the caller happened to pass them in.
+ * Rule order: origin tier, the user's priority, specificity, age — then id, so
+ * two rules made in the same millisecond do not resolve by input order.
  */
 export function compareRules(a: CategoryRule, b: CategoryRule): number {
   const tier = ORIGIN_TIER[a.origin] - ORIGIN_TIER[b.origin]
@@ -91,11 +66,8 @@ export function sortRules(rules: readonly CategoryRule[]): readonly CategoryRule
 }
 
 /**
- * The rule that categorizes this transaction, or undefined.
- *
- * Stops at the first match, as F03 specifies. The caller is responsible for the
- * step above this one: a transaction the user categorized by hand never reaches
- * the engine at all (D-009).
+ * The rule that categorizes this transaction, or undefined. A transaction the
+ * user categorized by hand must never reach here (D-009) — the caller's job.
  */
 export function firstMatch(
   rules: readonly CategoryRule[],
@@ -108,13 +80,7 @@ export function firstMatch(
   return undefined
 }
 
-/**
- * The winner and everything it shadows.
- *
- * The same order and the same predicate as `firstMatch`, without the early
- * exit. Two rules matching one transaction is normal rather than an error
- * (F03) — what the user needs is to see which won and why.
- */
+/** The winner and everything it shadows: `firstMatch` without the early exit. */
 export function explain(rules: readonly CategoryRule[], subject: RuleSubject): Explanation {
   const cache = new Map<string, RegExp | undefined>()
   const matched: CategoryRule[] = []
@@ -128,12 +94,8 @@ export function explain(rules: readonly CategoryRule[], subject: RuleSubject): E
 }
 
 /**
- * Does this one rule match?
- *
- * `cache` is a per-call memo of compiled regexes, passed in rather than held at
- * module level so the engine keeps no state between calls. A statement is 400
- * rows against the same rule set, and recompiling every pattern 400 times is
- * the one performance trap in here.
+ * Does this one rule match? `cache` memoizes compiled regexes per call, so a
+ * 400-row statement does not recompile every pattern 400 times.
  */
 export function matches(
   rule: CategoryRule,
@@ -143,29 +105,24 @@ export function matches(
   if (!rule.isEnabled) return false
   if (!conditionsHold(rule.conditions, subject)) return false
 
-  // **The three text kinds are the engine's predicate** (M25 E4, D-273) —
-  // `equals`, `contains` and `regex` of the `categories` rule set the pack
-  // declares on `category_rule`. What stays here is the pack's: a pattern is
-  // normalized as a merchant name is (D-083) before the engine compares.
+  // The three text kinds are the engine's predicate (D-273); the pack's part is
+  // normalizing a pattern as a merchant name (D-083) first.
   switch (rule.kind) {
     case 'EXACT_MERCHANT':
       return patternMatches('EQUALS', normalizeMerchant(rule.pattern), subject.merchantNormalized, cache)
     case 'CONTAINS':
       return containsMerchant(subject.merchantNormalized, rule.pattern)
     case 'REGEX':
-      // A pattern that does not compile matches nothing. It is caught at
-      // authoring time by `validateRule`; this is the guard for a rule that
-      // reached the database anyway, in a document edited by hand.
+      // A pattern that does not compile matches nothing — a hand-edited
+      // document can hold one `validateRule` would refuse.
       return patternMatches('REGEX', rule.pattern, subject.merchantNormalized, cache)
     case 'PROVIDER_CATEGORY': {
       if (subject.providerCategory === undefined) return false
       const pattern = foldText(rule.pattern)
       return pattern !== '' && foldText(subject.providerCategory) === pattern
     }
-    // Both condition-only kinds are their conditions, which have already been
-    // checked. What is left is to refuse a rule that states none: an amount
-    // range with no bounds, or an account rule with no account, would match
-    // every transaction in the ledger.
+    // Condition-only kinds: refuse one that states no condition, or it would
+    // match every transaction.
     case 'AMOUNT_RANGE':
       return hasBound(rule.conditions)
     case 'ACCOUNT':
@@ -174,28 +131,15 @@ export function matches(
 }
 
 /**
- * Does this merchant contain this pattern?
- *
- * The `CONTAINS` rule kind's predicate, exported because F08's debts match a
- * merchant pattern too — a mortgage's standing order is found by the same
- * question a rule asks, and two spellings of "does this merchant match" would be
- * two answers that can disagree about a leading space or a branch number. Both
- * sides go through `normalizeMerchant`, which is what makes `שופרסל דיל 344` and
- * `שופרסל` one merchant rather than two (D-083).
- *
- * An empty pattern matches nothing rather than everything, which is the one
- * behaviour a `.includes` would get exactly backwards.
+ * The `CONTAINS` predicate, shared with debts' merchant patterns. The pattern
+ * goes through `normalizeMerchant` (D-083). An empty pattern matches nothing,
+ * unlike `.includes`.
  */
 export function containsMerchant(merchantNormalized: string, pattern: string): boolean {
   return patternMatches('CONTAINS', normalizeMerchant(pattern), merchantNormalized)
 }
 
-/**
- * Does this kind match on a pattern, or only on its conditions?
- *
- * Exported because the editor asks the same question to decide whether to show
- * the field at all, and two spellings of one fact can disagree.
- */
+/** Does this kind match on a pattern, or only on its conditions? The editor asks too. */
 export function takesPattern(kind: RuleKind): boolean {
   return kind !== 'AMOUNT_RANGE' && kind !== 'ACCOUNT'
 }
@@ -208,9 +152,7 @@ function conditionsHold(conditions: RuleConditions, subject: RuleSubject): boole
   const magnitude = abs(subject.amount)
   const { amountMin, amountMax } = conditions
 
-  // A bound in another currency is not a smaller or larger number, it is a
-  // different question. Refusing to match is the honest answer until the app
-  // has a rate to convert with.
+  // A bound in another currency never matches: there is no rate (D-003).
   if (amountMin !== undefined) {
     if (amountMin.currency !== magnitude.currency) return false
     if (magnitude.minor < abs(amountMin).minor) return false
@@ -228,12 +170,8 @@ function hasBound(conditions: RuleConditions): boolean {
 }
 
 /**
- * Compile a user-supplied regex, or say why it will not.
- *
- * Case-insensitive because the subject is `merchantNormalized`, whose Latin
- * text is already uppercase — without the flag a user typing `paypal` writes a
- * rule that can never fire. There is no case-sensitive option for the same
- * reason: the matching form has one casing by construction (D-037).
+ * Compile a user-supplied regex, or say why not. Case-insensitive: the subject's
+ * Latin text is uppercased, so `paypal` must still fire (D-037).
  */
 function compileRegex(pattern: string): Result<RegExp, string> {
   return compilePattern(pattern)
@@ -245,13 +183,8 @@ export interface RuleProblem {
 }
 
 /**
- * What is wrong with a rule, before it is saved. Empty means it can be.
- *
- * F03 asks for regexes to be compiled on save and shown inline rather than
- * failing silently at import time, and this is where that happens. It is also
- * where a rule that would match *everything* is stopped: a `CONTAINS` rule with
- * an empty pattern is not a broad rule, it is a mistake that would swallow a
- * whole statement.
+ * What is wrong with a rule before it is saved; empty means it can be. Stops a
+ * regex that does not compile and a rule that would match everything.
  */
 export function validateRule(rule: CategoryRule): readonly RuleProblem[] {
   const problems: RuleProblem[] = []

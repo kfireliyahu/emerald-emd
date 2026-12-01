@@ -1,80 +1,11 @@
 /**
- * **A declared table needs a reconciler, not a migration chain** (D-214).
- *
- * D-209 called per-document migrations *"the genuinely hard part"* and nothing
- * since made them cheaper, because they were the wrong shape of problem. The
- * fear was a document carrying tables this build never shipped. But if the
- * tables are **described by the document**, the build does not need to have
- * shipped them:
- *
- * > The declarations are the source of truth and they live in the document. On
- * > open, the app makes the tables match them.
- *
- * That is **idempotent rather than a chain**. `schema_version` keeps governing
- * the built-in tables and nothing else, and what has to be version-compatible is
- * the declaration language — one integer — rather than the set of tables, which
- * is unbounded.
- *
- * ## What it may not decide by itself
- *
- * D-214 named two, and building it found a third and a fourth. All four end the
- * same way: **the plan says what it will not do and why, nothing is written, and
- * a person answers.** A reconciler that guessed here would be the app doing the
- * thinking the user came to do, which is the rule D-211 set.
- *
- * 1. **Dropping a column that holds data.** The figures are gone and nothing
- *    says they were ever there. This is H5 at a smaller scale and with no
- *    ceremony around it — the user is mid-thought, not making an architectural
- *    decision.
- * 2. **Changing a column's type, or its unit.** The stored figures may or may
- *    not still mean what they meant. A `g` that becomes `mg` is the quietest
- *    possible corruption: every number stays, every number is wrong by a
- *    thousand, and nothing in the file records that the meaning moved.
- * 3. **Re-constraining a column that holds data** — making it required, taking
- *    a member out of an enum, tightening a bound. SQLite cannot alter a
- *    constraint in place, and applying one to rows it never saw would be a
- *    verifier proving what it did not check (D-138).
- *    **Loosening is not on this list**: a required column made
- *    optional refuses no value it holds, so it is copied through a nullable
- *    twin and every value is kept (`LOOSEN_COLUMN`). **Nor is a list every
- *    row fits** (D-412): an enum re-listed, a text made an enum or an
- *    enum made a text is the table rebuilt with every row copied
- *    (`REBUILD_TABLE`) once each value held is checked against the new list —
- *    and refused, naming the values, when one is not on it.
- * 4. **Adding a required column to a table that already has rows.** SQLite
- *    refuses it outright — *"Cannot add a NOT NULL column with default value
- *    NULL"* — and the existing rows genuinely have no answer for it.
- *
- * M24 found two more of the same kind: making a column unique over values that
- * already repeat (D-255), and adding a row constraint that rows already break
- * (D-259). Both are a rule the rows it would govern never kept.
- *
- * **A column holding no data is a different question and gets a different
- * answer.** Every one of 1 to 3 is allowed when nothing would be lost: the
- * column is dropped, or dropped and re-added in its new shape. That is what
- * makes iterating on a format the ordinary work H9 says it is — a declaration is
- * rewritten several times before the first row goes in, and a reconciler that
- * refused on principle would make the first draft permanent.
- *
- * ## What it never touches
- *
- * A table it cannot see a declaration for. The `fmt_` prefix is what makes that
- * checkable rather than promised: no built-in table carries it, so no plan can
- * name one however wrong a declaration is. That guard is what lets the engine be
- * built beside the finance app rather than on top of it (D-214).
- *
- * ## What a pack may vouch for, and a person may not
- *
- * **A pack can rebuild its own table**. Its code is what writes its
- * rows, so it knows what a column it retired held and what a value it renamed
- * meant — knowledge no person editing a declaration has about a table full of
- * figures. So the caller may name columns it **vouches** for, and for those
- * a column holding data is dropped (refusal 1). Its re-listed enums need no
- * vouch since M38 U6: a list every row fits is rebuilt for anybody (above).
- *
- * **Only a pack's own format is vouched for.** A declaration with no `owner`
- * is a person's, and a vouch passed for one is ignored — so nothing a person
- * types can drop a column full of their figures by way of this door.
+ * **A declared table needs a reconciler, not a migration chain** (D-214): on open, the
+ * tables are made to match the document's declarations, idempotently.
+ * Whatever would lose or re-mean data — dropping a filled column, changing its type or
+ * unit, tightening a constraint over rows (D-255, D-259), a required column on a filled
+ * table — is a refusal for a person to answer; loosening and a list every row fits
+ * (D-412) are rebuilt, and an empty column is simply redone. Only `fmt_` tables are
+ * touched, and only a pack's own format may vouch for dropping a filled column.
  */
 
 import {
@@ -118,19 +49,11 @@ export interface ObservedColumn {
   /** Whether the reconciler's unique index is on it. */
   readonly unique: boolean
   /**
-   * The different values it holds, for a column the declaration being adopted
-   * calls an enum — what a vouched re-listing is checked against.
-   * Missing is not asked.
+   * The different values it holds, for a column the declaration being adopted calls
+   * an enum — what a re-listing is checked against. Missing is not asked.
    */
   readonly values?: readonly string[]
-  /**
-   * How many rows hold something here — `COUNT(column)`, which counts non-nulls.
-   *
-   * **This is the number every refusal turns on**, and it is why the observation
-   * carries counts rather than only a shape. "Would anything be lost" is not
-   * answerable from `PRAGMA table_info`, and a reconciler that could not ask it
-   * would have to refuse every change or allow every one.
-   */
+  /** How many rows hold something here — `COUNT(column)`; the number every refusal turns on. */
   readonly filled: number
 }
 
@@ -156,9 +79,8 @@ export interface ObservedTable {
    */
   readonly members?: Readonly<Record<string, number>>
   /**
-   * The table's `CREATE TABLE` as SQLite keeps it — every column definition it
-   * was made or added with, verbatim (D-343). Missing is not known,
-   * which a rename makes it, since the text still has the old names.
+   * The table's `CREATE TABLE` as SQLite keeps it (D-343). Missing is not known —
+   * as after a rename, since the text still has the old names.
    */
   readonly sql?: string | undefined
 }
@@ -169,16 +91,13 @@ export type ReconcileStep =
   | { readonly kind: 'ADD_COLUMN'; readonly column: string; readonly sql: readonly string[] }
   | { readonly kind: 'DROP_COLUMN'; readonly column: string; readonly sql: readonly string[] }
   /**
-   * **A required column made optional keeps its values**. SQLite
-   * cannot drop a `NOT NULL` in place, so the column is copied into a nullable
-   * one, dropped, and the copy renamed back — every value it held, held again.
+   * A required column made optional keeps its values: SQLite cannot drop a `NOT NULL`
+   * in place, so it is copied into a nullable twin, dropped, and the twin renamed back.
    */
   | { readonly kind: 'LOOSEN_COLUMN'; readonly column: string; readonly sql: readonly string[] }
   /**
-   * **The table made again in its declared shape, every row copied**
-   * — what an enum's new list takes, since SQLite cannot alter a `CHECK` and a
-   * required column cannot be added beside rows to copy through. Only a pack
-   * vouches for one. `column` names the columns that asked for it.
+   * The table made again in its declared shape, every row copied — what a new list
+   * takes, since SQLite cannot alter a `CHECK`. `column` names the columns that asked.
    */
   | { readonly kind: 'REBUILD_TABLE'; readonly column: string; readonly sql: readonly string[] }
   /**
@@ -195,11 +114,8 @@ export type ReconcileStep =
   | { readonly kind: 'ADD_INDEX'; readonly column: string; readonly sql: readonly string[] }
   | { readonly kind: 'DROP_INDEX'; readonly column: string; readonly sql: readonly string[] }
   /**
-   * A row constraint's triggers, added or taken away (D-259). `column` is the
-   * constraint's sentence, which is what a plan printed to a person names.
-   * **`kept` is a constraint taken down and put back** around a rebuild — held
-   * before and after, so a plan printed to a person says nothing of it (M48 U1:
-   * it said *No longer held to* of one it kept).
+   * A row constraint's triggers, added or taken away (D-259); `column` is its sentence.
+   * `kept` marks one taken down and put back around a rebuild, which a printed plan omits.
    */
   | { readonly kind: 'ADD_CHECK'; readonly column: string; readonly sql: readonly string[]; readonly kept?: true }
   | { readonly kind: 'DROP_CHECK'; readonly column: string; readonly sql: readonly string[]; readonly kept?: true }
@@ -213,9 +129,9 @@ type RefusalReason =
   | 'CONSTRAINT_CHANGED'
   | 'REQUIRED_ON_ROWS'
   | 'STORAGE_MISMATCH'
-  /** A fifth thing it will not decide: making a column unique that already repeats a value. */
+  /** Making a column unique that already repeats a value (D-255). */
   | 'NOT_UNIQUE'
-  /** A sixth: adding a row constraint that rows already break (D-259). */
+  /** Adding a row constraint that rows already break (D-259). */
   | 'NOT_HELD'
   /** A rename onto a name the table already has a column under. */
   | 'NAME_TAKEN'
@@ -245,32 +161,16 @@ export function planIsApplicable(plan: ReconcilePlan): boolean {
 }
 
 /**
- * What it would take to make the document match `next`.
- *
- * Three inputs, because there are three things that can disagree and the
- * differences are not the same difference:
- *
- * - `next` — the declaration being adopted. On open this is also `current`.
- * - `held` (`current` below) — the declaration the document holds, or nothing for a new format.
- *   **A unit lives here and nowhere else**: SQLite has no idea a column is
- *   grams, so a unit change is only ever visible declaration-to-declaration, and
- *   it is the change with no DDL and the worst consequence.
- * - `seen` (`observed` below) — the table, or nothing if it has not been created yet.
- *
- * **On open, `next` and `current` are the same object and only the third
- * comparison runs** — which is why reconciliation of an untouched document is
- * always either empty or a straightforward create.
+ * What it would take to make the document match `next`, against `held` — the
+ * declaration the document holds, the only place a unit lives — and `seen`, the table
+ * as it is. On open `next` and `held` are one, so only the table is compared.
  */
 export function planReconcile(
   next: Format,
   held: FormatDeclaration | undefined,
   seen: ObservedTable | undefined,
   renames: ReadonlyMap<string, string> = new Map(),
-  /**
-   * Columns the pack that owns `next` vouches may be rebuilt over what they
-   * hold: dropped with data, or re-listed. Ignored for a format no
-   * pack owns — see the header.
-   */
+  /** Columns the owning pack vouches may be dropped with data; ignored for a person's format. */
   vouched: ReadonlySet<string> = new Set(),
 ): ReconcilePlan {
   const table = tableNameFor(next.declaration)
@@ -278,18 +178,13 @@ export function planReconcile(
   const refusals: Refusal[] = []
   const vouches = next.declaration.owner === undefined ? new Set<string>() : vouched
   const relisted: string[] = []
-  // **A rename is asked for, never inferred**. Declaration to
-  // declaration, `price` gone and `cost` arrived is a drop and an add, and
-  // guessing that it was one column renamed would be the reconciler deciding
-  // what a person meant. So the caller names it — `renames` maps the new name
-  // to the old — and the table is renamed first and compared afterwards as
-  // though it had always had the new name. A type change made in the same
-  // edit is then judged exactly as it would have been without the rename.
+  // A rename is asked for, never inferred: `price` gone and `cost` arrived is a
+  // drop and an add. `renames` maps new to old; the table is renamed first and
+  // then compared as though it always had the new name.
   const { observed, current } = renameFirst(next, held, seen, renames, steps, refusals)
 
   if (observed === undefined) {
-    // No table yet, so nothing can be lost and no comparison can matter. This is
-    // the common case on open: a declaration arrived and its table follows.
+    // No table yet, so nothing can be lost.
     return {
       format: next.name,
       table,
@@ -311,9 +206,8 @@ export function planReconcile(
 
   const present = new Map(observed.columns.map((column) => [column.name, column]))
 
-  // Whether the column that stays needs its index added or taken away. Asked
-  // only of a column the plan otherwise leaves alone — a rebuilt one carries
-  // its index in its own `ADD_COLUMN`.
+  // Whether a column the plan otherwise leaves alone needs its index added or
+  // taken away; a rebuilt one carries its index in its own `ADD_COLUMN`.
   const settleIndex = (column: ColumnDeclaration): void => {
     const seen = present.get(column.name)
     if (seen === undefined) return
@@ -338,12 +232,8 @@ export function planReconcile(
   const members = observed.members ?? {}
   for (const column of next.columns) {
     const was = currentColumns.get(column.name)
-    // **A `links` column is a table, not a column** (D-300), so it is
-    // settled on its own terms: made when it is missing, and when its meaning
-    // moves — re-pointed, or a column that held something else — rebuilt only
-    // while nothing is in it, which is the rule every other change obeys.
-    // So is an `enums` column (D-398), whose members are words of its
-    // list: a list that changes over members it holds is refused as an enum's is.
+    // A `links` or `enums` column is a member table, not a column (D-300, D-398),
+    // so it is settled on its own terms.
     if (isListType(column.type) || (was !== undefined && isListType(was.type))) {
       settleMembers(next, column, was, observed, members, steps, refusals)
       continue
@@ -372,16 +262,9 @@ export function planReconcile(
     }
 
     if (missing.length > 0 && change === undefined) {
-      // Half of a pair with no edit behind it. Only reachable if something
-      // outside the app edited the file, and the honest answer is to say so
-      // rather than repair it.
-      //
-      // **The `change === undefined` is what makes this sentence true** (U4c,
-      // D-225): a `real` re-declared as a `quantity` arrives here looking
-      // exactly like half a pair — the figure is there and the unit column is
-      // not — and *something outside the app changed this table* would be a
-      // true sentence about the wrong cause. A declaration that moved is
-      // handled below, where every other change is.
+      // Half of a pair with no edit behind it: something outside the app edited
+      // the file, so say so rather than repair it. Only with `change` undefined —
+      // a `real` re-declared as a `quantity` also looks like half a pair (D-225).
       refusals.push({
         column: column.name,
         reason: 'STORAGE_MISMATCH',
@@ -391,12 +274,9 @@ export function planReconcile(
     }
 
     if (change === undefined) {
-      // The declaration has not moved, so the table disagreeing with it is not
-      // an edit anybody made here. **This check has to come after the one
-      // above, not before**: a legitimate `real` → `integer` on an empty column
-      // is a table whose storage class is still the old one, and reporting that
-      // as tampering would refuse the one change the reconciler is allowed to
-      // make.
+      // The declaration has not moved, so a table disagreeing with it was edited
+      // elsewhere. Only reached with `change` undefined: an allowed `real` →
+      // `integer` on an empty column still has the old storage class.
       const wrongClass = stored.find(
         (name) => present.get(name)?.storageClass !== storageClassOfStored(column, name),
       )
@@ -408,13 +288,9 @@ export function planReconcile(
         })
         continue
       }
-      // **The declaration has not moved and the table has anyway** (M29 F2,
-      // D-343): a column whose definition is not the one its declaration
-      // compiles to. A real timesheet declared `start_hour` a time over a
-      // table still checking it as a date, so every row was refused by SQLite
-      // and Add did nothing at all. Empty, it is rebuilt as a type change is;
-      // holding anything, it is left — what it holds may be right, and the
-      // write that it refuses now says so in its own sentence.
+      // A column whose definition is not what its declaration compiles to (D-343):
+      // a real timesheet's time column still checked as a date refused every row.
+      // Empty, it is rebuilt; holding anything, it is left.
       const definitions = observed.sql
       if (
         definitions !== undefined &&
@@ -438,19 +314,13 @@ export function planReconcile(
       continue
     }
 
-    // **Loosening is not re-constraining**: a column that was required
-    // and is now optional refuses no value it holds, so its values are kept —
-    // copied through a nullable twin, since SQLite cannot drop a NOT NULL in place.
+    // Loosening refuses no value held, so the values are kept (`LOOSEN_COLUMN`).
     if (held > 0 && was !== undefined && missing.length === 0 && onlyLoosened(was, column)) {
       steps.push({ kind: 'LOOSEN_COLUMN', column: column.name, sql: loosenSql(next, column, present) })
       continue
     }
-    // **A list re-declared over rows that all fit it** is rebuilt the same way
-    // (for a pack; D-412, for anybody): an enum re-listed, a
-    // text made an enum, an enum made a text. Nothing it holds changes meaning,
-    // so it is the loosening's case and not the unit change's. A value held and
-    // not listed would be refused by the copy, and is refused here instead, by
-    // name — as is a column made unique over values that repeat.
+    // A list re-declared over rows that all fit it is rebuilt (D-412); a value held
+    // and not listed, or a repeat under a new `unique`, is refused here by name.
     if (held > 0 && was !== undefined && missing.length === 0 && onlyRelisted(was, column)) {
       const seen = present.get(column.name)
       const values = column.type === 'enum' ? seen?.values : []
@@ -482,25 +352,18 @@ export function planReconcile(
       refusals.push({ column: column.name, reason: change.reason, detail: `${change.detail} ${rows(held)} in ${table} ${held === 1 ? 'holds' : 'hold'} a value for it, and what is stored may not still mean what it meant.` })
       continue
     }
-    // Nothing stored, nothing to alter: a unit is a property of the declaration
-    // and no SQL says it. **Unless the storage shape moved too** — a `real` in
-    // grams re-declared as a `quantity` is a unit change *and* a column the
-    // table has not got (D-225), and skipping it would leave the pair half
-    // built with nothing saying so.
+    // Nothing stored: a unit is the declaration's alone and no SQL says it —
+    // unless the storage shape moved too, as `real` to `quantity` does (D-225).
     if (change.reason === 'UNIT_CHANGED' && missing.length === 0) {
       settleIndex(column)
       continue
     }
-    // Empty, so it can simply be rebuilt in its new shape. This is what makes
-    // drafting a format the ordinary work H9 says it is.
+    // Empty, so it is simply rebuilt in its new shape.
     steps.push({
       kind: 'DROP_COLUMN',
       column: column.name,
-      // **What the table actually has, not what the new declaration wants.**
-      // The two are the same for every change that keeps a column's storage
-      // shape, and they differ the moment a type change crosses the
-      // one-column/two-column line — `real` to `quantity` — where
-      // dropping the new names would drop a column that is not there.
+      // What the table has, not what the new declaration wants: they differ when
+      // a type change crosses the one-column/two-column line (`real` to `quantity`).
       sql: storedColumnsOf(was ?? column)
         .filter((stale) => present.has(stale))
         .flatMap((stale) => [
@@ -565,11 +428,8 @@ export function planReconcile(
 }
 
 /**
- * One column that is, or was, a `links` (D-300) — a member table where
- * every other type has a column. The four cases are the reconciler's usual
- * ones: missing is made; unchanged is left; changed is rebuilt when empty and
- * refused when not, because members of a list that now means something else
- * are the unit change wearing a third hat.
+ * One column that is, or was, a member table (D-300): missing is made, unchanged is
+ * left, changed is rebuilt when empty and refused when not.
  */
 function settleMembers(
   next: Format,
@@ -627,14 +487,9 @@ function settleMembers(
 }
 
 /**
- * The renames a caller asked for, as steps, and the table and the declaration
- * it held as they will be once those steps have run.
- *
- * Each stored column is renamed in place — `ALTER TABLE … RENAME COLUMN`, so
- * every value stays where it was and SQLite rewrites any trigger that reads it.
- * The reconciler's unique index is named after its column, so a unique one is
- * dropped and made again under the new name, or the next plan would look for
- * it there and not find it.
+ * The renames a caller asked for, as steps, and the table and held declaration as
+ * they will be after. Renamed in place, so SQLite rewrites any trigger that reads the
+ * column; a unique index is named after its column, so it is remade under the new name.
  */
 function renameFirst(
   next: Format,
@@ -656,8 +511,7 @@ function renameFirst(
   for (const [to, from] of renames) {
     const was = Format.of(current).column(from)
     if (was === undefined || to === from || !next.columns.some((column) => column.name === to)) continue
-    // A `links` column's members are a table named after it (D-300),
-    // so it is the table that is renamed, and its rows stay where they were.
+    // A list column's members are a table named after it (D-300), so the table is renamed.
     if (isListType(was.type)) {
       const count: number | undefined = seen.members?.[from]
       columns.delete(from)
@@ -720,14 +574,9 @@ function renameFirst(
 }
 
 /**
- * The row constraints' triggers (D-259): one the declaration dropped goes, one
- * it added comes — unless rows already break it, which is `NOT_HELD`.
- *
- * **Drops first and adds last.** A trigger names columns, and SQLite will not
- * drop a column a trigger reads; a new constraint may read a column this plan
- * adds. So when the plan drops any column, every trigger the table keeps is
- * taken down first and put back last — the rows they govern are the rows they
- * governed, since only an empty column is ever dropped.
+ * The row constraints' triggers (D-259): a dropped one goes, an added one comes unless
+ * rows break it (`NOT_HELD`). Drops first and adds last — SQLite will not drop a column
+ * a trigger reads — so a plan that drops any column takes every trigger down and back.
  */
 function settleChecks(
   next: Format,
@@ -782,22 +631,15 @@ function settleChecks(
 }
 
 /**
- * How one column's declaration changed, or nothing.
- *
- * Ordered by how badly it ends. A **unit** change is first because it is the one
- * that alters no SQL at all: the column keeps its type, its constraints and
- * every figure in it, and only the meaning moves. Nothing downstream would ever
- * notice.
+ * How one column's declaration changed, or nothing — worst first: changes that alter
+ * no SQL and only the meaning (target, unit, per) come before the rest.
  */
 function changeBetween(
   was: ColumnDeclaration,
   now: ColumnDeclaration,
 ): { readonly reason: RefusalReason; readonly detail: string } | undefined {
-  // **A link that re-points is a unit change wearing another hat** (U4b,
-  // D-224). It alters no SQL, loses no row, and every id in the column still
-  // resolves — against a different format, to a different thing. Nothing in the
-  // table records that the meaning moved, which is the property that put the
-  // unit change first in this list.
+  // A re-pointed link alters no SQL, and every id still resolves — to a
+  // different thing (D-224).
   if (was.target !== now.target) {
     return {
       reason: 'TARGET_CHANGED',
@@ -810,10 +652,7 @@ function changeBetween(
       detail: `${now.name} was ${unitWord(was.unit)} and is now ${unitWord(now.unit)}.`,
     }
   }
-  // **The other half of a ratio is the same danger** (D-225). A density
-  // that was `g` per `ml` and is now `g` per `l` alters no SQL, loses no row,
-  // and makes every figure bridged through it wrong by a thousand — which is
-  // the exact shape that put the unit change at the top of this list.
+  // `g` per `ml` made `g` per `l` alters no SQL and is wrong by a thousand (D-225).
   if (was.per !== now.per) {
     return {
       reason: 'UNIT_CHANGED',
@@ -826,11 +665,9 @@ function changeBetween(
       detail: `${now.name} was a ${was.type} and is now a ${now.type}.`,
     }
   }
-  // **A decimal that moves its point re-means every figure by ten** (M24 U6,
-  // D-257): `350` at two places is 3.50 and at three is 0.350. It alters no
-  // storage class, which is exactly the unit change's danger — and it is filed
-  // as a change of type rather than of unit because an empty column still has
-  // to be rebuilt, since its bounds are compiled onto the stored integer.
+  // A moved decimal point re-means every figure: `350` at two places is 3.50, at
+  // three 0.350 (D-257). Filed as a type change so an empty column is rebuilt —
+  // its bounds are compiled onto the stored integer.
   if (was.scale !== now.scale) {
     return {
       reason: 'TYPE_CHANGED',
@@ -859,10 +696,8 @@ function changeBetween(
 }
 
 /**
- * Whether the one change between two declarations of a column is its list —
- * an enum re-listed, a text made an enum or an enum made a text — and, perhaps,
- * that it stopped being required. Which values the rows hold
- * is asked separately.
+ * Whether the one change to a column is its list — an enum re-listed, a text made an
+ * enum or back — perhaps also no longer required. The values held are asked separately.
  */
 function onlyRelisted(was: ColumnDeclaration, now: ColumnDeclaration): boolean {
   const listy = (column: ColumnDeclaration): boolean => column.type === 'enum' || column.type === 'text'
@@ -881,10 +716,8 @@ function onlyLoosened(was: ColumnDeclaration, now: ColumnDeclaration): boolean {
 }
 
 /**
- * A required column made optional, its values kept: each stored column is
- * copied into a nullable twin, dropped with its index, and the twin renamed
- * back and indexed again. The twin is the column under another name, so a
- * pair (`money`, `quantity`) moves pair for pair.
+ * A required column made optional, its values kept: copied into a nullable twin,
+ * dropped with its index, and the twin renamed back; a pair moves pair for pair.
  */
 function loosenSql(
   next: Format,
@@ -908,11 +741,9 @@ function loosenSql(
 }
 
 /**
- * The table made again under a working name, every row copied across, the old
- * one dropped — its triggers and indexes with it — and the new one renamed into
- * its place and indexed. The row constraints' triggers come back in
- * `settleChecks`, as for any plan that drops a column; a `links` column's
- * member table is a table of its own and is not touched.
+ * The table made again under a working name, every row copied, the old one dropped
+ * with its triggers and indexes, and the new one renamed in. Constraint triggers come
+ * back in `settleChecks`; member tables are not touched.
  */
 function rebuildTableSql(next: Format): readonly string[] {
   const table = tableNameFor(next.declaration)

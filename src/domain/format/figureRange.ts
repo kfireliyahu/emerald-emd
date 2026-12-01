@@ -1,16 +1,9 @@
 /**
- * **An amount held to a range, in what it is in**: `10..50 ILS`,
- * `10.. ILS` (at least), `..50 ILS` (at most), and a quantity's the same with
- * its unit — `100..500 g`. A money or quantity column is never held to one
- * value (`coerceMatch` says why: an amount equal to what was typed is an
- * accident, and a figure without its unit quietly matches the row measured in
- * millilitres), so a range is what holds one, and it always says what it is in:
- * a row in another currency or unit is not in it, rather than compared as if
- * it were.
- *
- * Words, like a window around today (D-472): one string, the same in
- * `format_rows`' `match`, the address (`?price=10..50+ILS`) and the header's
- * menu, read by `filterQuery` on a column it fits. Pure.
+ * An amount held to a range, in what it is in: `10..50 ILS`, `10.. ILS` (at least),
+ * `..50 ILS` (at most), `100..500 g`. A money or quantity column is never matched
+ * to one value, and a row in another currency or unit is not in the range rather
+ * than compared as if it were. One string everywhere — a `match`, the address
+ * (`?price=10..50+ILS`), the header's menu — like a window around today (D-472).
  */
 
 import type { Said } from './view/ways.ts'

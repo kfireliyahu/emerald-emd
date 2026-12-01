@@ -1,21 +1,12 @@
-/** A dashboard: its blocks, their sizes and their order. Split from format/view.ts by job. */
+/** A dashboard: its blocks, their sizes and their order. */
 
 /**
- * **A dashboard** — D-514, D-521.
- *
- * An ordered set of blocks and nothing else: a saved view drawn compact in its
- * kind, a rollup's chart, or a headline total — a count of a format's rows, or
- * the sum of one of its number or money columns, under a filter as
- * `format_rows` takes it. **Never a free block** (D-514): no text, no embed.
- * One per format (`dashboard` is its name) and one for the document
- * (`dashboard` absent), whose blocks may read any format. Not a format, and
- * presentation, so never the declaration.
- *
- * Kept in `format_dashboard_block` (064), a row per block in its order; a text
- * document writes each under `### <format> dashboard` in its views part, the
- * document's under `### Document dashboard`. A saved view and a rollup are
- * pointed at by name; a headline total lives only on its dashboard, so its
- * figure, column and filter are the block's own.
+ * **A dashboard** (D-514, D-521): an ordered set of blocks — a saved view, a
+ * rollup's chart, or a headline total (a count or a sum under a filter).
+ * **Never a free block** (D-514): no text, no embed. One per format and one for
+ * the document (`dashboard` absent). Kept in `format_dashboard_block`, a row per
+ * block; a saved view and a rollup are pointed at by name, while a headline
+ * total's figure, column and filter are the block's own.
  */
 export const BLOCK_KINDS = ['saved', 'rollup', 'total'] as const
 
@@ -40,11 +31,9 @@ export interface DashboardBlock {
 }
 
 /**
- * **A block's size** — D-527. Dragged by its edge and snapped to the
- * grid: a width in its four columns, a height in rows of `BLOCK_ROW` pixels
- * with `BLOCK_GAP` between two, so blocks of one size line up. A block given
- * none keeps what it had before there were sizes — a headline total one
- * column, every other two, and its content's height.
+ * **A block's size** (D-527), snapped to the grid: a width in its four columns,
+ * a height in rows of `BLOCK_ROW` pixels with `BLOCK_GAP` between. A block given
+ * none is a headline total one column, every other two, at its content's height.
  */
 export const BLOCK_COLUMNS = 4
 

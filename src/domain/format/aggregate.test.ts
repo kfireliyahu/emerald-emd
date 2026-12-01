@@ -88,7 +88,7 @@ describe('folding', () => {
     // 1.5 kg and 250 g, both converted to grams and summed. **The evaluator
     // already takes a unit per row** — what has no per-row unit is the
     // *storage*, where a declared column is in one thing for every row, and
-    // that is what U4c is for.
+    // that is what a `via` is for.
     expect(evaluateAggregate(inKilos, rows, SEEDED_UNITS)).toMatchObject({ value: 1750 })
   })
 })
@@ -141,8 +141,8 @@ describe('nothing to fold', () => {
   })
 
   /**
-   * **A claim over a sum nothing points at is `unchecked`, not failed** (M33
-   * F7, D-465): a paycheck month before the timesheet was kept has no hours to
+   * **A claim over a sum nothing points at is `unchecked`, not failed**
+   * (D-465): a paycheck month before the timesheet was kept has no hours to
    * fail against. One that holds over zero is proved, and rows that point here
    * but that a filter takes none of are a real zero, judged like any other.
    */
@@ -215,7 +215,7 @@ describe('saying it aloud', () => {
 describe('the kinds', () => {
   it('are five folds and two picks, and each one a person can check by hand', () => {
     // No MEDIAN and no DISTINCT. The two picks read one row by an order of the
-    // rows already gathered (M25 E3, D-272) — no traversal, which D-209 drew.
+    // rows already gathered (D-272) — no traversal, which D-209 drew.
     expect([...AGGREGATE_KINDS]).toEqual([
       'SUM',
       'COUNT',
@@ -231,9 +231,8 @@ describe('the kinds', () => {
 /**
  * **The recipe, in the units a recipe is actually written in** (D-225).
  *
- * This is what U4a, U4b and U4c were each a third of: lines measured in grams,
- * millilitres and eggs, totalled in grams, through facts that live on the
- * ingredients rather than in the app.
+ * Lines measured in grams, millilitres and eggs, totalled in grams, through
+ * facts that live on the ingredients rather than in the app.
  */
 describe('a total over lines that are not in one unit', () => {
   /** One line: a quantity whose unit is this row's, and the ingredient's bridge. */
@@ -481,7 +480,7 @@ describe('not, empty and one of (M36 U04, D-380)', () => {
 })
 
 /**
- * **The latest by an order** (M25 E3, D-272): a security's price is the one
+ * **The latest by an order** (D-272): a security's price is the one
  * from the greatest `as_of`, not a fold of all of them.
  */
 describe('the latest and the earliest by an order (M25 E3, D-272)', () => {

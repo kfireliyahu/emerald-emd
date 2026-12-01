@@ -1,43 +1,10 @@
 /**
- * **A reader: how one file layout is read onto one format**.
- *
- * *"What are reading formats? Aren't they just formats?"* They are not, and the
- * shared word was the fault (D-284). A **format** is a kind of thing; a
- * **reader** is a saved mapping — which column of one layout of file is which
- * key of the format it feeds. A format has as many readers as there are
- * layouts it is read from: a card's `.xlsx` and a bank's `.csv` are two readers
- * of one `transaction`.
- *
- * A reader is not a table of its own. Every reading a person accepted is
- * already kept beside the rows it wrote (`format_intake`, D-226), so a reader is
- * those readings **grouped by the header they were made for**, the newest
- * standing for the group. A reader made again for the same layout replaces the
- * old one by being newer, which is how a wrong one is put right. Since M26 F1 a
- * reader can be **renamed** (the name is kept beside the readings, by
- * signature) and **forgotten** (its readings stop being offered; the rows they
- * wrote, and taking those back, are untouched).
- *
- * ## What "fits" proves, and what it does not (D-138)
- *
- * `fitReader` tries every reader and takes the one that fits, which is two
- * checks and no third: **the file's header is the reader's header, cell for
- * cell** (the signature, at the reader's header row or where the header is
- * guessed to be), and **the reading is still a valid one for the format as it
- * is now** (`readingProblems`, so a column dropped since is not a fit). A
- * **close** reader — most of the header shared, not all — is never used: it is
- * named, so the screen can say plainly that it does not fit and offer a new one.
- *
- * ## A column that moved is followed by its name
- *
- * A signature is sorted, so a file whose columns were reordered has the same
- * one — and until F1 it fitted, and every binding read the column that now sat
- * at the old position: a date read as an amount, silently. A reader now keeps
- * the header **in the file's order** too (`headerCells`), and a file whose
- * columns moved is read by following each bound column to where its name went.
- * Where a name says nothing — an empty header cell, or a name two columns share
- * — it cannot be followed, and the reader is **close**, not a fit. A reader
- * made before the order was kept cannot tell a moved column from one that
- * stayed, so it is close too, and making it again is one *Use*.
+ * A reader: a saved mapping of one file layout onto one format — not a format (D-284).
+ * - Not a table: the accepted readings (`format_intake`, D-226) grouped by header signature, newest standing.
+ * - Fits only when the header matches cell for cell and `readingProblems` passes now (D-138);
+ *   a close reader is named, never used.
+ * - A moved column is followed by its header name (`headerCells`), since the signature is sorted;
+ *   an empty or shared name cannot be followed, and the reader is close.
  */
 
 import {
@@ -60,10 +27,7 @@ export interface Reader {
   readonly signature: string
   /** The newest accepted reading of a file with that header. */
   readonly reading: Reading
-  /**
-   * That file's header in its own order (`readingHeaderCells`) — what lets a
-   * moved column be followed. Absent for a reading made before M26 F1.
-   */
+  /** That file's header in its own order (`readingHeaderCells`); absent on an older reading. */
   readonly headerCells?: readonly string[] | undefined
   /** The name a person gave it, when they gave one. */
   readonly name?: string | undefined
@@ -117,11 +81,8 @@ type ReaderFit =
 export type CloseWhy = 'HEADER' | 'OUTGROWN' | 'MOVED' | 'UNORDERED'
 
 /**
- * The readers a format has, from the readings accepted onto it — newest first.
- *
- * Grouped by signature: the newest reading of a header is the reader, and the
- * older ones are its history (their file names are kept, so a reader can say
- * what it has read).
+ * The readers a format has, newest first: per signature the newest reading, with every file
+ * name it has read.
  */
 export function readersOf(
   readings: readonly AcceptedReading[],
@@ -153,12 +114,8 @@ export function readersOf(
 }
 
 /**
- * Try every reader on this table, and take the one that fits.
- *
- * Readers are tried newest first, so of two that fit the one made last wins —
- * the rule that lets a person put a wrong reader right by making another. When
- * none fits, the closest is returned as `CLOSE` if it shares at least half the
- * header, so the surface can name what nearly fitted rather than apply it.
+ * Try every reader on this table, newest first, so a wrong reader is put right by making
+ * another. With no fit, the closest sharing half the header comes back as `CLOSE`.
  */
 export function fitReader(
   format: Format,
@@ -180,8 +137,7 @@ export function fitReader(
           if (problemsOf(format, placed.reading, table, formats) === 0) {
             return { kind: 'FITS', reader, reading: placed.reading, moved: placed.moved }
           }
-          // A header that matches but whose reading no longer works is close,
-          // not a fit: the format changed under it, and a new reader is the answer.
+          // The header matches but the format changed under the reading: close, not a fit.
           why = 'OUTGROWN'
         } else {
           why = placed.kind
@@ -203,16 +159,8 @@ type Placed =
   | { readonly kind: 'UNORDERED' }
 
 /**
- * The reader's reading, with every position it reads followed to where that
- * column's header is in this file.
- *
- * A position whose header cell is the same here stays. One that is not is
- * followed by name, and only when the name is one column's in the reader's
- * header and one column's in this file's: an empty header cell, or a name two
- * columns share, gives nothing to follow, and the answer is `MOVED` rather
- * than a guess. A printed total's cell is followed the same way, by the header
- * of the column it sits in — and whatever it then reads is still checked
- * against the lines before anything is written.
+ * The reader's reading, every position followed to where its column's header is in this
+ * file — only by a name exactly one column holds on each side, else `MOVED`, never a guess.
  */
 function placeColumns(reader: Reader, table: ReadTable, headerRow: number): Placed {
   const before = reader.headerCells
@@ -289,14 +237,7 @@ export function closeSentence(why: CloseWhy): string {
   }
 }
 
-/**
- * A reader's name, said the way a person would: the one they gave it, or the
- * file it last read.
- *
- * The file a person exported is the thing they recognise — *"card-2026-08.xlsx"*
- * says which layout this is better than any label the app could make up — so
- * that is the name until somebody gives another.
- */
+/** A reader's name: the one a person gave it, else the file it last read, which they recognise. */
 export function readerName(reader: Reader): string {
   return reader.name ?? reader.files[0] ?? 'a file'
 }

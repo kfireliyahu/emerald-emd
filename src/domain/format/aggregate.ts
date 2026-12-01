@@ -1,113 +1,10 @@
 /**
- * **An aggregate across a link** — M19 U4b,
- * [D-224](../../../docs/09-decision-log.md).
- *
- * A recipe's kilocalories are the sum of its lines; a line's kilocalories are
- * an amount times an ingredient's figure. Nothing in this app could say that
- * until now: an identity is arithmetic over *one row*, and the whole of what
- * D-209 permitted was stateless and within-row. **D-210 moved the line after a
- * real domain needed a sum across a join** — a vault of notes computes
- * per-serving nutrition by hand, in prose, from figures on twelve other notes —
- * and this file is that clause.
- *
- * > **Declarable:** identities, links between entities, derived columns,
- * > **aggregates across a link with unit conversion**, threshold banding.
- *
- * ## What an aggregate is, and the one sentence that bounds it
- *
- * A name, a **kind**, the rows it runs over, and an expression evaluated on
- * each of them. The rows are *the rows of another format whose link column
- * names this row* — `recipe_line.recipe = this.id` — which is the only shape of
- * traversal that exists here and is deliberately the only one. **One hop out,
- * one hop back, and no recursion**: a recipe cannot aggregate a recipe that
- * aggregates it, because the rows it reaches are named by a column rather than
- * found by a search, and nothing here follows a second edge.
- *
- * That is the engine's line held rather than bent. *Stateless and relational is
- * declarable; iterative or semantic is code* — and **temporal was code until M25
- * E2** (D-267, D-271): a figure per month is `rollup.ts`, compiled to one
- * `GROUP BY`, not an aggregate. A sum over the rows that point here is
- * relational. A traversal is not, and there is no syntax for one.
- *
- * ## A sum that skipped a row is not a smaller sum
- *
- * **The whole aggregate is `unchecked` the moment any row it covers cannot
- * answer**, and it names which row. That is not fastidiousness; it is D-138 in
- * the one place where the alternative looks most reasonable. A payslip
- * reconciled to ₪0.00 twice over with every employer amount dropped, because
- * both proofs ran over the employee column — and a recipe total that quietly
- * omitted the line with no figure on it would be exactly that, arriving as a
- * number a person would then believe.
- *
- * So there are three states again (D-149), for the tenth time: a value, or
- * `unchecked` with a reason naming the row. `proved` and `failed` are an
- * identity's; an aggregate is a *figure*, and what it has instead of a verdict
- * is the honest refusal to be one.
- *
- * **Zero rows is not the same question.** A sum of nothing is zero and a count
- * of nothing is zero, and the figure says so. But **a claim over a sum that no
- * row points at is `unchecked`, not failed** (D-465): every paycheck
- * month before a timesheet was kept would otherwise read *failed* against hours
- * nobody wrote down, and a verdict about rows that do not exist yet is not
- * one. Rows that point here and that a filter takes none of are a different
- * thing — a month with no refunds really has zero refunds, and its claim is
- * judged. There is no smallest of nothing, so `MIN`, `MAX` and `AVERAGE` over
- * an empty set are `unchecked` rather than zero.
- *
- * ## It is computed on read and never stored
- *
- * The same rule as a verdict (D-222), and the same evidence: the vault's own
- * failure mode was a table of totals computed once by a model and frozen into
- * prose while its inputs moved underneath it (D-210). An aggregate whose rows
- * changed an hour ago is a lie in a file, and the only defence that has ever
- * worked here is not writing it down.
- *
- * ## Only the rows that match (D-260)
- *
- * A payslip's net is its gross less *the lines whose deduction type reduces
- * net* — not less every line, because an employer's pension contribution is on
- * the slip and never left the gross. So an aggregate may say **where**: one enum
- * or boolean column of the source row, or one hop through its link, equal to
- * one member. `deduction_type.reduces_net is true`.
- *
- * It is the smallest thing that answers the paycheck, on purpose. No `or`
- * between columns, no range beyond what a member already says: a filter that
- * could combine would be a `WHERE` clause, and a `WHERE` clause is the query
- * language this file has refused since D-095.
- *
- * **A row whose filter column is empty makes the whole fold `unchecked`**, for
- * the reason a row with no figure does. Nobody can say whether it belongs, and
- * a total that quietly left out the line with no type on it is the ₪0.00 payslip
- * again (D-138).
- *
- * ## Not, empty and one of (D-380)
- *
- * Still one column per filter, and five ways to ask about it:
- *
- * - `kind is OUTFLOW` — D-260's, one member;
- * - `kind is one of TAX, HEALTH` — any of several members of the one column,
- *   which is a set and not an `or`: it cannot reach a second column;
- * - `kind is not TRANSFER`, `kind is not one of TRANSFER, SAVING` — **and an
- *   empty cell passes it**, through a link that is empty too. An uncategorised
- *   line is not a transfer: this is the one place empty is an answer rather
- *   than a doubt, so `is not` never makes a fold `unchecked`;
- * - `holding is empty`, `employer is not empty` — whether the cell holds
- *   anything, of any column but a list. These decide every row.
- *
- * ## The latest by an order (M25 E3, D-267, D-272)
- *
- * A security's price is not a fold of its prices; it is *the* price — the one
- * with the greatest `as_of`. `LATEST` and `EARLIEST` pick a row rather than a
- * figure: over the rows that point here, the one whose **order column** is
- * greatest (least), and the expression read on it alone. The order is a column
- * of the source's own row — a date, a month, an instant or an integer — and
- * never a hop, so this is still one hop out and one back (D-224).
- *
- * **A tie is a refusal to guess.** Two prices on the same day from two sources
- * are two answers to *the latest price*, and picking one would be the engine
- * holding an opinion nobody declared; the figure is `unchecked` and names the
- * rows that tie. So is a row with nothing in the order column — it might be the
- * latest, and nobody can say.
+ * An aggregate across a link: an expression folded over the rows of another format whose link names this row (D-224).
+ * - One hop out, one hop back, no recursion; a figure per period is `rollup.ts`, not an aggregate (D-271).
+ * - Unchecked over a skipped row: any row that cannot answer, or whose filter column is empty, makes the whole fold unchecked, naming the row (D-138).
+ * - Computed on read, never stored (D-222). A sum of no rows is zero, but a claim over one no row points at is unchecked (D-465).
+ * - A filter is one column, or one hop, against members — `is`, `is not` (an empty cell passes), `is one of`, `is empty` (D-260, D-380).
+ * - LATEST and EARLIEST pick the one row with the greatest (least) order column; a tie or an empty order is unchecked (D-272).
  */
 
 import {
@@ -123,18 +20,10 @@ import { looksLikeClock, parseClockWords, type ClockWindow } from './clock.ts'
 import { formatMoney, money } from '@/core/money.ts'
 
 /**
- * What to do with the figures.
- *
- * Seven, closed, and each one a fold a person can check by hand. There is no
- * `MEDIAN` and no `DISTINCT`. The first five fold every figure; **the last two
- * pick one row by an order** (M25 E3, D-272). This file once refused that as a
- * traversal, and it is not one: the order is a column of the rows already
- * gathered, and nothing sorts beyond finding the greatest.
- *
- * `AVERAGE` is here rather than left to `SUM ÷ COUNT` because the version
- * somebody writes by hand divides by the wrong count: `sum / count` over rows
- * where one row is empty is a sum that is `unchecked` divided by a count that is
- * not, and the two folds disagree about what they covered.
+ * What to do with the figures: closed, each a fold a person can check by hand. The
+ * first five fold every figure; the last two pick one row by an order (D-272).
+ * `AVERAGE` exists because a hand-written `sum / count` divides by a count that
+ * covered rows the sum could not.
  */
 export const AGGREGATE_KINDS = [
   'SUM',
@@ -153,7 +42,7 @@ export const FOLD_KINDS = ['SUM', 'COUNT', 'AVERAGE', 'MINIMUM', 'MAXIMUM'] as c
 
 export type FoldKind = (typeof FOLD_KINDS)[number]
 
-/** The kinds that pick one row by an order column (M25 E3, D-272). */
+/** The kinds that pick one row by an order column (D-272). */
 export type OrderedKind = 'LATEST' | 'EARLIEST'
 
 export function isOrdered(kind: AggregateKind): kind is OrderedKind {
@@ -165,9 +54,8 @@ export interface AggregateSource {
   /** The format whose rows are folded — `recipe_line`. */
   readonly format: string
   /**
-   * Its `link` column pointing back here — `recipe`. **Absent: every row of
-   * `format`** (D-397) — a degree's average over every course, which
-   * no column of a course names because nobody keeps a degree row to name.
+   * Its `link` column pointing back here — `recipe`. Absent: every row of
+   * `format` (D-397), say a degree's average over every course.
    */
   readonly column?: string | undefined
 }
@@ -264,22 +152,14 @@ export interface AggregateDeclaration {
   readonly kind: AggregateKind
   readonly over: AggregateSource
   /**
-   * Evaluated on each row that points here, in the **source** format's
-   * vocabulary — its own columns, and one hop through its own links:
-   * `amount_g / 100 * ingredient.kcal`.
-   *
-   * Empty for `COUNT`, which asks about the rows rather than about a figure on
-   * them, and **required for every other kind**: a `SUM` with nothing to sum is
-   * a `COUNT` written by somebody who did not mean one.
+   * Evaluated on each source row, in the source format's columns and one hop
+   * through its links: `amount_g / 100 * ingredient.kcal`. Empty for `COUNT` and
+   * required for every other kind.
    */
   readonly expression: string
   /**
-   * What the result is in — `kcal`, `g`. Declared rather than derived, because
-   * the expression's own unit is a thing this engine deliberately will not
-   * always name (D-223), and a figure reported with no unit beside a figure
-   * reported with one is how a factor of a thousand gets through.
-   *
-   * It is what lets an identity convert the aggregate: `total_kcal in kJ`.
+   * What the result is in — `kcal`, `g`. Declared, since the expression's unit is
+   * not always named (D-223); it lets an identity convert it: `total_kcal in kJ`.
    */
   readonly unit: string | undefined
   /** Why this is worth computing, in the person's words. Prose, never parsed. */
@@ -287,8 +167,8 @@ export interface AggregateDeclaration {
   /** Only the rows that match. Absent folds every row that points here. */
   readonly where?: AggregateFilter | undefined
   /**
-   * The source's own column a `LATEST` or `EARLIEST` picks by — `as_of` (M25
-   * E3, D-272). Required for those two and refused for every other kind.
+   * The source's own column a `LATEST` or `EARLIEST` picks by — `as_of` (D-272).
+   * Required for those two and refused for every other kind.
    */
   readonly by?: string | undefined
 }
@@ -329,23 +209,13 @@ const FILTER_EXAMPLES =
   '`kind is OUTFLOW`, `kind is not TRANSFER`, `status is one of Planned, In progress`, `status is "In progress"`, `holding is empty`, `due is within 14 days`'
 
 /**
- * `deduction_type.reduces_net is true` — D-260's spelling, and since M36 U04
- * `is not X`, `is one of A, B`, `is not one of A, B`, `is empty` and `is not
- * empty` (D-380), and since M49 U2 a date's window around today — `is within
- * 14 days`, `is before today`, `is after today`, `is today` (D-472), which a
- * question may ask and a declared total or a rule set may not. The one spelling a filter has, in the artefact's `over`
- * cell, a rollup's and a rule set's sentence, and a tool's `where` alike.
- *
- * **A member may have spaces**: `one of` is split on its commas, so
- * `status is one of Planned, In progress` is two members, and a lone member
- * with a space is quoted — `status is "In progress"` — because unquoted, `kind
- * is TAX or HEALTH` would be read as one member nobody meant. A quoted member
- * may stand in a list too, for one holding a comma.
- *
- * Only the shape is read here. Whether the column exists, is an enum or a
- * boolean, and has that member is `aggregateRejection`'s, because that needs
- * the source's declaration and this needs nothing. A filter it cannot read is
- * refused saying which part.
+ * The one spelling a filter has, everywhere: `deduction_type.reduces_net is true`,
+ * `is not X`, `is one of A, B`, `is empty` (D-260, D-380), and a date's window
+ * around today — `is within 14 days`, `is before today` (D-472) — which a question
+ * may ask and a declared total or a rule set may not.
+ * A lone member with a space is quoted — `status is "In progress"` — so
+ * `kind is TAX or HEALTH` is not read as one member; `one of` splits on commas.
+ * Only the shape is read here; whether the column and member exist needs the source's declaration.
  */
 export function parseFilter(text: string): AggregateFilter | { readonly problem: string } {
   const said = text.trim().replace(/\s+/g, ' ')
@@ -460,11 +330,8 @@ export function splitFilters(where: string): readonly string[] {
 /* ---------------------------------------------------------- the evaluation */
 
 /**
- * What an aggregate came to, or why it will not say.
- *
- * `rows` travels with the figure because it is the thing a reader checks it
- * against: *14 lines* beside *2,140 kcal* is a figure somebody can disbelieve,
- * and 2,140 on its own is not.
+ * What an aggregate came to, or why it will not say. `rows` travels with the
+ * figure because it is what a reader checks it against.
  */
 export type AggregateValue =
   | {
@@ -473,11 +340,9 @@ export type AggregateValue =
       readonly unit: string | undefined
       readonly rows: number
       /**
-       * **The currency, when what was folded is money**. A sum of
-       * money is minor units *in something*, and the figure travels with what
-       * it is in so an identity comparing it to a figure in another currency
-       * refuses rather than proves (D-138). Absent for a figure that is not
-       * money, and for a sum of no rows.
+       * The currency, when what was folded is money (minor units), so an identity
+       * against another currency refuses rather than proves (D-138). Absent for a
+       * figure that is not money, and for a sum of no rows.
        */
       readonly currency?: string
       /**
@@ -486,9 +351,8 @@ export type AggregateValue =
        */
       readonly at?: string | number
       /**
-       * **Set on a sum that no row points at at all** (D-465). The
-       * figure is still zero; this is the sentence a claim naming it says
-       * instead of a verdict, because there is nothing to prove yet.
+       * Set on a sum that no row points at at all (D-465): the figure is still
+       * zero, and a claim naming it says this sentence instead of a verdict.
        */
       readonly nothingToProve?: string
     }
@@ -502,17 +366,9 @@ export type AggregateValue =
 export type OrderedInputs = IdentityInputs & { readonly order?: string | number }
 
 /**
- * Fold one aggregate over the rows that point at this one.
- *
- * `rows` are the source rows, already resolved — their own numbers, and the
- * numbers one hop through their own links, under dotted keys. **Resolving the
- * hop is the repository's job and not this file's**: `src/domain/` imports no
- * sql.js, and the join is a query. What arrives here is arithmetic.
- *
- * **Total, and every way out is a value or a sentence.** An expression that
- * does not parse, a row that cannot answer, an empty set with no least member,
- * an overflow — each says so in words a surface can print, because every caller
- * of this puts the answer beside a row.
+ * Fold one aggregate over the rows that point at this one. `rows` arrive resolved
+ * by the repository, hops under dotted keys. Total: every way out is a value or a
+ * printable sentence.
  */
 export function evaluateAggregate(
   declaration: AggregateDeclaration,
@@ -536,9 +392,8 @@ export function evaluateAggregate(
       : row.members?.get(filter.column)
     const decided = filterDecides(filter, value)
     if (decided === 'UNDECIDED') {
-      // **Not "does not match".** A line with no type on it may be the one
-      // that reduces net, and a total that left it out is a smaller number
-      // rather than a truer one (D-138) — the same refusal as a missing figure.
+      // Not "does not match": a line with no type may be one the filter takes,
+      // so leaving it out would be a smaller total, not a truer one (D-138).
       return {
         kind: 'UNCHECKED',
         reason: `${rowNamed(rows, index)} of ${declaration.over.format} has nothing in ${filter.column}, so nobody can say whether it is one the filter ${filterText(filter)} takes. A total that left it out would be a smaller number and not a truer one.`,
@@ -560,9 +415,7 @@ export function evaluateAggregate(
   const kind = declaration.kind
 
   const figures: number[] = []
-  // **One currency, or no total**. Minor units of shekels and of
-  // dollars add up to a number, and it is the number of nothing — the sum that
-  // would then prove against a figure in either (D-138).
+  // One currency, or no total: agorot plus cents is a number of nothing (D-138).
   let currency: { readonly code: string; readonly index: number } | undefined
   for (const [index, row] of matching.entries()) {
     const value = evaluateExpression(expression, row, units)
@@ -576,10 +429,8 @@ export function evaluateAggregate(
       }
     }
     if (value.kind === 'UNKNOWN') {
-      // **The whole fold, not this row.** A total that dropped the line it
-      // could not read is the payslip that reconciled to ₪0.00 with every
-      // employer amount missing (D-138), arriving as a number somebody will
-      // believe. The row is named so the fix is one edit away.
+      // The whole fold, not this row (D-138): a payslip once reconciled to ₪0.00
+      // with every employer amount dropped. The row is named so it can be fixed.
       return {
         kind: 'UNCHECKED',
         reason: `${rowNamed(matching, index)} of ${declaration.over.format} cannot answer: ${value.reason} A total that left it out would be a smaller number and not a truer one.`,
@@ -624,12 +475,9 @@ export function evaluateAggregate(
 }
 
 /**
- * A row's inputs with its totals beside them, under their own names — the
- * figure, the currency a sum of money is in, the unit it was declared in. A
- * total that would not fold puts no key, so an identity naming it says
- * `unchecked`, and so does a sum nothing points at, with its own
- * sentence (D-465). One place, so the sheet, the entry page and a reading's
- * header all hand an identity the same total.
+ * A row's inputs with its totals beside them, under their own names. A total that
+ * would not fold puts no key, so an identity naming it is `unchecked`; so is one
+ * over a sum nothing points at, with its own sentence (D-465).
  */
 export function inputsWithTotals(
   inputs: IdentityInputs,
@@ -657,16 +505,9 @@ function nothingPoints(declaration: AggregateDeclaration, withFilter = true): st
 
 /**
  * `LATEST` and `EARLIEST`: the one row with the greatest (least) order, and the
- * expression read on it alone (M25 E3, D-272).
- *
- * `rows` may be every row that points here or — when the repository narrowed
- * in SQL — only those that could be the answer: the ones at the extreme order
- * and the ones with none. `among` is then how many there were in all, so the
- * sentence still says *the latest of 340*.
- *
- * **Only the picked row has to answer.** A price from three years ago with
- * nothing in it says nothing about today's, which is where this parts from a
- * fold: a sum needs every row, a pick needs one.
+ * expression read on it alone (D-272). `rows` may be narrowed in SQL to the
+ * candidates, with `among` the full count. Unlike a fold, only the picked row has
+ * to answer.
  */
 function pick(
   declaration: AggregateDeclaration,
@@ -767,13 +608,7 @@ export function word(kind: AggregateKind): string {
   }
 }
 
-/**
- * How a row is named in a refusal — by its id when it has one, by its position
- * when it does not.
- *
- * The id, because that is what the caller passes to `update_format_rows` to fix
- * it. A position is what is left when the inputs were built by a test.
- */
+/** How a row is named in a refusal — its id, which is what fixes it, else its position. */
 function rowNamed(rows: readonly IdentityInputs[], index: number): string {
   const id = rows[index]?.id
   return id === undefined ? `Row ${String(index + 1)}` : `Row ${id}`

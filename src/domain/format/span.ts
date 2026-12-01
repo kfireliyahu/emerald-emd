@@ -1,46 +1,10 @@
 /**
- * **A time of day, and the span between two points** — M29 U4,
- * [D-335](../../../docs/09-decision-log.md).
- *
- * A person wanted a start hour and an end hour on a shift and the
- * hours between them, and found no column that held `09:00` or any way to take
- * one from another. So:
- *
- * - **`time`** is a column type: a time of day, `HH:MM`, twenty-four hours,
- *   stored as that text so it sorts as it reads and plain SQL can print it.
- *   Typed plainly — `9`, `9:30`, `0930`, `9.30`, `9:30pm` — and always shown
- *   as `09:30`. Minutes, and no finer: a shift, a dose, an opening hour.
- * - **A date, a time and an instant are points**, not figures. Adding two of
- *   them means nothing, so the one arithmetic every point takes part in is
- *   **`end - start`, two columns of the same point type**, and what comes out
- *   is a duration: a figure in a time unit that converts by D-223's rules and
- *   folds like any other — **hours** for two times or two instants, **days**
- *   for two dates. `hours = end - start` says what the person asked for.
- *
- * ## Overnight, without a conditional
- *
- * A time of day has no date, so `06:00 - 22:00` can only mean the next
- * morning: the span of two times is taken **modulo a day**, always in
- * `[0, 24)` hours. 22:00 to 06:00 is 8 h; 09:00 to 09:00 is 0 h, never 24. It
- * is arithmetic rather than a branch — `((e - s) mod 1440 + 1440) mod 1440`
- * minutes — so the grammar still has no `if`, and SQL and TypeScript say it
- * the same way. A span of a day or more is not something two times can hold;
- * it is two instants, or two dates.
- *
- * ## A date moves by whole days (D-471)
- *
- * `last_reviewed + 7 days`, `start + 2 weeks`, `due - 3 days`: a date and a
- * whole number of days or weeks is a date. It is the one other thing a point
- * takes part in, and only a date: a time of day has no date to move into and an
- * instant has a zone to cross. A month is not here, because a month is not a
- * fixed number of days — `31 Jan + 1 month` has no answer everybody agrees on.
- * The moved date is **the whole of a computed column, or one side of a claim**,
- * or either end of `end - start`; anywhere else it is a point used as a figure.
- * Days are counted on the calendar, so nothing here has a time zone, and in SQL
- * it is `date(d, '+7 days')`, whose empty date is an empty answer.
- *
- * Imports only types, so the declaration, the evaluator and the compiler can
- * all lean on it without a cycle.
+ * A time of day, and the span between two points (D-335). Imports only types, to stay out of cycles.
+ * - `time` is `HH:MM`, twenty-four hours, stored as that text; minutes, no finer.
+ * - A date, time or instant is a point: its only arithmetic is `end - start` of one type — hours, or days for dates.
+ * - Two times span modulo a day, always in `[0, 24)` h (22:00 to 06:00 is 8 h; 09:00 to 09:00 is 0) — arithmetic, not a branch.
+ * - Only a date moves, by whole days or weeks (D-471), never months; as a whole computed column,
+ *   one side of a claim, or either end of a span. Calendar days, no time zone.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -78,12 +42,8 @@ const TIME_TEXT = /^(\d{1,2})(?:[:.]?(\d{2}))?(?::(\d{2}))?$/
 const MERIDIEM = /^(.*?)\s*([ap])\.?\s*m?\.?$/
 
 /**
- * A time of day as a person types it, to the `HH:MM` it is stored as.
- *
- * `9`, `9:30`, `09:30`, `0930`, `9.30`, `21:00`, `9pm`, `9:30 am`, and
- * `09:30:00` from an export (seconds only when they are zero — a time keeps
- * minutes). `24:00` is refused: the end of a day is `00:00`, and the span
- * arithmetic already knows that is after `16:00`.
+ * A time of day as typed (`9`, `0930`, `9.30`, `9:30 am`, `09:30:00` with zero seconds) to
+ * `HH:MM`. `24:00` is refused: the end of a day is `00:00`, which the span already wraps.
  */
 export function parseTime(offered: string): Result<string, string> {
   const raw = offered.trim().toLowerCase()

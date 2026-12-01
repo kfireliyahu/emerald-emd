@@ -1,50 +1,10 @@
 /**
- * **The same source, read again** — [D-408](../../../docs/09-decision-log.md).
- *
- * Both trials of M34 said it: a read was a copy, and the copy drifted from its
- * source within a week. The only way back was to supersede the whole file and
- * read it again, which loses every edit made since. So a second read of the
- * same source **updates the rows the first one wrote**, adds what is new and
- * names what is gone — and for that each line of a source needs a key.
- *
- * ## The key, per kind of file
- *
- * - **A note: its file name** (`ReadTable.rowNames`). A folder is the source
- *   and a file name is unique inside it. The title is not the key: a note
- *   renamed by its frontmatter is the same note.
- * - **A spreadsheet: the value of the format's unique column the reading
- *   fills** — its name column when that is unique, else the first unique column
- *   mapped. A unique column is the one place a format already says *no two rows
- *   hold this*, which is the only sameness this engine was ever willing to take
- *   from anywhere but the person (D-226, D-255).
- * - **A note's item: its note's file name and its place among the note's
- *   items** — `Pancakes.md, item 3`. An edited line is that row
- *   changed; a line added at the end, a row added; one added in the middle
- *   moves the ones after it, and each is written over, as a person would.
- * - **Neither: no key.** The read adds to what it wrote, as every read did.
- *
- * ## What happens to a row
- *
- * A line whose key a row of that source holds is the same thing: **the same**
- * when every cell the read fills already says what the line says, **changed**
- * when one does not — written over — and **edited here** when the row no longer
- * matches what the last read put in it, because a person changed it since: a
- * manual value is never overwritten by a re-import, so it is left and named. A
- * line with a key no row holds is **added**. A row of the source whose line is
- * gone is **gone**: named, and removed only when somebody asks.
- *
- * ## Any file, by a unique column
- *
- * A unique column says *no two rows hold this* of the whole format, not of one
- * file — so a spreadsheet keyed by one is matched against **every row of the
- * format**, whichever file or person wrote it: next month's export, renamed,
- * updates the rows last month's wrote instead of being refused for repeating
- * them. Only this source's own rows can be gone; a row another file wrote was
- * never this file's line. A format with no unique column the read fills says
- * so in a sentence and matches on nothing else — a guessed match is not a
- * truer row (D-224).
- *
- * Nothing here touches a database; `readingPlan.ts` hands it the rows.
+ * The same source, read again (D-408): it updates the rows the last read wrote, adds what is new, names what is gone.
+ * - A line's key: a note's file name; a note item's note and place (`Pancakes.md, item 3`);
+ *   else the value of a unique column the reading fills (D-226, D-255); else none, and it only adds.
+ * - Same, changed (written over), or edited here — a person changed it since, so it is left and named.
+ * - A unique column matches every row of the format, whoever wrote it; only this source's rows can be gone,
+ *   and gone is named, never removed unasked. No unique column, no guessed match (D-224).
  */
 
 import {
@@ -165,11 +125,8 @@ export function readingFills(format: Format, reading: Reading): ReadonlySet<stri
 }
 
 /**
- * The mark of what a read put in a row: a hash of its filled cells less its
- * links, then the keys it covers — `<hash>:name,kcal` — so a later read checks
- * the same cells even when it fills others. A link is left out because it holds
- * an id, and a text document mints ids afresh on every open (D-247): a mark over
- * one would call every row of a text document edited.
+ * The mark of what a read put in a row — `<hash>:name,kcal`, a hash of its filled cells and
+ * the keys covered. Links are left out: a text document mints ids afresh on every open (D-247).
  */
 export function writtenMark(
   format: Format,

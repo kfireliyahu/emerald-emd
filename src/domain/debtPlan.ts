@@ -1,21 +1,10 @@
 /**
- * The deciding view of a debt (D-325): what goes toward it each month,
- * and what is left in a time you pick. The same shape as `goalPlan.ts`, the other
- * way round.
+ * The deciding view of a debt (D-325): what goes toward it each month, and what
+ * is left in a time you pick.
  *
- * **Plain addition, and it says so.** A debt here has no interest rate (D-083: a
- * payment states its interest, and the balance is principal less principal paid),
- * so inventing one to project with would be a number somebody typed that reads as
- * a fact. What is left is what is left now, less each month's payments, stopping
- * at nothing. Interest only ever enters as a payment says it did.
- *
- * **Two amounts, one of them Plan's.** The *payment* is what the debt already
- * takes each month — its standing order, or failing that what the last payments
- * show it coming down by. The *extra* is the Plan bucket that points at the debt
- * (choice 3 A, as for a goal): typed here or on Plan, it is one number. The table
- * can therefore say how much sooner the extra gets you there.
- *
- * Pure: money in, money out, no clock, no database.
+ * - Plain addition, no interest rate (D-083): interest enters only as a payment states it.
+ * - The payment is what the debt already takes each month; the extra is the Plan
+ *   bucket pointing at it, so the table can say how much sooner the extra gets there.
  */
 
 import { money, type Money } from '@/core/money.ts'

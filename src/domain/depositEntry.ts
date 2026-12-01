@@ -1,20 +1,9 @@
 /**
- * The six ways a savings balance can change, as the vocabulary rather than as a
- * form's internal state.
+ * The six ways a savings balance can change, shared by the screen and `record_deposits` so the
+ * rule exists once (D-097, D-109).
  *
- * This lived in `ui/savings/DepositEditor.tsx` until a second caller appeared —
- * the plugin's `record_deposits` — which is the third time a rule has been found
- * in `ui/` (D-097, D-109). The alternative was a second copy of "a loss is
- * `GROWTH` with a negative sign", and two copies of that rule is one that can
- * disagree with itself.
- *
- * **The sign is a mode, not a minus somebody types**, and the mode picks the
- * `sourceKind` the same way it picks the sign. A gain and a loss are two modes
- * rather than one field where a minus decides which, because `OPENING_BALANCE`
- * and `GROWTH` are in the balance and are not contributions — and every figure
- * that has to exclude them is an aggregate, which cannot read a note (D-081).
- *
- * No React, no sql.js, no DOM (docs/conventions.md).
+ * The sign is a mode, not a typed minus, and the mode picks the `sourceKind` too: a gain and a
+ * loss are both `GROWTH`, which is not a contribution (D-081).
  */
 
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -57,12 +46,7 @@ export function signedAmount(
   return money(NEGATIVE_MODES.includes(mode) ? -size : size, currency)
 }
 
-/**
- * Which mode a stored row is.
- *
- * It has to agree with what was saved, or editing a loss would demand a reason
- * and re-file it as a withdrawal.
- */
+/** Which mode a stored row is — must agree with what was saved, or editing a loss re-files it as a withdrawal. */
 export function modeOf(deposit: SavingDeposit): DepositMode {
   if (deposit.sourceKind === 'OPENING_BALANCE') return 'OPENING'
   if (deposit.sourceKind === 'GROWTH') return deposit.amount.minor < 0 ? 'LOSS' : 'GAIN'

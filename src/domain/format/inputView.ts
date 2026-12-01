@@ -1,22 +1,12 @@
 /**
- * **An input view** — D-533, D-536.
- *
- * A saved view of kind `input` (D-520's table, `format_saved_view`, widened by
- * 066): **its address's columns are the fields it asks, in order, and its
- * exact values are its defaults** — `?columns:charge=merchant,amount&date=today&account=Visa`
- * asks a merchant and an amount, and gives every row it adds today's date and
- * the Visa account. Nothing else is held: no filter, no order, no search.
- *
- * **A default is a fixed value of its column's type or, on a date, a word
- * naming one day** — `today`, `yesterday`, `tomorrow` — kept as the word and
- * worked out the day it is used, as a saved view's `due=today` is (D-528). A
- * word naming a stretch of days (`this week`, `within 7 days`) is a filter's,
- * never a default's: a row is added on one day.
- *
- * **Refused, by one function the screen and the tool share** (`inputViewRefusals`):
- * a required column neither asked nor defaulted, a default its column's type
- * or checks refuse, and a computed column asked or defaulted. Pure, and the
- * domain's: the address is read by `addressFilter.ts` and handed in as a shape.
+ * **An input view** (D-533, D-536): a saved view of kind `input` whose address's
+ * columns are the fields it asks, in order, and whose exact values are its
+ * defaults — `?columns:charge=merchant,amount&date=today&account=Visa`. It holds
+ * no filter, order or search.
+ * A default is a fixed value or, on a date, a word naming one day, worked out
+ * the day it is used (D-528); a stretch of days is a filter's, never a default's.
+ * The screen and the tool share one refusal (`inputViewRefusals`); the address is
+ * read by `addressFilter.ts` and handed in as a shape.
  */
 
 import { clockRange, parseClockWords, looksLikeClock } from './clock.ts'
@@ -34,7 +24,7 @@ export interface InputShape {
   readonly defaults: Readonly<Record<string, unknown>>
   /**
    * A field's width in pixels, by column — the view's own, never the format's
-   * table widths (Later U-input-widths, D-596). Absent is the type's.
+   * table widths (D-596). Absent is the type's.
    */
   readonly widths?: Readonly<Record<string, number>>
 }
@@ -167,11 +157,9 @@ export function inputDraft(
 }
 
 /**
- * **What an address holds a new row to** (M53 U4's `filterImplies`, moved
- * here for D-536's one defaults rule): each column held to exactly one value
- * a row could take — an enum's member, a date or a word naming one day, a
- * yes or no, a link's or a text's words. A window, a range or several values
- * imply nothing.
+ * **What an address holds a new row to** (D-536's one defaults rule): each
+ * column held to exactly one value a row could take. A window, a range or
+ * several values imply nothing.
  */
 export function heldExactly(
   format: Format,

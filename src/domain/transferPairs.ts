@@ -1,19 +1,8 @@
 /**
- * **A transfer between two of your own accounts is one pair** (D-356).
- *
- * The bank↔card settlement reads a card's last four digits and a statement
- * total out of the bank line (D-060). A transfer to a broker has neither: the
- * broker's deposit line carries a date, an amount and a cut-off source text,
- * and no reference. So the match is the two facts both ends do carry — **the
- * same amount, one row leaving and one arriving, on two different accounts,
- * within a few days** — and it is only ever a suggestion the person answers.
- *
- * A row that is the same kind of thing and is not a transfer — a referral bonus
- * paid into the broker — has no row leaving another account to pair with, and
- * stays unpaired. That is the whole of the rule, and why it needs no keyword.
- *
- * Pure: the rows come in, the pairs go out, and which rows are eligible (not a
- * card's, not already answered) is the caller's to say.
+ * A transfer between two of your own accounts is one pair (D-356): the same
+ * amount leaving one account and arriving at another within a few days — a
+ * broker's line carries no reference. Only ever a suggestion the person
+ * answers; the caller says which rows are eligible.
  */
 
 import { daysBetween, type LocalDate } from '@/core/time.ts'
@@ -42,11 +31,8 @@ interface TransferMatch {
 }
 
 /**
- * Every pair the rows make, each row in one pair at most.
- *
- * Closest first: when one row leaving could be either of two arriving, the one
- * nearer in date is the pair, and the other stays a row of its own. Ties go by
- * date and then id, so the same document always suggests the same pairs.
+ * Every pair the rows make, each row in one pair at most, closest in date
+ * first; ties by date then id, so the same document always pairs the same.
  */
 export function matchTransfers(rows: readonly TransferRow[]): readonly TransferMatch[] {
   const arriving = new Map<string, TransferRow[]>()

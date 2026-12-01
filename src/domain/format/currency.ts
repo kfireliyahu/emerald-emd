@@ -1,19 +1,7 @@
 /**
- * **The currencies a money cell offers, each with its sign** — D-344.
- *
- * Asked for: *"currency should have a dropdown with search and the icons of
- * the coins."* The sign is text — `₪`, `$`, `€` — bundled here, so nothing is
- * fetched to draw one and the app still works with the network off.
- *
- * **A list to choose from, not a list of what is allowed.** A money column's
- * currency is any three letters (its `CHECK` is on the code's shape), so a code
- * this list has not got is still taken when typed; the list is what makes the
- * common ones one pick away. Left out on purpose: the codes whose minor unit
- * the engine does not yet know (`core/money.ts` keeps two places for any it
- * does not name, so a dinar of three would be stored wrongly by a factor) —
- * they are still typed, and still stored by the same rule as before.
- *
- * Imports nothing but `Result`.
+ * The currencies a money cell offers, each with its sign (D-344) — signs are bundled text, so nothing is fetched.
+ * - A list to choose from, not of what is allowed: any three-letter code is still taken when typed.
+ * - Left out on purpose: codes whose minor unit `core/money.ts` does not know, since it keeps two places for those.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'

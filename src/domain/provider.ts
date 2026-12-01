@@ -1,34 +1,15 @@
 /**
- * What the app makes of a chosen provider and what detection found — the
- * decisions between "a runtime is installed" and "a model will answer".
+ * What the app makes of a chosen local model provider and what detection found.
+ * The probing is electron/runtimes.ts in the main process — the page may not
+ * open a socket (D-134).
  *
- * Plain TypeScript: no React, no sql.js, no DOM (docs/conventions.md). The
- * probing itself is `electron/runtimes.ts`, in the main process, because the
- * page may not open a socket (D-134); the shapes are on the bridge, which is
- * the one file `src/` imports from `electron/`.
- *
- * **The question this file exists to answer is the third one.** A screen has to
- * distinguish three states that a naive `chosen !== undefined` collapses into
- * one: nothing is chosen, something is chosen and will answer, and something is
- * chosen and *will not* — because the runtime was stopped, or the model was
- * deleted from underneath it. The third is not an edge case. Models are large,
- * and the thing a person does with a large file they stopped using is delete
- * it. Finding out at generation time is finding out too late, in the middle of
- * something else.
- *
- * This is the same shape as the document conflict D-092 raised: a stored
- * reference to something outside the document, checked rather than assumed.
+ * - Chosen is not the same as answering: a runtime stops, a large model gets
+ *   deleted. A stored reference outside the document is checked, never assumed.
  */
 
 import type { ModelCard, Provider, RuntimeKind, RuntimeProbe } from '../../electron/bridge.ts'
 
-/**
- * Where a provider stands, from the app's point of view.
- *
- * `off` is the default and the resting state, and it is not a failure — the app
- * is whole with the feature off, which is the F11 rule that outlived the note
- * D-124 archived.
- */
+/** Where a provider stands. `off` is the default and not a failure: the app is whole without it. */
 type ProviderState =
   /** No shell: a browser tab has no bridge, so it has no provider. */
   | { readonly kind: 'unsupported' }
@@ -47,25 +28,14 @@ interface ModelChoice {
 }
 
 /**
- * Is this the provider the person chose? Compared on all three fields.
- *
- * The origin is part of the identity on purpose: the same model name served by
- * a runtime that has moved ports is a different thing to connect to, and
- * silently following it would be the app deciding where to send a request.
+ * Is this the provider the person chose? The origin is part of it: following a
+ * runtime that moved ports would be the app choosing where requests go.
  */
 export function sameProvider(a: Provider, b: Provider): boolean {
   return a.runtime === b.runtime && a.origin === b.origin && a.model === b.model
 }
 
-/**
- * Everything that could be picked, flattened across runtimes, in the order the
- * probes came back.
- *
- * A runtime that is `ready` with an empty list contributes nothing here and is
- * still worth drawing — "installed, and it has no models" is a sentence with a
- * different next step than "not installed", which is why `detectRuntimes`
- * answers for every runtime rather than returning only the ones that worked.
- */
+/** Everything that could be picked, flattened across runtimes, in probe order. */
 export function modelChoices(probes: readonly RuntimeProbe[]): readonly ModelChoice[] {
   const choices: ModelChoice[] = []
   for (const probe of probes) {
@@ -78,11 +48,8 @@ export function modelChoices(probes: readonly RuntimeProbe[]): readonly ModelCho
 }
 
 /**
- * What the models found take up on disk, in bytes.
- *
- * The number M10 asks to be visible before anything is downloaded. A model
- * whose runtime did not state a size contributes nothing rather than a guess,
- * so this is a floor and the screen must not present it as a total.
+ * What the models found take up on disk, in bytes. A model with no stated size
+ * adds nothing, so this is a floor, not a total.
  */
 export function diskUsed(probes: readonly RuntimeProbe[]): number {
   let total = 0
@@ -96,13 +63,9 @@ export function diskUsedIsComplete(probes: readonly RuntimeProbe[]): boolean {
 }
 
 /**
- * The stored choice, the last look, and what the two of them mean together.
- *
- * `probes` being `undefined` means nobody has looked yet — which is the
- * ordinary state at launch, because nothing probes until a person asks (D-134).
- * A choice that has not been checked is reported `ready` on the strength of
- * having been chosen: the alternative is telling somebody their model is
- * missing because the app has not looked, which is worse than silence.
+ * The stored choice and the last look, together. Undefined `probes` means
+ * nobody has looked (nothing probes until asked, D-134), and an unchecked
+ * choice reads `ready` rather than missing.
  */
 export function resolveProvider(
   chosen: Provider | undefined,
@@ -135,12 +98,8 @@ export function resolveProvider(
 }
 
 /**
- * A size a person can read. Binary units, because that is what both runtimes
- * and every disk dialog on both platforms print.
- *
- * One decimal below 100 and none above it, so `4.9 GB` and `17.3 GB` line up
- * against each other and a 250 GB disk does not print a tenth nobody can act
- * on. Whole bytes never take one at all.
+ * A size a person can read, in binary units as the runtimes and disk dialogs
+ * print them. One decimal below 100, none above, none for bytes.
  */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB'

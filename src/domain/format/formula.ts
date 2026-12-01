@@ -1,15 +1,8 @@
 /**
- * **A formula while somebody is typing it** — D-346.
- *
- * Asked of the worked-out column's field: *"names of columns should be
- * autofilled and highlighted in green or linked."* The field is still a
- * person's input, and what it means is still decided by `identity.ts`'s
- * grammar (D-224, D-137) — nothing here parses arithmetic. This only says,
- * for a line that may not read yet, **where its names are**, which of them
- * the format knows, and what the word under the cursor could become.
- *
- * So it never fails. A half-typed `end - st` is pieces like any other line;
- * the grammar's own refusal is the panel's to say, in its own words.
+ * A formula while somebody is typing it (D-346): where its names are, which the
+ * format knows, and what the word under the cursor could become. Nothing here
+ * parses arithmetic — that is `identity.ts`'s grammar — so it never fails on a
+ * half-typed line.
  */
 
 import type { ColumnType, FormatDeclaration } from './declaration.ts'

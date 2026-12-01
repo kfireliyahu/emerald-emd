@@ -9,8 +9,7 @@ import { declarationChangeRefusal, deleteFormatRefusal, rowWriteRefusal, rowWrit
 import { Format } from './format.ts'
 
 /**
- * **A pack's format: read anywhere, written only through the pack** — M25 E5,
- * D-269.
+ * **A pack's format: read anywhere, written only through the pack** (D-269).
  */
 
 function one(sentence: string): RowConstraint {

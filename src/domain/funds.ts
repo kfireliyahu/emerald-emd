@@ -1,33 +1,11 @@
 /**
- * Pension and hishtalmut math — expected contributions, deposit reconciliation,
- * fees and returns. docs/packs/ledger/f13-pension-and-hishtalmut.md and
- * docs/packs/ledger/05-domain-rules-and-calculations.md ("Fund math").
+ * Pension and hishtalmut math — expected contributions, deposit reconciliation, fees and returns.
  *
- * Pure functions over plain values: no database, no clock, no React. Written and
- * tested before a screen exists, exactly as M2 opened with the rules engine, M3
- * with the paycheck figures, M4 with the fixed-expense detector and M5 with the
- * bank-import domain.
- *
- * Four things hold everywhere in here:
- *
- * - **A deposit is never a gain.** This is F13's acceptance criterion and it is
- *   enforced by a signature rather than by remembering: `periodReturn` demands a
- *   `ContributionBasis`, and the one basis that means "nobody knows" produces no
- *   figure at all rather than a balance delta the caller can mistake for a
- *   return (D-066). Nothing in this file hands out a bare balance change.
- * - **"Not enough data" is a variant, not an `undefined`.** One snapshot gives
- *   `NEEDS_TWO_POINTS`, not a return of zero. docs/packs/ledger/f13: say so, don't show
- *   zeros — and a discriminated union is the version of that a caller cannot
- *   forget to check.
- * - **A rate is not money.** Fees, returns and tolerances are integer basis
- *   points (`@/core/percent.ts`). The only division that touches an amount is
- *   `applyBasisPoints`, which is integer arithmetic with half-up rounding, so no
- *   float is ever within reach of a balance (D-003).
- * - **The employer pays late, and that is not a scandal.** Every comparison
- *   between payslips and fund reports shifts the salary months back by a
- *   configurable lag and compares cumulative totals over the whole reported
- *   window, because a reconciliation that cries wolf every month is one the user
- *   stops reading (docs/packs/ledger/f13).
+ * - A deposit is never a gain: `periodReturn` demands a `ContributionBasis`, and "nobody knows"
+ *   yields no figure rather than a balance delta (D-066).
+ * - "Not enough data" is a variant, never an `undefined` or a zero.
+ * - A rate is not money: integer basis points, and only `applyBasisPoints` touches an amount (D-003).
+ * - The employer pays late: comparisons shift salary months by a lag and compare cumulative totals.
  */
 
 import { add, money, subtract, sum, zero, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -76,21 +54,9 @@ function addYears(date: LocalDate, years: number): LocalDate {
 // --- Expected contributions -------------------------------------------------
 
 /**
- * What the payslips say should have reached each fund.
- *
- * **Derived, never stored** (docs/packs/ledger/f13). A line contributes only when its
- * deduction type names a fund, which is `DeductionType.linkedFundId` and
- * not a list on the fund — the fact is already in the model from that side, and
- * a second copy is what D-037 removed from `CategoryRule`.
- *
- * **Severance is its own component**, taken from a line whose type is of kind
- * `SEVERANCE` regardless of which of the two columns it was typed into. Its tax
- * and withdrawal rules differ from the other two enough that folding it into the
- * employer share would misstate what the user can actually reach (docs/packs/ledger/f13's
- * open question, decided in D-066).
- *
- * One record per fund per payslip, so two slips in one month — a second job, or
- * a 13th salary — stay two facts rather than being averaged into one.
+ * What the payslips say should have reached each fund, through `DeductionType.linkedFundId`.
+ * Severance is taken from a `SEVERANCE` line whichever column it was typed into (D-066). One
+ * record per fund per payslip, so a second job or a 13th salary stays its own fact.
  */
 export function expectedContributions(
   entries: readonly PaycheckWithLines[],
@@ -118,10 +84,8 @@ export function expectedContributions(
         bases: new Set<number>(),
       }
       const employer = line.employerAmount?.minor ?? 0
-      // Collected rather than summed: two lines feeding one fund — pension and
-      // severance, on every real slip — are two shares of **one** base, so
-      // adding them would double the salary. Disagreement is the interesting
-      // case and is answered below by refusing to pick one (D-169).
+      // Collected, not summed: pension and severance lines are two shares of one base. If they
+      // disagree, no base is picked (D-169).
       if (line.basisAmount !== undefined) running.bases.add(line.basisAmount.minor)
 
       if (type.kind === 'SEVERANCE') {
@@ -159,12 +123,8 @@ export function expectedContributions(
 }
 
 /**
- * The three components and the total over a range of **salary months**,
- * inclusive at both ends.
- *
- * `paycheckCount` comes back with the money because zero payslips and zero
- * shekels are different answers: one says nothing was deducted, the other says
- * the app has not been shown the slips. Everything downstream branches on it.
+ * The components and total over a range of salary months, inclusive. `paycheckCount` comes back
+ * because no payslips (never shown) and zero shekels (nothing deducted) are different answers.
  */
 export interface ContributionTotal {
   readonly employee: Money
@@ -200,15 +160,7 @@ export function contributionsBetween(
 /** How far back the contribution rate looks. A year, so a 13th salary is in it. */
 const CONTRIBUTION_RATE_WINDOW_MONTHS = 12
 
-/**
- * What a year of contributions to a fund currently comes to, and what that is
- * read off.
- *
- * Everything it was derived from comes back with it, for the reason
- * `FeeDragIllustration` hands back its assumptions: this is the opening figure
- * of a projection, and a projection that cannot say where its contribution came
- * from is a number with no provenance.
- */
+/** What a year of contributions currently comes to, with what it was read off. */
 export interface ContributionRate {
   /** Scaled to a year from the months that actually have payslips. */
   readonly annual: Money
@@ -220,15 +172,9 @@ export interface ContributionRate {
 }
 
 /**
- * The recent contribution rate, annualized — what the fee illustration starts
- * from before the user moves the slider.
- *
- * **The last twelve salary months, not the last one.** A 13th salary and a bonus
- * month are contributions too, and a rate read off a single month either misses
- * them entirely or is entirely one of them. Scaled by the months that actually
- * carry a payslip rather than by the calendar span, because a month with no slip
- * recorded is a month the app was not shown, not a month with no salary — and
- * dividing by it would quietly halve someone's pension.
+ * The recent contribution rate, annualized from the last twelve salary months (so a 13th salary
+ * counts). Scaled by months that carry a payslip, not the calendar span: a month with no slip
+ * was not shown, not unpaid.
  */
 export function recentContributionRate(
   contributions: readonly ExpectedContribution[],
@@ -259,19 +205,9 @@ export function recentContributionRate(
 // --- The deposit table, month by month (D-153) ------------------------------
 
 /**
- * What identifies one deposit, so the same one stated by two reports is one
- * deposit.
- *
- * **An Israeli quarterly report is year-to-date** (D-152), so Q2's deposit table
- * restates every row of Q1's. Each reading transcribes its own document
- * faithfully — that is what a snapshot is — and the duplication is resolved
- * here, once, wherever anything adds these up.
- *
- * The key is the four things a report prints about a deposit that do not depend
- * on which report printed them: the salary month it is for, who paid it, when it
- * arrived, and what it came to. A **correction** deposit for a month that
- * already had one differs in at least the date or the amount, so it survives the
- * dedupe — which is right, because it is a second deposit.
+ * What identifies one deposit, so the same one restated by a year-to-date quarterly is one
+ * (D-152): salary month, payer, arrival date and amount. A correction differs in date or amount,
+ * so it survives as the second deposit it is.
  */
 export function depositKey(deposit: FundDeposit): string {
   return [
@@ -283,17 +219,8 @@ export function depositKey(deposit: FundDeposit): string {
 }
 
 /**
- * One row per distinct deposit, keeping the first statement of each.
- *
- * The first rather than the latest, deliberately: the earliest report to state a
- * deposit is the one closest to it in time, and a later report restating it adds
- * nothing but the opportunity to disagree.
- *
- * **"First" is the caller's order**, and after D-164 that is the order the
- * reports were *written* in rather than the order somebody happened to open
- * them: `listFundDeposits` breaks the salary-month tie by the transcribing
- * reading's date, because a backfill read newest-first would otherwise credit
- * every row to the last report that restated it.
+ * One row per distinct deposit, keeping the first statement — the report closest to it in time.
+ * "First" is the caller's order, which `listFundDeposits` makes the reports' own dates (D-164).
  */
 export function distinctDeposits(deposits: readonly FundDeposit[]): readonly FundDeposit[] {
   const seen = new Set<string>()
@@ -322,19 +249,13 @@ export function fundDepositTotal(deposit: FundDeposit, currency?: CurrencyCode):
   )
 }
 
-/**
- * What happened in one salary month: what the payslips promised, what the fund
- * says arrived, and how late it was.
- *
- * `NO_PAYSLIP` and `NOT_REPORTED` are the two half-answers and they are kept
- * apart for the reason every union in this file is: a month with a deposit and
- * no payslip is a month the app has not been shown a slip for, and a month with
- * a payslip and no deposit is the thing this whole feature exists to find. A
- * single "mismatch" would say the same word about both.
- */
 /** The three kinds of money in a deposit, which the tax and withdrawal rules tell apart. */
 type DepositPart = 'employee' | 'employer' | 'severance'
 
+/**
+ * One salary month: what the payslips promised, what the fund says arrived, and how late.
+ * `NO_PAYSLIP` (no slip shown) and `NOT_REPORTED` (the gap this exists to find) stay apart.
+ */
 export interface MonthlyDeposit {
   readonly period: YearMonth
   readonly expected: Money | undefined
@@ -343,64 +264,32 @@ export interface MonthlyDeposit {
   readonly gap: Money | undefined
   readonly status: 'MATCHED' | 'MISSING' | 'EXCEEDS' | 'NO_PAYSLIP' | 'NOT_REPORTED'
   /**
-   * **A part the payslips put in and the fund's rows show none of** (M36 U12,
-   * D-389) — an employer's deposit that never arrived, say, while the
-   * employee's did. Named, and the month is `MISSING` whatever its total says:
-   * a part paid as another part is still a wrong deposit. Empty when the rows
-   * print no parts at all, which is nothing claimed rather than nothing paid.
+   * Parts the payslips put in that the fund's rows show none of; the month is `MISSING` whatever
+   * its total says (D-389). Empty when the rows print no parts at all.
    */
   readonly missingParts: readonly DepositPart[]
   /** The latest date any deposit for this month arrived on. */
   readonly arrivedOn: LocalDate | undefined
-  /**
-   * How many months after the salary month the money arrived, where both are
-   * known. **Read rather than assumed** — this is the whole reason the table is
-   * worth transcribing, because `DEFAULT_DEPOSIT_LAG_MONTHS` is a guess and this
-   * is the answer.
-   */
+  /** Months from the salary month to arrival — measured, where `DEFAULT_DEPOSIT_LAG_MONTHS` guesses. */
   readonly lagMonths: number | undefined
   readonly employerNames: readonly string[]
   /**
-   * The base the **fund** says it computed this month's deposit on, summed over
-   * the rows that name the month (D-169).
-   *
-   * Absent unless every contributing row prints one: a partial sum set against a
-   * whole one is a difference neither document ever claimed.
+   * The base the fund says it computed this month on (D-169); absent unless every contributing
+   * row prints one, since a partial sum is a difference nobody claimed.
    */
   readonly fundSalary: Money | undefined
   /** The base the **payslips** print for the same month, on the same rule. */
   readonly slipSalary: Money | undefined
   /** Slip minus fund. **Positive means the fund used a smaller base than the slip printed.** */
   readonly salaryGap: Money | undefined
-  /**
-   * What can be said about the two bases.
-   *
-   * `UNKNOWN` is the ordinary answer and is not a failure — most reports print
-   * no salary column, and the app's own editor did not carry the slip's base
-   * until D-169. It is *not* collapsed into `AGREES`, because "the two agree"
-   * and "there is nothing to compare" are exactly the two things this check
-   * exists to tell apart (D-138, for the fifth time).
-   */
+  /** `UNKNOWN` is the ordinary answer — most reports print no salary — and never `AGREES` (D-138). */
   readonly salaryStatus: 'AGREES' | 'DIFFERS' | 'UNKNOWN'
 }
 
 /**
- * The payslips against the fund's own deposit table, **month by month**.
- *
- * `reconcileDeposits` compares one running total against another over a window,
- * because a snapshot's `depositsSincePrevious` is one figure for a whole quarter
- * and a payslip is one figure for a month — so it has to shift the payslips by a
- * guessed lag and then judge the totals, and its honest answer is a running
- * total rather than a verdict about January.
- *
- * A deposit table removes the guess. Every row names the salary month it is for,
- * so the comparison is exact and the lag becomes something *measured*: a
- * contribution for 11/2025 that arrived on 04/01/2026 is two months late, and it
- * says so rather than being averaged into a quarter that came out right.
- *
- * **It replaces nothing.** A fund whose reports print no table still has the
- * window reconciliation, which is why both live here. What this adds is a
- * sharper answer where the document supports one.
+ * The payslips against the fund's own deposit table, month by month: each row names its salary
+ * month, so the lag is measured rather than guessed. A fund with no table still has
+ * `reconcileDeposits`'s window comparison.
  */
 export function depositsByMonth(input: {
   readonly deposits: readonly FundDeposit[]
@@ -415,9 +304,7 @@ export function depositsByMonth(input: {
 
   const received = new Map<string, FundDeposit[]>()
   for (const deposit of distinctDeposits(input.deposits)) {
-    // A deposit with no readable month counts towards the fund and towards no
-    // month. Silently dropping it would make the months add up to less than the
-    // fund received and nothing would say why.
+    // A deposit with no readable month counts towards the fund and towards no month.
     if (deposit.salaryMonth === undefined) continue
     const key = toYearMonthString(deposit.salaryMonth)
     const found = received.get(key)
@@ -458,8 +345,6 @@ export function depositsByMonth(input: {
       undefined,
     )
 
-    // The bases, on the rule the doc comment states: every contributing row has
-    // to print one, or there is nothing honest to compare.
     const fundSalary = totalOf(
       paid.map((one) => one.salary),
       input.currency,
@@ -503,14 +388,8 @@ export function depositsByMonth(input: {
 }
 
 /**
- * The sum, or nothing at all if any part of it is missing.
- *
- * The difference from `fundDepositTotal`, which treats an absent component as
- * zero: there, the components are three *parts* of a payment and a missing one
- * genuinely contributes nothing. Here the value is a **base**, and a month whose
- * second employer printed no salary column would otherwise report the first
- * employer's base as the month's — which reads as an under-report and is a
- * transcription gap.
+ * The sum, or nothing if any part is missing. Unlike `fundDepositTotal`, these are bases: a
+ * second employer with no salary column would otherwise read as an under-report.
  */
 function totalOf(
   parts: readonly (Money | undefined)[],
@@ -524,14 +403,8 @@ function totalOf(
 }
 
 /**
- * How far the two bases may sit apart and still be the same figure: one whole
- * unit of the currency.
- *
- * **Rounding, not tolerance.** A real Israeli pension report rounds to the
- * shekel (D-152) and a payslip prints agorot, so the same salary is printed two
- * ways by two documents that agree completely. Anything wider than that would
- * start hiding the case this exists to find, which is a fund quietly computing
- * on a base the employer never printed.
+ * How far the two bases may sit apart and be the same figure: one shekel. Rounding, not
+ * tolerance — a pension report rounds to the shekel (D-152) and a payslip prints agorot.
  */
 const SALARY_ROUNDING_MINOR = 100
 
@@ -543,11 +416,7 @@ function salaryStatus(
   return Math.abs(subtract(slip, fund).minor) <= SALARY_ROUNDING_MINOR ? 'AGREES' : 'DIFFERS'
 }
 
-/**
- * The parts the slips put in for a month that the fund's rows show none of.
- * Only where the rows print parts: a table that prints a total alone has said
- * nothing about who paid it.
- */
+/** The parts the slips put in that the fund's rows show none of — only where the rows print parts. */
 function partsMissing(slips: readonly ExpectedContribution[], paid: readonly FundDeposit[]): readonly DepositPart[] {
   const printsParts = paid.some((one) => one.employee !== undefined || one.employer !== undefined || one.severance !== undefined)
   if (slips.length === 0 || !printsParts) return []
@@ -578,24 +447,12 @@ function monthStatus(
 
 // --- Deposit reconciliation -------------------------------------------------
 
-/**
- * How many months after a salary month its contribution reaches the fund.
- *
- * One, because that is what employers do: the deduction appears on the January
- * slip and the money lands in February. Configurable because some pay on time
- * and some do not, and the whole value of this check is that it stays quiet
- * until something is genuinely wrong (docs/packs/ledger/f13).
- */
+/** Months from a salary month to its deposit: January's deduction lands in February. Overridable. */
 const DEFAULT_DEPOSIT_LAG_MONTHS = 1
 
 /**
- * How far the fund's figure may sit from the payslips' before it is a gap: 2% of
- * what was expected, or a floor, whichever is larger.
- *
- * The floor exists because a percentage of a small window is a rounding error —
- * two months of contributions on a modest salary make 2% about ₪70, and the
- * floor keeps a ₪25 discrepancy from being a headline. Both are overridable, and
- * both are stated in the result so the screen can explain why it said nothing.
+ * How far the fund's figure may sit from the payslips' before it is a gap: 2% of what was
+ * expected or ₪25, whichever is larger — the floor keeps a small window's rounding quiet.
  */
 const DEFAULT_DEPOSIT_TOLERANCE_BASIS_POINTS = 200
 const DEFAULT_DEPOSIT_TOLERANCE_FLOOR_MINOR = 2_500
@@ -606,12 +463,8 @@ export interface DepositTolerance {
 }
 
 /**
- * Which stretch of time was compared, in both calendars.
- *
- * Two ranges rather than one, and both are shown: the months the fund's figures
- * cover, and the salary months those were compared against. The second is the
- * first shifted back by the lag, and a user looking at a gap has to be able to
- * see exactly which slips were counted before they believe the number.
+ * Which stretch was compared, in both calendars: the deposit months the fund covers and the
+ * salary months (shifted back by the lag) they were compared against. Both are shown.
  */
 interface ReconciliationWindow {
   readonly openingSnapshotId: string
@@ -633,15 +486,7 @@ export type DepositStatus =
   | 'DEPOSITS_EXCEED_PAYSLIPS'
   | 'ACKNOWLEDGED'
 
-/**
- * The answer to "did my employer actually deposit", which is the highest-value
- * thing this feature does.
- *
- * A union rather than a record of optional numbers, because the four ways of
- * having no answer are four different sentences on screen and none of them is a
- * zero: no second snapshot, no reported deposits, two readings inside one month,
- * and no payslips covering the period.
- */
+/** "Did my employer actually deposit?" — the four ways of having no answer are each a variant. */
 export type DepositReconciliation =
   | { readonly kind: 'NEEDS_TWO_POINTS'; readonly snapshotCount: number }
   | { readonly kind: 'NO_FUND_REPORT'; readonly snapshotCount: number }
@@ -676,12 +521,8 @@ interface DepositReconciliationInput {
 }
 
 /**
- * The months a window covers, counted whole.
- *
- * A snapshot dated mid-month loses the part-month at the start, which is the
- * price of comparing a monthly payroll against a quarterly report. It is not
- * hidden: the months counted come back in the window and the screen prints them,
- * so a user who spots a missing January can see that January was never in it.
+ * The months a window covers, counted whole: a mid-month snapshot loses the part-month at the
+ * start, and the window says which months were counted.
  */
 function depositMonths(
   from: LocalDate,
@@ -693,18 +534,9 @@ function depositMonths(
 }
 
 /**
- * Compare what the payslips promised against what the fund says it received.
- *
- * **Cumulative over the longest run the fund reported**, not month by month:
- * docs/packs/ledger/f13 asks for exactly this, because a one-month lag makes every single
- * month look wrong while the running total stays right. The run is the trailing
- * one — every snapshot from the most recent backwards for as long as each states
- * `depositsSincePrevious` — so the freshest continuous stretch of evidence is
- * what gets judged.
- *
- * **A fund that takes no deposits is not missing them.** A dormant or closed
- * fund with no payslips and nothing reported reconciles, rather than being
- * reported as having no payslip data forever.
+ * What the payslips promised against what the fund says it received, cumulatively over the
+ * trailing run of snapshots that state `depositsSincePrevious` — a one-month lag makes every
+ * single month look wrong. A dormant or closed fund with nothing reported reconciles.
  */
 export function reconcileDeposits(input: DepositReconciliationInput): DepositReconciliation {
   const snapshots = sortSnapshots(input.snapshots)
@@ -717,9 +549,8 @@ export function reconcileDeposits(input: DepositReconciliationInput): DepositRec
     return { kind: 'NO_FUND_REPORT', snapshotCount: snapshots.length }
   }
 
-  // Walk back while each snapshot still states what it received. The one where
-  // the chain stops is the opening balance of the window, and its own figure
-  // belongs to the window before this one.
+  // Walk back while each snapshot states what it received; where the chain stops is the opening,
+  // and its own figure belongs to the window before.
   let openingIndex = snapshots.length - 2
   while (openingIndex > 0 && snapshots[openingIndex]?.depositsSincePrevious !== undefined) {
     openingIndex -= 1
@@ -798,18 +629,9 @@ export function reconcileDeposits(input: DepositReconciliationInput): DepositRec
 }
 
 /**
- * One window between two readings, with what the payslips promised and what the
- * fund says arrived — docs/packs/ledger/f13's expected-versus-actual table, by period.
- *
- * The companion to `reconcileDeposits` rather than a replacement for it. That
- * one answers "is anything missing" over the longest run the fund reported,
- * cumulatively, because that is the only comparison a one-month lag does not
- * make noise of. This one shows the working: which windows the totals are made
- * of, so a user who does not believe the headline can see where it came from.
- *
- * **Read it as evidence, not as a verdict.** A single window is exactly the
- * month-by-month comparison the lag makes unreliable, and any row here can be
- * out by a month's contribution without anything being wrong.
+ * One window between two readings: what the payslips promised and what the fund says arrived —
+ * the working behind `reconcileDeposits`. Evidence, not a verdict: any row can be out by a
+ * month's contribution with nothing wrong.
  */
 export interface DepositPeriod {
   readonly openingSnapshotId: string
@@ -868,20 +690,12 @@ export function depositPeriods(input: DepositReconciliationInput): readonly Depo
 // --- Returns ----------------------------------------------------------------
 
 /**
- * Where the contributions figure in a return calculation came from.
+ * Where a return's contributions figure came from — required, so a deposit can never read as a gain.
  *
- * The whole of F13's third acceptance criterion is that this parameter exists.
- * A balance that went from ₪100,000 to ₪118,000 while ₪18,000 was paid in earned
- * nothing, and the only way to be sure a screen never claims otherwise is to
- * make the contributions impossible to omit.
- *
- * - `FUND_REPORTED` is `depositsSincePrevious` — what actually entered the
- *   account over exactly the window the balances bracket. It wins when present.
- * - `PAYSLIP_DERIVED` is the fallback, lag-shifted, and is an estimate: the
- *   payslips say what was deducted, not what arrived.
- * - `NONE_EXPECTED` is a fact, not a guess — a dormant or closed fund takes no
- *   deposits, so zero is the right number and a return can be computed.
- * - `UNKNOWN` produces **no figure at all**. Not a zero, not a balance delta.
+ * - `FUND_REPORTED`: `depositsSincePrevious`, exactly the window; wins when present.
+ * - `PAYSLIP_DERIVED`: the lag-shifted estimate of what was deducted, not what arrived.
+ * - `NONE_EXPECTED`: a dormant or closed fund; zero is a fact.
+ * - `UNKNOWN`: no figure at all — not a zero, not a balance delta.
  */
 type ContributionBasis =
   | { readonly kind: 'FUND_REPORTED'; readonly amount: Money }
@@ -906,17 +720,9 @@ function contributionBasisFor(
 }
 
 /**
- * One window's return, or the honest admission that it cannot be computed.
- *
- * `gain` is **net of fees**, because that is what the balance shows: the fund
- * takes its management fee out of the same pot. `gainBeforeFees` is there when
- * the report states what was charged, and the difference between the two is the
- * fee panel's entire argument.
- *
- * `basisPoints` is Modified Dietz with contributions assumed to arrive evenly —
- * `gain ÷ (opening balance + half the contributions)`. docs/packs/ledger/f13 calls this an
- * approximation and requires it be labelled one, which is why the variant is
- * named `APPROXIMATE` rather than `RETURN`.
+ * One window's return, or that it cannot be computed. `gain` is net of fees, as the balance is;
+ * `gainBeforeFees` where the report states the fee. `basisPoints` is Modified Dietz with even
+ * contributions — `gain ÷ (opening + half the contributions)` — hence `APPROXIMATE`.
  */
 export type PeriodReturn =
   | {
@@ -939,11 +745,8 @@ export type PeriodReturn =
     }
 
 /**
- * The return between two snapshots, given what was paid in between them.
- *
- * There is no overload that takes only two balances. That is the point: the
- * subtraction a caller would otherwise do is wrong by exactly the contributions,
- * and it is wrong in the flattering direction.
+ * The return between two snapshots, given what was paid in between. There is deliberately no
+ * two-balance overload: that subtraction is wrong by the contributions, flatteringly.
  */
 export function periodReturn(
   opening: FundBalanceSnapshot,
@@ -984,13 +787,8 @@ interface CumulativeReturn {
 }
 
 /**
- * Every window of a fund's history, and the whole span when every window is
- * computable.
- *
- * `cumulative` is absent the moment one window's contributions are unknown,
- * rather than being a sum over the windows that happened to work — a total
- * quietly computed over a different set than the chart beside it shows is the
- * worse kind of wrong (the argument `averageNet` makes about sample size).
+ * Every window of a fund's history, and the whole span — `cumulative` is absent the moment one
+ * window's contributions are unknown, never a sum over the windows that worked.
  */
 export type FundReturns =
   | { readonly kind: 'NEEDS_TWO_POINTS'; readonly snapshotCount: number }
@@ -1010,13 +808,8 @@ interface FundReturnsInput {
 }
 
 /**
- * The balance-over-time chart's data, with contributions and returns separated —
- * which is the only way that chart is worth drawing.
- *
- * The fund's own `depositsSincePrevious` needs **no lag**: it states what
- * arrived inside exactly the window the two balances bracket. The lag applies
- * only to the payslip fallback, where the app is guessing which slips the money
- * came from.
+ * The balance-over-time data, contributions and returns apart. The fund's own
+ * `depositsSincePrevious` needs no lag; only the payslip fallback is shifted.
  */
 export function fundReturns(input: FundReturnsInput): FundReturns {
   const snapshots = sortSnapshots(input.snapshots)
@@ -1084,12 +877,8 @@ export function fundReturns(input: FundReturnsInput): FundReturns {
 // --- Fees -------------------------------------------------------------------
 
 /**
- * What the fee actually cost, against what the fund says it charges.
- *
- * The four ways of not knowing are separate variants because they are separate
- * sentences: no second snapshot, a report that omitted the fee line, two
- * readings inside one month (annualizing which would multiply a rounding error
- * by twelve), and a fund with no balance to charge a fee on.
+ * What the fee actually cost, against what the fund says it charges. `WINDOW_TOO_SHORT` is two
+ * readings inside one month, which annualizing would multiply a rounding error by twelve.
  */
 export type EffectiveFee =
   | { readonly kind: 'NEEDS_TWO_POINTS'; readonly snapshotCount: number }
@@ -1108,12 +897,8 @@ export type EffectiveFee =
     }
 
 /**
- * `fees charged ÷ average balance`, annualized — the number that catches a fee
- * agreement that quietly expired.
- *
- * Measured over the **most recent** window, because that is the fee being paid
- * now. The average balance is the mean of the two endpoints, which is all a
- * snapshot series can offer and is honest at this granularity.
+ * `fees charged ÷ average balance`, annualized over the most recent window — what catches a fee
+ * agreement that quietly expired. The average is the mean of the two endpoints.
  */
 export function effectiveFee(
   snapshots: readonly FundBalanceSnapshot[],
@@ -1135,8 +920,7 @@ export function effectiveFee(
   if (months < 1) return { kind: 'WINDOW_TOO_SHORT' }
 
   const endpoints = opening.totalBalance.minor + closing.totalBalance.minor
-  // × 12 to annualize and × 2 to take the mean of the endpoints, both folded
-  // into one ratio so the division happens once, at the end, in integers.
+  // × 12 to annualize and × 2 for the endpoints' mean, folded into one integer ratio.
   const annualBasisPoints = ratioOfBasisPoints(fees.minor * 24, endpoints * months)
   if (annualBasisPoints === undefined) return { kind: 'NO_BALANCE' }
 
@@ -1153,15 +937,8 @@ export function effectiveFee(
 }
 
 /**
- * How far the measured fee may sit from the stated one before it means
- * anything: 0.1% a year.
- *
- * A fee measured over one quarter and annualized carries the rounding of a
- * three-month figure — ₪130 against ₪101,450 comes out at 0.51% where the
- * policy says 0.50%, and calling that a discrepancy is the same crying-wolf
- * failure the deposit tolerance exists to prevent. What this threshold is for is
- * the real case: an agreement that lapsed and reverted to a default, which moves
- * the fee by tenths of a percent, not hundredths.
+ * How far the measured fee may sit from the stated one: 0.1% a year. A quarter annualized carries
+ * rounding (₪130 on ₪101,450 reads 0.51% against 0.50%); a lapsed agreement moves it by tenths.
  */
 const FEE_DISCREPANCY_BASIS_POINTS = 10
 
@@ -1207,15 +984,9 @@ function compareAgainst(
 }
 
 /**
- * Where this fund's fees sit against the cap and against what is normally
- * negotiated.
- *
- * The references are **given**, never looked up (D-066): they ship with the app
- * and the document may disagree, and a domain function that reached for a table
- * would silently outrank the user's own numbers. `ABOVE_CAP` is a real outcome
- * rather than a bug — a fee recorded above the cap usually means the fund is
- * charging an old policy's rate, or that the figure was transcribed wrong, and
- * both are worth a look.
+ * Where this fund's fees sit against the cap and the typical negotiated fee. The references are
+ * given, never looked up, so the document's own numbers win (D-066). `ABOVE_CAP` is a real
+ * outcome: an old policy's rate, or a misread figure.
  */
 export function feeBenchmark(
   fund: FundAccount,
@@ -1241,12 +1012,7 @@ export function feeBenchmark(
   }
 }
 
-/**
- * What a balance costs in management fees over a year at a stated fee.
- *
- * The dormant-fund number: a ₪40,000 balance from a job three years ago is still
- * paying this every year, and nobody has ever seen it written down.
- */
+/** What a balance costs in management fees over a year at a stated fee — the dormant-fund number. */
 export function annualFeeCost(balance: Money, fees: FundFees): Money | undefined {
   const rate = fees.onAccumulationBasisPoints
   if (rate === undefined) return undefined
@@ -1254,23 +1020,14 @@ export function annualFeeCost(balance: Money, fees: FundFees): Money | undefined
 }
 
 /**
- * The three assumed gross returns the fee illustration is drawn across, in
- * basis points: 3%, 5%, 7%.
- *
- * A range rather than a number, because any single assumed rate is a guess and
- * presenting one is a forecast the app has no business making (docs/packs/ledger/f13's open
- * question). Exported so the screen's sliders start here and so a caller can
- * pass its own.
+ * The assumed gross returns the fee illustration is drawn across, in basis points: 3%, 5%, 7%.
+ * A range, because any single assumed rate would be a forecast.
  */
 export const DEFAULT_GROSS_RETURN_SCENARIOS: readonly number[] = [300, 500, 700]
 
 /**
- * A fund's two fees in the shape a projection takes them.
- *
- * `projectBalance` moved to `@/domain/projection.ts` on its second caller and
- * takes plain basis points, because a savings account's charges occupy the same
- * two slots without being a pension's (D-072). This is the translation, in one
- * place, so nothing can put the deposit fee in the balance slot.
+ * A fund's two fees in the shape `projectBalance` takes them (D-072) — one translation, so
+ * nothing puts the deposit fee in the balance slot.
  */
 function asProjectionFees(fees: FundFees): {
   readonly feeOnBalanceBasisPoints: number | undefined
@@ -1289,17 +1046,10 @@ interface FeeDragScenario {
   /** What the fee difference costs over the whole projection. Never negative by design. */
   readonly difference: Money
   /**
-   * **What the balance at today's fees is made of**, and the three parts are an
-   * identity rather than three separate estimates:
-   * `paidIn + grossGrowth − feesTaken === atCurrentFees`, exactly, in minor
-   * units (D-082).
-   *
-   * `feesTaken` is measured against the **same projection with the fees set to
-   * zero**, not inferred from the fee rate. A fee on the balance is charged on
-   * money that would itself have compounded, so the amount it costs over forty
-   * years is several times the amount it was charged — which is the entire
-   * argument this screen exists to make, and subtracting rates would understate
-   * it silently.
+   * What the balance at today's fees is made of, as an identity:
+   * `paidIn + grossGrowth − feesTaken === atCurrentFees` exactly, in minor units (D-082).
+   * `feesTaken` is measured against the same projection with zero fees, since a fee compounds away
+   * with the money it took.
    */
   readonly paidIn: Money
   /** What the money earned before any fee came off. */
@@ -1308,13 +1058,7 @@ interface FeeDragScenario {
   readonly feesTaken: Money
 }
 
-/**
- * The projection, with its assumptions attached.
- *
- * Every input comes back out. docs/packs/ledger/f13 requires the assumptions to be on screen
- * and to visibly change the answer, and a result that carried only numbers would
- * make that the screen's problem to remember.
- */
+/** The projection, with every input it assumed coming back out so the screen can show them. */
 interface FeeDragIllustration {
   readonly years: number
   readonly openingBalance: Money
@@ -1352,10 +1096,7 @@ export function feeDragIllustration(input: FeeDragInput): FeeDragIllustration {
       const atCurrentFees = projectBalance({ ...shared, ...asProjectionFees(input.currentFees) })
       const atTargetFees = projectBalance({ ...shared, ...asProjectionFees(input.targetFees) })
 
-      // The same projection with no fees at all. Not a scenario the user is
-      // offered — a fund with no management fee does not exist — but the only
-      // honest measure of what the fee costs, since the charge compounds away
-      // with the money it was taken from.
+      // No fees at all: never offered as a scenario, only the measure of what the fee costs.
       const beforeFees = projectBalance(shared)
       const paidIn = money(
         input.openingBalance.minor +
@@ -1385,13 +1126,7 @@ type FeeAgreementStatus =
 /** How many months of warning a fee agreement's expiry gets. */
 const FEE_EXPIRY_WARNING_MONTHS = 3
 
-/**
- * Whether the negotiated fee is still negotiated.
- *
- * Reverting to the default fee when an agreement expires is silent, common, and
- * expensive, so the date is worth more than it costs (docs/packs/ledger/f13). `asOf` is a
- * parameter because the domain has no clock.
- */
+/** Whether the negotiated fee is still negotiated: an expired agreement reverts silently. */
 export function feeAgreementStatus(fund: FundAccount, asOf: LocalDate): FeeAgreementStatus {
   const until = fund.feeNegotiatedUntil
   if (until === undefined) return { kind: 'NONE' }
@@ -1406,13 +1141,8 @@ export function feeAgreementStatus(fund: FundAccount, asOf: LocalDate): FeeAgree
 // --- Components, totals and liquidity ---------------------------------------
 
 /**
- * A balance split into the three kinds of money it is made of.
- *
- * Severance comes out separately everywhere it appears, which is D-066's answer
- * to docs/packs/ledger/f13's open question: its withdrawal and tax treatment differ enough
- * that a single "balance" is a misleading answer to "what do I have". The
- * remainder that the stated components do not account for is named
- * `unattributed` rather than being folded into one of them.
+ * A balance split into its three kinds of money (D-066); what the stated components do not
+ * account for is `unattributed`, never folded into one of them.
  */
 interface ComponentSplit {
   readonly total: Money
@@ -1468,15 +1198,8 @@ interface LongTermSavings {
 }
 
 /**
- * Total long-term savings, split by component.
- *
- * Always **locked** money — F07 shows it beside liquid savings and never inside
- * them. `withoutSnapshot` is reported rather than assumed to be zero: a fund
- * nobody has entered a balance for is missing from the total, and a total that
- * did not say so would be quietly wrong by however much that fund holds.
- *
- * Archived funds are the caller's to filter; closed ones are not excluded here
- * either, because a closed fund with a balance still has that balance.
+ * Total long-term savings by component — always locked money. `withoutSnapshot` says how many
+ * funds the total is missing. Archived funds are the caller's to filter; closed ones still count.
  */
 export function longTermSavings(
   entries: readonly FundWithLatest[],
@@ -1510,17 +1233,8 @@ export function longTermSavings(
 }
 
 /**
- * How old a reading may be before the screen says so, in months.
- *
- * docs/packs/ledger/08 lists "pension data goes stale" as a named risk — the balances here
- * are transcribed by hand, so a fund's numbers can be a year old and look
- * exactly as current as one entered this morning. The mitigation it names is a
- * prominent as-of indicator, and that indicator needs a threshold that is the
- * same on every screen rather than one each.
- *
- * Six months because that is roughly the reporting cadence: a fund that sends
- * quarterly statements has had two since. Twelve because at that point the
- * figure predates a whole year of contributions and fees.
+ * How old a reading may be before the screen says so, in months — one threshold for every screen.
+ * Six: a quarterly fund has sent two since. Twelve: a whole year of contributions and fees missed.
  */
 const SNAPSHOT_STALE_MONTHS = 6
 const SNAPSHOT_VERY_STALE_MONTHS = 12
@@ -1528,14 +1242,8 @@ const SNAPSHOT_VERY_STALE_MONTHS = 12
 type SnapshotFreshness = 'NONE' | 'FRESH' | 'STALE' | 'VERY_STALE'
 
 /**
- * How much to trust the balance on screen, judged in whole months.
- *
- * `NONE` is its own answer rather than the stalest one: a fund with no reading
- * at all has no balance to be old, and the screen's job there is to ask for a
- * first one rather than to warn about the age of nothing.
- *
- * A reading dated in the future is `FRESH` — someone transcribing a report
- * dated the end of this quarter is ahead of the calendar, not wrong.
+ * How much to trust the balance on screen, in whole months. `NONE` (no reading) is not the
+ * stalest answer; a reading dated in the future is `FRESH`.
  */
 export function snapshotFreshness(
   asOfDate: LocalDate | undefined,
@@ -1560,13 +1268,8 @@ interface StudyFundLiquidity {
 }
 
 /**
- * When a study fund becomes withdrawable — six years from the first deposit,
- * three in the circumstances the law allows.
- *
- * A small feature people genuinely want and rarely know (docs/packs/ledger/f13). Nothing
- * without a `firstDepositDate` can answer it, and guessing from `openedDate`
- * would put a date on a screen that is wrong by however long the first deposit
- * took, so it returns nothing instead.
+ * When a study fund becomes withdrawable — six years from the first deposit, three where the law
+ * allows. Nothing without a `firstDepositDate`: `openedDate` would be wrong by the first deposit's delay.
  */
 export function studyFundLiquidity(fund: FundAccount): StudyFundLiquidity | undefined {
   if (fund.fundType !== 'STUDY_FUND') return undefined
@@ -1589,16 +1292,9 @@ export type SnapshotProblem =
   | 'DUPLICATE_DATE'
 
 /**
- * What makes a snapshot unenterable — docs/04's invariants, and nothing else.
- *
- * Deliberately short, in the shape of `validatePaycheck`. A **negative
- * `depositsSincePrevious` is not here**: docs/packs/ledger/f13 records a severance withdrawal
- * as exactly that, a negative movement with a note.
- *
- * **Nor are the parts against the total** (D-280). That is the ledger
- * pack's `parts` identity on `holding_reading`, judged by the engine, and
- * `snapshotProblems` in the repository adds `COMPONENTS_DISAGREE` when it
- * fails — a second sum here would be a second answer to the question.
+ * What makes a snapshot unenterable. A negative `depositsSincePrevious` is allowed — a severance
+ * withdrawal. The parts against the total are the engine's `parts` identity on `holding_reading`,
+ * which `snapshotProblems` reports as `COMPONENTS_DISAGREE` (D-280).
  */
 export function validateSnapshot(
   snapshot: FundBalanceSnapshot,

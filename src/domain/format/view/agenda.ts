@@ -1,4 +1,4 @@
-/** An agenda: rows by day, done or not, and the windows they meet in. Split from format/view.ts by job. */
+/** An agenda: rows by day, done or not, and the windows they meet in. */
 
 import type { BoardColumn } from './board.ts'
 import { dayCount } from './days.ts'

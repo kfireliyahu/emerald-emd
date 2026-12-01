@@ -1,34 +1,11 @@
 /**
- * What a person is shown before anything is written — M11's one review surface,
- * as a pure function.
+ * What a person is shown before a read payslip or fund report is written.
  *
- * The rule this file exists to keep, and it is the milestone's own
- * (D-138): **the surface must separate
- * the fields the app can check from the fields only a human can.** A wrong net
- * fails the reconciliation instantly. A wrong employer contribution reconciles
- * perfectly and is still wrong, because no equation on the slip runs through
- * it — and that is not a hypothetical: it is what a real run produced, with
- * both proofs passing and every employer amount on a two-figure row dropped.
- *
- * So a review has two halves that are drawn differently and mean different
- * things:
- *
- * - **`figures`** — gross, what was deducted, and net, each carrying whether the
- *   slip's own arithmetic vouches for it. A failed check does not demote the
- *   figure that looks wrong; it un-proves all three, because a slip that does
- *   not agree with itself has vouched for none of them.
- * - **`rows`** — the deduction table, which a person reads. Nothing here is
- *   proved: the *total* is, and a line moved from one row to the next leaves
- *   that total exactly where it was.
- *
- * And `doubts`, which is what makes **one accept** honest rather than
- * careless. D-092 rejected forty clicks as "the plugin's whole value handed
- * straight back", so a batch is one action — with everything that deserves a
- * second look named above the button rather than buried in a row nobody
- * scrolled to.
- *
- * Pure TypeScript: no React, no sql.js, no DOM. It is handed a reading and the
- * document's deduction types, and it decides nothing and writes nothing.
+ * - The surface separates what the app can check from what only a human can (D-138):
+ *   a real run passed both proofs with every employer amount on a two-figure row dropped.
+ * - `figures` carry whether the document's arithmetic vouches for them; `rows` are never proved.
+ * - `doubts` name everything worth a second look above the one accept (D-092).
+ * - Decides nothing and writes nothing.
  */
 
 import {
@@ -60,59 +37,36 @@ interface ReviewCheck {
 }
 
 /**
- * One of the slip's three headline figures, and whether its own arithmetic
- * vouches for it.
- *
- * **`proved` is all or nothing across the three**, which is not a shortcut: the
- * two equations are over gross, the deductions and net *together*, so a failure
- * says nothing about which of them moved. Marking the one that "looks wrong"
- * would be the surface inventing a diagnosis the arithmetic did not make.
+ * One headline figure and whether the document's own arithmetic vouches for it.
+ * On a payslip `proved` is all or nothing: its equations run over all three
+ * figures together, so a failure says nothing about which one moved.
  */
 interface ReviewFigure {
   readonly field: string
   readonly label: string
-  /**
-   * **Absent when the document printed nothing there**, and listed anyway.
-   *
-   * A figure the reader did not find used to be a figure the surface did not
-   * draw, so the only thing to do about a missing gross or a missing management
-   * fee was read the document again with the same template. Every figure here
-   * is a field now, and a blank one is the field that says *this was not read*
-   * and takes the answer — which is the whole of D-205 applied to the two
-   * readers it was not argued on.
-   */
+  /** Absent when the document printed nothing there — listed anyway, so the blank takes the answer (D-205). */
   readonly amount: Money | undefined
   readonly proved: boolean
 }
 
 /**
- * One line of the deductions table as the surface draws it.
- *
- * `label` is the document's own words — read off the page, never copied by a
- * model (D-137). `deductionTypeId` is never a model's answer either: it is
- * either what a person named this row on this format before (D-145) or an exact
- * match against the document's own vocabulary, and a row that is neither is a
- * question rather than a guess.
+ * One line of the deductions table. `label` is read off the page, never copied
+ * by a model (D-137); `deductionTypeId` is a person's earlier naming (D-145) or
+ * an exact vocabulary match, never a model's answer.
  */
 export interface ReviewRow {
   readonly field: string
   readonly line: number
   readonly label: string
   /**
-   * Whether that label is a word at all.
-   *
-   * False when the document's font asserts the wrong Unicode for its own glyphs
-   * — measured on a real slip, whose `ToUnicode` map is a subsetter's boilerplate
-   * Latin table over Hebrew shapes (D-144). The **anchor keeps the raw text**,
-   * which is stable and matches exactly; what changes is that the surface stops
-   * printing a string that says nothing.
+   * False when the font maps its glyphs to the wrong Unicode — a real slip's
+   * `ToUnicode` map was Latin boilerplate over Hebrew shapes (D-144). The anchor
+   * still keeps the raw text.
    */
   readonly labelIsReadable: boolean
   /**
-   * Optional rather than `Money | undefined`, and it is the same distinction the
-   * slip prints: a row whose employee cell is a dash **has no employee amount**,
-   * where a row that simply does not carry an employer column has no such column
-   * at all. `exactOptionalPropertyTypes` keeps the two apart.
+   * Optional, not `Money | undefined`: a dash in the employee cell is no amount,
+   * where a missing employer column is no column (`exactOptionalPropertyTypes`).
    */
   readonly employee?: Money
   readonly employer?: Money
@@ -141,17 +95,13 @@ export interface PayslipReview {
 
 /**
  * Latin-1 supplement, IPA, general punctuation, arrows and maths — where a
- * misread encoding lands. Some of these are letters in their own right (µ, ø,
- * æ), which is why the test below asks this before it asks for a letter.
+ * misread encoding lands. Some are letters (µ, ø, æ), so this is asked first.
  */
 const SYMBOL_BLOCK = /[\u00a0-\u02ff\u2000-\u23ff]/
 
 /**
- * Is this label a word, or a font's mistake about its own glyphs?
- *
- * The same test `pdfText.ts` applies to a run, asked here of one label so a
- * single row can be drawn honestly: at least two symbol-block characters, and
- * more of them than everything legible in the label put together.
+ * Is this label a word, or a font's mistake about its glyphs? At least two
+ * symbol-block characters, outnumbering everything legible, is a mistake.
  */
 export function isReadable(label: string): boolean {
   let legible = 0
@@ -165,21 +115,9 @@ export function isReadable(label: string): boolean {
 }
 
 /**
- * The deduction type a row's label names, if the document already has one by
- * that name.
- *
- * **An exact match on the user's own table, which is a lookup and not a guess.**
- * F17 is explicit that naming a deduction is the user's — so this proposes and
- * the surface marks every proposal for the eye, and a row it cannot match is
- * named in `doubts` rather than quietly left blank. What it will not do is
- * anything fuzzy: no prefix matching, no alias table, no "contains". `פנסיה`
- * and `פנסיה מעסיק` are different lines on the same slip, and a match that
- * bridged them would put the employer's contribution where the employee's goes
- * — which reconciles, and is wrong.
- *
- * The Hebrew name is tried first because that is what the slip prints; the
- * English name is tried second so a type the user typed themselves still
- * matches an English-language slip.
+ * The deduction type a row's label names exactly — Hebrew name first, then
+ * English. Never fuzzy: `פנסיה` and `פנסיה מעסיק` are different lines on one
+ * slip, and bridging them reconciles and is wrong.
  */
 export function proposeDeductionType(
   label: string,
@@ -198,24 +136,9 @@ export function proposeDeductionType(
 }
 
 /**
- * What a deduction row is, by the shortest route that can answer.
- *
- * Three rungs, and the order is the same argument F17's ladder makes: the
- * answer somebody already gave beats the answer something can work out.
- *
- * 1. **`named`** — what this format was told a row is, plus anything named on
- *    this screen and not yet stored. A template carries the first (D-145); the
- *    confirm surface carries the second until an accept writes it.
- * 2. **The label matching a type's name exactly**, which is the rung that was
- *    here alone. It answers for `מס הכנסה` and every other row an employer
- *    prints under the vocabulary's own words.
- * 3. **Nothing**, which is a question for the user rather than a guess. An
- *    employer's own wording for a fund — `פנסיה אלפא מקיפה` — reaches here on
- *    the first slip of a format and never again once rung 1 has the answer.
- *
- * A named type that no longer exists in this document is treated as unnamed:
- * `named` is a stored id, deduction types can be deleted, and an id pointing at
- * nothing must ask rather than fill a form with a dangling reference.
+ * What a deduction row is: what a person named it on this format (D-145), else
+ * an exact name match, else nothing — a question, not a guess. A named type
+ * since deleted counts as unnamed.
  */
 function resolveDeductionType(
   field: string,
@@ -229,14 +152,8 @@ function resolveDeductionType(
 }
 
 /**
- * Turn a reading into what a person is shown.
- *
- * Nothing here writes and nothing here decides. The accept that follows is the
- * human action the milestone's standing rule is about.
- *
- * `named` is what this format's template already says its deduction rows are,
- * with anything named on the surface and not yet accepted laid over it — the
- * one input here that came from a person rather than from the document.
+ * Turn a reading into what a person is shown. `named` is the format's stored
+ * deduction names with anything named on the surface laid over them.
  */
 export function reviewPayslip(
   reading: PayslipReading,
@@ -253,8 +170,7 @@ export function reviewPayslip(
     {
       label: 'deductions against the total the slip prints',
       delta: reading.statedTotalDelta,
-      // A slip that prints no total has not failed this check; it has not run
-      // it. Absent is not the same as zero and must not read as a pass.
+      // No printed total means the check did not run — not a pass.
       passed: reading.statedTotalDelta?.minor === 0,
     },
   ]
@@ -288,18 +204,11 @@ export function reviewPayslip(
 }
 
 /**
- * The three figures, listed whether or not they are proved.
- *
- * A slip that does not add up still has to be shown — the whole reason the
- * surface exists is that a person can look at it — so what changes when the
- * arithmetic fails is the **claim made about** each figure, never whether it
- * appears. `proved` is that claim, and it is the flag the drawing hangs off.
+ * The three figures, always all three: a failed check changes what is claimed
+ * about each, never whether it appears, and a blank is where the correction goes.
  */
 function figuresOf(reading: PayslipReading): readonly ReviewFigure[] {
   const proved = reading.reconciles
-  // **All three, always**. A slip whose gross did not read is a slip
-  // with a blank where the gross goes, not a strip with two figures on it: the
-  // gap is the thing to see, and it is also where the correction is typed.
   return [
     { field: 'grossLine', label: 'Gross', amount: reading.gross, proved: proved && reading.gross !== undefined },
     {
@@ -313,12 +222,8 @@ function figuresOf(reading: PayslipReading): readonly ReviewFigure[] {
 }
 
 /**
- * Everything worth saying out loud, most consequential first.
- *
- * The order is the point. A slip that does not add up invalidates every figure
- * on it, so it is said first; a row nobody can name is a line that will be
- * saved as nothing, so it is said next; and the employer column is last and
- * **always** said when there is one, because it is the case that looks fine.
+ * Everything worth saying, most consequential first. The employer column is
+ * always said when there is one: nothing checks it, and it looks fine.
  */
 function doubtsIn(
   reading: PayslipReading,
@@ -437,30 +342,15 @@ export interface ReportReview {
   /** Both equations, listed whether or not the report printed enough to run them. */
   readonly checks: readonly ReviewCheck[]
   /**
-   * Every figure the reading holds, in the order a report prints them, each
-   * saying whether an equation runs through it.
-   *
-   * **`proved` is per figure here, where a payslip's is all-or-nothing**, and the
-   * difference is the document: a slip's two equations cover the same three
-   * numbers, so a failure implicates all of them. A report can print a checked
-   * period and unchecked components, or the reverse — so a figure carries
-   * whichever proofs it took part in, and one that took part in none says so.
+   * Every figure in the order a report prints them. `proved` is per figure
+   * here, unlike a payslip: a report's equations cover different figures.
    */
   readonly figures: readonly ReviewFigure[]
-  /**
-   * The deposit table, row by row, exactly as it will be saved (D-153).
-   *
-   * Shown rather than summarised, because what it adds is per-row and a total
-   * cannot carry it: a row saying ₪1,750 arrived on 04/01/2026 **for 11/2025**
-   * is a late deposit, and no aggregate figure anywhere on the page says so.
-   */
+  /** The deposit table row by row, as it will be saved (D-153); a late deposit shows only per row. */
   readonly deposits: readonly ReadDeposit[]
   /**
-   * Whether the rows added up to what the report says was paid in.
-   *
-   * `undefined` where there is no table or no deposits figure to compare it
-   * against. It is the only arithmetic these rows get, and it covers their
-   * **amounts** — never their months, their dates or their employers.
+   * Whether the rows' amounts add up to what was paid in — never their months
+   * or dates. Undefined without a table or a deposits figure.
    */
   readonly depositsAddUp: boolean | undefined
   readonly asOfDate: LocalDate | undefined
@@ -491,27 +381,17 @@ const REPORT_ORDER = [
 ] as const
 
 /**
- * What a person is shown before a read fund report becomes a reading.
- *
- * The same two halves as a payslip's, drawn from a document with a much weaker
- * claim on itself. **The doubts are where most of the value is here**, because
- * the common case is a report that prints a balance and a fee and nothing that
- * ties them together — `proof: 'unchecked'` — and the honest surface for that is
- * one that says out loud that nothing was verified, rather than one that looks
- * exactly like a verified read.
- *
- * **A missing fee is a doubt, not a silence.** F13 exists because nobody knows
- * what their fees are, so a report the app read without finding one is the
- * single most likely place for that to go quietly wrong.
+ * What a person is shown before a read fund report becomes a reading. Most
+ * reports are `unchecked`, so the doubts carry most of it; a missing fee is
+ * always a doubt.
  */
 export function reviewFundReport(
   reading: FundReportReading,
   /** The reading this document would follow, if the fund has one. */
   previousAsOf?: LocalDate | undefined,
 ): ReportReview {
-  // Within the rounding the report admits to, not exactly zero: a report that
-  // rounds every figure to the shekel cannot make seven of them add to nothing
-  // (D-152), and demanding it makes a correct report unreadable.
+  // Within the report's own rounding, not exactly zero: seven figures rounded
+  // to the shekel cannot add to nothing (D-152).
   const slack = reading.tolerance?.minor ?? 0
   const period: ReviewCheck = {
     label:
@@ -526,10 +406,7 @@ export function reviewFundReport(
     delta: reading.componentDelta,
     passed: reading.componentDelta?.minor === 0,
   }
-  // The third equation (D-153), and on a report that prints a deposit table it
-  // is usually the one that can run. It is listed beside the other two whether
-  // or not it ran, for the reason all three are: an equation that could not run
-  // is a fact about the document worth seeing.
+  // The third equation (D-153). Listed whether or not it ran.
   const depositTable: ReviewCheck = {
     label: 'the deposit table adds up to what was paid in',
     delta: reading.depositTableDelta,
@@ -546,11 +423,7 @@ export function reviewFundReport(
     'severanceComponent',
   ])
 
-  // **All eight, always**, where the loop used to skip whatever the
-  // report did not print. A fee that was not read is the single most likely
-  // thing on this surface to go quietly wrong — F13 exists because nobody knows
-  // what their fees are — and a row that is not drawn cannot be corrected. The
-  // blank is the doubt and the remedy in one place.
+  // All eight, always: a figure not drawn cannot be corrected.
   const figures: ReviewFigure[] = []
   for (const field of REPORT_ORDER) {
     const amount = reading[field]
@@ -561,10 +434,8 @@ export function reviewFundReport(
         (depositTable.passed && field === 'deposits'))
     figures.push({ field, label: REPORT_LABEL[field] ?? field, amount, proved })
   }
-  // The costs beside the fee, and whatever moved the balance for other reasons.
-  // Listed rather than folded into the fee: an insurance cost is not a
-  // management fee, and a person comparing this against the page needs to find
-  // each line where the page prints it (D-152).
+  // Costs and adjustments, listed rather than folded into the fee: an
+  // insurance cost is not a management fee (D-152).
   reading.charges.forEach((amount, index) =>
     figures.push({ field: `charge[${index}]`, label: 'Cost', amount, proved: period.passed }),
   )
@@ -587,16 +458,9 @@ export function reviewFundReport(
 
   const doubts: Doubt[] = []
 
-  /**
-   * **The rows are checked for money and for nothing else** — D-138, for the
-   * third document and the fourth time.
-   *
-   * The equation above proves the amounts. The salary month beside each of them
-   * is what the reconciliation will key on for the rest of this fund's life, and
-   * no arithmetic on the page touches it. Saying so here is the whole of the
-   * handling, and it is deliberately said even when the table adds up — that is
-   * precisely when a person stops looking.
-   */
+  // The rows are checked for money only (D-138): each one's salary month is
+  // what later reconciliation keys on and nothing checks it, so it is said even
+  // when the table adds up.
   if (reading.depositRows.length > 0) {
     doubts.push({
       field: 'depositRows',
@@ -667,10 +531,9 @@ export function reviewFundReport(
     })
   }
 
-  // **The trap a real report springs** (D-152): an Israeli quarterly statement
-  // is year-to-date, so "paid in" covers the period printed on it and not the
-  // window since your last reading. Two of them in one year double-count unless
-  // somebody notices, and the only place to notice is here.
+  // An Israeli quarterly statement is year-to-date: "paid in" covers its own
+  // period, not the window since the last reading, so two in a year
+  // double-count (D-152).
   if (reading.periodStart !== undefined) {
     const covers = `${toISODate(reading.periodStart)} to ${
       reading.asOfDate === undefined ? 'the report’s date' : toISODate(reading.asOfDate)
@@ -696,9 +559,8 @@ export function reviewFundReport(
     }
   }
 
-  // The deposit fee explains part of what was charged, and saying how much is
-  // the closest this document comes to checking its own fee — which is the
-  // figure F13 exists for.
+  // How much of the fee the deposit rate explains: the nearest thing to a
+  // check on the fee.
   const depositRate = reading.account.feeOnDepositBasisPoints
   if (depositRate !== undefined && reading.deposits !== undefined && reading.fees !== undefined) {
     const onDeposits = money(
@@ -748,13 +610,8 @@ function stripLine(field: string): string {
 }
 
 /**
- * The reading as a snapshot draft — what the form opens with.
- *
- * **Nothing is invented.** A figure the report did not print stays undefined,
- * because empty means "not stated" and not zero, and the fee and deposit
- * reconciliations both branch on that distinction. The balance is the exception
- * and only because the form cannot open without one: a reading with no balance
- * is `failed`, and the surface says so before this is reached.
+ * The reading as a snapshot draft. A figure not printed stays undefined — not
+ * stated is not zero. Only the balance falls back, since the form needs one.
  */
 export function snapshotFromReport(
   reading: FundReportReading,
@@ -780,17 +637,8 @@ export function snapshotFromReport(
 }
 
 /**
- * What the report says about the **fund** that differs from what the document
- * holds — the second half of "everything that can be inferred" (D-152).
- *
- * The fees especially. F13 exists because nobody knows what their management
- * fees are, and the quarterly report is the one document that states them; a
- * reading that transcribed the balance and threw the rate away would be missing
- * the point of the feature.
- *
- * **A change is proposed, never applied here.** This is a pure comparison; the
- * accept on the confirm surface is the human action that writes it, and the
- * surface lists every line of it first.
+ * A fact the report states about the fund that differs from the document
+ * (D-152) — proposed, never applied here.
  */
 export interface AccountChange {
   readonly field: 'feeOnDepositBasisPoints' | 'feeOnAccumulationBasisPoints' | 'investmentTrack' | 'employerName'
@@ -804,13 +652,9 @@ export interface AccountChange {
 export type AccountEdits = Partial<Record<AccountChange['field'], string>>
 
 /**
- * The facts as they will be written, with what the user typed laid over what was
- * read.
- *
- * A rate is parsed back out of the text they typed — `1.00%`, `1.00`, `1%` all
- * mean the same hundred basis points — and a value that parses to nothing is
- * dropped rather than written as zero, because "I cleared this field" is not
- * "the fee is nothing".
+ * The facts as they will be written, what the user typed laid over what was
+ * read. `1.00%`, `1.00` and `1%` are all 100 basis points; a cleared field is
+ * dropped, never a fee of zero.
  */
 export function editedFacts(
   facts: FundReportAccountFacts,
@@ -819,9 +663,7 @@ export function editedFacts(
   const rate = (text: string | undefined): number | undefined => {
     if (text === undefined) return undefined
     const trimmed = text.replace('%', '').trim()
-    // **A blank field is not a fee of zero.** `Number('')` is 0, which would
-    // write "this fund charges nothing" from an empty box — the expensive
-    // direction for the one figure F13 exists to keep honest.
+    // `Number('')` is 0: a blank box would write a fee of nothing.
     if (trimmed === '') return undefined
     const value = Number(trimmed)
     return Number.isFinite(value) ? Math.round(value * 100) : undefined
@@ -898,15 +740,7 @@ export function accountChanges(
   return changes
 }
 
-/**
- * Everything the report stated that has nowhere else to go, as one line of note.
- *
- * The alternative is throwing it away, and a projected pension or an investment
- * track read off the page and then dropped is exactly what "everything that can
- * be inferred" was asked to stop. A note is a field the snapshot already has, it
- * is shown on the reading, and it costs no migration — which is what makes this
- * the right home rather than four columns nothing else reads.
- */
+/** Everything the report stated that has no column of its own, as one line of note (D-152). */
 function reportNote(reading: FundReportReading): string | undefined {
   const parts: string[] = []
   if (reading.periodStart !== undefined && reading.asOfDate !== undefined) {

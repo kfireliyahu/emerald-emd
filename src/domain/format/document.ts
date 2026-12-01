@@ -1,88 +1,10 @@
 /**
- * **A document as text — deterministic, complete, and both ways** (M22 U4,
- * D-244).
- *
- * ## Why this exists
- *
- * Git cannot diff or merge a `.emd`. It is 784KB of binary a commit, and
- * changing one row moved 3,522 bytes scattered through it — nothing a person can
- * review, and nothing two people can merge. Everything M22 opens (a pack of
- * these formats, a second repo, an ADR store somebody else trusts) dies on that
- * one fact, so this is the unit the rest waits behind.
- *
- * **The unit is the serializer, not the file it writes to** (D-244). A generated
- * `.md` beside the document and a git clean/smudge filter over it are the same
- * work plumbed two ways, and the choice between them may differ for this repo
- * and for a stranger's. So this file produces *parts* — a name and a text — and
- * says nothing about where they go. `joinParts` folds them into one text for a
- * caller that wants one file; a caller that wants a folder writes them as they
- * are.
- *
- * ## The three properties, and what each one costs
- *
- * **Complete.** The text alone rebuilds the declared half of a document, so the
- * binary is never the only home for anything. That is the declarations, every
- * row of every declared table, and the units — which are rows in the document
- * and not a constant (D-223), so a `tbsp` somebody corrected to 20 ml has to be
- * in here or every recipe changes by a fifth on the way back.
- *
- * **Deterministic.** The same content always writes the same bytes. An unstable
- * order would make every commit a fake diff and git *worse* than the markdown it
- * replaced. Everything ordered here is ordered by something the text itself
- * carries — formats by name, rows by their label and then by their own rendered
- * body — and **never by the row id**, which is why the id is not written at all:
- * an order that depended on a value the text does not hold would not survive its
- * own round trip.
- *
- * **Logical, never byte-level.** Two SQLite files with identical content differ
- * in bytes — page layout, freelists, vacuum state — so a clean filter that
- * hashed the file would report a change every time nothing happened.
- *
- * ## The two decisions worth arguing with
- *
- * **A link is written as the name of the row it points at, not its id** (D-241).
- * `supersedes: D-232` is reviewable and `supersedes:
- * 0c0af4de-6da3-4935-9201-54246964ddca` is not, and a diff nobody can read is
- * the whole problem this file was opened to solve. The cost is real and is paid
- * as a refusal rather than a guess: a format that is pointed at must have a text
- * column to be named by, its rows' names must be filled in, and no two of them
- * may be the same. A document that breaks one of those is **refused with the
- * format and the name in the message**, because the alternative is text that
- * reads back pointing somewhere else.
- *
- * **The row id is not written, and is therefore not preserved.** An id is a
- * generated surrogate with no meaning outside the file; what a row *is* is its
- * name, and every pointer in the text is by name. Reading a document back mints
- * fresh ids and rewires the links to match — which is why `readDocument` hands
- * back links as labels and leaves resolving them to the half that can write
- * (`formatDocumentRepository.ts`). The property that matters holds either way:
- * **text → document → text is byte-identical**, which is what a clean filter
- * needs and what stops a checkout from showing a diff nobody made.
- *
- * ## The shape
- *
- * One part per format, and it is a `.format.md` — `artefact.ts`'s file, whole
- * and unchanged, with a `## rows` section after it. That is deliberate reuse
- * rather than tidiness: `artefact.write` is already the deterministic,
- * round-trippable text of a *declaration*, in its own words and for this exact
- * reason, and **U4 is that same thing for rows**. A declaration serialized two
- * ways would be two things to keep in step.
- *
- * A row is a block, not a table row, and that is not a style choice. A markdown
- * pipe table cannot hold a newline in a cell — `artefact.ts` flattens them,
- * which is fine for a column note somebody typed on one line and is data loss
- * for a `text` column holding a paragraph. A block of `key: value` lines also
- * diffs one field at a time, where a table row diffs the whole record.
- *
- * ## What it does not cover, said plainly
- *
- * **The declared half only.** The ledger's thirty tables are not here, and
- * cannot be: `src/domain/format/` imports nothing from the pack and nothing in
- * the pack imports it (D-221), which is the property the engine is named after.
- * So *"the text alone rebuilds the document"* is true of a document that is
- * declarations and rows — `docs/memory.emd` is exactly one — and false of one
- * carrying a ledger. D-214 is what closes that gap, by leaving no non-`fmt_`
- * table to miss.
+ * A document as text, both ways (D-244): parts, one `.format.md` per format plus `## rows`.
+ * - Complete for the declared half: declarations, every row, and the units (D-223); not the pack's tables (D-221).
+ * - Deterministic and logical: ordered only by what the text carries, never the row id; text → document → text is byte-identical.
+ * - A link is written as its target's name, never its id (D-241): a missing or repeated name is refused, never guessed.
+ * - Ids are not written, so `readDocument` returns links as labels for the writing half to resolve.
+ * - A row is a `key: value` block, since a pipe table cannot hold a newline in a cell.
  */
 
 import { fromDecimalString, toDecimalString, money, type CurrencyCode } from '@/core/money.ts'
@@ -501,20 +423,9 @@ export function parsedRowRefs(format: Format, rows: readonly ParsedRow[]): reado
 /**
  * Text back into a document's declared half, or one sentence saying why not.
  *
- * **Every declaration is parsed before any is checked** (D-336). A
- * link is checked against the format it points at and an aggregate against the
- * format it folds, and the two point opposite ways: `shift.person` names
- * `person` while `person.total_hours` folds `shift`. A reader that checked
- * each part as it went, against only the parts already read, waited on each
- * for the other — so a document the app had saved would not open, which is
- * the worst thing a document app can do. Checked against the whole set, a
- * cycle is just a document; a link or a fold naming a format that is not there
- * is still refused, in the sentence the declaration's own check writes.
- *
- * The formats come back in **link order** — a link's target before the format
- * that names it, where there is one — because that is the order a person reads
- * a document in and the order `applyDocument` adopts them. Two formats that
- * link to each other have no such order and keep the parts' own.
+ * Every declaration is parsed before any is checked (D-336): a link and a fold can point at
+ * each other (`shift.person`, `person.total_hours`), and checking as it read would leave a
+ * saved document unopenable. Formats come back in link order — a target before what names it.
  */
 export function readDocument(parts: readonly DocumentPart[]): Result<ParsedDocument, string> {
   const unitsPart = parts.find((part) => part.name === UNITS_PART)
@@ -788,15 +699,8 @@ export function splitParts(text: string): Result<readonly DocumentPart[], string
 }
 
 /**
- * What every row that anything points at is called.
- *
- * Built across the whole document rather than per format, because an id is
- * unique document-wide and a map per link column would be the same entries under
- * more keys — the arrangement `linkLabels` already settled on.
- *
- * **Only the formats something points at**, which is what makes the three
- * refusals below bearable: a format nobody links to may have no text column, or
- * repeat itself, and nothing about the text depends on it.
+ * What every row that anything points at is called, one map for the document (ids are unique
+ * document-wide). Only formats something points at must have unique, filled names.
  */
 function labelIndexOf(formats: readonly FormatContent[]): Result<ReadonlyMap<string, string>, string> {
   const pointedAt = new Set(
@@ -1281,17 +1185,10 @@ function readSeeds(text: string): Result<readonly SeedRecord[], string> {
 }
 
 /**
- * How a format is shown: one block per format with the widths its sheet's
- * columns were dragged to (D-289), then one block per format and view with what
- * that view keeps per column (D-294) — `### recipe entry` and `method: markdown`
- * — all in name order. A format name has no space in it, so the word after one
- * is the view's. Then each saved view as a block of its own under `### recipe
- * saved` — its `name`, `kind` and `address` (D-520) — in name order.
- * Then each dashboard's blocks in its order (D-521), the document's
- * first under `### Document dashboard` — a capital no format's name has — and
- * each format's under `### recipe dashboard`: `kind`, `name`, the `format` it
- * reads on the document's, a headline total's `sum` and `address`, and the
- * block's `width` and `height` when it was given a size (D-527).
+ * How a format is shown, all in name order: column widths (D-289); per view, what it keeps per
+ * column (`### recipe entry`, D-294) — a format name has no space, so the next word is the view;
+ * saved views (`### recipe saved`, D-520); then dashboards' blocks (D-521, D-527), the
+ * document's first under `### Document dashboard`, a capital no format name has.
  */
 export function writeWidths(
   widths: readonly ColumnWidth[],
@@ -1441,8 +1338,7 @@ export function readViews(
 }
 
 /**
- * One `### format dashboard` block back into a dashboard's block (M53 U7,
- * D-521): a `kind` and a `name`, the `format` it reads on the document's, a
+ * One `### format dashboard` block back into a dashboard's block (D-521): a `kind` and a `name`, the `format` it reads on the document's, a
  * headline total's `sum` and `address`, and its `width` and `height`.
  */
 function readBlock(dashboard: string | undefined, cells: ReadonlyMap<string, string>, line: number): Result<DashboardBlock, string> {

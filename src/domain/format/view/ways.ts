@@ -1,27 +1,15 @@
-/** How a column may be shown — the show-as ways a type offers, their labels and hints, and what a worked-out column prints as. Split from format/view.ts by job. */
+/** How a column may be shown — the show-as ways a type offers, their labels and hints, and what a worked-out column prints as. */
 
 import type { CompiledDerived } from '../derived.ts'
 import { columnsNamedBy } from '../identity.ts'
 
 /**
- * **How one column is shown on the entry** — D-402, the approved
- * mockup's "Show as, per column type" (`docs/mockups/m35/entry.html`).
- *
- * Each type has a set of ways, **the first its default** and what the sheet's
- * cell already shows. A way is how the value is drawn, and editing follows from
- * it: a figure is typed where it stands, a bar or a ring opens its figure when
- * pressed, a slider drags, a chip or a menu opens the members, buttons and steps
- * are pressed, a link's name opens its row and a pencil beside it names another.
- *
- * Show as replaced M26 U6's inputs (D-294): `line`, `markdown`, `slider`,
- * `menu`, `buttons` and `chips` kept their words, `date` and `month` are their
- * types' defaults, and `field` and `search` — the figure and the name now —
- * are read as no choice (`RETIRED_WAYS`), so a page arranged before draws as
- * the default rather than refusing the document.
- *
- * Kept per format, beside the declaration (`format_view_column`, view `entry`).
- * **It never reaches the sheet's cells or a board's cards**: a sheet keeps one
- * figure per cell so a column reads down evenly (pick 4).
+ * **How one column is shown on the entry** (D-402). Each type has a set of ways,
+ * **the first its default** and what the sheet's cell already shows; editing
+ * follows from the way (a slider drags, a chip opens the members).
+ * Kept per format in `format_view_column`, view `entry`. **It never reaches the
+ * sheet's cells or a board's cards**: a sheet keeps one figure per cell so a
+ * column reads down evenly.
  */
 export type ShowAs =
   | 'line'
@@ -83,10 +71,7 @@ export const SHOW_AS_LABEL: Readonly<Record<ShowAs, string>> = {
   cards: 'Cards',
 }
 
-/**
- * What a way means, said beside it in the list — the mockup's examples, and
- * only where the label alone does not say it.
- */
+/** What a way means, said beside it in the list — only where the label alone does not say it. */
 const SHOW_AS_HINT: Readonly<Partial<Record<ShowAs, string>>> = {
   line: 'one line',
   markdown: 'read as a note',
@@ -124,9 +109,8 @@ export function showAsHintKey(way: ShowAs): `formats.showAs.hint.${HintedWay}` |
 }
 
 /**
- * The words M26 U6 kept that Show as retired: the figure was a `field` and the
- * name a `search`. Read as no choice — the type's default — and dropped on the
- * next write, so a document arranged before still opens.
+ * Retired ways, read as no choice (the type's default) and dropped on the next
+ * write, so an older document still opens (D-294).
  */
 export const RETIRED_WAYS: ReadonlySet<string> = new Set(['field', 'search'])
 
@@ -139,9 +123,7 @@ export interface InputColumn {
 
 /**
  * The ways a column may be shown, **the default first** — what the sheet's
- * cell already is, so a format nobody arranged draws as it always did. A
- * slider is offered only when both bounds are declared: it has nowhere to run
- * otherwise.
+ * cell already is. A slider is offered only when both bounds are declared.
  */
 export function waysFor(column: InputColumn): readonly ShowAs[] {
   const bounded = column.minimum !== undefined && column.maximum !== undefined
@@ -187,9 +169,7 @@ export function waysFor(column: InputColumn): readonly ShowAs[] {
 
 /**
  * The way a column is shown: the one chosen, while its type still offers it,
- * and the default otherwise — so a column whose type changed under a choice,
- * or a word Show as no longer offers, falls back rather than drawing something
- * that no longer fits.
+ * and the default otherwise (a type changed under the choice).
  */
 export function wayOf(column: InputColumn, chosen: string | undefined): ShowAs {
   const offered = waysFor(column)

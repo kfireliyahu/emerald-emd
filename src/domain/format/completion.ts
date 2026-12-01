@@ -1,20 +1,8 @@
 /**
- * **What a typed cell will be kept as, shown while it is typed** — M29 F3,
- * D-344.
- *
- * From M29's review: *"percentage should autocomplete to percentage
- * e.g 100% and accept 0.87 … time should also autocomplete and accept 24 hours
- * clock or am pm."* A field that takes `0.87`, `230pm` or `1430` is a field
- * whose reading a person cannot see until they leave it — so the reading is
- * drawn beside what they type, faint, and the field becomes it when they leave.
- *
- * **It is the engine's own reading, not a second one.** `readPercent` and
- * `parseTime` are what `coerceValue` runs for the sheet, the entry page and
- * `record_format_rows` alike; this only says what they said, before the write.
- * A field whose hint and whose write disagreed would be D-138 drawn on screen.
- *
- * Imports nothing but the readings, so a screen can ask it without asking
- * anything else.
+ * **What a typed cell will be kept as, shown while it is typed** (D-344): `0.87`
+ * shows `87%`, `230pm` shows `14:30`, and the field becomes it on leaving.
+ * It is the engine's own reading (`readPercent`, `parseTime`, what `coerceValue`
+ * runs), never a second one, so the hint and the write cannot disagree (D-138).
  */
 
 import { clockRange, parseClockWords } from './clock.ts'
@@ -57,11 +45,9 @@ export function settledText(type: ColumnType, typed: string, today?: string): st
 }
 
 /**
- * **A date typed as a word that names one day** — D-545: `today`,
- * `yesterday` or `tomorrow`, worked out against `today` (`YYYY-MM-DD`), the
- * words a date's default may already be (D-536). Nothing for any other text:
- * a date is otherwise typed as `YYYY-MM-DD`, and anything else is refused by
- * its sentence on write.
+ * **A date typed as a word that names one day** (D-545): `today`, `yesterday`
+ * or `tomorrow`, worked out against `today` (`YYYY-MM-DD`). Nothing for any
+ * other text.
  */
 export function dayOfWord(text: string, today: string): string | undefined {
   const window = parseClockWords(text.trim())

@@ -1,12 +1,7 @@
 /**
- * **A paste, as cells**.
- *
- * What a spreadsheet puts on the clipboard is tab-separated text, one line a
- * row, with a cell quoted when it holds a tab, a line break or a quote. A block
- * of plain text is the same thing with one column. This reads either into a
- * grid and lays the grid onto a sheet's drafts from the cell it was pasted in,
- * and checks nothing: every cell is still a string, and the batch goes through
- * `stageRows` like any other write, whole or not at all.
+ * A paste, as cells: a spreadsheet's tab-separated clipboard (a cell quoted when it holds a
+ * tab, line break or quote), or plain text as one column, laid onto a sheet's drafts. It
+ * checks nothing; the batch goes through `stageRows`, whole or not at all.
  */
 
 import type { ColumnDeclaration } from './declaration.ts'

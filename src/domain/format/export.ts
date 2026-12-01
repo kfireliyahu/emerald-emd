@@ -1,38 +1,10 @@
 /**
- * **A format's rows, as a JSON file somebody else's build reads** (D-601).
- *
- * Rows left a document only through a model, so a project wrote its own script
- * to open a `.emd`'s tables and could not have read one stored as text. This is
- * the shaping half of the way out: a declaration, its rows as the repositories
- * return them and what their links are called, in — a JSON value and its one
- * spelling, out. The command line (`src/plugin/exportCommand.ts`), the tool and
- * the app's button all call it, so a file is the same bytes whoever wrote it.
- *
- * **Imports nothing that is not domain**, so the renderer can call it too.
- *
- * The values, as D-601 has them:
- *
- * - **money** (and a **quantity**) as exact text, `"12.90"`, beside its own
- *   `<column>_currency` (`<column>_unit`) — the shape `record_format_rows`
- *   takes, and never a number (D-003);
- * - a **percent** as the fraction, written from its stored digits and never
- *   through a float: `125000` is `0.125`, `45` is `0.000045`; a **decimal**
- *   likewise from its digits;
- * - a **date** ISO text, **yes/no** `true`/`false`, an **enum** its member;
- * - **`enums` and `links`** arrays in stored order;
- * - a **link** its row's label, or another column of the linked format when
- *   asked; a row **elsewhere** the name it holds;
- * - an **empty column left out**, and a computed one only when named;
- * - a **child format's rows folded in**: the rows whose link points at
- *   this one, as an array under a key of their own, each shaped the same way
- *   with its link back left out — `[]` when it has none, so every object has
- *   the same keys. One level only.
- *
- * **One spelling** (`exportText`): two-space indent, LF, a trailing newline,
- * keys in declaration order. A number keeps the digits it was given, which is
- * why a JSON value here is tagged rather than a plain object: `0.000045`
- * printed through `JSON.stringify` would be `0.000045` today and `4.5e-5` for
- * a figure one place smaller.
+ * A format's rows, as a JSON file another build reads (D-601); the command line, the tool and
+ * the app all call it, so a file is the same bytes whoever wrote it. Domain only, for the renderer.
+ * - Money and quantity as exact text (`"12.90"`) beside `<column>_currency`/`_unit`, never a number (D-003);
+ *   a percent or decimal from its stored digits, never through a float.
+ * - A link as its row's label (or a chosen column); empty columns left out; children folded one level, `[]` when none.
+ * - One spelling (`exportText`): numbers are tagged and keep their digits — `JSON.stringify` would write `4.5e-7`.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -49,11 +21,8 @@ import { currencyKeyOf, readValue, unitKeyOf, type StoredRow } from './row.ts'
 import { Format } from './format.ts'
 
 /**
- * **One column's value, for the column alone** — what a cell is when the export
- * holds it, or `undefined` when it is empty. Money and a quantity are their
- * text here; their currency or unit is `companionOf`'s. A link, a list of them
- * and a row elsewhere are their stored text: `rowEntries` says what they go
- * out as, since that needs the rows they name.
+ * One column's value alone, or `undefined` when empty — without a money or quantity's
+ * companion, and with links still as stored ids (`rowEntries` names them).
  */
 export function cellValue(column: ColumnDeclaration, row: StoredRow): JsonValue | undefined {
   return typeOf(column).exported(column, row)
@@ -69,9 +38,8 @@ function companionOf(column: ColumnDeclaration, row: StoredRow): readonly [strin
 }
 
 /**
- * **The types a link may be asked to go out as** (`--link name=column`): one
- * value that is whole by itself. Money and a quantity need a second key, and a
- * link from the linked row would be a second hop (one hop, and no traversal).
+ * The types a link may go out as (`--link name=column`): one value whole by itself — not money
+ * or a quantity (two keys), and not another link (a second hop).
  */
 export function linkableColumn(column: ColumnDeclaration): boolean {
   return !['money', 'quantity', 'link', 'links', 'enums', 'elsewhere'].includes(column.type)
@@ -123,10 +91,8 @@ export interface ExportShape {
 }
 
 /**
- * **One child format folded into its parent's rows** — the key it goes
- * out under, the shape each child row takes (its link back as `omit`, and no
- * `nested` of its own: one level only), and each parent's children by the
- * parent's id, already in the order asked.
+ * One child format folded into its parent's rows: its key, each child row's shape (the link
+ * back as `omit`, no `nested` of its own), and the children by parent id, in order.
  */
 export interface NestedShape {
   readonly as: string
@@ -135,10 +101,8 @@ export interface NestedShape {
 }
 
 /**
- * **The columns of `child` that point at a row of `parent`** — read off the
- * graph `connections.ts` draws, so a link the formats screen shows is the link
- * a nest follows. A link at a format the document no longer declares is not
- * one; a `links` column is, since a row it names is a row it points at.
+ * The columns of `child` that point at `parent`, read off the graph `connections.ts` draws so
+ * a nest follows the links the screen shows; dangling links are left out, `links` columns count.
  */
 export function linksBack(declarations: readonly FormatDeclaration[], child: string, parent: string): readonly string[] {
   return edgesOf(declarations).flatMap((edge) =>
@@ -147,10 +111,8 @@ export function linksBack(declarations: readonly FormatDeclaration[], child: str
 }
 
 /**
- * **Child rows grouped by the parent each points at** through `column`, every
- * group in the order the rows came — so the order a caller listed them in is
- * the order each array holds. A `links` cell puts its row under each parent it
- * names, once.
+ * Child rows grouped by the parent each points at through `column`, in the order given; a
+ * `links` cell puts its row under each parent it names, once.
  */
 export function childrenByParent(column: string, rows: readonly StoredRow[]): ReadonlyMap<string, readonly StoredRow[]> {
   const out = new Map<string, StoredRow[]>()
@@ -260,11 +222,8 @@ export interface ExportAsk {
 }
 
 /**
- * **One child format to fold in**: its rows whose link points at an
- * exported row, as an array under `as`. `format` is the child's name, or
- * `child.link` when it links to the parent's format through more than one
- * column. Its other links go out as their rows' labels, and `ids` is the
- * parent's.
+ * One child format to fold in, as an array under `as`. `format` is the child's name, or
+ * `child.link` when it links to the parent through more than one column.
  */
 export interface NestAsk {
   readonly format: string
@@ -284,10 +243,8 @@ export const NEST_ONE_LEVEL = (format: string): string =>
 export const NEST_FORM = '<child>[.<link>] [as=<key>] [order=<column>] [descending] [columns=a,b]'
 
 /**
- * **One nest, as a person types it**, here so the renderer reads a saved export's nests too: the child format — `keyword`, or
- * `keyword.card` to say which link — then any of `as=`, `order=`, `descending`
- * and `columns=a,b`, separated by spaces. The command line's `--nest` takes it,
- * the tool takes it in place of an object, and a saved export holds one per line.
+ * One nest as a person types it (`keyword.card as=… order=… descending columns=a,b`) — the
+ * command line's `--nest`, the tool's string form, and a saved export's lines.
  */
 export function parseNest(spec: string): Result<NestAsk, string> {
   const [format, ...words] = spec.trim().split(/\s+/)

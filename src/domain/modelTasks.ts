@@ -1,36 +1,11 @@
 /**
  * The questions a local model is allowed to be asked, declared in one place.
+ * `electron/generate.ts` is a pipe that enforces ceilings; everything a model is
+ * *told* is here (D-114: one job, its vocabulary, a grammar, a budget).
  *
- * Plain TypeScript: no React, no sql.js, no DOM. `electron/generate.ts` is a
- * pipe that enforces ceilings and knows nothing about payslips; everything a
- * model is *told* is here, where it can be read, tested and changed without
- * touching the process that opens the socket.
- *
- * **Why a task is a thing at all.** D-114 measured a model against the finished
- * plugin surface and found three failures that were the *host's* to fix rather
- * than the model's: the tool list was too large to fit alongside the weights,
- * the context it needed was left to be discovered, and the write gate was
- * prose. A task is what a host can do that a conversation cannot — it names one
- * job, hands over exactly the vocabulary that job needs, states the answer's
- * shape as a grammar, and sets a budget sized to it. Nothing here is a prompt
- * anyone assembles at a call site.
- *
- * **What a model may produce, and it is never a value** (D-132, F17). A task
- * returns a **mapping template**: which fields exist and where they live. The
- * numbers are read out of the document by plain code afterwards, and the user
- * confirms the template once. So no schema in this file has a money field in
- * it, and that is the property to check before adding one.
- *
- * > A model decides the schema; code moves the data. Which column holds the
- * > amount is judgement and worth a model. Reading nine hundred rows out of
- * > that column is `parseFloat`.
- *
- * **Two things stay out of reach entirely** (D-132). **Deduction types**: a
- * template may say a deduction line lives at a label and which side of the slip
- * it falls on; naming it pension and linking what it pays into is the user's.
- * This is why D-112's invented deduction-type ids stop being something to
- * compensate for — the local model is not on that path. **The splitter**: no AI
- * in it at all.
+ * - A task returns a mapping template, never a value (D-132): no schema here has
+ *   a money field, and that is the property to check before adding one.
+ * - Deduction types and the splitter stay out of a model's reach (D-132).
  */
 
 import type { ModelTask } from './modelTask.ts'
@@ -47,11 +22,9 @@ export const MODEL_TASKS = [
 type ModelTaskId = (typeof MODEL_TASKS)[number]
 
 /**
- * The shape a task takes lives in `modelTask.ts`, where the engine can reach
- * it too: `src/domain/format/` imports nothing from this pack, and M19 U2c gave
- * the engine a question of its own (`format/proposal.ts`). **The four below are
- * the ledger's readings** — `MODEL_TASKS` and `TASKS` enumerate those and not
- * every task that exists.
+ * The shape lives in `modelTask.ts`, where the engine reaches it too. The three
+ * below are the ledger's readings — `MODEL_TASKS` and `TASKS` enumerate those,
+ * not every task that exists.
  */
 export type { ModelTask }
 
@@ -63,32 +36,15 @@ interface PayslipContext {
 }
 
 /**
- * Where each field lives on a payslip — F17's label-value shape, answered as
- * **line numbers**.
+ * Where each field lives on a payslip, answered as **line numbers**.
  *
- * **It asks for lines rather than labels, and that is a measurement rather than
- * a preference.** The first version of this task asked the model to copy each
- * label exactly, and qwen3:8b returned `סה` for a label that reads `סה"כ ברוטו`
- * — truncated at the gershayim. The cause is the grammar: inside a JSON string
- * a `"` has to be escaped, and a constrained decoder that has produced one
- * takes the cheap continuation and closes the string. The same run *without* a
- * grammar copied both labels perfectly and answered in markdown prose carrying
- * every figure on the slip — which is the thing D-132 exists to forbid. So the
- * grammar is necessary and it is not sufficient, and asking for text at all was
- * the mistake.
+ * Lines rather than labels, measured: asked to copy labels under a JSON grammar,
+ * qwen3:8b returned `סה` for `סה"כ ברוטו` — a constrained decoder closes the
+ * string at the gershayim, which most Hebrew totals carry (`ש"ח`). An integer
+ * cannot be truncated; code reads the label off the line (`resolveLines`), so
+ * the model gives the location and code the text (D-132).
  *
- * Hebrew financial vocabulary is full of the gershayim — `סה"כ`, `ש"ח`, `ח.פ.`
- * — so this is not an exotic case in this market; it is most of the totals on
- * every slip.
- *
- * **Asking for a line number fixes it by removing the possibility.** An integer
- * cannot be truncated, cannot be transliterated, and cannot be tidied. The
- * label text is then read out of that line by code — which is exactly D-132's
- * rule one level down: the model produces the *location*, code produces the
- * *text*. `resolveLines` is the other half.
- *
- * The deduction lines say *there is a deduction on this line, and it has these
- * columns*. They do not say what kind of deduction it is. The user does.
+ * The deduction lines say where a deduction is, never what kind; the user does.
  */
 export const payslipTemplate: ModelTask<PayslipContext> = {
   id: 'payslip-template',
@@ -151,9 +107,7 @@ export const payslipTemplate: ModelTask<PayslipContext> = {
       'Do not say what kind of deduction any line is. Only where it is.',
     ].join('\n'),
 
-  // A slip is one page and the answer is a couple of dozen integers. The budget
-  // is small on purpose: a task that cannot overrun is one fewer thing the
-  // ceilings in `generate.ts` have to catch.
+  // One page in, a couple of dozen integers out: a budget that cannot overrun.
   limits: { maxTokens: 1500, contextTokens: 8192, deadlineMs: 240_000 },
 }
 
@@ -165,10 +119,7 @@ export function numberLines(text: string): string {
     .join('\n')
 }
 
-/**
- * What a payslip template says, before anything has checked it against the
- * document.
- */
+/** What a payslip template says, before anything has checked it against the document. */
 export interface PayslipLines {
   readonly grossLine: number
   readonly netLine: number
@@ -188,24 +139,15 @@ export interface ResolvedField {
   readonly line: number
   readonly text: string
   /**
-   * Set when the template named a line with no figure on it and the figure was
-   * one line away — a boxed total, whose name and number are on separate lines.
-   *
-   * Carried rather than hidden: the surface says so, because a figure read from
-   * a line nobody named is exactly the kind of help that has to be visible to
-   * be trusted.
+   * Set when the named line had no figure and the figure was one line away (a
+   * boxed total). Carried so the surface can say so, never hidden.
    */
   readonly borrowedFrom?: number
 }
 
 export interface ResolvedTemplate {
   readonly fields: readonly ResolvedField[]
-  /**
-   * Fields the model named a line for that the document does not have, or that
-   * held nothing. Never silently dropped: a template with a field missing is a
-   * different thing to confirm than one with a field pointing somewhere blank,
-   * and F17 says a template is trusted only while it verifies.
-   */
+  /** Fields whose line the document lacks or holds nothing on. Never silently dropped. */
   readonly unresolved: readonly { readonly field: string; readonly reason: string }[]
 }
 
@@ -224,12 +166,8 @@ export interface FieldLine {
 }
 
 /**
- * A line holding one figure and nothing else.
- *
- * This is what a boxed total looks like after a page has been turned into
- * lines: the figure is set large in its own frame and its name sits beside it,
- * a few points off the same baseline, so the two land on separate lines. Real
- * payslips do it for the net.
+ * A line holding one figure and nothing else — a boxed total once a page is
+ * flattened to lines, its name a few points off the same baseline.
  */
 function isBareFigure(line: string | undefined): boolean {
   if (line === undefined) return false
@@ -240,16 +178,10 @@ function isBareFigure(line: string | undefined): boolean {
 /**
  * Turn line numbers into the document's own text, and say what did not resolve.
  *
- * This is the half of the template a model does not produce. A line the model
- * named is only accepted if the document has it and it is not blank; nothing is
- * repaired, guessed, or nudged to a neighbour. A wrong line that resolves to
- * real text is still caught downstream — a payslip carries its own arithmetic
- * proof (F17), and that is what a template is trusted on.
- *
- * Takes field-and-line pairs rather than a payslip, because the second caller
- * arrives with line numbers it worked out for itself: a **stored** template
- * anchors to labels, finds the lines those labels are on in the document in
- * front of it, and then needs exactly these guards applied to them (D-139).
+ * A named line is accepted only if the document has it and it is not blank;
+ * nothing is repaired or guessed. A wrong line with real text is caught
+ * downstream by the slip's own arithmetic. Takes field-and-line pairs because a
+ * stored template finds its lines by label and needs the same guards (D-139).
  */
 export function resolveFieldLines(
   entries: readonly FieldLine[],
@@ -269,23 +201,13 @@ export function resolveFieldLines(
       unresolved.push({ field, reason: `line ${line} is blank` })
       continue
     }
-    // Every field on a payslip points at a line carrying a figure or a date.
-    // A line with no digit on it is a heading, and the cheapest real error a
-    // model makes here is taking the deductions table's column headings for a
-    // deduction — qwen3:8b did exactly that on the first measured run, where
-    // the larger model did not. This catches it without knowing anything about
-    // Hebrew.
+    // Every field points at a figure or a date; a line with no digit is a
+    // heading — qwen3:8b took the deductions table's headings for a deduction.
     if (!/[0-9]/.test(found)) {
-      // **Unless the figure is simply on the next line.** A boxed total puts
-      // the name and the number a few points apart vertically, which is two
-      // lines once a page has been flattened — measured on a real slip, where
-      // `נטו לתשלום` and `22,180.00` sit 4.3 points apart and the rows around
-      // them are 4.5 apart, so no line-grouping tolerance separates the one
-      // without merging the others.
-      //
-      // Narrow on purpose: only a neighbour that is **one figure and nothing
-      // else**, and only when exactly one of the two neighbours is. A line with
-      // a label on it belongs to something; a bare figure in a frame does not.
+      // Unless the figure is on the next line: on a real slip a boxed total's
+      // name and number sat 4.3 points apart with rows 4.5 apart, so no
+      // grouping tolerance separates them. Only when exactly one neighbour is a
+      // bare figure.
       const above = lines[line - 2]
       const below = lines[line]
       const candidates = [
@@ -310,10 +232,7 @@ export function resolveFieldLines(
 
 /**
  * A model's answer as field-and-line pairs, in the order a slip prints them.
- *
- * The one place field names are spelled — `deduction[0]` and its siblings are a
- * naming convention two files downstream depend on, and a second copy of it is
- * a second copy to keep in step.
+ * The one place field names like `deduction[0]` are spelled; code downstream depends on them.
  */
 export function payslipFieldLines(template: PayslipLines): readonly FieldLine[] {
   const entries: FieldLine[] = []
@@ -337,36 +256,19 @@ export function resolveLines(template: PayslipLines, text: string): ResolvedTemp
 interface FundReportContext {
   /** The report's text, as extracted. Hebrew, right to left, with its layout. */
   readonly text: string
-  /**
-   * This document's deposit-table vocabulary, in offer order (D-212).
-   *
-   * Read from the document rather than taken from a `const`, so a role somebody
-   * added when a real file printed an unnameable column is a role the model may
-   * answer with (D-208). Still a closed list at the moment it is asked, which is
-   * all D-114 requires.
-   */
+  /** This document's deposit-table vocabulary, in offer order (D-212, D-208). */
   readonly depositRoles: readonly ColumnRoleId[]
 }
 
 /**
  * Where each figure lives on a pension, hishtalmut, provident or savings report
- * — the **same task as a payslip's**, asked about a different document, and
- * answered the same way: line numbers, never text and never a figure (D-137,
- * D-132).
+ * — a payslip's task on another document, answered as line numbers (D-137, D-132).
  *
- * **What is different is the proof, and it is weaker.** A payslip carries its
- * own arithmetic — gross minus deductions is net, on every slip ever printed. A
- * fund report prints *opening + deposits + yield − fees = closing* only
- * sometimes, and prints the three components of the balance only sometimes, so
- * a reading here can be checked, wrong, or **uncheckable**, which is a third
- * state rather than a failure (`fundReportTemplate.ts`). That is why every field
- * below except the closing balance is optional: a report that states four of
- * them is not a broken report.
- *
- * **The yield is an amount, not a percentage.** Israeli reports print תשואה as a
- * percentage beside a shekel figure for רווח, and the two are one line apart. A
- * percentage read as money is the error this task exists to make unlikely — the
- * prompt says so, and the reader treats a bare percentage as no figure at all.
+ * The proof is weaker: a report prints its arithmetic only sometimes, so a
+ * reading can be uncheckable, and every field but the closing balance is
+ * optional. The yield is an amount, not a percentage: תשואה (percent) and רווח
+ * (shekels) sit one line apart, and a percentage read as money is the error to
+ * avoid.
  */
 export const fundReport: ModelTask<FundReportContext> = {
   id: 'fund-report',
@@ -483,17 +385,12 @@ export const fundReport: ModelTask<FundReportContext> = {
       'Omit any field the report does not print. Do not say what kind of fund this is.',
     ].join('\n'),
 
-  // Smaller than a payslip's: a handful of integers, and a report is usually a
-  // page or two of mostly prose the model has to skip rather than map. The
-  // deposit table adds one line and a short list, never its rows — those are
-  // read off the page by code (D-153).
+  // A handful of integers; the deposit table adds a line and a short list,
+  // never its rows — code reads those (D-153).
   limits: { maxTokens: 900, contextTokens: 8192, deadlineMs: 240_000 },
 }
 
-/**
- * What a fund-report template says, before anything has checked it against the
- * document.
- */
+/** What a fund-report template says, before anything has checked it against the document. */
 export interface FundReportLines {
   readonly closingBalanceLine: number
   readonly openingBalanceLine?: number
@@ -513,13 +410,9 @@ export interface FundReportLines {
   readonly chargeLines?: readonly number[]
   readonly adjustmentLines?: readonly number[]
   /**
-   * The line carrying the deposit table's **column headings** (D-153).
-   *
-   * Deliberately not a member of `FUND_REPORT_FIELDS`: every field in that list
-   * points at a figure, and `resolveFieldLines` rejects a line with no digit on
-   * it precisely because a model's cheapest error is taking a table's headings
-   * for a row of it. A heading is exactly what this one is, so it is anchored
-   * and resolved by its label alone (`resolveAnchorLine`).
+   * The line carrying the deposit table's column headings (D-153). Not in
+   * `FUND_REPORT_FIELDS`: `resolveFieldLines` rejects a line with no digit, and a
+   * heading has none, so this one is resolved by its label alone.
    */
   readonly depositTableHeaderLine?: number
   /** What each column of that table holds, in the order the heading reads them. */
@@ -552,8 +445,7 @@ export function fundReportFieldLines(template: FundReportLines): readonly FieldL
     const line = template[field]
     if (line !== undefined) entries.push({ field, line })
   }
-  // The repeating ones, named as a payslip's deduction rows are — an index in
-  // the field name, so an anchor stays one row's anchor across a re-derivation.
+  // An index in the field name, so an anchor stays one row's across a re-derivation.
   template.chargeLines?.forEach((line, index) => entries.push({ field: `charge[${index}]`, line }))
   template.adjustmentLines?.forEach((line, index) =>
     entries.push({ field: `adjustment[${index}]`, line }),
@@ -576,28 +468,14 @@ export interface StatementContext {
   readonly headers: readonly string[]
   /** A few data rows, so a model can tell a date column from a reference one. */
   readonly sampleRows: readonly (readonly string[])[]
-  /**
-   * This document's statement-column vocabulary, in offer order (D-212).
-   *
-   * Read from the document rather than taken from a `const`, so a role somebody
-   * added when a real file printed an unnameable column is a role the model may
-   * answer with (D-208). Still a closed list at the moment it is asked, which is
-   * all D-114 requires.
-   */
+  /** This document's statement-column vocabulary, in offer order (D-212, D-208). */
   readonly roles: readonly ColumnRoleId[]
 }
 
 /**
- * Which column holds what — F17's tabular shape, and the one place a model has
- * something to beat: `headerAliases.ts` once mapped a reference column to
- * `amount` (D-114).
- *
- * **The role vocabulary is preloaded, not discovered.** This is the fix D-114
- * named: unaided, a model asked to use an app's vocabulary invents members of
- * it. The list comes from the **document** since M19 U1 (D-212) — seeded with
- * `COLUMN_ROLES` and carrying anything a person added — and the system prose
- * and the grammar's `enum` are built from the same array, because a hand-kept
- * second copy is a copy that drifts.
+ * Which column holds what. The role vocabulary is preloaded, not discovered
+ * (D-114): it comes from the document (D-212), and the system prose and the
+ * grammar's `enum` are built from the same array so they cannot drift.
  */
 export const statementColumns: ModelTask<StatementContext> = {
   id: 'statement-columns',
@@ -657,9 +535,7 @@ export const statementColumns: ModelTask<StatementContext> = {
 
 /**
  * Every task by id, so a surface names one and a test can walk all of them.
- *
- * Typed loosely on purpose: the map exists to enumerate, and each task's own
- * export is what a caller uses, with its context type intact.
+ * Typed loosely: each task's own export keeps its context type.
  */
 export const TASKS: Readonly<Record<ModelTaskId, ModelTask<never>>> = {
   'payslip-template': payslipTemplate as ModelTask<never>,

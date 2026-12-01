@@ -1,22 +1,9 @@
 /**
- * **A file on this computer, in a cell** — the `file` column.
- *
- * The value is where the file is, never what is in it: the document copies
- * nothing in, and a file that has gone is a cell that says *missing*, never a
- * write or a save refused (the brief's fourth point). Two spellings:
- *
- * - **A path** — `scans/receipt.pdf`, or `C:/Users/someone/Desktop/plan.pdf`.
- *   **Relative to the document's folder when the file is under it**, absolute
- *   otherwise, so a folder that moves with its document keeps its links
- *   (`fileValueFor` makes it so where the holder is known). Stored with `/`.
- * - **A local app's own address** — a note app's `obsidian://open?vault=…` —
- *   handed to the system to open in that app. Only the schemes in
- *   `LOCAL_SCHEMES`, an allowlist: an `http:` address is a request, and so
- *   might be any scheme nobody looked at (D-124, D-308).
- *
- * A share on another machine (`//host/…`, `\\host\…`) is refused too: opening
- * one is a request to that machine. Whether a file is there is a read's
- * question (the shell's `present`, the plugin's `existsSync`), never a write's.
+ * A file on this computer, in a cell — where it is, never what is in it; a file that has gone
+ * shows as missing, never a refused write. Two spellings:
+ * - A path, stored with `/`, relative to the document's folder when under it (`fileValueFor`).
+ * - A local app's address (`obsidian://…`), only from `LOCAL_SCHEMES`.
+ * A web address or another machine's share is refused: opening one is a request (D-124, D-308).
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -25,11 +12,9 @@ import { isAbsolutePath, pathFrom } from './elsewhere.ts'
 import { Format } from './format.ts'
 
 /**
- * **The addresses a cell may hold besides a path: a local app's own** — an
- * allowlist, because an `http:` address is a request and so might be any
- * scheme nobody looked at (D-124, D-308). One so far, a note app's; the list
- * grows by a decision. The shell's gate keeps the same list (`electron/bridge.ts`),
- * and `electron/linkedFiles.test.ts` fails when the two differ.
+ * The local app schemes a cell may hold — an allowlist, since any unvetted scheme might be a
+ * request; it grows only by a decision. `electron/bridge.ts` keeps the same list, and
+ * `electron/linkedFiles.test.ts` fails when the two differ.
  */
 export const LOCAL_SCHEMES: readonly string[] = ['obsidian']
 
@@ -42,11 +27,8 @@ function schemesText(): string {
 }
 
 /**
- * The one spelling a value is stored in, or why it is not a file.
- *
- * Forgiving of how a path arrives: wrapped in the quotes a file manager's
- * *copy as path* adds, with `\`, or as a `file:///` URL — each is the same
- * path, and stored as one.
+ * The one spelling a value is stored in, or why it is not a file. A path quoted by *copy as
+ * path*, written with `\`, or as a `file:///` URL is the same path.
  */
 export function parseFile(value: string): Result<string, string> {
   let text = value.trim()
@@ -94,11 +76,9 @@ function isFileAddress(value: string): boolean {
 }
 
 /**
- * What a written value is stored as, **beside the document when it is under
- * its folder**: `C:/work/plans/scans/a.pdf` from `C:/work/plans/plans.emd` is
- * `scans/a.pdf`. Absolute otherwise, and as written where the holder has no
- * path (a document never saved, or the page in a browser). A value that is not
- * a file comes back as it was, for the write to refuse with its reason.
+ * What a written value is stored as: relative when under the document's folder
+ * (`C:/work/plans/scans/a.pdf` beside `C:/work/plans/plans.emd` is `scans/a.pdf`), else as
+ * written. A value that is not a file comes back as it was, for the write to refuse.
  */
 export function fileValueFor(written: string, holder: string | undefined): string {
   const parsed = parseFile(written)

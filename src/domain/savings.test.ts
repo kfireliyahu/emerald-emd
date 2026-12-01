@@ -38,8 +38,8 @@ const ILS = 'ILS'
 
 /**
  * What the document would work out about a goal from these deposits — the
- * pack's declared totals, added by hand for a test that has no document (M36
- * U03). The real fold is the engine's, and `packs/ledger/figures.test.ts` pins it.
+ * pack's declared totals, added by hand for a test that has no document. The
+ * real fold is the engine's, and `packs/ledger/figures.test.ts` pins it.
  */
 function figuresFor(
   goal: SavingGoal,
@@ -285,7 +285,7 @@ describe('balances', () => {
   })
 
   it('holds Σ deposits === balance over any arrangement of amounts', () => {
-    // F07's first acceptance criterion, as the property it is written as.
+    // A balance is Σ its deposits, as a property over any arrangement.
     const amounts = [1, -1, 999_999, -450_000, 33, 0 + 7, -8, 120_000, -119_999, 5]
     for (let cut = 0; cut <= amounts.length; cut += 1) {
       const slice = amounts.slice(0, cut)

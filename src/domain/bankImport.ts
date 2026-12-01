@@ -1,31 +1,11 @@
 /**
- * Bank-statement import — classification, settlement matching, and the running
+ * Bank-statement import — classification, settlement matching, the running
  * balance check. docs/packs/ledger/f06-bank-statement-import.md.
  *
- * Pure functions over plain values: no database, no clock, no React. Written and
- * tested before a screen exists, exactly as M2 opened with the rules engine, M3
- * with the paycheck figures and M4 with the fixed-expense detector.
- *
- * Four things hold everywhere in here:
- *
- * - **The last-4 is read out of the raw description.** `normalizeMerchant`
- *   strips a trailing run of one to five digits as a branch number, so
- *   `כרטיס אשראי 1234` normalizes to `כרטיס אשראי` and the four digits the whole
- *   mechanism turns on are gone. Keywords are matched against the normalized
- *   text, because that is what case-folding and mark-stripping are for; digits
- *   are read from the raw text, because that is where they still are.
- * - **A settlement is a group.** Rows are matched per card *per month* and summed
- *   before they are compared against a card statement, so a month the bank split
- *   into two charges reconciles instead of failing twice (docs/packs/ledger/f06).
- * - **The amount identifies the period.** Which statement a settlement settles is
- *   not guessed from the charge date; it is whichever of that card's monthly
- *   totals the charge equals. Agreement is what makes the match `HIGH`, so the
- *   same comparison does both jobs.
- * - **An undecided settlement is never spending.** `bankSpendingBasis` hands out
- *   a total, not a list to filter, and a card charge the user has not answered
- *   for is outside it. That is the direction that cannot be wrong twice: an
- *   understated total says so on the screen, and a doubled one looks like a
- *   number.
+ * - The last-4 is read from the raw description: `normalizeMerchant` strips trailing digits as a branch number.
+ * - A settlement is a group: summed per card per month before it is compared, so a split charge reconciles.
+ * - The amount identifies the period: the statement total the charge equals, and agreement makes it `HIGH`.
+ * - An undecided settlement is never spending: understated says so on screen, doubled looks like a number.
  */
 
 import { abs, add, money, subtract, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -52,14 +32,9 @@ import type {
 // --- Reading the description ------------------------------------------------
 
 /**
- * Every standalone four-digit group in a string, in the order it appears.
- *
- * "Standalone" is what keeps this useful: a bank row carries an asmachta as well
- * as a card number, and `העברה 0123456789` has seven overlapping four-digit
- * substrings and no card in it. A run of digits is a candidate only when the run
- * itself is four long.
- *
- * Read from `merchantRaw`. See this file's header for why not the other one.
+ * Every standalone four-digit run in a string, in order. Standalone, because a
+ * row's asmachta holds many four-digit substrings and no card. Give it the raw
+ * description.
  */
 export function last4sIn(text: string): readonly string[] {
   const found: string[] = []
@@ -70,16 +45,9 @@ export function last4sIn(text: string): readonly string[] {
 }
 
 /**
- * The words that name a row's kind, in the order they are tried.
- *
- * Data, not algorithm — the same posture `TRAILING_NOISE` in `@/core/text.ts`
- * takes, and for the same reason: this list is going to grow every time a real
- * statement says something in a way nobody anticipated, and growing it must not
- * mean touching the matcher.
- *
- * The order is the whole classification. `LOAN_PAYMENT` sits above
- * `DIRECT_DEBIT` because a mortgage paid by standing order is both, and which of
- * the two it is told as decides whether F08 can ever find it.
+ * The words that name a row's kind, in the order they are tried — the order is
+ * the classification. `LOAN_PAYMENT` sits above `DIRECT_DEBIT` because a
+ * mortgage paid by standing order is both, and only the first lets debts find it.
  */
 const CLASS_KEYWORDS: readonly (readonly [RowClass, readonly string[]])[] = [
   [
@@ -116,25 +84,17 @@ const CLASS_KEYWORDS: readonly (readonly [RowClass, readonly string[]])[] = [
     ['הוראת קבע', 'הוראות קבע', 'הו"ק', 'הרשאה לחיוב', 'חיוב על פי הרשאה', 'הרשאה'],
   ],
   ['CHEQUE', ['שיק', 'שיקים', 'המחאה', 'המחאות', 'CHEQUE', 'CHECK']],
-  // `עמלת` and `דמי` are the construct forms — `עמלת ניהול חשבון` is how a bank
-  // actually writes a fee, and the dictionary form `עמלה` never appears in it.
-  // Hebrew inflects the first word of a phrase, so a word list that holds only
-  // the dictionary form matches the statement nobody wrote.
+  // Hebrew inflects a phrase's first word: a bank writes the construct form
+  // (`עמלת ניהול חשבון`), never the dictionary form alone.
   ['FEE', ['עמלה', 'עמלת', 'עמלות', 'דמי ניהול', 'דמי כרטיס', 'דמי טיפול', 'FEE']],
   ['INTEREST', ['ריבית', 'ריביות', 'הפרשי ריבית', 'INTEREST']],
   ['INTERNAL_TRANSFER', ['העברה עצמית', 'העברה בין חשבונות', 'העברה לחשבוני', 'משיכה מחשבון']],
 ]
 
 /**
- * Does this text say this word?
- *
- * A phrase is looked for as a substring; a single word has to be a whole word.
- * The distinction is not decoration — `שיק` is a cheque and `שיקום` is
- * rehabilitation, and a substring test cannot tell them apart. Hebrew has no
- * `\b` worth using, so a word match is membership in the text's own token list.
- *
- * Anything carrying punctuation (`הו"ק`) is a phrase by this rule, because
- * tokenizing would have split it.
+ * A phrase matches as a substring, a single word only as a whole token —
+ * `שיק` is a cheque, `שיקום` is not, and Hebrew has no usable `\b`. Anything
+ * with punctuation (`הו"ק`) is a phrase.
  */
 function saysWord(tokens: ReadonlySet<string>, text: string, keyword: string): boolean {
   return /^[\p{L}\p{N}]+$/u.test(keyword) ? tokens.has(keyword) : text.includes(keyword)
@@ -145,13 +105,8 @@ function tokensOf(text: string): ReadonlySet<string> {
 }
 
 /**
- * What a bank row is, from what it says and which way the money went.
- *
- * The direction is a tiebreak, not a signal on its own: `משכורת` on an outflow
- * is a salary the user *paid*, which is not F04's paycheck and must not be
- * reconciled against one. Everything the words do not name falls to the two
- * `OTHER_` classes, which is an honest answer and the one the labeling queue
- * exists to improve.
+ * What a bank row is, from its words and the money's direction: `משכורת` on an
+ * outflow is a salary the user paid, not a paycheck. Unnamed rows fall to `OTHER_`.
  */
 export function classifyRow(descriptionNormalized: string, amount: Money): RowClass {
   const tokens = tokensOf(descriptionNormalized)
@@ -168,50 +123,32 @@ export function classifyRow(descriptionNormalized: string, amount: Money): RowCl
 
 // --- Settlement matching ----------------------------------------------------
 
-/**
- * A whole bank import, read.
- *
- * The settlements are a field of their own rather than a property of the rows,
- * which is the point: summing `rows` is not a thing a caller does, because the
- * only total this module hands out comes from `bankSpendingBasis`.
- */
+/** A whole bank import, read. Never sum `rows`: the only total is `bankSpendingBasis`. */
 export interface BankImportPlan {
   readonly rows: readonly ClassifiedBankRow[]
   readonly settlements: readonly SettlementGroup[]
-  /** Card charges this document cannot attribute. docs/packs/ledger/f06: the important half. */
+  /** Card charges this document cannot attribute. */
   readonly unmatched: readonly UnmatchedSettlement[]
 }
 
 interface BankImportInput {
   readonly rows: readonly BankRow[]
-  /** Every `CREDIT_CARD` account, archived ones included — see docs/04 on `findAccountByLast4`. */
+  /** Every `CREDIT_CARD` account, archived ones included. */
   readonly cards: readonly CardAccountRef[]
   /** What each card statement already in the ledger came to, per billing period. */
   readonly cardPeriodTotals: readonly CardPeriodTotal[]
   /**
-   * Normalized merchant → the card account it pays, as the **user** told the
-   * app. D-069.
-   *
-   * The escape hatch for the two ways detection misses: a bank whose wording is
-   * in no keyword list, and a row that names no card number and matches no
-   * statement total. Both leave real double-counting on screen with nothing the
-   * app can do about it on its own, and the user can see the answer at a glance.
-   *
-   * Keyed on the **normalized** merchant, which is what makes one answer cover
-   * every past and future occurrence — the same key `merchantGroups` and the
-   * rules engine group on, so what the user answers about and what the answer
-   * covers are the same rows by construction.
+   * Normalized merchant → the card account it pays, as the user said (D-069):
+   * for wording no keyword knows and rows with no card number or agreeing total.
+   * Keyed like `merchantGroups`, so one answer covers every occurrence.
    */
   readonly settlementAliases?: ReadonlyMap<string, string> | undefined
 }
 
 /**
- * How many months after a billing period its charge may land.
- *
- * An Israeli card bills a month and charges it on the 2nd or the 10th of that
- * same month, so zero is the ordinary case and one covers a period the file
- * labels the month before. Wider than that and the amount comparison starts
- * matching last spring, which is how a corroboration becomes a coincidence.
+ * How many months after a billing period its charge may land. An Israeli card
+ * charges on the 2nd or 10th of the same month; one covers a file that labels
+ * the month before. Wider, and equal amounts start matching by coincidence.
  */
 const SETTLEMENT_MONTH_WINDOW = 1
 
@@ -220,7 +157,7 @@ function settlesPlausibly(period: YearMonth, rowMonth: YearMonth): boolean {
   return distance >= 0 && distance <= SETTLEMENT_MONTH_WINDOW
 }
 
-/** The remembered answer, as a decision. Null is not a third opinion; see docs/04. */
+/** The remembered answer, as a decision; unset is not answered. */
 function decisionFor(card: CardAccountRef): SettlementDecision {
   if (card.excludeSettlementsFromStats === undefined) return 'PENDING'
   return card.excludeSettlementsFromStats ? 'EXCLUDED' : 'KEPT'
@@ -234,13 +171,8 @@ interface Attribution {
 }
 
 /**
- * Which card this row settles, if any.
- *
- * The last-4 is tried first and is worth far more than an amount: it is a fact
- * the bank printed about the row, while an equal amount is a fact about two
- * numbers. Only when the description states no card number at all does the
- * amount get to identify one, and then at `LOW` — docs/packs/ledger/f06 says that path always
- * prompts.
+ * Which card this row settles, if any. The printed last-4 first; only when the
+ * row names no known card does an equal amount identify one, at `LOW`.
  */
 function attribute(
   row: BankRow,
@@ -254,9 +186,7 @@ function attribute(
     const matching = byLast4.get(last4)
     if (matching === undefined || matching.length === 0) continue
 
-    // "Two cards with the same last-4" is docs/packs/ledger/f06's impossible-in-practice
-    // case, and its answer is to disambiguate by amount. One card is the
-    // overwhelming case and takes no work; more than one asks the totals.
+    // Two cards sharing a last-4 are told apart by amount.
     const card =
       matching.length === 1
         ? matching[0]
@@ -266,8 +196,7 @@ function attribute(
     return { card, last4, confidence: 'MEDIUM', isUserStated: false }
   }
 
-  // The bank omitted the card number. Fall back to the amount, which can only
-  // point at a card the app already holds a statement for.
+  // No card number: the amount can only point at a card with a statement.
   if (candidates.every((last4) => (byLast4.get(last4)?.length ?? 0) === 0)) {
     for (const card of cards) {
       if (agreeingPeriod(row, totalsByCard.get(card.id)) !== undefined) {
@@ -312,14 +241,9 @@ function totalOf(rows: readonly BankRow[], fallback: CurrencyCode): Money {
 }
 
 /**
- * Read a bank statement: what each row is, and which of them are the same money
- * as a card statement already in the ledger.
- *
- * Nothing here is written down. A class is the app's reading of a row and the
- * reading changes — a charge to a card whose statement arrives next week is
- * `OTHER_OUTFLOW` today and `CARD_SETTLEMENT` then. Re-deriving is what makes
- * docs/packs/ledger/f06's "order of import must not matter" a property of the code rather
- * than a rescan that has to remember to run (D-060).
+ * Read a bank statement: what each row is, and which rows are the same money as
+ * a card statement already in the ledger. Re-derived every time, never stored,
+ * so import order does not matter (D-060).
  */
 export function planBankImport(input: BankImportInput): BankImportPlan {
   const byLast4 = new Map<string, CardAccountRef[]>()
@@ -337,11 +261,8 @@ export function planBankImport(input: BankImportInput): BankImportPlan {
   const orphans: { readonly row: BankRow; readonly last4: string | undefined }[] = []
 
   for (const row of input.rows) {
-    // The user's own answer outranks the keywords and the last-4 both, and is
-    // the only thing that can make a row a settlement the words do not name
-    // (D-069). Outflows only: the same guard `classifyRow` puts on this class,
-    // because a refund *from* the card company is money coming back and
-    // settles nothing.
+    // The user's answer outranks keywords and last-4 (D-069). Outflows only: a
+    // refund from the card company settles nothing.
     const stated =
       row.amount.minor < 0
         ? input.settlementAliases?.get(row.descriptionNormalized)
@@ -392,13 +313,7 @@ function groupKey(cardAccountId: string, month: YearMonth): string {
   return `${cardAccountId}|${toYearMonthString(month)}`
 }
 
-/**
- * One group per card per month, corroborated as a whole.
- *
- * The sum happens before the comparison, which is the only reason docs/packs/ledger/f06's
- * split charge reconciles: ₪2,400 and ₪1,810 each disagree with a ₪4,210
- * statement, and together they are it.
- */
+/** One group per card per month, summed before it is compared, so a split charge reconciles. */
 function buildGroups(
   attributed: readonly { readonly row: BankRow; readonly to: Attribution }[],
   totalsByCard: ReadonlyMap<string, readonly CardPeriodTotal[]>,
@@ -416,8 +331,7 @@ function buildGroups(
     const chargedTotal = totalOf(rows, first.row.amount.currency)
     const agreed = agreeingPeriod(first.row, totalsByCard.get(card.id), chargedTotal)
 
-    // The lowest confidence any member was attributed at, then raised by
-    // agreement. A group is only as sure as its least sure row.
+    // As sure as its least sure row, then raised by agreement.
     const attributedAt = members.some((member) => member.to.confidence === 'LOW')
       ? 'LOW'
       : 'MEDIUM'
@@ -464,59 +378,31 @@ function buildOrphans(
 // --- What counts as spending ------------------------------------------------
 
 /**
- * What a bank import adds to spending, and everything it deliberately does not.
- *
- * **One function, because there is one rule to get right.** M5's whole
- * done-when is that bank and card statements coexist without double-counting a
- * shekel, and the way to hold that is the way `fixedExpenseBasis` holds the
- * payroll-deduction rule: the caller is handed a total, not a list it has to
- * remember to filter. There is no version of this arithmetic that can forget the
- * settlement, because the settlement is not in the thing being summed.
- *
- * The four other groups come back because the screen has to show them. An amount
- * silently dropped from a total is indistinguishable from one the app lost.
+ * What a bank import adds to spending, and what it leaves out. A total, never a
+ * list to filter, so no caller can forget a settlement and count a shekel twice;
+ * the left-out groups come back for the screen to show.
  */
 interface BankSpendingBasis {
   /** Money out that is genuinely this account's own spending. Negative. */
   readonly total: Money
   readonly counted: readonly ClassifiedBankRow[]
-  /**
-   * Card charges the user said to ignore. Never in `total`. Each one names the
-   * card and the period it settles, so the ledger keeps them drillable.
-   */
+  /** Card charges the user said to ignore. Never in `total`. */
   readonly excludedSettlements: readonly SettlementGroup[]
   /**
-   * Card charges nobody has answered for yet. **Also not in `total`** — the
-   * direction that understates rather than doubles, and the screen says so.
-   *
-   * **This is a claim about a review, not about the ledger.** Once a settlement
-   * is committed its exclusion lives in `transaction.isExcludedFromStats`, which
-   * only an answered `EXCLUDED` sets — so an unanswered settlement sitting in
-   * the ledger *does* count towards every statistic until someone answers. The
-   * two are not in conflict: this function previews an import beside the prompt
-   * that is about to ask, and the ledger's start view on `card_settlement_link` is how the app admits to
-   * the ones nobody has answered yet. Anything that quietly reconciled the two
-   * would be deciding on the user's behalf, which docs/packs/ledger/f06 forbids.
+   * Card charges nobody has answered for. Not in `total` here — but this is a
+   * preview: once committed, an unanswered settlement counts in the ledger until
+   * someone answers, since only `EXCLUDED` sets `isExcludedFromStats`.
    */
   readonly undecidedSettlements: readonly SettlementGroup[]
-  /**
-   * Money that moved but is not this account's spending: inflows, salary, and
-   * transfers between the user's own accounts. Shown, never subtracted.
-   *
-   * A `SALARY` row here is not yet reconciled against F04's paycheck. It is out
-   * of the spending total either way — it is an inflow — and the income half of
-   * the double-count needs the paycheck link that lands with the review screen.
-   */
+  /** Inflows, salary and transfers between the user's own accounts. Shown, never subtracted. */
   readonly notSpending: readonly ClassifiedBankRow[]
   /** Rows denominated in something else. No rate exists in this document (D-003). */
   readonly otherCurrency: readonly BankRow[]
 }
 
 /**
- * A settlement the user chose to keep counts as spending — and then the card's
- * own transactions for that period are what must be excluded instead, which is
- * docs/packs/ledger/f06's inversion. This function counts the charge; naming the card and
- * period so the caller can do the other half is what `SettlementGroup` is for.
+ * A kept settlement counts as spending; the caller then excludes that card's
+ * own transactions for the period, which `SettlementGroup` names.
  */
 export function bankSpendingBasis(
   plan: BankImportPlan,
@@ -547,9 +433,8 @@ export function bankSpendingBasis(
       continue
     }
 
-    // A settlement is counted only when the user said to keep it. Undecided and
-    // excluded both fall out here, and an unattributed card charge — the one
-    // docs/packs/ledger/f06 warns loudest about — is not a settlement at all, so it counts.
+    // A settlement counts only when kept. An unattributed card charge is not a
+    // settlement at all, so it counts.
     if (settledRefs.has(entry.row.ref) && !keptRefs.has(entry.row.ref)) continue
 
     if (entry.row.amount.minor >= 0 || entry.rowClass === 'INTERNAL_TRANSFER') {
@@ -567,17 +452,9 @@ export function bankSpendingBasis(
 // --- The running balance ----------------------------------------------------
 
 /**
- * Which end of the file the oldest row is at.
- *
- * Not a setting and not a guess from the dates: it is whichever reading makes
- * the running balance add up, which is a stronger statement than a date column
- * that several rows may share.
- *
- * **The two readings can rescue a sign error, but only on a file with nothing in
- * it.** A parse that negated every amount reads as the reverse order exactly
- * when every consecutive pair of amounts is equal — two rows of ₪500 each, and
- * nothing longer. Any statement with two different amounts in it fails both
- * readings, which is what the check is for.
+ * Which end of the file the oldest row is at: whichever reading makes the
+ * running balance add up, not the dates. A negated parse passes the reverse
+ * reading only when every consecutive amount is equal.
  */
 type BalanceOrder = 'OLDEST_FIRST' | 'NEWEST_FIRST'
 
@@ -615,20 +492,10 @@ interface Chained {
 }
 
 /**
- * The only self-check an importer in this app can do.
- *
- * A card statement offers nothing like it: the app can compare its parse against
- * the one total the file prints for itself (D-026) and no further. A bank
- * statement restates its balance on every row, so a wrong column, a wrong sign
- * convention or a thousands separator read as a decimal point all show up as an
- * arithmetic failure at a **named row** rather than as a plausible number.
- *
- * docs/packs/ledger/f06 requires a mismatch to block the commit with the first diverging row
- * named. This function finds that row; blocking is the commit's job.
- *
- * Rows must be given in the file's own order — the order is what is being
- * tested. Give it only the rows that parsed: a hole in the chain is reported as
- * `INCOMPLETE`, because a check that skipped a row is not a check.
+ * The running-balance check: a bank statement restates its balance every row, so
+ * a wrong column, sign or separator fails at a named row. Finds the first
+ * diverging row; blocking the commit is the caller's job. Rows in the file's own
+ * order; a hole in the chain is `INCOMPLETE`.
  */
 export function verifyRunningBalance(rows: readonly BankRow[]): BalanceCheck {
   const stated = rows.filter((row) => row.balance !== undefined)
@@ -650,21 +517,15 @@ export function verifyRunningBalance(rows: readonly BankRow[]): BalanceCheck {
   const backward = chain(rows, 'NEWEST_FIRST')
   if (backward.diverged === undefined) return verified(rows, 'NEWEST_FIRST')
 
-  // Neither reading works, so the file is telling the truth about neither and
-  // the parse is wrong. Report the one that got further: it is the reading the
-  // file is *nearly* in, and its first bad row is the one worth showing.
+  // Neither reading works: report the one that got further.
   const better = backward.verified > forward.verified ? backward : forward
   const order: BalanceOrder = better === backward ? 'NEWEST_FIRST' : 'OLDEST_FIRST'
   return { kind: 'DIVERGED', order, at: better.diverged as BalanceDivergence }
 }
 
 /**
- * Walk the chain in one reading.
- *
- * Oldest-first: each row's balance is the one before it plus its own amount.
- * Newest-first: each row's balance is the one *after* it plus its own amount, so
- * the row below must be this balance minus this amount. Same equation, read from
- * the other end — which is why both are one function and not two.
+ * Walk the chain in one reading. Newest-first, the row below must be this
+ * balance minus this amount.
  */
 function chain(rows: readonly BankRow[], order: BalanceOrder): Chained {
   let verified = 0
@@ -697,12 +558,7 @@ function chain(rows: readonly BankRow[], order: BalanceOrder): Chained {
   return { verified, diverged: undefined }
 }
 
-/**
- * The opening balance is always the one before the oldest row and the closing
- * balance the one after the newest, whichever end of the file they came from —
- * "starting balance + Σ amounts = ending balance" has to mean the same sentence
- * in both readings or it means nothing.
- */
+/** Opening is before the oldest row and closing after the newest, in either reading. */
 function verified(rows: readonly BankRow[], order: BalanceOrder): BalanceCheck {
   const oldest = order === 'OLDEST_FIRST' ? rows[0] : rows[rows.length - 1]
   const newest = order === 'OLDEST_FIRST' ? rows[rows.length - 1] : rows[0]
@@ -723,14 +579,8 @@ function verified(rows: readonly BankRow[], order: BalanceOrder): BalanceCheck {
 // --- Salary, against the payslip --------------------------------------------
 
 /**
- * How far a salary deposit may lag the month it is for: one month.
- *
- * An Israeli employer pays the January salary in early February about as often
- * as on the last day of January, so a deposit landing in February is matched
- * against February's slip *and* January's. Both conventions come out right
- * without the user telling the app which one their employer uses — the same
- * "look in a window rather than guess a date" move the settlement matcher makes
- * about billing periods (D-060).
+ * How far a salary deposit may lag its month. An Israeli employer pays January
+ * in early February about as often as on January's last day (D-060).
  */
 const SALARY_LAG_MONTHS = 1
 
@@ -745,10 +595,7 @@ type SalaryVerdict =
   /** Nothing in the window to compare against. Not a problem, just no answer. */
   | 'NO_PAYCHECK'
 
-/**
- * A payslip as the matcher needs it: passed in, never looked up, because this
- * file does not read a database.
- */
+/** A payslip as the matcher needs it. */
 interface PaycheckNet {
   readonly id: string
   readonly period: YearMonth
@@ -758,12 +605,8 @@ interface PaycheckNet {
 }
 
 /**
- * One month's salary deposits, and what the payslips say about them.
- *
- * **Grouped by the month they landed in, and summed**, which is docs/packs/ledger/f06's
- * "salary split across two deposits → sum-match within the period" falling out
- * of the shape rather than needing a case of its own. The same reason
- * settlements are grouped per card per month (D-060).
+ * One month's salary deposits, summed by landing month so a split salary
+ * matches (D-060), and what the payslips say about them.
  */
 export interface SalaryGroup {
   /** The month the deposits landed in. The key a decision is remembered by. */
@@ -788,31 +631,14 @@ interface SalaryMatchInput {
   /** What the user has already answered, keyed by `YYYY-MM` of the landing month. */
   readonly decisions?: ReadonlyMap<string, SalaryDecision>
   readonly lagMonths?: number
-  /**
-   * Rows the person filed under Salary whatever their text says (D-317). An employer
-   * pays through a clearing house as often as under the word 'salary', and a deposit
-   * the person already called a salary is one.
-   */
+  /** Rows the person filed under Salary, whatever their text says — employers often pay through a clearing house (D-317). */
   readonly filedAsSalary?: ReadonlySet<string>
 }
 
 /**
- * Match salary deposits against the payslips — docs/packs/ledger/f06's step 12.
- *
- * **The paycheck is authoritative and the bank row is the duplicate.** A slip
- * entered in F04 already counts as income; the deposit that paid it is the same
- * money arriving, and counting both doubles a month's income. So what an answer
- * excludes is the bank row, never the paycheck.
- *
- * **A mismatch is surfaced rather than hidden**, because docs/packs/ledger/f06 is right about
- * what it usually means: the payslip was typed wrong. The app has no business
- * quietly picking whichever figure it likes better, so both are reported with
- * the difference between them.
- *
- * A payslip matches **one** group. Two months of deposits cannot both claim
- * January's slip, so the older group takes it and the younger one reports having
- * no payslip — which is the honest answer and the one that sends the user to
- * enter the missing slip.
+ * Match salary deposits against payslips. The slip is authoritative and the
+ * deposit the duplicate, so an answer excludes the bank row. A mismatch is
+ * reported with its difference, never resolved. A slip matches one group only.
  */
 export function matchSalaries(input: SalaryMatchInput): readonly SalaryGroup[] {
   const lagMonths = input.lagMonths ?? SALARY_LAG_MONTHS
@@ -820,8 +646,7 @@ export function matchSalaries(input: SalaryMatchInput): readonly SalaryGroup[] {
 
   const byMonth = new Map<string, { period: YearMonth; rows: BankRow[]; minor: number }>()
   for (const entry of input.rows) {
-    // Only inflows: a payroll *deduction* leaving the account is not a salary,
-    // and `classifyRow` already refuses to call one that.
+    // Only inflows: a payroll deduction leaving the account is not a salary.
     const isSalary = entry.rowClass === 'SALARY' || input.filedAsSalary?.has(entry.row.ref) === true
     if (!isSalary || entry.row.amount.minor <= 0) continue
     if (entry.row.amount.currency !== input.currency) continue
@@ -840,11 +665,9 @@ export function matchSalaries(input: SalaryMatchInput): readonly SalaryGroup[] {
     monthsBetween(paycheck.period, group.period) >= 0 &&
     monthsBetween(paycheck.period, group.period) <= lagMonths
 
-  // **Exact figures claim their slips first, across every month** (D-317). Going
-  // month by month and letting each take its nearest slip let a deposit with no
-  // slip at all — the December pay in a document whose first slip is January's —
-  // take January's, and every month after it was then one slip out: seven
-  // deposits that each agreed to the agora, all reported as disagreeing.
+  // Exact figures claim their slips first, across every month (D-317):
+  // nearest-first let a slipless deposit take the next month's slip and put
+  // every later month one slip out.
   const claimed = new Set<string>()
   const chosen = new Map<string, PaycheckNet>()
 
@@ -900,25 +723,16 @@ export function matchSalaries(input: SalaryMatchInput): readonly SalaryGroup[] {
 }
 
 /**
- * The groups worth showing: a disagreement and a deposit no slip accounts for,
- * answered or not. An agreeing match is never one (D-317).
- *
- * A `DIFFERS` group stays on the list after it is answered because the answer is
- * about double-counting and the difference is about a figure being wrong — two
- * questions, and settling one does not settle the other.
+ * The groups worth showing: a disagreement or a deposit no slip accounts for,
+ * answered or not (D-317). An answer settles double-counting, not a wrong figure.
  */
 export function salaryQuestions(groups: readonly SalaryGroup[]): readonly SalaryGroup[] {
   return groups.filter((group) => group.verdict === 'DIFFERS' || group.verdict === 'NO_PAYCHECK')
 }
 
 /**
- * Whether a month's salary deposits are in the figure as well as the slip (D-317).
- *
- * **The slip is the figure and the deposit is what proves it**, so a deposit
- * matched to a slip, to the agora or not, is not counted: nobody has to answer
- * for it, because an answer nobody had given was a salary counted twice. Two
- * things count a deposit: the person saying so, and there being no slip for it,
- * when it is the only evidence the money came.
+ * Whether a month's salary deposits count as well as the slip (D-317). A matched
+ * deposit never does; one counts when the person says so, or when no slip exists.
  */
 export function salaryDepositCounts(group: SalaryGroup): boolean {
   if (group.decision === 'COUNTED') return true

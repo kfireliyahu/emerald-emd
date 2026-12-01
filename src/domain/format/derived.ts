@@ -1,60 +1,10 @@
 /**
- * **A derived column — worked out from other columns rather than typed** —
- * M29 U3b, [D-334](../../../docs/09-decision-log.md).
- *
- * `price * (1 + vat)`. `amount_g / 100 * ingredient.kcal`. `total_kcal /
- * servings`. A spreadsheet's formula, and the question it raised: why is a
- * figure the engine can already *check* not one it can *produce*?
- *
- * ## The same language, used the other way round
- *
- * A derived column is an identity's expression — the grammar of D-222, one hop
- * through a link and an aggregate's name (D-224), `in` for a unit (D-223) —
- * **used to produce a value instead of to check one**. `parseExpression` reads
- * it; there is no second parser and no new word.
- *
- * ## It is SQL, and SQL is the engine's
- *
- * Every format with a derived column has a **view**, `fmt_<name>__derived`:
- * the stored columns and every derived one beside them. Anything that opens
- * the file — the app, the plugin, `sqlite3` — reads the same figures, and they
- * are computed on read, so they cannot go stale and nothing is stored twice
- * (D-087, D-222).
- *
- * **The SQL is compiled here from the parsed tree, never from the text**:
- * identifiers go through `quoteIdentifier`, enum members and unit symbols
- * through `quoteLiteral`, and a number through its own digits. Nothing a person
- * or a model wrote reaches `db.run` — which is D-222's *no identity becomes
- * SQL* said precisely: no *text* becomes SQL; an expression the engine parsed
- * and typed may be compiled by the engine. Identities themselves are unchanged
- * and still judged in TypeScript.
- *
- * ## The rules a derived figure keeps
- *
- * - **Never editable.** It has no stored cell to write.
- * - **An empty input gives an empty cell, never 0** — `NULL` propagates, and
- *   `x / 0` is `NULL`. The screen names the input that is empty.
- * - **An aggregate is empty in whole if any row it covers cannot answer** —
- *   `COUNT(*) = COUNT(x)`, the same refusal `aggregate.ts` makes (D-138).
- * - **Money stays whole minor units.** The arithmetic is exact — a fraction
- *   `n / d` of integers carried through the tree — and rounded once, at the
- *   end, to the agora, halves away from zero (D-333).
- * - **Its type is inferred and checked when it is declared**: money, a figure
- *   in a unit, or a bare number. Money times money, a bare number added to
- *   money and a unit on money are refused; two currencies meeting on a row is
- *   an empty cell.
- * - **One derived column may name another**, and a cycle is refused.
- *
- * A `latest` or `earliest` total is read too: the one row picked by
- * its order, empty on a tie, as `aggregate.ts` picks it.
- *
- * **A date moved by whole days is a computed date** (D-471):
- * `next_review = last_reviewed + 7 days` is `date(last_reviewed, '+7 days')`,
- * stored nowhere, `YYYY-MM-DD` like a typed date — so it sorts, filters and
- * prints as one, and an empty date gives an empty cell.
- *
- * What it does not do yet, each refused in a sentence: a `via` (a conversion
- * across a dimension), and an identity naming a derived column.
+ * A derived column: an identity's expression used to produce a value, compiled to a view `fmt_<name>__derived` (D-334).
+ * - Computed on read, never stored, so every reader of the file sees the same figures (D-087, D-222).
+ * - SQL is compiled from the parsed tree, never from text: names via `quoteIdentifier`, members and units via `quoteLiteral`.
+ * - Never editable; an empty input or `x / 0` is an empty cell, never 0; an aggregate is empty whole if a row cannot answer (D-138).
+ * - Money is exact `n / d` through the tree, rounded once to whole minor units, halves away from zero (D-333).
+ * - Its type is inferred when declared; a cycle, a `via` and an identity naming one are refused; a date moved by days is a computed date (D-471).
  */
 
 import {
@@ -292,11 +242,9 @@ export function derivedSelectSql(
 }
 
 /**
- * **One computed column of a row as a value SQL can sort and filter by** (M49
- * U1, D-471): the view's own SQL for it, read for the row of `outer` — the
- * table's name as the enclosing query has it. Money is its minor units, as a
- * stored money column sorts. Nothing when the name is not a computed column
- * that compiles.
+ * One computed column of a row as a value SQL can sort and filter by (D-471): the
+ * view's own SQL for it, read for the row of `outer` — the table's name as the
+ * enclosing query has it. Money is its minor units. Nothing when it does not compile.
  */
 export function derivedValueSql(
   declaration: Shape,
@@ -532,10 +480,9 @@ function leaf(name: string, scope: Scope): Figure | { readonly problem: string }
 }
 
 /**
- * A derived column of the rows a total gathers, **as each row shows it** (M29
- * F7): money rounded to whole minor units per row, as the view rounds it
- * (D-333), so the total is the sum of what the rows display and not a
- * figure a fraction of an agora away from it.
+ * A derived column of the rows a total gathers, as each row shows it: money rounded
+ * to whole minor units per row (D-333), so the total is the sum of what the rows
+ * display, not a fraction of an agora away from it.
  */
 function workedFigure(name: string, scope: Scope): Figure | { readonly problem: string } {
   const expanded = expand(name, scope.self, [])
@@ -894,12 +841,9 @@ function aggregateFigure(folded: AggregateDeclaration, scope: Scope): Figure | {
 }
 
 /**
- * **`latest` and `earliest`: the one row with the greatest (least) order, and
- * its figure** — `aggregate.ts`'s `pick` in SQL, a correlated
- * `ORDER BY … LIMIT 1`. Empty, as the pick is `unchecked`, when no row points
- * here, when a row the filter takes has nothing in the order column (it might
- * be the one), when two rows tie at the top (picking one would be a guess), or
- * when the filter cannot decide a row. Only the picked row has to answer.
+ * `latest` and `earliest` — `aggregate.ts`'s `pick` in SQL, a correlated
+ * `ORDER BY … LIMIT 1`. Empty where the pick is `unchecked`: no row, an empty
+ * order, a tie at the top, or a row the filter cannot decide.
  */
 function pickFigure(
   folded: AggregateDeclaration,
@@ -1047,13 +991,9 @@ export function evaluateDerived(
 }
 
 /**
- * A row's inputs with its worked-out figures beside its stored ones:
- * what a total over this format folds when it names a derived column.
- *
- * **The figure as the row shows it** — money already whole minor units with
- * its currency, a figure with its unit — so a total of `earned` is the sum of
- * what the rows display, to the agora (D-333). An empty cell puts no key, and
- * the fold names the row that could not answer.
+ * A row's inputs with its worked-out figures beside its stored ones, as the row
+ * shows them — money already whole minor units (D-333) — for a total that names a
+ * derived column. An empty cell puts no key, so the fold names that row.
  */
 export function inputsWithDerived(
   inputs: IdentityInputs,

@@ -1,4 +1,4 @@
-/** An entry: how one row is laid out, labelled, defaulted and shown as a form. Split from format/view.ts by job. */
+/** An entry: how one row is laid out, labelled, defaulted and shown as a form. */
 
 import { type InputColumn, isShowAs, RETIRED_WAYS, type ShowAs, waysFor } from './ways.ts'
 
@@ -7,21 +7,12 @@ import { type InputColumn, isShowAs, RETIRED_WAYS, type ShowAs, waysFor } from '
  * the page, whether it sits in the header line, or any of them (D-296;
  * D-401; D-402).
  *
- * One `setting` string, because the table keeps one per column and view:
- * `markdown`, `#2`, `header`, or `markdown #2`. A place is where the column
- * comes on the page counting from 1; a column with none comes after every
- * column that has one, in the declaration's order — so a column added after the
- * page was arranged lands at the foot rather than nowhere. `header` puts a
- * column in the line under the title beside the ones its type puts there
- * (`entryLayout`) — what a page's `line` said before the page and the entry
- * were one view.
- *
- * **`hidden` and `new`** (D-517): `hidden` keeps a column off this
- * entry view even when it holds a value — never the title nor a required
- * column, which are drawn whatever the setting says — and `new` marks a column
- * a new entry asks for beside the required ones (M53 U3 reads it). Both are the
- * view's, beside the order: the column stays in the format, the table and
- * every tool.
+ * One `setting` string per column and view: `markdown`, `#2`, `header`, or
+ * `markdown #2`. A place counts from 1; a column with none comes after every
+ * placed one, in the declaration's order, so a column added later lands at the
+ * foot. `header` puts a column in the line under the title (`entryLayout`).
+ * `hidden` keeps a column off the entry even holding a value (never the title nor
+ * a required column), and `new` marks one a new entry asks for (D-517).
  */
 export interface EntrySetting {
   readonly way?: ShowAs | undefined
@@ -37,7 +28,7 @@ const HEADER_WORD = 'header'
 /** The word that keeps a column off the entry view. */
 const HIDDEN_WORD = 'hidden'
 
-/** The word that has a new entry ask for a column (read by U3). */
+/** The word that has a new entry ask for a column. */
 const ASKED_WORD = 'new'
 
 /**
@@ -91,8 +82,7 @@ export function writeEntrySetting(entry: EntrySetting): string | undefined {
  * **A text reads as markdown** when nobody chose how to show it and any value
  * of it holds a line break, runs past a line (D-401), or carries inline
  * markdown — `**bold**`, a `[link](to)`, or a line that starts as a heading, a
- * list or a quote (D-402) — which is where raw `###` and `**` used to
- * show. **A code span is not markdown enough**: a backtick is how a title
+ * list or a quote (D-402). **A code span is not markdown enough**: a backtick is how a title
  * quotes a name (`money`, `[text](file.md)`), and a title read as a note would
  * stop being the title. Single `*` and `_` are left out for the same reason
  * — a product and a snake_case name.
@@ -203,8 +193,8 @@ export function noteWords(note: string): string {
 }
 
 /**
- * **A column's label on the entry, as words** — D-518, U1's approved
- * mockup: `done_on` reads "done on", and a suffix naming the column's own unit
+ * **A column's label on the entry, as words** (D-518): `done_on` reads
+ * "done on", and a suffix naming the column's own unit
  * is dropped, so `estimate_h` (in h) reads "estimate" with its h on the value.
  * Only the label: the column keeps its name in the table and every tool.
  */
@@ -219,8 +209,8 @@ export function entryLabel(column: { readonly name: string; readonly unit?: stri
 
 /**
  * A word with the article a sentence on the screen puts before it: "a task",
- * "an ingredient" — **by the word's sound, not its first letter** (M55 U5,
- * D-545): "a unit", "a user", "a one-off", "an hour", "an honest guess".
+ * "an ingredient" — **by the word's sound, not its first letter** (D-545):
+ * "a unit", "a user", "a one-off", "an hour", "an honest guess".
  */
 export function withArticle(word: string): string {
   return `${soundsLikeAVowel(word) ? 'an' : 'a'} ${word}`
@@ -237,15 +227,11 @@ function soundsLikeAVowel(word: string): boolean {
 }
 
 /**
- * **What a new entry starts holding** — D-518 (U1's choice e): every
- * required enum that nothing implies, at its first member, so a new task is
- * `inbox` and a person need not open a menu to be allowed to Add. **A default
- * the view applies, never a value a model makes** (D-137): it is drawn in its
- * field from the start, and an entry given nothing else is still untouched.
- * `implied` names the columns something else already sets — U4's quick add,
- * from the group it is typed in. **Since M55 U2 the one defaults rule**
- * (D-536): `given` lays the address's exact values over a first member and
- * the format's default input view's defaults over both.
+ * **What a new entry starts holding** (D-518): every required enum that nothing
+ * implies, at its first member, so a person need not open a menu to Add — a
+ * default the view applies, never a value a model makes (D-137). `implied` names
+ * the columns something else already sets (a quick add's group). `given` follows
+ * the one defaults rule (D-536).
  */
 export function entryDefaults(
   columns: readonly { readonly name: string; readonly type: string; readonly required: boolean; readonly values: readonly string[] }[],
@@ -313,14 +299,13 @@ interface EntryShown<C> {
  *
  * A column is drawn when it holds a value, when it is required (and says it is
  * needed), when it was opened from the Empty line or is being typed in, and —
- * on a new entry — when the view asks for it (`asked`, U2's *New entry* tick).
- * A hidden column is not drawn even holding a value, unless "N hidden" was
- * pressed (`revealed`). Every other column is a name on the Empty line.
+ * on a new entry — when the view asks for it (`asked`). A hidden column is not
+ * drawn even holding a value, unless "N hidden" was pressed (`revealed`). Every
+ * other column is a name on the Empty line.
  *
  * **Two figures or fewer, with nothing claiming them as a grid** (`grid`: a
  * check under them, a worked-out figure beside them, or a way that needs the
- * room), sit in the line under the title rather than a part of their own — a
- * lone "3 h" no longer gets a section.
+ * room), sit in the line under the title rather than a part of their own.
  */
 export function entryShown<C extends { readonly name: string; readonly required: boolean }>(
   /** The columns in the view's order, which the Empty line keeps. */

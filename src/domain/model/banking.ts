@@ -1,39 +1,18 @@
 /**
- * Bank-statement import — the shapes. `CardSettlementLink` in
- * docs/04-data-model.md, and docs/packs/ledger/f06-bank-statement-import.md.
+ * Bank-statement import — the shapes; the matching is `@/domain/bankImport.ts`.
+ * docs/packs/ledger/f06-bank-statement-import.md.
  *
- * Plain TypeScript: no React, no sql.js, no DOM, no database
- * (docs/conventions.md). The arithmetic and the matching are
- * `@/domain/bankImport.ts`.
- *
- * Three things this model insists on, because a bank statement is the one file
- * that describes money the app has already counted from somewhere else:
- *
- * - **A class is derived, never stored.** `RowClass` is what the app *made* of a
- *   row, and what it makes of a row changes when the next card statement lands
- *   (D-060). Nothing the user confirmed lives here — that is
- *   `CardSettlementLink.userDecision` and `Account.excludeSettlementsFromStats`,
- *   both of which persist.
- * - **A settlement is a group, not a row.** One card charged twice in a month is
- *   two rows and one settlement, and comparing either row on its own against the
- *   card's monthly total would say they disagree when they add up exactly
- *   (docs/packs/ledger/f06's split-charge case).
- * - **The last-4 lives in `merchantRaw`.** `normalizeMerchant` strips a trailing
- *   run of digits as a branch number, so the four digits the whole mechanism
- *   turns on are gone from `merchantNormalized` by the time it is written. Every
- *   field in here that is matched against carries the raw text and says so.
+ * - A class is derived, never stored: it changes when the next card statement lands (D-060).
+ * - A settlement is a group, not a row: a card charged twice in a month is one settlement.
+ * - The last-4 lives in `descriptionRaw`: `normalizeMerchant` strips trailing digits.
  */
 
 import type { Money } from '@/core/money.ts'
 import type { LocalDate, YearMonth } from '@/core/time.ts'
 
 /**
- * What a bank row turned out to be — docs/packs/ledger/f06 pipeline step 10.
- *
- * The first two are the ones that exist for a reason beyond reporting: a
- * `CARD_SETTLEMENT` double-counts a card statement and a `SALARY` double-counts
- * a paycheck. The rest are labels that make the cash-flow view readable, and the
- * last two are the honest answer when nothing else fits.
+ * What a bank row turned out to be. The first two matter beyond reporting: a
+ * `CARD_SETTLEMENT` double-counts a card statement, a `SALARY` a paycheck.
  */
 const ROW_CLASSES = [
   'CARD_SETTLEMENT',
@@ -50,24 +29,15 @@ const ROW_CLASSES = [
 
 export type RowClass = (typeof ROW_CLASSES)[number]
 
-/** How sure the app is that a bank row settles a particular card. docs/04. */
+/** How sure the app is that a bank row settles a particular card. */
 export type MatchConfidence = 'HIGH' | 'MEDIUM' | 'LOW'
 
-/**
- * What the user said about a settlement.
- *
- * `PENDING` is not a third opinion, it is the absence of one, and it is why
- * `Account.excludeSettlementsFromStats` is nullable: "not yet asked" and "asked,
- * and the answer was keep them" are different facts about a card.
- */
+/** What the user said about a settlement. `PENDING` is not asked yet, not a third opinion. */
 export type SettlementDecision = 'EXCLUDED' | 'KEPT' | 'PENDING'
 
 /**
- * One parsed bank row, as the classifier sees it.
- *
- * `descriptionRaw` rather than a normalized name: this is the field the last-4
- * is read out of, and normalization eats it. `ref` is the `sourceRowRef` of the
- * draft it came from, so anything reported about a row can name it.
+ * One parsed bank row. The last-4 is read from `descriptionRaw`; `ref` is the
+ * draft's `sourceRowRef`, so a report can name the row.
  */
 export interface BankRow {
   readonly ref: string
@@ -80,10 +50,7 @@ export interface BankRow {
   readonly balance?: Money | undefined
 }
 
-/**
- * A card, as the matcher needs it. A slice of `Account`, passed in rather than
- * looked up — this file does not read a database.
- */
+/** A card, as the matcher needs it. */
 export interface CardAccountRef {
   readonly id: string
   readonly name: string
@@ -94,14 +61,8 @@ export interface CardAccountRef {
 }
 
 /**
- * What one card statement came to, for one billing period.
- *
- * The corroboration input: a settlement whose amount equals one of these is
- * settling that period, which is how the period is identified rather than
- * guessed from the charge date. `total` is a **magnitude** — the sum of a card
- * statement is a negative number and the bank's charge for it is a negative
- * number, and comparing the two through their signs is one place to get a minus
- * wrong for nothing.
+ * What one card statement came to for one billing period: a settlement equal to
+ * it settles that period. Compared as magnitudes.
  */
 export interface CardPeriodTotal {
   readonly accountId: string
@@ -118,12 +79,8 @@ export interface ClassifiedBankRow {
 }
 
 /**
- * One card's charge for one month — the rows, and what they were matched to.
- *
- * Grouped by card **and by the month the rows fall in**, which is what makes
- * both of docs/packs/ledger/f06's awkward cases come out right: two charges in July are one
- * group and are summed before comparing, and a July charge and an August charge
- * are two groups compared against two different statements.
+ * One card's charge for one month: two July charges are one group, summed; a
+ * July and an August charge are two.
  */
 export interface SettlementGroup {
   readonly key: string
@@ -141,23 +98,15 @@ export interface SettlementGroup {
   readonly confidence: MatchConfidence
   readonly decision: SettlementDecision
   /**
-   * The user told the app this merchant pays this card, rather than the words
-   * or the last-4 doing it.
-   *
-   * Separate from `confidence`, which means one thing only: whether the amount
-   * agreed with a card statement. A user-stated link with no agreeing statement
-   * is still `MEDIUM`, because "somebody said so" and "the arithmetic
-   * corroborates" are different claims and the screen shows both.
+   * The user said this merchant pays this card. Separate from `confidence`,
+   * which is only whether the amount agreed with a statement.
    */
   readonly isUserStated: boolean
 }
 
 /**
- * Four digits charged to a card this document does not have.
- *
- * docs/packs/ledger/f06: this case matters more than a match. It means a month of card
- * spending is missing from the ledger and every statistic is quietly wrong, so
- * it is reported as its own thing rather than folded into `OTHER_OUTFLOW`.
+ * A charge to a card this document does not have: a month of card spending is
+ * missing, so it is reported on its own, never folded into `OTHER_OUTFLOW`.
  */
 export interface UnmatchedSettlement {
   /** Absent when the bank omitted it and nothing else identified the card either. */

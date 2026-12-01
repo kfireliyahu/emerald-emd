@@ -1,4 +1,4 @@
-/** A rollup's query: its rows, a derived column's value among them, folded over a range of dates. Moved from ddl.ts so the DDL never imports the derived columns that import it (DUP-25). */
+/** A rollup's query: its rows, a derived column's value among them, folded over a range of dates. Kept out of ddl.ts so the DDL never imports the derived columns that import it. */
 
 import { moneyColumnNames, ROW_ID_COLUMN, storedColumnsOf, tableNameFor, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
 import { filterMembers, type AggregateFilter } from './aggregate.ts'
@@ -22,18 +22,11 @@ export interface RollupRange {
 }
 
 /**
- * A rollup as one `GROUP BY` (M25 E2, D-271) — the aliases are
- * `RollupQueryRow`'s.
- *
- * Grouped by the month, the link and, for money, the currency: a sum across
- * two currencies is not a figure. A row a filter cannot decide is kept in its
- * group and counted as `silent`, as is a row with nothing to fold, so the group
- * can say it is unchecked rather than quietly smaller (D-138). One hop for a
- * filter is a `LEFT JOIN` onto the linked table, and a link that is empty
- * leaves the hop's column `NULL` — undecided, and so silent, too.
- *
- * Every identifier comes from a declaration `rollupRejection` passed, and the
- * members and months are bound parameters; nothing a person typed is spliced.
+ * A rollup as one `GROUP BY` (D-271), with `RollupQueryRow`'s aliases — by month,
+ * link and, for money, currency. A row a filter cannot decide, or with nothing to
+ * fold, is counted `silent` so its group says unchecked (D-138); an empty hop's
+ * `LEFT JOIN` is `NULL`, so silent too. Identifiers come from a declaration
+ * `rollupRejection` passed; members and months are bound parameters.
  */
 export function rollupQuerySql(
   format: Format,
@@ -50,9 +43,8 @@ export function rollupQuerySql(
 
   const figure = format.column(each.of)
   const money = figure?.type === 'money'
-  // A derived figure is read off the rows its view's SQL makes (M29 U4,
-  // D-335): the same `SELECT`, so the hours a rollup sums are the hours each
-  // row shows.
+  // A derived figure is read off its view's own `SELECT` (D-335), so the hours
+  // a rollup sums are the hours each row shows.
   const worked =
     figure === undefined && each.of !== '' && (format.declaration.derived ?? []).some((one) => one.name === each.of)
       ? derivedSelectSql(format.declaration, neighbours.filter((one) => one.name !== format.name), true, range.today)

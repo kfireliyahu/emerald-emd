@@ -1,42 +1,11 @@
 /**
  * A declaration becomes SQL — real columns, real storage classes, real `CHECK`s (D-214).
  *
- * **Every string this file produces is built from a validated declaration and
- * nothing else.** Names are matched against `NAME_PATTERN` before they get here
- * and quoted anyway; the only free text that reaches SQL is an enum's members
- * and they are escaped as literals. There is no path from a model's answer to
- * an executed clause, which is the same discipline as every other model surface
- * in this app: what a model may produce is a mapping or a position, never a
- * value and never a program (D-137, D-132).
- *
- * **U4b brought the key** (D-224). A `link` column carries a real `REFERENCES`
- * clause, and it is worth knowing exactly what that buys, because it is not
- * enforcement: **this app never sets `PRAGMA foreign_keys = ON`** (D-067), so
- * SQLite will not refuse a row naming an id that is not there. The clause is in
- * the file for the person who opens the `.emd` in another tool, and the refusal
- * that actually holds is in `row.ts` and names the column — which is the same
- * division U1 already made, and the same reason: *"CHECK constraint failed"*
- * with no column in it is read by a model about to try again.
- *
- * **M24 U4 brought the one index** (D-255): a `unique` column is a
- * `CREATE UNIQUE INDEX` named `<table>__<column>__unique`, separate from the
- * table so it can be added to a column that already exists and dropped without
- * rebuilding one.
- *
- * **M24 U7 brought the triggers** (D-259): a row constraint is a pair — `BEFORE
- * INSERT` and `BEFORE UPDATE` — named `<table>__check_<key>__insert` and
- * `__update`, raising the constraint's own sentence. A trigger rather than a
- * table `CHECK` for the index's reason: SQLite cannot add a `CHECK` to a table
- * that exists without rebuilding it, and a trigger is added and dropped by name.
- *
- * **M25 E1 made `one row per` the one constraint that is an index** (D-270):
- * `<table>__check_<key>__index`, partial when it has a `when`. A trigger could
- * only ask the table with a subquery on every write; the index is what SQLite
- * already does, and an index on a sixty-thousand-row table is also the lookup
- * the refusal makes.
- * Still not here: `ON DELETE` of any kind.
- * Deleting a format that another links to is refused by the repository rather
- * than cascaded, because nothing in this app is auto-deleted.
+ * - Every string here is built from a validated declaration; names are quoted, enum members escaped as literals (D-132, D-137).
+ * - A link's `REFERENCES` is documentation, not enforcement: foreign keys are off (D-067); `row.ts` refuses, naming the column.
+ * - A `unique` column is its own index, and a row constraint a `BEFORE INSERT`/`BEFORE UPDATE` trigger pair, so either is added and dropped by name without rebuilding the table (D-255, D-259).
+ * - `one row per` is a partial unique index rather than a trigger (D-270).
+ * - No `ON DELETE` of any kind: nothing is auto-deleted.
  */
 
 import {
@@ -62,17 +31,11 @@ import { typeOf } from './columnType.ts'
 import { Format } from './format.ts'
 
 /**
- * A `CREATE TABLE` for a format, as one statement.
- *
- * `IF NOT EXISTS` is not used and that is deliberate: the reconciler decides
- * whether a table needs creating by looking, and a `CREATE TABLE IF NOT EXISTS`
- * would quietly succeed against a table of the same name with the wrong shape —
- * which is the one outcome the reconciler exists to prevent.
+ * A `CREATE TABLE` for a format, as one statement. Never `IF NOT EXISTS`: it
+ * would quietly succeed against a same-named table of the wrong shape.
  */
 export function createTableSql(format: Format): string {
   const lines = [
-    // Every row has an identity, because U4b's links will name one. `TEXT
-    // PRIMARY KEY` is what every table in this document already uses.
     `  ${quoteIdentifier(ROW_ID_COLUMN)} TEXT PRIMARY KEY NOT NULL`,
     ...format.columns.flatMap((column) => columnClauses(column).map((clause) => `  ${clause}`)),
   ]
@@ -80,16 +43,9 @@ export function createTableSql(format: Format): string {
 }
 
 /**
- * An `ALTER TABLE … ADD COLUMN` per stored column, for a column being added to a
- * table that already exists.
- *
- * One statement per stored column rather than one per declared column, because
- * `money` is two and SQLite adds one at a time.
- *
- * **SQLite refuses a `NOT NULL` column with no default on a table that has
- * rows**, which is a third thing the reconciler cannot decide by itself — see
- * `reconcile.ts`. By the time these statements are built that question has
- * already been answered.
+ * An `ALTER TABLE … ADD COLUMN` per stored column — `money` is two, and SQLite
+ * adds one at a time. A `NOT NULL` column on a table with rows has already been
+ * settled by `reconcile.ts`, since SQLite refuses one with no default.
  */
 export function addColumnSql(
   format: Format,
@@ -148,11 +104,9 @@ export function figureColumnOf(
  * column the table has not got yet. Every name in it was validated against the
  * declaration and is quoted anyway; the members are literals.
  *
- * `one row per` is the one that reads other rows (D-270): a row keeps it when
- * no other row of the table shares every one of its columns. So `reference`
- * has to be qualified — `"row"."x"` against `FROM <table> AS "row"` — or the
- * subquery would read its own row back. It is what counts the rows an index
- * would refuse; the index itself is `createCheckTriggersSql`'s.
+ * `one row per` reads other rows (D-270), so `reference` has to be qualified —
+ * `"row"."x"` against `FROM <table> AS "row"` — or the subquery reads its own
+ * row back. The index itself is `createCheckTriggersSql`'s.
  */
 export function constraintConditionSql(
   declaration: Pick<FormatDeclaration, 'name' | 'columns'>,
@@ -245,30 +199,20 @@ export function dropColumnSql(
 }
 
 /**
- * The column definitions one declared column contributes — its name, its
- * storage class, its nullability and its checks.
- *
- * A `CHECK` is written against the column by name rather than inline, so the
- * same clause reads the same whether it arrives through `CREATE TABLE` or
- * through `ADD COLUMN`. SQLite accepts a `CHECK` on an added column, including
- * on a table that already holds rows — it is not re-verified against them, which
- * is worth knowing and is exactly why the reconciler refuses a *type* change
- * rather than adding a constraint over data it never saw. What each type
- * compiles to is its own (`columnType.ts`).
+ * The column definitions one declared column contributes (`columnType.ts`),
+ * the same through `CREATE TABLE` or `ADD COLUMN`. A `CHECK` on an added column
+ * is not verified against existing rows, which is why the reconciler refuses a
+ * type change.
  */
 export function columnClauses(column: ColumnDeclaration): readonly string[] {
   return typeOf(column).clauses(column)
 }
 
 /**
- * The table a `links` column keeps its members in (D-300): one row per
- * member, the row it belongs to, the row it names, and its place in the list.
- *
- * **A table and not a delimited cell**, for the two things a cell cannot do: a
- * member whose row is deleted is a row a query finds by id rather than a name
- * buried in text, and a name with the separator in it is not a question. The
- * primary key refuses the same member twice in one list. `REFERENCES` is
- * documentation, as on a `link` — see the head of this file.
+ * The table a list column keeps its members in (D-300): one row per member,
+ * the row it belongs to, the member, and its place in the list. A table, not a
+ * delimited cell, so a deleted target is a row a query finds and a separator in
+ * a name is no question. The primary key refuses a member twice.
  */
 export function createMemberTableSql(format: Format, column: ColumnDeclaration): string {
   const owner = quoteIdentifier(tableNameFor(format.declaration))
@@ -277,9 +221,7 @@ export function createMemberTableSql(format: Format, column: ColumnDeclaration):
   const row = quoteIdentifier(MEMBER_COLUMNS.row)
   const member = quoteIdentifier(memberColumnOf(column))
   const position = quoteIdentifier(MEMBER_COLUMNS.position)
-  // **Several of a list** (D-398): the member is the word itself, and
-  // the `CHECK` names the list — so every member is checked by SQLite as an
-  // enum's one value is, and never a word inside a delimited cell.
+  // For `enums` the member is the word itself, and the `CHECK` names the list (D-398).
   if (column.type === 'enums') {
     return (
       `CREATE TABLE ${quoteIdentifier(memberTableNameFor(format.declaration, column))} (
@@ -333,9 +275,8 @@ export function undecidable(filter: AggregateFilter): boolean {
  * kept, so its group can say it is `unchecked` rather than quietly smaller. A
  * condition that has to say yes or no — `spendable`'s — drops it instead.
  *
- * A window around today (D-472) is the days it takes once `today` is known, as
- * the engine's own `YYYY-MM-DD` literals; a reader that was told no today has
- * no answer to give, and says so rather than guessing one.
+ * A window around today (D-472) becomes `YYYY-MM-DD` literals once `today` is
+ * known; without one it throws rather than guess.
  */
 export function filterConditionSql(
   sql: string,

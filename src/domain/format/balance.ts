@@ -1,68 +1,9 @@
 /**
- * **A balance — what has to add up, as a picture** — M20 U4,
- * [D-232](../../../docs/09-decision-log.md).
- *
- * An identity is a line of algebra, and this is the shape that lets a screen
- * draw one instead of printing it:
- *
- * > **these things, weighted, equal that thing** — two pans, a chip on each for
- * > every weighed column, and how far apart they may be under the fulcrum.
- *
- * **It draws a verdict and no longer writes one.** U4 used the same picture for
- * both, and the first was accepted and the second rejected; T4 (D-236)
- * took the builder away and asks *is this column worked out from the others?*
- * instead. `workedOut.ts` is that reading, and it writes through `textOf` here,
- * so this file is still the one place a picture becomes characters.
- *
- * ## It is a view over the text, not a second place to keep one
- *
- * `IdentityDeclaration.expression` is still the one storage and still a string.
- * A balance is read out of it and written back into it, so the artefact, the
- * markdown, `declare_format` and the plugin's refusals are untouched, and a
- * conversation and a screen still write the same characters. **A second
- * representation would be a second vocabulary**, which is the drift D-227
- * caught between the editor and the tool and the thing M20 exists to stop.
- *
- * So there is no balance declaration type, no migration, and nothing here is
- * stored. `balanceOf` reads; `textOf` writes; and a round trip through both is
- * the same balance, which `balance.test.ts` is mostly about.
- *
- * ## What flattens, and the one that deliberately does not
- *
- * The flagship case flattens, which is what makes the picture honest rather
- * than a diagram of a different equation: `4 * (carbs_g - fiber_g)` is
- * `4 * carbs_g - 4 * fiber_g`, so Atwater is a flat signed sum of five chips.
- * A term is a **signed product over a product** —
- * `coefficient × factor × factor ÷ divisor` — which also covers
- * `unit_price * quantity = line_total` and `total_kcal / servings`, the two
- * real shapes a flat sum of single columns would have missed.
- *
- * **A number in a divisor is kept as a number** rather than folded into the
- * coefficient: `amount_g / 100 * ingredient.kcal` is the shape every per-100g
- * label in this project is written in, and a chip reading `0.01 * amount_g *
- * ingredient.kcal` would have thrown away the *per 100* that is the whole
- * meaning. So a term divides by a figure as well as by columns, and the round
- * trip gives `/ 100` back.
- *
- * What does not flatten: a sum inside a divisor, a conversion applied to a
- * bracket, and a product of two sums. Each comes back `undefined`, and
- * **`undefined` is not a failure**: the editor keeps the text box for it, which
- * is the escape hatch the algebra deserves and the reason this file may refuse
- * anything it is not sure of.
- *
- * ## The second half is the verdict, and it proves nothing of its own
- *
- * The same picture draws what a row did: each chip its own contribution, each
- * pan its total, `unchecked` a greyed chip that greys the whole balance. That
- * is D-138 drawn rather than asserted — you can see which chip could not answer
- * and why the fold went grey.
- *
- * **The verdict is `evaluateIdentity`'s and the pan totals are the equation's
- * own two sides**, evaluated by `evaluateExpression` on the parsed expression
- * rather than by adding the chips up here. The chips are a decomposition for a
- * person to read, never the arithmetic the verdict came from, because a second
- * evaluator agreeing today is a second evaluator disagreeing in a month about a
- * currency, a unit or a rounding — in a figure nobody was checking.
+ * A balance — an identity as a picture: two pans of weighted chips, read from and written back to the expression text (D-232).
+ * - A view over `IdentityDeclaration.expression`, never stored: `balanceOfText` reads, `textOf` writes, and a round trip is the same balance (D-227).
+ * - A chip is a signed product over a product; `4 * (a - b)` distributes, and a number in a divisor stays one (`/ 100`, not `0.01 *`).
+ * - A sum in a divisor, a conversion on a bracket and a product of two sums do not flatten: `undefined`, and the editor keeps the text box.
+ * - The verdict is `evaluateIdentity`'s and each pan's total is its side evaluated as written; the chips never decide it.
  */
 
 import {
@@ -81,13 +22,7 @@ import { SEEDED_UNITS, type UnitTable } from './unit.ts'
 
 /* ------------------------------------------------------------- the picture */
 
-/**
- * One column on a chip, with whatever the conversion on it says.
- *
- * `column` may be a dotted one-hop name (`ingredient.kcal`, D-224) exactly as
- * it may in the text, because a hop is a name to everything but the repository
- * that resolves it.
- */
+/** One column on a chip, with its conversion; `column` may be a one-hop name (D-224). */
 interface Factor {
   readonly column: string
   /** `in g` — what this figure is to be read as before the arithmetic. */
@@ -97,12 +32,8 @@ interface Factor {
 }
 
 /**
- * One chip: a signed product over a product.
- *
- * `4 * carbs_g` is a coefficient and one factor; `unit_price * quantity` is
- * two factors; `total_kcal / servings` is a factor and a divisor. **No
- * factors at all is a plain number** — the coefficient is the whole chip, which
- * is how `printed_total + 5` draws.
+ * One chip: a signed product over a product — `4 * carbs_g`, `unit_price * quantity`,
+ * `total_kcal / servings`. No factors at all is a plain number.
  */
 export interface Term {
   readonly coefficient: number
@@ -110,10 +41,8 @@ export interface Term {
   /** Columns the product is divided by — `servings` in `total_kcal / servings`. */
   readonly divisors: readonly Factor[]
   /**
-   * The figure the product is divided by — `100` in `amount_g * kcal / 100`.
-   *
-   * `1` when nothing is written, and a number rather than a smaller
-   * coefficient because `per 100 g` is what a label means and `0.01` is not.
+   * The figure the product is divided by — `100` in `amount_g * kcal / 100`; `1`
+   * when nothing is written. Kept apart, since `per 100 g` is what a label means.
    */
   readonly divideBy: number
 }
@@ -136,12 +65,7 @@ export function termOf(column: string, coefficient = 1): Term {
 
 /* --------------------------------------------------------------- the read */
 
-/**
- * The balance an equation draws as, or `undefined` for one that does not.
- *
- * Total and never throws. See the note above for what does not flatten and why
- * refusing is the right answer rather than a gap.
- */
+/** The balance an equation draws as, or `undefined` for one that does not flatten. */
 function balanceOf(equation: Equation): Balance | undefined {
   const left = flatten(equation.left, 1)
   if (left === undefined) return undefined
@@ -198,8 +122,7 @@ function flatten(expression: Expression, sign: number): readonly Term[] | undefi
       if (left === undefined) return undefined
       const right = flatten(expression.right, 1)
       if (right === undefined) return undefined
-      // `4 * (carbs - fiber)` distributes and is the case that matters. Two
-      // sums multiplied would too, and it is refused rather than drawn: the
+      // `4 * (carbs - fiber)` distributes. Two sums multiplied are refused: the
       // chips would no longer be the terms somebody wrote.
       if (left.length > 1 && right.length > 1) return undefined
       return left.flatMap((one) => right.map((other) => times(one, other)))
@@ -209,9 +132,8 @@ function flatten(expression: Expression, sign: number): readonly Term[] | undefi
       if (left === undefined) return undefined
       const right = flatten(expression.right, 1)
       if (right === undefined) return undefined
-      // A sum in a divisor is the thing a chip cannot say; one term of any
-      // shape is fine, and it turns inside out — its factors become divisors
-      // and its divisors factors.
+      // A sum in a divisor is refused; one term turns inside out — its factors
+      // become divisors and its divisors factors.
       const only = right[0]
       if (right.length !== 1 || only === undefined || only.coefficient === 0) return undefined
       return left.map((one) => ({
@@ -251,12 +173,8 @@ function panText(terms: readonly Term[]): string {
 }
 
 /**
- * One chip, without its sign — the sign belongs to the pan that lays it out.
- *
- * **Every factor is written before every divisor**, which needs no brackets:
- * `*` and `/` are left-associative at one precedence, so `4 * a * b / c` is
- * `((4 * a) * b) / c`, which is the term. `in` binds tighter than either, so a
- * conversion needs none either.
+ * One chip, without its sign. Every factor is written before every divisor, so no
+ * brackets are needed: `*` and `/` are left-associative and `in` binds tighter.
  */
 export function termText(term: Term): string {
   const size = Math.abs(term.coefficient)
@@ -295,13 +213,7 @@ export interface WeighedPan {
   readonly total: Value
 }
 
-/**
- * A row, drawn on the balance.
- *
- * The verdict is `evaluateIdentity`'s, unaltered. Nothing in here recomputes
- * it, and a chip that disagreed with a pan would be a bug in the picture rather
- * than a different answer about the row.
- */
+/** A row, drawn on the balance. The verdict is `evaluateIdentity`'s, unaltered. */
 export interface WeighedBalance {
   readonly balance: Balance
   readonly left: WeighedPan
@@ -347,8 +259,7 @@ function weighPan(
       sign: term.coefficient < 0 ? -1 : 1,
       value: evaluateExpression(expressionOf(unsigned(term)), inputs, units),
     })),
-    // The side as written, so the figure under the pan is the one the verdict
-    // was reached from rather than a sum of the chips above it.
+    // The side as written — the figure the verdict came from, not a sum of chips.
     total: evaluateExpression(side, inputs, units),
   }
 }

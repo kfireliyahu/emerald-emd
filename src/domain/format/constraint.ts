@@ -1,41 +1,12 @@
 /**
- * **A row constraint: what has to be true across the columns of one row** (D-259).
+ * **A row constraint: what has to be true across the columns of one row** (D-259, D-252):
+ * `x is required [only] when kind is A, B` · `at most one of a, b, c` (several links, never a link to any of N formats) ·
+ * `amount is at most 0 when direction is OUTFLOW` · `one row per a, b [when kind is A]` (D-270).
  *
- * A bound is a fact about one cell. The ledger's `CHECK`s that span two cells
- * say one of three things and nothing else (D-252), so those three are the
- * language — and its composite `UNIQUE` indexes a fourth:
- *
- * - **required when** — `auto_track_category is required only when auto_track_kind
- *   is CATEGORY`. A column is filled when an enum is one of these
- *   members; with `only`, it is empty when it is not, which is what the debt's
- *   `CHECK` actually says.
- * - **at most one of** — `at most one of linked_goal, linked_debt, linked_fund`.
- *   This is how a reference that may name one of several formats is declared:
- *   several ordinary links, at most one set, and never a link to *any of N*
- *   formats (D-252) — D-224's one hop has to keep meaning one known table.
- * - **a sign when** — `amount is at most 0 when direction is OUTFLOW`. The
- *   transaction's rule that refunds do not inflate spending (D-004), on a
- *   `money` column, which takes no bounds of its own.
- * - **one row per** — `one row per account, natural_key`, and filtered, `one
- *   row per plan when mode is REMAINDER` (M25 E1, D-270). What `unique` says of
- *   one column (D-255), across two or more — or of one, under a condition. It
- *   is a fact about the table rather than the row, so it compiles to a `UNIQUE`
- *   index rather than a trigger, and `repeatedValues` rather than
- *   `constraintHolds` refuses it at the write.
- *
- * **Structure, never SQL** (D-216, D-137). A constraint is fields, and its text
- * is one sentence written from them and read back into them. The sentence is
- * the artefact's cell and the stored form, as an identity's equation is: no
- * reader ever meets a `CHECK` somebody typed.
- *
- * **Why nothing richer.** No `OR`, no comparison between two columns, no
- * arithmetic. Each would be one more shape the ledger never asked for, and the
- * next step from there is a free-text `CHECK` with a grammar in front of it.
- * The category tree's two-level cap is not one of these and stays code.
- *
- * This file imports nothing at run time: a constraint is judged against the
- * columns it is handed, and what a column is stored as is `ddl.ts`'s and
- * `row.ts`'s to know, so `declaration.ts` can call in here without a cycle.
+ * - Structure, never SQL: fields, written as one sentence and parsed back (D-137, D-216).
+ * - Nothing richer — no `OR`, no comparing two columns, no arithmetic; the next step is a free-text `CHECK`.
+ * - `one row per` is about the table, not the row: a `UNIQUE` index, refused at the write by `repeatedValues`.
+ * - No run-time imports, so `declaration.ts` can call in here without a cycle.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -70,11 +41,7 @@ export interface RowConstraint {
   readonly when: string | undefined
   /** The members of `when` under which it applies. */
   readonly is: readonly string[]
-  /**
-   * `REQUIRED_WHEN` only: and empty when `when` is anything else. The debt's
-   * rule is both halves — a reference while tracking is off is a figure
-   * nothing reads, which is a lie in a cell rather than a harmless extra.
-   */
+  /** `REQUIRED_WHEN` only: and empty when `when` is anything else. */
   readonly only: boolean
   /** `SIGN_WHEN` only. */
   readonly sign: Sign | undefined
@@ -93,12 +60,10 @@ const SIGNED_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
 ])
 
 /**
- * The types `one row per` may name: a value two rows can be equal in exactly.
- * `UNIQUE_TYPES` (D-255) and, since a column here is one of several, the ones
- * too coarse to be unique alone — an enum, a boolean, a moment. Not a `real`
- * (a float's equality), and not `money` or `quantity`, which are two columns
- * each. Listed rather than built from `UNIQUE_TYPES`, which would be an import
- * cycle; `constraint.test.ts` holds the two together.
+ * The types `one row per` may name: `UNIQUE_TYPES` (D-255) plus those too
+ * coarse to be unique alone — an enum, a boolean, a moment. Listed rather than
+ * built from `UNIQUE_TYPES` to avoid an import cycle; `constraint.test.ts`
+ * holds the two together.
  */
 export const ONE_PER_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
   'text',
@@ -214,12 +179,9 @@ export function parseConstraint(text: string, note = ''): Result<RowConstraint, 
 }
 
 /**
- * Why a constraint cannot stand against these columns, or nothing.
- *
- * **Each refusal is a constraint that could never be kept, or one that could
- * never be broken** — a column that is already required cannot be at most one
- * of anything, and a member the enum does not have is a condition that never
- * comes true. Both would be a rule the document shows and nothing ever tests.
+ * Why a constraint cannot stand against these columns, or nothing. Each
+ * refusal is a constraint that could never be kept or never be broken — a rule
+ * the document would show and nothing would ever test.
  */
 export function constraintProblem(
   each: RowConstraint,

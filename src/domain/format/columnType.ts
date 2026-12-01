@@ -3,19 +3,9 @@
  * compiles to in its format's table, what it takes from a caller and how it
  * refuses, what a stored cell reads back as, and what an export writes for it.
  *
- * These were a `switch (column.type)` in each of `ddl.ts`, `reconcile.ts`,
- * `row.ts` and `export.ts`, so a new type (`percent`, `time`, `file`) meant an
- * arm in every one. Now it is one entry here, and `COLUMN_TYPE` is a record over
- * the closed list, so a type with no entry is a compile error, as a missing arm
- * was. The declaration stays plain JSON: a column is looked up here by its
- * `type`, never turned into an instance.
- *
- * **What is not here, and why.** How a type is *shown* — the ways a view may draw
- * it, a sheet's default width, a field's control, the plugin's compact line — is
- * presentation, and each surface keys its own record by the same names. What a
- * type is searched as is SQL a repository owns (`searchedText`). What it is in a
- * formula is the formula's (`derived.ts`), and how a document's text is read
- * toward it is intake's (`reading.ts`).
+ * `COLUMN_TYPE` is a record over the closed list, so a type with no entry does
+ * not compile; the declaration stays plain JSON. How a type is shown, searched
+ * (`searchedText`) or read in a formula (`derived.ts`) lives elsewhere.
  */
 
 import { fromMajorUnits, money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -79,9 +69,8 @@ export function typeOf(column: Pick<ColumnDeclaration, 'type'>): ColumnTypeBehav
 /**
  * A type stored as one SQL column of its own name: its storage class, the
  * `CHECK`s its shape takes, and its bounds as the stored cell compares against
- * them. Each check is `column IS NULL OR …`, so an optional column may be empty
- * and a required one is already refused by `NOT NULL`: written the other way — a
- * check that a `NULL` fails — every optional column would be secretly mandatory.
+ * them. Each check is `column IS NULL OR …`: a check a `NULL` fails would make
+ * every optional column secretly mandatory.
  */
 function oneColumn(
   storage: StorageClass,
@@ -225,11 +214,8 @@ const INSTANT_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\
 
 /**
  * A moment, as the one spelling the column stores — UTC, to the millisecond (D-257).
- *
- * **Its offset or its refusal.** `2026-09-23T14:05` is a different moment in
- * Tel Aviv and in London, and a column of instants that guessed would be a
- * column of guesses. Finer than a millisecond is refused rather than cut, for
- * `decimal.ts`'s reason.
+ * With its offset or refused: `2026-09-23T14:05` is a different moment in Tel
+ * Aviv and in London. Finer than a millisecond is refused, never cut.
  */
 function parseInstant(text: string): Result<string, string> {
   const match = INSTANT_PATTERN.exec(text)
@@ -280,8 +266,7 @@ const real: ColumnTypeBehaviour = {
 
 /** Date-only, `YYYY-MM-DD`, never an epoch (D-023). */
 const date: ColumnTypeBehaviour = {
-  // `GLOB` is the only pattern SQLite offers that distinguishes a digit, and it
-  // is what `024_holdings` already uses for the same shape.
+  // `GLOB` is the only pattern SQLite offers that distinguishes a digit.
   ...oneColumn('TEXT', (quoted) => [`${quoted} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`]),
   coerce: filled((column, offered) => {
     if (typeof offered !== 'string') return err(`${column.name} is a date, and was given ${describeOffered(offered)}.`)
@@ -338,8 +323,6 @@ const moneyType: ColumnTypeBehaviour = {
     const names = moneyColumnNames(column)
     const nullability = column.required ? ' NOT NULL' : ''
     return [
-      // Minor units as an integer. The app's oldest rule, kept in a table the
-      // user declared: no floating point in the money path, ever.
       `${quoteIdentifier(names.minor)} INTEGER${nullability}`,
       `${quoteIdentifier(names.currency)} TEXT${nullability} CHECK (${quoteIdentifier(names.currency)} IS NULL OR ${quoteIdentifier(names.currency)} GLOB '[A-Z][A-Z][A-Z]')`,
     ]
@@ -370,9 +353,7 @@ const moneyType: ColumnTypeBehaviour = {
       )
     }
     const code: CurrencyCode = parsed.value
-    // The one float boundary on this path, called once, at the edge, on a number
-    // that came from outside — which is exactly what `fromMajorUnits` documents
-    // itself as being for.
+    // The one float boundary on this path, at the edge, on a number from outside.
     const value: Money = fromMajorUnits(amount, code)
     return ok({ [names.minor]: value.minor, [names.currency]: code })
   },
@@ -411,13 +392,9 @@ const link: ColumnTypeBehaviour = {
   },
   storage: () => 'TEXT',
   coerce: filled((column, offered) => {
-    // **A string and nothing else** (D-224). Whether it is a row's id,
-    // or a row's name under a unique naming column (D-256), is a
-    // question about the *document*, and this file has none — `linksByName`
-    // swaps a name for its id and `missingTargets` refuses what is left, and
-    // the repository runs both before a write. Two refusals rather than one
-    // because they are two mistakes: a link given a number is a caller that
-    // misunderstood the column, and one that names nothing misread a listing.
+    // A string and nothing else (D-224). Whether it names a row — by id, or
+    // by name under a unique naming column (D-256) — is the document's
+    // question: `linksByName` and `missingTargets` answer it before a write.
     if (typeof offered !== 'string') {
       return err(
         `${column.name} points at a row of ${column.target ?? 'another format'}, so it takes that row's id or name, and was given ${describeOffered(offered)}.`,
@@ -443,22 +420,16 @@ const quantity: ColumnTypeBehaviour = {
     const nullability = column.required ? ' NOT NULL' : ''
     return [
       `${quoteIdentifier(names.amount)} REAL${nullability}`,
-      // **Not an `IN (…)` of the units this document knows**, and the reason is
-      // the reason those units are rows at all (D-223): the list is closed at
-      // the moment it is used rather than at the moment the table was made, and
-      // a `CHECK` naming today's symbols would refuse a unit somebody adds
-      // tomorrow, in a table nothing would then reconcile. What holds here is
-      // that the cell is a symbol at all; that it is a symbol this document
-      // knows is `coerce` below, which can name the column and list the alternatives.
+      // Not an `IN (…)` of the known units (D-223): a `CHECK` naming today's
+      // symbols would refuse a unit added tomorrow. `coerce` checks the symbol.
       `${quoteIdentifier(names.unit)} TEXT${nullability} CHECK (${quoteIdentifier(names.unit)} IS NULL OR ${quoteIdentifier(names.unit)} <> '')`,
     ]
   },
   // The opposite arrangement to money's, and the reason this is its own line.
   storage: (column, stored) => (stored === column.name ? 'REAL' : 'TEXT'),
   /**
-   * **The symbol is checked against the document here**, which is the one thing
-   * the `CHECK` deliberately does not do. `g` and `G` are not the same unit and
-   * no case is forgiven: `mg` and `Mg` are a thousandfold apart (D-217).
+   * The symbol is checked against the document here, and no case is forgiven:
+   * `mg` and `Mg` are a thousandfold apart (D-217).
    */
   coerce: (column, offered, beside, units) => {
     const names = quantityColumnNames(column)
@@ -494,10 +465,8 @@ const quantity: ColumnTypeBehaviour = {
     return ok({ [names.amount]: amount, [names.unit]: symbol })
   },
   read: (column, row) => {
-    // **Both cells or nothing** (D-225). Half a quantity is a figure whose
-    // unit is missing, and a caller handed the figure alone would print it
-    // beside whatever unit it assumed — the factor-of-a-thousand this type
-    // exists to prevent.
+    // Both cells or nothing (D-225): a figure without its unit would be
+    // printed beside whatever unit the caller assumed.
     const names = quantityColumnNames(column)
     const amount = row.cells[names.amount]
     const unit = row.cells[names.unit]
@@ -540,9 +509,8 @@ const decimal: ColumnTypeBehaviour = {
     }
     return ok({ [column.name]: scaled.value })
   }),
-  // **Out as the figure, at the column's places** — `3.500000` rather than the
-  // `3500000` the table holds, and a string, so nothing downstream turns it back
-  // into a float to print it.
+  // Out as the figure at the column's places, as a string — `3.500000`, not
+  // `3500000` — so nothing downstream turns it into a float to print it.
   read: (column, row) => {
     const cell = plainRead(column, row)
     return typeof cell === 'number' ? formatDecimal(cell, column.scale ?? 0) : cell
@@ -587,10 +555,8 @@ const instant: ColumnTypeBehaviour = {
 
 /**
  * Several rows of another format, in order (D-300) — a table of its own
- * and no column of this one. **Never a string split on a separator**: a name may
- * hold a comma, and the list is the caller's to say. The same row named twice
- * is refused rather than kept once, because a caller who sent it twice meant
- * something.
+ * and no column of this one. Never a string split on a separator: a name may
+ * hold a comma. The same row twice is refused rather than kept once.
  */
 const links: ColumnTypeBehaviour = {
   clauses: () => [],

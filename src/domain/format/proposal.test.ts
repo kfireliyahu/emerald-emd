@@ -39,7 +39,7 @@ const ANSWER = {
 
 describe('the task', () => {
   it('has no numeric leaf anywhere, so no figure off the example can enter the answer', () => {
-    // The U2c form of D-132, and the reason `minimum` and `maximum` are not
+    // D-132 for a proposal, and the reason `minimum` and `maximum` are not
     // asked for: a bound is the one field where a number read off the paper
     // would become a `CHECK` on every row typed afterwards. The pack's four
     // tasks keep the same rule the other way round — every leaf an integer, a
@@ -128,9 +128,8 @@ describe('toProposedDraft', () => {
     expect(draft?.columns).toHaveLength(7)
 
     // **Every column is accepted, and no identity proposed** (D-222): a model is
-    // never asked what has to add up. Since M29 F4 (D-345) the editor no longer
-    // waits for somebody to say *nothing does* — a draft with none says it — so
-    // the person who owns the data adds one or simply creates the format.
+    // never asked what has to add up. A draft with none says *nothing does*
+    // (D-345), so the person who owns the data adds one or simply creates it.
     expect(draft?.identities).toEqual([])
     expect(declarationProblems(Format.of(declarationOf(draft ?? never())), [])).toEqual([])
   })

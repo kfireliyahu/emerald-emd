@@ -1,38 +1,25 @@
-/** What is ready, stalled and closing, and start_here's questions — the shapes the development pack's views draw. Split from format/view.ts by job. */
+/** What is ready, stalled and closing, and start_here's questions — the shapes the development pack's views draw. */
 
 import type { BoardColumn } from './board.ts'
 import { isLink, type LineShape, lineShapeOf, type LinkViewColumn, type SettingsOf, type ViewFormat } from './links.ts'
 import { byName } from './roadmap.ts'
 
 /**
- * **What is ready** — D-303.
+ * **What is ready** (D-303): the rows waiting to be started that wait on
+ * nothing still open. Kept per column in `format_view_column`:
  *
- * The rows of one format that are waiting to be started and wait on nothing
- * still open: a unit `planned` whose `blocks` names only units that are built
- * or dropped. A kind of view like the others, kept per column in
- * `format_view_column`, and three words:
- *
- * - `waits` — on a link (or links) column into the format's own rows: the rows
- *   this one waits on. A format naming none waits through its first such link.
- * - `ready <members> done <members>` — on an enum: the members a row is ready
- *   *from*, and the members that mean a row no longer holds anything up.
- *   Written rather than guessed, because nothing in `planned, built, dropped`
- *   says that `dropped` is finished — and a member added later (`in_progress`)
- *   holds a row up until somebody says it does not, which is the safe way round.
+ * - `waits` — on a link column into the format's own rows: what a row waits
+ *   on. A format naming none waits through its first such link.
+ * - `ready <members> done <members>` — on an enum: written, never guessed,
+ *   since nothing says `dropped` is finished, and a member added later holds a
+ *   row up until somebody says it does not.
  * - `line` — a column shown on a row's line, as a roadmap's are.
- * - `stalls <days>` — on a date: when a row was taken. A row in a
- *   member that is neither ready nor done — being worked — whose date is more
- *   than that many days ago, or that has none, is listed as stalled: a session
- *   that died leaves its unit `in_progress` for ever, and nothing else says so.
- * - `folds <members>` — on a link to another format, shown on the line as
- *   `line` is (D-700): in `start_here`, the rows under a row of it in
- *   one of those members — a unit under a milestone still `planned` — are
- *   one count line per row rather than listed, ready and held alike. The
- *   milestone being built lists its units; a parked one says how many it holds.
+ * - `stalls <days>` — on a date: a row being worked whose date is older than
+ *   that, or missing, is stalled — a session that died leaves its unit in progress.
+ * - `folds <members>` — on a link to another format (D-700): in `start_here`,
+ *   the rows under a row in one of those members are one count line, not listed.
  *
- * **A row named that is not there holds a row up**: a link to a missing row is
- * refused at the write, so one found here is a document somebody edited by hand,
- * and a row it holds up is shown as held rather than quietly ready.
+ * A link to a missing row (a hand edit) holds its row up rather than reading ready.
  */
 interface ReadyState {
   readonly ready: readonly string[]
@@ -165,9 +152,8 @@ interface Closing<P, R> {
  * **What is ready to close**: the rows a ready view's rows fold
  * under — a roadmap's milestones — that are not done themselves, have at least
  * one row folded under them, and every one of those in a done member. A row
- * with nothing under it is still being planned, never ready (the maintainer,
- * 2026-11-15). In the parents' order. It says nothing holds a row open; closing
- * it stays the owner's word.
+ * with nothing under it is still being planned, never ready. In the parents'
+ * order. It says nothing holds a row open; closing it stays the owner's word.
  */
 export function closingRows<P, R>(
   parents: readonly P[],
@@ -235,11 +221,8 @@ export function readyRows<R>(
 }
 
 /**
- * **Where a conversation starts** — D-303.
- *
- * A `start` view is one question a pack wants answered first about one of its
- * formats, and `start_here` answers every one a document declares in a call.
- * Kept like the other views, and three words:
+ * **Where a conversation starts** (D-303): a `start` view is one question a pack
+ * wants answered first about a format; `start_here` answers them all in a call.
  *
  * - `is <member>` — on an enum: only rows at that member (`state: is open`);
  *   on a boolean, `is true` or `is false` (`is_confirmed: is false`) —
@@ -248,9 +231,8 @@ export function readyRows<R>(
  *   latest first.
  * - `line` — a column shown on a row's line.
  *
- * It is a question and not a query: a filter of one member and a count, over
- * one format, and nothing to join — the plugin's rule (D-095) is that there is
- * no general query, and this is not one by construction.
+ * A question, not a query: one member and a count over one format, so it never
+ * becomes the general query D-095 rules out.
  */
 type StartSetting =
   | { readonly kind: 'is'; readonly member: string }

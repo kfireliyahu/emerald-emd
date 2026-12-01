@@ -1,14 +1,10 @@
 /**
- * Three small readings that make a goal's month easier to decide (S2, S3,
- * S5, S7). Pure: money and dates in, money and dates out, no clock.
+ * Three small readings that make a goal's month easier to decide.
  *
- * - **Planned against moved** (S2): what really left the bank for a goal in the
- *   last three full months, beside three times what Plan puts toward it.
- * - **Suggest a split** (S3): fills the goals' amounts by nearest date, inside what
- *   Plan has for goals. A suggestion is a list
- *   of figures with the reason for each; nothing here writes.
- * - **Is it still set aside?** (S5): a set-aside amount is a promise inside the
- *   bank, and a promise nobody has looked at in 90 days is asked about once.
+ * - Planned against moved: what left the bank for a goal in the last three full months.
+ * - Suggest a split: fills the goals' amounts by nearest date inside what Plan has for goals;
+ *   nothing here writes.
+ * - Still set aside? A set-aside amount nobody has confirmed in 90 days is asked about once.
  */
 
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -17,7 +13,7 @@ import { neededMonthly, type GoalLine } from '@/domain/goalPlan.ts'
 import { originOf } from '@/domain/goalDeposits.ts'
 import type { SavingDeposit } from '@/domain/model/savings.ts'
 
-// --- S2: planned against moved ----------------------------------------------
+// --- Planned against moved --------------------------------------------------
 
 /** The months the comparison looks at: the three full months before this one. */
 export const MOVED_MONTHS = 3
@@ -30,9 +26,8 @@ export function movedWindow(from: YearMonth): { readonly start: string; readonly
 }
 
 /**
- * What the bank moved into one goal in the window: the derived deposits only,
- * because a set-aside amount moves nothing and "was already there" is not a
- * month's movement. Signed, so a return of a transfer counts against it.
+ * What the bank moved into one goal in the window: derived deposits only, since a set-aside
+ * amount moves nothing. Signed, so a transfer returned counts against it.
  */
 export function movedIntoGoal(deposits: readonly SavingDeposit[], goalId: string, from: YearMonth, currency: CurrencyCode): Money {
   const { start, end } = movedWindow(from)
@@ -47,18 +42,12 @@ export function movedIntoGoal(deposits: readonly SavingDeposit[], goalId: string
 }
 
 /**
- * Moved against planned, read so it cannot mislead (M28 U9's first task, found by F10).
+ * Moved against planned, counting only months the goal was taking money, so a new goal does not
+ * read as a large negative.
  *
- * Three times the monthly amount is only what was planned if the goal was taking money for all
- * three months. A goal made last week, or one paused now, read as a large negative it never
- * earned. So:
- *
- * - **Paused** is not compared: the pause records the month it ends, not the month it began, so
- *   any count of planned months would be a guess.
- * - **The window starts with the goal.** A goal keeps no date of its own, so its first deposit
- *   of any kind stands in: the month of the earliest one. Months of the window before it were
- *   not planned. A goal with no deposit, or whose first one is this month, has nothing to
- *   compare yet.
+ * - Paused is not compared: a pause records the month it ends, not when it began.
+ * - The window starts with the goal, whose earliest deposit of any kind stands in for the date
+ *   it keeps nowhere; none yet, or only this month's, has nothing to compare.
  */
 export type VersusPlan =
   | { readonly kind: 'PAUSED' }
@@ -89,7 +78,7 @@ export function versusPlan(
   return { kind: 'COMPARED', months, planned, difference: money(moved.minor - planned.minor, monthly.currency) }
 }
 
-// --- S5: still set aside? ----------------------------------------------------
+// --- Still set aside? --------------------------------------------------------
 
 const SET_ASIDE_ASKS_AFTER_DAYS = 90
 
@@ -108,7 +97,7 @@ export function isStaleSetAside(held: SetAsideHeld, asOf: LocalDate): boolean {
   return held.amount.minor > 0 && daysBetween(held.lastSaidOn, asOf) > SET_ASIDE_ASKS_AFTER_DAYS
 }
 
-// --- S3: suggest a split -----------------------------------------------------
+// --- Suggest a split ---------------------------------------------------------
 
 interface SuggestionInput {
   readonly line: GoalLine
@@ -146,13 +135,10 @@ export interface Suggestion {
 const NO_DATE_MONTHS = 12
 
 /**
- * Goals by nearest date — no kind of goal first since M36 U11: the cushion is Plan's,
- * and a goal that must come first is given the nearest date — each taking what it needs to
- * arrive on its date until the pool runs out. The pool is what Plan has for
- * goals: what they take now plus what Plan has left, and never less than nothing.
- * A goal the pool cannot fully cover gets what is left and says so; one with no
- * date is sized as a year; a reached goal, one with no target and a paused one
- * get nothing.
+ * Goals by nearest date, no kind first (a goal that must come first is given the nearest date),
+ * each taking what it needs to arrive on time until the pool — what goals take now plus what
+ * Plan has left — runs out. One with no date is sized as a year; reached, untargeted and paused
+ * goals get nothing.
  */
 export function suggestSplit(inputs: readonly SuggestionInput[], pool: Money, from: YearMonth): Suggestion {
   const { currency } = pool

@@ -1,37 +1,10 @@
 /**
  * A row of a declared format: what a caller offers, and what the table stores (D-217).
  *
- * U1 made a declaration compile to a real table. **Nothing could put a row in
- * it** — which is why U1's review entry says the four refusals have never been
- * seen on screen: there was no way to give a declared table any data. This file
- * is the other end of that. One declared column at a time, a value a
- * conversation offered becomes the cells SQLite holds, or a sentence saying why
- * it cannot.
- *
- * **It imports nothing from the ledger and nothing in the ledger imports it**,
- * which is D-214's *beside the finance app, touching none of it* said in the
- * import graph, exactly as `declaration.ts` says it.
- *
- * ## Why the checks are here and not left to the `CHECK`
- *
- * The table already refuses a bad value: `ddl.ts` writes the bounds, the enum
- * members and the date shape as real constraints, and they hold against
- * whatever calls `db.run`. But a constraint that fires comes back as *"CHECK
- * constraint failed"* with no column in it, and the reader of that sentence is
- * a model about to try again. It is the reasoning `create_category` already
- * uses for a parent it could have left to a trigger: **refuse here, name the
- * column, and let the constraint catch what this file got wrong** — which is
- * what makes the constraint worth having rather than redundant.
- *
- * ## Forgiving at the edge, strict underneath
- *
- * A value that arrives here came out of a conversation, and two slips are
- * common enough that refusing them costs a round trip to teach nothing: a
- * number sent as a string, and an enum member sent with the wrong case. Both
- * are unambiguous, so both are accepted and normalised. **Everything else is
- * refused with the column named.** The line is that a coercion may not change
- * which value was meant — `"4"` is four and `Label` is `label`, while `"about
- * four"` is a question only the user can answer.
+ * Values are checked here even though the table's `CHECK`s hold too: a fired `CHECK`
+ * names no column, and its reader is a model about to try again.
+ * Forgiving at the edge, strict underneath: a coercion may never change which value
+ * was meant — `"4"` is four and `Label` is `label`; anything else is refused, naming the column.
  */
 
 import type { Money } from '@/core/money.ts'
@@ -77,11 +50,8 @@ export interface StoredRow {
 }
 
 /**
- * What a declared column holds, read back out.
- *
- * `money` is the one that does not come back the shape it went in, and that is
- * the point: two cells go in and a `Money` comes out, so nothing downstream
- * ever holds an amount as a float.
+ * What a declared column holds, read back out. `money`'s two cells come back as one
+ * `Money`, so nothing downstream ever holds an amount as a float.
  */
 export type ReadValue = string | number | boolean | Money | Quantity | readonly string[] | undefined
 
@@ -96,13 +66,9 @@ export function isList(value: ReadValue | StoredValue): value is readonly string
 }
 
 /**
- * **A row may not name itself** — D-303. Through a link into its own
- * format: a unit blocked by itself is never ready, and a decision superseding
- * itself is a chain with no next step. Refused at the write, by every surface
- * that writes a row, beside `danglingLinks`; empty when nothing does.
- *
- * `id` is the row's own — an edit's, or the id a batch drew for a new row,
- * since a batch can name its own rows by name (D-256).
+ * **A row may not name itself** through a link into its own format (D-303): a unit
+ * blocked by itself is never ready. Empty when nothing does. `id` is the row's own —
+ * an edit's, or the id a batch drew for a new row (D-256).
  */
 export function selfLinks(
   declaration: { readonly name: string; readonly columns: readonly ColumnDeclaration[] },
@@ -123,24 +89,16 @@ export function selfLinks(
 }
 
 /**
- * The key a caller uses to say what currency a `money` column is in.
- *
- * Deliberately the same name the column is *stored* under. A money column
- * `price` is offered as `price` (major units) beside `price_currency`, and the
- * second of those is a column SQLite actually has — so the word a person types
- * and the word the database holds are one word rather than two kept in step.
+ * The key a caller uses to say what currency a `money` column is in — the stored
+ * column's own name, so `price` (major units) is offered beside `price_currency`.
  */
 export function currencyKeyOf(column: Pick<ColumnDeclaration, 'name'>): string {
   return moneyColumnNames(column).currency
 }
 
 /**
- * The key a caller uses to say what a `quantity` column's figure is in (U4c,
- * D-225).
- *
- * The same arrangement as a currency and for the same reason: the word a person
- * types and the word the database holds are one word rather than two kept in
- * step. An `amount` of 150 is offered beside an `amount_unit` of `g`.
+ * The key a caller uses to say what a `quantity` column's figure is in (D-225), as
+ * for a currency: an `amount` of 150 beside an `amount_unit` of `g`.
  */
 export function unitKeyOf(column: Pick<ColumnDeclaration, 'name'>): string {
   return quantityColumnNames(column).unit
@@ -154,11 +112,8 @@ export function companionKeyOf(column: ColumnDeclaration): string | undefined {
 }
 
 /**
- * Every key a caller may use for this declaration.
- *
- * Exported because both a tool's schema and its refusals are built from it: an
- * unknown key is refused by naming the ones that exist, and a surface that
- * derived that list a second way would eventually name a key nothing reads.
+ * Every key a caller may use for this declaration — the one list a tool's schema
+ * and its refusals are both built from.
  */
 export function offeredKeysOf(format: Format): readonly string[] {
   return format.columns.flatMap((column) => {
@@ -168,13 +123,8 @@ export function offeredKeysOf(format: Format): readonly string[] {
 }
 
 /**
- * One declared column's worth of a caller's row, as cells.
- *
- * `offered` is what was sent for the column itself; `beside` is what was sent
- * for its companion key — a currency for `money`, a unit symbol for `quantity`
- * — and is ignored by every other type.
- *
- * What each type takes and how it refuses is its own (`columnType.ts`).
+ * One declared column's worth of a caller's row, as cells. `beside` is what was sent
+ * for its companion key — a currency for `money`, a unit for `quantity`.
  */
 export function coerceValue(
   column: ColumnDeclaration,
@@ -186,13 +136,9 @@ export function coerceValue(
 }
 
 /**
- * A whole row, checked against the declaration before anything is written.
- *
- * **An unknown key is refused rather than dropped.** A conversation that sent
- * `protein` to a format declaring `protein_g` has not written a row with a
- * missing figure — it believes it wrote the figure, and every check that ever
- * runs over that row is wrong quietly. That is D-138's law in its smallest
- * form: a write that reports what it wrote has to report what was *offered*.
+ * A whole row, checked against the declaration before anything is written. An unknown
+ * key is refused, never dropped: whoever sent `protein` for `protein_g` believes the
+ * figure was written (D-138).
  */
 export function coerceRow(
   format: Format,
@@ -213,11 +159,8 @@ export function coerceRow(
 }
 
 /**
- * **Everything `coerceRow` would refuse in a row, every column at once** —
- * D-545: a form or a sheet that names the first problem only makes a
- * person fix three things in three rounds. Each problem names its column; an
- * unknown key is about the row and names none, and is said alone, as
- * `coerceRow` says it. Empty when `coerceRow` would accept the row.
+ * Everything `coerceRow` would refuse in a row, every column at once (D-545). An
+ * unknown key names no column and is said alone. Empty when `coerceRow` would accept.
  */
 export function coerceProblems(
   format: Format,
@@ -235,14 +178,8 @@ export function coerceProblems(
 }
 
 /**
- * The cells a *partial* row touches — an edit, where a column nobody named is a
- * column left exactly as it was.
- *
- * The difference from `coerceRow` is the whole of what makes an edit an edit:
- * there, a missing required column is a row with a hole in it; here it is a
- * column nobody mentioned. **What is still not permitted is emptying a required
- * column**, and `coerceValue` refuses that on its own, because a blank offer
- * for a required column is a blank offer whichever call it arrived in.
+ * The cells a *partial* row touches — an edit, where a column nobody named is left
+ * as it was. Emptying a required column is still refused, by `coerceValue`.
  */
 export function coerceEdit(
   format: Format,
@@ -282,14 +219,8 @@ export function readValue(column: ColumnDeclaration, row: StoredRow): ReadValue 
 }
 
 /**
- * The value a `match` filter compares against, which is a stored cell and never
- * a declared one.
- *
- * A money column is deliberately not matchable: the cell is minor units, a
- * filter would have to name a currency to mean anything, and *"the ingredient
- * that cost exactly 12.90"* is not a question anybody asks. Refused by name
- * rather than quietly ignored, which is the difference between a filter that
- * found nothing and a filter that was not applied.
+ * The stored cell a `match` filter compares against. Money is refused by name, never
+ * ignored: its cell is minor units, and a filter would have to name a currency.
  */
 export function coerceMatch(
   column: ColumnDeclaration,
@@ -299,9 +230,7 @@ export function coerceMatch(
     return err(`${column.name} is money, and an amount is not something to match a row by — hold it to a range in one currency: \`10..50 ILS\`, \`10.. ILS\`, \`..50 ILS\`.`)
   }
   if (column.type === 'quantity') {
-    // The same refusal as money, for the nearer reason: *the line that uses
-    // 150* is a question about a figure whose unit the filter never said, and
-    // it would quietly match the row measured in millilitres.
+    // A bare 150 would quietly match the row measured in millilitres.
     return err(
       `${column.name} is a quantity, and a figure without the unit it is in is not something to match a row by — hold it to a range in one unit: \`100..500 g\`.`,
     )
@@ -342,32 +271,17 @@ function firstUnknownKey(
   return undefined
 }
 
-/** Re-exported so a caller naming a row's cells needs one import. */
-
 /**
- * The links in a row that name a row that is not there (D-224).
- *
- * **A predicate rather than a database**, because `src/domain/` imports no
- * sql.js and this is the layer that knows what a link *means*. The repository
- * supplies the looking-up; what is decided here is that a dangling link is a
- * refusal with the column and the id in it, rather than a row written and a
- * join that silently returns nothing for the rest of its life.
- *
- * It is separate from `coerceValue` for the reason D-138 keeps giving: the
- * coercion proves the shape of a value and nothing else, and a function that
- * quietly grew a second kind of check would be reporting one thing while having
- * verified another.
+ * The links in a row that name a row that is not there, each a refusal naming the
+ * column and the id (D-224). The caller supplies the looking-up; kept apart from
+ * `coerceValue`, which proves a value's shape and nothing else (D-138).
  */
 export function missingTargets(
   declaration: Format,
   cells: Readonly<Record<string, StoredValue>>,
   exists: (format: string, id: string) => boolean,
   namedBy: (format: string) => NamingColumn | undefined = () => undefined,
-  /**
-   * The rows a name is held by, and the parent it was looked for within
-   * — so a name two rows share is refused naming both, and a name
-   * looked for in one course says which.
-   */
+  /** The rows a name is held by, and the parent it was looked for within. */
   heldBy: (format: string, name: string) => NameHolders = () => ({ holders: [], within: undefined }),
 ): readonly string[] {
   const problems: string[] = []
@@ -408,12 +322,9 @@ function heldByMany(target: string, naming: string, held: NameHolders): string {
 }
 
 /**
- * The row constraints this row breaks, one sentence each (D-259).
- *
- * `cells` is the whole row as it would be stored — for an edit, the row as it
- * stands with the edit laid over it, since a constraint is about two columns
- * and an edit may name one. The same logic the reconciler's triggers compile,
- * so a dry run refuses exactly what the write would, and names the rule.
+ * The row constraints this row breaks, one sentence each (D-259). `cells` is the whole
+ * row as it would be stored — for an edit, the edit laid over the row — and the logic is
+ * the reconciler's triggers', so a dry run refuses exactly what the write would.
  */
 export function brokenConstraints(
   format: Format,
@@ -442,10 +353,8 @@ interface NamingColumn {
 }
 
 /**
- * The second half of a dangling link's sentence — what was looked for, and
- * what would have been taken. A caller that wrote a name into a format whose
- * naming column is not unique needs to hear why the name was not read, not
- * that an id it never sent is missing.
+ * The second half of a dangling link's sentence: when the naming column is not
+ * unique, why the name was not read, not that an id it never sent is missing.
  */
 function notFound(target: string, naming: NamingColumn | undefined): string {
   const listing = `\`format_rows\` on ${target} lists what it does have.`
@@ -458,13 +367,9 @@ function notFound(target: string, naming: NamingColumn | undefined): string {
 }
 
 /**
- * **A refusal in a screen's words**. The sentences above are written
- * for a conversation, which writes a row as keys — `total_currency`, `{"name":
- * "…"}` — and is told which tool lists what exists. A person on a sheet typed
- * into a cell beside a currency and picked a row from a list; the same refusal,
- * in those words. **The same check and the same reason**: only the phrasing of
- * what to send changes, so the two can never disagree about whether a row is
- * written (D-217).
+ * A refusal in a screen's words: the sentences above speak to a conversation in keys
+ * and tools; a person typed beside a currency and picked from a list. Only the
+ * phrasing changes, never the check (D-217). Matches the sentences above verbatim.
  */
 export function screenWords(reason: string, declaration: FormatDeclaration): string {
   let said = reason
@@ -508,13 +413,9 @@ export interface RowVerdict {
 }
 
 /**
- * One row, as numbers an identity can be put through.
- *
- * **A money column enters as its minor units**, with its currency beside it so
- * that two currencies meeting in one sum can be refused rather than added
- * (`identity.ts` argues it). Everything that is not a number this build can do
- * arithmetic on is simply absent, and an identity naming an absent column comes
- * back `unchecked` — which is the honest answer and not a failure.
+ * One row, as numbers an identity can be put through. Money enters as minor units
+ * with its currency beside it, so two currencies in one sum are refused; anything not
+ * a number is absent, and an identity naming it comes back `unchecked`.
  */
 export function identityInputsOf(
   format: Format,
@@ -522,17 +423,12 @@ export function identityInputsOf(
 ): IdentityInputs {
   const numbers = new Map<string, number>()
   const currencies = new Map<string, string>()
-  // What each figure is *in* — **from the declaration for eight types and from
-  // the row for the ninth** (D-223, D-225). A unit declared on a
-  // column is read once from the declaration and never from a cell, which is
-  // why a unit change is the reconciler's most dangerous refusal: nothing in
-  // the table records that the meaning moved. A `quantity` is the exception the
-  // type exists to be — the cell beside it says, every row for itself, and
-  // there is nothing to re-mean.
+  // What each figure is *in*: from the declaration, except a `quantity`, whose
+  // unit is the cell beside it (D-223, D-225). Nothing in the table records a
+  // declared unit, which is why a unit change is the reconciler's riskiest refusal.
   const units = new Map<string, string>()
-  // The other half of a ratio column, read only where an expression bridges
-  // through it. From the declaration always: what a density is *per* is a fact
-  // about the column, not about the row.
+  // The other half of a ratio column, always from the declaration: what a
+  // density is *per* is a fact about the column, not the row.
   const per = new Map<string, string>()
   // What an aggregate's filter asks of the row (D-260) — never a figure.
   const members = new Map<string, string>()
@@ -558,11 +454,9 @@ export function identityInputsOf(
       members.set(column.name, member)
       continue
     }
-    // A decimal enters as the figure it is, not as its stored integer (M24 U6,
-    // D-257), and a percent as its fraction — 12.5% is 0.125 — because that is
-    // what `price * (1 + vat)` means (D-333). Both exactly as well,
-    // beside the double, so a money identity lands on the agora it should
-    // rather than a hair beside it.
+    // A decimal enters as its figure, not its stored integer (D-257), and a percent
+    // as its fraction — 12.5% is 0.125 (D-333) — each with an exact fraction beside
+    // the double, so a money identity lands on the agora rather than a hair beside it.
     if (column.type === 'decimal' || column.type === 'percent') {
       const figure = scaledFigureOf(column, row.cells[column.name])
       if (figure !== undefined) {
@@ -625,13 +519,8 @@ export function memberOf(column: ColumnDeclaration, row: StoredRow): string | un
 }
 
 /**
- * Every identity this format declares, judged against one row.
- *
- * **Computed on read and never stored.** A stored verdict is a fact about a
- * declaration that has since changed — the exact disease the vault suffered,
- * where a table of totals was computed once by a model and frozen into prose
- * while its inputs moved underneath it (D-210). Recomputing costs a polynomial
- * over one row, and the answer is therefore about the declaration as it is now.
+ * Every identity this format declares, judged against one row — computed on read and
+ * never stored, since a stored verdict outlives the declaration it judged (D-210).
  */
 export function verdictsOf(
   format: Format,
@@ -653,13 +542,8 @@ export interface Tally {
 }
 
 /**
- * One tally over many rows and every identity.
- *
- * **A row counts once, at its worst**: a row with a failed identity is a failed
- * row whatever else holds, and a row with nothing to fail on but something
- * unchecked is unchecked. Summing the identities instead would report nine
- * proofs over three rows and hide that one of the three is wrong — which is
- * D-138 in a counter, and D-138 is what this whole unit exists to serve.
+ * One tally over many rows and every identity. A row counts once, at its worst:
+ * summing identities would report nine proofs over three rows and hide the wrong one.
  */
 export function tally(
   format: Format,

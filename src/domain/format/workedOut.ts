@@ -1,61 +1,11 @@
 /**
- * **A column worked out from the others** — M20 T4,
- * [D-236](../../../docs/09-decision-log.md).
- *
- * ## Why an identity stopped being an equation
- *
- * M19 asked a person to type `4 * protein_g + 4 * carbs_g - 4 * fiber_g + 9 *
- * fat_g = kcal` into a box. M20 drew the same line as a balance — two pans, a
- * chip per weighed column — and a review of it called the section
- * counterintuitive. Twice rebuilt, twice not obvious, and the split the second
- * review found is the one that explains it: **the balance is a good way to read
- * a verdict and a bad way to write one.** Reading, you are handed the picture
- * and asked what it says. Writing, you are handed two empty pans and asked to
- * assemble algebra, which is a harder question than the one you actually have.
- *
- * The question you actually have is about **one column**:
- *
- * > **Is `kcal` worked out from your other columns?**
- *
- * In every real identity this project has, one side is a single column —
- * `4*protein_g + … = kcal`, `unit_price * quantity = line_total`. So the
- * surface stops offering two sides and asks from the answering column's side:
- * is it worked out, what are the parts, how close does it have to be. Nothing
- * to assemble, and the question arrives while somebody is already thinking
- * about that column.
- *
- * ## It is a view over the text, and it is the *second* such view
- *
- * `IdentityDeclaration.expression` is still the one storage and still a string
- * (D-232 argues it, and T4 changes nothing about that). This file reads one out
- * and writes one back through `balance.ts`, so there is still exactly one piece
- * of code that turns a picture into characters, and a conversation and a screen
- * still write the same line.
- *
- * **Nothing here is stored, so nothing here is a second vocabulary** — which is
- * what lets the balance keep drawing the verdict unchanged while this replaces
- * how one is written.
- *
- * ## What it refuses, and why refusing is the whole design
- *
- * A part is **a multiplier and one or more columns**, and it may take one
- * column off (`4 * (carbs_g - fiber_g)`, `carbs_g` being USDA-style and
- * including the fibre). Everything past that — a divisor of any kind, a
- * conversion, a bare number, a sum inside a divisor — comes back `undefined`
- * and **`undefined` is not a failure**: the text box is still there, still
- * checked identically, and it is where the algebra that deserves algebra lives.
- *
- * Refusing generously is what keeps this three questions rather than a formula
- * bar.
- *
- * ## The one thing a round trip cannot preserve
- *
- * `a - b` and `1 * a + (-1) * b` are the same characters once flattened, so the
- * text cannot say which was meant. It is read as **one part that takes a column
- * off**, because `4 × (carbs − fibre)` is *net carbs* while `+4 carbs, −4
- * fibre` is two unrelated facts. Typing `-1` into a multiplier therefore
- * collapses two parts into one on the next read. Nothing the surface offers can
- * reach that state, and the arithmetic is identical either way.
+ * **A column worked out from the others** (D-236): an identity read from its answering
+ * column's side — *is `kcal` worked out from your other columns?* — as parts of a
+ * multiplier and columns, optionally less one column (`4 * (carbs_g - fiber_g)`).
+ * A view over `IdentityDeclaration.expression` (D-232), written back through `balance.ts`.
+ * Anything else (a divisor, a conversion, a bare number) is `undefined`, not a failure:
+ * the text box still holds it. A round trip reads `a - b` and `a + (-1) * b` alike, as
+ * one part less a column, so a typed `-1` multiplier collapses two parts into one.
  */
 
 import { balanceOfText, termOf, textOf, type Balance, type Term } from './balance.ts'
@@ -70,12 +20,8 @@ export interface Part {
   /** The columns multiplied together. One, usually; never none. */
   readonly columns: readonly string[]
   /**
-   * One column taken off before the multiplier — the `fiber_g` in
-   * `4 * (carbs_g - fiber_g)`.
-   *
-   * **Only ever on a part naming a single column.** `m * (a * b - c)` is not
-   * `m * a * b - m * c`, so a product that also subtracts is arithmetic this
-   * shape cannot say, and `textOfWorkedOut` will not pretend otherwise.
+   * One column taken off before the multiplier — the `fiber_g` in `4 * (carbs_g - fiber_g)`.
+   * Only ever on a part naming a single column: `m * (a * b - c)` is not `m * a * b - m * c`.
    */
   readonly less: string | undefined
 }
@@ -105,12 +51,8 @@ export function workedOutOfText(text: string): WorkedOut | undefined {
 }
 
 /**
- * The same, from a balance.
- *
- * **The right pan is tried first**, because it is the side this file writes and
- * the side both of the project's real identities put the answer on. A person
- * who typed `kcal = 4 * protein_g` into the box is still read, and is rewritten
- * the canonical way round the moment the surface edits it.
+ * The same, from a balance. The right pan first, the side this file writes; a typed
+ * `kcal = 4 * protein_g` still reads, and is turned round when the surface edits it.
  */
 function workedOutOf(balance: Balance): WorkedOut | undefined {
   return read(balance.right, balance.left) ?? read(balance.left, balance.right)
@@ -125,11 +67,8 @@ function read(answer: readonly Term[], rest: readonly Term[]): WorkedOut | undef
 }
 
 /**
- * The column a pan holds, if it holds exactly one and nothing else.
- *
- * Unweighed, undivided and unconverted: `4 * kcal` is not *what kcal comes to*,
- * and a hop (`ingredient.kcal`) is a column of another row, which is not
- * something this row works out.
+ * The column a pan holds, if it holds exactly one, unweighed, undivided and
+ * unconverted; a hop (`ingredient.kcal`) is another row's column, not this row's.
  */
 function answeringColumn(terms: readonly Term[]): string | undefined {
   const only = terms.length === 1 ? terms[0] : undefined
@@ -154,8 +93,7 @@ function partsOf(terms: readonly Term[]): readonly Part[] | undefined {
     flat.push({ multiplier: term.coefficient, columns: term.factors.map((each) => each.column) })
   }
 
-  // Two single-column terms that cancel are the bracket somebody wrote. See the
-  // note above for why this reading is preferred and what it costs.
+  // Two single-column terms with opposite multipliers are the bracket somebody wrote.
   const parts: Part[] = []
   for (let at = 0; at < flat.length; at += 1) {
     const one = flat[at]
@@ -182,15 +120,9 @@ function partsOf(terms: readonly Term[]): readonly Part[] | undefined {
 /* -------------------------------------------------------------- the write */
 
 /**
- * The text an identity stores, for what this says.
- *
- * Through `balance.ts` rather than by joining strings: one piece of code writes
- * the characters an identity is kept as, and the signs, the omitted `1 *` and
- * the figure rounding are already settled there.
- *
- * Empty for no parts, which is nothing an identity may hold — the surface turns
- * the last part being removed back into *no, it is not worked out* rather than
- * writing half of an equation.
+ * The text an identity stores, written by `balance.ts` so one piece of code owns the
+ * signs, the omitted `1 *` and the rounding. Empty for no parts: the surface turns that
+ * into *not worked out* rather than writing half an equation.
  */
 export function textOfWorkedOut(worked: WorkedOut): string {
   if (worked.parts.length === 0) return ''
@@ -211,9 +143,7 @@ function termsOfPart(part: Part): readonly Term[] {
     divisors: [],
     divideBy: 1,
   }
-  // `less` is only arithmetic on a single column, and the shape says so; a
-  // product that carries one is a state nothing can reach, and is written as
-  // the product alone rather than as something else's arithmetic.
+  // `less` on a product is unreachable, and is written as the product alone.
   if (part.less === undefined || part.columns.length !== 1) return [product]
   return [product, termOf(part.less, -part.multiplier)]
 }

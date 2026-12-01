@@ -1,28 +1,10 @@
 /**
- * **What is wrong, said without being asked** — D-396.
- *
- * The pitch is *won't let you be wrong quietly*, and in the trial it fired only
- * when the model was asked to look. So the engine looks, after every
- * read and whenever asked, and says what it can know **mechanically** — from
- * the rows and the declaration, with nothing guessed:
- *
- * - **A link left empty where the rest are filled.** Seven assignments name a
- *   course and the eighth names none: the eighth is the odd one, whatever the
- *   reason. Only where *most* rows fill it, so a link that is usually empty —
- *   a `supersedes`, a `blocks` — says nothing. A link into the format's own
- *   rows is left out: a tree's top rows have no parent on purpose.
- * - **Rows the same in every column.** The duplicate workout. A format with a
- *   unique column cannot hold two, so this is the one the table cannot refuse.
- * - **An identity failed, or unchecked**, by the rows it is about.
- *
- * What it cannot know is not guessed. *A project Done whose tasks are Not
- * started* is wrong only under a rule somebody holds, and a rule nobody declared
- * is a guess stored — that is a later question, and an open one.
- *
- * And **every line of a file read is accounted for** (`lineTally`): the column
- * names and what is above them, the lines a header row was read from, the
- * lines read, refused, and skipped as empty — summing to the file's lines, so a
- * reading cannot drop a row quietly, which is what the trial's model did.
+ * **What is wrong, said without being asked** (D-396): after every read and on request,
+ * only what the rows and the declaration show mechanically — a link most rows fill left
+ * empty (usually-empty links say nothing; a link into the format's own rows is skipped,
+ * since a tree's top has no parent), rows the same in every column, and an identity
+ * failed or unchecked. A rule nobody declared is never guessed at.
+ * `lineTally` accounts for every line of a file read, so a reading cannot drop a row quietly.
  */
 
 import { isLinkType, labelColumn } from './declaration.ts'

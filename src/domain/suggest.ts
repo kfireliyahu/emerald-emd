@@ -1,27 +1,10 @@
 /**
- * What a merchant probably is, learned from what the user already filed — the
- * **nearest-neighbour suggestion** M6.5 raised and M11 took (docs/packs/ledger/08 C10).
+ * What a merchant probably is, learned from what the user already filed — a
+ * nearest-neighbour suggestion, no model. Sees only rows `il-core.json` did not
+ * file at import (D-122).
  *
- * It needs no model, no network and no key, and it is a better first occupant of
- * M11's review surface than anything remote: every suggestion is the user's own
- * past decision, quoted back with the name it came from. `il-core.json` files
- * what it recognises deterministically at import (D-122); this only ever sees
- * the rows the pack failed to file, which is what makes it the pack's junior
- * partner rather than a competitor.
- *
- * **The rule this file keeps: a suggestion names the row it learned from.**
- * Categorization is always explainable ([conventions](../../docs/conventions.md)),
- * and an unexplained proposal is exactly the "silent inference the user didn't
- * ask for" docs/packs/ledger/08 lists as a risk. So a suggestion carries its neighbour, and
- * the surface prints it: *because you filed שופרסל דיל here*.
- *
- * **Nothing here writes, and nothing here is a rule.** A suggestion accepted
- * assigns a category to the rows of one merchant, exactly as picking it by hand
- * does — and the rule offer that already follows a manual assignment follows
- * this one too, unchanged. Turning a similarity into a stored rule without
- * being asked is the thing D-009 forbids.
- *
- * Pure TypeScript: no React, no sql.js, no DOM.
+ * - A suggestion names the merchant it learned from, and the surface prints it.
+ * - Nothing here writes or makes a rule; accepting is picking by hand (D-009).
  */
 
 /** One merchant the user has already filed, and where they filed it. */
@@ -39,24 +22,13 @@ export interface MerchantSuggestion {
   readonly neighbour: string
   /** 0 to 1. How alike the two names are, by the measure below. */
   readonly score: number
-  /**
-   * Whether this one is ticked when the batch is offered.
-   *
-   * The line between "accept these together" and "look at this one" — D-092's
-   * rule that a batch is **one accept with the doubtful rows surfaced**, applied
-   * to a proposal whose confidence is a number rather than a proof.
-   */
+  /** Ticked when the batch is offered; the rest are the doubtful rows (D-092). */
   readonly confident: boolean
 }
 
 /**
- * Below this, two names are not the same shop.
- *
- * Measured against the shape of Israeli statement lines, which is why it is not
- * higher: `שופרסל דיל רמת גן` and `שופרסל אקספרס הרצליה` share **one token of
- * three**, and that one token is the whole of the information. A threshold
- * strict enough to demand two would reject most of the real pairs this exists
- * for.
+ * Below this, two names are not the same shop. Low on purpose: two branches of
+ * one Israeli chain often share one token of three, and that token is the chain.
  */
 const SUGGEST_AT = 0.34
 
@@ -67,37 +39,18 @@ const CONFIDENT_AT = 0.6
 const MIN_TOKEN = 2
 
 /**
- * What a token counts for when it is the name of a **payment processor** rather
- * than of a shop.
- *
- * Not a market list, which is the point: statements write `PAYPAL *STEAM` with a
- * star precisely because the thing before it is not the merchant. That is a
- * formatting convention this app can read, so the token before a star is
- * discounted rather than named — and two charges that agree only on their
- * processor stop looking like two charges at one shop.
+ * What a token before a star counts for: in `PAYPAL *STEAM` it is the payment
+ * processor, not the shop.
  */
 const PROCESSOR_WEIGHT = 0.25
 
-/**
- * Tokens that appear in half the merchant names in the country.
- *
- * Not a market list to be grown — it is a handful of words whose presence in
- * *both* names says nothing, and they are here rather than in the rulepack
- * because they are about the *similarity measure*, not about categories. A
- * shared `בע"מ` is not evidence that two shops are one shop.
- */
+/** Words in half the merchant names in the country; sharing one says nothing. */
 const NOISE = new Set(['בעמ', 'בע"מ', 'LTD', 'INC', 'THE', 'ישראל'])
 
 /**
- * The suggestions for a backlog, best first.
- *
- * One per merchant at most: the strongest neighbour wins, and a tie goes to the
- * neighbour the user has filed more rows against — a name they have decided
- * about forty times is a better teacher than one they decided about once.
- *
- * A merchant that already has settled rows of its own is **not** suggested for:
- * the screen has a stronger hint for it (the user's own decisions on that exact
- * name), and offering a weaker guess beside a stronger one is noise.
+ * The suggestions for a backlog, best first, one per merchant; a tie goes to
+ * the neighbour with more rows. A merchant with settled rows of its own gets
+ * none — it has a stronger hint.
  */
 export function suggestFromHistory(
   backlog: readonly { readonly merchantNormalized: string; readonly hasSettled: boolean }[],
@@ -121,8 +74,7 @@ export function suggestFromHistory(
     let best: { entry: LabelledMerchant; score: number } | undefined
 
     for (const candidate of prepared) {
-      // A name is not its own neighbour, and an exact repeat is not a
-      // *suggestion* — it is the settled hint, which the caller already has.
+      // A name is not its own neighbour.
       if (candidate.entry.merchantNormalized === group.merchantNormalized) continue
 
       const score = similarity(tokens, candidate.tokens)
@@ -150,20 +102,9 @@ export function suggestFromHistory(
 }
 
 /**
- * How alike two names are: **weighted containment, plus a credit for the chain**.
- *
- * Two decisions, and the second was made after the first got the answer
- * backwards. Containment — the shared weight over the *smaller* name's weight —
- * rather than the intersection over the union, because a chain's branches carry
- * long location suffixes and a set measure punishes exactly those: `שופרסל דיל
- * רמת גן` against `שופרסל אקספרס הרצליה` is one token in six by union and one in
- * three by containment, and the second is the honest reading.
- *
- * The **chain credit** is for agreeing on the first meaningful word, which in
- * this market is where the chain's name is. It is what separates two branches of
- * one shop from two shops behind one payment processor: `PAYPAL *STEAM` and
- * `PAYPAL *SPOTIFY` agree only on a discounted token and their first *real*
- * words differ, so they come out below the line that offers a suggestion at all.
+ * How alike two names are: weighted containment (shared weight over the
+ * smaller name's), not union, since branches carry long location suffixes;
+ * plus a credit for agreeing on the first strong word, where a chain's name is.
  */
 export function similarity(
   one: ReadonlyMap<string, number>,
@@ -191,12 +132,8 @@ function totalWeight(tokens: ReadonlyMap<string, number>): number {
 }
 
 /**
- * The words of a name and what each is worth.
- *
- * Every token holding a digit goes, which is the same rule `labelOf` applies to
- * a payslip line and for the same reason: a branch number, a store number and a
- * card's last four are all data about *this* row rather than about the shop.
- * Everything before a star is discounted — see `PROCESSOR_WEIGHT`.
+ * The words of a name and what each is worth. A token holding a digit goes —
+ * a branch number or last four is about the row, not the shop.
  */
 export function nameTokens(name: string): ReadonlyMap<string, number> {
   const tokens = new Map<string, number>()
@@ -227,12 +164,8 @@ function firstStrong(tokens: ReadonlyMap<string, number>): string | undefined {
 }
 
 /**
- * The one category a merchant's settled rows agree on, or nothing.
- *
- * Used to turn a tally of what the user filed into the single answer this file
- * learns from. **A merchant the user has filed two ways teaches nothing**: it is
- * a shop that genuinely sells two things, and picking the more frequent one
- * would propose that reading to every neighbour it has.
+ * The one category a merchant's settled rows agree on, or nothing: a merchant
+ * filed two ways sells two things and teaches nothing.
  */
 export function settledCategory(
   tallies: readonly { readonly categoryId: string; readonly count: number }[],

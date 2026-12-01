@@ -1,17 +1,7 @@
 /**
- * Where a goal's money came from (D-324).
- *
- * **Three kinds, because that is what a person can tell apart**, and the
- * simplest of them was asked for: a deposit is *derived* from the bank,
- * *set aside* (conceptual: it is still inside the account, promised to the goal
- * and moved nowhere), or *was already there* (what the goal held before the
- * document knew about it). Growth is the fourth thing in the balance and is not a
- * deposit at all, so it is named apart rather than hidden in one of the three.
- *
- * The kinds are a reading of `sourceKind`, not a new column: nothing is stored
- * twice, so the two cannot disagree.
- *
- * Pure: no database, no clock.
+ * Where a goal's money came from (D-324): *derived* from the bank, *set aside* (still inside the
+ * account, promised to the goal), or *was already there*; growth is named apart, not a deposit.
+ * The kinds are a reading of `sourceKind`, never a column of their own.
  */
 
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -44,11 +34,7 @@ export function sourceKindForOrigin(origin: 'SET_ASIDE' | 'ALREADY_THERE'): Depo
 
 type OriginSplit = Readonly<Record<DepositOrigin, Money>>
 
-/**
- * A goal's balance by kind. Sums to the balance exactly: every deposit lands in
- * one bucket, signs included, so a withdrawal reduces the kind it was taken from
- * and the four always add to what the goal holds.
- */
+/** A goal's balance by kind; signs included, the four always add to what the goal holds. */
 export function originSplit(deposits: readonly SavingDeposit[], currency: CurrencyCode): OriginSplit {
   const sums: Record<DepositOrigin, number> = { DERIVED: 0, SET_ASIDE: 0, ALREADY_THERE: 0, GROWTH: 0 }
   for (const deposit of deposits) {
@@ -93,12 +79,9 @@ export function wantedDeposit(transaction: FiledTransaction): WantedDeposit {
 // --- What a holding's rows put in, against what it cost ---------------------
 
 /**
- * **What a holding's rows put in, checked against the cost basis a reading
- * printed** (D-357). A buy's amount is what left the account's cash,
- * its fee inside it, so the rows that name a holding sum to what the holding
- * cost; a sale takes back what it returned. Three answers and never a silent
- * fourth (D-149): the two agree to the agora, they do not, or there is nothing
- * to check against — no reading yet, or a row in another currency.
+ * What a holding's rows put in, against the cost basis a reading printed (D-357): a buy's
+ * amount includes its fee, so the rows sum to the cost. Agreed to the agora, not, or nothing
+ * to check against (D-149).
  */
 export type CostBasisCheck =
   | { readonly kind: 'PROVED' }

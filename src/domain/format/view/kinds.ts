@@ -1,11 +1,7 @@
 /**
- * **How a format's columns are shown** — D-289.
- *
- * Presentation, and so never the declaration: a width says nothing about what a
- * column holds. It is kept in the document because widths were asked for
- * per document (2026-10-01), in `format_column_view` beside the format. M26 U6's
- * entry view was meant to go there too and could not — a width is required of
- * every row — so a view's settings are `format_view_column`'s (D-294).
+ * **How a format's columns are shown** (D-289) — presentation, so never the
+ * declaration. Widths are `format_column_view`'s; a view's per-column settings
+ * are `format_view_column`'s (D-294).
  */
 
 import { readAgendaDone } from './agenda.ts'
@@ -34,13 +30,9 @@ export function boundedWidth(width: number): number {
 }
 
 /**
- * **Where a bubble sits on the connections canvas**.
- *
- * Presentation for the same reason a width is: a position says nothing about
- * what a format holds. A `FORMAT` place is one bubble; a `PACK` place is the
- * one bubble a pack's formats fold into until it is opened (D-269), and moving
- * it moves them all. A format with no place is put where the rank layout puts
- * it, so a document that was never arranged draws exactly as it did.
+ * **Where a bubble sits on the connections canvas**. A `FORMAT` place is one
+ * bubble; a `PACK` place is the one a pack's formats fold into until opened
+ * (D-269). A format with no place goes where the rank layout puts it.
  */
 export interface GraphPlace {
   readonly kind: 'FORMAT' | 'PACK'
@@ -59,22 +51,10 @@ export function boundedCoordinate(value: number): number {
 }
 
 /**
- * **The views a format has** — D-294.
- *
- * The sheet is every format's, and the default: it needs nothing kept beyond
- * its widths. The entry is the readable door — one row as one page, its
- * columns as headings over values, each shown the way chosen per format (D-402).
- * **The page's shape is the format's**: no free blocks, nothing on it a column
- * did not put there. That is the line between a view and a workspace. **Its
- * order is the view's** (D-296): a column may be dragged to another
- * place on the page, because order is how a page is read and not what a column
- * holds — and a page nobody arranged runs in the declaration's order.
- *
- * A board (D-301) is the second kind of this one thing, and the
- * roadmap and the page (D-302) the third and fourth — a view, named,
- * that keeps a setting per column (`format_view_column`) — so a new kind is a
- * word added here and a reading of what its settings mean, not a table of its
- * own.
+ * **The views a format has, beside the sheet** (D-294). Each keeps a setting per
+ * column (`format_view_column`), so a new kind is a word here and a reading of
+ * its settings, not a table. An entry's shape is the format's — no free blocks —
+ * and its order is the view's (D-296, D-402).
  */
 const VIEW_KINDS = ['entry', 'board', 'roadmap', 'page', 'ready', 'start', 'agenda', 'list'] as const
 
@@ -127,9 +107,9 @@ export function isViewSetting(view: ViewKind, setting: string): boolean {
 /**
  * **The word only one column of a view may hold**: a roadmap runs in
  * one `order`, a ready list waits through one link and reads one enum, and a
- * start view counts one `latest`, and an agenda reads one `date` and one `done` (a board's `lanes` is `setBoardLanes`'s). Setting it on a column
- * takes it off the others, so what is drawn is what was last said rather than
- * the first column in the declaration that still says it. Nothing for a word
+ * start view counts one `latest`, and an agenda reads one `date` and one `done`
+ * (a board's `lanes` is `setBoardLanes`'s). Setting it on a column takes it off
+ * the others, so what is drawn is what was last said. Nothing for a word
  * several columns may hold (`is`, `line`, `under`, `card`).
  */
 export function soleWordOf(view: ViewKind, setting: string): string | undefined {

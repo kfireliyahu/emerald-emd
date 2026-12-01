@@ -49,7 +49,7 @@ describe('Show as, per column type', () => {
     expect(wayOf({ type: 'integer' }, 'markdown')).toBe('figure')
     // A slider chosen while the bounds were declared, and the bounds gone.
     expect(wayOf({ type: 'integer' }, 'slider')).toBe('figure')
-    // M26 U6's menu for a yes-or-no is not one of a boolean's ways now.
+    // A menu is not one of a boolean's ways.
     expect(wayOf({ type: 'boolean' }, 'menu')).toBe('tick')
     expect(wayOf({ type: 'enum' }, undefined)).toBe('chip')
     expect(wayOf({ type: 'link' }, 'search')).toBe('name')

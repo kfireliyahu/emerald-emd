@@ -1,30 +1,10 @@
 /**
- * Savings math — balances, progress and liquidity. docs/packs/ledger/f07-savings-and-deposits.md and
- * docs/04-data-model.md's Savings section.
+ * Savings math — balances, progress and liquidity.
  *
- * Pure functions over plain values: no database, no clock, no React. Written and
- * tested before a screen exists, exactly as M2 opened with the rules engine, M3
- * with the paycheck figures, M4 with the fixed-expense detector, M5 with the
- * bank-import domain and F13 with `domain/funds.ts`.
- *
- * Three things hold everywhere in here:
- *
- * - **A balance is never handed in, only computed.** No function in this file
- *   takes a balance as a parameter, and every one that reports a balance sums it
- *   from the deposits it was given. docs/packs/ledger/f07 says drift in a savings number
- *   destroys trust faster than any other bug here, and the way to make drift
- *   impossible is to leave no signature that can carry a stale one — the shape
- *   `fixedExpenseBasis` (D-053), `bankSpendingBasis` (D-060) and `periodReturn`
- *   (D-066) each took for their own milestone's one dangerous rule.
- * - **Liquid is a property of the holding.** It was a property of the *place*
- *   until D-175, which is why a brokerage account used to have to be reachable
- *   or unreachable in one piece. What is in the bank for a rainy day is the
- *   cushion's question (D-360), and an Emergency goal is an ordinary goal.
- * - **"Cannot say" is a variant, not a zero.** A goal with no target, three
- *   months with no contribution — each is its own case with its own sentence, never a 0% ring
- *   or a divide-by-zero. F07's fourth acceptance criterion is that there is no
- *   division by zero anywhere in this file, and every quotient here is guarded
- *   by a variant rather than by a check a caller must remember.
+ * - A balance is never handed in, only summed from the deposits given, so no signature can carry
+ *   a stale one (D-053, D-060, D-066).
+ * - Liquid is a property of the holding (D-175); a rainy-day figure is the cushion's (D-360).
+ * - "Cannot say" is a variant, never a zero: no quotient here can divide by zero.
  */
 
 import { add, money, subtract, sum, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -54,32 +34,14 @@ import type { DeductionType, PaycheckWithLines } from '@/domain/model/paycheck.t
 // --- Deposits and balances --------------------------------------------------
 
 /**
- * Whether this row is money the user actually set aside.
- *
- * An opening balance was already there and a gain was put there by the market,
- * and both are in the balance because the money is real (D-081) — but neither is
- * a contribution, and every figure in this file that measures *effort* has to
- * say so. Three of them do: the required-monthly rate, the completion estimate
- * and the contribution streak. A goal whose balance rose 8% in a good quarter
- * must not be reported as one the user is feeding, or the estimate flatters
- * exactly when it should not.
- *
- * A withdrawal **is** a contribution row, with a negative sign. Money the user
- * took back out is still the user moving money, and the rate that projects a
- * completion date is a net.
+ * Whether this row is money the user set aside: an opening balance or a gain is in the balance
+ * but is not effort (D-081). A withdrawal is a contribution row with a negative sign.
  */
 export function isContribution(deposit: SavingDeposit): boolean {
   return !NON_CONTRIBUTION_SOURCE_KINDS.includes(deposit.sourceKind)
 }
 
-/**
- * The one summation. Every balance in this file goes through it.
- *
- * Private on purpose: a caller with its own `Σ deposits` is a second answer to
- * the question this feature is most easily wrong about, and the exported
- * functions below all carry the sum inside a result that also carries what it
- * was summed over.
- */
+/** The one summation every balance here goes through; private, so no caller has a second Σ. */
 function balanceOf(deposits: readonly SavingDeposit[], currency: CurrencyCode): Money {
   return sum(
     deposits.map((deposit) => deposit.amount),
@@ -88,13 +50,8 @@ function balanceOf(deposits: readonly SavingDeposit[], currency: CurrencyCode): 
 }
 
 /**
- * Deposits in this document's currency, and the ones that are not.
- *
- * There is no rate in this document (D-003), so a deposit in another currency is
- * listed rather than converted — the same treatment `fixedExpenseBasis` gives an
- * expense it cannot convert. Dropping it silently would make a balance disagree
- * with the deposit list beside it, which is the exact drift docs/packs/ledger/f07 warns
- * about.
+ * Deposits in this document's currency, and the ones that are not — listed, never converted or
+ * dropped, since there is no rate (D-003).
  */
 function partitionByCurrency(
   deposits: readonly SavingDeposit[],
@@ -113,39 +70,23 @@ function partitionByCurrency(
 }
 
 /**
- * What one holding holds, and whether the user can reach it.
- *
- * `holding` is absent when a deposit names a holding this document does not have
- * — which the repository will not normally allow, but a total that quietly
- * dropped such a deposit would break the invariant the screen relies on.
+ * What one holding holds, and whether the user can reach it. `holding` is absent when a deposit
+ * names one this document lacks; it is kept so totals still match the deposits.
  */
 export interface HoldingBalance {
   readonly holdingId: string
   readonly holding: Holding | undefined
   readonly balance: Money
   readonly depositCount: number
-  /**
-   * **An unknown holding is not liquid.** The failure that matters is counting
-   * money as reachable when it is not, so the direction that understates wins —
-   * the same call `bankSpendingBasis` makes about an unanswered settlement.
-   */
+  /** An unknown holding is not liquid: understating what is reachable is the safe direction. */
   readonly isLiquid: boolean
-  /**
-   * Set when the balance is **units times a price** rather than Σ its deposits
-   * (D-186). Present exactly when a valuation was supplied for this holding, so
-   * a screen can say where the figure came from rather than implying somebody
-   * paid that amount in.
-   */
+  /** Set when the balance is units times a price rather than Σ its deposits (D-186). */
   readonly valuation: Money | undefined
 }
 
 /**
- * Every holding with what it holds — the grain every total in this file is
- * assembled at since D-175.
- *
- * Holdings with nothing in them are included: a פק"מ the user emptied is still
- * somewhere they have money, and a list that hid it would look like it had been
- * deleted.
+ * Every holding with what it holds — the grain every total here is assembled at (D-175). Empty
+ * holdings are included, or an emptied פק"מ would look deleted.
  */
 export function holdingBalances(
   deposits: readonly SavingDeposit[],
@@ -169,11 +110,7 @@ export function holdingBalances(
     return {
       holdingId: holding.id,
       holding,
-      // **A valuation replaces the sum rather than joining it** (D-186). What a
-      // position is worth is its units times a price; the deposits that bought
-      // those units are the same money in an earlier form, and adding both
-      // would count a purchase twice. The deposit count is still reported,
-      // because the deposits are still there and a screen may want to say so.
+      // A valuation replaces the sum rather than joining it, or a purchase counts twice (D-186).
       balance: valued ?? money(entry?.minor ?? 0, currency),
       depositCount: entry?.count ?? 0,
       isLiquid: holding.isLiquid,
@@ -198,18 +135,9 @@ export function holdingBalances(
 }
 
 /**
- * The same money rolled up to where it sits — one row per place, with its
- * holdings underneath. The money map's shape (D-176, D-177).
- *
- * **A place has no liquidity of its own.** It reports the liquid and the locked
- * part of what its holdings hold, which is the fact D-175 moved down a level: a
- * brokerage account is not reachable or unreachable — its cash is reachable and
- * its index fund may not be.
- *
- * Balances whose holding this document does not have are gathered into one row
- * with `place` absent, for the reason `holdingBalances` keeps an unknown holding
- * at all: a total that dropped them would stop being checkable against the
- * deposit list.
+ * The same money rolled up to where it sits, holdings underneath (D-176, D-177). A place has no
+ * liquidity of its own, only its holdings' liquid and locked parts (D-175). Unknown holdings
+ * gather into one row with `place` absent.
  */
 export interface PlaceBalance {
   readonly holdingPlaceId: string
@@ -220,10 +148,8 @@ export interface PlaceBalance {
   readonly depositCount: number
   readonly holdings: readonly HoldingBalance[]
   /**
-   * Set on a bank or cash account's own place while the account has a statement
-   * balance (D-376): the place's figure is that balance plus any other
-   * holding there, each goal saved in its Cash is a part, and the Cash is what no
-   * goal has taken.
+   * Set on a bank or cash account's own place while it has a statement balance (D-376): each
+   * goal saved in its Cash is a part, and the Cash is what no goal has taken.
    */
   readonly statement?: StatementPlace | undefined
 }
@@ -288,14 +214,8 @@ export function placeBalances(
 }
 
 /**
- * Total savings, split into money that can be reached and money that cannot.
- *
- * **`liquid + locked === total`, always.** That is F07's third acceptance
- * criterion and it is held by construction: every holding falls into exactly one
- * of the two, and an unrecognized holding falls into `locked`. **A fund is one of
- * the holdings** (D-389) — not liquid, so locked — and is counted once,
- * as its row; before U12 its balance came in beside the holdings, and a pension
- * kept both ways was counted twice.
+ * Total savings, reachable and not. `liquid + locked === total` by construction: every holding
+ * falls in one, an unknown one in `locked`. A fund is one of the holdings, counted once (D-389).
  */
 interface LiquiditySplit {
   readonly total: Money
@@ -332,15 +252,9 @@ function balanceAmounts(
 // --- What a goal is aiming at -----------------------------------------------
 
 /**
- * A month's expenses, two ways — what the cushion's months are of (D-360).
- *
- * Both are passed in rather than computed here, because both already exist and
- * each is the output of the one function allowed to produce it:
- * `fixedExpenseBasis(...).total` for the floor (D-053, which is also the
- * function that refuses to subtract a payroll deduction twice) and the ledger's
- * or `bankSpendingBasis`'s total for the comfortable figure (D-060). Either may
- * be absent — a document with no fixed expenses recorded cannot answer the first
- * — and absent is a sentence, not a zero.
+ * A month's expenses, two ways — what the cushion's months are of (D-360). Passed in from the one
+ * function allowed to produce each: `fixedExpenseBasis` (D-053) and `bankSpendingBasis` (D-060).
+ * Absent is a sentence, not a zero.
  */
 export interface MonthlyExpenses {
   readonly fixedExpenses: Money | undefined
@@ -352,17 +266,10 @@ export interface MonthlyExpenses {
   readonly alongside?: readonly { readonly name: string; readonly amount: Money }[]
 }
 
-/**
- * What a goal is aiming at: the amount it stores, or nothing. An Emergency
- * goal is no exception since M36 U09 — the months it once multiplied are the
- * cushion's (D-360).
- */
+/** What a goal is aiming at: the amount it stores, or nothing — an Emergency goal too (D-360). */
 type EffectiveTarget = { readonly kind: 'NONE' } | { readonly kind: 'AMOUNT'; readonly amount: Money }
 
-/**
- * The target of a goal. One function so that the progress ring and the
- * required-monthly figure cannot disagree about what the goal is aiming at.
- */
+/** The target of a goal — one function, so the progress ring and required-monthly figure agree. */
 export function effectiveTarget(goal: SavingGoal): EffectiveTarget {
   const stored = goal.targetAmount
   return stored === undefined ? { kind: 'NONE' } : { kind: 'AMOUNT', amount: stored }
@@ -376,17 +283,9 @@ export function targetAmountOf(target: EffectiveTarget): Money | undefined {
 // --- Progress ---------------------------------------------------------------
 
 /**
- * How much a month, to get there on time.
- *
- * `OVERDUE` rather than a negative or infinite figure is docs/packs/ledger/f07's edge case:
- * a target date that has passed with the goal unmet divides by zero or by a
- * negative number, and both produce a number that is worse than the words.
- *
- * The months remaining **include the current month**, so a goal due this month
- * asks for the whole shortfall now rather than dividing by zero, and the count
- * only reaches zero once the date is genuinely behind. The amount is rounded
- * **up**: N payments of a rounded-down figure land short of the target, which is
- * the direction that quietly misses.
+ * How much a month, to get there on time. A passed date is `OVERDUE`, never a negative or infinite
+ * figure. The months remaining include this one, so a goal due now asks for it all; the amount is
+ * rounded up, since N payments of a rounded-down figure land short.
  */
 type RequiredMonthly =
   | { readonly kind: 'NO_TARGET' }
@@ -441,30 +340,13 @@ function requiredMonthly(
 /** How many months of contributions the completion estimate averages over. */
 const RECENT_CONTRIBUTION_WINDOW_MONTHS = 3
 
-/**
- * How far ahead a completion date is worth printing: fifty years.
- *
- * Past that the arithmetic still works and the answer stops meaning anything —
- * ₪50 a month against a ₪400,000 house deposit is a real situation and "August
- * 2692" is not a useful way to say so.
- */
+/** How far ahead a completion date is worth printing: fifty years. */
 const PROJECTION_HORIZON_MONTHS = 600
 
 /**
- * When the goal gets there at the rate of the last three months.
- *
- * The rate is the **net** of the window — a withdrawal in it counts against the
- * deposits, because a goal being drawn down is not on its way anywhere. A rate
- * of zero or less is therefore an ordinary outcome and gets its own variant
- * carrying the rate, so the screen can tell "nothing went in" from "more came
- * out than went in" without a second calculation.
- *
- * The window ends at the **current** month rather than the last complete one,
- * which is the opposite of the call D-055 made for the fixed-expense screen and
- * right for the opposite reason: there, a partial month dragged a coverage
- * figure down for everybody; here, excluding it would mean a deposit made this
- * morning moved nothing on screen. The months averaged over come back in the
- * result so the screen can say what it counted.
+ * When the goal gets there at the net rate of the last three months; a rate of zero or less is
+ * its own variant carrying the rate. The window ends at the current month (unlike D-055), so a
+ * deposit made this morning moves the estimate.
  */
 type ProjectedCompletion =
   | { readonly kind: 'NO_TARGET' }
@@ -505,9 +387,7 @@ function projectedCompletion(
 
   const to = yearMonthOf(asOf)
   const from = addMonths(to, -(RECENT_CONTRIBUTION_WINDOW_MONTHS - 1))
-  // Contributions only. A quarter's investment gain in the window would raise
-  // the rate and bring the completion date forward, which is the app claiming
-  // the user is saving faster because the market went up (D-081).
+  // Contributions only: a market gain must not bring the completion date forward (D-081).
   const inWindow = deposits.filter((deposit) => {
     if (!isContribution(deposit)) return false
     const period = yearMonthOf(deposit.date)
@@ -533,17 +413,8 @@ function projectedCompletion(
 const ACTIVITY_WINDOW_MONTHS = 12
 
 /**
- * Whether the user is actually feeding this goal — docs/packs/ledger/f07's contribution
- * streak and months with no deposit.
- *
- * **Only a positive amount is a contribution.** A withdrawal is money leaving,
- * and a streak that a withdrawal kept alive would be congratulating the user for
- * the opposite of what it claims to measure.
- *
- * The streak is allowed to end at **last** month rather than this one, because
- * on the third of the month a user who pays in on the fifteenth has not broken
- * anything — the same "a partial month is not a verdict" argument D-055 made
- * about the fixed-expense screen.
+ * Whether the user is actually feeding this goal. Only a positive contribution counts; the streak
+ * may end at last month, since a partial month is not a verdict (D-055).
  */
 interface ContributionActivity {
   readonly lastDepositDate: LocalDate | undefined
@@ -559,8 +430,6 @@ function contributionActivity(
   deposits: readonly SavingDeposit[],
   asOf: LocalDate,
 ): ContributionActivity {
-  // Positive **and** actually contributed. A streak kept alive by a month the
-  // fund happened to gain would congratulate the user for the market's work.
   const contributions = deposits.filter(
     (deposit) => deposit.amount.minor > 0 && isContribution(deposit),
   )
@@ -597,10 +466,7 @@ function contributionActivity(
   }
 }
 
-/**
- * One goal, with its balance computed from the deposits it was given and every
- * figure docs/packs/ledger/f07 asks for beside it.
- */
+/** One goal, with its balance computed from the deposits it was given and every figure beside it. */
 export interface GoalProgress {
   readonly goal: SavingGoal
   /** Σ every deposit, withdrawals included as negatives. Never stored. */
@@ -608,14 +474,8 @@ export interface GoalProgress {
   /** What the target is measured against: the balance, for every kind of goal. */
   readonly progressBalance: Money
   /**
-   * **The four ways money got here, and they sum to `balance` exactly.**
-   *
-   * `openingBalance + contributed + withdrawn + growth === balance`, with
-   * `withdrawn` negative and `growth` negative in a bad year. The split is
-   * reported rather than left to a screen because the interesting question about
-   * a savings balance is which part of it the user is responsible for, and
-   * subtracting one figure from another to find out is how two screens come to
-   * disagree (D-081).
+   * The four ways money got here: `openingBalance + contributed + withdrawn + growth === balance`,
+   * `withdrawn` negative and `growth` negative in a bad year (D-081).
    */
   readonly openingBalance: Money
   /** Σ the positive contributions. Excludes the opening balance and growth. */
@@ -637,19 +497,15 @@ export interface GoalProgress {
   /** Deposits in another currency. Listed, never converted (D-003). */
   readonly otherCurrency: readonly SavingDeposit[]
   /**
-   * **Why the goal's totals are not one figure**, when they are not:
-   * deposits in two currencies, which the document folds to nothing rather than
-   * to a smaller sum (D-349). Its money figures are then zero and say nothing;
-   * a screen shows this sentence instead of them.
+   * Why the goal's totals are not one figure: deposits in two currencies fold to nothing (D-349),
+   * and a screen shows this sentence instead of the zeroed figures.
    */
   readonly unchecked: string | undefined
 }
 
 /**
- * **What the document works out about one goal** — the totals and
- * worked-out columns the pack declares on `saving_goal`, read by the
- * repository. `undefined` is a figure the engine would not give: deposits in
- * two currencies.
+ * The totals the pack declares on `saving_goal`, read by the repository. `undefined` is a figure
+ * the engine would not give: deposits in two currencies.
  */
 export interface GoalFigures {
   /** `balance`: Σ every deposit. */
@@ -699,11 +555,9 @@ export function goalProgress(input: GoalProgressInput): GoalProgress {
 
   const holdings = holdingBalances(inCurrency, input.holdings, input.currency)
 
-  // **The totals are the document's**: the pack declares them on
-  // `saving_goal` and the engine folds them; nothing here adds the deposits
-  // again. A goal wholly in another currency is listed, as before (D-003) —
-  // its figures in this currency are zero. One whose deposits are in two
-  // currencies has no figure at all, and says so (D-349).
+  // The totals are the document's, folded by the engine; nothing here adds the deposits again.
+  // A goal wholly in another currency reads zero here (D-003); one in two currencies has no
+  // figure at all (D-349).
   const zero = money(0, input.currency)
   const read = input.figures
   const here = (one: Money | undefined): Money | undefined => (one?.currency === input.currency ? one : undefined)
@@ -757,11 +611,8 @@ export function goalProgress(input: GoalProgressInput): GoalProgress {
 // --- The overview -----------------------------------------------------------
 
 /**
- * One cell of docs/packs/ledger/f07's goal × holding place matrix. Zero cells are omitted.
- *
- * Still keyed on the **place** after D-175, with a goal's holdings at one place
- * summed into one cell. An empty `holdingPlaceId` is the bucket for money in a
- * holding this document no longer has.
+ * One cell of the goal × place matrix, a goal's holdings at one place summed. Zero cells are
+ * omitted; an empty `holdingPlaceId` is money in a holding this document no longer has.
  */
 interface GoalPlaceAmount {
   readonly goalId: string
@@ -770,13 +621,8 @@ interface GoalPlaceAmount {
 }
 
 /**
- * Everything the savings screens need in one pass, so no two of them can
- * disagree.
- *
- * The totals are computed over **all** the deposits, not over the sum of the
- * goal rows, and the difference between the two is reported rather than
- * absorbed: `orphaned` holds deposits naming a goal this document does not have,
- * which is how a total stays checkable against the deposit list.
+ * Everything the savings screens need in one pass, so no two disagree. `orphaned` holds deposits
+ * naming a goal this document lacks, so a total stays checkable against the deposit list.
  */
 export interface SavingsOverview {
   readonly goals: readonly GoalProgress[]
@@ -787,11 +633,8 @@ export interface SavingsOverview {
   readonly cells: readonly GoalPlaceAmount[]
   readonly liquidity: LiquiditySplit
   /**
-   * Σ the goals' balances.
-   *
-   * `liquidity.total` is deliberately a different figure: it also carries F13's
-   * funds, and since M16 it carries a position at what it is *worth* where this
-   * carries it at what was paid in (D-186).
+   * Σ the goals' balances. `liquidity.total` deliberately differs: it carries the funds, and a
+   * position at what it is worth where this carries what was paid in (D-186).
    */
   readonly inGoals: Money
   readonly orphaned: readonly SavingDeposit[]
@@ -809,15 +652,8 @@ export interface SavingsOverviewInput {
   /** What the document works out about each goal, by id. */
   readonly goalFigures: ReadonlyMap<string, GoalFigures>
   /**
-   * What each valued holding is worth (D-186).
-   *
-   * **It reaches the places and the liquidity split and deliberately not the
-   * goals.** A position's market value belongs to wherever it is held; it
-   * belongs to a *goal* only through the deposits that bought it, and
-   * attributing a gain to a goal nobody deposited into would put money in a
-   * purpose that never claimed it. So `inGoals` stays Σ the deposits and
-   * `liquidity.total` carries the valuation — the same asymmetry F13's funds
-   * have had since D-074, for the same reason.
+   * What each valued holding is worth (D-186). It reaches the places and the liquidity split, never
+   * the goals: a goal owns only the deposits that bought a position (D-074).
    */
   readonly valuations?: ReadonlyMap<string, Money> | undefined
 }
@@ -840,12 +676,8 @@ export function savingsOverview(input: SavingsOverviewInput): SavingsOverview {
     }),
   )
 
-  // **The matrix stays goal × place**, not goal × holding, and that is D-176's
-  // call rather than an oversight: the crossing no list can show is the one
-  // between a purpose and a location, and a goal with cash and a deposit at the
-  // same bank would otherwise get two columns saying the same thing about where
-  // its money is. So a goal's holdings are folded up to their places here, which
-  // is also why this is a sum rather than a copy.
+  // The matrix is goal × place, not goal × holding (D-176), so a goal's holdings fold up to
+  // their places here.
   const placeOf = new Map(input.holdings.map((holding) => [holding.id, holding.holdingPlaceId]))
   const cells: GoalPlaceAmount[] = []
   for (const progress of goals) {
@@ -885,16 +717,9 @@ export function savingsOverview(input: SavingsOverviewInput): SavingsOverview {
 // --- The money map ----------------------------------------------------------
 
 /**
- * One fund as the map sees it — F13's record, **read** and never written here.
- *
- * D-177 kept a fund a record of its own and made it a row on the map; **M36 U12
- * made the record a holding** (D-389) — one with a fund type, its parts on its
- * readings — so a pension cannot be kept twice, once as a fund and once as a
- * place's track, and counted twice. It is in no place, so it is this row rather
- * than a place's line, and its figure is its holding's.
- *
- * Assembled by the repository from `FundAccount` and its latest reading. This
- * shape rather than F13's own so `domain/savings.ts` stays a file about savings.
+ * One fund as the map sees it, read and never written here. A fund is a holding in no place
+ * (D-389), so it is a row of its own whose figure is its holding's (D-177). Assembled by the
+ * repository from `FundAccount` and its latest reading.
  */
 export interface FundRow {
   readonly fundId: string
@@ -905,26 +730,15 @@ export interface FundRow {
   readonly asOf: LocalDate | undefined
 }
 
-/**
- * A fund's row on the map, with the two facts every other row also carries.
- *
- * Both are constants and both are constants for a reason. A fund's balance is a
- * transcribed snapshot — F13's deliberate exception to "balances are derived" —
- * and a pension or a study fund is not money you can reach this week, which is
- * what put funds inside the locked subtotal in the first place (D-074).
- */
+/** A fund's row on the map: always `TRANSCRIBED` and never liquid (D-074). */
 export interface MoneyMapFund extends FundRow {
   readonly provenance: HoldingProvenance
   readonly isLiquid: boolean
 }
 
 /**
- * Where the money is, how much of it, and how much of it you should believe.
- *
- * **The one function that assembles the map** (D-177), which is what keeps
- * `liquid + locked === total` a property of the domain rather than of a screen
- * adding carefully: the split is computed here, over these rows, with the funds
- * included the same way `liquiditySplit` has always included them.
+ * Where the money is, how much, and how much to believe it — assembled in one function (D-177)
+ * so `liquid + locked === total` is the domain's, not a screen's.
  */
 export interface MoneyMap {
   readonly places: readonly PlaceBalance[]
@@ -939,11 +753,7 @@ interface MoneyMapInput {
   readonly holdings: readonly Holding[]
   readonly places: readonly HoldingPlace[]
   readonly funds?: readonly FundRow[]
-  /**
-   * What each valued holding is worth, from `holdingValuations` (D-186). A
-   * holding not named here is Σ its deposits, which is every holding this
-   * document had before M16.
-   */
+  /** What each valued holding is worth (D-186); a holding not named here is Σ its deposits. */
   readonly valuations?: ReadonlyMap<string, Money> | undefined
   readonly currency: CurrencyCode
 }
@@ -956,8 +766,7 @@ export function moneyMap(input: MoneyMapInput): MoneyMap {
     input.currency,
     input.valuations,
   )
-  // A fund is one of the holdings (D-389): the split counts it once, as its row,
-  // and the fund's line on the map carries that row's figure.
+  // A fund is one of the holdings (D-389): counted once, and its map line carries that row's figure.
   const liquidity = liquiditySplit(balances, input.currency)
   const held = new Map(balances.map((row) => [row.holdingId, row.balance]))
 
@@ -975,14 +784,8 @@ export function moneyMap(input: MoneyMapInput): MoneyMap {
 }
 
 /**
- * How long a holding may go unconfirmed before the app says so, in months.
- *
- * Five, and it is F13's six with one month taken off rather than a new number
- * invented: `STALE_READING_MONTHS` is set to the reporting cadence of a fund,
- * and nothing sends a statement for the envelope in a drawer. What makes a
- * `RECORDED` holding the most likely wrong figure in a document is exactly that
- * nobody will ever be prompted about it — so the app has to be the prompt, and a
- * little sooner than it is for the documents that arrive by post.
+ * How long a holding may go unconfirmed before the app says so: five months, a month sooner than
+ * a fund's stale reading, since nothing sends a statement for the envelope in a drawer.
  */
 const UNCONFIRMED_HOLDING_MONTHS = 5
 
@@ -996,16 +799,8 @@ export interface UnconfirmedHolding {
 }
 
 /**
- * The holdings whose balance nobody has checked, for Home's attention list
- * (D-091, D-176).
- *
- * **Only the ones with money in them**, and only where the figure could actually
- * be wrong: a holding at zero has nothing to be wrong about, and one the user
- * confirmed last month is the case this list exists to leave alone.
- *
- * Never-confirmed is `undefined` months rather than a large number, because
- * "nobody has ever checked this" and "nobody has checked this in eleven months"
- * are two different sentences and the app knows which it is looking at.
+ * The holdings with money in them whose balance nobody has checked lately (D-091, D-176).
+ * Never-confirmed is `undefined` months, not a large number.
  */
 export function unconfirmedHoldings(
   balances: readonly HoldingBalance[],
@@ -1037,26 +832,12 @@ export function unconfirmedHoldings(
 // --- Payroll savings --------------------------------------------------------
 
 /**
- * What a payslip says should have reached a saving goal.
+ * What a payslip says should have reached a saving goal — derived from `PaycheckLine` ×
+ * `DeductionType.linkedSavingGoalId` every time, never stored (D-066).
  *
- * **Derived, never stored** — no id, the shape `ExpectedContribution` has in
- * F13 (D-066) and for the same reason: it is recomputed from
- * `PaycheckLine` × `DeductionType.linkedSavingGoalId` every time anything asks,
- * so editing a paycheck moves the figure rather than leaving a stale row behind.
- * What the repository stores is one `SavingDeposit` per `sourceRefId`, which is
- * how docs/packs/ledger/f07's "created exactly once regardless of how often the paycheck is
- * edited" holds.
- *
- * **One deposit per goal per payslip, not per line**, which is
- * `expectedContributions`' shape and, here, a correctness requirement rather
- * than a tidiness one: `updatePaycheck` deletes a slip's lines and writes them
- * again, so a `PaycheckLine.id` does not survive an edit. A deposit keyed on one
- * would be deleted and recreated by every correction — the exact duplication the
- * criterion forbids, produced by the mechanism meant to prevent it. A payslip
- * and a goal both survive, so `sourceRefId` is built from those.
- *
- * Employee and employer sides both count: both are the user's wealth, which is
- * what `countsAsSaving` means and what docs/packs/ledger/05's savings rate sums.
+ * One per goal per payslip, not per line: `updatePaycheck` rewrites a slip's lines, so a line id
+ * does not survive an edit, and a deposit keyed on one would be recreated by every correction.
+ * Employee and employer sides both count.
  */
 interface PayrollSavingDeposit {
   readonly goalId: string
@@ -1097,8 +878,7 @@ export function payrollSavingDeposits(
     }
 
     for (const [goalId, minor] of perGoal) {
-      // A slip whose lines cancel out contributed nothing, and a deposit of zero
-      // is a row that says something happened.
+      // Lines that cancel out contributed nothing, and a deposit is never zero.
       if (minor === 0) continue
 
       deposits.push({
@@ -1117,12 +897,8 @@ export function payrollSavingDeposits(
 }
 
 /**
- * The key a generated deposit is unique per — docs/packs/ledger/f07's idempotency invariant,
- * written once so the repository's upsert and migration `018`'s index agree
- * about what "the same deposit" means.
- *
- * A `MANUAL` deposit has no key: two identical manual deposits on one day are
- * two deposits, because the user made two.
+ * The key a generated deposit is unique per, so the repository's upsert and the unique index agree.
+ * A `MANUAL` deposit has none: two identical ones on one day are two deposits.
  */
 export function depositSourceKey(
   sourceKind: DepositSourceKind,
@@ -1134,27 +910,14 @@ export function depositSourceKey(
 
 // --- Validation -------------------------------------------------------------
 
-/**
- * The band a rate is held inside: ±20% a year.
- *
- * Not an opinion about markets — an arithmetic guard. A mistyped 500% is a typo,
- * and a figure that size is refused here rather than carried into every sum
- * that reads the holding (D-072 clamped the fee screen's sliders for the same
- * reason).
- */
+/** The band a rate is held inside: ±20% a year — a guard against typos, not a view of markets (D-072). */
 const MAX_EXPECTED_RETURN_BASIS_POINTS = 2_000
 
 export type GoalProblem =
   | 'NO_NAME'
   | 'NEGATIVE_TARGET'
 
-/**
- * What makes a goal unenterable, and nothing else — the shape of
- * `validateSnapshot` and `validateFixedExpense`.
- *
- * A goal with no target amount and no date is perfectly valid: docs/packs/ledger/f07 lists
- * the open-ended goal as a case to support, not an error to prevent.
- */
+/** What makes a goal unenterable. A goal with no target and no date is valid. */
 export function validateGoal(goal: SavingGoal): readonly GoalProblem[] {
   const problems: GoalProblem[] = []
 
@@ -1168,13 +931,7 @@ export function validateGoal(goal: SavingGoal): readonly GoalProblem[] {
 
 type HoldingPlaceProblem = 'NO_NAME'
 
-/**
- * A place is a name and a kind now, so this is a name check and nothing more.
- *
- * `RETURN_OUT_OF_RANGE` moved to `validateHolding` with the rate it was about
- * (D-175). It did not become laxer on the way: the same bound, applied to the
- * record that actually earns the return.
- */
+/** A place is a name and a kind, so this is a name check; rates are checked on the holding (D-175). */
 export function validateHoldingPlace(place: HoldingPlace): readonly HoldingPlaceProblem[] {
   return place.name.trim() === '' ? ['NO_NAME'] : []
 }
@@ -1182,10 +939,9 @@ export function validateHoldingPlace(place: HoldingPlace): readonly HoldingPlace
 type HoldingProblem = 'NO_NAME' | 'RETURN_OUT_OF_RANGE' | 'FEE_OUT_OF_RANGE'
 
 /**
- * **Whether a holding's money is reachable, worked out rather than asked**.
- * A term that has not ended locks it; otherwise its kind decides — cash, a fund
- * and a security can be sold this week, a deposit with no term given is taken to
- * be locked, as is a pension track. The holding form asks the term, not the answer.
+ * Whether a holding's money is reachable, worked out rather than asked: a term not yet ended
+ * locks it; otherwise cash, a fund and a security are reachable, and a termless deposit or a
+ * track is not.
  */
 export function reachableOf(kind: HoldingKind, termEndDate: LocalDate | undefined, asOf: LocalDate): boolean {
   if (termEndDate !== undefined) return compareDates(termEndDate, asOf) <= 0
@@ -1193,24 +949,15 @@ export function reachableOf(kind: HoldingKind, termEndDate: LocalDate | undefine
 }
 
 /**
- * **Where a holding's figure comes from, read off what the document has**:
- * a reading with a quantity is holdings times a price, a reading
- * without one is what a statement says, and none at all is what somebody wrote
- * down. The holding form no longer asks it.
+ * Where a holding's figure comes from, read off what the document has: a reading with a quantity
+ * is `VALUED`, one without is `TRANSCRIBED`, none is `RECORDED`.
  */
 export function provenanceOf(readings: readonly { readonly quantityMicro: number | undefined }[]): HoldingProvenance {
   if (readings.some((reading) => reading.quantityMicro !== undefined)) return 'VALUED'
   return readings.length > 0 ? 'TRANSCRIBED' : 'RECORDED'
 }
 
-/**
- * What makes a holding unenterable.
- *
- * **Provenance is not checked, because it cannot be wrong** — it is declared,
- * and every one of the three is a legitimate answer on the day the holding is
- * created (D-176). A `TRANSCRIBED` holding with nothing transcribed against it
- * yet is precisely the state the column exists to name.
- */
+/** What makes a holding unenterable. Provenance is not checked: any of the three is legitimate (D-176). */
 export function validateHolding(holding: Holding): readonly HoldingProblem[] {
   const problems: HoldingProblem[] = []
 
@@ -1224,8 +971,7 @@ export function validateHolding(holding: Holding): readonly HoldingProblem[] {
     problems.push('RETURN_OUT_OF_RANGE')
   }
 
-  // A management fee is a charge against a balance, so the same bound as a
-  // return with the negative half taken away: a fee that pays you is not a fee.
+  // A fee takes the return's bound without the negative half: a fee that pays you is not a fee.
   if (
     holding.feeBasisPoints !== undefined &&
     (holding.feeBasisPoints < 0 || holding.feeBasisPoints > MAX_EXPECTED_RETURN_BASIS_POINTS)
@@ -1239,7 +985,7 @@ export function validateHolding(holding: Holding): readonly HoldingProblem[] {
 export type DepositProblem =
   | 'UNKNOWN_GOAL'
   | 'ZERO_AMOUNT'
-  /** docs/packs/ledger/f07: blocked, and the screen offers to reopen the goal. */
+  /** Blocked; the screen offers to reopen the goal. */
   | 'CLOSED_GOAL'
   | 'UNKNOWN_HOLDING'
   /** A withdrawal must say why. The price of modelling it as a negative deposit. */
@@ -1252,13 +998,8 @@ interface DepositContext {
 }
 
 /**
- * What makes a deposit unenterable.
- *
- * **Separate from `depositWarnings` on purpose**, because docs/packs/ledger/f07's edge-case
- * table draws exactly that line: a deposit into a closed goal is *blocked* and a
- * withdrawal larger than the balance is *allowed with a warning* — the user's
- * records may simply be incomplete, and refusing it would make the app argue
- * with something that already happened.
+ * What makes a deposit unenterable. A withdrawal larger than the balance is only a
+ * `depositWarnings` case: the records may be incomplete, and it already happened.
  */
 export function validateDeposit(
   deposit: SavingDeposit,
@@ -1271,11 +1012,8 @@ export function validateDeposit(
   else if (goal.isClosed) problems.push('CLOSED_GOAL')
 
   if (deposit.amount.minor === 0) problems.push('ZERO_AMOUNT')
-  // A balance that fell must say why — except on a `GROWTH` row, where the kind
-  // is the why. Demanding "what the money went on" for a loss would be asking
-  // the user to account for money that did not go anywhere, and the only way to
-  // answer it is to record the fall as a withdrawal, which every spending figure
-  // downstream would then believe (D-081).
+  // A fall must say why — except a `GROWTH` row, whose kind is the why; asking would push a loss
+  // into being recorded as a withdrawal (D-081).
   if (
     deposit.amount.minor < 0 &&
     deposit.sourceKind !== 'GROWTH' &&
@@ -1299,10 +1037,8 @@ export function validateDeposit(
 export type DepositWarning = 'WITHDRAWAL_EXCEEDS_BALANCE'
 
 /**
- * What is worth saying about a deposit that is still allowed.
- *
- * The balance it is judged against is computed from `existing` with this deposit
- * taken out by id, so editing a withdrawal does not warn about itself.
+ * What is worth saying about a deposit that is still allowed. This deposit is taken out of
+ * `existing` by id, so editing a withdrawal does not warn about itself.
  */
 export function depositWarnings(
   deposit: SavingDeposit,
@@ -1327,14 +1063,7 @@ type TransferProblem =
   | 'SAME_HOLDING'
   | 'MIXED_CURRENCY'
 
-/**
- * A move between holdings, checked.
- *
- * docs/packs/ledger/f07 models it as two deposits netting to zero rather than as an entity of
- * its own, which keeps the balance one sum — and makes the invariant worth
- * checking, since two legs that do not net would move the goal's balance while
- * claiming to have moved nothing.
- */
+/** A move between holdings: two deposits that must net to zero, or the goal's balance moves. */
 export function validateTransfer(legs: readonly SavingDeposit[]): readonly TransferProblem[] {
   const problems: TransferProblem[] = []
   if (legs.length !== 2) problems.push('NOT_TWO_LEGS')
@@ -1345,9 +1074,7 @@ export function validateTransfer(legs: readonly SavingDeposit[]): readonly Trans
   if (legs.some((leg) => leg.amount.currency !== first.amount.currency)) {
     problems.push('MIXED_CURRENCY')
   } else if (
-    // Only a group with something to net can fail to net. A single leg is
-    // already reported as the one problem it has, and saying it also fails to
-    // cancel out would be the same fact wearing a second name.
+    // A single leg is already `NOT_TWO_LEGS`; only a group can fail to net.
     legs.length > 1 &&
     legs.reduce((running, leg) => running + leg.amount.minor, 0) !== 0
   ) {

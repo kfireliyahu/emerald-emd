@@ -1,25 +1,13 @@
 import { addMonths, compareYearMonths, toYearMonthString, type YearMonth } from '@/core/time.ts'
 
 /**
- * **A month an account has no statement for** — M28 U5's second suggestion,
- * taken: a missing statement is a row of Home's *All months*, with Read, the
- * way a missing payslip is a row of Paychecks.
+ * A month an account has no statement for, read off the rows: a month with no
+ * transaction at all is a month nobody read its statement for (a file's own
+ * period is not stored).
  *
- * Read off the rows rather than off the files: a month in which an account has
- * no transaction at all is a month nobody read its statement for. That is the
- * only evidence the document holds — a file's own period is not stored — and
- * it is the right evidence, because what the reader needs to know is that
- * *Went out* is short, which is a fact about rows.
- *
- * Two kinds of gap, and only two:
- *
- * - **Inside an account's run** — a month between its first and its last that
- *   has nothing in it. A card used every month for a year is not idle in March.
- * - **At the end, briefly** — the months after an account's last month up to
- *   the newest month the document holds, when the account went quiet no more
- *   than `RECENT` months ago. Longer than that is a card put away, and telling
- *   somebody every month forever that a closed card has no statement would be
- *   the app inventing a chore (the reason `missingPayslip` will not either).
+ * - Inside an account's run: a month between its first and last with nothing in it.
+ * - At the end, briefly: up to the document's newest month, when the account went
+ *   quiet no more than `RECENT` months ago. Longer is a card put away.
  */
 export interface AccountMonths {
   readonly accountId: string

@@ -1,24 +1,10 @@
 /**
- * One month's money, followed from the payslip to where it sits today — M17's
- * view, and the only screen in the app that reads the whole graph rather than
- * one edge of it (D-179).
+ * One month's money, followed from the payslip to where it sits today (D-179).
  *
- * **A read over existing rows.** Nothing here writes, and nothing here is
- * stored: every row this produces is a join between things the app already
- * records. That was D-179's test for the view and it is the thing to keep true
- * — needing a column to draw an arrow means the *edge* is missing, and the fix
- * is to build the edge rather than to give the picture a table of its own.
- *
- * **It follows the money the app can follow and says so where it cannot.** The
- * honest half of this view is the half that stops: a pension line whose
- * deduction type names no fund, a goal with no holding to put a generated
- * deposit in, a plan that was never applied to the month. Each of those is a
- * missing link with a name, and naming it is more use than a chart that quietly
- * omits it. `TraceEnd` is therefore a union with four ways to arrive and one to
- * stop, and the screen writes the sentence from the `kind` — the same division
- * `attention` draws (docs/packs/ledger/f12).
- *
- * Pure, like everything in `src/domain/`: plain values in, plain values out.
+ * - A read over existing rows: nothing written or stored. An arrow that needs a
+ *   column means an edge is missing — build the edge, not a table for the picture.
+ * - Where the money cannot be followed, the chain stops with the missing link
+ *   named (`TraceBreak`).
  */
 
 import { add, money, sum, zero, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -40,7 +26,7 @@ type TraceStage = 'PAYROLL' | 'SPLIT'
 type TraceBreak =
   /** A saving deduction whose type names no fund, goal or debt (`unlinkedSavingTypes`). */
   | 'DEDUCTION_NAMES_NOTHING'
-  /** The goal is named and has no holding, so no deposit could be generated (F07). */
+  /** The goal is named and has no holding, so no deposit could be generated. */
   | 'GOAL_HAS_NO_HOLDING'
   /** A plan proposed this and nobody accepted the suggestion, so nothing was written. */
   | 'NOT_APPLIED'
@@ -60,12 +46,7 @@ export type TraceEnd =
       readonly holdingName: string
       readonly placeName: string
     }
-  /**
-   * It reached a fund. The chain ends there on purpose: a fund's balance is a
-   * transcribed snapshot rather than the sum of its deposits — F13's deliberate
-   * exception to "balances are always derived" — so the money arrived, and the
-   * figure it arrived into was not computed from it.
-   */
+  /** It reached a fund, and stops: a fund's balance is a transcribed snapshot, not the sum of its deposits. */
   | { readonly kind: 'FUND'; readonly fundId: string; readonly fundName: string }
   /** It reduced what you owe. There is no holding for a repayment to sit in. */
   | { readonly kind: 'DEBT'; readonly debtId: string; readonly debtName: string }
@@ -94,26 +75,16 @@ export interface MonthTrace {
   readonly planName: string | undefined
   /** What the split did with the net. */
   readonly split: readonly TraceRow[]
-  /**
-   * The sum of the rows that arrive somewhere the app can name — a holding, a
-   * fund, or the debt they paid down. The same rows `traceLandings` lists.
-   */
+  /** The rows that arrive in a holding, a fund or a debt — the same rows `traceLandings` lists. */
   readonly followed: Money
-  /** The sum of the rows that stop. The number the view exists to make visible. */
+  /** The rows that stop. */
   readonly stopped: Money
 }
 
 /**
- * Everything the trace needs, gathered by the screen.
- *
- * Passed in rather than looked up, for the reason every other aggregate in this
- * folder is: this function is the *shape* of the graph, and one that goes and
- * finds its own inputs cannot be tested without a database.
- *
- * The deposits and payments arrive as **sets of what was written for this
- * month**, already resolved by their source ref — which the caller can do in SQL
- * and this cannot do at all, since a ref's shape belongs to the writer that
- * mints it.
+ * Everything the trace needs, gathered by the caller. Deposits and payments
+ * arrive as sets of what was written for this month, resolved by source ref in
+ * SQL — a ref's shape belongs to the writer that mints it.
  */
 export interface MonthTraceInput {
   readonly period: YearMonth
@@ -143,9 +114,7 @@ export function traceMonth(input: MonthTraceInput): MonthTrace {
   const rows = [...payroll, ...split]
 
   const stopped = rows.filter((row) => row.end.kind === 'BROKEN')
-  // Everything that is neither stopped nor spent — which is exactly the set
-  // `traceLandings` lists, and has to be: a headline that excluded the debt
-  // repayment the last column names would be two answers to one question.
+  // Neither stopped nor spent: exactly the set `traceLandings` lists.
   const arrived = rows.filter((row) => row.end.kind !== 'BROKEN' && row.end.kind !== 'SPENT')
 
   return {
@@ -161,16 +130,9 @@ export function traceMonth(input: MonthTraceInput): MonthTrace {
 }
 
 /**
- * The deductions that were sent somewhere, one row per deduction type.
- *
- * **Employee plus employer**, which is what `payrollSavingDeposits` and
- * `expectedContributions` both put into a balance — the employer's share of a
- * pension is money that arrived, and a view showing only the employee half would
- * disagree with every figure downstream of it.
- *
- * A type with no destination is here too, and stops: that is
- * `unlinkedSavingTypes`' finding, arriving in the one place where the
- * consequence is visible as a gap in a picture rather than as a notice.
+ * The deductions sent somewhere, one row per type: employee plus employer, as
+ * every balance downstream counts them. A saving type with no destination is
+ * here too, and stops.
  */
 function payrollRows(input: MonthTraceInput): readonly TraceRow[] {
   const entry = input.entry
@@ -186,8 +148,7 @@ function payrollRows(input: MonthTraceInput): readonly TraceRow[] {
       type.linkedFundId !== undefined ||
       type.linkedSavingGoalId !== undefined ||
       type.linkedDebtId !== undefined
-    // A type that goes nowhere earns a row only when it was *meant* to: an
-    // income-tax line is not a broken link, it is tax.
+    // An unrouted type earns a row only if it saves: income tax is not a broken link.
     if (!routed && !type.countsAsSaving) continue
 
     const minor = line.employeeAmount.minor + (line.employerAmount?.minor ?? 0)
@@ -197,8 +158,7 @@ function payrollRows(input: MonthTraceInput): readonly TraceRow[] {
   const rows: TraceRow[] = []
   for (const [typeId, minor] of perType) {
     const type = byType.get(typeId)
-    // A month whose lines cancel out sent nothing, and a row of zero says
-    // something happened.
+    // Lines that cancel out sent nothing.
     if (type === undefined || minor === 0) continue
 
     rows.push({
@@ -233,12 +193,8 @@ function payrollEnd(type: DeductionType, input: MonthTraceInput): TraceEnd {
 }
 
 /**
- * Where a goal's money for this month ended up.
- *
- * `landedByGoal` is asked first and the goal's default holding second, because
- * the two can differ: the default is where the *next* generated deposit would
- * go, and one already written may since have been moved. What is on screen
- * should be where the money is.
+ * Where a goal's money for this month ended up: where it landed first, the
+ * default holding second — a written deposit may since have moved.
  */
 function goalEnd(goalId: string, input: MonthTraceInput): TraceEnd {
   const goal = input.goals.find((one) => one.id === goalId)
@@ -260,14 +216,9 @@ function goalEnd(goalId: string, input: MonthTraceInput): TraceEnd {
 }
 
 /**
- * What the split did with the net — one row per bucket, plus the two amounts no
- * bucket holds.
- *
- * A bucket that names a goal or a debt is followed **only where the plan was
- * actually applied**: an allocation is a proposal until somebody accepts it, and
- * drawing the arrow anyway would make a plan nobody committed look like money
- * that moved. That is what `depositedByPlan` and `paidByPlan` decide, and they
- * are sets of what was *written* rather than of what was suggested.
+ * What the split did with the net — one row per bucket, plus the bills and the
+ * unassigned rest. A goal or debt bucket is followed only where the plan's
+ * suggestion was accepted and written.
  */
 function splitRows(input: MonthTraceInput): readonly TraceRow[] {
   const net = input.entry?.paycheck.net
@@ -289,8 +240,7 @@ function splitRows(input: MonthTraceInput): readonly TraceRow[] {
   const rows: TraceRow[] = []
   const { result } = plan
 
-  // Off the top, and therefore never in a bucket. It is the bills, which are
-  // spent by definition — a row that arrives nowhere and is not a broken link.
+  // The bills: spent, not a broken link.
   if (result.fixedExpenses.minor !== 0) {
     rows.push({
       id: 'split:fixed',
@@ -321,9 +271,7 @@ function splitRows(input: MonthTraceInput): readonly TraceRow[] {
     })
   }
 
-  // What the plan left over. Real money with no destination, which is a missing
-  // link rather than a rounding remark — and negative in a drawdown, where it is
-  // not left over at all and is left out.
+  // What the plan left over is a missing link; a drawdown's negative balance is left out.
   if (result.balance.minor > 0) {
     rows.push({
       id: 'split:balance',
@@ -356,9 +304,7 @@ function bucketEnd(bucket: SplitBucket, input: MonthTraceInput): TraceEnd {
         ? { kind: 'BROKEN', reason: 'TARGET_MISSING' }
         : { kind: 'DEBT', debtId: debt.id, debtName: debt.name }
     }
-    // A category's target, the fixed-expense total and free money are all money
-    // that leaves. None of them is a broken link, and calling them one would
-    // bury the three that are.
+    // A category, a fund, an account and free money: money that leaves.
     default:
       return { kind: 'SPENT' }
   }
@@ -370,13 +316,7 @@ function totalOf(rows: readonly TraceRow[], currency: CurrencyCode, fallback: Mo
   return matching.length === 0 ? fallback : sum(matching, currency)
 }
 
-/**
- * Everything this month can be followed into, each named once.
- *
- * What the picture's last column lists, so it ends somewhere rather than in a
- * list of arrows — two deductions into one fund are one destination holding
- * their total, which is the sentence a person would say out loud.
- */
+/** Everything this month can be followed into, each named once with its total. */
 interface TraceLanding {
   readonly kind: 'HOLDING' | 'FUND' | 'DEBT'
   readonly id: string
