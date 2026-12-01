@@ -18642,10 +18642,13 @@ report: M67 U8 built at 5cd5310 on m67-cleanup. One home each: format resolver s
 milestone: M67
 scope: engine
 title: The big files split by job and the import cycles broken
-state: planned
+state: in_progress
 brief: "Maintainer's ruling, 2026-12-01 (decision 7). Findings: `format_rows finding match:{ref:[DUP-23, DUP-24, DUP-25, DUP-26, DUP-27, DUP-28, DUP-29, DUP-31, DUP-32]}`.\n\nSplit by job, moving code without changing it: plugin/tools/formats.ts (about 5,000 lines, 13 tools) into plugin/tools/formats/, a file per tool or per close family, the shared resolver its own file (DUP-23); domain/format/view.ts (163 exports, 7 jobs) by job (DUP-24); savingsRepository.ts by its sections (DUP-26); intake.ts's four tools (DUP-27); EntryView.tsx's input controls out of the view (DUP-28); FormatRows.tsx into its parts (DUP-29, M64 is closed so it belongs here); electron/bridge.ts's copies logic into its own file, the rule that src/ imports only bridge.ts widened to name that one file too (DUP-31, rule row and boundary test updated); single-file folders folded and the ui root tidied (DUP-32). Break the 20 runtime import cycles, 17 among the ledger repositories around splitPlan and savings (DUP-25), and add a check that fails on a new one (madge, or a script over the import graph). Not here: moving the ledger's code under a ledger folder (DUP-30), deferred until the maintainer decides M65, since the move would conflict with that branch everywhere.\n\nOne commit per file split, so a reviewer reads moves as moves. Full suite once at the end. Each finding taken: state `done` with an `outcome`."
 files: "src/plugin/tools/formats.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/savingsRepository.ts\nsrc/plugin/tools/intake.ts\nelectron/bridge.ts"
 blocks: ["M67 U7","M67 U8"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/plugin/tools/formats.ts\nsrc/plugin/tools/intake.ts\nsrc/domain/format/view.ts\nsrc/data/repositories/\nsrc/ui/formats/EntryView.tsx\nsrc/ui/screens/FormatRows.tsx\nelectron/bridge.ts\nsrc/ui/"
 
 <!-- emerald: views.md -->
