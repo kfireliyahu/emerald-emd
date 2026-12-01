@@ -13,6 +13,7 @@ import { readValue } from '@/domain/format/row.ts'
 import { blankDraft, offeredOf, type RowDraft } from '@/domain/format/rowDraft.ts'
 import { entryLayout, entryOrder, entryWayOf } from '@/domain/format/view/entry.ts'
 import { newRowDefaults } from '@/ui/formats/savedView.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** A row of another format, as something to pick from a list. */
 export interface LinkChoice {
@@ -79,7 +80,7 @@ export function linkChoicesOf(db: Database, target: FormatDeclaration): readonly
 /** The column a view of the format orders its rows by — the roadmap's `order`. */
 function orderColumn(db: Database, target: FormatDeclaration): ColumnDeclaration | undefined {
   const said = [...viewSettings(db, target.name, 'roadmap')].find(([, setting]) => setting === 'order')?.[0]
-  return said === undefined ? undefined : target.columns.find((column) => column.name === said)
+  return said === undefined ? undefined : Format.of(target).column(said)
 }
 
 /** What the target's entry is titled by, when it is not the column its rows are named by. */

@@ -37,6 +37,7 @@ import {
 import { Cell } from './ListView.tsx'
 import type { LineCell } from './listView.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 
 /** A problem with the row being added: at its field, or about the row when it names none. */
@@ -659,7 +660,7 @@ function rowRefusals(declaration: FormatDeclaration, shape: InputShape): Readonl
 /** Save refused, naming each row: *Not saved: amount needs asking or a default.* */
 function notSaved(declaration: FormatDeclaration, refusals: ReadonlyMap<string, string>, t: Translate): string {
   const words = (name: string): string => {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     return column === undefined ? name : entryLabel(column)
   }
   const needed = [...refusals].filter(([, why]) => why === NEEDED).map(([name]) => words(name))

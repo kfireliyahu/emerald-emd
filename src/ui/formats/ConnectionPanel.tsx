@@ -39,6 +39,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { BLANK, FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
 import { joined } from '@/i18n/joined.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The window a connection is made in** — M20 U5 (D-233); said in plain words
@@ -401,7 +402,7 @@ export function ConnectionPanel({
       : undefined
   if (retyped !== undefined && proposal.kind === 'LINK' && proposal.column !== undefined) {
     const count = rowsIn(retyped)
-    const was = index.get(pair.many)?.columns.find((each) => each.name === proposal.column)?.target
+    const was = Format.of(index.get(pair.many))?.column(proposal.column)?.target
     return (
       <Frame key="retype">
         <Relation many={Many} one={One} />
@@ -1248,7 +1249,7 @@ function opening(
 
   if (proposal.kind === 'LINK') {
     const owner = index.get(proposal.from)
-    const column = owner?.columns.find((each) => each.name === proposal.column)
+    const column = Format.of(owner)?.column(proposal.column)
     const counted = { ...blank, figure: suggestedFigureName('COUNT', proposal.from, index.get(proposal.to)) }
     if (column !== undefined) {
       return {
@@ -1407,7 +1408,7 @@ function fieldsWritten(fields: Fields, proposal: Proposal, declarations: readonl
 /** The link's `found by`, from the fields — none while it is picked by hand. */
 function foundByOf(fields: Fields, target: FormatDeclaration | undefined): FoundBy | undefined {
   if (fields.foundFrom === '' || fields.foundIn === '') return undefined
-  const month = target?.columns.find((each) => each.name === fields.foundIn)?.type === 'month'
+  const month = Format.of(target)?.column(fields.foundIn)?.type === 'month'
   return { from: fields.foundFrom, in: fields.foundIn, grain: month ? 'MONTH' : fields.foundGrain }
 }
 
@@ -1474,9 +1475,7 @@ function willSay(
       if (proposal.retyping) {
         return <Phrase text={t('connections.will.turns')} parts={{ ...sides, column: b(proposal.column) }} />
       }
-      const was = declarations
-        .find((each) => each.name === pair.many)
-        ?.columns.find((each) => each.name === proposal.column)?.target
+      const was = Format.of(declarations.find((each) => each.name === pair.many))?.column(proposal.column)?.target
       return was === proposal.to ? undefined : (
         <Phrase text={t('connections.will.points')} parts={{ ...sides, column: b(proposal.column) }} />
       )

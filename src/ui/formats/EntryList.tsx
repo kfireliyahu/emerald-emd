@@ -13,6 +13,7 @@ import { type ListGroup } from '@/domain/format/view/list.ts'
 import { HeldValues } from '@/ui/formats/FilterBand.tsx'
 import { ListLines, type QuickChoice } from '@/ui/formats/ListView.tsx'
 import { listOrder, type ListLine, type ListPicture } from '@/ui/formats/listView.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The entry keeps its format's list beside it** — M37 U2b (D-475, direction
@@ -226,7 +227,7 @@ export function EntryList({
                 }}
               >
                 <Bidi>{column.replace(/_/g, ' ')}</Bidi>{' '}
-                <HeldValues value={value} column={declaration.columns.find((each) => each.name === column)} className="" />
+                <HeldValues value={value} column={Format.of(declaration).column(column)} className="" />
               </HeldChip>
             ))}
           </div>

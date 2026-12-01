@@ -32,6 +32,7 @@ import { toISODate } from '@/core/time.ts'
 import { parseClockWords } from '@/domain/format/clock.ts'
 import { entryLabel } from '@/domain/format/view/entry.ts'
 import { today } from '@/ui/today.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** `within 14 days`, `before today` — a held value that is a window, said with `is` (D-472). */
 function isClockWords(value: unknown): boolean {
@@ -194,7 +195,7 @@ export function FilterBand({
         {held.map(([name, value], at) => (
           <span key={name}>
             {at > 0 && ', '}
-            <HeldSaid name={name} value={value} column={declaration?.columns.find((each) => each.name === name)} />
+            <HeldSaid name={name} value={value} column={Format.of(declaration)?.column(name)} />
             {onChange !== undefined && (
               <Drop
                 label={t('formats.filter.dropColumn', { name })}

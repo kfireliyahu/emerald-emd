@@ -23,6 +23,7 @@ import { Field, Folded, WorkedOut } from './Field.tsx'
 import { describe, type Drag, FieldsList, type Mover } from './FieldsList.tsx'
 import { FIRST_PROBLEM, IN_LINE } from './fieldStyle.ts'
 import { Concerns, Verdicts } from './Verdicts.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 /** Where this entry is in the list it was opened from — the sheet's order and search. */
 interface EntryPager {
@@ -315,7 +316,7 @@ export function EntryView({
     setLeaving(undefined)
     onCommit(leaving)
     // Left empty, a field opened from the Empty line folds back into it.
-    const column = declaration.columns.find((each) => each.name === leaving)
+    const column = Format.of(declaration).column(leaving)
     if (column !== undefined && !holds(column)) {
       setOpened((now) => (now.has(leaving) ? new Set([...now].filter((name) => name !== leaving)) : now))
     }

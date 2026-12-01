@@ -37,6 +37,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { countKey } from '@/i18n/count.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **Connections — the graph across formats.** M20 U5,
@@ -390,7 +391,7 @@ function offerFor(
     const was = before.find((each) => each.name === now.name)
     for (const column of now.columns) {
       if (column.type !== 'link' || column.foundBy === undefined) continue
-      const earlier = was?.columns.find((each) => each.name === column.name)?.foundBy
+      const earlier = Format.of(was)?.column(column.name)?.foundBy
       if (earlier !== undefined && JSON.stringify(earlier) === JSON.stringify(column.foundBy)) continue
       if (!hasEmpty(now, column.name)) continue
       const edge = edgesOf(after).find(

@@ -10,6 +10,7 @@ import { dueBucket, dueSaid, dueText, inDueOrder, isTicked, listGroups, listOf, 
 import { entryDefaults, entryLabel, withArticle } from '@/domain/format/view/entry.ts'
 import { type Said } from '@/domain/format/view/ways.ts'
 import { valueText } from '@/ui/formats/entryList.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /**
  * **The list, as the screen draws it** — M53 U4, D-519: one format's rows as
@@ -271,7 +272,7 @@ export function quickFieldsOf(
   names: ReadonlyMap<string, string>,
 ): readonly QuickField[] {
   return asked.flatMap((name) => {
-    const column = declaration.columns.find((each) => each.name === name)
+    const column = Format.of(declaration).column(name)
     if (column === undefined) return []
     const held = draft[name] ?? ''
     return [{ column, label: entryLabel(column), start: column.type === 'link' ? (names.get(held) ?? held) : held }]

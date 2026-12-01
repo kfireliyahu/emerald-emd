@@ -15,6 +15,7 @@ import { entryLabel } from '@/domain/format/view/entry.ts'
 import { translate } from '@/i18n/catalogue.ts'
 import { countKey } from '@/i18n/count.ts'
 import type { Translate } from '@/i18n/current.ts'
+import { Format } from '@/domain/format/format.ts'
 
 /** The words a caller that has no `t` gets: the English, as a conversation reads them. */
 const english: Translate = (key, parts) => translate('en', key, parts)
@@ -41,7 +42,7 @@ export function defaultText(held: unknown): string | undefined {
 }
 
 export function inputFormOf(declaration: FormatDeclaration, shape: InputShape): InputForm {
-  const column = (name: string): ColumnDeclaration | undefined => declaration.columns.find((each) => each.name === name)
+  const column = (name: string): ColumnDeclaration | undefined => Format.of(declaration).column(name)
   const asked = shape.fields.flatMap((name) => column(name) ?? [])
   const lacking = declaration.columns.filter(
     (each) => each.required && !shape.fields.includes(each.name) && !Object.hasOwn(shape.defaults, each.name),
@@ -131,7 +132,7 @@ export function withWidth(shape: InputShape, name: string, width: number | undef
 
 /** Fields' rows: the asked ones in their order, then the rest in the format's. */
 export function fieldsRows(declaration: FormatDeclaration, shape: InputShape): readonly ColumnDeclaration[] {
-  const asked = shape.fields.flatMap((name) => declaration.columns.find((each) => each.name === name) ?? [])
+  const asked = shape.fields.flatMap((name) => Format.of(declaration).column(name) ?? [])
   return [...asked, ...declaration.columns.filter((each) => !shape.fields.includes(each.name))]
 }
 

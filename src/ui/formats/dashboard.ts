@@ -16,6 +16,7 @@ import { type SavedView } from '@/domain/format/view/saved.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 import { parseClockWords } from '@/domain/format/clock.ts'
 import { figureRangeSaying, parseFigureRange } from '@/domain/format/figureRange.ts'
+import { Format } from '@/domain/format/format.ts'
 import { translate, type MessageKey } from '@/i18n/catalogue.ts'
 import { countKey } from '@/i18n/count.ts'
 import type { Translate } from '@/i18n/current.ts'
@@ -93,7 +94,7 @@ export function headline(
   const of = countRows(db, declaration)
   const rows = countRows(db, declaration, query)
   if (block.sum === undefined) return ok({ figure: String(rows), rows, of })
-  const column = declaration.columns.find((each) => each.name === block.sum)
+  const column = Format.of(declaration).column(block.sum)
   if (column === undefined) return err(t('dashboards.body.noColumn', { format: declaration.title, name: block.sum }))
   if (!SUMMED.has(column.type)) return err(t('dashboards.said.notSummed', { column: column.name }))
   const sums = sumColumn(db, declaration, column.name, query)
@@ -208,7 +209,7 @@ export function blockWhat(
     const rollup = (declaration.rollups ?? []).find((each) => each.name === block.name)
     return pre(rollup === undefined ? t('dashboards.said.chart') : rollupSentence(rollup, declaration, t))
   }
-  const column = block.sum === undefined ? undefined : declaration.columns.find((each) => each.name === block.sum)
+  const column = block.sum === undefined ? undefined : Format.of(declaration).column(block.sum)
   const kind = block.sum === undefined ? t('dashboards.said.count') : t('dashboards.make.sumOf', { column: (column?.name ?? block.sum).replace(/_/g, ' ') })
   const words = filterWords(totalFilter(block), t) || t('dashboards.make.every', { format: nounOf(declaration.title) })
   return pre(t('dashboards.said.what', { kind, words }))
