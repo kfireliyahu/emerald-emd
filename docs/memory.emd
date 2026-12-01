@@ -5416,6 +5416,16 @@ question: Another project's session found no variants (one kind of thing in seve
 answer: No. A format with an enum `kind` column and `x is required only when kind is A` claims is a variant: the database refuses a row of one kind carrying another's fields or missing its own. What was missing is that nobody could find it, and that a row and its child rows take two calls. So the guide, the declare-a-format skill and `formats` name the pattern as variants, and `record_format_rows` takes a row's children inline, as `export_format_rows` folds them in (D-603). A form showing only the chosen kind's fields waits on M65. Rejected: a variant type in the declaration language (a second way to say what claims already say).
 state: live
 
+### D-660
+date: 2026-12-01
+milestone: M66
+scope: plugin
+title: An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage
+question: How does update_format_rows change part of a field, and what does its answer show?
+answer: Beside `values`, each edit takes `append` (text column to text, joined after one new line, none when the field is empty or already ends in one), `replace` (text column to `{from, to, count?}` or a list of them, applied in order; refused unless `from` occurs exactly once or exactly `count` times, the refusal saying how many), and `add`/`remove` (list column — links or enums — to members as `values` takes them; one already there or absent is refused). Each is worked out on the row as it stands into the column's whole new value, then judged exactly as `values` is: types, enum members, links, constraints, `expect`, the batch whole or nothing. A column is changed one way per edit, except a list's remove+add and a text's replace then append. The answer, dry run and write, shows the passage with 40 characters either side (what was sent by its two ends past 160), and a list's change as added/removed with the count. idempotentHint is now false. Code: src/plugin/tools/partEdit.ts.
+state: live
+affects: "docs/plugin.md\nsrc/plugin/annotations.test.ts"
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -7204,6 +7214,13 @@ refs: M64 U9
 state: applied
 answered_by: D-621
 became_unit: M64 U9
+
+### M66 U5 built: a decision amends others (D-658)
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M66 U5's landing, from branch worktree-agent-a8039bbd263eae2ef at 3d467fa. After merging, keep the development pack again on docs/memory.emd with a build that has this change (npm run build:plugin, then keep_packs) — pack.test.ts's three docs/memory.emd checks fail until it is, because a worktree commits no copy of the document.\n\n```json\n{\"unit\": \"M66 U5\", \"files\": \"src/data/packs/development/formats/decision.format.md\\nsrc/data/packs/development/views.md\\nsrc/data/packs/development/past.ts\\nsrc/data/packs/development/pack.test.ts\\nsrc/plugin/tools/landing.ts\\nsrc/plugin/tools/landing.test.ts\\ndocs/plugin.md\\ndocs/09-decision-log.md\", \"commit\": \"3d467fa\", \"branch\": \"worktree-agent-a8039bbd263eae2ef\", \"decisions\": [{\"ref\": \"D-658\", \"title\": \"A decision names the decisions it changes part of in amends, a list of decisions beside supersedes, which now means replaced whole; landing a decision that amends others sets each still live to amended\", \"question\": \"A decision that changed part of earlier ones said so in prose, so what it amended was a text search and the amended row's state was set by hand; supersedes held one decision and meant replaces or amends. How does a decision name what it amends, and who sets the amended one's state?\", \"answer\": \"The development pack's decision gains amends: links to decision, optional, a list. supersedes stays a single link meaning replaced whole. Keeping the pack again completes an older document's decision with amends at language 14, rows kept (tested in text and SQLite). The decision entry shows amends in its header line. land_units' decisions take amends like any column, and landing sets each named decision that is live to amended, in its own step after the decisions (the diff heads it 'decision amended'); one already amended or superseded is left as it is. Writing amends through record_format_rows directly changes no state. Not done: rewriting past 'Amended by' prose into links.\", \"affects\": \"src/data/packs/development/formats/decision.format.md\\ndocs/plugin.md\"}], \"review_entries\": [], \"follow_ups\": [], \"report\": \"amends: -> [decision] added to the development pack's decision (links, optional), after affects; supersedes' note now says replaced whole, and the format notes say which is which. Older documents carry forward by keeping the pack again (pack.test.ts, both encodings). land_units sets each live decision a new one amends to amended in a step of its own; amended or superseded ones are left. Tests: pack.test.ts and landing.test.ts green; related run 1144/1145 (privacy timed out under load, passes alone); typecheck green. docs:check's one error is D-658's row, which this landing writes. docs/memory.emd must be kept with this build's pack on the main checkout after merge.\"}\n```"
+refs: M66 U5
+state: new
 
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
@@ -19932,13 +19949,17 @@ report: Plan rebuilt as the report (D-621). The answer first: net pay and what t
 milestone: M66
 scope: plugin
 title: Part of a field: add to its end, replace one passage, add or remove one item of a list
-state: in_progress
+landed: 2026-12-01
+decision: D-660
+state: built
 brief: "The gap that sent another project's session around the tool: `update_format_rows` replaces a whole value, so adding a sentence to a 2,000-character field means reading it and sending all of it back, and the answer prints the field whole, before and after. The session edited the text-stored document with a script instead, where nothing checks the write.\n\nBuild, on `update_format_rows`, beside `values` in each edit: `append` (column to text added to the end of a text column; say how it joins, a space or a new line, and choose the plainer), `replace` (column to `{from, to}`: refused unless `from` occurs exactly once, the refusal saying how many times it does; an optional count for several), and for a list column `add` and `remove` (members, as `values` would take them; adding one already there and removing one absent are refusals that say so, never silent). Every one checked like any write (types, enum members, links, claims, `expect`), the batch whole or nothing. The answer shows only the changed passage with a little context either side, never the whole field twice. A text-stored document and a bytes document behave the same.\n\nTests: each operation in both encodings; a `from` matching zero and two times refused; a claim broken by an append refuses the batch; the answer's size does not grow with the field's length. The tool's description says when to use which, in one sentence each. Parity (D-227): a person edits part of a field on the screen already, so no screen half is owed; check `src/parity.test.ts` agrees."
-files: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/parity.test.ts"
+files: "src/plugin/tools/partEdit.ts\nsrc/plugin/tools/partEdit.test.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/server.test.ts\ndocs/plugin.md\ndocs/09-decision-log.md"
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: conversation-gaps
+commit: 9acc311
 paths: "src/plugin/tools/formats.ts\nsrc/plugin/write.ts"
+report: M66 U1 built at 9acc311 on conversation-gaps. update_format_rows takes, beside `values` in each edit, `append`, `replace` ({from, to, count?}, or a list applied in order) and `add`/`remove` for links and enums columns (src/plugin/tools/partEdit.ts). Each part is worked out on the row as it stands into the column's whole new value, then goes through the same path as `values` (types, enum members, links, constraints, expect, whole-or-nothing batch). Append joins with one new line (none if the field is empty or ends in one): the plainer of the two, since Markdown reads a single new line as a space and it never runs two sentences together. Refusals: `from` found nowhere or N times (says how many and offers `count: N`), a member already there or absent, a part on the wrong column type, a column named by both `values` and a part. Answer shows only the passage with 40 chars of context either side, in both the dry run and the write; a test proves the answer's size does not grow with a 10x longer field. Tests (src/plugin/tools/partEdit.test.ts): every operation in both encodings, `from` zero and two times, a constraint broken by an append refusing the whole batch, expect still checked, answer size. The brief's 'claim broken by an append' is tested with a row constraint (`outcome is required only when kind is done`): claims proper are numeric equations and never refuse a write, so no text append can break one. Parity: no screen half owed (a person edits part of a field in the app already); src/parity.test.ts passes unchanged. idempotentHint on update_format_rows is now false (append twice adds twice). The engine-only tools/list budget in server.test.ts went 60k -> 61k after trimming the tool's description (the old sentence about the app writing every column went). Ran: related tests (57 files), privacy, parity, annotations, typecheck, build:plugin, ask-cold --only engine (its 3 red flags are about the server's framing, none about this tool). Not pushed.
 
 ### M66 U2
 milestone: M66
@@ -20142,7 +20163,7 @@ emerald: changed
 
 decision: 2026-12-01
 finding: 2026-10-22
-inbox: 2026-11-26
+inbox: 2026-12-01
 milestone: 2026-12-01
 open_question: 2026-11-26
 review_entry: 2026-11-26
