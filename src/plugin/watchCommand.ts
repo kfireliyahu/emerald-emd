@@ -29,12 +29,13 @@
  */
 
 import { stat } from 'node:fs/promises'
-import { resolve as resolvePath, sep } from 'node:path'
+import { resolve as resolvePath } from 'node:path'
 
 import { err, ok, type Result } from '@/core/result.ts'
 
 import { readFormat, watchFormat, type FormatChange, type FormatReading, type RowMatch } from './formatWatch.ts'
 import { watchDocument, type StopWatching } from './watch.ts'
+import { shownPath } from './exportCommand.ts'
 
 interface WatchArgs {
   readonly path: string
@@ -80,10 +81,6 @@ export function parseWatchArgs(argv: readonly string[], cwd: string): Result<Wat
 }
 
 /** A path the way the inbox's `from` writes one: forward slashes, on every platform. */
-function shownPath(path: string): string {
-  return sep === '\\' ? path.split('\\').join('/') : path
-}
-
 /** A row's name on one line, short enough to read in a notification. */
 function named(label: string): string {
   const flat = label.replace(/\s+/g, ' ').trim()

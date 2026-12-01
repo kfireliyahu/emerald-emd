@@ -35,13 +35,15 @@ import * as nodePath from 'node:path'
 import { dirname, resolve as resolvePath, sep } from 'node:path'
 
 import { err, ok, type Result } from '@/core/result.ts'
+import { listed, plural } from '@/core/text.ts'
 import { exportRows as exportFromDatabase, savedExportTexts, type Exported } from '@/data/export/formatExport.ts'
 import { NO_SAVED_EXPORTS } from '@/data/packs/exports/saved.ts'
 import { NEST_FORM, NEST_ONE_LEVEL, parseNest, type ExportAsk, type NestAsk } from '@/domain/format/export.ts'
 import { inDocumentFolder, writeAtomically } from '../../electron/bridge.ts'
 
 import { readDocument, type OpenDocument } from './document.ts'
-import { askedOn, resolve } from './tools/formats.ts'
+import { askedOn } from './tools/formats.ts'
+import { resolve } from './formatLookup.ts'
 
 export { NEST_ONE_LEVEL, parseNest, type ExportAsk, type NestAsk }
 export type { Exported }
@@ -102,15 +104,13 @@ export function shownPath(path: string): string {
 }
 
 function rowsOf(count: number, format: string): string {
-  return `${String(count)} ${count === 1 ? 'row' : 'rows'} of ${format}`
+  return `${plural(count, 'row')} of ${format}`
 }
 
 /** `3 rows of card` — and `, with 5 rows of keyword folded in` when a nest asked for them. */
 function heldIn(exported: Exported): string {
   const folded = (exported.nested ?? []).map((each) => rowsOf(each.rows, each.format))
-  const last = folded.at(-1)
-  const said = folded.length <= 1 ? last : `${folded.slice(0, -1).join(', ')} and ${last ?? ''}`
-  return `${rowsOf(exported.rows, exported.format)}${said === undefined ? '' : `, with ${said} folded in`}`
+  return `${rowsOf(exported.rows, exported.format)}${folded.length === 0 ? '' : `, with ${listed(folded)} folded in`}`
 }
 
 /** The line a check is answered in, and its exit code. */

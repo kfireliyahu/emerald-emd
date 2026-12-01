@@ -32,7 +32,7 @@ import { idsIn, type StoredRow } from '@/domain/format/row.ts'
 
 import { readDocument, type OpenDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
-import { resolve } from './formats.ts'
+import { resolve } from '../formatLookup.ts'
 import { PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
 /** At most this many units in one answer. */

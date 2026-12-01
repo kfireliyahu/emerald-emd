@@ -6,7 +6,7 @@ import { toISODate } from '@/core/time.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import { nounOf, pluralOf } from '@/domain/format/connections.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'
-import { figureText } from '@/domain/format/rollup.ts'
+import { groupFigureText } from '@/domain/format/rollup.ts'
 import { useT } from '@/i18n/current.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
@@ -162,7 +162,7 @@ export function RollupView({
                 )}
                 <td className="px-3 py-1.5 text-end whitespace-nowrap tabular-nums">
                   {group.value.kind === 'VALUE' ? (
-                    group.value.figures.map((figure) => figureText(figure, moneyOf)).join(' + ')
+                    group.value.figures.map((figure) => groupFigureText(figure, moneyOf)).join(' + ')
                   ) : (
                     <span className="text-ink-secondary" title={group.value.reason}>
                       {t('dashboards.rollup.unchecked')}

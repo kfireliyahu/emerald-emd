@@ -82,7 +82,7 @@ import {
   table,
   verb,
 } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
@@ -93,6 +93,7 @@ import {
   optionalNumber,
   optionalString,
   requireString,
+  readRecords,
   stringProp,
   type Args,
   type PluginTool,
@@ -510,23 +511,13 @@ function readLine(record: Record<string, unknown>, where: string): RequestedLine
 }
 
 function readBatch(args: Args): readonly Requested[] {
-  const raw = args['paychecks']
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new ToolInputError(
+  return readRecords(args, 'paychecks', {
+    max: BATCH_MAX, noun: 'paychecks',
+    empty:
       '`paychecks` must be a non-empty array, one entry per paycheck. A year of back-entry is one ' +
         'call, not twelve.',
-    )
-  }
-  if (raw.length > BATCH_MAX) {
-    throw new ToolInputError(`That is ${raw.length} paychecks; the ceiling is ${BATCH_MAX}.`)
-  }
-
-  return raw.map((entry, index) => {
+  }).map((record, index) => {
     const where = `\`paychecks[${index}]\``
-    if (typeof entry !== 'object' || entry === null) {
-      throw new ToolInputError(`${where} must be an object.`)
-    }
-    const record = entry as Record<string, unknown>
 
     const periodText = optionalString(record, 'period')
     const parsedPeriod = periodText === undefined ? undefined : parseYearMonth(periodText)
@@ -939,9 +930,7 @@ export const recordPaychecksTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
-    const commit = args['commit'] === true
+  run: writeRun((args) => {
     const batch = readBatch(args)
 
     const mutation: Mutation<Plan> = {
@@ -950,6 +939,6 @@ export const recordPaychecksTool: PluginTool = {
       apply: applyPlan,
     }
 
-    return mutatingCall(path, commit, mutation)
-  },
+    return mutation
+  }),
 }

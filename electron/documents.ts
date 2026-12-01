@@ -46,13 +46,14 @@ import {
   recordBackupFolder,
   sweepBackupFolders,
   writeAtomically,
-  type BackupFileSystem,
+  nodeBackupFileSystem,
   type BackupsFolder,
   type DocumentFile,
   type EarlierCopy,
   type DocumentMark,
   type DocumentMarkReading,
 } from './bridge.ts'
+import { errorText } from '../src/core/errorText.ts'
 
 /**
  * Coalesces the burst of events one save produces into one question. Long
@@ -286,16 +287,7 @@ export async function restoreEarlierCopy(
 }
 
 /** `node:fs` and `node:path`, as the sweep in `bridge.ts` asks for them. */
-const backupFileSystem: BackupFileSystem = {
-  readdir: (path) => readdir(path),
-  lstat: (path) => lstat(path),
-  stat: (path) => stat(path),
-  readFile: (path, encoding) => readFile(path, encoding),
-  writeFile: (path, text, options) => writeFile(path, text, options),
-  rm: (path, options) => rm(path, options),
-  join: (...parts) => join(...parts),
-  rootOf: (path) => parse(path).root,
-}
+const backupFileSystem = nodeBackupFileSystem({ readdir, lstat, stat, readFile, writeFile, rm }, { join, parse })
 
 /** Emerald's whole folder of earlier copies, for Help › About: where, how large, for how many documents. */
 export function measureEarlierCopies(root: string): Promise<BackupsFolder> {
@@ -320,7 +312,7 @@ export async function readDocumentMark(path: string): Promise<DocumentMarkReadin
   try {
     return { kind: 'mark', mark: await markDocument(path) }
   } catch (error) {
-    return { kind: 'unreadable', reason: error instanceof Error ? error.message : String(error) }
+    return { kind: 'unreadable', reason: errorText(error) }
   }
 }
 

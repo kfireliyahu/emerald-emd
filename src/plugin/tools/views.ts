@@ -24,7 +24,7 @@
 
 import type { Database } from 'sql.js'
 
-import { capitalize } from '@/core/text.ts'
+import { capitalize, listed } from '@/core/text.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import {
   boardSettings,
@@ -70,6 +70,7 @@ import {
 import { INPUT_KIND, inputViewRefusals, type InputShape } from '@/domain/format/inputView.ts'
 import { withWidth } from '@/ui/formats/inputForm.ts'
 import { today } from '../today.ts'
+import { resolve } from '../formatLookup.ts'
 import { savedViewSaid } from './saved.ts'
 import { dashboardLine, judgeDashboard, type DashboardChange } from './dashboard.ts'
 import { listUnits } from '@/data/repositories/unitRepository.ts'
@@ -114,7 +115,7 @@ import type { ColumnDeclaration } from '@/domain/format/declaration.ts'
 import type { OpenDocument } from '../document.ts'
 import { paragraphs, plural, section, table } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
-import { PATH_PROP, ToolInputError, booleanProp, requireString, stringProp, type PluginTool } from './tool.ts'
+import { commitArg, PATH_PROP, ToolInputError, booleanProp, requireString, stringProp, type PluginTool } from './tool.ts'
 
 /**
  * The views a setting may name: every kind but the page, which the entry
@@ -241,14 +242,13 @@ function judge(
   if (unknown.length > 0) return { reason: `Unknown ${unknown.join(', ')}; a setting takes ${KEYS.join(', ')}.` }
 
   // **A dashboard** (M53 U7, D-521): a format's, or the document's with no `format`.
-  if (entry['view'] === 'dashboard') return judgeDashboard(document.db, declared, entry, working)
+  if (entry['view'] === 'dashboard') return judgeDashboard(document, declared, entry, working)
 
   const name = entry['format']
   if (name === undefined) return { reason: '`format` names the format; only a dashboard takes none, for the document’s own.' }
-  const declaration = declared.find((each) => each.name === name)
-  if (declaration === undefined) {
-    return { reason: `This document has no format called ${String(name)}. It has ${namesOf(declared)}.` }
-  }
+  const resolved = resolve(document, String(name), declared)
+  if ('refusal' in resolved) return { reason: resolved.refusal }
+  const declaration = resolved.declaration
   // `sheet` was the table's name to a model until M43 U3 (D-451), and is still taken.
   const view = entry['view'] === 'sheet' ? 'table' : entry['view']
   if (typeof view !== 'string' || !(VIEWS as readonly string[]).includes(view)) {
@@ -796,11 +796,6 @@ function judgeInput(
   return { changes: [...unmarked, { kind: 'SAVED', format, name, was, now, kept, given: changed }] }
 }
 
-/** `a, b and c`. */
-function listed(words: readonly string[]): string {
-  return words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1] ?? ''}`
-}
-
 /** What a view already saved keeps beside what it changes (M52 F3), a line each. */
 function keptText(changes: readonly Change[]): string | undefined {
   const lines = changes.flatMap((change) =>
@@ -1199,6 +1194,6 @@ export const arrangeViewsTool: PluginTool = {
     if (settings.length > SETTINGS_MAX) {
       throw new ToolInputError(`${String(settings.length)} settings is more than the ${String(SETTINGS_MAX)} this takes in one call.`)
     }
-    return mutatingCall(path, args['commit'] === true, viewMutation(settings))
+    return mutatingCall(path, commitArg(args), viewMutation(settings))
   },
 }

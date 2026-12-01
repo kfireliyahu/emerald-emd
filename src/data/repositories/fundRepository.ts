@@ -77,6 +77,7 @@ import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { listDeductionTypes, unlinkDeductionTypes } from './deductionTypeRepository.ts'
 import { listPaychecksWithLines } from './paycheckRepository.ts'
 import { unaimBuckets } from './splitPlanRepository.ts'
+import { moneyCells, textOf as text } from './cells.ts'
 
 export interface NewFundAccount {
   readonly name: string
@@ -852,12 +853,6 @@ function dateOrNull(date: LocalDate | undefined): string | null {
 }
 
 /** A money column's two cells, both empty for no amount. */
-function moneyCells(column: string, amount: Money | undefined): Record<string, StoredValue> {
-  return {
-    [`${column}_minor`]: amount === undefined ? null : amount.minor,
-    [`${column}_currency`]: amount === undefined ? null : amount.currency,
-  }
-}
 
 const VALID_TYPES: ReadonlySet<string> = new Set<string>(FUND_TYPES)
 const VALID_STATUSES: ReadonlySet<string> = new Set<string>(FUND_STATUSES)
@@ -949,9 +944,6 @@ function decodeSnapshot(row: Record<string, unknown>): FundBalanceSnapshot | und
   }
 }
 
-function text(value: unknown): string | undefined {
-  return value == null ? undefined : String(value)
-}
 
 function integer(value: unknown): number | undefined {
   return value == null ? undefined : Number(value)

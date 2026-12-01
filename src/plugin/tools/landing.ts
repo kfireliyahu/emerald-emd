@@ -78,6 +78,7 @@ import {
   type Args,
   type PluginTool,
 } from './tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** At most this many units in one landing or one claim. */
 const UNITS_MAX = 50
@@ -364,7 +365,7 @@ function proposalOf(body: string | undefined): Landing {
   try {
     parsed = JSON.parse(source)
   } catch (error) {
-    throw new ToolInputError(`Its landing is not JSON: ${error instanceof Error ? error.message : String(error)}.`)
+    throw new ToolInputError(`Its landing is not JSON: ${errorText(error)}.`)
   }
   return landingOf(parsed, 'proposal', PROPOSAL_KEYS)
 }

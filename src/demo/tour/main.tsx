@@ -5,6 +5,7 @@ import { initTheme } from '@/ui/theme/useTheme.ts'
 import { Frame } from './Frame.tsx'
 import type { TourCheck } from './player.ts'
 import { loadTours } from './rows.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **The frame's entry** (M33 U2): `demo-frame.html`, which the demo build
@@ -62,7 +63,7 @@ try {
     </StrictMode>,
   )
 } catch (error) {
-  const said = `The tour could not be read. ${error instanceof Error ? error.message : String(error)}`
+  const said = `The tour could not be read. ${errorText(error)}`
   console.error(said, error)
   if (asked.has('check')) {
     window.emeraldTourCheck = { tour: '', tours: [], result: { ok: false, step: undefined, said, ms: 0 } }

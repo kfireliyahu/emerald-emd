@@ -11,6 +11,8 @@
  * one and so is `localhost`, but the fallback costs four lines and this code
  * also runs in `dist-plugin/` under whatever Node the user has.
  */
+import { idHash } from './hash.ts'
+
 export function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
@@ -70,7 +72,7 @@ export function derivedId(seed: string): string {
   // FNV-1a, four times over the same seed with four different prefixes. Boring
   // and obvious beats clever for 128 bits that only have to be spread out: this
   // is not a security boundary and nothing here is a hash somebody verifies.
-  const hex = [0, 1, 2, 3].map((salt) => fnv1a(`${String(salt)}\u0000${seed}`)).join('')
+  const hex = [0, 1, 2, 3].map((salt) => idHash(`${String(salt)}\u0000${seed}`)).join('')
 
   const version = `8${hex.slice(13, 16)}`
   // Variant 1, the same two bits every uuid in this codebase sets.
@@ -78,19 +80,3 @@ export function derivedId(seed: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${version}-${variant}-${hex.slice(20, 32)}`
 }
 
-/** One 32-bit FNV-1a, as eight hex digits. */
-function fnv1a(text: string): string {
-  let hash = 0x811c9dc5
-  for (let at = 0; at < text.length; at += 1) {
-    hash ^= text.charCodeAt(at) & 0xff
-    hash = Math.imul(hash, 0x01000193)
-    // A char above U+00FF contributes both its bytes, so Hebrew and a `·` are
-    // not all the same input.
-    const high = text.charCodeAt(at) >>> 8
-    if (high !== 0) {
-      hash ^= high
-      hash = Math.imul(hash, 0x01000193)
-    }
-  }
-  return (hash >>> 0).toString(16).padStart(8, '0')
-}

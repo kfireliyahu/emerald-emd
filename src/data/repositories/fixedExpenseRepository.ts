@@ -53,6 +53,7 @@ import { UNCATEGORIZED_ID } from './categoryRepository.ts'
 import { removeExpenseRoles } from './planFixedRepository.ts'
 import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 import { chargedOn } from './monthBasis.ts'
+import { decodeEach } from './cells.ts'
 
 export interface NewFixedExpense {
   readonly name: string
@@ -539,12 +540,7 @@ const VALID_VARIABILITIES: ReadonlySet<string> = new Set<string>(AMOUNT_VARIABIL
 const VALID_SOURCES: ReadonlySet<string> = new Set<string>(FIXED_EXPENSE_SOURCES)
 
 function decodeAll(rows: readonly Record<string, unknown>[]): readonly FixedExpense[] {
-  const expenses: FixedExpense[] = []
-  for (const row of rows) {
-    const expense = decode(row)
-    if (expense !== undefined) expenses.push(expense)
-  }
-  return expenses
+  return decodeEach(rows, decode)
 }
 
 function decode(row: Record<string, unknown>): FixedExpense | undefined {

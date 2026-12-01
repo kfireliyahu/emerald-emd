@@ -471,13 +471,7 @@ export function coerceRow(
 
   const cells: Record<string, StoredValue> = {}
   for (const column of declaration.columns) {
-    const companion = companionKeyOf(column)
-    const coerced = coerceValue(
-      column,
-      offered[column.name],
-      companion === undefined ? undefined : offered[companion],
-      units,
-    )
+    const coerced = coerceOffered(column, offered, units)
     if (!coerced.ok) return coerced
     Object.assign(cells, coerced.value)
   }
@@ -500,8 +494,7 @@ export function coerceProblems(
   if (unknownKey !== undefined) return [{ column: undefined, reason: unknownKey }]
   const problems: { column: string | undefined; reason: string }[] = []
   for (const column of declaration.columns) {
-    const companion = companionKeyOf(column)
-    const coerced = coerceValue(column, offered[column.name], companion === undefined ? undefined : offered[companion], units)
+    const coerced = coerceOffered(column, offered, units)
     if (!coerced.ok) problems.push({ column: column.name, reason: coerced.error })
   }
   return problems
@@ -536,16 +529,17 @@ export function coerceEdit(
       (companion !== undefined && Object.hasOwn(offered, companion))
     if (!mentioned) continue
 
-    const coerced = coerceValue(
-      column,
-      offered[column.name],
-      companion === undefined ? undefined : offered[companion],
-      units,
-    )
+    const coerced = coerceOffered(column, offered, units)
     if (!coerced.ok) return coerced
     Object.assign(cells, coerced.value)
   }
   return ok(cells)
+}
+
+/** One column of an offered row, its companion cell beside it — what every row reader here coerces. */
+function coerceOffered(column: ColumnDeclaration, offered: Readonly<Record<string, unknown>>, units: Parameters<typeof coerceValue>[3]) {
+  const companion = companionKeyOf(column)
+  return coerceValue(column, offered[column.name], companion === undefined ? undefined : offered[companion], units)
 }
 
 /** What a stored row holds for one declared column, as something to print. */

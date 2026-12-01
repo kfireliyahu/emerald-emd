@@ -25,16 +25,16 @@ import type { Holding } from '@/domain/model/savings.ts'
 
 import { type OpenDocument } from '../document.ts'
 import { date, money, paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
   booleanProp,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
 } from './tool.ts'
+import { byIdOrName } from './pick.ts'
 
 const BATCH_MAX = 500
 
@@ -82,14 +82,7 @@ function readRows(args: Args): readonly Requested[] {
 
 /** By id, else by a name only one holding carries — two of one name is a question, not a guess. */
 function findHolding(holdings: readonly Holding[], wanted: string): Holding | string {
-  const byId = holdings.find((one) => one.id === wanted)
-  if (byId !== undefined) return byId
-  const lower = wanted.toLowerCase()
-  const named = holdings.filter((one) => one.name.trim().toLowerCase() === lower)
-  if (named.length === 1 && named[0] !== undefined) return named[0]
-  return named.length === 0
-    ? `no holding called "${wanted}"; \`savings\` lists them with their ids`
-    : `${named.length} holdings are called "${wanted}"; name one by its id`
+  return byIdOrName(holdings, wanted, { noun: 'holding', listedBy: '`savings` lists them with their ids' })
 }
 
 function planRows(document: OpenDocument, batch: readonly Requested[]): readonly RowPlan[] {
@@ -210,8 +203,7 @@ export const setTransactionHoldingsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readRows(args)
 
     const mutation: Mutation<readonly RowPlan[]> = {
@@ -248,6 +240,6 @@ export const setTransactionHoldingsTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

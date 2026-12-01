@@ -150,6 +150,32 @@ export const PATH_PROP = stringProp('Absolute path to a .emd file on this machin
  */
 export const WRITES_NOW_PROP = booleanProp('Omit or true to write; false for a preview that writes nothing.')
 
+/** Whether a write that dry-runs first writes: only on `commit: true`. */
+export function commitArg(args: Args): boolean {
+  return args['commit'] === true
+}
+
+/**
+ * A batch argument as its records (M67 U8, DUP-10): a non-empty list, at most
+ * `max` long, of objects. Each tool still reads its own fields; what it says when
+ * the list is missing is its own (`empty`), since that sentence teaches the shape.
+ */
+export function readRecords(
+  args: Args,
+  key: string,
+  said: { readonly max: number; readonly empty: string; readonly noun?: string },
+): readonly Record<string, unknown>[] {
+  const raw = args[key]
+  if (!Array.isArray(raw) || raw.length === 0) throw new ToolInputError(said.empty)
+  if (raw.length > said.max) {
+    throw new ToolInputError(`That is ${String(raw.length)} ${said.noun ?? 'entries'}; the ceiling is ${String(said.max)}.`)
+  }
+  return raw.map((entry: unknown, index) => {
+    if (typeof entry !== 'object' || entry === null) throw new ToolInputError(`\`${key}[${String(index)}]\` must be an object.`)
+    return entry as Record<string, unknown>
+  })
+}
+
 /** Whether a first-call write (`WRITES_NOW_PROP`) writes: unless it says `commit: false`. */
 export function writesNow(args: Args): boolean {
   return args['commit'] !== false && args['commit'] !== 'false'

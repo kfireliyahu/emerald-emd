@@ -23,6 +23,7 @@ import type { StoredValue } from '@/domain/format/row.ts'
 import { inTransaction, query } from '../db/database.ts'
 import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
+import { decodeEach } from './cells.ts'
 
 interface NewDeductionType {
   readonly name: string
@@ -301,12 +302,7 @@ function nextSortOrder(db: Database): number {
 const VALID_KINDS: ReadonlySet<string> = new Set<string>(DEDUCTION_KINDS)
 
 function decodeAll(rows: readonly Record<string, unknown>[]): readonly DeductionType[] {
-  const types: DeductionType[] = []
-  for (const row of rows) {
-    const type = decode(row)
-    if (type !== undefined) types.push(type)
-  }
-  return types
+  return decodeEach(rows, decode)
 }
 
 function decode(row: Record<string, unknown>): DeductionType | undefined {

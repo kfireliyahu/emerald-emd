@@ -21,6 +21,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, resolve } from 'node:path'
 
 import type { RecentDocument } from './bridge.ts'
+import { isolated } from '../src/core/text.ts'
 
 export type { RecentDocument }
 
@@ -61,12 +62,7 @@ export function withoutRecent(
  */
 export function missingRecent(error: unknown, path: string): unknown {
   if (!(error instanceof Error) || (error as NodeJS.ErrnoException).code !== 'ENOENT') return error
-  return new Error(`${isolate(basename(path))} is no longer at ${isolate(dirname(path))}.`)
-}
-
-/** Text a sentence carries that may run right to left: a name, a folder. */
-export function isolate(text: string): string {
-  return `\u2068${text}\u2069`
+  return new Error(`${isolated(basename(path))} is no longer at ${isolated(dirname(path))}.`)
 }
 
 /**

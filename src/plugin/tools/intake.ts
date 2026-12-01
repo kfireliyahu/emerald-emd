@@ -134,6 +134,7 @@ import { count, instant, paragraphs, plural, section, table as asTable, verb } f
 import { mutatingCall, type Mutation } from '../write.ts'
 import { cutShort, resolveWritable, rowBlock } from './formats.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -146,6 +147,7 @@ import {
   type PluginTool,
 } from './tool.ts'
 import { readFileOffered, readSheetOffered, sha256Hex } from '../files.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** Rows that would not type, listed one by one before the list becomes noise. */
 const PROBLEM_ROWS = 20
@@ -230,7 +232,7 @@ async function loadNotes(path: string, folder: boolean, recursive = false): Prom
     }
   } catch (error) {
     if (error instanceof ToolInputError) throw error
-    throw new ToolInputError(`Cannot read ${path}: ${error instanceof Error ? error.message : String(error)}`)
+    throw new ToolInputError(`Cannot read ${path}: ${errorText(error)}`)
   }
   if (notes.length === 0) {
     throw new ToolInputError(
@@ -1696,7 +1698,7 @@ export const readOntoFormatTool: PluginTool = {
         describe: (plan) => describeBatch(asked, plan),
         apply: (document, plan) => applyBatch(document, asked, plan),
       }
-      return mutatingCall(path, args['commit'] === true, batch)
+      return mutatingCall(path, commitArg(args), batch)
     }
     const name = asked[0]?.format ?? ''
     const loaded = asked[0]?.loaded
@@ -1709,7 +1711,7 @@ export const readOntoFormatTool: PluginTool = {
       describe: (plan) => describePlan(loaded, plan),
       apply: (document, plan) => applyPlan(document, loaded, plan),
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
+    return mutatingCall(path, commitArg(args), mutation)
   },
 }
 
@@ -1881,7 +1883,7 @@ export const supersedeReadingTool: PluginTool = {
     const name = requireString(args, 'format')
     return mutatingCall(
       path,
-      args['commit'] === true,
+      commitArg(args),
       supersedeMutation(name, optionalString(args, 'reading')),
     )
   },
@@ -2070,6 +2072,6 @@ export const readersTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const name = requireString(args, 'format')
-    return mutatingCall(path, args['commit'] === true, readersMutation(name, readerChangesFrom(args)))
+    return mutatingCall(path, commitArg(args), readersMutation(name, readerChangesFrom(args)))
   },
 }

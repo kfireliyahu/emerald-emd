@@ -658,28 +658,41 @@ function renderGoalProjection(document: OpenDocument, args: Args): string {
   )
 }
 
-export const goalProjectionTool: PluginTool = {
-  definition: {
-    name: 'goal_projection',
-    title: 'Goal projection',
-    description:
-      'What each open goal will hold in N months, by plain addition of the amount Plan puts ' +
-      'toward it each month (no interest counted), and what a month would have to be to reach it ' +
-      'on its date. The same view as the Goals screen.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        path: PATH_PROP,
-        months: numberProp('How many months ahead. Default 12.'),
+/** A projection N months ahead — goals' or debts' — over its own render. */
+function projectionTool(
+  name: string,
+  title: string,
+  description: string,
+  render: (document: OpenDocument, args: Args) => string,
+): PluginTool {
+  return {
+    definition: {
+      name,
+      title,
+      description,
+      inputSchema: {
+        type: 'object',
+        properties: {
+          path: PATH_PROP,
+          months: numberProp('How many months ahead. Default 12.'),
+        },
+        required: ['path'],
+        additionalProperties: false,
       },
-      required: ['path'],
-      additionalProperties: false,
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  },
-  run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderGoalProjection(document, args)),
+    run: async (args) => readDocument(requireString(args, 'path'), (document) => render(document, args)),
+  }
 }
+
+export const goalProjectionTool: PluginTool = projectionTool(
+  'goal_projection',
+  'Goal projection',
+  'What each open goal will hold in N months, by plain addition of the amount Plan puts ' +
+    'toward it each month (no interest counted), and what a month would have to be to reach it ' +
+    'on its date. The same view as the Goals screen.',
+  renderGoalProjection,
+)
 
 // --- debt_projection --------------------------------------------------------
 
@@ -730,25 +743,11 @@ function renderDebtProjection(document: OpenDocument, args: Args): string {
   )
 }
 
-export const debtProjectionTool: PluginTool = {
-  definition: {
-    name: 'debt_projection',
-    title: 'Debt projection',
-    description:
-      'What each open debt will have left in N months, by plain addition of its monthly payment and ' +
+export const debtProjectionTool: PluginTool = projectionTool(
+  'debt_projection',
+  'Debt projection',
+  'What each open debt will have left in N months, by plain addition of its monthly payment and ' +
       'the extra Plan puts toward it (no interest counted), and when it is paid off with and without ' +
       'the extra. The same view as the Debts screen.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        path: PATH_PROP,
-        months: numberProp('How many months ahead. Default 12.'),
-      },
-      required: ['path'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  },
-  run: async (args) =>
-    readDocument(requireString(args, 'path'), (document) => renderDebtProjection(document, args)),
-}
+  renderDebtProjection,
+)

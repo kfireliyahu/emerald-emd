@@ -10,6 +10,7 @@ import { plainBytes } from '@/core/bytes.ts'
 
 import { DOCUMENT_EXTENSION, type OpenedDocument, type StorageAdapter } from './adapter.ts'
 import type { MarkReading } from './externalChange.ts'
+import { errorText } from '@/core/errorText.ts'
 
 interface FileSystemWritable {
   write(data: BufferSource): Promise<void>
@@ -104,7 +105,7 @@ export function createFileSystemAdapter(): StorageAdapter {
         // The file was moved, renamed, deleted, or the permission lapsed. Not
         // an error to throw at the user mid-keystroke, but not "unchanged"
         // either — the store decides what to say.
-        return { kind: 'unreadable', reason: error instanceof Error ? error.message : String(error) }
+        return { kind: 'unreadable', reason: errorText(error) }
       }
     },
 

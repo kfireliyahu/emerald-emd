@@ -26,11 +26,12 @@
  */
 
 const { app, BrowserWindow, nativeTheme } = require('electron')
-const { createReadStream, mkdtempSync, statSync } = require('node:fs')
+const { mkdtempSync, statSync } = require('node:fs')
 const { writeFile } = require('node:fs/promises')
-const { createServer } = require('node:http')
 const { tmpdir } = require('node:os')
 const path = require('node:path')
+
+const { listen, serveFolder } = require('./lib/shots.cjs')
 
 const REPO = path.resolve(__dirname, '..')
 const FOLDER = path.join(REPO, 'dist-demo')
@@ -85,17 +86,6 @@ const VIEWS = [
     to: `containing('December 2025')`,
   },
 ]
-
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-  '.wasm': 'application/wasm',
-  '.json': 'application/json',
-}
 
 app.setPath('userData', mkdtempSync(path.join(tmpdir(), 'emerald-shots-')))
 
@@ -166,22 +156,12 @@ app.whenReady().then(async () => {
     console.error('Gave up after 5 minutes; nothing more written.')
     app.exit(1)
   }, 5 * 60 * 1000).unref()
-  const server = createServer((request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname)
-    const file = path.join(FOLDER, pathname === '/' ? 'index.html' : pathname)
-    if (!file.startsWith(FOLDER) || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
-      response.writeHead(404).end()
-      return
-    }
-    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' })
-    createReadStream(file).pipe(response)
-  })
+  const server = serveFolder(FOLDER)
   try {
     if (!statSync(path.join(FOLDER, DOCUMENT), { throwIfNoEntry: false })?.isFile()) {
       throw new Error(`No dist-demo/${DOCUMENT} — run npm run build:demo first.`)
     }
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const port = server.address().port
+    const port = await listen(server)
     for (const view of VIEWS) {
       for (const scheme of ['light', 'dark']) {
         nativeTheme.themeSource = scheme

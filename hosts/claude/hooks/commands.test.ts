@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { access, mkdir, readFile, utimes, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import { createDocumentTool, FOR_THE_MODEL, formatRowsTool, NO_CLIENT, recordFormatRowsTool, updateFormatRowsTool } from '@/plugin/host.ts'
 import { tempDir } from '@/testing/tempDir'
@@ -11,6 +11,11 @@ import { projectDocument, PROJECT_FILE } from './project.ts'
 import { readStatusCache, refreshMarkFor, stampOf, statusText, writeStatusCache, type DocumentStamp } from './statusCache.ts'
 import { statusLine } from './statusLine.ts'
 import { toldPathFor } from './told.ts'
+
+// What the inbox hook has told a session is kept in the system's temp folder (D-703); a test keeps it in its own.
+beforeAll(async () => {
+  process.env['EMERALD_HOOK_CACHE'] = await tempDir('emerald-hook-cache-')
+})
 
 /** A folder holding one development-pack document, `memory.emd`. */
 async function aProject(packs: readonly string[] = ['development']): Promise<{ folder: string; path: string }> {

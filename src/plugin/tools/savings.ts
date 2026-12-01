@@ -65,7 +65,7 @@ import {
 import { type OpenDocument } from '../document.ts'
 import { date, money, paragraphs, plural, table, verb } from '../format.ts'
 import { today } from '../today.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
@@ -74,7 +74,6 @@ import {
   optionalBoolean,
   optionalNumber,
   optionalString,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -111,23 +110,31 @@ function readPlace(value: unknown, where: string): RequestedPlace | undefined {
     )
   }
   const record = value as Record<string, unknown>
+  const { id, name, kind } = idNameAndKind(record, where, HOLDING_PLACE_KINDS)
+  return {
+    id,
+    name,
+    kind,
+    institution: optionalString(record, 'institution'),
+  }
+}
+
+/** A place or a holding named by its `id` or its `name`, with a `kind` from `kinds` when it gives one. */
+function idNameAndKind<K extends string>(
+  record: Record<string, unknown>,
+  where: string,
+  kinds: readonly K[],
+): { readonly id: string | undefined; readonly name: string | undefined; readonly kind: K | undefined } {
   const id = optionalString(record, 'id')
   const name = optionalString(record, 'name')
   if (id === undefined && name === undefined) {
     throw new ToolInputError(`${where} needs an \`id\` or a \`name\`.`)
   }
-
-  const rawKind = optionalString(record, 'kind')?.toUpperCase()
-  if (rawKind !== undefined && !HOLDING_PLACE_KINDS.includes(rawKind as HoldingPlaceKind)) {
-    throw new ToolInputError(`${where}.kind must be one of ${HOLDING_PLACE_KINDS.join(', ')}.`)
+  const kind = optionalString(record, 'kind')?.toUpperCase()
+  if (kind !== undefined && !(kinds as readonly string[]).includes(kind)) {
+    throw new ToolInputError(`${where}.kind must be one of ${kinds.join(', ')}.`)
   }
-
-  return {
-    id,
-    name,
-    kind: rawKind as HoldingPlaceKind | undefined,
-    institution: optionalString(record, 'institution'),
-  }
+  return { id, name, kind: kind as K | undefined }
 }
 
 function readHolding(value: unknown, where: string): RequestedHolding | undefined {
@@ -139,16 +146,7 @@ function readHolding(value: unknown, where: string): RequestedHolding | undefine
     )
   }
   const record = value as Record<string, unknown>
-  const id = optionalString(record, 'id')
-  const name = optionalString(record, 'name')
-  if (id === undefined && name === undefined) {
-    throw new ToolInputError(`${where} needs an \`id\` or a \`name\`.`)
-  }
-
-  const rawKind = optionalString(record, 'kind')?.toUpperCase()
-  if (rawKind !== undefined && !HOLDING_KINDS.includes(rawKind as HoldingKind)) {
-    throw new ToolInputError(`${where}.kind must be one of ${HOLDING_KINDS.join(', ')}.`)
-  }
+  const { id, name, kind: rawKind } = idNameAndKind(record, where, HOLDING_KINDS)
 
   const rawProvenance = optionalString(record, 'provenance')?.toUpperCase()
   if (
@@ -719,8 +717,7 @@ export const createSavingGoalsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readGoals(args)
 
     const mutation: Mutation<readonly GoalEntry[]> = {
@@ -798,8 +795,8 @@ export const createSavingGoalsTool: PluginTool = {
       },
     }
 
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- record_deposits --------------------------------------------------------
@@ -1063,8 +1060,7 @@ export const recordDepositsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readDeposits(args)
 
     const mutation: Mutation<readonly DepositEntry[]> = {
@@ -1189,6 +1185,6 @@ export const recordDepositsTool: PluginTool = {
       },
     }
 
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

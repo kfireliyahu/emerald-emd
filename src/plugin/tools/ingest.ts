@@ -77,6 +77,7 @@ import { readDocument, type OpenDocument } from '../document.ts'
 import { count, paragraphs, table as asTable } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -903,7 +904,7 @@ export const importStatementTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const read = await readSheet(requireString(args, 'file'), optionalString(args, 'sheet'))
-    const commit = args['commit'] === true
+    const commit = commitArg(args)
 
     const mutation: Mutation<AnyPlan> = {
       plan: (document) => planFor(document, args, read),

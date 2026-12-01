@@ -48,6 +48,7 @@ import { count, paragraphs, plural, table } from '../format.ts'
 import { today } from '../today.ts'
 import { mutatingCall } from '../write.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -56,6 +57,7 @@ import {
   type Args,
   type PluginTool,
 } from './tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 const BATCH_MAX = 100
 
@@ -351,7 +353,7 @@ export const editCategoriesTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const edits = readEdits(args)
-    return mutatingCall<readonly Planned[]>(path, args['commit'] === true, {
+    return mutatingCall<readonly Planned[]>(path, commitArg(args), {
       plan: (document) => {
         // A merge empties what it merges from, so a later entry is judged
         // against the taxonomy as the earlier ones leave it — approximately:
@@ -410,7 +412,7 @@ export const editCategoriesTool: PluginTool = {
             }
             done += 1
           } catch (error) {
-            failed.push(`${each.label} — ${error instanceof Error ? error.message : String(error)}`)
+            failed.push(`${each.label} — ${errorText(error)}`)
           }
         }
         return paragraphs(

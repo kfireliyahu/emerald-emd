@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase, exportDatabase, openDatabase } from '@/data/db/database.ts'
-import { adoptFormat } from '@/data/repositories/formatRepository.ts'
+import { adoptFormat, saveFormat } from '@/data/repositories/formatRepository.ts'
 import {
   boardSettings,
   columnWidths,
@@ -165,7 +165,7 @@ describe('arrange_views (M35 U4)', () => {
     expect(answer).toContain('recipe has no column called stpes. It has `name`, `steps`')
     expect(answer).toContain('`bar` is not a way to show `steps`; it offers line, markdown, mono')
     expect(answer).toContain('lays its lanes by an enum: `state`, `course`. `name` is not one.')
-    expect(answer).toContain('This document has no format called recipes. It has `recipe`.')
+    expect(answer).toContain('This document has no format called recipes. It has recipe.')
     expect(answer).toContain('`share` is computed')
     expect(answer).toContain('show_as is not a table setting')
 
@@ -332,4 +332,29 @@ describe('an entry order kept exactly (M42 F11)', () => {
       expect([...at].sort((a, b) => a - b)).toEqual(at)
     })
   }
+})
+
+/**
+ * **One resolver, so one refusal** (M67 U8, DUP-8): arranging views and a dashboard
+ * looked a format up by hand and served a table that had not caught up with its
+ * declaration, which every other tool refuses.
+ */
+describe('a format whose table has not caught up with its declaration', () => {
+  it('is refused by arrange_views, a format’s dashboard and a block on the document’s', async () => {
+    const db = await createDatabase()
+    expect(adoptFormat(db, RECIPE, NOW).refusals).toEqual([])
+    saveFormat(db, { ...RECIPE, columns: [...RECIPE.columns, column('salt_g', 'real')] }, NOW)
+    const path = join(await tempDir('emerald-views-'), 'behind.emd')
+    await writeFile(path, exportDatabase(db))
+    db.close()
+
+    for (const setting of [
+      { format: 'recipe', view: 'entry', column: 'steps', show_as: 'markdown' },
+      { format: 'recipe', view: 'dashboard', add: [{ saved: 'Mains' }] },
+      { view: 'dashboard', add: [{ total: 'Recipes', format: 'recipe', count: true }] },
+    ]) {
+      const answer = await arrangeViewsTool.run({ path, settings: [setting], commit: true }, NO_CLIENT)
+      expect(answer, JSON.stringify(setting)).toContain('The table behind recipe does not match its declaration')
+    }
+  })
 })

@@ -56,6 +56,7 @@ import { idsIn, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
 import { newId } from '@/core/id.ts'
 import { MINOR_DIGITS_BY_CURRENCY } from '@/core/money.ts'
 import { inTransaction, query } from '../db/database.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * What to show of a declared table.
@@ -649,7 +650,7 @@ export function describeTableError(
   declaration: FormatDeclaration,
   error: unknown,
 ): { readonly column: string | undefined; readonly reason: string } {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorText(error)
   const words = new Set(message.split(/[^A-Za-z0-9_]+/))
   const column = declaration.columns.find((each) => storedColumnsOf(each).some((name) => words.has(name)))
   return {

@@ -88,6 +88,7 @@ import { count, date, money as showMoney, paragraphs, percent, plural, table } f
 import { today } from '../today.ts'
 import { mutatingCall } from '../write.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -101,6 +102,7 @@ import {
   type Args,
   type PluginTool,
 } from './tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 const BATCH_MAX = 100
 
@@ -459,7 +461,7 @@ export const planMonthTool: PluginTool = {
     const back = monthList('back_to_default') ?? []
     const give = listed === undefined && back.length === 0 ? undefined : (listed ?? [])
 
-    return mutatingCall<MonthPlan>(path, args['commit'] === true, {
+    return mutatingCall<MonthPlan>(path, commitArg(args), {
       plan: (document) => {
         const found = planMonth(document.db, { planId, month, asOf: today() })
         return {
@@ -655,7 +657,7 @@ export const setFixedExpenseRolesTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const asks = readRoleAsks(args)
-    return mutatingCall<readonly RolePlanned[]>(path, args['commit'] === true, {
+    return mutatingCall<readonly RolePlanned[]>(path, commitArg(args), {
       plan: (document) => {
         const plans = listSplitPlans(document.db)
         const expenses = new Map(listFixedExpenses(document.db).map((one) => [one.id, one]))
@@ -1053,7 +1055,7 @@ export const setPlanTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const asks = readPlanAsks(args)
-    return mutatingCall<readonly PlanChange[]>(path, args['commit'] === true, {
+    return mutatingCall<readonly PlanChange[]>(path, commitArg(args), {
       plan: (document) => planSetPlan(document, asks),
       describe: (changes) => {
         const doing = changes.filter((one) => one.problem === undefined)
@@ -1147,7 +1149,7 @@ export const setPlanTool: PluginTool = {
             if (ask.makeDefault) setDefaultPlan(db, plan.plan.id, now)
             done.push(`${change.label}: ${change.lines.join('; ')}`)
           } catch (error) {
-            failed.push(`${change.label} — ${error instanceof Error ? error.message : String(error)}`)
+            failed.push(`${change.label} — ${errorText(error)}`)
           }
         }
         return paragraphs(
@@ -1285,7 +1287,7 @@ export const editFixedExpensesTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const asks = readExpenseAsks(args)
-    return mutatingCall<readonly ExpenseChange[]>(path, args['commit'] === true, {
+    return mutatingCall<readonly ExpenseChange[]>(path, commitArg(args), {
       plan: (document) => {
         const db = document.db
         const categories = new Set(listCategories(db, { includeArchived: true }).map((one) => one.id))
@@ -1372,7 +1374,7 @@ export const editFixedExpensesTool: PluginTool = {
             else if (change.next !== undefined) updateFixedExpense(db, change.ask.id, change.next, now)
             done += 1
           } catch (error) {
-            failed.push(`${change.label} — ${error instanceof Error ? error.message : String(error)}`)
+            failed.push(`${change.label} — ${errorText(error)}`)
           }
         }
         return paragraphs(
@@ -1501,7 +1503,7 @@ export const startPlanTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const shares = readStarterShares(args)
-    return mutatingCall<StarterPlanAsk>(path, args['commit'] === true, {
+    return mutatingCall<StarterPlanAsk>(path, commitArg(args), {
       plan: (document) => planStarter(document, shares),
       describe: describeStarter,
       refuses: ({ proposal, unknown }) => proposal.planExists || proposal.unanswered.length > 0 || unknown.length > 0,

@@ -16,6 +16,8 @@
 
 import type { Database } from 'sql.js'
 
+import { formatNamed, type FormatNamed } from '@/domain/format/named.ts'
+
 import { ToolInputError } from '@/core/inputError.ts'
 import { err, ok, type Result } from '@/core/result.ts'
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from '@/domain/format/declaration.ts'
@@ -45,7 +47,7 @@ import { linkLabels, listRows, readRow, type RowQuery } from '../repositories/fo
 import { listUnits } from '../repositories/unitRepository.ts'
 
 /** A format found by name, or the sentence that says why it was not. */
-type Resolved = { readonly declaration: FormatDeclaration } | { readonly refusal: string }
+type Resolved = FormatNamed
 
 /** What the caller hands in: the day it is asked on, and how it names a format it cannot find. */
 interface ExportContext {
@@ -57,15 +59,7 @@ interface ExportContext {
 
 /** A format this document declares, by name — or a sentence naming the ones it has. */
 function declaredFormat(db: Database, name: string): Resolved {
-  const declared = listFormats(db)
-  const declaration = declared.find((one) => one.name === name)
-  if (declaration !== undefined) return { declaration }
-  return {
-    refusal:
-      declared.length === 0
-        ? `This document declares no formats, so it has no ${name}.`
-        : `This document has no format called ${name}. It has ${declared.map((one) => one.name).join(', ')}.`,
-  }
+  return formatNamed(listFormats(db), name)
 }
 
 /**

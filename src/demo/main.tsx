@@ -15,6 +15,7 @@ import { initTheme } from '@/ui/theme/useTheme.ts'
 import { containScrolling } from './contained.ts'
 import type { DemoHandle } from './contract.ts'
 import { declarationFrom } from './tour/declare.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **The demo's entry** (M33 U1, D-413): the app's own screens, hash-routed,
@@ -157,7 +158,7 @@ async function openDemoDocument(): Promise<void> {
     await useDocumentStore.getState().openBytes(fetched.slice(), DOCUMENT_NAME)
   } catch (error) {
     useDocumentStore.setState({
-      error: `The demo document could not be opened. ${error instanceof Error ? error.message : String(error)}`,
+      error: `The demo document could not be opened. ${errorText(error)}`,
     })
   }
 }

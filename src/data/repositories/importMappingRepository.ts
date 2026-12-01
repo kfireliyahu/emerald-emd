@@ -14,7 +14,7 @@
  * "Mapping deleted while files still use it").
  */
 
-import { integerOf, objectOf } from './json.ts'
+import { decodeEach, integerOf, objectOf } from './cells.ts'
 import type { ColumnRoleId } from '@/domain/model/columnRoles.ts'
 import type { Database } from 'sql.js'
 
@@ -342,12 +342,7 @@ const VALID_CONVENTIONS: ReadonlySet<string> = new Set<string>([
 
 function decodeAll(db: Database, rows: readonly Record<string, unknown>[]): readonly SavedMapping[] {
   const valid = validRoles(db)
-  const mappings: SavedMapping[] = []
-  for (const row of rows) {
-    const mapping = decode(row, valid)
-    if (mapping !== undefined) mappings.push(mapping)
-  }
-  return mappings
+  return decodeEach(rows, (row) => decode(row, valid))
 }
 
 function decode(row: Record<string, unknown>, valid: ReadonlySet<string>): SavedMapping | undefined {

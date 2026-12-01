@@ -32,7 +32,7 @@ import {
   documentBackupFolderName,
   recordBackupFolder,
   sweepBackupFolders,
-  type BackupFileSystem,
+  nodeBackupFileSystem,
   namedCopiesPast,
   namedCopyLabel,
   namedCopyName,
@@ -57,16 +57,7 @@ function backupsRootHere(): string {
 }
 
 /** `node:fs` and `node:path`, as the sweep in `bridge.ts` asks for them. */
-const backupFileSystem: BackupFileSystem = {
-  readdir: (path) => readdir(path),
-  lstat: (path) => lstat(path),
-  stat: (path) => stat(path),
-  readFile: (path, encoding) => readFile(path, encoding),
-  writeFile: (path, text, options) => writeFile(path, text, options),
-  rm: (path, options) => rm(path, options),
-  join: (...parts) => join(...parts),
-  rootOf: (path) => parse(path).root,
-}
+const backupFileSystem = nodeBackupFileSystem({ readdir, lstat, stat, readFile, writeFile, rm }, { join, parse })
 
 export interface BackupResult {
   readonly path: string

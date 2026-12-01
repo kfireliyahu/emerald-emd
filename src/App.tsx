@@ -75,6 +75,7 @@ import { useAutoSave } from '@/ui/useAutoSave.ts'
 import { useDiskWatch } from '@/ui/useDiskWatch.ts'
 import { useSaveShortcuts } from '@/ui/useSaveShortcuts.ts'
 import { useShellCommands } from '@/ui/useShellCommands.ts'
+import { errorText } from '@/core/errorText.ts'
 
 export function App() {
   const navigate = useNavigate()
@@ -750,7 +751,7 @@ function EmptyDocument() {
         if (!installed.ok) throw new Error(installed.error)
       })
     } catch (error) {
-      useDocumentStore.setState({ error: error instanceof Error ? error.message : String(error) })
+      useDocumentStore.setState({ error: errorText(error) })
     }
   }
 
@@ -820,7 +821,7 @@ function RecentDocuments() {
         if (live) setRecents(found)
       })
       .catch((error: unknown) => {
-        if (live) setUnread(error instanceof Error ? error.message : String(error))
+        if (live) setUnread(errorText(error))
       })
     return () => {
       live = false

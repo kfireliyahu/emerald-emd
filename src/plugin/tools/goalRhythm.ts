@@ -32,15 +32,15 @@ import { SUGGESTION_WORDS, type Suggestion } from '@/domain/goalRhythm.ts'
 
 import { type OpenDocument } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import { today } from '../today.ts'
 import {
+  readRecords,
   PATH_PROP,
   ToolInputError,
   booleanProp,
   numberProp,
   optionalString,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -55,16 +55,15 @@ function findGoal(document: OpenDocument, text: string) {
   )
 }
 
+/** The goal a batch entry names, by id or by name. */
+function goalOf(record: Record<string, unknown>, index: number): string {
+  const goal = optionalString(record, 'goal')
+  if (goal === undefined) throw new ToolInputError(`\`goals[${index}]\` needs a \`goal\`.`)
+  return goal
+}
+
 function readList(args: Args, key: string): readonly Record<string, unknown>[] {
-  const raw = args[key]
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new ToolInputError(`\`${key}\` must be a non-empty array, one entry per goal.`)
-  }
-  if (raw.length > BATCH_MAX) throw new ToolInputError(`That is ${raw.length} entries; the ceiling is ${BATCH_MAX}.`)
-  return raw.map((entry, index) => {
-    if (typeof entry !== 'object' || entry === null) throw new ToolInputError(`\`${key}[${index}]\` must be an object.`)
-    return entry as Record<string, unknown>
-  })
+  return readRecords(args, key, { max: BATCH_MAX, empty: `\`${key}\` must be a non-empty array, one entry per goal.` })
 }
 
 // --- pause_goals (S7) --------------------------------------------------------
@@ -110,12 +109,10 @@ export const pauseGoalsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readList(args, 'goals').map((record, index) => {
-      const goal = optionalString(record, 'goal')
+      const goal = goalOf(record, index)
       const months = record['months']
-      if (goal === undefined) throw new ToolInputError(`\`goals[${index}]\` needs a \`goal\`.`)
       if (typeof months !== 'number') throw new ToolInputError(`\`goals[${index}]\` needs \`months\`, a number.`)
       return { goal, months }
     })
@@ -160,8 +157,8 @@ export const pauseGoalsTool: PluginTool = {
         return `Changed ${plural(done, 'goal')}. \`goal_projection\` shows the effect.`
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- settle_set_aside (S5) ---------------------------------------------------
@@ -209,12 +206,10 @@ export const settleSetAsideTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readList(args, 'goals').map((record, index) => {
-      const goal = optionalString(record, 'goal')
+      const goal = goalOf(record, index)
       const still = record['still_there']
-      if (goal === undefined) throw new ToolInputError(`\`goals[${index}]\` needs a \`goal\`.`)
       if (typeof still !== 'boolean') throw new ToolInputError(`\`goals[${index}]\` needs \`still_there\`, true or false.`)
       return { goal, answer: (still ? 'STILL_THERE' : 'GONE') as 'STILL_THERE' | 'GONE' }
     })
@@ -262,8 +257,8 @@ export const settleSetAsideTool: PluginTool = {
         return `Settled ${plural(done, 'goal')}.`
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- close_goals (M64 F72) -----------------------------------------------------
@@ -314,11 +309,9 @@ export const closeGoalsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readList(args, 'goals').map((record, index) => {
-      const goal = optionalString(record, 'goal')
-      if (goal === undefined) throw new ToolInputError(`\`goals[${index}]\` needs a \`goal\`.`)
+      const goal = goalOf(record, index)
       const spent = record['spent']
       if (spent !== undefined && typeof spent !== 'boolean') throw new ToolInputError(`\`goals[${index}].spent\` is true or false.`)
       return { goal, spent: spent as boolean | undefined, reopen: record['reopen'] === true }
@@ -377,8 +370,8 @@ export const closeGoalsTool: PluginTool = {
         return `Changed ${plural(done, 'goal')}. \`savings\` shows what they hold.`
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- suggest_goal_amounts (S3) -------------------------------------------------
@@ -406,9 +399,7 @@ export const suggestGoalAmountsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
-
+  run: writeRun(() => {
     const mutation: Mutation<Suggestion | undefined> = {
       plan: (document) => suggestGoalSplit(document.db, today(), documentCurrency(document.db)),
       refuses: (suggestion) => suggestion === undefined,
@@ -436,8 +427,8 @@ export const suggestGoalAmountsTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- set_goal_amounts ---------------------------------------------------------
@@ -489,8 +480,7 @@ export const setGoalAmountsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const asked = args['amounts']
     if (!Array.isArray(asked) || asked.length === 0) throw new ToolInputError('`amounts` must be a non-empty list.')
     if (asked.length > 60) throw new ToolInputError('At most 60 amounts in a call.')
@@ -550,6 +540,6 @@ export const setGoalAmountsTool: PluginTool = {
         return lines.join('\n')
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

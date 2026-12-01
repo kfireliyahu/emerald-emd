@@ -22,6 +22,7 @@ import { readDocument, type OpenDocument } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -245,6 +246,6 @@ export const answerTransfersTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
+    return mutatingCall(path, commitArg(args), mutation)
   },
 }

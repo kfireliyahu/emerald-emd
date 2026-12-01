@@ -639,6 +639,46 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Alternatives rejected.** Taking `tsc` out of the build scripts (a local build would ship code nothing checked); `tsc --build` with project references (a restructure for the same saving).
 
+## D-705 · 2026-12-01 · The shell may import a file from `src/` that imports nothing: its words, and the dependency-free helpers in `src/core/` <a id="d-705"></a>
+
+**Context.** M67 U8, DUP-3, DUP-13 and DUP-18: `electron/` wrote its own copy of a caught error's text, of bidi isolation and of an FNV hash, because D-588 let it reach `src/` only for its words.
+
+**Decision.** D-588's test now holds every `src/` file the shell imports to importing nothing that runs, rather than naming three word files: `electron/` imports `src/core/errorText.ts`, `src/core/text.ts` and `src/core/hash.ts` directly, and `language.test.ts` lists each import. `bridge.ts` still imports nothing that runs from Node: the backup sweep's `node:fs` adapter is a factory there that each caller hands its own imports (DUP-14).
+
+**Alternatives rejected.** Twins in `electron/` kept equal by a test (two implementations of one job, the thing M67 removes); moving the helpers into `bridge.ts` (the renderer's contract is not where a hash belongs).
+
+## D-706 · 2026-12-01 · The plugin finds a format by name in one place, `src/plugin/formatLookup.ts`, and every tool refuses an unsettled table <a id="d-706"></a>
+
+**Context.** M67 U8, DUP-8: five copies looked a format up by name and refused a missing one in three wordings; three of them (`arrange_views`, a format's dashboard and a dashboard block) skipped the checks for a format this build cannot read and for a table that does not match its declaration, so they served what every other tool refuses.
+
+**Decision.** `resolve` moved out of `tools/formats.ts` into `src/plugin/formatLookup.ts`, taking the document's formats when the caller has them; views and the dashboard go through it. The name lookup itself is `formatNamed` in `src/domain/format/named.ts`, pure, which the app's export uses too. A missing format is refused as `This document has no format called X. It has A, B.`, names plain, in every tool.
+
+**Alternatives rejected.** Adding the two checks to each copy (five places to keep agreeing).
+
+## D-707 · 2026-12-01 · A rollup prints a real number to six significant digits, as a verdict does <a id="d-707"></a>
+
+**Context.** M67 U8, DUP-16: `figureText` printed six significant digits for a verdict and an aggregate and twelve for a rollup, under one name, so a rollup's sum over reals showed float noise. The maintainer ruled six (2026-12-01).
+
+**Decision.** The rollup's group figure is `groupFigureText`, which prints a real through `identity.ts`'s `figureText`; the aggregate's own six-digit `trim` is gone into it too. The export's plain decimal is `decimalText`, no longer a second `moneyText`.
+
+**Alternatives rejected.** Twelve digits everywhere (every verdict would show `61.599999999999994`).
+
+## D-708 · 2026-12-01 · A write tool's `run` is `writeRun(build, commits)`: the path, whether it commits, and the mutation, written once <a id="d-708"></a>
+
+**Context.** M67 U8, DUP-10: every write tool wrote the same `run` (the path, `args['commit'] === true`, a `Mutation`, `mutatingCall`), and six re-validated their batch as a non-empty list of objects by hand.
+
+**Decision.** `writeRun` in `src/plugin/write.ts` beside `Mutation`, which builds the mutation from the arguments (async where it reads a file) and takes `commitArg` (a dry run unless `commit: true`) or `writesNow`. `commitArg` and `readRecords` live in `tools/tool.ts`. Tool definitions are unchanged: each tool's `commit` wording stays its own, so the tool list does not grow. A `run` that also uses the path itself stays hand-written.
+
+**Alternatives rejected.** A factory that also writes the definition (it would take every description and schema as arguments, and descriptions are per tool on purpose).
+
+## D-709 · 2026-12-01 · The ledger's stored lists are read with the strict reader: a damaged list reads as empty, never partly <a id="d-709"></a>
+
+**Context.** M67 U8, DUP-12: the repositories kept a lenient `stringListOf` that dropped non-strings, though M45 ruled one strict reader. The maintainer ruled the strict one (2026-12-01).
+
+**Decision.** A template's pinned fields and an institution's aliases read through `src/domain/format/stringList.ts`, each caller choosing `?? []`; the lenient reader is gone, and `src/data/repositories/json.ts` is `cells.ts`, holding the repositories' shared cell helpers (`moneyCells`, `textOf`, `decodeEach`).
+
+**Alternatives rejected.** Keeping the lenient reader for the ledger (two answers to one damaged value).
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)

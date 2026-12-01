@@ -39,7 +39,7 @@ import {
 
 import { type OpenDocument } from '../document.ts'
 import { count, date, paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, writeDocument, type Mutation } from '../write.ts'
+import { writeRun, writeDocument, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
@@ -507,9 +507,7 @@ export const assignCategoryTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
-    const commit = args['commit'] === true
+  run: writeRun((args) => {
     const batch = readBatch(args)
 
     const mutation: Mutation<Plan> = {
@@ -518,8 +516,8 @@ export const assignCategoryTool: PluginTool = {
       apply: applyPlan,
     }
 
-    return mutatingCall(path, commit, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- note_merchant_suggestions ---------------------------------------------

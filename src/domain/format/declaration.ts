@@ -1467,17 +1467,8 @@ function identityRejection(
     }
     const resolved = resolveName(name, self, neighbours)
     if ('problem' in resolved) return `The claim ${identity.name} ${resolved.problem}`
-    if (!isIdentityType(resolved.column) && !isPointType(resolved.column.type)) {
-      return `The claim ${identity.name} does arithmetic on ${name}, which is a ${resolved.column.type}. Only integer, real, money and quantity columns hold numbers.`
-    }
-    if (name.includes('.')) {
-      forUnits.push(
-        column(name, resolved.column.type, {
-          unit: resolved.column.unit,
-          per: resolved.column.per,
-        }),
-      )
-    }
+    const numeric = numericName(`The claim ${identity.name}`, name, resolved.column, forUnits)
+    if (numeric !== undefined) return numeric
   }
 
   // Every `in` it asks for, judged against the units this document knows (U4a,
@@ -1603,17 +1594,8 @@ export function aggregateRejection(
     if ('problem' in resolved) {
       return `The total ${each.name} ${resolved.problem.replace('this format', each.over.format)}`
     }
-    if (!isIdentityType(resolved.column) && !isPointType(resolved.column.type)) {
-      return `The total ${each.name} does arithmetic on ${name}, which is a ${resolved.column.type}. Only integer, real, money and quantity columns hold numbers.`
-    }
-    if (name.includes('.')) {
-      forUnits.push(
-        column(name, resolved.column.type, {
-          unit: resolved.column.unit,
-          per: resolved.column.per,
-        }),
-      )
-    }
+    const numeric = numericName(`The total ${each.name}`, name, resolved.column, forUnits)
+    if (numeric !== undefined) return numeric
   }
 
   const pointed = pointProblem(expression, pointTypeOf(source, neighbours))
@@ -2268,4 +2250,16 @@ export function column(
     ...(extra.foundBy === undefined ? {} : { foundBy: extra.foundBy }),
     note: extra.note ?? '',
   }
+}
+
+/**
+ * A name a claim or a total does arithmetic on: refused unless its column holds a
+ * number or a point, and a dotted one kept with its unit for the unit check after.
+ */
+function numericName(said: string, name: string, resolved: ColumnDeclaration, forUnits: ColumnDeclaration[]): string | undefined {
+  if (!isIdentityType(resolved) && !isPointType(resolved.type)) {
+    return `${said} does arithmetic on ${name}, which is a ${resolved.type}. Only integer, real, money and quantity columns hold numbers.`
+  }
+  if (name.includes('.')) forUnits.push(column(name, resolved.type, { unit: resolved.unit, per: resolved.per }))
+  return undefined
 }

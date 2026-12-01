@@ -113,6 +113,7 @@
 import {
   columnsNamedBy,
   evaluateExpression,
+  figureText,
   parseExpression,
   type Expression,
   type IdentityInputs,
@@ -803,7 +804,7 @@ export function aggregateSentence(
 /** A fold's figure alone — `21 h`, `₪1,234.56` — as the entry's grid prints it (M35 U2). */
 export function aggregateFigure(value: Extract<AggregateValue, { kind: 'VALUE' }>): string {
   const unit = value.unit === undefined ? '' : ` ${value.unit}`
-  return value.currency === undefined ? `${trim(value.value)}${unit}` : moneyText(value.value, value.currency)
+  return value.currency === undefined ? `${figureText(value.value)}${unit}` : moneyText(value.value, value.currency)
 }
 
 function rowCount(rows: number): string {
@@ -818,18 +819,6 @@ function rowCount(rows: number): string {
 export function moneyText(minor: number, currency: string): string {
   const whole = Math.sign(minor) * Math.round(Math.abs(minor))
   return formatMoney(money(whole === 0 ? 0 : whole, currency))
-}
-
-/**
- * Six significant digits at most, the same as a verdict prints.
- *
- * A sum over reals lands on `2139.9999999999995` often enough that showing it
- * would make every total look like a bug in the arithmetic rather than a fact
- * about the recipe.
- */
-function trim(value: number): string {
-  if (!Number.isFinite(value)) return String(value)
-  return String(Number(value.toPrecision(6)))
 }
 
 /** Every name the aggregate's expression reaches for, dotted ones included. */

@@ -92,10 +92,12 @@ describe('the shell’s language (M60 U7, D-588)', () => {
   })
 
   /**
-   * **What the shell bundles from `src/` is its words and nothing else** (D-588): `src/` imports only
-   * `bridge.ts` from the shell, and the shell only these data files from `src/`, through this one.
+   * **What the shell bundles from `src/` is files that import nothing** (D-588, widened by D-705):
+   * `src/` imports only `bridge.ts` from the shell, and the shell reaches `src/` for its words and for
+   * the few dependency-free helpers in `src/core/` — a caught error's text, bidi isolation, the hashes —
+   * so one implementation serves both halves and nothing heavier ever rides along.
    */
-  it('reaches into src/ only for its words, and only from language.ts', () => {
+  it('reaches into src/ only for its words and dependency-free core helpers', () => {
     const here = import.meta.dirname
     const reached: string[] = []
     for (const name of readdirSync(here)) {
@@ -104,12 +106,17 @@ describe('the shell’s language (M60 U7, D-588)', () => {
       for (const match of text.matchAll(/^import\s+(?!type\b)[^'"]*['"](\.\.\/src\/[^'"]+)['"]/gm)) reached.push(`${name} → ${match[1] ?? ''}`)
     }
     expect(reached.sort()).toEqual([
+      'bridge.ts → ../src/core/hash.ts',
+      'documents.ts → ../src/core/errorText.ts',
       'language.ts → ../src/i18n/en/shell.ts',
       'language.ts → ../src/i18n/he/shell.ts',
       'language.ts → ../src/i18n/language.ts',
+      'main.ts → ../src/core/text.ts',
+      'recents.ts → ../src/core/text.ts',
+      'updates.ts → ../src/core/errorText.ts',
     ])
-    for (const file of ['en/shell.ts', 'he/shell.ts', 'language.ts']) {
-      const text = readFileSync(join(here, '..', 'src', 'i18n', file), 'utf8')
+    for (const file of new Set(reached.map((each) => each.split(' → ../src/')[1] ?? ''))) {
+      const text = readFileSync(join(here, '..', 'src', file), 'utf8')
       expect(text.match(/^import\s+(?!type\b).*$/gm) ?? [], file).toEqual([])
     }
   })

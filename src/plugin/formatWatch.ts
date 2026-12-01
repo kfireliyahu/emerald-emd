@@ -28,8 +28,10 @@ import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { linkLabels, listRows } from '@/data/repositories/formatRowRepository.ts'
 
 import { openDocument, refusalText } from './document.ts'
-import { cellText, resolve } from './tools/formats.ts'
+import { cellText } from './tools/formats.ts'
+import { resolve } from './formatLookup.ts'
 import { watchDocument, type StopWatching } from './watch.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** One row, as it prints: what is compared, and what a line names it by. */
 export interface WatchedRow {
@@ -101,7 +103,7 @@ export async function readFormats(path: string, formats: readonly string[]): Pro
           rows: rowsOf(resolved.declaration, opened.value.db),
         }
       } catch (error) {
-        return { kind: 'problem', message: `Cannot read ${format} in ${path}: ${error instanceof Error ? error.message : String(error)}` }
+        return { kind: 'problem', message: `Cannot read ${format} in ${path}: ${errorText(error)}` }
       }
     })
   } finally {

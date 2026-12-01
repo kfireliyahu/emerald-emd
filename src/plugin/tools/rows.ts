@@ -41,6 +41,7 @@ import {
 import { count, date, money, paragraphs, plural, table } from '../format.ts'
 import { mutatingCall } from '../write.ts'
 import {
+  commitArg,
   PATH_PROP,
   ToolInputError,
   booleanProp,
@@ -164,7 +165,7 @@ export const setExcludedFromTotalsTool: PluginTool = {
     const path = requireString(args, 'path')
     const ids = idList(args, 'transaction_ids')
     const excluded = optionalBoolean(args, 'excluded') ?? true
-    return mutatingCall(path, args['commit'] === true, {
+    return mutatingCall(path, commitArg(args), {
       plan: (document) => planExclude(document.db, ids, excluded),
       describe: describeExclude,
       apply: (document, plan) => {
@@ -272,7 +273,7 @@ export const setTransactionNotesTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const entries = readNotes(args)
-    return mutatingCall<NotesPlan>(path, args['commit'] === true, {
+    return mutatingCall<NotesPlan>(path, commitArg(args), {
       plan: (document) => ({
         entries: entries.map((entry) => ({ ...entry, row: findTransactionById(document.db, entry.id) })),
       }),
@@ -397,7 +398,7 @@ export const setCardPayersTool: PluginTool = {
   run: async (args) => {
     const path = requireString(args, 'path')
     const entries = readPayers(args)
-    return mutatingCall<PayerPlan>(path, args['commit'] === true, {
+    return mutatingCall<PayerPlan>(path, commitArg(args), {
       plan: (document) => ({
         entries: entries.map((entry) => {
           const row = findTransactionById(document.db, entry.transactionId)
@@ -511,7 +512,7 @@ export const skipMerchantsTool: PluginTool = {
       change: names.filter((name) => skipped.has(name) !== skip),
       already: names.filter((name) => skipped.has(name) === skip),
     })
-    return mutatingCall<SkipPlan>(path, args['commit'] === true, {
+    return mutatingCall<SkipPlan>(path, commitArg(args), {
       plan: (document) => planFor(readSkipped(document.db)),
       describe: describeSkip,
       apply: (document, plan) => {

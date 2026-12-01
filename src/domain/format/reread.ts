@@ -59,6 +59,7 @@ import {
 } from './declaration.ts'
 import type { ReadResult, ReadTable, Reading } from './reading.ts'
 import { companionKeyOf, type StoredRow, type StoredValue } from './row.ts'
+import { fingerprint64 } from '@/core/hash.ts'
 import { listed } from '@/core/text.ts'
 
 /** How a read's lines are told apart from one read to the next. */
@@ -180,26 +181,9 @@ export function writtenMark(
 }
 
 function markOf(cells: Readonly<Record<string, StoredValue>>, keys: readonly string[]): string {
-  return fnv1a(JSON.stringify(keys.map((key) => [key, cells[key] ?? null])))
+  return fingerprint64(JSON.stringify(keys.map((key) => [key, cells[key] ?? null])))
 }
 
-/**
- * FNV-1a, 32 bits twice from two seeds — a mark that only has to tell an edited
- * row from an untouched one, not a hash anybody verifies. Here rather than
- * `core/id.ts`'s, because `src/domain/format/` imports nothing outside itself.
- */
-function fnv1a(text: string): string {
-  return [0x811c9dc5, 0x01000193]
-    .map((seed) => {
-      let hash = seed
-      for (let at = 0; at < text.length; at += 1) {
-        hash ^= text.charCodeAt(at)
-        hash = Math.imul(hash, 0x01000193)
-      }
-      return (hash >>> 0).toString(16).padStart(8, '0')
-    })
-    .join('')
-}
 
 /** Whether a row still holds what a read put in it — false when a person changed it since. */
 export function stillAsWritten(cells: Readonly<Record<string, StoredValue>>, written: string): boolean {

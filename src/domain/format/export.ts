@@ -86,7 +86,7 @@ function plainNumber(value: number): JsonNumber {
 }
 
 /** Minor units as the amount's text at the currency's places: `1290` ILS is `"12.90"`. */
-export function moneyText(minor: number, currency: string): string {
+export function decimalText(minor: number, currency: string): string {
   const places = minorUnitDigits(currency)
   return places === 0 ? String(minor) : formatDecimal(minor, places)
 }
@@ -103,7 +103,7 @@ export function cellValue(column: ColumnDeclaration, row: StoredRow): JsonValue 
   switch (column.type) {
     case 'money': {
       const value = readValue(column, row)
-      return value !== undefined && typeof value === 'object' && 'minor' in value ? moneyText(value.minor, value.currency) : undefined
+      return value !== undefined && typeof value === 'object' && 'minor' in value ? decimalText(value.minor, value.currency) : undefined
     }
     case 'quantity': {
       const value = readValue(column, row)
@@ -163,12 +163,12 @@ function computedEntries(name: string, value: ComputedValue): readonly (readonly
   if (value.kind === 'MONEY') {
     return value.currency === undefined
       ? [[name, formatDecimal(value.minor, 2)]]
-      : [[name, moneyText(value.minor, value.currency)], [`${name}_currency`, value.currency]]
+      : [[name, decimalText(value.minor, value.currency)], [`${name}_currency`, value.currency]]
   }
   if (value.kind === 'VALUE' && value.currency !== undefined) {
     // A fold of money can land between two minor units (an average): halves away from zero.
     const minor = Math.sign(value.value) * Math.round(Math.abs(value.value))
-    return [[name, moneyText(minor === 0 ? 0 : minor, value.currency)], [`${name}_currency`, value.currency]]
+    return [[name, decimalText(minor === 0 ? 0 : minor, value.currency)], [`${name}_currency`, value.currency]]
   }
   if (value.kind !== 'VALUE' && value.kind !== 'NUMBER') return []
   const figure = plainNumber(value.value)

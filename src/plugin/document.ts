@@ -44,6 +44,7 @@ import {
 } from '@/data/storage/encoding.ts'
 
 import { documentStore } from './store.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** The plugin's own version, which is not the schema version. */
 export const PLUGIN_VERSION = '0.5.0'
@@ -348,11 +349,11 @@ export function noLedgerRefusal(path: string, db: Database, error: unknown): str
 
 function missesLedger(error: unknown): boolean {
   if (error instanceof LedgerMissingError) return true
-  const table = /no such table: fmt_([a-z0-9_]+)/.exec(error instanceof Error ? error.message : String(error))?.[1]
+  const table = /no such table: fmt_([a-z0-9_]+)/.exec(errorText(error))?.[1]
   if (table === undefined) return false
   return ledgerFormatNames().has(table.replace(/__derived$/, ''))
 }
 
 function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorText(error)
 }

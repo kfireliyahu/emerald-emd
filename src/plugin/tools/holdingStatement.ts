@@ -28,7 +28,7 @@ import { parseQuantity, quantityText } from '@/data/repositories/transactionRepo
 
 import { type OpenDocument } from '../document.ts'
 import { money, paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import { checksTable, costText, moneyCheckText, quantityCheckText } from './holdingReadings.ts'
 import { PATH_PROP, ToolInputError, booleanProp, optionalString, requireString, stringProp, type Args, type PluginTool } from './tool.ts'
 import { readFileOffered } from '../files.ts'
@@ -325,8 +325,7 @@ export const recordHoldingsStatementTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun(async (args) => {
     const offered = readOffered(args)
     const { fileName, hash: fileHash } = await readFileOffered(offered.file)
 
@@ -353,6 +352,6 @@ export const recordHoldingsStatementTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

@@ -46,7 +46,7 @@ import {
 
 import { type OpenDocument } from '../document.ts'
 import { date, money, paragraphs, plural, table, verb } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
@@ -54,7 +54,6 @@ import {
   numberProp,
   optionalNumber,
   optionalString,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -316,8 +315,7 @@ export const createDebtsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readDebts(args)
 
     const mutation: Mutation<readonly DebtEntry[]> = {
@@ -383,8 +381,8 @@ export const createDebtsTool: PluginTool = {
       },
     }
 
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- record_debt_payments ---------------------------------------------------
@@ -576,8 +574,7 @@ export const recordDebtPaymentsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readPayments(args)
 
     const mutation: Mutation<readonly PaymentEntry[]> = {
@@ -648,6 +645,6 @@ export const recordDebtPaymentsTool: PluginTool = {
       },
     }
 
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

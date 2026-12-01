@@ -43,6 +43,7 @@ import { err, ok, type Result } from '@/core/result.ts'
 
 import { backupDocument, backupFolderFor, keepNamedCopy, type BackupResult } from './backup.ts'
 import { writeAtomically } from '../../electron/bridge.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** A document's bytes as they were read, and the token a write gives back. */
 interface StoredDocument {
@@ -157,7 +158,7 @@ export const localFileStore: DocumentStore = {
       const info = await stat(path).catch(() => undefined)
       return ok({ bytes, version: info === undefined ? '' : `${String(info.mtimeMs)}:${String(info.size)}` })
     } catch (error) {
-      return err(error instanceof Error ? error.message : String(error))
+      return err(errorText(error))
     }
   },
   async write(path, bytes) {

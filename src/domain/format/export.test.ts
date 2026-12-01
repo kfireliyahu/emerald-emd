@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { column } from './declaration.ts'
-import { cellValue, childrenByParent, exportText, moneyText } from './export.ts'
+import { cellValue, childrenByParent, exportText, decimalText } from './export.ts'
 
 /** The figures written from their digits, never through a float (M63 U1, D-601). */
 describe('export values', () => {
@@ -22,9 +22,9 @@ describe('export values', () => {
     const rate = column('rate', 'decimal', { scale: 4 })
     expect(exportText(cellValue(rate, row({ rate: 31250 })) ?? null)).toBe('3.125\n')
     expect(exportText(cellValue(column('n', 'decimal', { scale: 0 }), row({ n: 35 })) ?? null)).toBe('35\n')
-    expect(moneyText(1290, 'ILS')).toBe('12.90')
-    expect(moneyText(-5, 'USD')).toBe('-0.05')
-    expect(moneyText(1200, 'JPY')).toBe('1200')
+    expect(decimalText(1290, 'ILS')).toBe('12.90')
+    expect(decimalText(-5, 'USD')).toBe('-0.05')
+    expect(decimalText(1200, 'JPY')).toBe('1200')
   })
 
   it('spells an empty array and an empty object on one line', () => {

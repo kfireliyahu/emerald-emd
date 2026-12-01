@@ -12,6 +12,11 @@
  * receives `ipcRenderer`, and nothing is exposed by being reachable.
  */
 
+import type * as NodeFs from 'node:fs/promises'
+import type * as NodePath from 'node:path'
+
+import { folderHash } from '../src/core/hash.ts'
+
 /** The property `contextBridge` hangs this on: `window.emerald`. */
 export const BRIDGE_KEY = 'emerald'
 
@@ -989,18 +994,9 @@ export function backupsRoot(
 export function documentBackupFolderName(resolvedPath: string, platform: string): string {
   const key = platform === 'win32' ? resolvedPath.replace(/\//g, '\\').toLowerCase() : resolvedPath
   const name = resolvedPath.split(/[\\/]/).pop() ?? resolvedPath
-  return `${documentStem(name)}-${fnv1a(key)}`
+  return `${documentStem(name)}-${folderHash(key)}`
 }
 
-/** FNV-1a, 32 bits, as eight hex digits: short, stable, and the same in both halves without a crypto import. */
-function fnv1a(text: string): string {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < text.length; index += 1) {
-    hash ^= text.charCodeAt(index)
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(16).padStart(8, '0')
-}
 
 /**
  * `household.emd.20260823T171242.315.bak` — sortable, to the millisecond, and
@@ -1186,6 +1182,27 @@ export interface BackupFileSystem {
   join(...parts: string[]): string
   /** The root of a path — `F:\` or `/` — which says whether its drive is there at all. */
   rootOf(path: string): string
+}
+
+/**
+ * **`node:fs` and `node:path`, as the sweep asks for them** — once, for the shell's
+ * saves and the plugin's alike (M67 U8, DUP-14). Each hands in its own imports, so
+ * this file still imports nothing that runs: the renderer reads it too.
+ */
+export function nodeBackupFileSystem(
+  fs: Pick<typeof NodeFs, 'readdir' | 'lstat' | 'stat' | 'readFile' | 'writeFile' | 'rm'>,
+  path: Pick<typeof NodePath, 'join' | 'parse'>,
+): BackupFileSystem {
+  return {
+    readdir: (at) => fs.readdir(at),
+    lstat: (at) => fs.lstat(at),
+    stat: (at) => fs.stat(at),
+    readFile: (at, encoding) => fs.readFile(at, encoding),
+    writeFile: (at, text, options) => fs.writeFile(at, text, options),
+    rm: (at, options) => fs.rm(at, options),
+    join: (...parts) => path.join(...parts),
+    rootOf: (at) => path.parse(at).root,
+  }
 }
 
 /**

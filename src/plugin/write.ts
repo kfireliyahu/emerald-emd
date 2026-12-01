@@ -45,6 +45,8 @@ import { BACKUPS_KEPT, type BackupResult } from './backup.ts'
 import { documentStore, type DocumentStore } from './store.ts'
 import { NAMED_COPIES_KEPT, NAMED_COPY_ROWS, ORPHANED_COPIES_DAYS } from '../../electron/bridge.ts'
 import type { Language } from '@/i18n/language.ts'
+import { commitArg, requireString, type Args } from './tools/tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 export { LOCK_STALE_MS, lockPathFor } from './store.ts'
 
@@ -142,7 +144,7 @@ export async function createDocumentFile(
     }
     return err({
       code: 'UNREADABLE',
-      message: `Could not create ${path}: ${error instanceof Error ? error.message : String(error)}`,
+      message: `Could not create ${path}: ${errorText(error)}`,
     })
   }
 
@@ -271,7 +273,7 @@ export async function writeWithBackup(
       } catch (error) {
         throw new Error(
           'Refusing to write: the backup failed ' +
-            `(${error instanceof Error ? error.message : String(error)}). Nothing was changed.` +
+            `(${errorText(error)}). Nothing was changed.` +
             copiesAreIn(path),
         )
       }
@@ -363,6 +365,23 @@ export interface Mutation<T> {
   copyBefore?(plan: T): CopyBefore | undefined
 }
 
+/**
+ * **A write tool's `run`, written once** (M67 U8, DUP-10): the path, whether it
+ * commits, and its mutation built from the rest of the arguments — then
+ * `mutatingCall`. `commits` is `commitArg` (a dry run unless `commit: true`) or
+ * `writesNow` (a write unless `commit: false`, D-573).
+ */
+export function writeRun<T>(
+  build: (args: Args) => Mutation<T> | Promise<Mutation<T>>,
+  commits: (args: Args) => boolean = commitArg,
+): (args: Args) => Promise<string> {
+  return async (args) => {
+    const path = requireString(args, 'path')
+    const commit = commits(args)
+    return mutatingCall(path, commit, await build(args))
+  }
+}
+
 /** Whether no format of this document — a pack's included — holds a single row. */
 function holdsNoRows(document: OpenDocument): boolean {
   return listFormats(document.db).every((format) => rowCountOf(document.db, format) === 0)
@@ -452,7 +471,7 @@ export async function mutatingCall<T>(
           // went ahead" is the sentence nobody wants to read afterwards.
           throw new Error(
             'Refusing to write: the backup failed ' +
-              `(${error instanceof Error ? error.message : String(error)}). Nothing was changed.` +
+              `(${errorText(error)}). Nothing was changed.` +
               copiesAreIn(path),
           )
         }
@@ -470,7 +489,7 @@ export async function mutatingCall<T>(
         } catch (error) {
           throw new Error(
             'Refusing to write: the copy from before it failed ' +
-              `(${error instanceof Error ? error.message : String(error)}). Nothing was changed.` +
+              `(${errorText(error)}). Nothing was changed.` +
               copiesAreIn(path),
           )
         }
@@ -541,7 +560,7 @@ export async function storeDocumentAs(path: string, encoding: DocumentEncoding, 
           backup = await store.copies?.before(path)
         } catch (error) {
           throw new Error(
-            `Refusing to write: the backup failed (${error instanceof Error ? error.message : String(error)}). Nothing was changed.` +
+            `Refusing to write: the backup failed (${errorText(error)}). Nothing was changed.` +
               copiesAreIn(path),
           )
         }

@@ -22,6 +22,7 @@ import {
   waitForAnchor,
 } from './runner.ts'
 import { chatUpTo, readingTime, sceneAt, scenesOf, type Scene, type TourStep } from './steps.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **The tour, played** (M33 U2): Watch, Try it, Reset, a dot, and the loop —
@@ -597,7 +598,7 @@ export class TourPlayer {
         if ('declare' in step.write) handle.declare(step.write.declare)
         else handle.record(step.write.format, step.write.rows)
       } catch (error) {
-        throw new TourRefused(index, error instanceof Error ? error.message : String(error))
+        throw new TourRefused(index, errorText(error))
       }
     } else if (element !== undefined) {
       if (step.action === 'click') {

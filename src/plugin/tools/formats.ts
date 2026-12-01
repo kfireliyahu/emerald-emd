@@ -91,7 +91,7 @@ import {
 } from '@/domain/format/declaration.ts'
 import { typeBriefing, wordsForTypes } from '@/domain/format/vocabulary.ts'
 import { constraintKey, constraintText, parseConstraint, type RowConstraint } from '@/domain/format/constraint.ts'
-import { figureText, parseRollup, rollupText, type RollupDeclaration } from '@/domain/format/rollup.ts'
+import { groupFigureText, parseRollup, rollupText, type RollupDeclaration } from '@/domain/format/rollup.ts'
 import { instantDay } from '@/core/instant.ts'
 import { formatMoney, money as moneyAmount } from '@/core/money.ts'
 import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
@@ -210,6 +210,7 @@ import {
 } from '@/domain/format/derived.ts'
 import { derivedOf, type RowDerived } from '@/data/repositories/formatDerivedRepository.ts'
 import {
+  commitArg,
   ToolInputError,
   booleanProp,
   limitArg,
@@ -228,6 +229,9 @@ import {
 import { arrangementText } from './views.ts'
 import { firstTime } from '../once.ts'
 import { nearMatchText, nearValues, nearWhereText } from '../near.ts'
+import { errorText } from '@/core/errorText.ts'
+import { listed } from '@/core/text.ts'
+import { resolve } from '../formatLookup.ts'
 
 /** One call. Beyond this the thing to reconsider is the batch, not the ceiling. */
 const BATCH_MAX = 200
@@ -264,63 +268,6 @@ const ROLLUPS_DESCRIPTION =
   'optionally `and` one link; `where` filters as an aggregate’s, joined by `and`.'
 
 // --- resolving a format, which every tool here does first -------------------
-
-/**
- * The declaration this call is about, or a sentence saying why there is none.
- *
- * Three ways there is none, and they want three different answers: the document
- * declares no formats at all, it declares others, or it declares this one and
- * **its table has not caught up with it**. The third is the interesting one.
- * The app reconciles a document's tables when it opens it and the plugin never
- * does (D-094, D-216), so a format edited in the app and not yet opened there
- * has a declaration ahead of its table — and a row written against it would be
- * a row missing a column with nobody told. Refused, and the fix is one sentence
- * long.
- */
-export function resolve(
-  document: OpenDocument,
-  name: string,
-): { readonly declaration: FormatDeclaration } | { readonly refusal: string } {
-  const declared = listFormats(document.db)
-  const declaration = declared.find((one) => one.name === name)
-
-  if (declaration === undefined) {
-    const unreadable = unreadableFormats(document.db).find((one) => one.name === name)
-    if (unreadable !== undefined) {
-      return { refusal: `This document declares ${name}, but ${unreadable.reason}` }
-    }
-    if (declared.length === 0) {
-      return {
-        refusal:
-          `${document.path} declares no formats yet. Work out the columns with the user — what ` +
-          'one row is, what they will ask of it later, and whether any of its figures relate — ' +
-          'and call `declare_format`; it takes a minute. The app has the same thing as a form ' +
-          'at `#/formats`.',
-      }
-    }
-    return {
-      refusal:
-        `This document has no format called ${name}. It has ` +
-        `${declared.map((one) => one.name).join(', ')}.`,
-    }
-  }
-
-  const plan = planFor(document.db, declaration)
-  if (!planIsSettled(plan)) return { refusal: unsettled(declaration, plan) }
-  return { declaration }
-}
-
-function unsettled(declaration: FormatDeclaration, plan: ReconcilePlan): string {
-  const why =
-    plan.refusals.length > 0
-      ? plan.refusals.map((refusal) => `${refusal.column}: ${refusal.detail}`).join(' ')
-      : `${plural(plan.steps.length, 'change')} to its table ${verb(plan.steps.length, 'is', 'are')} outstanding.`
-  return (
-    `The table behind ${declaration.name} does not match its declaration, so nothing here will ` +
-    `touch it. ${why} Open the document in the Emerald app once — it reconciles a declared ` +
-    'table on open, and this plugin deliberately never does.'
-  )
-}
 
 /** Run `work` against a resolved format, or answer with the refusal. */
 function withFormat<T extends string | Promise<string>>(
@@ -1510,7 +1457,7 @@ function throughInputView(
   try {
     view = savedViewNamed(db, declaration.name, name)
   } catch (error) {
-    return err(error instanceof Error ? error.message : String(error))
+    return err(errorText(error))
   }
   if (view.kind !== INPUT_KIND) {
     return err(`${name} is a ${view.kind} view of ${declaration.name}; \`view\` here takes an input view, whose defaults fill what a row leaves out.`)
@@ -1797,8 +1744,7 @@ function childLines(children: readonly ChildPlan[], parent: number): readonly st
 function tookText(through: RecordPlan['through'], index: number): string {
   const took = through?.filled[index] ?? []
   if (through === undefined || took.length === 0) return ''
-  const names = took.length === 1 ? took[0] ?? '' : `${took.slice(0, -1).join(', ')} and ${took[took.length - 1] ?? ''}`
-  return ` — ${names} from ${through.view}`
+  return ` — ${listed(took)} from ${through.view}`
 }
 
 // --- update_format_rows -----------------------------------------------------
@@ -2406,7 +2352,7 @@ export const deleteFormatRowsTool: PluginTool = {
       return id
     })
 
-    return mutatingCall(path, args['commit'] === true, removeMutation(name, ids))
+    return mutatingCall(path, commitArg(args), removeMutation(name, ids))
   },
 }
 
@@ -2590,7 +2536,7 @@ export const applyRulesTool: PluginTool = {
     const name = requireString(args, 'format')
     const link = optionalString(args, 'link')
     const setName = optionalString(args, 'rule_set')
-    const commit = args['commit'] === true
+    const commit = commitArg(args)
     if (link !== undefined) {
       if (setName !== undefined) {
         return 'Name a `rule_set` or a `link`, not both — a rule set sets another format’s rows, and a link is filled on its own.'
@@ -3722,9 +3668,9 @@ export const declareFormatTool: PluginTool = {
         }
         return declareArgsFrom(one as Args)
       })
-      return withDeclareAsk(await mutatingCall(path, args['commit'] === true, declareManyMutation(each)))
+      return withDeclareAsk(await mutatingCall(path, commitArg(args), declareManyMutation(each)))
     }
-    return withDeclareAsk(await mutatingCall(path, args['commit'] === true, declareMutation(declareArgsFrom(args))))
+    return withDeclareAsk(await mutatingCall(path, commitArg(args), declareMutation(declareArgsFrom(args))))
   },
 }
 
@@ -3831,7 +3777,7 @@ export const formatRollupTool: PluginTool = {
                 ? []
                 : [group.by === undefined ? '(none)' : (result.labels.get(group.by) ?? group.by)]),
               group.value.kind === 'VALUE'
-                ? group.value.figures.map((figure) => figureText(figure, moneyOf)).join(' + ')
+                ? group.value.figures.map((figure) => groupFigureText(figure, moneyOf)).join(' + ')
                 : `unchecked \u2014 ${group.value.reason}`,
               String(group.rows),
             ]),
@@ -4140,7 +4086,7 @@ export const connectFormatsTool: PluginTool = {
   run: async (args) =>
     mutatingCall(
       requireString(args, 'path'),
-      args['commit'] === true,
+      commitArg(args),
       connectMutation({
         from: requireString(args, 'format'),
         target: requireString(args, 'target'),
@@ -4862,7 +4808,7 @@ export const extendFormatTool: PluginTool = {
     }
     return mutatingCall(
       requireString(args, 'path'),
-      args['commit'] === true,
+      commitArg(args),
       extendMutation(
         requireString(args, 'format'),
         columns,
@@ -4975,7 +4921,7 @@ export const deleteFormatTool: PluginTool = {
   run: async (args) =>
     mutatingCall(
       requireString(args, 'path'),
-      args['commit'] === true,
+      commitArg(args),
       deleteFormatMutation(requireString(args, 'format')),
     ),
 }
@@ -5270,6 +5216,6 @@ export const recordUnitsTool: PluginTool = {
         `${String(units.length)} units is more than the ${String(UNITS_MAX)} this takes in one call.`,
       )
     }
-    return mutatingCall(path, args['commit'] === true, unitMutation(units, currency, weekStart))
+    return mutatingCall(path, commitArg(args), unitMutation(units, currency, weekStart))
   },
 }

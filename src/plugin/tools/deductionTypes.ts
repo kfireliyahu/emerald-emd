@@ -42,12 +42,11 @@ import { countsAsWords, defaultFlags, flagsAsGuessed, KIND_LABEL, kindChange } f
 
 import { type OpenDocument } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
   booleanProp,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -599,8 +598,7 @@ export const setDeductionTypesTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const { batch, order } = readBatch(args)
     const mutation: Mutation<Plan> = {
       plan: (document) => planBatch(document, batch, order),
@@ -612,6 +610,6 @@ export const setDeductionTypesTool: PluginTool = {
         ),
       apply: applyBatch,
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

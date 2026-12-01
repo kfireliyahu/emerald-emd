@@ -60,6 +60,7 @@ import { copyRoles, removePlanRoles } from './planFixedRepository.ts'
 import { listDeposits } from './savingsRepository.ts'
 import type { MovedLine } from './movedRepository.ts'
 import { categoryObservations, monthlyReport } from './statisticsRepository.ts'
+import { moneyCells } from './cells.ts'
 
 export interface NewAllocation {
   readonly bucketId: string
@@ -609,12 +610,6 @@ function writeAllocations(
 }
 
 /** A money column's two cells, both empty for no amount. */
-function moneyCells(column: string, amount: Money | undefined): Record<string, StoredValue> {
-  return {
-    [`${column}_minor`]: amount === undefined ? null : amount.minor,
-    [`${column}_currency`]: amount === undefined ? null : amount.currency,
-  }
-}
 
 const VALID_BASIS_KINDS: ReadonlySet<string> = new Set<string>(BASIS_KINDS)
 const VALID_TARGET_KINDS: ReadonlySet<string> = new Set<string>(TARGET_KINDS)

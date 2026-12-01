@@ -34,28 +34,12 @@
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-const XLSX = createRequire(import.meta.url)('xlsx')
+import { XLSX, billIds, cents, fileRules, generator, major, shekels, strictCall } from './lib/demo.mjs'
 
-/** mulberry32: small, seeded, and the same on every machine. */
-function generator(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-const cents = (major) => Math.round(major * 100)
-const major = (minor) => minor / 100
 const pad = (n) => String(n).padStart(2, '0')
-const shekels = (minor) => `₪ ${(minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const plain = (minor) => (minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** A month `offset` months after `year`-`month`. */
@@ -251,13 +235,6 @@ function idBeside(answer, text) {
   return undefined
 }
 
-/** The ids of the bills in a `plans` answer, by name. */
-function billIds(plansText) {
-  const ids = new Map()
-  const table = /^\| Bill \| Id \|[^\n]*\n\|[^\n]*\n((?:\|[^\n]*\n)*)/m.exec(plansText)?.[1] ?? ''
-  for (const match of table.matchAll(/^\| ([^|]+?) \| ([0-9a-f-]{36}) \|/gm)) ids.set(match[1].trim(), match[2])
-  return ids
-}
 
 /**
  * Writes the year into the document at `target` (made with the ledger pack),
@@ -265,11 +242,7 @@ function billIds(plansText) {
  * text and throws on a refusal. `today` is `{ year, month, day }`.
  */
 export async function makeYear(target, source, ask, today) {
-  const call = async (name, args) => {
-    const text = await ask(name, args)
-    if (/^Refused|^\*\*Not imported/m.test(text)) throw new Error(`${name} refused part of it:\n${text.slice(0, 1200)}`)
-    return text
-  }
+  const call = strictCall(ask, /^Refused|^\*\*Not imported/m)
   const random = generator(source.seed)
   const months = yearMonths(today, source.months)
   const running = months.length - 1
@@ -283,13 +256,7 @@ export async function makeYear(target, source, ask, today) {
   for (const each of [...source.shops, ...source.card_bills, ...source.installments, ...bank.bills, ...bank.others, bank.investment]) {
     if (each.category !== null && each.category !== undefined) filed.set(each.name, each.category)
   }
-  for (const [pattern, category] of filed) {
-    const rule = { path: target, pattern, category_id: category }
-    const preview = await call('create_rule', rule)
-    const confirmation = /confirmation: "([^"]+)"/.exec(preview)?.[1]
-    if (confirmation === undefined) throw new Error(`create_rule printed no token:\n${preview.slice(0, 600)}`)
-    await call('create_rule', { ...rule, confirmation, commit: true })
-  }
+  await fileRules(call, target, filed)
 
   // The slips first: the bank's salary row is each one's net, paid at the end
   // of its own month, so the running month has none until its day comes.

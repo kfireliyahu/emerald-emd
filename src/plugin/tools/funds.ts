@@ -94,7 +94,7 @@ import {
   verb,
 } from '../format.ts'
 import { today } from '../today.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
@@ -104,6 +104,7 @@ import {
   optionalNumber,
   optionalString,
   requireString,
+  readRecords,
   stringProp,
   type Args,
   type PluginTool,
@@ -915,23 +916,13 @@ function readBasisPoints(
 }
 
 function readBatch(args: Args): readonly Requested[] {
-  const raw = args['readings']
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new ToolInputError(
+  return readRecords(args, 'readings', {
+    max: BATCH_MAX,
+    empty:
       '`readings` must be a non-empty array. One entry per reading — four quarterly reports for ' +
         'one fund are four entries naming the same fund, and the fund is created once.',
-    )
-  }
-  if (raw.length > BATCH_MAX) {
-    throw new ToolInputError(`That is ${raw.length} entries; the ceiling is ${BATCH_MAX}.`)
-  }
-
-  return raw.map((entry, index) => {
+  }).map((record, index) => {
     const where = `\`readings[${index}]\``
-    if (typeof entry !== 'object' || entry === null) {
-      throw new ToolInputError(`${where} must be an object.`)
-    }
-    const record = entry as Record<string, unknown>
 
     const fundId = optionalString(record, 'fund_id')
     const name = optionalString(record, 'name')
@@ -1584,9 +1575,7 @@ export const recordFundReadingsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
-    const commit = args['commit'] === true
+  run: writeRun((args) => {
     const batch = readBatch(args)
 
     const mutation: Mutation<Plan> = {
@@ -1595,6 +1584,6 @@ export const recordFundReadingsTool: PluginTool = {
       apply: applyPlan,
     }
 
-    return mutatingCall(path, commit, mutation)
-  },
+    return mutation
+  }),
 }

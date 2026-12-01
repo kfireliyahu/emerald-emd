@@ -15,27 +15,12 @@
  */
 
 import { mkdtempSync, rmSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-const XLSX = createRequire(import.meta.url)('xlsx')
+import { XLSX, billIds, cents, fileRules, generator, major, shekels, strictCall } from './lib/demo.mjs'
 
-/** mulberry32: small, seeded, and the same on every machine. */
-function generator(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-const cents = (major) => Math.round(major * 100)
-const major = (minor) => minor / 100
-const money = (minor) => `₪ ${(minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const money = shekels
 const day = (year, month, d) => `${d}/${month}/${String(year).slice(2)}`
 
 function nextMonth(year, month) {
@@ -154,33 +139,15 @@ function paycheck(source, period) {
   }
 }
 
-/** The ids of the bills in a `plans` answer, by name. */
-function billIds(plansText) {
-  const ids = new Map()
-  const table = /^\| Bill \| Id \|[^\n]*\n\|[^\n]*\n((?:\|[^\n]*\n)*)/m.exec(plansText)?.[1] ?? ''
-  for (const match of table.matchAll(/^\| ([^|]+?) \| ([0-9a-f-]{36}) \|/gm)) ids.set(match[1].trim(), match[2])
-  return ids
-}
 
 export async function makeShowcase(target, source, ask) {
-  // A batch can apply part of itself and refuse the rest in prose; here any refusal stops the build.
-  const call = async (name, args) => {
-    const text = await ask(name, args)
-    if (/^Refused/m.test(text)) throw new Error(`${name} refused part of it:\n${text.slice(0, 1200)}`)
-    return text
-  }
+  const call = strictCall(ask)
   const random = generator(source.seed)
   const months = monthsOf(source)
   const shopsAndBills = [...source.shops, ...source.bills]
 
   // Rules first, so every statement is filed as it is read.
-  for (const each of shopsAndBills) {
-    const rule = { path: target, pattern: each.name, category_id: each.category }
-    const preview = await call('create_rule', rule)
-    const confirmation = /confirmation: "([^"]+)"/.exec(preview)?.[1]
-    if (confirmation === undefined) throw new Error(`create_rule printed no token:\n${preview.slice(0, 600)}`)
-    await call('create_rule', { ...rule, confirmation, commit: true })
-  }
+  await fileRules(call, target, shopsAndBills.map((each) => [each.name, each.category]))
 
   const scratch = mkdtempSync(path.join(tmpdir(), 'emerald-showcase-'))
   try {

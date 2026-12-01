@@ -51,6 +51,7 @@ import {
   type Args,
   type PluginTool,
 } from './tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 const KINDS: readonly CategoryKind[] = ['EXPENSE', 'INCOME', 'TRANSFER', 'SAVING', 'DEBT_PAYMENT']
 
@@ -280,7 +281,7 @@ export const createCategoryTool: PluginTool = {
             now,
           )
         } catch (error) {
-          outcomes.push([entry.name, '—', `not created — ${error instanceof Error ? error.message : String(error)}`])
+          outcomes.push([entry.name, '—', `not created — ${errorText(error)}`])
           continue
         }
         const made = listCategories(document.db, { includeArchived: true }).find(

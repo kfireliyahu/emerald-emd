@@ -17,7 +17,7 @@ import type { Database } from 'sql.js'
 import { query } from '../db/database.ts'
 import { declared } from '../packs/ledger/tables.ts'
 import { insertRows, updateRow } from './formatRowRepository.ts'
-import { objectOf } from './json.ts'
+import { objectOf } from './cells.ts'
 
 export function readSetting(db: Database, key: string): string | undefined {
   const rows = query(db, 'SELECT value FROM fmt_setting WHERE key = ?', [key])

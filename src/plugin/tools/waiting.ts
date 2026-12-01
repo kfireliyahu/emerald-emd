@@ -17,8 +17,8 @@ import type { UnmatchedSettlement } from '@/domain/model/banking.ts'
 
 import { readDocument, type OpenDocument } from '../document.ts'
 import { date, money, paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
-import { PATH_PROP, ToolInputError, booleanProp, optionalBoolean, requireString, type Args, type PluginTool } from './tool.ts'
+import { mutatingCall, writeRun, type Mutation } from '../write.ts'
+import { commitArg, PATH_PROP, ToolInputError, booleanProp, optionalBoolean, requireString, type Args, type PluginTool } from './tool.ts'
 
 const MONTH = /^(\d{4})-(\d{2})$/
 
@@ -55,8 +55,7 @@ export const setNoPayMonthsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const months = readMonths(args)
     const noPay = optionalBoolean(args, 'no_pay') ?? true
     const describe = (said: ReadonlySet<string>): string =>
@@ -75,8 +74,8 @@ export const setNoPayMonthsTool: PluginTool = {
         return paragraphs(describe(said), `${plural(months.length, 'month')} ${noPay ? 'said to have no pay' : 'taken back'}.`)
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 /** `0932`, or `unknown` for a charge whose card number the bank left out. */
@@ -158,6 +157,6 @@ export const countCardChargesTool: PluginTool = {
         return paragraphs(describe(plan), `Counted as spending: ${plural(plan.chosen.length, 'card')}.`)
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
+    return mutatingCall(path, commitArg(args), mutation)
   },
 }

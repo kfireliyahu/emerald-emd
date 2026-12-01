@@ -58,7 +58,7 @@ import { CADENCES, type Cadence, type FixedExpenseCandidate } from '@/domain/mod
 import { readDocument, type OpenDocument } from '../document.ts'
 import { count, date, instant, money, paragraphs, percent, plural, table } from '../format.ts'
 import { today } from '../today.ts'
-import { mutatingCall, writeDocument, type Mutation } from '../write.ts'
+import { writeRun, writeDocument, type Mutation } from '../write.ts'
 import { categoryPaths } from './ledger.ts'
 import {
   PATH_PROP,
@@ -70,6 +70,7 @@ import {
   optionalPeriod,
   optionalString,
   requireString,
+  readRecords,
   stringProp,
   type Args,
   type PluginTool,
@@ -319,23 +320,13 @@ interface Plan {
 }
 
 function readBatch(args: Args): readonly Requested[] {
-  const raw = args['expenses']
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new ToolInputError(
+  return readRecords(args, 'expenses', {
+    max: BATCH_MAX,
+    empty:
       '`expenses` must be a non-empty array. Each entry either names a `merchant` from ' +
         '`fixed_expense_candidates`, or gives a `name` and an `expected_amount` for a bill the ' +
         'ledger has never seen.',
-    )
-  }
-  if (raw.length > BATCH_MAX) {
-    throw new ToolInputError(`That is ${raw.length} entries; the ceiling is ${BATCH_MAX}.`)
-  }
-
-  return raw.map((entry, index) => {
-    if (typeof entry !== 'object' || entry === null) {
-      throw new ToolInputError(`\`expenses[${index}]\` must be an object.`)
-    }
-    const record = entry as Record<string, unknown>
+  }).map((record, index) => {
     const merchant = optionalString(record, 'merchant')
     const name = optionalString(record, 'name')
     const amountMajor = optionalNumber(record, 'expected_amount')
@@ -656,9 +647,7 @@ export const trackFixedExpensesTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
-    const commit = args['commit'] === true
+  run: writeRun((args) => {
     const batch = readBatch(args)
 
     const mutation: Mutation<Plan> = {
@@ -667,8 +656,8 @@ export const trackFixedExpensesTool: PluginTool = {
       apply: applyPlan,
     }
 
-    return mutatingCall(path, commit, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- dismiss_fixed_expense_candidates --------------------------------------

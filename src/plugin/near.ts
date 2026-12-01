@@ -21,6 +21,7 @@ import type { FormatDeclaration } from '@/domain/format/declaration.ts'
 import { matchCells } from '@/data/repositories/formatFilterRepository.ts'
 import { countRows } from '@/data/repositories/formatRowRepository.ts'
 import { columnValues } from '@/data/repositories/formatValuesRepository.ts'
+import { listed } from '@/core/text.ts'
 
 /** The most near values one column names. */
 const NEAR_MOST = 5
@@ -111,13 +112,8 @@ function written(object: Readonly<Record<string, unknown>>): string {
 
 function named(near: NearColumn): string {
   const labels = near.values.map((each) => each.label)
-  const listed =
-    near.more > 0
-      ? `${labels.join(', ')} and ${String(near.more)} more`
-      : labels.length === 1
-        ? labels[0] ?? ''
-        : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1] ?? ''}`
-  return `${near.column} holds no ${near.asked}, but holds ${listed}`
+  const said = near.more > 0 ? `${labels.join(', ')} and ${String(near.more)} more` : listed(labels)
+  return `${near.column} holds no ${near.asked}, but holds ${said}`
 }
 
 /** For `format_rows`: each column's near values and the `match` that finds them. */

@@ -8,7 +8,7 @@ import {
   rollupRejection,
   type FormatDeclaration,
 } from './declaration.ts'
-import { assembleRollup, parseRollup, rollupText, type RollupDeclaration } from './rollup.ts'
+import { assembleRollup, groupFigureText, parseRollup, rollupText, type RollupDeclaration } from './rollup.ts'
 
 const CATEGORY: FormatDeclaration = {
   language: DECLARATION_LANGUAGE,
@@ -173,5 +173,19 @@ describe('assembling the groups', () => {
     expect(
       assembleRollup(count, 'spend', [{ period: null, by: null, currency: null, figure: null, rows: 4, silent: 0, silent_row: null }], { money: false })[0],
     ).toEqual({ period: undefined, by: undefined, rows: 4, value: { kind: 'VALUE', figures: [{ value: 4 }] } })
+  })
+})
+
+describe('a group’s figure', () => {
+  const moneyOf = (minor: number, currency: string): string => `${currency} ${String(minor)}`
+
+  it('prints a real number to six significant digits, as a verdict does (DUP-16)', () => {
+    expect(groupFigureText({ value: 0.1 + 0.2 }, moneyOf)).toBe('0.3')
+    expect(groupFigureText({ value: 2139.9999999999995 }, moneyOf)).toBe('2140')
+    expect(groupFigureText({ value: 12.5 }, moneyOf)).toBe('12.5')
+  })
+
+  it('leaves money to the caller’s formatter', () => {
+    expect(groupFigureText({ value: 123450, currency: 'ILS' }, moneyOf)).toBe('ILS 123450')
   })
 })

@@ -30,6 +30,7 @@
  */
 
 import type { ReadCell, ReadTable } from './reading.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** What joins a list's members in one cell, and splits them again on read — a note's list uses the same. */
 const LIST_SEPARATOR = ';'
@@ -57,7 +58,7 @@ export function jsonRowsTables(text: string): JsonRowsResult {
   try {
     parsed = JSON.parse(text.replace(/^﻿/, ''))
   } catch (error) {
-    return { ok: false, reason: `it is not JSON (${error instanceof Error ? error.message : String(error)})` }
+    return { ok: false, reason: `it is not JSON (${errorText(error)})` }
   }
 
   if (Array.isArray(parsed)) {

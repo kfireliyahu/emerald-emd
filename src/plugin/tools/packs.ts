@@ -26,7 +26,7 @@ import { isLanguage, LANGUAGES, type Language } from '@/i18n/language.ts'
 
 import type { OpenDocument } from '../document.ts'
 import { mutatingCall, type Mutation } from '../write.ts'
-import { booleanProp, PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
+import { commitArg, booleanProp, PATH_PROP, requireString, ToolInputError, type Args, type PluginTool } from './tool.ts'
 
 /**
  * What each pack is for, in the words a model chooses by (M42 F5): its title
@@ -187,6 +187,6 @@ export const keepPacksTool: PluginTool = {
     if (packs === undefined || packs.length === 0) {
       throw new ToolInputError('`packs` is required: name at least one pack to keep, e.g. ["development"].')
     }
-    return mutatingCall(path, args['commit'] === true, keepPacksMutation(packs, languageArg(args)))
+    return mutatingCall(path, commitArg(args), keepPacksMutation(packs, languageArg(args)))
   },
 }

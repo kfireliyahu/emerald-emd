@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises'
 import { readWorkbook, type SheetTable, type SheetWorkbook } from '@/data/importer/sheetTable.ts'
 
 import { ToolInputError } from './tools/tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * Lowercase hex SHA-256, of bytes or of text as UTF-8.
@@ -37,7 +38,7 @@ export async function readFileOffered(file: string): Promise<FileRead> {
   try {
     bytes = await readFile(file)
   } catch (error) {
-    throw new ToolInputError(`Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`)
+    throw new ToolInputError(`Cannot read ${file}: ${errorText(error)}`)
   }
   return { bytes, fileName: file.split(/[\\/]/).pop() ?? file, hash: sha256Hex(bytes) }
 }

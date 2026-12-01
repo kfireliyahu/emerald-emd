@@ -27,6 +27,7 @@ import { createDesktopAdapter, isDesktopShell } from '@/data/storage/desktop.ts'
 import { createDownloadAdapter, downloadBytes } from '@/data/storage/download.ts'
 import { namedCopyLabel, namedCopyName } from '../../electron/bridge.ts'
 import { createFileSystemAdapter, isFileSystemAccessAvailable } from '@/data/storage/fileSystem.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * Feature detection rather than a build flag (D-021), now three deep. The
@@ -553,6 +554,6 @@ function describe(error: unknown): string {
   // The shell's sentence, without the wrapping Electron puts round every error a
   // handler throws: "Error invoking remote method '…': Error: " said nothing a
   // person could act on (M54 F7).
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorText(error)
   return message.replace(/^Error invoking remote method '[^']*': (?:Error: )?/, '')
 }

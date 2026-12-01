@@ -25,6 +25,7 @@
 
 import type { UpdateState, UpdateNotice } from './bridge.ts'
 import { SOURCE_URL } from './about.ts'
+import { errorText } from '../src/core/errorText.ts'
 
 /** `https://github.com/owner/name` → `owner/name`. */
 function repositorySlug(source: string): string {
@@ -136,7 +137,7 @@ export function reopenFrom(text: string | undefined): string | undefined {
 /** What a failed download says. A checksum that did not match is said plainly, not as two hashes. */
 export function downloadFailure(error: unknown): string {
   const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorText(error)
   if (code === 'ERR_CHECKSUM_MISMATCH' || /checksum mismatch/i.test(message)) {
     return 'The download did not match the checksum published with it, so it was not kept.'
   }
@@ -230,7 +231,7 @@ export function createUpdates(deps: UpdatesDeps): Updates {
       return pressed ? show({ kind: 'latest', version: deps.version }) : state()
     } catch (error) {
       lastChecked = deps.now()
-      const reason = error instanceof Error ? error.message : String(error)
+      const reason = errorText(error)
       return pressed ? show({ kind: 'failed', reason }) : state()
     } finally {
       checking = false

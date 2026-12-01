@@ -29,6 +29,7 @@ import { readValue, type StoredRow } from '@/domain/format/row.ts'
 import type { Database } from 'sql.js'
 
 import { openDocument } from './document.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** The `elsewhere` values these rows hold, in the columns that hold them. */
 export function elsewhereValues(declaration: FormatDeclaration, rows: readonly StoredRow[]): readonly string[] {
@@ -89,7 +90,7 @@ async function readElsewhere(values: Iterable<string>, holder: string): Promise<
         readings.set(each.value, readingOf(each.elsewhere, rowsNamed(opened.value.db, formats, each.elsewhere.name)))
       }
     } catch (error) {
-      unresolved(`${documentNameOf(path)} could not be read (${error instanceof Error ? error.message : String(error)})`)
+      unresolved(`${documentNameOf(path)} could not be read (${errorText(error)})`)
     } finally {
       opened.value.db.close()
     }

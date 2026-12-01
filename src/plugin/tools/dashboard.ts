@@ -19,7 +19,7 @@ import { runRollup } from '@/data/repositories/formatRollupRepository.ts'
 import { countRows, linkLabels, listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import { dashboardBlocks, savedView, savedViews, viewSettings } from '@/data/repositories/formatViewRepository.ts'
 import { labelColumn, type FormatDeclaration } from '@/domain/format/declaration.ts'
-import { figureText } from '@/domain/format/rollup.ts'
+import { groupFigureText } from '@/domain/format/rollup.ts'
 import {
   blockNamed,
   blockSizeRefusal,
@@ -38,6 +38,8 @@ import { listOrder, listPicture } from '@/ui/formats/listView.ts'
 
 import { plural } from '../format.ts'
 import { today } from '../today.ts'
+import type { OpenDocument } from '../document.ts'
+import { resolve } from '../formatLookup.ts'
 
 /** Whose dashboard, as a sentence says it. */
 function dashboardTitle(dashboard: string | undefined, declarations: readonly FormatDeclaration[]): string {
@@ -92,7 +94,7 @@ function blockHolds(db: Database, block: DashboardBlock, declarations: readonly 
     const moneyOf = (minor: number, currency: string): string => formatMoney(money(minor, currency))
     const shown = result.groups.slice(-12).map((group) => {
       const by = group.by === undefined ? '' : ` ${result.labels.get(group.by) ?? group.by}`
-      const value = group.value.kind === 'VALUE' ? group.value.figures.map((figure) => figureText(figure, moneyOf)).join(' + ') : 'unchecked'
+      const value = group.value.kind === 'VALUE' ? group.value.figures.map((figure) => groupFigureText(figure, moneyOf)).join(' + ') : 'unchecked'
       return `${group.period ?? 'no month'}${by} ${value}`
     })
     return `${shown.join(', ')}${result.groups.length > 12 ? ` (the last 12 of ${String(result.groups.length)})` : ''}.`
@@ -148,7 +150,7 @@ const BLOCK_KEYS = ['format', 'saved', 'rollup', 'total', 'count', 'sum', 'match
  * setting adds.
  */
 export function judgeDashboard(
-  db: Database,
+  document: OpenDocument,
   declared: readonly FormatDeclaration[],
   entry: Record<string, unknown>,
   working: Map<string, readonly DashboardBlock[]>,
@@ -157,9 +159,11 @@ export function judgeDashboard(
   if (stray.length > 0) return { reason: `${stray.join(', ')} is not a dashboard setting; a dashboard takes format, add, size, order and remove.` }
   const named = entry['format']
   if (named !== undefined && typeof named !== 'string') return { reason: '`format` is a format’s name, or left out for the document’s dashboard.' }
-  if (named !== undefined && !declared.some((each) => each.name === named)) {
-    return { reason: `This document has no format called ${named}. It has ${declared.map((each) => `\`${each.name}\``).join(', ')}.` }
+  if (named !== undefined) {
+    const resolved = resolve(document, named, declared)
+    if ('refusal' in resolved) return { reason: resolved.refusal }
   }
+  const db = document.db
   const dashboard = named
   const key = dashboard ?? ''
   const was = working.get(key) ?? dashboardBlocks(db, dashboard)
@@ -177,7 +181,7 @@ export function judgeDashboard(
   if (add !== undefined) {
     if (!Array.isArray(add) || add.length === 0) return { reason: '`add` is a list of blocks: `{saved}`, `{rollup}` or `{total, count|sum, match}`.' }
     for (const offered of add as readonly unknown[]) {
-      const judged = judgeBlock(db, declared, dashboard, offered, day)
+      const judged = judgeBlock(document, declared, dashboard, offered, day)
       if ('reason' in judged) return judged
       const block = judged.block
       if (blocks.some((each) => sameBlock(each, block))) {
@@ -246,7 +250,7 @@ export function judgeDashboard(
 
 /** One block of `add`, checked: the block, and how the dry run says it. */
 function judgeBlock(
-  db: Database,
+  document: OpenDocument,
   declared: readonly FormatDeclaration[],
   dashboard: string | undefined,
   offered: unknown,
@@ -267,8 +271,10 @@ function judgeBlock(
   if (asked === undefined) return { reason: `${name}: a block on the document’s dashboard names the \`format\` it reads.` }
   if (typeof asked !== 'string') return { reason: '`format` is a format’s name.' }
   if (dashboard !== undefined && asked !== dashboard) return { reason: `${dashboard}’s dashboard holds ${dashboard}’s own views; ${name} would read ${asked}.` }
-  const declaration = declared.find((each) => each.name === asked)
-  if (declaration === undefined) return { reason: `This document has no format called ${asked}.` }
+  const resolved = resolve(document, asked, declared)
+  if ('refusal' in resolved) return { reason: resolved.refusal }
+  const declaration = resolved.declaration
+  const db = document.db
   const format = declaration.name
   const totalOnly = ['count', 'sum', 'match', 'search'].filter((key) => item[key] !== undefined)
   if (kind !== 'total' && totalOnly.length > 0) return { reason: `${totalOnly.join(', ')} is a headline total’s; a ${kind === 'saved' ? 'saved view' : 'rollup'} keeps its own.` }

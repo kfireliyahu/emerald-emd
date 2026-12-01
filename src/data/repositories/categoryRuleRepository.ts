@@ -30,6 +30,7 @@ import { allDeclared, declared, instantOf, millisOf } from '../packs/ledger/tabl
 import { BUILT_IN_RULES } from '../reference/rulepacks/index.ts'
 import { forgetRules } from './categoryRepository.ts'
 import { deleteRows, insertRows, restoreRows, takeRows, type TakenRows, updateRow } from './formatRowRepository.ts'
+import { decodeEach } from './cells.ts'
 
 export interface NewRule {
   readonly name: string
@@ -293,12 +294,7 @@ const VALID_KINDS: ReadonlySet<string> = new Set<string>(RULE_KINDS)
 const VALID_ORIGINS: ReadonlySet<string> = new Set<string>(RULE_ORIGINS)
 
 function decodeAll(rows: readonly Record<string, unknown>[]): readonly CategoryRule[] {
-  const rules: CategoryRule[] = []
-  for (const row of rows) {
-    const rule = decode(row)
-    if (rule !== undefined) rules.push(rule)
-  }
-  return rules
+  return decodeEach(rows, decode)
 }
 
 function decode(row: Record<string, unknown>): CategoryRule | undefined {

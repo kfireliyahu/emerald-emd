@@ -49,14 +49,13 @@ import { type Holding, type HoldingPlace } from '@/domain/model/savings.ts'
 import { type OpenDocument } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
 import { today } from '../today.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
   booleanProp,
   numberProp,
   optionalString,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -380,8 +379,7 @@ export const setGoalDepositCategoriesTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readRequests(args)
 
     const mutation: Mutation<readonly Entry[]> = {
@@ -432,8 +430,8 @@ export const setGoalDepositCategoriesTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 // --- set_cushion ------------------------------------------------------------
@@ -500,8 +498,7 @@ export const setCushionTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const months = args['months']
     if (months !== undefined && typeof months !== 'number') throw new ToolInputError('`months` must be a number.')
     const asked = args['buckets'] ?? []
@@ -599,8 +596,8 @@ export const setCushionTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }
 
 function accountLabel(account: { readonly name: string; readonly last4: string | undefined }): string {

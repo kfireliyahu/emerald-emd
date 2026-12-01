@@ -21,13 +21,12 @@ import type { Holding, HoldingPlace } from '@/domain/model/savings.ts'
 
 import { type OpenDocument } from '../document.ts'
 import { paragraphs, plural, table } from '../format.ts'
-import { mutatingCall, type Mutation } from '../write.ts'
+import { writeRun, type Mutation } from '../write.ts'
 import {
   PATH_PROP,
   ToolInputError,
   booleanProp,
   optionalString,
-  requireString,
   stringProp,
   type Args,
   type PluginTool,
@@ -177,8 +176,7 @@ export const setPlaceAccountsTool: PluginTool = {
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
-  run: async (args) => {
-    const path = requireString(args, 'path')
+  run: writeRun((args) => {
     const batch = readLinks(args)
 
     const mutation: Mutation<readonly LinkPlan[]> = {
@@ -217,6 +215,6 @@ export const setPlaceAccountsTool: PluginTool = {
         )
       },
     }
-    return mutatingCall(path, args['commit'] === true, mutation)
-  },
+    return mutation
+  }),
 }

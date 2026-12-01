@@ -78,8 +78,9 @@ import { keptLanguage, languageFrom, shellWords, withName, withSettings, type La
 import { buildMenuTemplate, type MenuState } from './menu.ts'
 import { isAllowedDownloadRequest, isAllowedRequest, isAllowedUpdateRequest } from './network.ts'
 import { cancelGeneration, generate } from './generate.ts'
-import { isolate, loadRecents, missingRecent, saveRecents, withRecent, withoutRecent } from './recents.ts'
+import { loadRecents, missingRecent, saveRecents, withRecent, withoutRecent } from './recents.ts'
 import { detectRuntimes } from './runtimes.ts'
+import { isolated } from '../src/core/text.ts'
 import {
   automaticFrom,
   createUpdates,
@@ -831,7 +832,7 @@ function serveDocuments(updates: Updates): void {
       // **The question names the document, and says restart when it is one** (M54 F7):
       // Install and restart closes the window through here too.
       const said = words().dialogs
-      const name = isolate(held.name ?? said.thisDocument)
+      const name = isolated(held.name ?? said.thisDocument)
       const choice = dialog.showMessageBoxSync(window, {
         type: 'warning',
         buttons: [said.save, said.dontSave, said.cancel],

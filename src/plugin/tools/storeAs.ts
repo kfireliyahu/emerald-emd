@@ -10,7 +10,7 @@
 import type { DocumentEncoding } from '@/data/storage/encoding.ts'
 
 import { storeDocumentAs } from '../write.ts'
-import { booleanProp, PATH_PROP, requireString, ToolInputError, type PluginTool } from './tool.ts'
+import { commitArg, booleanProp, PATH_PROP, requireString, ToolInputError, type PluginTool } from './tool.ts'
 
 const ENCODINGS: readonly DocumentEncoding[] = ['text', 'sqlite']
 
@@ -38,6 +38,6 @@ export const storeDocumentAsTool: PluginTool = {
     const path = requireString(args, 'path')
     const as = requireString(args, 'as')
     if (!(ENCODINGS as readonly string[]).includes(as)) throw new ToolInputError(`\`as\` is text or sqlite; got ${as}.`)
-    return storeDocumentAs(path, as as DocumentEncoding, args['commit'] === true)
+    return storeDocumentAs(path, as as DocumentEncoding, commitArg(args))
   },
 }

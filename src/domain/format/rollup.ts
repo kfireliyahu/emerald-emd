@@ -63,6 +63,7 @@ import {
   type AggregateFilter,
   type FoldKind,
 } from './aggregate.ts'
+import { figureText } from './identity.ts'
 
 /** The month a row belongs to, and where it comes from. */
 interface RollupPeriod {
@@ -260,11 +261,15 @@ export function assembleRollup(
   })
 }
 
-/** A group's figure as a line says it — `₪1,234.50`, `3 rows`, `12.5`. */
-export function figureText(
+/**
+ * A group's figure as a line says it — `₪1,234.50`, `3 rows`, `12.5`. A real
+ * number prints to six significant digits, as a verdict does (M67 U8, DUP-16):
+ * it printed twelve, so a sum over reals showed its float noise.
+ */
+export function groupFigureText(
   figure: RollupFigure,
   formatMoney: (minor: number, currency: string) => string,
 ): string {
   if (figure.currency !== undefined) return formatMoney(figure.value, figure.currency)
-  return String(Number(figure.value.toPrecision(12)))
+  return figureText(figure.value)
 }

@@ -22,6 +22,8 @@ import { describe, expect, it } from 'vitest'
  */
 const ALLOWED_OUTSIDE = new Set([
   '../modelTask.ts',
+  '@/core/errorText.ts',
+  '@/core/hash.ts',
   '@/core/money.ts',
   '@/core/result.ts',
   '@/core/text.ts',

@@ -50,6 +50,7 @@ import { allDeclared, declared } from '../packs/ledger/tables.ts'
 import { deleteRows, insertRows, updateRow } from './formatRowRepository.ts'
 import { unbasePlans } from './splitPlanRepository.ts'
 import { readJsonSetting, writeSetting } from './settingsRepository.ts'
+import { decodeEach, moneyCells } from './cells.ts'
 
 /** A line as it is entered: amounts, and which type they are against. */
 export interface NewPaycheckLine {
@@ -373,22 +374,11 @@ function writeLines(
 }
 
 /** A money column's two cells, both empty for no amount. */
-function moneyCells(column: string, amount: Money | undefined): Record<string, StoredValue> {
-  return {
-    [`${column}_minor`]: amount === undefined ? null : amount.minor,
-    [`${column}_currency`]: amount === undefined ? null : amount.currency,
-  }
-}
 
 const VALID_SOURCE_KINDS: ReadonlySet<string> = new Set<string>(PAYCHECK_SOURCE_KINDS)
 
 function decodeAll(rows: readonly Record<string, unknown>[]): readonly Paycheck[] {
-  const paychecks: Paycheck[] = []
-  for (const row of rows) {
-    const paycheck = decode(row)
-    if (paycheck !== undefined) paychecks.push(paycheck)
-  }
-  return paychecks
+  return decodeEach(rows, decode)
 }
 
 function decode(row: Record<string, unknown>): Paycheck | undefined {

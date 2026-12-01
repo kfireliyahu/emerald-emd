@@ -13,7 +13,7 @@
 
 import type { Database } from 'sql.js'
 
-import { stringListOf } from './json.ts'
+import { stringListOf } from '@/domain/format/stringList.ts'
 import { newId } from '@/core/id.ts'
 import { query } from '../db/database.ts'
 import { declared } from '../packs/ledger/tables.ts'
@@ -113,7 +113,7 @@ function decode(row: Record<string, unknown>): Institution {
     id: String(row['id']),
     name: String(row['name']),
     kind: String(row['kind']) as InstitutionKind,
-    aliases: stringListOf(row['aliases']),
+    aliases: stringListOf(row['aliases']) ?? [],
     isUserCreated: Number(row['is_user_created']) === 1,
   }
 }

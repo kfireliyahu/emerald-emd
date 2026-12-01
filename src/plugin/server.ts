@@ -109,6 +109,7 @@ import {
   type PluginTool,
   type ToolContext,
 } from './tools/tool.ts'
+import { errorText } from '@/core/errorText.ts'
 
 export const SERVER_NAME = 'emerald'
 
@@ -524,7 +525,7 @@ export function createServer(options: ServerOptions = {}): Server {
       // the document said something.
       if (error instanceof ToolInputError) return failure(error.message)
       return failure(
-        `${request.params.name} failed: ${error instanceof Error ? error.message : String(error)}`,
+        `${request.params.name} failed: ${errorText(error)}`,
       )
     }
   })

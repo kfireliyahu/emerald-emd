@@ -15,7 +15,8 @@
  * ladder falls to the next rung exactly as it does when no template exists.
  */
 
-import { integerOf, objectOf, stringListOf } from './json.ts'
+import { stringListOf } from '@/domain/format/stringList.ts'
+import { decodeEach, integerOf, objectOf } from './cells.ts'
 import type { ColumnRoleId } from '@/domain/model/columnRoles.ts'
 import type { Database } from 'sql.js'
 
@@ -337,12 +338,7 @@ function decodeAll(
   rows: readonly Record<string, unknown>[],
 ): readonly DocumentTemplate[] {
   const vocabulary = vocabularies(db)
-  const templates: DocumentTemplate[] = []
-  for (const row of rows) {
-    const template = decode(row, vocabulary)
-    if (template !== undefined) templates.push(template)
-  }
-  return templates
+  return decodeEach(rows, (row) => decode(row, vocabulary))
 }
 
 function decode(
@@ -375,7 +371,7 @@ function decode(
     anchors,
     derivedBy: derivedBy as DerivedBy,
     confirmedAt: millisOf(row['confirmed']),
-    pinnedFields: stringListOf(row['pinned_fields']),
+    pinnedFields: stringListOf(row['pinned_fields']) ?? [],
     version,
     supersededAt: millisOf(row['superseded']),
     lastUsedAt: millisOf(row['last_used']),

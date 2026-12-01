@@ -104,6 +104,7 @@ import { listFundsWithLatest } from './fundRepository.ts'
 import { findInstitutionById } from './institutionRepository.ts'
 import { foldAggregate, indexOf } from './formatJoinRepository.ts'
 import { findTransactionById, monthlyTotals, QUANTITY_SCALE } from './transactionRepository.ts'
+import { textOf as text } from './cells.ts'
 
 // --- Holding places ---------------------------------------------------------
 
@@ -1948,9 +1949,6 @@ function decodeDeposits(rows: readonly Record<string, unknown>[]): readonly Savi
   return deposits
 }
 
-function text(value: unknown): string | undefined {
-  return value == null ? undefined : String(value)
-}
 
 function integer(value: unknown): number | undefined {
   return value == null ? undefined : Number(value)
