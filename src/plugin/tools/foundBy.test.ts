@@ -19,9 +19,7 @@ import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **A link found by a date, from a conversation and from a screen** (M29 F8,
- * D-350). A real case, synthetic: days worked, slips by month, and every
- * day linked to the slip of its month — stored, so the slip's total folds them.
+ * **A link found by a date, from a conversation and from a screen** (D-350), on synthetic days and slips.
  */
 
 const NOW = Date.UTC(2026, 9, 4)

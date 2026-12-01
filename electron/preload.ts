@@ -1,11 +1,8 @@
 /**
- * The only path between the page and the process that hosts it.
- *
- * `contextIsolation` is on and `sandbox` is on, so this file runs in its own
- * world and the page gets exactly what is handed to it here — a frozen object,
- * no `ipcRenderer`, no `require`, no Node. Every capability the shell gives the
- * renderer is a named function on `EmeraldBridge` implemented behind a channel
- * in `main.ts`; nothing is exposed by being reachable.
+ * The only path between the page and the process that hosts it. With
+ * `contextIsolation` and `sandbox` on, the page gets exactly what is handed over
+ * here — a frozen object, no `ipcRenderer`, no `require`, no Node: each capability a
+ * named function on `EmeraldBridge` behind a channel in `main.ts`.
  */
 
 import { contextBridge, ipcRenderer, webUtils } from 'electron'

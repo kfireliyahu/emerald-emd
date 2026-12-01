@@ -10,9 +10,7 @@ import { NO_CLIENT } from './tool.ts'
 import { documentFile } from '@/testing/documents'
 
 /**
- * **Which ready units can run at once**. A unit's `paths` are one
- * per line, and `dispatch_plan` says which units share one and so go one
- * after another; a unit with none is unknown, never safe.
+ * **Which ready units can run at once**, by their `paths`; a unit with none is unknown, never safe.
  */
 
 describe('a unit’s paths (M51 U4)', () => {

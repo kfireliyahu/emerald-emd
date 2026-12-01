@@ -1,4 +1,4 @@
-/** `formats`: what a document declares, told to a conversation, compact or in full. Split from tools/formats.ts. */
+/** `formats`: what a document declares, told to a conversation, compact or in full. */
 
 import { planIsSettled } from '@/domain/format/reconcile.ts'
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
@@ -14,19 +14,11 @@ import { changedDay, compactColumn, describeFormat, unitsText } from './text.ts'
 import { updateFormatRowsTool } from './update.ts'
 
 /**
- * **What a row looks like, one line per format** (D-460) — what
- * `start_here` appends after its views, so that the first call of a session is
- * enough to write a row.
- *
- * A week on three documents found every session calling `formats` once per
- * format it was about to write, up to eight times, 3 to 6 KB each, before it
- * could record a unit. The columns belong to the document, so nothing beside
- * it can say them; this is them, generated from the declarations, so it cannot
- * be stale. `formats` stays the whole declaration, with its prose.
- *
- * **A pack's locked format is named, never spelled out**: its rows are written
- * only through the pack (D-269), so its columns are not what a writer needs,
- * and a ledger's thirty-four would be most of the answer.
+ * **What a row looks like, one line per format** (D-460) — what `start_here` appends
+ * after its views, so the first call of a session is enough to write a row; generated
+ * from the declarations, so it cannot be stale. **A pack's locked format is named,
+ * never spelled out**: its rows are written only through the pack (D-269), and a
+ * ledger's thirty-four columns would be most of the answer.
  */
 export function compactDeclarations(declarations: readonly FormatDeclaration[]): string {
   if (declarations.length === 0) return ''
@@ -122,7 +114,7 @@ export const formatsTool: PluginTool = {
     const since = optionalString(args, 'since')
 
     return withDocument(args, (document) => {
-      // M66 U4 (D-663): which rows changed, rather than when.
+      // Which rows changed, rather than when (D-663).
       if (since !== undefined) return changesSince(document, since, wanted)
       if (wanted !== undefined) {
         return withFormat(document, wanted, (declaration) => describeFormat(document, declaration))
@@ -161,7 +153,7 @@ export const formatsTool: PluginTool = {
                 tableNameFor(declaration),
                 count(declaration.columns.length),
                 count(rowCountOf(document.db, declaration.declaration)),
-                // M47 U5 (D-462): a format nobody writes says so.
+                // A format nobody writes says so (D-462).
                 changedDay(marks.get(declaration.name)),
               ]),
             ),

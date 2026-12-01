@@ -18,8 +18,7 @@ import { NO_CLIENT } from './tool.ts'
 import { documentFile, reopen } from '@/testing/documents'
 
 /**
- * **A pack's formats: read anywhere, written only through the pack** — M25 E5,
- * D-269, proved on the ledger's own document through the generic tools.
+ * **A pack's formats: read anywhere, written only through the pack** (D-269), on the ledger's own document.
  */
 
 const LOCKED = /Category belongs to the ledger pack, so its rows are written only through it — on the Categories screen, or with `create_category`/

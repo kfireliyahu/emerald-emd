@@ -1,9 +1,5 @@
 /**
- * **Today in questions, never in claims** — D-472's done-test, against
- * a synthetic assignments list with the clock pinned: *due within 14 days* is
- * the same rows from `format_rows`, from `show_format` and through the
- * screen's own reading; `days_left = due - today` is shown and sorted by; and
- * a claim that names today is refused saying why.
+ * **Today in questions, never in claims** (D-472), on a synthetic assignments list, clock pinned.
  */
 
 import { join } from 'node:path'

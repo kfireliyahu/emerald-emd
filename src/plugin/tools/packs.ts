@@ -1,13 +1,8 @@
 /**
- * **Which packs a document keeps, from a conversation** (D-405).
- *
- * 2026-10-06: every document the MCP created was a ledger document, and no
- * tool could enable a pack, so formats were declared by hand because the
- * development pack's were not reachable. `create_document` takes `packs` now,
- * and `keep_packs` is the Packs screen's *Keep … here* for a document
- * that exists. Both go through `keepPack` (`data/packs/packs.ts`), the one write
- * the screen's button runs, so a conversation and a person keep a pack the same
- * way — generic over `PACKS`, with no branch naming a pack.
+ * **Which packs a document keeps, from a conversation** (D-405): `create_document`
+ * takes `packs`, and `keep_packs` is the Packs screen's *Keep … here* for a document
+ * that exists. Both go through `keepPack` (`data/packs/packs.ts`), the write the
+ * screen's button runs, generic over `PACKS` with no branch naming a pack.
  */
 
 import {

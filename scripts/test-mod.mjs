@@ -3,13 +3,9 @@
  *
  *   npm run test:mod        # claude plugin test, on hosts/claude without its Vitest files
  *
- * `claude plugin test <dir>` runs every `*.test.ts` and `*.test.tsx` under the
- * folder in the module's own environment, with no Node — so the plugin's Vitest
- * files beside the module (`plugin.test.ts`, `mod.test.ts`, the hooks' and the
- * skills') fail to load there. This copies the plugin to a folder of its own
- * without them, keeping the module's own tests in `mod/`, runs the command
- * there and exits with its code. Needs `claude` on the PATH; CI has none, so
- * it is the maintainer's and a session's to run, like `check:tours`.
+ * `claude plugin test <dir>` runs every `*.test.ts` and `*.test.tsx` under the folder with no
+ * Node, so the plugin's Vitest files fail to load there: this copies the plugin aside without
+ * them, keeping `mod/`'s own tests. Needs `claude` on the PATH, so CI never runs it.
  */
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'

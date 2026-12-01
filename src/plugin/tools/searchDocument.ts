@@ -1,22 +1,10 @@
 /**
- * **`search_document`: every row and column that holds a term, across the
- * whole document**.
- *
- * Two forms of one call. With `terms`, it is a search: what a person or a
- * conversation is looking for, each hit named by its format, its row and the
- * column that holds it, with the text around it. With `denylist`, it is **the
- * scan before a document is committed or handed to someone**: the terms come
- * from a file in `--replace-text` form (the one `src/privacy.test.ts` reads),
- * and the answer is hits only — where, never what. A row whose name is itself a
- * hit is not named, and a term is named by its line, never by itself.
- *
- * The scan also reads the file's own bytes, because a document stored as SQLite
- * bytes can still carry a value somebody deleted or rewrote, in pages SQLite
- * has not reused; a term that is in the bytes and in no value the document holds
- * is that, and it is said rather than missed.
- *
- * The repository is `documentSearchRepository`, which the palette's search
- * across the document shares, so the two find the same rows (D-227).
+ * **`search_document`: every row and column that holds a term, across the document.**
+ * With `terms` it is a search, each hit named by format, row and column with its context.
+ * With `denylist` it is **the scan before a document is committed or handed on**: terms
+ * from a `--replace-text` file (as `src/privacy.test.ts` reads), hits only — where, never
+ * what — and the file's own bytes too, since SQLite keeps a deleted value in pages not yet
+ * reused. `documentSearchRepository` is shared with the palette's search (D-227).
  */
 
 import { existsSync, readFileSync } from 'node:fs'

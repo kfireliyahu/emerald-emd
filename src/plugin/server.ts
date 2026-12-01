@@ -1,16 +1,10 @@
 /**
  * The MCP server: the tool surface, and the plumbing that exposes it.
  *
- * Built on the low-level `Server` rather than the SDK's `McpServer` helper for
- * one reason worth the extra dozen lines: `registerTool` describes a tool with
- * a Zod schema, which would make `zod` a direct dependency of this repo, and
- * the tool surface is a public API (D-092) that is easier to review as the
- * literal JSON Schema a client will actually receive.
- *
- * The server itself makes **zero network calls**, and `server.test.ts` proves
- * it rather than asserting it. The only thing that leaves this machine is
- * whatever Claude puts in the conversation — which is a different privacy
- * contract from the in-app AI route, and deliberately so.
+ * Built on the low-level `Server` rather than `McpServer`, whose `registerTool`
+ * takes a Zod schema: that would make `zod` a direct dependency, and the tool
+ * surface (D-092) is easier to review as the literal JSON Schema a client gets.
+ * The server makes **zero network calls**; `server.test.ts` proves it.
  */
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
@@ -114,42 +108,14 @@ import { errorText } from '@/core/errorText.ts'
 export const SERVER_NAME = 'emerald'
 
 /**
- * **The whole tool surface**, in one screenful, on purpose.
+ * **The ledger pack's tools**, kept as one list a reviewer can count (D-092) —
+ * counted nowhere in prose, which went stale at every new tool.
  *
- * "Chosen once, deliberately, and kept small" (D-092) is a decision that has to
- * be visible somewhere, and a list is a place a reviewer can count: one gate,
- * three over the ledger, two over a period, three that read the standing
- * commitments and three that answer the detector behind them, four over the
- * payslips and the funds and four more over the savings and the debts — a read
- * beside each write, which is the pairing whose absence D-109, D-111, D-112 and
- * D-113 were each found by — five that walk a document's first run (`create_document` went to the engine's list, D-405),
- * one that adds categories the shipped list never had, two that categorize — the
- * assignment and the memo about names nobody could place (D-104) — one that
- * writes a rule, and two that read and import a statement. The five over
- * investments left with them (D-283): a person declares their own.
- *
- * **There is no number in that sentence any more**, and there used to be. It
- * went stale the day the twentieth tool landed and again at the twenty-first,
- * while the list below was right both times — which is the whole argument for
- * keeping the list in one screenful and for counting nothing in prose (D-109).
- * **Every one of them is shaped**, and there is deliberately no general
- * `query` escape hatch beside them (D-095).
- *
- * **A name says whether it writes**: reads are noun phrases and writes are verb
- * phrases (D-096), so `month_summary` reads and `create_document` does not.
- *
- * That is the point of the list, not a caveat about it. A shaped tool is a
- * capability someone chose to expose; a general query is every capability at
- * once, including the ones nobody listed — payslip lines, the budget plan, the
- * rules engine, import internals. It also makes any future gate unenforceable,
- * because anything gated can be rebuilt with a `SELECT`. The escape hatch was
- * not needed inside the trust boundary anyway: a `.emd` is a plain
- * SQLite file and `sqlite3` opens it.
- *
- * Every name here is an API from the day a stranger's conversation depends on
- * it. Adding one is cheap; renaming or removing one is not — and a question no
- * tool answers is a request for a *new shaped tool*, never a reason to reopen
- * the hatch.
+ * **Every one is shaped**: there is no general `query` beside them (D-095), since
+ * anything gated could be rebuilt with a `SELECT`. A question no tool answers is a
+ * request for a new shaped tool. **A name says whether it writes**: reads are noun
+ * phrases, writes verb phrases (D-096). Renaming or removing one breaks a stranger's
+ * conversation; adding one is cheap.
  */
 export const LEDGER_TOOLS: readonly PluginTool[] = [
   documentInfoTool,
@@ -163,46 +129,39 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   savingsTool,
   goalProjectionTool,
   debtProjectionTool,
-  // The detector, which had been built since M4 and unreachable from here: the
-  // candidates, the confirmation, and saying no. Two verbs rather than one,
-  // because confirming writes a standing commitment and dismissing writes a
-  // note — and those want different safeguards (D-111).
+  // The fixed-expense detector. Two verbs rather than one: confirming writes a
+  // standing commitment and dismissing writes a note, which want different
+  // safeguards (D-111).
   fixedExpenseCandidatesTool,
   trackFixedExpensesTool,
   dismissFixedExpenseCandidatesTool,
-  // The Plan screen (D-319): fixed expenses and the split on one page,
-  // and every write on it. A list and a dry run each, like the rest.
+  // The Plan screen: fixed expenses and the split, and every write on it.
   plansTool,
   planMonthTool,
   setFixedExpenseRolesTool,
   setPlanTool,
   startPlanTool,
   editFixedExpensesTool,
-  // Payslips and funds, each a read beside the write it was missing (D-112).
-  // They are a pair rather than two units: the deposit check — F13's highest
-  // claim, and the reason the app is worth opening — is the payslips and the
-  // fund's own report put side by side, and neither side was reachable.
+  // Payslips and funds, a read beside each write (D-112): the deposit check puts
+  // the payslips and the fund's own report side by side.
   paychecksTool,
   recordPaychecksTool,
   // What each deduction type counts as and pays into — how a fund finds its payslip lines.
   setDeductionTypesTool,
   fundsTool,
   recordFundReadingsTool,
-  // Savings and debts: the writes beside the two reads already in `wealth.ts`
-  // (D-113). What the user knows and can say — a goal, a movement, a debt, a
-  // payment. What the *app* discovered stays app-only: the debt review queue
-  // and installment promotion are answers to the ledger, not to the user.
+  // Savings and debts: what the user knows and can say (D-113). What the app
+  // discovered — the debt review queue, installment promotion — stays app-only.
   createSavingGoalsTool,
   recordDepositsTool,
   setPlaceAccountsTool,
   // What a statement says a holding is worth on a day.
   recordHoldingReadingsTool,
-  // Where a goal finds its bank deposits, and the cushion (D-324).
+  // Where a goal finds its bank deposits, and the cushion.
   setGoalDepositCategoriesTool,
   setCushionTool,
-  // Pausing, the set-aside check and the suggested split (S7, S5, S3).
   pauseGoalsTool,
-  // Closing a goal, and whether its money was spent (D-645).
+  // Closing a goal, and whether its money was spent.
   closeGoalsTool,
   settleSetAsideTool,
   suggestGoalAmountsTool,
@@ -210,20 +169,13 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   setOpeningBalancesTool,
   createDebtsTool,
   recordDebtPaymentsTool,
-  // The document. `guide_status` is the app's Guide me as a list (M28 U9,
-  // D-330), which replaced onboarding's two tools. `create_document` went to
-  // the engine's list at M38 U7 (D-405): it makes a document with whichever
-  // packs it is asked for, the ledger no longer implied.
+  // The document. `guide_status` is the app's Guide me as a list.
   guideStatusTool,
   updateAccountTool,
   chooseCategoriesTool,
-  // The taxonomy write: `choose_categories`
-  // keeps or archives what shipped, and a name the list never had needed a tool
-  // of its own (D-095 — a question no tool answers is a new shaped tool).
+  // `choose_categories` keeps or archives what shipped; this adds a name the list never had.
   createCategoryTool,
-  // The other half of the taxonomy, and what the Transactions and Categories
-  // screens do beyond filing (D-315): each is a list and a dry run, and
-  // each closed a screen-only write on parity's ratchet.
+  // What the Transactions and Categories screens do beyond filing.
   editCategoriesTool,
   setExcludedFromTotalsTool,
   setTransactionNotesTool,
@@ -238,15 +190,12 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
   setNoPayMonthsTool,
   setCardPayersTool,
   skipMerchantsTool,
-  // The first tool that changes rows in a document somebody already cares
-  // about, and the reason the dry run, the backup and the provenance exist.
   assignCategoryTool,
   // A memo about merchants that were *not* categorized, so the same names are
   // not asked about twice. The one write with no dry run: it touches no row.
   noteMerchantSuggestionsTool,
   // The widest write here, and the only one with a gate the caller cannot skip.
   createRuleTool,
-  // Ingestion: the app's own import pipeline, driven from a conversation.
   statementPreviewTool,
   importStatementTool,
   // A statement of an account with holdings, which the conversation reads
@@ -255,130 +204,69 @@ export const LEDGER_TOOLS: readonly PluginTool[] = [
 ]
 
 /**
- * The engine's own tools — the surface over whatever *this document* declares.
+ * **The engine's own tools**: the surface over whatever *this document* declares,
+ * kept apart from the ledger's because `--engine-only` omits that list.
  *
- * **Separate from the list above because `--engine-only` omits that one**.
- * The two halves were always conceptually apart; until the measuring
- * they were apart in a comment only.
+ * Still shaped (D-095): they name nothing but a declared format, reach nothing but
+ * a `fmt_` table, and take no SQL. Their vocabulary comes from the document, which
+ * is why `formats` is the one to call first. Anything a person can do on a screen a
+ * conversation can do too; `src/parity.test.ts` holds the gaps (D-234).
  */
 export const ENGINE_TOOLS: readonly PluginTool[] = [
-  // The engine (D-217). Everything above is a capability somebody wrote
-  // by hand; these five are the surface over whatever *this document* declares,
-  // and they are the first tools here that know nothing about money. Their
-  // vocabulary comes from the document rather than from this build, which is
-  // why `formats` is the one to call first and why the other four refuse a
-  // column the declaration has not got by naming the ones it has.
-  //
-  // **They are still shaped** in the sense D-095 means: they can name nothing
-  // but a declared format, reach nothing but a `fmt_` table, and take no SQL
-  // from anybody. A declaration is not an escape hatch — it is a vocabulary the
-  // user wrote down and the document holds.
-  //
-  // And they are where the surface stops only adding. `update_format_rows` and
-  // `delete_format_rows` arrived because a declared format's rows had no screen
-  // at all (D-217); **M20 U1 gave them one, and the reason inverted rather than
-  // expired** (D-227, D-229). The rule from M20 is that anything a person can do
-  // on a screen a conversation can do too, so these two stay — and the "Not
-  // here" section below is now a list of edits whose *tool* has not been built,
-  // rather than a principle. **`src/parity.test.ts` is the audit that says
-  // which** (D-234): six of the engine's capabilities have one half, and
-  // each carries the assertion that keeps it honest until somebody builds it.
   formatsTool,
   declareFormatTool,
-  // M24 U2 (D-253): parity gap #11. The graph's gesture, for two formats that
-  // are both already there, and it only ever adds.
+  // For two formats both already there, and it only ever adds.
   connectFormatsTool,
-  // M24 U3 (D-254): the other two. `extend_format` renames, retypes and
-  // removes too since M38 U6 (D-412), judged by the reconciler as the sheet is.
+  // Renames, retypes and removes too, judged by the reconciler as the sheet is.
   extendFormatTool,
   deleteFormatTool,
   formatRowsTool,
-  // M63 U1 (D-601): the same rows, to a JSON file a build reads — the
-  // command line's `export`, inside the document's folder only.
+  // The same rows to a JSON file, inside the document's folder only.
   exportFormatRowsTool,
-  // the same answer, and in a client that draws MCP Apps the app's own
-  // sheet of it in the conversation — the one tool here with a page.
+  // The one tool here with a page, in a client that draws MCP Apps.
   showFormatTool,
-  // M34 U3 (D-396): what the engine can see is wrong, asked for — the same
-  // look a read takes unasked, and the band on the format's page.
   formatProblemsTool,
-  // every row that holds a term, across the whole document, in one
-  // call where `format_rows`' search is one a format — and, given a denylist,
+  // Every row holding a term across the whole document — and, given a denylist,
   // the scan before a document is shared.
   searchDocumentTool,
-  // M27 U5 (D-303): the questions a session asks first, as the document's own
-  // views declare them — ready, open, left to review, latest — in one call.
   startHereTool,
-  // M25 E2 (D-271): a declared figure per month, the screen's view on the
-  // format's own page.
   formatRollupTool,
   applyRulesTool,
   recordFormatRowsTool,
   updateFormatRowsTool,
   deleteFormatRowsTool,
-  // M47 U3 (D-460): the development pack's two moments, claiming and landing a
-  // unit, each one call — compositions of the two above, writing nothing they
-  // do not (`src/parity.test.ts` lists them as such).
+  // Compositions of the writes above, writing nothing they do not
+  // (`src/parity.test.ts` lists them as such).
   claimUnitsTool,
   landUnitsTool,
-  // M51 U4 (D-486): before handing units out, which share a path and so
-  // cannot run at once — read-only, over the same pack.
   dispatchPlanTool,
-  // U4a (D-223): the unit table is rows in the document, so there has to be a
-  // way to add one. Without it the claim that every conversion reads *what the
-  // document knows* would be true and useless — which is D-208 exactly.
   recordUnitsTool,
-  // Intake's two halves (D-235), and they are the last capability the
-  // parity audit found with a screen and no tool. `read_onto_format` is the
-  // general form of the two above it: `import_statement` reads onto the pack's
-  // transactions table and can never read onto a declared one, so a document
-  // with four hundred lines in a spreadsheet had no way in from a conversation
-  // at all. `supersede_reading` is the half that makes the first one safe —
-  // *every import is idempotent* here means **the same file**, by its bytes,
-  // and a tool that could write an intake but not take one back would be the
-  // more dangerous half on its own.
+  // `supersede_reading` makes `read_onto_format` safe: an import is idempotent only
+  // for the same file by its bytes, so a read must be able to be taken back.
   readOntoFormatTool,
   supersedeReadingTool,
-  // M26 F1 (D-293): a reader named or forgotten, the read screen's two icons.
   readersTool,
-  // M34 U6 (D-399): a named copy, whenever asked — the one a read or a large
-  // batch keeps by itself, for anything else somebody may want to undo.
   keepCopyTool,
-  // the per-file choice of text or SQLite bytes (D-246), the app's
-  // Save as text — a screen with no tool until then.
   storeDocumentAsTool,
-  // M35 U4 (D-403): how a format is shown — Show as, the header line, the
-  // entry's order, a board's lanes, a sheet's widths. Refused until then on
-  // "a conversation draws no page" (D-289, D-294, D-301); the person it works
-  // for is looking at the page.
   arrangeViewsTool,
-  // M38 U7 (D-405): a document made with the packs it is asked for, and a
-  // pack kept in one that exists — the Packs screen's *Keep … here*.
-  // `create_document` is the only tool here that does not take a path to
-  // something that already exists.
+  // The only tool here that does not take a path to something that already exists.
   createDocumentTool,
   keepPacksTool,
 ]
 
 /**
- * **The frame's own tools** (D-442): `_meta.ui.visibility: ["app"]`, so
- * a host that draws MCP Apps keeps them out of the model's list and lets only
- * this server's frame call them. **Listed to every client** (D-446): a
- * host that draws without advertising MCP Apps the way M41 U2 read it refuses
- * a page's call to a tool it was never listed, and a client that knows no
- * visibility hands a model a tool that refuses it without the key the page
- * carries (D-447).
+ * **The frame's own tools**: `_meta.ui.visibility: ["app"]` keeps them out of the
+ * model's list in a host that draws MCP Apps. **Listed to every client** (D-446):
+ * a host that draws without advertising it refuses a page's call to an unlisted
+ * tool, and where a client ignores visibility, the tool refuses a model without
+ * the key the page carries (D-447).
  */
 export const APP_TOOLS: readonly PluginTool[] = [frameCopyTool]
 
 /**
- * A tool as `tools/list` hands it out: its title said twice.
- *
- * The spec reads a display name from `title` first and `annotations.title`
- * second, and a directory's review asks for the annotation; a client written
- * against the older spec knows only that one. Each definition writes its title
- * once, and this copies it into the annotations, so the two cannot disagree.
- * `annotations.test.ts` holds every listed tool to the full set of hints.
+ * A tool as `tools/list` hands it out: its title said twice, since a client
+ * written against the older spec reads only `annotations.title`. Copied here so
+ * the two cannot disagree.
  */
 export function listedDefinition(definition: Tool): Tool {
   return { ...definition, annotations: { title: definition.title, ...definition.annotations } }
@@ -388,88 +276,64 @@ export function listedDefinition(definition: Tool): Tool {
 const TOOLS: readonly PluginTool[] = [...ENGINE_TOOLS, ...LEDGER_TOOLS, ...APP_TOOLS]
 
 /**
- * How the server was started.
- *
- * `engineOnly` is a **server argument and never document state** — `tools/list`
- * carries no document (D-217), so this process cannot read a per-document pack
- * flag at the moment it has to answer. Configuration may say it; a document may
- * not be asked.
+ * How the server was started. `engineOnly` and `skills` are **server arguments,
+ * never document state**: `tools/list` and `initialize` carry no document.
  */
 export interface ServerOptions {
   /**
-   * Offer the engine's tools and not the ledger's.
-   *
-   * **Measured 2026-09-20: `tools/list` is 46 tools and ~23,900 tokens, of
-   * which ~19,250 are the ledger's 38** — in a session's context on every turn,
-   * whether or not money is what it is doing. It is a token measure, not the
-   * app's old staging switch, which M25 U8 took away (D-266).
+   * Offer the engine's tools and not the ledger's — a token measure: the ledger's
+   * tools were ~19k of `tools/list`'s ~24k tokens, in context on every turn.
    */
   readonly engineOnly?: boolean
   /**
-   * The client reads the Claude plugin's skills (D-552): `--skills`,
-   * which the plugin's manifest passes and no other launch does. Each how-to a
-   * skill carries is then one line naming it, and every other client keeps
-   * the full text. Like `engineOnly`, a server argument: a host's skills are
-   * nothing the server can see.
+   * The client reads the Claude plugin's skills: `--skills`, which only the
+   * plugin's manifest passes. Each how-to a skill carries is then one line naming
+   * it; every other client keeps the full text.
    */
   readonly skills?: boolean
   /**
-   * Where a line about the connection goes: `main.ts` writes it to
-   * stderr, which a host shows in its server log — VS Code under Output → MCP.
-   * Said once per client, on `initialized`: who it is and what it advertised.
+   * Where a line about the connection goes — `main.ts` writes it to stderr, a
+   * host's server log. Said once per client, on `initialized`.
    */
   readonly log?: (line: string) => void
   /**
-   * Where every tool's document lives (D-560): the file at the path the
-   * tool is given unless this says otherwise. The local server never says; the
-   * Google Drive connector gives each call the person's Drive.
+   * Where every tool's document lives: the file at the path the tool is given
+   * unless this says otherwise, as a cloud-drive connector does.
    */
   readonly store?: DocumentStore
 }
 
 export function createServer(options: ServerOptions = {}): Server {
-  // The engine's first in both modes: a list that opened on 57 finance
-  // tools taught a model that Emerald is a finance app with formats beside it.
+  // The engine's first in both modes: a list that opened on the finance tools
+  // taught a model that Emerald is a finance app with formats beside it.
   const offered = options.engineOnly === true ? ENGINE_TOOLS : [...ENGINE_TOOLS, ...LEDGER_TOOLS]
   const server = new Server(
     { name: SERVER_NAME, version: PLUGIN_VERSION },
-    // `instructions` rides on `initialize` and is rendered by the client once
-    // per conversation (D-110). It is where anything shared by many tools
-    // belongs — the goal of the whole surface, the working practices, the
-    // vocabulary — precisely because the alternative is repeating it in every
-    // description and paying for it in every one of them.
+    // `instructions` is rendered once per conversation (D-110), so what many
+    // tools share goes there rather than into every description.
     {
-      // `resources` serves one page, the frame `show_format` and `start_here`
-      // name, and **a document is a resource you can subscribe
-      // to** (D-440): `subscriptions.ts`.
+      // One resource, the frame page; and a document can be subscribed to (`subscriptions.ts`).
       capabilities: { tools: {}, resources: { subscribe: true } },
       instructions: (options.engineOnly === true ? engineInstructions : serverInstructions)(options.skills === true),
     },
   )
 
-  // **The filter is on what you are offered and nowhere else**:
-  // `tools/list` offers the engine's, and a caller that names a ledger tool
-  // anyway still gets an answer rather than "unknown tool". It cuts what a
-  // session holds in context; it never makes a capability vanish.
+  // The filter is on what is offered only: a caller that names a ledger tool
+  // anyway still gets an answer, never "unknown tool".
   server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: [...offered, ...APP_TOOLS].map((tool) => listedDefinition(tool.definition)),
   }))
 
-  // **What a client advertised, said where a person can read it**:
-  // VS Code's chat drew a page with no document because the copy then went
-  // only to a client advertising MCP Apps in the form this server read, and
-  // nothing said what that client had advertised instead.
+  // What a client advertised, logged: a host that draws pages under another key
+  // is read off the log, not guessed.
   if (options.log !== undefined) {
     const log = options.log
     server.oninitialized = () => log(clientLine(server.getClientVersion(), server.getClientCapabilities()))
   }
 
-  // **One listed resource, and it is a page**: the frame a client
-  // that draws MCP Apps reads when a tool names it. Served from memory; it
-  // holds no document — the drawn page fetches that with `frame_copy` — and
-  // carries this process's key, which is how `frame_copy` knows the page from
-  // a model (D-447). A document is subscribed to, never listed or read
-  // here.
+  // The frame page, served from memory. It holds no document — the drawn page
+  // fetches one with `frame_copy` — and carries this process's key, which is how
+  // `frame_copy` tells the page from a model (D-447).
   server.setRequestHandler(ListResourcesRequestSchema, () => ({
     resources: [{ uri: SHEET_URI, name: 'sheet', title: 'A format’s table', mimeType: APP_MIME }],
   }))
@@ -487,8 +351,7 @@ export function createServer(options: ServerOptions = {}): Server {
     }
   })
 
-  // A subscription to a document: the one thing this server holds
-  // between calls, and it holds nothing of the document.
+  // The one thing this server holds between calls, and it holds nothing of the document.
   addSubscriptions(server)
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
@@ -503,8 +366,6 @@ export function createServer(options: ServerOptions = {}): Server {
     try {
       const args = request.params.arguments ?? {}
       const context = contextFor(server, options.engineOnly === true)
-      // The tool runs with this server's store, if it was given one: every open
-      // and write inside it reaches the document there.
       const store = options.store
       const run = <T,>(work: () => Promise<T>): Promise<T> =>
         store === undefined ? work() : withDocumentStore(store, work)
@@ -520,9 +381,8 @@ export function createServer(options: ServerOptions = {}): Server {
       const text = await run(() => tool.run(args, context))
       return { content: [{ type: 'text', text }] }
     } catch (error) {
-      // A bad argument is the caller's to fix and comes back as a sentence.
-      // Anything else is this server's fault and says so rather than pretending
-      // the document said something.
+      // A bad argument is the caller's to fix; anything else is this server's
+      // fault and says so rather than pretending the document said something.
       if (error instanceof ToolInputError) return failure(error.message)
       return failure(
         `${request.params.name} failed: ${errorText(error)}`,
@@ -535,21 +395,17 @@ export function createServer(options: ServerOptions = {}): Server {
 
 /**
  * What this client can do for a tool, decided per call from what it declared.
+ * `elicit` is present **only** when the client advertised elicitation, so the
+ * absent case is the one the type system makes a tool handle.
  *
- * `elicit` is present **only** when the client advertised elicitation — Claude
- * Code advertises `elicitation: { form: {} }` (D-096) and other clients do not.
- * A tool checks for the function rather than for a capability string, so the
- * absent case is the one the type system makes it handle.
- *
- * A thrown elicitation is folded into `cancel` on purpose. From a tool's point
- * of view "the user did not answer" and "the client could not ask" lead to the
- * same next move — ask in prose — and turning a UI failure into a tool failure
- * would make the optional thing load-bearing.
+ * A thrown elicitation folds into `cancel` on purpose: "the user did not answer"
+ * and "the client could not ask" lead to the same move — ask in prose — and a UI
+ * failure must not become a tool failure.
  */
 function contextFor(server: Server, engineOnly: boolean): ToolContext {
   const capabilities = server.getClientCapabilities()
   const name = server.getClientVersion()?.name
-  // **Who asked, for the line a drawing tool opens with** (D-489).
+  // Who asked, for the line a drawing tool opens with (D-489).
   const client =
     name === undefined
       ? {}
@@ -577,10 +433,9 @@ function contextFor(server: Server, engineOnly: boolean): ToolContext {
 
 /**
  * Whether a client's `io.modelcontextprotocol/ui` entry says it draws this
- * server's pages: present, and listing `text/html;profile=mcp-app`
- * among its media types or listing none. No copy of the document turns on it (D-446);
- * the line a drawing tool's answer opens with does (M51 F1,
- * D-489), because a model cannot see the person's screen and must not guess.
+ * server's pages: present, and listing `text/html;profile=mcp-app` among its
+ * media types or listing none. Only the line a drawing tool opens with turns on
+ * it (D-489), never whether a copy is served (D-446).
  */
 function drawsMcpApps(extension: unknown): boolean {
   if (typeof extension !== 'object' || extension === null) return false
@@ -614,15 +469,10 @@ export function clientLine(
 }
 
 /**
- * A tool failure, not a protocol error.
- *
- * The distinction matters to the conversation: `isError` puts the text in front
- * of Claude as a result it can reason about and retry, where a thrown JSON-RPC
- * error is the client's problem and the user never sees why.
- *
- * A document the plugin refuses on schema grounds is *not* one of these. That
- * is a successful answer to "will you serve this?", and the refusal text says
- * REFUSED in its own words.
+ * A tool failure, not a protocol error: `isError` puts the text in front of the
+ * model as a result it can reason about and retry, where a thrown JSON-RPC error
+ * never reaches the user. A document refused on schema grounds is not one of
+ * these — that refusal is a successful answer.
  */
 function failure(text: string): CallToolResult {
   return { content: [{ type: 'text', text }], isError: true }

@@ -17,16 +17,9 @@ import {
   type UpdatesDeps,
 } from './updates.ts'
 
-/**
- * Updates, if you turn them on (D-502), against a stubbed release: the schedule asks
- * nothing while the setting is off, a press asks once with it off, and every answer is the notice.
- */
+/** Updates, against a stubbed release: nothing asked while off, a press asks once, every answer is the notice. */
 
-/**
- * Windows' downloader, stubbed: records what it was asked, and each download waits for the
- * test to finish it — `finish()` as electron-updater would after a matching sha512, `refuse(error)`
- * as it does on a mismatch.
- */
+/** Windows' downloader, stubbed: each download waits for `finish()` (a matching sha512) or `refuse(error)`. */
 function stubDownloader() {
   const downloads: string[] = []
   const pending: { resolve: () => void; reject: (error: unknown) => void }[] = []

@@ -1,12 +1,9 @@
 /**
- * `transfers` and `answer_transfers` — the conversation half of a transfer
- * between two of the person's own accounts (D-356).
- *
- * Every import suggests the pairs it can see: a row leaving one account and the
- * same amount arriving in another within a few days. The person answers each
- * once — one transfer, or two rows that only looked like one. The accounts
- * screen's queue and a row's detail panel are the screen half, and both write
- * through `setTransferDecisions`.
+ * `transfers` and `answer_transfers` — a transfer between two of the person's own
+ * accounts, from a conversation (D-356). Every import suggests the pairs it sees: a row
+ * leaving one account and the same amount arriving in another within a few days, and the
+ * person answers each once — one transfer, or two rows that only looked like one. The
+ * screens write through the same `setTransferDecisions`.
  */
 
 import {

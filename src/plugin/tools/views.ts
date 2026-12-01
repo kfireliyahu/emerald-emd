@@ -1,25 +1,10 @@
 /**
- * **`arrange_views`: a conversation arranges how a format is shown** — M35 U4,
- * D-403.
- *
- * D-289, D-294 and D-301 refused this on one reason: *a conversation draws no
- * page*. The reason stopped being true. The person a conversation works for is
- * on the other side of it, looking at the page — *show the steps as markdown
- * and kcal as a bar* — and a pack made in a conversation needs its views
- * set the way its formats were declared. So the settings the screens write are
- * written here too, through the same repository functions, and `formats` with a
- * `format` reads them back first.
- *
- * **They stay engine view settings** (`format_view_column`, `format_column_view`)
- * and not a declared format: rows of a "view" format would be the one built-in
- * thing carrying the `fmt_` prefix, which is what keeps *the engine touches
- * none of a pack* a grep (D-216).
- *
- * **And every kind a pack declares since M48 U3**: a roadmap's order, folds
- * and lines, a ready list's enum and waits, a start view's question — each a
- * column's `setting`, the word a pack's `views.md` writes. Until then a
- * document made in a conversation could not be given a start-here question at
- * all, and the screen could not either.
+ * **`arrange_views`: a conversation arranges how a format is shown** (D-403), through the same
+ * repository functions the screens write with, and `formats` with a `format` reads them back.
+ * Every kind of view a pack declares is reachable — a roadmap's order, folds and lines, a ready
+ * list's enum and waits, a start view's question — each a column's `setting`, the word a pack's
+ * `views.md` writes. **They stay engine view settings**, not a declared format: rows of a "view"
+ * format would carry the `fmt_` prefix, which keeps *the engine touches no pack* a grep (D-216).
  */
 
 import type { Database } from 'sql.js'
@@ -94,10 +79,7 @@ import { mutatingCall, type Mutation } from '../write.ts'
 import { commitArg, PATH_PROP, ToolInputError, booleanProp, requireString, stringProp, type PluginTool } from './tool.ts'
 import { Format } from '@/domain/format/format.ts'
 
-/**
- * The views a setting may name: every kind but the page, which the entry
- * replaced (D-401), and the table — and `saved`, a view saved under a name (D-520).
- */
+/** The views a setting may name: every kind but the page, which the entry replaced, and the table. */
 const VIEWS = ['entry', 'board', 'list', 'table', 'roadmap', 'ready', 'start', 'agenda', 'saved', 'dashboard'] as const
 type View = (typeof VIEWS)[number]
 const WORD_VIEWS: readonly WordView[] = ['roadmap', 'ready', 'start', 'agenda']
@@ -217,7 +199,7 @@ function judge(
   const unknown = Object.keys(entry).filter((key) => !(KEYS as readonly string[]).includes(key))
   if (unknown.length > 0) return { reason: `Unknown ${unknown.join(', ')}; a setting takes ${KEYS.join(', ')}.` }
 
-  // **A dashboard** (D-521): a format's, or the document's with no `format`.
+  // **A dashboard**: a format's, or the document's with no `format`.
   if (entry['view'] === 'dashboard') return judgeDashboard(document, declared.map((each) => each.declaration), entry, working)
 
   const name = entry['format']
@@ -225,7 +207,7 @@ function judge(
   const resolved = document.format(String(name), declared.map((each) => each))
   if ('refusal' in resolved) return { reason: resolved.refusal }
   const declaration = resolved.format.declaration
-  // `sheet` was the table's name to a model until M43 U3 (D-451), and is still taken.
+  // `sheet` was the table's name to a model (D-451), and is still taken.
   const declarationFormat = Format.of(declaration)
   const view = entry['view'] === 'sheet' ? 'table' : entry['view']
   if (typeof view !== 'string' || !(VIEWS as readonly string[]).includes(view)) {
@@ -342,8 +324,8 @@ function judge(
         if (target.worked) return { reason: `\`${target.name}\` is computed; it sits with the figures, never in the header line.` }
         changes.push({ kind: 'HEADER', format, column: target.name, was: entryHeaders(db, format).has(target.name), now: header })
       }
-      // Hidden and asked for on a new entry are the Fields list's (D-517):
-      // a stored column's, and never the title's or a required one's when hiding.
+      // Hidden and asked for on a new entry are the Fields list's: a stored column's,
+      // and never the title's or a required one's when hiding.
       if (hidden !== undefined || asked !== undefined) {
         if (target.worked) {
           return { reason: `\`${target.name}\` is computed; it is drawn with the figures and never typed, so it is neither hidden nor asked for.` }
@@ -422,10 +404,7 @@ function wordMisfit(declaration: FormatDeclaration, view: WordView, target: Colu
     : `\`latest\` counts by a date, a month, a time or a number, 1 to 50; ${named} is ${target.type}.`
 }
 
-/**
- * An agenda's word (D-473): `date` on a date column, `done` naming
- * members the column has — as `agendaOf` reads them.
- */
+/** An agenda's word: `date` on a date column, `done` naming members the column has — as `agendaOf` reads them. */
 function agendaMisfit(target: ColumnDeclaration, word: string): string | undefined {
   const named = `\`${target.name}\``
   if (word === 'date') return target.type === 'date' ? undefined : `\`date\` goes on a date column; ${named} is ${target.type}.`
@@ -479,11 +458,10 @@ function judgeWord(
 }
 
 /**
- * **A list's words on one column** (D-519): the column's whole setting
- * — `group`, `line`, `due`, `done <members>`, together — or null to clear it.
- * `group`, `due` and `done` are one column's each, so saying one takes it off
- * the column that held it, keeping that column's other words, as the screen's
- * menus do. **Only `due` makes a date say late** (D-532).
+ * **A list's words on one column**: the column's whole setting — `group`, `line`, `due`,
+ * `done <members>` — or null to clear it. `group`, `due` and `done` are one column's each, so
+ * saying one takes it off the column that held it, as the screen's menus do. **Only `due`
+ * makes a date say late** (D-532).
  */
 function judgeList(
   db: Database,
@@ -530,18 +508,13 @@ function judgeList(
 }
 
 /**
- * **A view saved under a name** (D-514, D-520): `name` with what it
- * holds — `kind`, `match`, `search`, `order` and `descending`, `columns` —
- * saves it; `rename` alone gives it another name, and `delete: true` removes
- * it. What it holds is checked as `format_rows` checks a filter, and kept as
- * the address spells it, so a window around today — `match:{due:"today"}` —
- * stays the phrase.
+ * **A view saved under a name**: `name` with `kind`, `match`, `search`, `order`, `descending`
+ * and `columns` saves it; `rename` alone renames it, `delete: true` removes it. Kept as the
+ * address spells it, so a window around today — `match:{due:"today"}` — stays the phrase.
  *
- * **On one already saved, only what is given changes**: a setting
- * left out stays as the view holds it, as `update_format_rows` leaves a
- * column it is not given; one given replaces that setting whole, and one
- * named empty — `match:{}`, `search:""`, `order:""`, `columns:{}` — is let go.
- * `columns:[]` stays what it always said, the name alone.
+ * **On one already saved, only what is given changes**, as `update_format_rows` leaves a column
+ * it is not given; one named empty — `match:{}`, `search:""`, `order:""`, `columns:{}` — is let
+ * go, while `columns:[]` still means the name alone.
  */
 function judgeSaved(
   db: Database,
@@ -582,7 +555,7 @@ function judgeSaved(
   if (typeof offeredKind !== 'string' || !isSavedKind(offeredKind)) {
     return { reason: `\`kind\` is the view it opens as: ${SAVED_KINDS.join(', ')}.` }
   }
-  // An input view (D-533, D-536) asks for rows: its own arguments, its own checks.
+  // An input view asks for rows: its own arguments, its own checks.
   if (offeredKind === INPUT_KIND) return judgeInput(db, declaration, entry, name, was)
   const asking = ['fields', 'defaults', 'default', 'widths'].filter((key) => entry[key] !== undefined)
   if (asking.length > 0) return { reason: `${asking.map((key) => `\`${key}\``).join(', ')} ${asking.length === 1 ? 'goes' : 'go'} with an input view, \`kind: input\`.` }
@@ -686,14 +659,10 @@ function judgeSaved(
 }
 
 /**
- * **An input view** (D-533, D-536): `fields`, the columns it asks in
- * order, and `defaults`, a column to the value every row it adds starts at —
- * a date's `today`, `yesterday` or `tomorrow` kept as the word. `default: true`
- * makes it the format's default input view, taking the mark from the one that
- * had it; `default: false` lets it go. Refused, every reason at once, by
- * `inputViewRefusals` — the screen's check too. On one already saved, what is
- * left out stays as it was. **`widths`** (Later U-input-widths, D-596) sizes
- * its fields as dragging their edges does — a field asked to its pixels, or
+ * **An input view**: `fields`, the columns it asks in order, and `defaults`, the value each
+ * column starts at — a date's `today`, `yesterday` or `tomorrow` kept as the word. `default`
+ * gives or takes the format's default-input mark. Refused, every reason at once, by
+ * `inputViewRefusals`, the screen's check too. **`widths`** sizes its fields in pixels, or
  * `null` back to its type's — the form's own, never the format's table.
  */
 function judgeInput(
@@ -963,8 +932,8 @@ function describe(plan: ViewPlan): string {
 }
 
 function apply(document: Document, plan: ViewPlan): string {
-  // Re-checked here, as every mutation does: a commit runs `apply` whatever
-  // `refuses` said, and half a batch is the thing the gate is for.
+  // Re-checked here, as every mutation does: a commit runs `apply` whatever `refuses` said,
+  // and half a batch is the thing the gate is for.
   if (plan.refusals.length > 0) return describe(plan)
   const db = document.db
   for (const change of plan.changes) {
@@ -1067,7 +1036,7 @@ export function arrangementText(document: Document, declaration: FormatDeclarati
               `${saved.map((each) => `\`${each.name}\` (${savedViewSaid(each)})`).join(', ')}.`
       })(),
       ((): string | undefined => {
-        // M55 U2 (D-536): what asks for rows, apart from what shows them.
+        // What asks for rows, apart from what shows them.
         const inputs = savedViews(db, format).filter((each) => each.kind === INPUT_KIND)
         return inputs.length === 0
           ? undefined

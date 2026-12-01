@@ -1,58 +1,11 @@
 #!/usr/bin/env node
 /**
- * Builds the documents the demo opens (D-413): one per tour.
- *
- * **A document is never committed.** It is made here, at build time, by
- * driving `dist-plugin/server.mjs` over stdio, as an MCP client does, so every
- * build of the demo is a document this build's own engine wrote, at this
- * build's schema. A committed `.emd` would be
- * one migration behind the first time somebody forgot it.
- *
- * Everything in them comes from committed synthetic sources:
- *   - `demo.emd`, the ledger tour's (played by U5): the ledger pack,
- *     `fixtures/synthetic/demo/card-statement-2026-08.xlsx` (made up and in
- *     English, like every shop on it) read through the ledger's
- *     own import (which refuses a file whose printed total does not
- *     reconcile) and its columns kept as a reader, and from
- *     `fixtures/synthetic/demo/ledger.json` the rules that file what it left
- *     unfiled, three months of pay, a goal, a debt and the savings
- *     counted. The next statement,
- *     the one the tour reads, is bundled beside the page (`bundled.json`)
- *   - `custom.emd`, the custom tour's: **no pack at all**, one declared
- *     `card_charge` format and its rows from `fixtures/synthetic/demo/
- *     card-charges.json`, and the document's currency, ILS, so an amount typed
- *     on a sheet starts in it; and `receipt.png`, copied beside it for the
- *     frame to show (with `timesheet.png`, the timesheet tour's paper, and a
- *     `-dark` version of each)
- *   - `project.emd`, the development tour's: a made-up project — a
- *     service with a versioned API — in the development pack's formats, as
- *     a text document: the pack's own declarations and views from
- *     `src/data/packs/development/`, each under its rows from
- *     `fixtures/synthetic/demo/project.md`, so the pack is the one a real
- *     project keeps and the rail shows it as it shows `docs/memory.emd`'s
- *   - `timesheet.emd`, the timesheet tour's: the ledger pack, one
- *     paycheck and the plan its net goes to, from `fixtures/synthetic/demo/timesheet.json`, and nothing of a
- *     timesheet — the tour declares it, connects it and types its days
- *   - `year.emd`, the synthetic year (D-611): fourteen made-up months
- *     ending in the build's own, every case a real ledger shows, its statements
- *     written per month from `fixtures/synthetic/demo/year/year.json` and read
- *     through the ledger's own import (`scripts/demo-year.mjs`). No tour plays
- *     it; the redesign draws and checks on it (`npm run probe:screens --
- *     --document year.emd`, `npm run dev:demo` then `app.html?document=year.emd`)
- *   - `tours.emd`, every tour: `tour.format.md` and `tour_step.format.md`
- *     from `fixtures/synthetic/demo/`, declarations and rows, as the two parts
- *     of a text document at this build's schema — the file a text document
- *     already is (D-244), so the tours are written where a person reads them,
- *     and the build reads them back through the plugin before it goes on. The
- *     frame reads them through the engine; **no tour is in the document it
- *     plays** (D-414)
- *
- * The formats later tours need are added here by the units that write those
- * tours (U7), from files beside `ledger.json`, and their steps to
- * `tour_step.format.md`.
- *
- * Any tool that answers with an error fails the build: a demo that opens on a
- * half-made document is worse than no demo.
+ * Builds the documents the demo opens, by driving `dist-plugin/server.mjs` over stdio, from the
+ * synthetic sources in `fixtures/synthetic/demo/`. **A document is never committed**: one made
+ * here is at this build's schema, where a committed `.emd` falls a migration behind. The tours
+ * are rows of `tours.emd`, and **no tour is in the document it plays** (D-414). Any tool that
+ * answers with an error fails the build: a demo that opens on a half-made document is worse
+ * than none.
  *
  * Usage (npm run build:demo does all three):
  *   npm run build:plugin
@@ -89,8 +42,8 @@ try {
 
 mkdirSync(folder, { recursive: true })
 
-// The copies a write takes go to Emerald's own per-user folder (D-455); a build's
-// go to a folder of its own, removed when it is done, never the machine's.
+// A write's backup copies go to a folder of the build's own, removed when it is done,
+// never the machine's per-user one.
 const copies = mkdtempSync(path.join(tmpdir(), 'emerald-demo-copies-'))
 const client = await connect({
   server: SERVER,
@@ -121,7 +74,8 @@ async function fresh(name, packs) {
   return target
 }
 
-// The ledger tour's: a statement makes its account (D-313).
+// The ledger tour's: a statement makes its account. Its import refuses a file whose
+// printed total does not reconcile; the next statement, the one the tour reads, is `bundled.json`'s.
 const ledger = await fresh('demo.emd', ['ledger'])
 await call('import_statement', {
   path: ledger,
@@ -167,9 +121,8 @@ await call('set_plan', { path: timesheet, plans: TIMESHEET.plans, commit: true }
 const showcase = await fresh('showcase.emd', ['ledger'])
 await makeShowcase(showcase, SHOWCASE, call)
 
-// The synthetic year (D-611): fourteen made-up months ending in this
-// one, every case a real ledger shows, for the redesign to be drawn and checked
-// on now that no session reads the maintainer's own (D-608).
+// The synthetic year: fourteen made-up months ending in this one, every case a real
+// ledger shows, for screens to be drawn and checked on (`npm run probe:screens -- --document year.emd`).
 const year = await fresh('year.emd', ['ledger'])
 const now = new Date()
 await makeYear(year, YEAR, call, { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() })
@@ -240,10 +193,8 @@ ${answer.slice(0, 600)}`)
 client.close()
 rmSync(copies, { recursive: true, force: true })
 
-// The plugin keeps a named copy beside a large write — a
-// `<name>.before-<when>-<what>.emd` — and the whole folder is served beside the
-// page, so the demo ships its documents and nothing else. (A `.bak` from before
-// D-455 is cleared too.)
+// The plugin keeps a named copy beside a large write (`<name>.before-<when>-<what>.emd`, or an
+// older `.bak`), and the whole folder is served beside the page, so the copies go.
 for (const name of readdirSync(folder)) {
   if (name.endsWith('.bak') || /\.before-.*\.emd$/.test(name)) rmSync(path.join(folder, name), { force: true })
 }
@@ -254,9 +205,8 @@ for (const name of readdirSync(path.join(FIXTURES, 'demo'))) {
   if (/^(receipt|timesheet)(-dark)?\.png$/.test(name)) copyFileSync(path.join(FIXTURES, 'demo', name), path.join(folder, name))
 }
 
-// The recordings for Emerald's page, once they are made, each
-// with its poster frame (the PNG of the same name), and the ledger's pictures
-// (npm run demo:shots): served beside the page.
+// The recordings for Emerald's page, each with its poster frame (the PNG of the same
+// name), and the ledger's pictures (npm run demo:shots).
 const demoFiles = readdirSync(path.join(FIXTURES, 'demo'))
 const isPoster = (name) => name.endsWith('.png') && demoFiles.some((other) => /\.(mp4|webm)$/.test(other) && other.replace(/\.(mp4|webm)$/, '.png') === name)
 for (const name of demoFiles) {
@@ -265,9 +215,8 @@ for (const name of demoFiles) {
   }
 }
 
-// The files the demo's picker offers: the only demo-only control, a list
-// of these where the app opens the system's file picker. Beside the page, with
-// the list of them as `bundled.json`.
+// The files the demo's picker offers where the app would open the system's file
+// picker, listed in `bundled.json`.
 const bundled = [SOURCES.next.file]
 for (const name of bundled) copyFileSync(path.join(FIXTURES, 'demo', name), path.join(folder, name))
 writeFileSync(path.join(folder, 'bundled.json'), `${JSON.stringify(bundled)}

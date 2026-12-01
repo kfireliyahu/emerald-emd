@@ -1,4 +1,4 @@
-/** `update_format_rows`: edits to rows a call addresses by key or by match. Split from tools/formats.ts. */
+/** `update_format_rows`: edits to rows a call addresses by key or by match. */
 
 import { brokenConstraints, coerceEdit, selfLinks, type StoredRow, type StoredValue } from '@/domain/format/row.ts'
 import { type ColumnDeclaration, type FormatDeclaration, moneyColumnNames } from '@/domain/format/declaration.ts'
@@ -289,8 +289,8 @@ function updateInOrder(
  * The one row an edit means: by `id`, or by `where` — column values that name
  * exactly one row. **`where` is how a session addresses a row it read
  * in an earlier call**: a document stored as text gives every row a new id on
- * every write (D-247), so `M27 U6` is a name that survives somebody else's
- * write between the two calls and an id is not.
+ * every write (D-247), so a unique name survives somebody else's write between
+ * the two calls and an id does not.
  */
 function rowAddressed(
   db: Database,
@@ -461,7 +461,7 @@ export const updateFormatRowsTool: PluginTool = {
       required: ['path', 'format', 'edits'],
       additionalProperties: false,
     },
-    // Not idempotent since M66 U1: the same `append` twice adds its text twice.
+    // Not idempotent: the same `append` twice adds its text twice.
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   run: async (args) => {

@@ -4,30 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * "No SQL string lives in `src/plugin/`" is an acceptance criterion of M7, not
- * a preference (D-092), so it is enforced by a test rather than by review.
- *
- * It is the mechanical test for **wrapper, not fork**. The whole bet of the
- * milestone is that the plugin reaches the ledger through `domain/` and
- * `data/repositories/` — the same functions the app calls — because a plugin
- * that wrote its own SQL would put the money rules, the merchant normalization
- * and the natural key in a second place and let them drift. That is easy to say
- * and easy to erode one convenient query at a time, and a grep is what makes
- * eroding it fail out loud.
- *
- * **One thing changed when tier 1 landed** (D-094): comments are stripped
- * before scanning. The rule is about code, this codebase explains itself at
- * length, and a check that punished a comment for naming a SQL keyword is a
- * check somebody eventually deletes instead of a check somebody obeys.
- *
- * **There are no exemptions, and that is worth stating** (D-095). Tier 1 shipped
- * for one commit with two: a general `query` tool, which had to name the
- * statements it refused, and its test, which had to write one out to prove the
- * refusal. Removing that tool took both exemptions with it and the rule went
- * back to covering every file under `src/plugin/` flatly. An exemption list is
- * the kind of thing that grows one file at a time until it is the rule, and
- * having none is worth more than having a short one.
- */
+ * No SQL string in `src/plugin/` (D-092): the plugin reaches data through the app's own `domain/` and
+ * `data/repositories/`, never a second copy that drifts. Comments are stripped first; no file is exempt (D-095). */
 
 /**
  * Shapes only a real statement has. Kept beside the coarse net below because a

@@ -1,18 +1,10 @@
 /**
- * The window half of `scripts/check-tours.mjs`: opens the demo's
- * frame (`tour.html`) with `?check` at each size, in a window nobody sees, waits
- * for what it publishes as `window.emeraldTourCheck`, and prints one JSON line
- * per tour and size. The first load names every tour; each other tour is a load
- * of its own. Then Emerald's page, the folder's `index.html`, is opened
- * once at the first size and must hear a step from each of the frames it embeds.
- *
- * **Nothing leaves the page** (D-418): every request any frame makes
- * is seen here, and one for anything but the folder being served — or a
- * `data:` or `blob:` URL the page made itself — is refused and fails the check,
- * named, as a run of its own.
- *
- * `.cjs` because the main process hangs on `app.whenReady()` when the entry is
- * an ES module (`make-icons.cjs`, `make-demo-receipt.cjs`).
+ * The window half of `scripts/check-tours.mjs`: opens the demo's frame (`tour.html`) with
+ * `?check` at each size in a hidden window, waits for `window.emeraldTourCheck`, and prints one
+ * JSON line per tour and size; then `index.html` once, which must hear a step from each frame.
+ * **Nothing leaves the page** (D-418): a request for anything but the served folder, or a
+ * `data:` or `blob:` URL the page made, is refused and fails the check, named.
+ * `.cjs` because the main process hangs on `app.whenReady()` when the entry is an ES module.
  */
 
 const { app, BrowserWindow, session } = require('electron')
@@ -82,9 +74,8 @@ async function checkPage(size) {
   const started = Date.now()
   try {
     await window.loadURL(BASE)
-    // A frame loads only within half a window of the view, and since M54 F9 the first
-    // tour is below the fold (Runs on your machine comes before it), so the check
-    // scrolls to it, as a visitor would.
+    // A frame loads only within half a window of the view, and the first tour is
+    // below the fold, so the check scrolls to it, as a visitor would.
     await window.webContents.executeJavaScript(
       "document.querySelector('iframe[data-tour]')?.scrollIntoView({ block: 'center', behavior: 'instant' })",
     )

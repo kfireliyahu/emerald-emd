@@ -1,13 +1,9 @@
 /**
- * `pause_goals`, `settle_set_aside` and `suggest_goal_amounts` — the three writes
- * Goals makes beyond a typed amount (S7, S5, S3), each with its dry run.
- *
- * Each names one thing and refuses what the screen refuses: a goal is paused for
- * a number of months and never deleted, a set-aside amount is said to be still
- * there or gone, and a split is goals by nearest
- * date, inside what Plan has for goals. The amounts are written through Plan's
- * own rule, so a suggestion and a typed figure cannot disagree about what they
- * do to the rest of the split.
+ * `pause_goals`, `settle_set_aside` and `suggest_goal_amounts` — the writes Goals
+ * makes beyond a typed amount, each with its dry run. Each refuses what the screen
+ * refuses: a goal is paused for some months and never deleted, a set-aside is said to
+ * be still there or gone, and a split is goals by nearest date inside what Plan has
+ * for goals, written through Plan's own rule so a suggestion and a typed figure agree.
  */
 
 import { toISODate } from '@/core/time.ts'
@@ -67,7 +63,7 @@ function readList(args: Args, key: string): readonly Record<string, unknown>[] {
   return readRecords(args, key, { max: BATCH_MAX, empty: `\`${key}\` must be a non-empty array, one entry per goal.` })
 }
 
-// --- pause_goals (S7) --------------------------------------------------------
+// --- pause_goals -------------------------------------------------------------
 
 interface PausePlan {
   readonly goalId: string | undefined
@@ -162,7 +158,7 @@ export const pauseGoalsTool: PluginTool = {
   }),
 }
 
-// --- settle_set_aside (S5) ---------------------------------------------------
+// --- settle_set_aside --------------------------------------------------------
 
 interface SettlePlan {
   readonly goalId: string | undefined
@@ -375,7 +371,7 @@ export const closeGoalsTool: PluginTool = {
   }),
 }
 
-// --- suggest_goal_amounts (S3) -------------------------------------------------
+// --- suggest_goal_amounts ------------------------------------------------------
 
 export const suggestGoalAmountsTool: PluginTool = {
   definition: {

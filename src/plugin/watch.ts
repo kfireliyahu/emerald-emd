@@ -1,26 +1,12 @@
 /**
- * **Telling whoever is listening that a document changed** — a
- * listener, not a poll.
+ * **Telling whoever is listening that a document changed** — a listener, not a
+ * poll; the shell's idea (`electron/documents.ts`) rebuilt here, since `src/` may not import it.
  *
- * The idea is the shell's (`electron/documents.ts`), rebuilt for plain Node
- * rather than imported, because `src/` reaches `electron/` through `bridge.ts`
- * and nothing else:
- *
- * - **The directory is watched, not the file** (D-127). Every writer worth
- *   catching saves by writing a sibling and renaming it over the document — the
- *   shell does, this server does — and a rename replaces the file, so a watch
- *   on the file itself follows the old one or goes deaf on the first save.
- * - **A burst is one change.** One save is several events (the sibling made,
- *   written, renamed); they settle for `SETTLE_MS` and then the file's mark is
- *   compared with the last one, so a listener hears once per change and never
- *   for a touch that changed nothing.
- * - **One watch per document, however many listen.** `watchDocument` is
- *   reference-counted: the server's subscriptions, the `watch` command and
- *   a format's own subscription and the drawn view each add a
- *   listener, and the last one to stop closes the watch.
- *
- * **It holds nothing of the document**: a path, a size, a modification time and
- * a file id. What changed is for whoever is told to read.
+ * - **The directory is watched, not the file** (D-127): writers save by renaming
+ *   a sibling over the document, so a watch on the file goes deaf on the first save.
+ * - **A burst is one change**: events settle for `SETTLE_MS`, then the file's mark
+ *   is compared with the last, so a touch that changed nothing is never heard.
+ * - **One reference-counted watch per document**, holding only a path, size, mtime and file id.
  */
 
 import { watch, watchFile, unwatchFile, type FSWatcher } from 'node:fs'

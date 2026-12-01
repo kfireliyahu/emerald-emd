@@ -9,10 +9,7 @@ import { automaticFrom } from './updates.ts'
 import { keptLanguage, languageFrom, shellWords, withName, withSettings } from './language.ts'
 import { buildMenuTemplate, NOTHING_OPEN } from './menu.ts'
 
-/**
- * The shell in the app's language (D-588): the words are bundled, the choice is the
- * page's, kept per machine, and the computer's until a page has said one.
- */
+/** The shell's words are bundled; the language is the page's, kept per machine, else the computer's. */
 
 const noActions = {
   send: () => undefined,

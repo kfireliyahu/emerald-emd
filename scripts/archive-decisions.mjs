@@ -1,11 +1,10 @@
 /**
- * Moves the decision entries of every closed milestone out of the decision log
- * and into `docs/archive/decisions/`.
- *
- * **`docs/archive/` is not in the repository** (D-495): it is ignored, and kept
- * only in the maintainer's checkout. In the repository a moved entry's record is
- * its `decision` row in `docs/memory.emd`, and every link to it becomes the
- * plain `D-NNN`.
+ * Moves every closed milestone's decision entries, verbatim, out of the log into
+ * `docs/archive/decisions/`. **`docs/archive/` is not in the repository** (D-495): it is kept
+ * only in the maintainer's checkout, so in the repository a moved entry is its `decision` row,
+ * and a Markdown link to it becomes the plain `D-NNN` (a path in a code comment is left as
+ * written). Which milestone an entry is, and whether it is closed, are the rows, so
+ * `docs/memory.emd` must be stored as text (D-246).
  *
  *   node scripts/archive-decisions.mjs            # write it
  *   node scripts/archive-decisions.mjs --dry      # say what would move, write nothing
@@ -13,31 +12,6 @@
  *                                                 # a title for the file other than the row's
  *   node scripts/archive-decisions.mjs --root <folder>
  *                                                 # another checkout's docs (the test's fixture)
- *
- * The log holds the open milestones' entries in full, and the decision rows are
- * its index (D-665); a closed milestone's entries live in an archive file, moved
- * verbatim. That was a step somebody remembered when a milestone closed, and by
- * 2026-10-08 thirteen closed milestones were still in the log, at 5,500 lines
- * against a 1,200-line budget. So it is a script, and `npm run docs:check`
- * fails while a closed milestone has an entry left in the log.
- *
- * Which milestone an entry belongs to, and whether that milestone is closed, is
- * read from `docs/memory.emd` — the `decision` and `milestone` rows — so this
- * needs the document stored as text (D-246). What it does, in order:
- *
- * 1. Each closed milestone's entries go to its archive file: the one already
- *    named `…-m27-…` if there is one (appended), else a new `dNNN-dMMM-mNN-slug.md`.
- *    A `## M19 — …` section heading in the log goes with its milestone, and its
- *    prose becomes the archive file's opening. A heading without an anchor gets
- *    `<a id="d-NNN"></a>`, which is what every link to an entry targets.
- * 2. Relative links inside a moved entry are rebased to the archive folder, and
- *    a `](#d-NNN)` points at wherever D-NNN now lives.
- * 3. Every Markdown link in a tracked `.md` file to an entry that is not in the
- *    log any more becomes its text. Only a link: a code file's comment quoting
- *    a path to an entry as an example is left as written.
- *
- * Entries are never reworded. The remaining log is rewritten in number order,
- * with its `## Related` footer last.
  */
 
 import fs from 'node:fs'
@@ -272,7 +246,7 @@ function main() {
     .filter((file) => file.endsWith('.md') && fs.existsSync(path.join(root, file)))
   // The archive is not in the repository, so a tracked file never links into it:
   // a link to a moved entry keeps its text. A path that is not a link is prose,
-  // and is left alone: M42's run rewrote an example in docs-check.mjs's comment.
+  // and is left alone, or a code comment's example would be rewritten.
   const moved = (n) => where.get(`D-${n}`)?.startsWith(`${ARCHIVE}/`)
   const intoLog = (file, prefix) =>
     posix(path.relative(root, path.resolve(root, path.dirname(file), `${prefix}09-decision-log.md`))) === LOG

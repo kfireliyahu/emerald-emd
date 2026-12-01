@@ -1,52 +1,23 @@
 /**
- * Looking for a local model runtime, and the one rule that makes looking safe.
- *
- * M10's first question is *what is already on this machine* — Ollama and LM
- * Studio both sit on a loopback port and both will list what they have for the
- * asking. Answering it costs two HTTP requests to `127.0.0.1` and nothing else,
- * which is why detection comes before any offer to install anything.
- *
- * **This file is the only place in Emerald that opens a socket, and the guard
- * below is the only thing standing there.** That deserves saying plainly,
- * because it is a departure from how the rule has been kept until now:
- *
- * - The renderer cannot do this and must not learn how. `electron/network.ts`
- *   cancels every request from the page that is not `app://`, `blob:` or
- *   `data:` — `localhost` included, with a test naming Ollama's port (D-124).
- *   That line does not move. The page asks the main process a question over
- *   IPC; the main process is what holds the connection.
- * - The main process's `fetch` is Node's, not Chromium's, so it does **not**
- *   pass through the session guard that protects the renderer. Routing it
- *   through `net.fetch` instead would put it back under that guard — and would
- *   mean loosening the guard to allow loopback, which would hand the same
- *   permission straight back to the page. So the request stays outside, and
- *   `isLoopbackOrigin` is what keeps it honest: pure, string-in, boolean-out,
- *   and a test rather than a comment. Nothing here builds a URL from anything
- *   the document contains.
- *
- * Everything in here is off until something calls it. No probe runs at launch.
+ * Looking for a local model runtime — two HTTP requests to `127.0.0.1` — and the
+ * rule that makes looking safe. The page cannot reach `localhost` (D-124); it asks
+ * over IPC and the main process holds the connection. Node's `fetch` does **not**
+ * pass the session guard, and `net.fetch` would mean loosening that guard for the
+ * page too, so `isLoopbackOrigin` is the gate: pure, and tested. Nothing builds a
+ * URL from the document. Off until called; no probe runs at launch.
  */
 
 import { RUNTIME_KINDS, type ModelCard, type RuntimeKind, type RuntimeProbe } from './bridge.ts'
 
-/**
- * Where each runtime lives when nobody has moved it.
- *
- * Both numbers are the runtime's own default and neither is ours to choose: an
- * Ollama on 11434 and an LM Studio server on 1234 are what a person who
- * installed either one already has running. A person who moved theirs will get
- * `absent` and will have to say where it is, which is the next unit's problem.
- */
+/** Each runtime's own default port; one moved elsewhere reads as `absent`. */
 export const DEFAULT_ORIGINS: Readonly<Record<RuntimeKind, string>> = {
   ollama: 'http://127.0.0.1:11434',
   lmstudio: 'http://127.0.0.1:1234',
 }
 
 /**
- * A runtime that is not there refuses the connection immediately; one that is
- * answers a list from memory. Neither case is slow, so a short ceiling costs
- * nothing and stops a wrong port — one that accepts and then says nothing —
- * from making the app look hung.
+ * An absent runtime refuses at once and a present one lists from memory, so a
+ * short ceiling costs nothing and stops a silent port making the app look hung.
  */
 const PROBE_TIMEOUT_MS = 2000
 
@@ -54,25 +25,13 @@ const PROBE_TIMEOUT_MS = 2000
 const MAX_RESPONSE_BYTES = 1_000_000
 
 /**
- * Is this a URL on this machine's loopback interface, and nothing else?
- *
- * Strict on purpose, and the strictness is the feature. Every host that is not
- * one of three shapes is refused:
- *
- * - `localhost` exactly — never `localhost.example.com`, which is an ordinary
- *   name on the ordinary internet that happens to start with the word.
- * - `127.0.0.0/8` — the whole block, because a runtime bound to `127.0.0.2` is
- *   still on this machine. `URL` normalises the decimal, octal and hex spellings
- *   of an IPv4 address before we ever see it, so `http://2130706433/` and
- *   `http://0x7f.1/` arrive here as `127.0.0.1` and are allowed for the right
- *   reason rather than rejected for the wrong one.
- * - `[::1]` — IPv6 loopback, which `URL` normalises from every longer spelling.
- *
- * `http:` only. Both runtimes serve plaintext on loopback, where there is no
- * wire to listen to, and allowing `https:` would only widen what a mistyped
- * origin could reach. Credentials in the URL are refused as well: nothing
- * local needs them, and `http://ollama@example.com/` is a shape worth having a
- * test say no to out loud.
+ * A URL on this machine's loopback and nothing else — strict on purpose:
+ * - `localhost` exactly, never `localhost.example.com`;
+ * - `127.0.0.0/8`, the whole block. `URL` normalises decimal, octal and hex
+ *   spellings first, so `http://2130706433/` arrives as `127.0.0.1`;
+ * - `[::1]`, which `URL` normalises from every longer spelling.
+ * `http:` only — no wire to listen to on loopback, and `https:` would only widen
+ * what a mistyped origin reaches — and no credentials (`http://ollama@example.com/`).
  */
 export function isLoopbackOrigin(url: string): boolean {
   let parsed: URL
@@ -98,13 +57,7 @@ type Listing =
   | { readonly ok: true; readonly models: readonly ModelCard[] }
   | { readonly ok: false; readonly reason: string }
 
-/**
- * Ollama's `GET /api/tags`.
- *
- * `size` is the blob on disk in bytes, which is the number a disk budget needs
- * and the only reason this endpoint is preferred over the OpenAI-compatible
- * `/v1/models` Ollama also serves.
- */
+/** Ollama's `GET /api/tags`, not `/v1/models`, for `size`: the blob on disk in bytes. */
 export function readOllamaTags(body: unknown): Listing {
   const models = (body as { models?: unknown } | null)?.models
   if (!Array.isArray(models)) return { ok: false, reason: 'answered, but not with a model list' }
@@ -124,13 +77,8 @@ export function readOllamaTags(body: unknown): Listing {
 }
 
 /**
- * LM Studio's `GET /api/v0/models` — its own REST surface, not the
- * OpenAI-compatible `/v1/models` beside it.
- *
- * The native one is chosen for one reason: `/v1/models` gives an id and nothing
- * else, and this gives the size on disk and the kind. The kind matters here —
- * an LM Studio install usually holds embedding models too, and offering one as
- * something to transcribe a payslip with is offering a wrong answer.
+ * LM Studio's own `GET /api/v0/models`, not `/v1/models`, which gives only an id:
+ * this gives size and kind, and an install usually holds embedding models too.
  */
 export function readLmStudioModels(body: unknown): Listing {
   const data = (body as { data?: unknown } | null)?.data
@@ -140,9 +88,7 @@ export function readLmStudioModels(body: unknown): Listing {
   for (const entry of data) {
     const row = entry as { id?: unknown; type?: unknown; size_on_disk?: unknown }
     if (typeof row.id !== 'string' || row.id === '') continue
-    // Absent means an older build that does not say; only a stated non-`llm`
-    // is excluded, so a runtime that stops printing the field lists everything
-    // rather than nothing.
+    // Only a stated other kind is excluded: an older build that does not say lists everything.
     if (typeof row.type === 'string' && row.type !== 'llm' && row.type !== 'vlm') continue
     const size = row.size_on_disk
     cards.push({
@@ -174,10 +120,8 @@ export type FetchLike = (url: string, init: { signal: AbortSignal }) => Promise<
 const NOTHING_THERE = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'EADDRNOTAVAIL'])
 
 /**
- * `fetch` reports what actually happened one or two levels down: the throw is
- * a flat `TypeError: fetch failed` and the `code` is on its `cause`, or inside
- * an `AggregateError` when a name resolved to more than one address. Reading
- * the chain is sturdier than matching the message, which is not ours.
+ * `fetch` throws a flat `TypeError: fetch failed`; the `code` is on its `cause`,
+ * or inside an `AggregateError` when a name resolved to several addresses.
  */
 function* causes(error: unknown): Generator<unknown> {
   const seen = new Set<unknown>()
@@ -190,11 +134,7 @@ function* causes(error: unknown): Generator<unknown> {
   }
 }
 
-/**
- * A connection that was refused is `absent`; anything else that went wrong is
- * `unusable` and says so. The split is what stops the app telling somebody to
- * install what they already have running on a port something else took.
- */
+/** Refused is `absent`; anything else is `unusable`, so nobody is told to install what they have. */
 function failureFrom(runtime: RuntimeKind, origin: string, error: unknown): RuntimeProbe {
   for (const link of causes(error)) {
     const code = (link as { code?: unknown }).code
@@ -224,12 +164,7 @@ async function readJson(response: Response): Promise<unknown> {
   return JSON.parse(text) as unknown
 }
 
-/**
- * Ask one runtime what it has.
- *
- * The guard is applied here rather than at the call site, so there is one place
- * a non-loopback origin can be refused and it is the place the request is made.
- */
+/** Ask one runtime what it has. The guard is here, where the request is made, not at the call site. */
 export async function probeRuntime(
   runtime: RuntimeKind,
   origin: string,
@@ -297,13 +232,8 @@ async function readVersion(
 }
 
 /**
- * Look at every runtime we know of, at once, and answer for all of them.
- *
- * In parallel because the slow case is the one where nothing is installed and
- * two timeouts in a row is the worst thing a person could be made to sit
- * through for an answer of "no". Always one entry per runtime, in
- * `RUNTIME_KINDS` order: a screen has to be able to draw "we looked here and
- * found nothing", which is not the same as an empty list.
+ * Every known runtime, in parallel so two timeouts never run back to back; one
+ * entry each in `RUNTIME_KINDS` order, since "looked and found nothing" is not an empty list.
  */
 export async function detectRuntimes(
   origins: Readonly<Record<RuntimeKind, string>> = DEFAULT_ORIGINS,

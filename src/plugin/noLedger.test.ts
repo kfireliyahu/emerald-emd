@@ -11,11 +11,7 @@ import { debtsTool, savingsTool } from './tools/wealth.ts'
 import { NO_CLIENT, ToolInputError } from './tools/tool.ts'
 import { documentFile } from '@/testing/documents'
 
-/**
- * **A ledger tool on a document that keeps no ledger refuses in a sentence**.
- * Since D-378 deleted the schema probes, the same call reached a
- * `fmt_` table that is not there and came back as a raw SQL error.
- */
+/** A ledger tool on a document that keeps no ledger refuses in a sentence, never a raw SQL error about a missing `fmt_` table. */
 async function formatsOnly(): Promise<string> {
   const db = await createDatabase()
   return documentFile(db, { name: 'formats.emd' })

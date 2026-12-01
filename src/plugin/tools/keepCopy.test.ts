@@ -1,13 +1,5 @@
 /**
- * **A copy from before the import** — D-399.
- *
- * The done-test: a read of 300 rows leaves a named copy that survives the next
- * six writes, and the answer names its path. The rolling five could not do it
- * — six writes later the copy from before the read is the one they pruned.
- *
- * **In the document's folder of earlier copies, never beside it** (M48 U4,
- * D-470): every test here also says the document's own folder holds nothing
- * Emerald put there.
+ * **A copy from before the import** (D-399), kept in the folder of earlier copies, never beside it (D-470).
  */
 
 import { existsSync } from 'node:fs'

@@ -1,28 +1,10 @@
 /**
- * The detector, reachable from a conversation — `fixed_expense_candidates`,
- * `track_fixed_expenses` and `dismiss_fixed_expense_candidates` (D-111).
- *
- * F09's detector has existed since M4 and the plugin could not see it: the
- * `fixed_expenses` tool lists what somebody has already confirmed, which is the
- * *answer* to a question the conversation had no way to ask. Everything here is
- * a wrapper — `detectFixedExpenses` over `listExpenseObservations`, then
- * `confirmCandidate` — so the candidates a conversation reads and the ones the
- * app's screen shows are the same arithmetic rather than two opinions.
- *
- * **A candidate is not a fixed expense** (docs/packs/ledger/f09, `domain/model/fixed.ts`).
- * It is regenerated from the ledger on every call and never stored, which is
- * why it has no id and why every tool here names a *merchant* instead: the
- * merchant is the thing that persists, and an id for a row that does not exist
- * would be a promise this surface could not keep between two calls.
- *
- * **Two verbs, deliberately, and the reason is the safety shape rather than the
- * vocabulary.** Confirming writes a standing commitment that changes every plan
- * the splitter produces afterwards, so it dry-runs and takes a `.bak` like
- * every other row-writing tool. Saying no writes one `app_setting` key, touches
- * no row, and is undone by its own `restore` argument — so it writes
- * immediately, exactly as `note_merchant_suggestions` does. One tool carrying
- * both answers would have to impose one of those shapes on the write that
- * deserves the other.
+ * The fixed-expense detector from a conversation: `fixed_expense_candidates`,
+ * `track_fixed_expenses` and `dismiss_fixed_expense_candidates` (D-111), wrappers over the
+ * screen's own `detectFixedExpenses` and `confirmCandidate`. **A candidate is never stored**, so
+ * it has no id and every tool here names a *merchant*. Two verbs because they need two safety
+ * shapes: confirming changes every plan afterwards, so it dry-runs and takes a `.bak`; saying no
+ * writes one `app_setting` key that `restore` undoes, so it writes immediately.
  */
 
 import { formatMoney, fromMajorUnits, type Money } from '@/core/money.ts'
@@ -76,13 +58,7 @@ import {
   type PluginTool,
 } from './tool.ts'
 
-/**
- * The lookback ceiling.
- *
- * Two is the floor the domain enforces — one month is a purchase, not a
- * pattern — and two years is as far back as a candidate says anything useful
- * about what the user is committed to *now*.
- */
+/** The lookback floor and ceiling: one month is a purchase, not a pattern, and past two years a candidate says little about *now*. */
 const MIN_WINDOW = 2
 const MAX_WINDOW = 24
 
@@ -109,13 +85,7 @@ function windowFrom(args: Args): Window {
   return { endingAt, months: Math.trunc(months) }
 }
 
-/**
- * Run the detector, exactly as the screen runs it.
- *
- * Same window arithmetic, same two exclusion lists. A candidate that shows up
- * here and not on the screen would be a bug nobody could explain, so there is
- * one call and both front ends make it.
- */
+/** Run the detector exactly as the screen does — same window, same two exclusion lists — so a candidate never shows in one and not the other. */
 function detect(document: Document, window: Window): readonly FixedExpenseCandidate[] {
   const from = monthStart(addMonths(window.endingAt, -(window.months - 1)))
   const to = monthEnd(window.endingAt)
@@ -131,12 +101,9 @@ function detect(document: Document, window: Window): readonly FixedExpenseCandid
 // --- fixed_expense_candidates ----------------------------------------------
 
 /**
- * The amortized monthly figure, through the app's own function.
- *
- * `monthlyShare` takes a whole `FixedExpense` and reads two fields of it. The
- * shell around those two is filled in here rather than the arithmetic being
- * copied, because a second implementation of "a yearly premium is a twelfth of
- * itself, rounded" is a second thing that can disagree with the screen.
+ * The amortized monthly figure, through the app's own `monthlyShare`: the shell around the two
+ * fields it reads is filled in here, rather than a second copy of the arithmetic that could
+ * disagree with the screen.
  */
 function perMonthOf(amount: Money, cadence: Cadence): Money {
   return monthlyShare({
@@ -158,12 +125,9 @@ function perMonthOf(amount: Money, cadence: Cadence): Money {
 }
 
 /**
- * What confirming one would produce, said in the answer rather than discovered
- * afterwards.
- *
- * `medianAmount` is the whole charge and the share beside it is that charge
- * amortized — the same pair `fixed_expenses` prints — because a yearly premium
- * printed beside eleven monthly ones is a number that invites the wrong sum.
+ * What confirming one would produce. `medianAmount` is the whole charge and the share beside it
+ * that charge amortized, as `fixed_expenses` prints the pair: a yearly premium beside eleven
+ * monthly ones invites the wrong sum.
  */
 function candidateRow(
   candidate: FixedExpenseCandidate,
@@ -368,14 +332,9 @@ function readBatch(args: Args): readonly Requested[] {
 }
 
 /**
- * Work out what each answer would do, against a freshly detected list.
- *
- * The candidates are regenerated here rather than carried over from whatever
- * `fixed_expense_candidates` printed, for the reason `mutatingCall` recomputes
- * every plan: a document that moved between the two calls should get an honest
- * answer, not a stale one applied blind. A merchant that has stopped being a
- * candidate — imported since, dismissed since, already tracked since — is
- * reported rather than silently confirmed from a memory of it.
+ * What each answer would do, against a freshly detected list rather than what
+ * `fixed_expense_candidates` printed, as `mutatingCall` recomputes every plan. A merchant that
+ * stopped being a candidate since is reported, never confirmed from a memory of it.
  */
 function buildPlan(document: Document, batch: readonly Requested[], args: Args): Plan {
   const window = windowFrom(args)
@@ -451,10 +410,8 @@ function buildPlan(document: Document, batch: readonly Requested[], args: Args):
         amount,
         cadence,
         categoryPath: categoryId === undefined ? '—' : (paths.get(categoryId) ?? categoryId),
-        // A commitment with no merchant to recognize it by is `MANUAL_ONLY`,
-        // which is a real answer rather than a fallback (docs/packs/ledger/f09): an annual
-        // premium the app has never seen a charge for is still a number the
-        // user plans against.
+        // No merchant means `MANUAL_ONLY`, a real answer rather than a fallback: an annual
+        // premium the app has never seen a charge for is still a number the user plans against.
         matchKind: requested.merchant === undefined ? 'MANUAL_ONLY' : 'MERCHANT_PATTERN',
         note: undefined,
         candidate,
@@ -540,8 +497,8 @@ function applyPlan(document: Document, plan: Plan): string {
     }
 
     if (entry.candidate !== undefined) {
-      // Idempotent by construction: confirming the same merchant twice updates
-      // the row that already covers it rather than adding a second one.
+      // Idempotent: confirming a merchant twice updates the row that covers it rather than
+      // adding a second.
       const saved = confirmCandidate(document.db, entry.candidate, overrides, now)
       done.push([saved.name, money(saved.expectedAmount), saved.cadence, 'confirmed from the ledger'])
       continue
@@ -663,18 +620,9 @@ export const trackFixedExpensesTool: PluginTool = {
 // --- dismiss_fixed_expense_candidates --------------------------------------
 
 /**
- * Saying no, and taking it back.
- *
- * **Writes immediately — no dry run and no `.bak`** — and for the reason
- * `note_merchant_suggestions` gives rather than because it is small: it touches
- * one `app_setting` key, changes no transaction, no category and no fixed
- * expense, and its own `restore` undoes it exactly. A safeguard that costs two
- * round trips to record "not that one" is a safeguard people route around.
- *
- * A dismissal is respected **permanently until cleared** (docs/packs/ledger/f09). That is
- * what makes it worth writing down rather than leaving to the conversation: the
- * next conversation has no memory of this one, and a detector that offers the
- * same eight names every month is one nobody reads by March.
+ * Saying no, and taking it back. **Writes immediately — no dry run and no `.bak`**, as
+ * `note_merchant_suggestions` does: one `app_setting` key, which its own `restore` undoes.
+ * A dismissal holds **until cleared**, because the next conversation has no memory of this one.
  */
 export const dismissFixedExpenseCandidatesTool: PluginTool = {
   definition: {

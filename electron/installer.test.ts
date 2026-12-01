@@ -5,14 +5,8 @@ import { describe, expect, it } from 'vitest'
 
 import { backupsRoot } from './copies.ts'
 
-/**
- * **The Windows uninstaller takes Emerald's folder of earlier copies** (D-457).
- * electron-builder includes `build/installer.nsh` by name — `directories.buildResources` is
- * `build`, and a file called `installer.nsh` there is its default `nsis.include` — and the
- * uninstaller inserts `customUnInstall`. This holds the script to the folder `backupsRoot`
- * names, so the two cannot drift; that the macro reaches the generated uninstaller was read
- * in a `dist:win` build's NSIS (`release/builder-debug.yml`) when it landed.
- */
+// The Windows uninstaller's `customUnInstall` (`build/installer.nsh`, electron-builder's default
+// `nsis.include`) removes the folder `backupsRoot` names; this keeps the two from drifting.
 const script = readFileSync(join(import.meta.dirname, '..', 'build', 'installer.nsh'), 'utf8')
 
 describe('the uninstaller (M45 F3, D-457)', () => {

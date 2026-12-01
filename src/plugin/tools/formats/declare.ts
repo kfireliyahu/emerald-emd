@@ -1,4 +1,4 @@
-/** `declare_format`: one format or several in one call (D-395). Split from tools/formats.ts. */
+/** `declare_format`: one format or several in one call (D-395). */
 
 import { type FormatDeclaration, isLinkType, tableNameFor } from '@/domain/format/declaration.ts'
 import { typeBriefing, wordsForTypes } from '@/domain/format/vocabulary.ts'
@@ -190,7 +190,7 @@ export interface DeclareArgs {
   readonly ruleSets: readonly unknown[]
   /** Derived columns, each `{ name, works_out, note }` (D-334). */
   readonly derived: readonly unknown[]
-  /** True exactly when there are no identities — the default since M38 U5. */
+  /** True exactly when there are no identities — the default. */
   readonly nothingMustHold: boolean
 }
 

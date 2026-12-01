@@ -15,10 +15,8 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A link to a row in another document** — D-461. Two projects side
- * by side, as the done-test has them: one document's inbox row is about a unit
- * in the other's, and reads what that unit holds now.
- */
+ * A link to a row in another document: two projects side by side, one document's inbox row about a unit in
+ * the other's, reading what that unit holds now. */
 
 const NOW = Date.UTC(2026, 9, 13)
 

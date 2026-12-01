@@ -1,26 +1,10 @@
 /**
- * `document_info` — the first tool, and the one that answers "may I?".
- *
- * **The name is deliberate, because a tool name is an API from the day a
- * stranger's conversation depends on it** (D-092). Three choices are baked into
- * these two words, and they set the pattern the rest of the surface follows:
- *
- * - *document*, not *file* or *database*, because that is the word the app, its
- *   docs and its users already use for a `.emd` (D-021). The plugin
- *   does not get to introduce a second vocabulary for the same thing.
- * - *info*, not *get_document_info*, because the tools beside it are noun
- *   phrases — `uncategorized_merchants`, `month_summary`, `transactions`.
- *   There is no `get_` prefix anywhere in the surface.
- * - not *open_document*, which was the obvious name and is the wrong one. The
- *   plugin holds nothing open between calls: every tool reads the file fresh
- *   and closes it. A name with `open` in it promises a handle, a session and a
- *   matching `close`, and that would be an API promise the design does not
- *   make and does not want to make.
- *
- * What it returns is prose rather than JSON on purpose. The consumer is a
- * conversation — F14's whole thesis is that Claude does the reasoning there —
- * and a parallel structured copy would be a second shape to keep in step with
- * the first for no reader.
+ * `document_info` — the first tool, and the one that answers "may I?". A tool name is
+ * an API from the day a stranger's conversation depends on it (D-092): *document*, the
+ * word the app already uses for a `.emd` (D-021); a noun phrase like its neighbours,
+ * with no `get_` prefix; and never *open_document*, since every tool reads the file
+ * fresh and closes it, and `open` would promise a handle and a matching `close`. It
+ * answers in prose, not JSON: the reader is a conversation.
  */
 
 import { SCHEMA_VERSION } from '@/data/db/database.ts'

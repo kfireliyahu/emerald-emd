@@ -13,12 +13,8 @@ import { isAllowedDownloadRequest } from './network.ts'
 import { WINDOWS_INSTALLER } from './updates.ts'
 import { createWindowsDownloader, QuietNsisUpdater } from './windowsUpdater.ts'
 
-/**
- * Windows' download through the real electron-updater, against a stubbed feed: a local
- * server laid out as GitHub lays out a release — `/v<version>/latest.yml` and the installer it names.
- * Only the transport is swapped (Node's `http` for Electron's `net`, which needs the app); the
- * check, the feed, the download, the sha512 and the cache are electron-updater's own.
- */
+// The real electron-updater against a local server laid out as a GitHub release. Only the
+// transport is swapped (Node's `http` for Electron's `net`, which needs the app).
 
 const INSTALLER = randomBytes(64 * 1024)
 const sha512 = (bytes: Buffer) => createHash('sha512').update(bytes).digest('base64')

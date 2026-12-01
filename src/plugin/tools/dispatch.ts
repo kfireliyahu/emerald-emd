@@ -1,29 +1,10 @@
 /**
- * **Which ready units can run at once** (D-486).
- *
- * A manager handing out five units checked by eye that four of them touched
- * one file, because a unit's `files` is prose and nothing could compare it.
- * So a unit carries its `paths` too — one repository path per line, a folder
- * ending in `/` — and `dispatch_plan` is the one answer dispatch needs: for a
- * list of unit refs (every ready unit when none is named), each unit's brief
- * with the decisions it names and the units it waits on, and **which of them
- * share a path and so cannot run at once**.
- *
- * - A unit whose paths share nothing with another listed, nor with a unit in
- *   progress, can run beside the others.
- * - Units joined by a shared path — directly or through a third — go one after
- *   another, in the order given; a unit in progress on one of their paths goes
- *   first, since it is running already.
- * - **A unit with no paths is unknown, never safe**: nothing says what it
- *   touches, so it is reported on its own rather than put beside anything.
- *
- * **The answer is only as good as the paths written at planning**, and it says
- * so every time: a path a unit turns out to touch and nobody wrote down is a
- * collision this cannot see. Rows written before M51 U4 have no paths and are
- * left as they are (no old document is carried forward); they come back unknown.
- *
- * **Shaped, and it takes a list** (D-095): it reads the development pack's
- * `unit` and `decision` rows and answers one question. It writes nothing.
+ * **Which ready units can run at once** (D-486). For a list of unit refs (every ready
+ * unit when none is named), `dispatch_plan` gives each brief with its decisions and
+ * the units it waits on, and which share a path (`paths`: one repository path a line,
+ * a folder ending in `/`). Units joined by a path, directly or through a third, go one
+ * after another; a unit in progress on one of their paths goes first. **A unit with no
+ * paths is unknown, never safe**, and the answer is only as good as the paths written.
  */
 
 import { listRows } from '@/data/repositories/formatRowRepository.ts'

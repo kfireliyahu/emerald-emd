@@ -1,4 +1,4 @@
-/** `apply_rules`: a format's rules run over its rows, and links found by a key. Split from tools/formats.ts. */
+/** `apply_rules`: a format's rules run over its rows, and links found by a key. */
 
 import { listDeclarations } from '@/data/repositories/formatRepository.ts'
 import { applyFoundLink, applyRuleSet, findRuleSet, planFoundLink, planRuleSet, type RuleSetPlan } from '@/data/repositories/formatRuleRepository.ts'
@@ -158,11 +158,10 @@ function applyFoundMutation(name: string, link: string): Mutation<FoundLinkPlan>
 }
 
 /**
- * **Apply a rule set** (M25 E4, D-273) to every row of the format it sets — or,
- * with `link`, **a link's `found by`** to the rows already there (M29 F11,
- * D-353). The screen's halves are the rule format's own page, whose *Apply*
- * shows the same count before it writes, and the connection window's *Apply*
- * beside *Match by date*.
+ * **Apply a rule set** (D-273) to every row of the format it sets — or, with `link`,
+ * **a link's `found by`** to the rows already there (D-353). The screen's halves are
+ * the rule format's own page, whose *Apply* shows the same count before it writes, and
+ * the connection window's *Apply* beside *Match by date*.
  */
 export const applyRulesTool: PluginTool = {
   definition: {

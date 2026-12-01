@@ -1,23 +1,9 @@
 /**
- * **The gate a `file` cell's click goes through**.
- *
- * A document holds paths, and the page asks the shell to open one — the one
- * place the page names a file nobody picked in a dialog of ours (D-128 is the
- * rule everywhere else). What makes that safe enough is what this file allows:
- *
- * - **Nothing is read into the page.** The page learns whether a file is there
- *   and whether it opened; the file goes to the system's own app.
- * - **No request.** An address is handed on only when its scheme is a local
- *   app's (`LOCAL_SCHEMES`, an allowlist); `http:` and everything else are
- *   refused here even if a cell somehow holds one (D-124, D-308). A share on
- *   another machine (`\\host\…`, `//host/…`) is refused as well: reaching it is
- *   a request, and one a document could aim.
- * - **No program runs from a cell.** A kind of file that is a program
- *   (`PROGRAM_EXTENSIONS`) is shown in its folder and never opened: a click is
- *   not consent to run what a document names.
- *
- * The page resolves a relative path against the document's folder before it
- * asks, so every path here is absolute or refused.
+ * **The gate a `file` cell's click goes through** — a file nobody picked in our dialog.
+ * - **Nothing is read into the page**: the file goes to the system's own app.
+ * - **No request**: only a local app's scheme (`LOCAL_SCHEMES`), and no share on another
+ *   machine (`\\host\…`, `//host/…`) — a request a document could aim.
+ * - **No program runs from a cell** (`PROGRAM_EXTENSIONS`). Paths arrive absolute or are refused.
  */
 
 import { posix, win32 } from 'node:path'

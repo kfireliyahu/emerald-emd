@@ -1,26 +1,9 @@
 /**
- * **Updates, if you turn them on** (D-502): one setting, off by default, a check at start
- * and once a day while it is on, and Help › Check for Updates Now, which works with it off.
- *
- * The rule it changes on the record (D-124 amended): the app makes no network call unless the
- * person turned updates on, and then only one — `RELEASES_LATEST`, GitHub's answer for this
- * repository's newest published release. A press of Check for Updates Now is consent for that one
- * check. On macOS nothing is downloaded and nothing is installed: a newer version is a quiet notice
- * in the window, whose Download opens the release page in the person's own browser.
- *
- * **On Windows, with the setting on**, the same check hands a newer version to a
- * `Downloader` (`windowsUpdater.ts`, electron-updater underneath): it fetches that release's
- * installer in the background, checks it against the sha512 the release published, and the notice
- * says `<version> is ready` only then. Nothing is installed until Install and restart. With the
- * setting off, a press of Check for Updates Now still only says so — a download is the setting's.
- *
- * **Why the release API and not `latest.yml`.** One request answers both platforms, from the host
- * that answers it (`api.github.com`, no redirect to a second host), and it exists today: the
- * `latest.yml` an updater reads is published only once U9's build ships it, and macOS would read a
- * second file. `releases/latest` skips drafts and pre-releases by itself.
- *
- * Pure apart from the clock and the two functions handed in, so the schedule and every answer
- * are a test (`updates.test.ts`); `main.ts` wires it to the session, the file and the window.
+ * **Updates, if you turn them on** (D-502): off by default; on, a check at start and daily.
+ * Check for Updates Now works with it off and is consent for that one check. The only request
+ * is `RELEASES_LATEST` — one answer for both platforms from one host. macOS only says so;
+ * **Windows with the setting on** downloads (`windowsUpdater.ts`), checks the published sha512,
+ * and installs only on Install and restart. Pure apart from the clock and what is handed in.
  */
 
 import type { UpdateState, UpdateNotice } from './bridge.ts'
@@ -40,17 +23,12 @@ function repositorySlug(source: string): string {
 /** The one address a check asks, and the only one `network.ts` lets the update session reach. */
 export const RELEASES_LATEST = `https://api.github.com/repos/${repositorySlug(SOURCE_URL)}/releases/latest`
 
-/**
- * What Download opens in the person's browser: the newest release's page, a constant, never an
- * address the answer named. The installers there have no version in their names, so the
- * page is always one click from the right file.
- */
+/** What Download opens in the person's browser: a constant, never an address the answer named. */
 export const RELEASES_PAGE = `${SOURCE_URL}/releases/latest`
 
 /**
- * Where a release's files are (D-502): `<this>v<version>/latest.yml` and the installer it
- * names. The version is the one the check just read, so the download is of the release the check
- * found — never `releases/latest/download/`, which could be a newer one by the time it is asked.
+ * `<this>v<version>/latest.yml` and the installer it names, at the version the check read —
+ * never `releases/latest/download/`, which could be a newer release by the time it is asked.
  */
 export const RELEASE_DOWNLOADS = `${SOURCE_URL}/releases/download/`
 
@@ -86,10 +64,7 @@ export function isNewer(candidate: string, current: string): boolean {
   return false
 }
 
-/**
- * The newest version, out of GitHub's answer — its `tag_name`, without the `v`. Anything else in
- * the answer is ignored: no address, no text and no file from it reaches the window or the browser.
- */
+/** The answer's `tag_name` without the `v`; nothing else from it reaches the window or the browser. */
 export function latestVersionFrom(answer: unknown): string {
   const tag = typeof answer === 'object' && answer !== null ? (answer as { tag_name?: unknown }).tag_name : undefined
   const version = typeof tag === 'string' ? parts(tag) : undefined
@@ -97,10 +72,7 @@ export function latestVersionFrom(answer: unknown): string {
   return version.join('.')
 }
 
-/**
- * The setting, as `settings.json` in the app's own folder holds it. Anything but `true` is off:
- * a missing file, a hand-edited one, an older app's.
- */
+/** The setting in `settings.json`. Anything but `true` is off: a missing, hand-edited or older file. */
 export function automaticFrom(text: string | undefined): boolean {
   if (text === undefined) return false
   try {
@@ -115,10 +87,7 @@ export function settingsText(automatic: boolean): string {
   return `${JSON.stringify({ automaticUpdates: automatic }, null, 2)}\n`
 }
 
-/**
- * The document to open again after Install and restart: written just before the installer
- * runs, read and removed at the next start. Anything unreadable is nothing to reopen.
- */
+/** The document to reopen after Install and restart; anything unreadable is nothing to reopen. */
 export function reopenText(path: string): string {
   return `${JSON.stringify({ reopen: path })}\n`
 }
@@ -144,14 +113,11 @@ export function downloadFailure(error: unknown): string {
   return message
 }
 
-/**
- * **Windows' half**: what `windowsUpdater.ts` does with electron-updater, as the schedule
- * sees it. Present only where the app can install its own update — Windows, packaged.
- */
+/** **Windows' half** (`windowsUpdater.ts`), as the schedule sees it. Present only on Windows, packaged. */
 export interface Downloader {
   /**
-   * Fetch `version`'s installer into the updater's cache and check it against the sha512 in that
-   * release's `latest.yml`. Rejects on anything else: another version named, a mismatch, a refusal.
+   * Fetch `version`'s installer and check it against the sha512 in that release's `latest.yml`.
+   * Rejects on anything else: another version named, a mismatch, a refusal.
    */
   download(version: string): Promise<void>
   /** Stop a download in flight: the setting was turned off. */
@@ -216,9 +182,8 @@ export function createUpdates(deps: UpdatesDeps): Updates {
   }
 
   /**
-   * One check. `pressed` is a person asking: they hear back whatever the answer, and a failure is
-   * said. A scheduled check speaks only when there is something newer, and fails silently — a day
-   * without GitHub is not news, and the next day's check tries again.
+   * One check. `pressed` hears back whatever the answer, a failure included. A scheduled check
+   * speaks only of something newer and fails silently; the next day's tries again.
    */
   async function check(pressed: boolean): Promise<UpdateState> {
     if (checking) return state()
@@ -250,9 +215,8 @@ export function createUpdates(deps: UpdatesDeps): Updates {
   }
 
   /**
-   * The background download. A failure is never silent, because there *is* a newer version: it
-   * falls back to the notice macOS shows, whose Download opens the release page, with the reason.
-   * A download cancelled or overtaken by a newer one says nothing.
+   * The background download. A failure is never silent — there *is* a newer version — and falls
+   * back to macOS's notice, with the reason. One cancelled or overtaken says nothing.
    */
   async function fetch(using: Downloader, latest: string): Promise<void> {
     fetching = latest
@@ -278,14 +242,12 @@ export function createUpdates(deps: UpdatesDeps): Updates {
 
   return {
     state,
-    // Open only while a check is asking: a scheduled one runs only while the setting is on, and a
-    // pressed one only because somebody pressed it.
+    // Open only while a check asks, and one asks only on the setting or a press.
     gateOpen: () => checking,
     async setAutomatic(on) {
       automatic = on
       await deps.saveAutomatic(on)
-      // Turned on, it checks now rather than tomorrow; turned off, the next tick asks nothing, and
-      // a download in flight stops (one already made stays installable on a press).
+      // On checks now, not tomorrow. Off stops a download in flight; one already made stays installable.
       if (on) {
         lastChecked = undefined
         void tick()

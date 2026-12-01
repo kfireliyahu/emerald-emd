@@ -1,23 +1,10 @@
 /**
- * Builds `fixtures/synthetic/payslip-2026-07.pdf` — the same slip as
- * `payslip-2026-07.txt`, as a real PDF with a real embedded Hebrew font.
- *
- * **Why this is generated rather than hand-drawn.** A payslip is a PDF, so a
- * text fixture tests the arithmetic and nothing about the reading. What has to
- * be exercised is the part with actual risk: an embedded CID font, a ToUnicode
- * CMap, right-to-left runs stored the way a layout engine stores them, and
- * numbers positioned in columns with no separators between them at all. None of
- * that can be faked with a `.txt`.
- *
- * **Hebrew runs are written in visual order**, reversed, which is what a real
- * producer emits: the content stream is a sequence of glyph placements and the
- * layout engine has already run bidi over the text. pdf.js reverses it back on
- * the way out. Getting this backwards in the fixture would train the extractor
- * on a document nobody produces.
- *
- * Two fonts, for the reason a real Israeli slip has two: the embedded Hebrew
- * face has no digits in it (it is fontsource's Hebrew subset), so the figures
- * are set in Helvetica, which every PDF reader already has.
+ * Builds `fixtures/synthetic/payslip-2026-07.pdf`, the slip of `payslip-2026-07.txt` as a real
+ * PDF, since a text fixture tests the arithmetic and nothing of the reading: an embedded CID font,
+ * a ToUnicode CMap, and figures in columns with no separators. **Hebrew runs are written in visual
+ * order**, reversed, as a real producer emits them after bidi; pdf.js reverses them back, so a
+ * fixture written logically would train the extractor on a document nobody produces. Two fonts, as
+ * a real slip has: the embedded Hebrew subset has no digits, so the figures are in Helvetica.
  *
  *   node scripts/make-payslip-pdf.mjs
  */

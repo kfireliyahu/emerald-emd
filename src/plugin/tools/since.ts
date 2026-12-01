@@ -1,29 +1,10 @@
 /**
- * **The rows changed since a point** (D-663): `formats since:`.
- *
- * To write a commit message or close a sitting, a session relied on its own
- * memory of what it had touched; a format said *when* it last changed (D-462)
- * but not which rows. This answers, per format, the rows added, the rows changed
- * — each column that changed, as a short before and after — and the rows
- * removed, between the document now and an earlier version of it:
- *
- * - `since: commit` — the last git commit, when the document sits in a
- *   repository (`git.ts`, a local process, D-124);
- * - `since: <path>` — any `.emd` the call names, such as one of the earlier
- *   copies Emerald keeps.
- *
- * **An argument of `formats`, not a tool of its own**, because the surface is the
- * bill (D-092): `formats` already says when each format last changed, and this
- * is the same question asked of the rows.
- *
- * **Rows are matched by a unique column**, the naming one first, since a text
- * document renews its ids on every read. A format with none is matched by whole
- * rows: a changed row is then one removed and one added, and the answer says so.
- * Values are compared as they print — a link by the name of the row it names —
- * so two encodings of one document compare equal.
- *
- * **The answer scales with the changes, not the rows**: an unchanged format is
- * one count at the end, and each list is cut short past `SHOWN_ROWS`.
+ * **The rows changed since a point** (D-663): `formats since:` — `commit` (the last git
+ * commit, through `git.ts`, a local process, D-124) or the path of an earlier `.emd`.
+ * Per format: rows added, changed (each column as a short before and after) and removed.
+ * **Rows are matched by a unique column**, the naming one first, since a text document
+ * renews its ids on every read; with none, by whole rows. Values compare as they print,
+ * so two encodings of one document compare equal; the answer scales with the changes.
  */
 
 import type { Database } from 'sql.js'

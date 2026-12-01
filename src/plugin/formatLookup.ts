@@ -1,13 +1,9 @@
 /**
- * **The one way the plugin finds a format by name, and refuses** (DUP-8).
- *
- * Every tool that names a format goes through here — as `document.format(name)`,
- * the plugin `Document`'s method (D-667) — so every one refuses the same
- * three things: a name the document does not declare, a format this build cannot
- * read, and a table that does not match its declaration — which the app reconciles
- * on open and this plugin deliberately never does. Written five times before, and
- * three of the copies (arranging views, a dashboard and its blocks) skipped the
- * last two checks and served an unsettled table.
+ * **The one way the plugin finds a format by name, and refuses**, as
+ * `document.format(name)`. Every tool refuses the same three things: a name the
+ * document does not declare, a format this build cannot read, and a table that
+ * does not match its declaration — which the app reconciles on open and this
+ * plugin deliberately never does.
  */
 
 import type { Database } from 'sql.js'

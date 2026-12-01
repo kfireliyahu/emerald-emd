@@ -1,19 +1,10 @@
 /**
- * F08's writes — `create_debts` and `record_debt_payments` (D-113).
- *
- * The `debts` read lives in `wealth.ts` and stays there; these are the writes it
- * had none of. Wrappers over `debtRepository`, judged by `validateDebt` and
- * `validatePayment`.
- *
- * **A debt has no stored balance** (docs/packs/ledger/f08): a principal and a stream of
- * payments, with outstanding derived. So there is nothing here that sets a
- * balance, and the only way one moves is a payment.
- *
- * Two things this deliberately does not do. `CARD_INSTALLMENT_GROUP` tracking is
- * refused, because promoting a group also **confirms the slices already
- * charged** and that is a different act than naming a ref. And nothing here
- * answers the review queue: payments the app discovers at import land
- * unconfirmed, and confirming them is app-only for now.
+ * `create_debts` and `record_debt_payments` (D-113): wrappers over `debtRepository`,
+ * judged by `validateDebt` and `validatePayment`; the `debts` read is in `wealth.ts`.
+ * **A debt has no stored balance**: a principal and a stream of payments, so the only
+ * way one moves is a payment. `CARD_INSTALLMENT_GROUP` tracking is refused, because
+ * promoting a group also confirms the slices already charged. Payments the app finds
+ * at import land unconfirmed, and confirming them is app-only.
  */
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'

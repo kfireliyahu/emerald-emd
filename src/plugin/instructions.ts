@@ -1,39 +1,17 @@
 /**
- * What this server tells a client it is for, before any tool is called.
+ * What this server tells a client it is for, before any tool is called: MCP's
+ * `initialize` `instructions`, sent once per conversation (D-110) — the place for
+ * what belongs to no single tool, and for what every description would repeat.
  *
- * MCP's `initialize` carries an optional `instructions` string and **Claude
- * Code renders it** — a session's system prompt grows an "MCP Server
- * Instructions" section fed by whichever connected servers supplied one. It is
- * sent once per conversation and cached, which makes it the cheapest place in
- * the whole surface to put anything that would otherwise be repeated in every
- * tool description — and the only place a thing that belongs to *no single
- * tool* can be said at all, which is how the payslip-and-fund pairing got
- * written down (D-112).
- *
- * It exists because real use found the gap (D-110): the tools said what each
- * one *does* and nothing said what the helper is *for*, so a conversation
- * waited to be told what to do next instead of asking the user for the payslip
- * sitting in their downloads folder. A tool description is an instruction the
- * caller follows; this is the one that comes first.
- *
- * **The prose is the interface** — the rule this file lives under (D-104,
- * D-109). Anything here that names a capability is pinned by a test asserting
- * the *capability*, not the wording: the tools it names must exist, and the
- * ones it says are app-only must not. That is what makes the "Not here"
- * section go red on the day it stops being true, rather than quietly lying to
- * the next conversation the way the onboarding import step did.
+ * **The prose is the interface** (D-104, D-109): `server.test.ts` pins every
+ * capability it names — the tools it names must exist, and the ones it calls
+ * app-only must not — so "Not here" goes red the day it stops being true.
  */
 
 /**
- * What a plugin skill now says, and the one line that stands in for it where
- * the plugin started the server (D-552).
- *
- * This text is in a session's context on every turn of every client; a skill
- * costs its one-line description until it fires. So where the plugin passes
- * `--skills`, each how-to its skills carry (D-543) shrinks to a
- * line naming the skill. **Every other client keeps the full text** — another
- * runtime, the `.mcpb` in chat, `emerald-mcp` in a config file — because the
- * server stays what every client gets (D-494) and only Claude reads a skill.
+ * What a plugin skill says, and the one line that stands in for it where the
+ * plugin started the server with `--skills`. **Every other client keeps the full
+ * text**: only Claude reads a skill.
  */
 interface Said {
   readonly full: string
@@ -76,12 +54,7 @@ file and offer to declare a format for it.`,
 file — the \`read-a-file\` skill reads it.`,
 }
 
-/**
- * **Offer a format without being asked** (D-594). Another project's
- * most reusable knowledge was lessons buried in unit reports, and no session
- * suggested a format for them: it was always the person who did. So noticing
- * a repeated shape in prose is a named step of the job, said in both blocks.
- */
+/** **Offer a format without being asked**, said in both blocks: no session offered one unprompted. */
 const OFFER_A_FORMAT: Said = {
   full: `**When one kind of fact keeps turning up as prose in it** — lessons in unit reports, say — offer
 a format or a column for it, unasked.`,
@@ -108,11 +81,8 @@ committed** or **one file outside every repository** — the \`set-up-a-project\
 }
 
 /**
- * `bring-in-a-plan` (and `closing-pass` for the landing): what a pack is.
- *
- * How a unit is claimed and landed — `take_over`, the landing a session run
- * for a manager proposes as an inbox row — is `claim_units`' and
- * `land_units`' own descriptions, which say it in full (D-572).
+ * `bring-in-a-plan` (and `closing-pass` for the landing): what a pack is. How a
+ * unit is claimed and landed is `claim_units`' and `land_units`' descriptions.
  */
 const PACK: Said = {
   full: `**A pack is formats somebody already worked out** — \`development\` is a project's memory:
@@ -127,18 +97,10 @@ and how a session run for a manager proposes its landing instead.`,
 }
 
 /**
- * The formats half, said once — and only what a session needs before its
- * first call (D-572).
- *
- * **Both instruction blocks interpolate this rather than each carrying a
- * copy.** A second vocabulary saying the same thing in slightly different words
- * is the drift D-227 was opened for, and prose is where it happens first
- * because nothing compiles it.
- *
- * What it said beyond that moved to the answer that needs it: how to work a
- * format out with the user is `declare_format`'s dry run (`DECLARE_ASK` in
- * `tools/formats/declare.ts`), the units and converting across them are `formats`'
- * own answer, and what each tool takes is its description.
+ * The formats half, only what a session needs before its first call (D-572).
+ * **Both blocks interpolate this** rather than each carry a copy that drifts.
+ * The rest is in the answer that needs it: `DECLARE_ASK` in
+ * `tools/formats/declare.ts`, `formats`' own answer, and each tool's description.
  */
 const formats = (skills: boolean): string => `## Formats — what this document declares
 
@@ -166,21 +128,10 @@ ${skills ? PROBLEMS.skill : PROBLEMS.full} A PDF or a photograph is yours to rea
 \`record_format_rows\`.`.trim()
 
 /**
- * When to draw rather than read, said in both blocks and said first.
- *
- * **The head of this text is a budget.** A host may keep only its opening: the
- * desktop Code tab kept the first 2,038 characters of the engine-only block on
- * 2026-10-09 and cut the rest, and this paragraph then sat at character 4,324,
- * so a person who asked to see the roadmap got a list typed by hand. It goes
- * straight after what Emerald is, and `server.test.ts` pins it there. On
- * 2026-10-18 a session retyped the `SessionStart` hook's text instead of
- * calling either tool, so it says the hook's text drew nothing.
- *
- * **How to speak of a view is the answer's, not this** (D-572): every
- * answer that may draw opens with `drawnLine`, which says whether this client
- * draws, never to tell the person about drawing, servers or tools, and where
- * to call it instead. Said here as well, it cost every session its length
- * before any call, and pushed the rest past where a host cuts.
+ * When to draw rather than read, said first in both blocks: **the head is a
+ * budget**, since a host may keep only the first ~2,000 characters
+ * (`server.test.ts` pins it). How to speak of a view is the answer's own first
+ * line, `drawnLine`, not this (D-572).
  */
 const SHOW = `## When they ask to see
 
@@ -192,19 +143,10 @@ printed the same answer as text**: that text drew nothing. To show only some row
 **\`format_rows\` is for rows you will count or reason over**, and draws nothing.`.trim()
 
 /**
- * What a team weighing Emerald for its development planning is told, in both
- * blocks straight after the head (D-513).
- *
- * On 2026-10-20 a model at the maintainer's work, asked to keep a team's
- * planning here, refused until argued out of it and then corrected two more
- * of its own objections by reading the pack: git and a tracker already cover
- * planning; the pack is a pile of per-repository documents; a `.emd` is
- * binary and cannot be committed; a document outside git is in no worktree or
- * cloud session; two documents cannot talk; parallel worktrees' claims
- * collide. Each one was answerable from this text and none was said, so each
- * is said here, in the order a model raises them — and each is a capability:
- * `store_document_as` (text), the lock in `write.ts`, `elsewhere.ts` and
- * `land_units inbox`. The head is full, so this is the next thing read.
+ * What a team weighing Emerald for its development planning is told, straight
+ * after the head (D-513): each objection a model raises, in the order it raises
+ * them, answered by a capability — `store_document_as`, the lock in `write.ts`,
+ * `elsewhere.ts` and `land_units inbox`.
  */
 const planning = (skills: boolean): string => `## A project's development planning
 
@@ -219,11 +161,8 @@ document, at its absolute path, and the driver lands them all with \`land_units 
 costs: a write goes through this server, and a one-line fix may not need a unit.`.trim()
 
 /**
- * Where a conversation begins, said in both blocks.
- *
- * The full block used to open on statements and payslips, so a conversation
- * about anything else had nowhere to begin: a stranger with a spreadsheet of
- * books read four paragraphs about card issuers first.
+ * Where a conversation begins, said in both blocks, so one about anything but
+ * money has somewhere to begin.
  */
 const start = (skills: boolean): string => `## Where to start
 
@@ -360,18 +299,9 @@ tell the user what to open — do not improvise something else in its place.
 `.trim()
 
 /**
- * What the server says when it is started `--engine-only`.
- *
- * **The ledger's 38 tool definitions are ~19,250 tokens of the ~23,900 that
- * `tools/list` costs**, and they sit in a session's context on every turn
- * whether or not money is what it is doing. This block is the other half of
- * that saving: `SERVER_INSTRUCTIONS` opens by explaining a personal-finance
- * application and spends most of its length on statements, payslips and fund
- * reports, which is prose a session working on a declared format pays for and
- * cannot use.
- *
- * **It names no tool this mode does not offer**, which is the rule the whole
- * file lives under (D-104, D-109) and what `server.test.ts` pins.
+ * What the server says started `--engine-only`: none of the full block's prose
+ * on statements, payslips and funds. **It names no tool this mode does not
+ * offer** (`server.test.ts` pins it).
  */
 export const engineInstructions = (skills = false): string => `
 # Emerald
@@ -443,9 +373,5 @@ export const SERVER_INSTRUCTIONS = serverInstructions()
 /** What it says started `--engine-only` by any client but the plugin. */
 export const ENGINE_INSTRUCTIONS = engineInstructions()
 
-/**
- * What it says started by the plugin, `--engine-only --skills` (D-552):
- * the same block, with each how-to a plugin skill carries said as one line
- * naming the skill.
- */
+/** What it says started by the plugin, `--engine-only --skills`: each skill's how-to one line naming it. */
 export const PLUGIN_INSTRUCTIONS = engineInstructions(true)

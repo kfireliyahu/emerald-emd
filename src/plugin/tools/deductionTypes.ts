@@ -1,24 +1,10 @@
 /**
- * `set_deduction_types` — the conversation half of the deduction types screen (D-391, D-392).
- *
- * **This link is how a fund finds its payslip lines.** A pension line is a
- * deposit into a fund only because its deduction type names the fund
- * (`deduction_type.linked_holding`, D-389); a type that names nothing leaves
- * every fund answering that it has no payslips behind it. Until F1 the link had
- * a screen and no tool, against D-227.
- *
- * **And since F2, the rest of the screen**: a new type (its name, what the slip
- * calls it, its kind), a rename, a kind, a removal and the picker's order, so a
- * conversation can make the loan-repayment type a payroll loan needs and point
- * it at the loan in the same call. One list, one dry run, whole or nothing.
- *
- * **The screen's writes, and its refusals by name**: `createDeductionType`,
- * `updateDeductionType` (a kind change through `kindChange`, so the flags follow
- * while they are still the kind's guess), `deleteDeductionType`,
- * `reorderDeductionTypes`, and then `syncPayroll` as the screen runs it after a
- * link, so a debt's payments exist before anybody looks. A fund or a goal takes
- * a line that counts as saving and a debt a loan repayment; a built-in, a type
- * a stored payslip line names, and a type another row links to are not removed.
+ * `set_deduction_types` — the deduction types screen, to a conversation (D-391, D-392):
+ * a new type, a rename, a kind, a removal, the order, and **the link that is how a fund
+ * finds its payslip lines** (`deduction_type.linked_holding`, D-389). One list, one dry
+ * run, whole or nothing, through the screen's own writes, then `syncPayroll` after a
+ * link so a debt's payments exist before anybody looks. A fund or goal takes a saving
+ * line and a debt a loan repayment; a built-in or a type something still names stays.
  */
 
 import { listDebts } from '@/data/repositories/debtRepository.ts'

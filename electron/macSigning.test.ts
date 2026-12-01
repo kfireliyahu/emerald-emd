@@ -4,12 +4,8 @@ import { pathToFileURL } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-/**
- * **The Mac app is signed ad hoc after packing**. With `mac.identity: null` nothing else
- * signs it, and an app whose signature no longer matches its bundle is "damaged" to macOS, with no
- * Open Anyway. That the signature holds on a real build is the release workflow's
- * `codesign --verify` step; this holds the hook to doing it, and only on a Mac build.
- */
+// The Mac app is signed ad hoc after packing — with `mac.identity: null` nothing else signs it,
+// and a mismatched signature is "damaged" to macOS. The release workflow's `codesign --verify` checks a real build.
 const root = join(import.meta.dirname, '..')
 const hook = await import(pathToFileURL(join(root, 'scripts', 'sign-mac.mjs')).href)
 

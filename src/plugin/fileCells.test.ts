@@ -13,11 +13,8 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A file on this computer, from a conversation** — M37 U6's done-test: a
- * format with a file column, a row pointing at a made-up file beside the
- * document, kept relative so the folder can move; a missing file says so; a
- * web address is refused with the reason.
- */
+ * A file column from a conversation: a made-up file beside the document, kept relative so the folder can move;
+ * a missing file says so; a web address is refused with the reason. */
 
 describe('a file column through the conversation (M37 U6)', () => {
   it('stores a file under the document’s folder beside it, reads missing when it goes, and refuses the web', async () => {

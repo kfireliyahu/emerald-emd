@@ -1,17 +1,9 @@
 /**
- * `start_here` — **the first call of a session, answered by the document** (D-303).
- *
- * `CLAUDE.md` kept a table of five questions a session asks first, each a
- * `format_rows` call somebody wrote down by hand. The questions belong to the
- * pack that declares the formats, so they moved there: a pack declares a
- * `ready` view (what can be started now) and `start` views (what is open, the
- * latest decisions), and this tool answers every one the document declares in
- * one round trip — round trips being the bill.
- *
- * **Shaped, never a general query** (D-095). It takes a path and nothing else:
- * what it asks is what the document's views say, each one a member of one enum
- * and a count over one format, and the caller cannot widen it. The full list of
- * any answer is the `format_rows` call printed under it.
+ * `start_here` — **the first call of a session, answered by the document** (D-303): the
+ * pack declares a `ready` view (what can start now) and `start` views (what is open, the
+ * latest decisions), and this answers every one the document declares in one round
+ * trip. **Shaped, never a general query** (D-095): it takes a path and nothing else, and
+ * the full list of any answer is the `format_rows` call printed under it.
  */
 
 import { documentHasLedger } from '@/data/packs/ledger/pack.ts'

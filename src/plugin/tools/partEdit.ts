@@ -1,25 +1,10 @@
 /**
- * **Part of a field** (D-660): what `update_format_rows` takes beside
- * `values` when a session means to change part of a cell rather than all of it.
- *
- * - `append` — text added to the end of a text column, **joined by one new
- *   line** (none when the field is empty or already ends in one).
- * - `replace` — `{from, to}`: one passage of a text column, refused unless
- *   `from` occurs exactly once, or exactly `count` times when a count is given.
- * - `add` and `remove` — members of a list column (`links`, `enums`), as
- *   `values` would take them; one already there, or one absent, is refused.
- *
- * The gap it closes: adding a sentence to a 2,000-character field meant
- * reading it and sending all of it back, and the answer printed it whole twice
- * — so a session went around the tool and edited the stored text with a
- * script, where nothing checks the write.
- *
- * **Nothing here writes or checks a value.** Each part becomes the whole new
- * value of its column, and that goes through the same steps as `values` —
- * types, enum members, links, constraints, `expect`, the batch whole or
- * nothing. What this adds is the arithmetic on the row as it stands, and a
- * passage — the changed part with a little context — for the answer to show
- * instead of the field twice.
+ * **Part of a field** (D-660): what `update_format_rows` takes beside `values` to
+ * change part of a cell — `append` (joined by one new line, none when the field is
+ * empty or ends in one), `replace` `{from, to}` (refused unless `from` occurs exactly
+ * once, or `count` times), and `add`/`remove` for a list column. **Nothing here writes
+ * or checks a value**: each part becomes the whole new value of its column, through
+ * the same steps as `values`; this adds the arithmetic and the passage the answer shows.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'

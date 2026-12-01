@@ -1,39 +1,12 @@
 /**
- * **Where a document's bytes live, behind one seam** (D-560).
+ * **Where a document's bytes live, behind one seam** (D-560): the file on this
+ * machine (`localFileStore`), or a cloud drive's. A store reads bytes with a
+ * version token, writes them back given it — and a conditional store refuses a
+ * document changed since — runs one read-change-write exclusively, and may keep
+ * copies; one that keeps none takes none (D-562). A store moves bytes, never reads them.
  *
- * Every tool reaches its document by a `path`, and until this unit every one of
- * them reached the bytes by `node:fs` — `readFile` to open, a lock beside the
- * file and an atomic rename to save, a copy into Emerald's folder before a
- * write. That is one place a document can live. The Google Drive connector
- * is a second: the same tools, the bytes in the person's Drive, read at
- * the start of a call and written back at the end. So the tools now reach the
- * bytes through a `DocumentStore`, and the file on this machine is the first
- * store, `localFileStore`, which does exactly what the plugin did before.
- *
- * What a store is asked:
- *
- * - **read** the document's bytes, with a version token for what was read;
- * - **write** bytes back, given that token — and it may refuse. A store whose
- *   write is conditional (Drive's upload names the revision it read) refuses a
- *   document that changed since; the refusal reaches the tool as a refusal
- *   (`write.ts`), never as a success and never as a crash;
- * - **exclusive**: run one read-change-write from read to write without another
- *   writer in between, if it has a way to. The local store takes the lock beside
- *   the file; a store with a conditional write needs none;
- * - **copies**, optionally: an earlier copy before a write, and one named for
- *   what it came before (D-098, D-399). The local store keeps them in Emerald's
- *   own folder (`backup.ts`); Drive's version history is its own (D-562), so a
- *   store may have none, and then a write takes none and says nothing of one.
- *
- * **Which store a call uses is the call's, not a setting**: `withDocumentStore`
- * runs a call with one, and everything inside it — a read, a write, an open of
- * the document from deep in a tool — finds it with `documentStore()`. Outside
- * one, it is the local file. A hosted endpoint serves many people at once, each
- * call with its own; a flag held by the process could not be that.
- *
- * The bytes are the document's, in whichever encoding it is stored (D-246): a
- * store moves them and never reads them. Opening and gating them stays in
- * `document.ts`; encoding them back stays in `write.ts`.
+ * **Which store is the call's, not a setting** (`withDocumentStore`): a hosted
+ * endpoint serves many people at once, which a flag held by the process could not.
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -48,11 +21,7 @@ import { errorText } from '@/core/errorText.ts'
 /** A document's bytes as they were read, and the token a write gives back. */
 interface StoredDocument {
   readonly bytes: Uint8Array
-  /**
-   * What was read, as the store tells versions apart — a file's modification
-   * time and size here, a Drive file's revision there. Opaque to everything but
-   * the store that made it.
-   */
+  /** What was read, as the store tells versions apart — opaque to everything but the store that made it. */
   readonly version: string
 }
 
@@ -139,17 +108,13 @@ async function holdingLock<T>(path: string, work: () => Promise<T>): Promise<T> 
 }
 
 /**
- * **The file at `path`, as the plugin has always kept it.** Read whole with
- * `readFile`; written atomically — a temp file beside it renamed over it, so a
- * crash half-way leaves the original rather than a truncated SQLite file (the
- * document is the person's only copy, D-021); one plugin writer at a time by the
- * lock beside it; copies in Emerald's own folder (`backup.ts`).
+ * **The file at `path`.** Written atomically — a temp file beside it renamed
+ * over it, so a crash half-way leaves the original rather than a truncated
+ * SQLite file (D-021) — one plugin writer at a time by the lock beside it, with
+ * copies in Emerald's own folder (`backup.ts`).
  *
- * **Its write never refuses on the version.** The token is the file's mtime and
- * size, and nothing compares it: under the lock no other plugin writer can come
- * between the read and the write, and the app's own save is what checks the
- * file's mark (D-092). Comparing it here would be a new refusal on a store whose
- * behaviour this unit was told to keep.
+ * **Its write never refuses on the version** (mtime and size): under the lock no
+ * other plugin writer can come between, and the app's own save checks the file's mark.
  */
 export const localFileStore: DocumentStore = {
   async read(path) {
@@ -162,10 +127,8 @@ export const localFileStore: DocumentStore = {
     }
   },
   async write(path, bytes) {
-    // The shell's own atomic write: a failed write or rename leaves no scratch
-    // file behind, and the original is untouched either way. A failure here is
-    // thrown, as it always was — a disk that will not take the bytes is this
-    // server's trouble, not a refusal the document made.
+    // A failure leaves no scratch file and the original untouched, and is thrown:
+    // a disk that will not take the bytes is this server's trouble, not a refusal.
     await writeAtomically({ pid: process.pid, writeFile, rename, unlink }, path, bytes)
     return ok(undefined)
   },

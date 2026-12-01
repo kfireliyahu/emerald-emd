@@ -1,15 +1,5 @@
 /**
- * **A note's list items as rows of another format** — M38 U4's done-test.
- *
- * A synthetic recipe note with six ingredient lines under `## Ingredients` and
- * a method under `## Method`, read beside the synthetic ingredient notes: one
- * recipe row, five line rows linked to it and to their ingredients, and the
- * line naming an ingredient no note is refused and named by its note and place
- * — with the line tally still summing. The recipe's name is not unique: an item
- * finds its note by the file it sits in, never by a name.
- *
- * And the limit M38 U2 named: two notes of one folder that link each other,
- * in their bodies and in a frontmatter link, are both filled in one read.
+ * **A note's list items as rows of another format**, on a synthetic recipe note and ingredient notes.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'

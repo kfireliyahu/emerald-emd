@@ -1,38 +1,13 @@
 #!/usr/bin/env node
 /**
- * **A stand-in for an MCP Apps host, on this machine**: see what
- * `show_format`'s frame draws without a client that draws MCP Apps.
- *
- * It plays both of a host's halves. Over stdio it is the MCP client a host is:
- * it starts the built server over stdio through scripts/mcp-call.mjs, says in
- * `initialize` that it draws MCP Apps (the `io.modelcontextprotocol/ui`
- * extension), finds `show_format` and the `ui://` page its `_meta.ui` names in
- * `tools/list`, calls it, and reads the page. Then it writes one page,
- * `.frame-try/host.html`, that plays the host's other half in a browser: the
- * frame drawn in a sandboxed `srcdoc` iframe under the spec's default CSP,
- * `ui/initialize` answered with a host context, the tool's input and result
- * handed over as the spec's notifications, `size-changed` honoured, and every
- * message both ways logged under the frame, so a mismatch with a real host is
- * something to read rather than guess.
- *
- * **It replays one call**: the page holds the result it was written with and
- * reaches no server. The one call it answers is the frame's first `frame_copy`,
- * recorded when the page was written, since no result carries the
- * document any more; any other call the frame asks for is refused.
- * Nothing leaves the machine — the page is self-contained and its own CSP is
- * the frame's, so it could not fetch anything if it tried.
- *
- * **`--live` keeps the server**: this process stays up, serves the
- * page itself on 127.0.0.1, and passes the frame's `tools/call` and
- * `resources/subscribe` to the server and the server's
- * `notifications/resources/updated` back to the frame — what a host that
- * forwards them would do. `--no-push` plays a host that forwards the frame's
- * tool calls but refuses its subscription, which is the case the frame's
- * change check (`frame_copy`) is for. Either way it proves only our side: what
- * a real host forwards is unmeasured until one draws on this machine. The
- * page's own CSP then allows `connect-src 'self'` — the host is allowed its
- * server; the frame inside keeps the default `connect-src 'none'`. It prints
- * what the frame says in the host's log, and every notification it forwards.
+ * **A stand-in for an MCP Apps host**: see what `show_format`'s frame draws without a client
+ * that draws MCP Apps. Over stdio it is the client, advertising `io.modelcontextprotocol/ui`;
+ * then it writes `.frame-try/host.html`, the frame in a sandboxed `srcdoc` iframe under the
+ * spec's default CSP with every message both ways logged. By default the page replays one
+ * call (the frame's first `frame_copy`, recorded when written) and reaches no server: its CSP
+ * is the frame's, so it could fetch nothing. `--live` serves it on 127.0.0.1 instead, with
+ * `connect-src 'self'` for the host while the frame keeps `'none'`, and forwards the frame's
+ * calls. Either way it proves only our side, not what a real host forwards.
  *
  * Usage:
  *   npm run build:plugin            (the frame is compiled into the server)
@@ -43,41 +18,28 @@
  *   --start     call start_here instead, whose page is its picture
  *   --full      start the server with the ledger's tools too (default: --engine-only)
  *   --no-open   write the page and print its path; do not open a browser
- *   --server=P  start the server at P instead of this checkout's dist-plugin/server.mjs —
- *               a copy installed elsewhere, to prove it draws from there
- *   --live      stay up and be a host that forwards: tools/call, resources/subscribe, and
+ *   --server=P  start the server at P instead of this checkout's dist-plugin/server.mjs
+ *   --live      stay up and forward tools/call and resources/subscribe, and
  *               notifications/resources/updated back to the frame
  *   --no-push   with --live: forward tools/call but refuse resources/subscribe, so the
  *               frame falls back to its change check
  *   --port=N    with --live: serve the page on 127.0.0.1:N (default 4184)
- *   --no-ui     play a host that draws MCP Apps without advertising the extension in its
- *               initialize — VS Code's chat, once. The frame must draw all the same.
- *   --strip-meta  play a host that hands the frame every tools/call result without its
- *               _meta — the tool's result, and the answers to the frame's own calls — as
- *               VS Code's chat handed show_format's. The input still comes.
- *   --host-theme=H  play a host that sends its look in hostContext.styles: `vscode`,
- *               `vscode-light` or `vscode-dark` (the suffix sets the theme). The palettes are
- *               src/frame/hostThemes.json; the page's own colours take them too, so the frame
- *               sits on that surface. Without it the host sends a theme and no styles, which
- *               is the unthemed case. The page's "Host styles" menu switches between them.
- *               A `vscode` host leaves the frame's iframe with no colour scheme of its own, as
- *               VS Code's webview does, so a frame whose root scheme differs gets the
- *               browser's opaque backdrop there too.
- *   --no-hand-off  play a host that offers a view neither `ui/message` nor
- *               `ui/update-model-context` in its `ui/initialize` answer. By default
- *               this host offers both, and shows under the frame what each one carried: the
- *               lines the person sent and what the model is told — the conversation this page
- *               does not have.
- *   --display-modes=M  play a host that offers these display modes, comma-separated, of
- *               inline, fullscreen and pip. By default it offers inline only, as
- *               before. Asked for one it offers, it floats the frame in a corner (pip) or
- *               fills the window with it (fullscreen) and says so in host-context-changed.
- *   --no-styles with --host-theme: the host's page wears that palette, but its hostContext
- *               carries the theme alone and no styles — a host that names no surface.
- *               The frame must still draw no panel of its own.
+ *   --no-ui     a host that draws MCP Apps without advertising the extension; the frame
+ *               must draw all the same
+ *   --strip-meta  a host that hands the frame every tools/call result without its _meta;
+ *               the input still comes
+ *   --host-theme=H  a host that sends its look in hostContext.styles: `vscode`, `vscode-light`
+ *               or `vscode-dark`, palettes from src/frame/hostThemes.json, which the page wears
+ *               too. A `vscode` host leaves the iframe no colour scheme of its own, as VS Code's
+ *               webview does, so a frame whose root scheme differs gets an opaque backdrop.
+ *   --no-styles with --host-theme: hostContext carries the theme alone and no styles; the
+ *               frame must still draw no panel of its own
+ *   --no-hand-off  a host that offers neither `ui/message` nor `ui/update-model-context`; by
+ *               default both are offered and what each carried is shown under the frame
+ *   --display-modes=M  the display modes offered, comma-separated, of inline, fullscreen
+ *               and pip (default inline only)
  *
- * The page opens as a file, or `.claude/launch.json`'s `frame-try` serves the
- * folder on 127.0.0.1:4183 for the Browser pane.
+ * The page opens as a file, or `.claude/launch.json`'s `frame-try` serves it on 127.0.0.1:4183.
  */
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -197,12 +159,10 @@ async function main() {
       throw new Error(`${uri} came back with no HTML text.`);
 
     const carried = result._meta?.["emerald/sheet"];
-    // The key the server wrote into the page: what the frame presents
-    // to frame_copy, read here as the frame reads it.
+    // The key the server wrote into the page, read as the frame reads it.
     const key = /<meta name="emerald-frame-key" content="([^"]+)"/.exec(page.text)?.[1];
-    // The frame's first frame_copy, recorded for the replay: no result
-    // carries the document, so a replayed page needs this one answer to draw.
-    // Asked as the frame asks it: the path from the call's input, the key from the page.
+    // Recorded for the replay: no result carries the document, so a replayed page needs
+    // this one answer to draw. Asked as the frame asks it: path from the input, key from the page.
     const firstCopy =
       !live && key !== undefined && !result.isError
         ? handedOn(await client.request("tools/call", { name: "frame_copy", arguments: { path: document, key } }))
@@ -299,7 +259,6 @@ async function serveLive(client, html) {
     const event = `data: ${JSON.stringify({ method: notification.method, params: notification.params })}\n\n`;
     for (const listener of listeners) listener.write(event);
   });
-  // What this host passes on.
   const FORWARDS = new Set([
     "tools/call",
     "resources/read",

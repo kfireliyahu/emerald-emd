@@ -21,14 +21,7 @@ import { documentFile, reopen } from '@/testing/documents'
 import { listBackups } from '../backup.ts'
 
 /**
- * Six months of a document that has bills in it: rent to the agora every month,
- * a subscription on the same day for the same money, one lone supermarket
- * charge that is nobody's commitment, and a yearly premium only a twelve-month
- * window can see.
- *
- * The window is the point of the fixture. A detector that cannot see a cadence
- * longer than its own lookback is the one thing about this feature a
- * conversation will get wrong, so the test data makes it visible.
+ * Six months of bills, among them a yearly premium only a twelve-month window can see.
  */
 async function fixture(): Promise<string> {
   const db = await createLedgerDatabase()
@@ -203,8 +196,7 @@ describe('track_fixed_expenses', () => {
   })
 
   it('confirming the same merchant twice updates rather than twins it', async () => {
-    // One of F09's acceptance criteria, and the retry an LLM caller will
-    // eventually make.
+    // The retry an LLM caller will eventually make.
     const path = await fixture()
     const once = { path, ...JUNE, expenses: [{ merchant: 'שכר דירה' }], commit: true }
 

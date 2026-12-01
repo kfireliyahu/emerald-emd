@@ -1,8 +1,4 @@
-/**
- * The rolling copy's name is unique: named to the second, two batches
- * inside one second wrote one name and the later copy replaced the earlier —
- * seen live, two writes at 12:11:12 left one copy.
- */
+/** The rolling copy's name is unique: named to the second, two batches in one second would share a name. */
 
 import { mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'

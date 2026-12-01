@@ -10,14 +10,8 @@ import { PLUGIN_VERSION } from './document.ts'
 import { SERVER_NAME } from './server.ts'
 
 /**
- * **The MCP Registry lists the server from `server.json`** (D-500), and
- * accepts it only when the npm package it names, as published, carries the
- * same name as `mcpName`. So the listing, the package and the server must agree
- * on two things — the name and the version — and the version is the
- * repository's own `package.json`'s, cut once. That the file meets the
- * registry's live schema is checked where the schema is: by `mcp-publisher
- * validate` in `.github/workflows/registry.yml`, before every publish.
- */
+ * `server.json`, the npm package and the server agree on the name (`mcpName`) and the version (`package.json`'s).
+ * The registry's live schema is checked by `mcp-publisher validate` in `.github/workflows/registry.yml`. */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const listing = json(join(ROOT, 'server.json'))

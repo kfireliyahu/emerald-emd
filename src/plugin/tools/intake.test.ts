@@ -1,22 +1,5 @@
 /**
- * **Intake's tool half, driven against real files on disk** — M20 U7,
- * [D-235](../../../docs/09-decision-log.md).
- *
- * Two things are being checked here and they are not the same thing.
- *
- * The first is the tool: the ladder it climbs, the refusals it gives, the dry
- * run that writes nothing, and the supersede that takes back exactly what one
- * file wrote and keeps the mapping.
- *
- * The second is the **engine's reader against an `.xlsx` that was never near
- * it** — which the reader once shipped without. `typed-cells.xlsx` is the pack's own synthetic card
- * statement, and it is the harder document of the two on purpose: two lines of
- * preamble and a note above a header on line 9, Hebrew headers, SheetJS date
- * cells beside a date written as text, `₪ 1,184.20`, a trailing-minus refund, a
- * boolean column, a blank line, and **a printed-total row under the data that
- * is not a row at all**. What the format says about it is what decides, and the
- * total row failing to type with its line named is the honest outcome rather
- * than a bug.
+ * **Intake's tool half** (D-235), against files on disk; `typed-cells.xlsx` is a synthetic card statement.
  */
 
 import { writeFile } from 'node:fs/promises'
@@ -603,8 +586,8 @@ describe('a unique column, read from a file (M24 U4, D-255)', () => {
     db.close()
   })
 
-  // Since M50 U3 (D-522) the column a read is keyed by finds the row a value
-  // names, whichever file wrote it; a second unique column still refuses.
+  // The column a read is keyed by finds the row a value names, whichever file
+  // wrote it (D-522); a second unique column still refuses.
   it('finds a value the table already holds as that row, from another file', async () => {
     const path = await documentWith(TAG)
     await readOntoFormatTool.run(

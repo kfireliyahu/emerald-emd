@@ -1,18 +1,10 @@
 /**
- * `set_goal_deposit_categories` and `set_cushion` — the two writes the Goals
- * drawer and Overview make (D-324), each with its dry run.
- *
- * **A goal finds its deposits through one feed** (D-324, D-357): a Money moved
- * category, where filing a transaction under it is the deposit, or the rows that
- * name its default holding — so this is the whole of "connect a goal to its money". **The cushion is what is left in
- * the bank** once the goals saved there take their parts (D-360): `set_cushion` unticks or ticks the accounts,
- * sets the months and counts the Plan buckets, and answers with the split.
- * Neither is a general write: each names one thing and refuses what the app's
- * own form refuses.
- *
- * **A goal's default holding is set here too**: reading the bank needs
- * one, and the Goals editor's "Where its deposits usually go" had no conversation
- * half, so a goal created without one could never be pointed at its deposits.
+ * `set_goal_deposit_categories` and `set_cushion` — the two writes the Goals drawer
+ * and Overview make (D-324), each with its dry run. **A goal finds its deposits
+ * through one feed** (D-357): a Money moved category it files under, or the rows that
+ * name its default holding, which is set here too. **The cushion is what is left in
+ * the bank** once the goals saved there take their parts (D-360). Each names one
+ * thing and refuses what the app's own form refuses.
  */
 
 import { formatMoney, money } from '@/core/money.ts'

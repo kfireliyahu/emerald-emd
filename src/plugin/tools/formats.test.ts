@@ -38,16 +38,7 @@ import { documentFile, emptyDocument, reopen } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * The tools a declaration generates, driven end to end against a real
- * `.emd` on disk — which is the only place the claim of this unit can be
- * checked. **`Ingredients/Pasta.md` is the specification** (D-210), so the
- * document below declares exactly it and the tools are asked to hold a row of
- * it: name, basis, the macros, a Hebrew brand, and a price that is minor units
- * and a code rather than a float.
- *
- * What is asserted throughout is the *sentence*, not only the outcome. These
- * tools are read by a model that cannot ask a follow-up question, and "refused"
- * with no column in it is the failure this surface exists to avoid.
+ * The tools a declaration generates, end to end on a real `.emd` declaring the ingredient format; what is asserted is the sentence a model reads, not only the outcome.
  */
 
 const PASTA = (() => {
@@ -111,15 +102,12 @@ describe('formats', () => {
       NO_CLIENT,
     )
     expect(answer).toContain('micros_basis')
-    // An enum's members are joined with a pipe, which is what found the escape
-    // in `cell` that had never worked. The cell has to survive being a cell.
+    // An enum's members are joined with a pipe, which `cell` must escape.
     expect(answer).toContain('label \\| analogue \\| mixed')
-    // A money column is two keys and the listing says so, because the caller
-    // has to send both.
+    // A money column is two keys, and the caller has to send both.
     expect(answer).toContain('price + price_currency')
-    // The prose the person wrote survives into the answer — the half of the
-    // note that is argument rather than columns (D-216), and the half a format
-    // that kept only the columns would be a worse artefact for losing.
+    // The prose the person wrote survives into the answer: the half of the note that is
+    // argument rather than columns.
     expect(answer).toContain('A format that is not money, on purpose')
   })
 
@@ -149,8 +137,7 @@ describe('record_format_rows', () => {
 
     expect(answer).toContain('Nothing has been written')
     expect(answer).toContain('Pasta')
-    // Every value shown is what will be stored, after the declaration's own
-    // types were applied — which is the whole reason for showing it.
+    // Every value shown is what will be stored, after the declaration's types were applied.
     expect(answer).toContain('kcal: 352')
     expect(listRows(await reopen(path), PASTA)).toHaveLength(0)
   })
@@ -164,7 +151,7 @@ describe('record_format_rows', () => {
     ]
 
     expect(answers.map((answer) => answer.includes('The document was copied to'))).toEqual([true, false, false])
-    // The ids note is said once too (D-661), and the ids themselves every time.
+    // The ids note is said once too, and the ids themselves every time.
     expect(answers.map((answer) => answer.includes('Those ids are what'))).toEqual([true, false, false])
     expect(answers.every((answer) => answer.includes('| #1 |'))).toBe(true)
     expect(await listBackups(path)).toHaveLength(3)
@@ -213,16 +200,13 @@ describe('record_format_rows', () => {
     expect(rows[0]?.cells['brand']).toBe('אסם ספגטי')
     expect(rows[0]?.cells['price_minor']).toBe(590)
     expect(rows[0]?.cells['price_currency']).toBe('ILS')
-    // The id in the answer is the one the row actually has: it is what the
-    // other two writes take, and a printed id that matched nothing would make
-    // every correction in this surface impossible.
+    // The id in the answer is the one the row actually has: the other two writes take it.
     expect(answer).toContain(rows[0]?.id ?? 'no id')
   })
 
   it('refuses the whole batch for one bad key, and writes none of it', async () => {
-    // The case that matters most. A conversation sending `protein` to a format
-    // declaring `protein_g` believes it stored the figure — so this is refused
-    // rather than dropped, and the refusal names the columns that exist.
+    // A conversation sending `protein` to a format declaring `protein_g` believes it
+    // stored the figure, so this is refused rather than dropped, naming the columns that exist.
     const path = await withIngredients()
     const answer = await record(path, [PASTA_ROW, { ...PASTA_ROW, protein: 12 }], true)
 
@@ -230,9 +214,7 @@ describe('record_format_rows', () => {
     expect(answer).toContain('has no protein')
     expect(answer).toContain('#2')
     expect(listRows(await reopen(path), PASTA)).toHaveLength(0)
-    // And no copy of the document explaining that nothing happened — the same
-    // rule the schema gate has always kept, now kept by a refused plan too
-    // (D-217).
+    // And no copy of the document explaining that nothing happened (D-217).
     expect(answer).not.toContain('copied to')
   })
 
@@ -271,8 +253,7 @@ describe('format_rows', () => {
     expect(answer).toContain('2 rows of Ingredient')
     expect(answer).toContain('name: Pasta')
     expect(answer).toContain('per_quantity: 100 g')
-    // Thirty-one columns of dashes is what makes a conversation expensive for
-    // nothing, so an unfilled column is simply absent.
+    // An unfilled column is simply absent.
     expect(answer).not.toContain('vit_d_ug')
   })
 
@@ -434,8 +415,7 @@ describe('delete_format_rows', () => {
       NO_CLIENT,
     )
     expect(done).toContain('1 row removed')
-    // The second write to this document in this run: its copy is taken, and
-    // the first write already said where they go.
+    // The second write to this document in this run: the first already said where copies go.
     expect(done).not.toContain('The document was copied to')
     expect(await listBackups(path)).toHaveLength(2)
     expect(listRows(await reopen(path), PASTA)).toHaveLength(0)
@@ -517,10 +497,8 @@ describe('removing a row something links to (M24 U11, D-263)', () => {
 
 describe('a declaration the table has not caught up with', () => {
   it('is refused by every tool here, and says whose job reconciling is', async () => {
-    // `saveFormat` writes the declaration and deliberately does not touch the
-    // table — the app reconciles on open and the plugin never does (D-216,
-    // D-094). A row written now would be a row missing a column, with nobody
-    // told.
+    // `saveFormat` writes the declaration and does not touch the table — the app reconciles
+    // on open and the plugin never does (D-094) — so a row written now would miss a column.
     const db = await createDatabase()
     expect(adoptFormat(db, PASTA, NOW).refusals).toEqual([])
     saveFormat(
@@ -535,18 +513,13 @@ describe('a declaration the table has not caught up with', () => {
     expect(answer).toContain('Open the document in the Emerald app once')
     expect(listRows(await reopen(path), PASTA)).toHaveLength(0)
 
-    // And the listing says which format it is, rather than leaving the caller
-    // to find out by being refused.
+    // And the listing says which format it is, rather than the caller learning by refusal.
     expect(await formatsTool.run({ path }, NO_CLIENT)).toContain('does not match the declaration')
   })
 })
 
 describe('declare_format', () => {
-  /**
-   * A format that is small enough to read in a test and covers the three types
-   * with a shape of their own — an enum, a bounded number, and money, which is
-   * the one that becomes two columns.
-   */
+  /** Small enough to read, covering the three types with a shape of their own: an enum, a bounded number, and money, which becomes two columns. */
   const BOOK = [
     { name: 'title', type: 'text', required: true, note: 'what it is called' },
     { name: 'pages', type: 'integer', minimum: 1, note: 'how long' },
@@ -559,9 +532,7 @@ describe('declare_format', () => {
     overrides: Record<string, unknown> = {},
   ): Promise<string> {
     return declareFormatTool.run(
-      // A book has nothing that has to add up, and U3 makes a format say so on
-      // purpose rather than leave the question unanswered (H3, D-222). The
-      // identities of a format that has some are their own tests below.
+      // A book has nothing that has to add up, and a format says so on purpose (D-222).
       { path, format: 'book', title: 'Book', columns: BOOK, nothing_must_hold: true, ...overrides },
       NO_CLIENT,
     )
@@ -575,8 +546,7 @@ describe('declare_format', () => {
     expect(answer).toContain('fmt_book')
     expect(answer).toContain('shelf')
     expect(answer).toContain('read \\| reading \\| abandoned')
-    // A money column is two keys and the preview says so, because that is the
-    // rule a declared table cannot be allowed to break quietly.
+    // A money column is two keys and the preview says so.
     expect(answer).toContain('paid + paid_currency')
     expect(listFormats(await reopen(path))).toEqual([])
   })
@@ -602,10 +572,9 @@ describe('declare_format', () => {
     expect(declared?.name).toBe('book')
     expect(declared?.columns.map((each) => each.name)).toEqual(['title', 'pages', 'shelf', 'paid'])
 
-    // The claim that matters: a real table, with the money rule in the storage
-    // rather than in the declaration alone. Read through `observe`, which is
-    // what the reconciler itself asks — src/plugin/ writes no SQL, tests
-    // included, and that rule has no exemptions (D-095).
+    // A real table, with the money rule in the storage rather than in the declaration alone.
+    // Read through `observe`, as the reconciler asks: `src/plugin/` writes no SQL, tests
+    // included (D-095).
     const stored = (declared === undefined ? undefined : observe(db, declared.declaration))?.columns.map(
       (each) => each.name,
     )
@@ -615,8 +584,7 @@ describe('declare_format', () => {
   })
 
   it('is immediately usable — a row goes in with no screen involved', async () => {
-    // The whole point of U2 and U2b together: a format exists and is filled in
-    // one conversation, which is how the vault already works (D-210).
+    // A format exists and is filled in in one conversation.
     const path = await emptyDocument()
     await declare(path, { commit: true })
 
@@ -638,14 +606,13 @@ describe('declare_format', () => {
       NO_CLIENT,
     )
     expect(answer).toContain('already declares')
-    // The two that change a format (D-412).
+    // The two that change a format.
     expect(answer).toContain('`extend_format` adds, renames, retypes and removes')
     expect(answer).toContain('connect_formats')
   })
 
   it('reports every problem at once, each naming its column', async () => {
-    // A model rewrites the whole call, so telling it one of four mistakes costs
-    // four round trips for nothing. This is what `declarationProblems` bought.
+    // A model rewrites the whole call, so every mistake is told at once.
     const answer = await declareFormatTool.run(
       {
         path: await emptyDocument(),
@@ -667,10 +634,7 @@ describe('declare_format', () => {
   })
 
   it('does not invite a commit it is going to refuse', async () => {
-    // The dry run's tail says *call this tool again with commit: true if they
-    // agree*, and there is nothing to agree to when the plan already says it
-    // will write nothing. D-217 stopped taking a backup for a refused batch for
-    // the same reason: what this surface says is what is going to happen.
+    // No *commit: true if they agree* tail when the plan already says it will write nothing.
     const refused = await declareFormatTool.run(
       { path: await withIngredients(), format: 'ingredient', title: 'Ingredient', nothing_must_hold: true, columns: BOOK },
       NO_CLIENT,
@@ -702,9 +666,8 @@ describe('declare_format', () => {
     expect(answer).toContain('which is not a number')
   })
   it('refuses a key a column has not got rather than dropping it', async () => {
-    // D-217's rule one level up: a caller that sent `enum` believes it declared
-    // an enum, and a text column arriving quietly is wrong in every row anybody
-    // ever puts in it.
+    // A caller that sent `enum` believes it declared an enum, and a text column arriving
+    // quietly is wrong in every row (D-217).
     const answer = await declareFormatTool.run(
       {
         path: await emptyDocument(),
@@ -719,8 +682,8 @@ describe('declare_format', () => {
   })
 
   it('forgives the two slips that cannot mean anything else', async () => {
-    // A number sent as a string and a type in the wrong case — D-217's pair, and
-    // the line is still that a coercion may not change which value was meant.
+    // A number sent as a string and a type in the wrong case: a coercion may not change
+    // which value was meant (D-217).
     const path = await emptyDocument()
     await declareFormatTool.run(
       {
@@ -753,9 +716,8 @@ describe('declare_format', () => {
   })
 
   it('will not declare over a declaration this build cannot read', async () => {
-    // `listFormats` does not return one, so without the check the name would
-    // look free and the write would replace something nobody here can read.
-    // The app says the same thing about the same document and also leaves it.
+    // `listFormats` does not return one, so without the check the name would look free and
+    // the write would replace something nobody here can read.
     const db = await createDatabase()
     saveFormat(db, { ...PASTA, name: 'book', title: 'Book', language: 99 }, NOW)
     const path = await documentFile(db, { name: 'ahead.emd' })
@@ -800,8 +762,8 @@ describe('what the rows prove', () => {
   })
 
   it('fails a row that does not add up, and keeps it', async () => {
-    // **The point of an identity not being a CHECK.** A label that does not add
-    // up is a real label, and losing the reading would lose the evidence.
+    // **The point of an identity not being a CHECK**: a label that does not add up is a
+    // real label, and losing the reading would lose the evidence.
     const path = await withRow({ ...FIBRED, kcal: 500 })
     const answer = await formatRowsTool.run({ path, format: 'ingredient' }, NO_CLIENT)
     expect(answer).toContain('atwater: failed')
@@ -810,8 +772,7 @@ describe('what the rows prove', () => {
   })
 
   it('is unchecked when the row has nothing in a column the identity names', async () => {
-    // The common case rather than a broken one: `PASTA_ROW` has no fibre on it,
-    // which is what most half-filled rows look like (D-149's third state).
+    // The common case: `PASTA_ROW` has no fibre on it, as most half-filled rows look (D-149).
     const answer = await formatRowsTool.run(
       { path: await withRow(PASTA_ROW), format: 'ingredient' },
       NO_CLIENT,
@@ -864,8 +825,8 @@ describe('declaring what has to add up', () => {
   })
 
   it('refuses a key an identity has not got rather than dropping it', async () => {
-    // D-217's rule, and D-220's: a caller that sent `tolerence` believes it set
-    // one, and an exact comparison arriving quietly fails every row.
+    // A caller that sent `tolerence` believes it set one, and an exact comparison arriving
+    // quietly fails every row.
     const answer = await declareWith({
       identities: [{ name: 'line_total', expression: 'units = total', tolerence: '2%' }],
       aggregates: [],
@@ -934,7 +895,7 @@ describe('declaring what has to add up', () => {
   })
 })
 
-/* ------------------------------------------------- units, D-223 */
+/* ------------------------------------------------- units */
 
 async function units(path: string, offered: readonly unknown[], commit: boolean): Promise<string> {
   return recordUnitsTool.run({ path, units: offered, commit }, NO_CLIENT)
@@ -946,7 +907,6 @@ describe('the units a document knows', () => {
     expect(answer).toContain('Units this document knows')
     expect(answer).toContain('`kg`')
     expect(answer).toContain('`tbsp`')
-    // The line that is the decision rather than the data.
     expect(answer).toContain('inside a dimension and never across one')
   })
 
@@ -962,7 +922,7 @@ describe('the units a document knows', () => {
     expect(held?.origin).toBe('USER')
   })
 
-  /** The whole reason the table is in the file rather than in the build. */
+  /** Why the unit table is in the file rather than in the build. */
   it('corrects a tablespoon that is 20 ml in this kitchen, and says what that re-judges', async () => {
     const path = await withIngredients()
     const dry = await units(path, [{ symbol: 'tbsp', per_base: 20, note: 'the Australian one' }], false)
@@ -979,7 +939,7 @@ describe('the units a document knows', () => {
     const answer = await units(path, [{ symbol: 'tbsp', dimension: 'MASS', per_base: 15 }], false)
     expect(answer).toContain('already measures volume')
     expect(answer).toContain('re-mean every figure')
-    // A refused dry run does not invite a commit (D-220).
+    // A refused dry run does not invite a commit.
     expect(answer).not.toContain('commit: true')
   })
 
@@ -1003,7 +963,7 @@ describe('the units a document knows', () => {
     expect(listUnits(await reopen(path)).some((each) => each.symbol === 'slice')).toBe(false)
   })
 
-  /** M53 F6 (D-528): the screen's Settings › Calendar, from a conversation. */
+  /** The screen's Settings › Calendar, from a conversation. */
   it('sets the day the weeks start on, beside the currency, and `formats` says it', async () => {
     const path = await withIngredients()
     expect(await formatsTool.run({ path }, NO_CLIENT)).toContain('**Weeks start on** monday, ISO’s, since none is chosen')
@@ -1044,11 +1004,7 @@ describe('an identity that converts', () => {
     expect(answer).toContain('portions: proved')
   })
 
-  /**
-   * **The engine's half and the pack's half, in one answer.** It converts the
-   * kilograms because that is arithmetic, and it says `unchecked` on the
-   * millilitres because a density is a fact about bread. H7's line, printed.
-   */
+  /** It converts the kilograms because that is arithmetic, and says `unchecked` on the millilitres because a density is a fact about bread. */
   it('is refused at declaration time when it would cross a dimension', async () => {
     const path = await withIngredients()
     const answer = await declareFormatTool.run(
@@ -1089,14 +1045,9 @@ describe('an identity that converts', () => {
   })
 })
 
-/* --------------------------------------- links and aggregates, D-224 */
+/* --------------------------------------- links and aggregates */
 
-/**
- * The three formats D-210's case needs, declared through the tool that a
- * conversation would use. `recipe_line` before `recipe`, because an aggregate
- * names a format the document has to already have — which is the ordering a
- * person meets too.
- */
+/** The three formats the kitchen needs, declared through the tool; `recipe_line` first, because an aggregate names a format the document already has. */
 async function withKitchen(): Promise<string> {
   const path = await emptyDocument()
 
@@ -1155,16 +1106,7 @@ describe('a link, through the tools', () => {
     return /\| ([0-9a-f]{8}-[0-9a-f-]{27}) \|/.exec(listed)?.[1] ?? ''
   }
 
-  /**
-   * **A link is read back as a name** (D-241).
-   *
-   * Found against this project's own memory rather than against the kitchen:
-   * `supersedes` printed `0c0af4de-6da3-4935-9201-54246964ddca` where a reader
-   * expects `D-232`, so following one cost a second call every time. The rule
-   * that fixes it — the target's first `text` column — was already written
-   * three times in the app and applied in none of the places a link is *read*,
-   * only where one is *chosen*.
-   */
+  /** **A link is read back as a name**: the target's first `text` column, not its generated id. */
   it('prints what the row it names is called, not the id of the row it names', async () => {
     const path = await withKitchen()
     await recordFormatRowsTool.run(
@@ -1189,20 +1131,12 @@ describe('a link, through the tools', () => {
     const answer = await formatRowsTool.run({ path, format: 'recipe_line' }, NO_CLIENT)
     expect(answer).toContain('ingredient: Pasta')
     expect(answer).toContain('recipe: Carbonara')
-    // The block prints the *recipe line's* own id, which a write still needs.
-    // What must not be there is the id of the row it points at.
+    // The block prints the recipe line's own id, which a write still needs, and never the
+    // id of the row it points at.
     expect(answer).not.toContain(ingredient)
   })
 
-  /**
-   * **And the default order is that same column.**
-   *
-   * An id is generated rather than counted, so ordering by one shuffles: M20's
-   * ten units came back U5, T4, U3, U1, U6, T1, U4, U0, U7, U2. The screen has
-   * defaulted to the naming column since D-216 and the tool defaulted to the
-   * id, which is the plainest kind of parity gap — the same rows, read two
-   * ways, in two orders.
-   */
+  /** **And the default order is that same column**: an id is generated, so ordering by one shuffles. */
   it('orders by the naming column rather than by the generated id', async () => {
     const path = await withKitchen()
     await recordFormatRowsTool.run(
@@ -1261,12 +1195,7 @@ describe('a link, through the tools', () => {
     expect(answer).toContain('ingredient')
   })
 
-  /**
-   * **A dangling link is refused when it is written**, not discovered when it
-   * is read. The clause in the table is documentation — this app never sets
-   * `PRAGMA foreign_keys = ON` (D-067) — so the refusal that holds is this one,
-   * and it names the column and the id.
-   */
+  /** **A dangling link is refused when it is written**: the app never sets `PRAGMA foreign_keys = ON` (D-067), so this refusal is the one that holds. */
   it('refuses a row naming an id the other format has not got', async () => {
     const path = await withKitchen()
     const answer = await recordFormatRowsTool.run(
@@ -1285,14 +1214,8 @@ describe('a link, through the tools', () => {
 
 describe('an aggregate, through the tools', () => {
   /**
-   * **The ordering a person actually meets, and it does not close.**
-   * `recipe_line` links to `recipe`, so `recipe` has to exist first; `recipe`
-   * folds `recipe_line`, so *that* has to exist first. `declare_format` creates
-   * and never alters (D-220), so a conversation can set up one direction and
-   * not the other — the aggregate is added afterwards in the editor.
-   *
-   * Asserted rather than worked around, because it is a real edge of the
-   * surface and the maintainer is the one who decides whether it is acceptable.
+   * `recipe_line` links to `recipe` and `recipe` folds `recipe_line`, and `declare_format` only
+   * creates (D-220), so one direction waits to be added afterwards — a real edge, asserted.
    */
   it('cannot be declared before the format it folds exists', async () => {
     const path = await emptyDocument()
@@ -1386,12 +1309,7 @@ describe('connect_formats (M24 U2)', () => {
     return connectFormatsTool.run(args, NO_CLIENT)
   }
 
-  /**
-   * **The ordering that did not close, closed.** The test above asserts that
-   * `recipe` cannot fold `recipe_line` while it is being declared; this is the
-   * other half: both exist, and the figure is added afterwards from the
-   * conversation rather than the editor.
-   */
+  /** The other half: both exist, and the figure is added afterwards from the conversation. */
   it('folds a figure over a link that is already there, after a dry run', async () => {
     const path = await withKitchen()
     const args = {
@@ -1545,11 +1463,7 @@ describe('extend_format (M24 U3)', () => {
     expect(await formatRowsTool.run({ path, format: 'ingredient' }, NO_CLIENT)).toContain('Pasta')
   })
 
-  /**
-   * `M23 U2 #1`: a format born saying nothing has to hold can be told something
-   * does, and the `nothing_must_hold` it was declared with is withdrawn rather
-   * than left standing beside an identity that contradicts it.
-   */
+  /** A format declared with `nothing_must_hold` can be told something does, and the flag is withdrawn rather than left contradicting it. */
   it('adds an identity to a format declared with nothing to hold', async () => {
     const path = await withKitchen()
     await extend({
@@ -1590,11 +1504,7 @@ describe('extend_format (M24 U3)', () => {
     expect(twice).not.toContain('This was a dry run')
   })
 
-  /**
-   * D-332: the order is the declaration's, so a conversation moves a
-   * column with the same tool that adds one — every column named once, and the
-   * answer says when the rows are called by a different column afterwards.
-   */
+  /** The order is the declaration's (D-332), so a conversation moves a column with the tool that adds one. */
   it('moves columns with `order`, adding one where it belongs, and keeps every row', async () => {
     const path = await withKitchen()
     await recordFormatRowsTool.run(
@@ -1629,10 +1539,8 @@ describe('extend_format (M24 U3)', () => {
 })
 
 /**
- * D-412: what both trials could only do in the app. A conversation
- * renames, retypes and removes through the same `adoptFormat` the sheet saves
- * with — dry-run until `commit`, and refused, naming the rows, when the rows
- * would not fit.
+ * Rename, retype and remove through the same `adoptFormat` the sheet saves with — dry-run
+ * until `commit`, and refused, naming the rows, when the rows would not fit.
  */
 describe('changing a format from a conversation (M38 U6, D-412)', () => {
   async function extend(args: Record<string, unknown>): Promise<string> {
@@ -2075,7 +1983,7 @@ describe('a link written by its target’s name (M24 U5, D-256)', () => {
     const rows = await stored(path)
     expect(rows.get('D-3')?.supersedes).toBe(rows.get('D-2')?.id)
     expect(rows.get('D-2')?.supersedes).toBe(rows.get('D-1')?.id)
-    // And the listing names them back, which is the round trip D-241 began.
+    // And the listing names them back.
     expect(await formatRowsTool.run({ path, format: 'decision', match: { ref: 'D-3' } }, NO_CLIENT)).toContain('D-2')
   })
 
@@ -2395,7 +2303,7 @@ describe('an aggregate over only the rows that match, through the tools (M24 U8,
       },
       NO_CLIENT,
     )
-    // Unique, so a line can name its recipe and ingredient (D-256).
+    // Unique, so a line can name its recipe and ingredient.
     await extendFormatTool.run({ path, format: 'recipe', unique: ['name'], commit: true }, NO_CLIENT)
     await recordFormatRowsTool.run(
       {

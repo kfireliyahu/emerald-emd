@@ -1,10 +1,7 @@
 /**
- * **`store_document_as`: text or SQLite bytes, from a conversation**.
- *
- * The per-file choice (D-246) had a screen and no tool: a session could say a
- * document was SQLite and could not make it text, and it was done in the
- * app. Parity (D-227) owes the conversation the same act, refused where the app
- * refuses it — a ledger, which the text does not carry (open question M25 U1 #2).
+ * **`store_document_as`: text or SQLite bytes, from a conversation** (D-246, D-227):
+ * the per-file choice the app makes, refused where the app refuses it — a ledger,
+ * which the text does not carry.
  */
 
 import type { DocumentEncoding } from '@/data/storage/encoding.ts'

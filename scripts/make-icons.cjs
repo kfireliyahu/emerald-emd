@@ -1,28 +1,15 @@
 /**
- * The two icons an installed app needs, cut from `src/ui/emerald.svg` (D-123).
+ * The two icons an installed app needs, cut from `src/ui/emerald.svg` (D-123): the mark, and a
+ * page with the mark on it, composed here so one source drives both.
  *
  *   npm run icons     ->  build/icon.png · icon.ico · icon.icns
  *                         build/document.png · document.ico · document.icns
  *
- * The application icon *is* the mark. The document icon is a page with the mark
- * on it, composed here rather than kept as a second file, so there is still one
- * source for the shape: change `emerald.svg` and both icons follow.
- *
- * **Electron is the rasterizer**, which is why this script runs under it rather
- * than under Node. Chromium is already in this repo and it renders SVG exactly
- * as the app's own window does; the alternative was a native image dependency
- * for the sake of a dozen PNGs. `.ico` and `.icns` are then assembled by hand —
- * both formats are a header and a table of offsets around payloads that may be
- * PNG, which is a page of code rather than another package.
- *
- * **`.cjs`, and that is not a leftover.** Electron's main process hangs on
- * `app.whenReady()` when the entry is an ES module: the promise never settles
- * and the process sits there with no window and no error. Every other script in
- * this folder is `.mjs` because every other script runs under Node.
- *
- * The check at the end is the point of doing it this way: every file written is
- * read back through the operating system's own icon decoder, so a malformed
- * container fails here rather than showing up as a blank page in Explorer.
+ * **Electron is the rasterizer**: Chromium renders SVG as the app's window does, where the
+ * alternative was a native image dependency; `.ico` and `.icns` are a header and offsets around
+ * PNGs, assembled by hand. **`.cjs` on purpose**: the main process hangs on `app.whenReady()`, with
+ * no window and no error, when the entry is an ES module. Every file is read back through the OS's
+ * own icon decoder, so a malformed container fails here rather than as a blank icon.
  */
 
 const { app, BrowserWindow, nativeImage } = require('electron')

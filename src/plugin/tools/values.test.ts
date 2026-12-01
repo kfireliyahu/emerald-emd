@@ -1,9 +1,5 @@
 /**
- * **A column's values, counted — on screen and in a conversation alike** (M37
- * U4). A synthetic format of 500 rows: the header menu's counts
- * (`columnValues`) equal `format_rows`' `values` answer and the rows a filter
- * on each value finds; ticking two narrows exactly as U3's filter does; and the
- * other columns held narrow the counts.
+ * **A column's values, counted — on screen and in a conversation alike**, on a synthetic 500-row format.
  */
 
 import { join } from 'node:path'

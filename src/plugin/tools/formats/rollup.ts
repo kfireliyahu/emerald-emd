@@ -1,4 +1,4 @@
-/** `format_rollup`: a declared rollup's figures. Split from tools/formats.ts. */
+/** `format_rollup`: a declared rollup's figures. */
 
 import { groupFigureText, rollupText } from '@/domain/format/rollup.ts'
 import { formatMoney, money as moneyAmount } from '@/core/money.ts'
@@ -14,7 +14,7 @@ import { ROWS_DEFAULT, ROWS_MAX, withFormat } from './resolve.ts'
 
 
 /**
- * **Run a rollup** (M25 E2, D-271): the figure a format declares per month and
+ * **Run a rollup** (D-271): the figure a format declares per month and
  * perhaps per link, as a table. The screen's view of the same thing is the
  * format's own page (`#/formats/<name>`), which shows every rollup it has.
  */

@@ -1,16 +1,9 @@
 /**
- * What a person who downloaded an installer is owed by the app itself (D-452): which
- * version this is, that it is free software with no warranty, where its source is, the licence
- * and the notices of everything it bundles — and that it computes rather than advises.
- *
- * **The source address is read from `package.json`'s `repository` and from nowhere else**, so a
- * different public slug is a one-line change there. It is also the one address outside the app
- * the shell will ever hand to the system browser, and only from a menu click (`openSource` in
- * `main.ts`): D-124 is about the *page* reaching the network, and a person choosing to open the
- * project's page in their own browser is not that — but it stays one fixed address, not a URL the
- * renderer can name.
- *
- * Pure and string-in, string-out, so what the About says is a test.
+ * What a person who downloaded an installer is owed by the app itself (D-452): the version,
+ * free software with no warranty, where the source is, the licence and bundled notices — and
+ * that it computes rather than advises. **The source address is read from `package.json`'s
+ * `repository` and nowhere else**: the one address the shell hands the system browser, only
+ * on a click, and never a URL the renderer can name. Pure, so what About says is a test.
  */
 
 import { author, repository } from '../package.json'
@@ -87,9 +80,9 @@ export function aboutCredits(version: string, source: string = SOURCE_URL, where
 }
 
 /**
- * What `app.setAboutPanelOptions` takes, which macOS shows from the app menu's About. Help → About
- * Emerald is the page's own since M45 F3 (D-457), and `main.ts` hands it these same fields, so the
- * two say one thing. `website` and `authors` are Linux's; the others ignore them.
+ * What `app.setAboutPanelOptions` takes, which macOS shows from the app menu's About. The page's
+ * Help › About gets these same fields from `main.ts`, so the two say one thing. `website` and
+ * `authors` are Linux's; the others ignore them.
  */
 export function aboutPanelOptions(version: string, source: string = SOURCE_URL) {
   const name = authorName(author)

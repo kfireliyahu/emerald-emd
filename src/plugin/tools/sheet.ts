@@ -1,34 +1,10 @@
 /**
- * **`show_format`: a format's rows, drawn in the conversation**.
- *
- * An MCP App (SEP-1865): the definition names `ui://emerald/sheet.html`, a
- * page the server serves, and a client that draws MCP Apps draws it in a
- * sandboxed frame beside this result. The page is the app's own format page —
- * `FormatRows` and its `RowSheet` — opening a copy of the document with the
- * store's own `openBytes` on the same engine, so nothing about a row is
- * re-implemented for the frame. `view` opens it on the board, roadmap or ready
- * list instead of the sheet.
- *
- * **`match` and `search` draw only the rows asked for**: read by
- * `filterArgs`, the very reading `format_rows` makes of them, into the
- * `RowQuery` `listRows` answers — there is no second filter. The frame opens
- * on the format's address with the filter in it (`addressFilter.ts`), where
- * the app's own views read it back the same way, say that they are filtered
- * and keep it when the file changes and the view is drawn again.
- *
- * **No result carries the copy** (D-446): the page fetches it through
- * the host with `frame_copy`, presenting the key the server wrote into the
- * page (D-447) for the path the call's input named. And
- * **the text names every row the view shows and nothing longer**, because the
- * model reads only the text in every client, and the person has the view.
- *
- * A read: it opens the file to answer, and writes nothing, so it is no new
- * capability for `parity.test.ts` (D-227, D-234).
- *
- * **`columns` is which columns a format's lines draw** (D-478) —
- * `columns:{unit:[title,state]}` — the choice the roadmap's, the board's and
- * the ready list's *Columns* writes into the address, and a roadmap's `match`
- * holds its folded rows by `unit.state`, as the address does.
+ * **`show_format`: a format's rows, drawn in the conversation** as an MCP App (SEP-1865):
+ * the page at `ui://emerald/sheet.html` is the app's own `FormatRows`, opening a copy of the
+ * document with the store's `openBytes`, so nothing about a row is re-implemented for the frame.
+ * `match` and `search` go through `filterArgs`, the same reading `format_rows` makes — there is
+ * no second filter. No result carries the copy (D-446): the page fetches it with `frame_copy`.
+ * The text names every row the view shows and nothing longer: the model reads only the text.
  */
 
 import { randomBytes, timingSafeEqual } from 'node:crypto'
@@ -94,9 +70,8 @@ const VIEWS = ['sheet', 'board', 'list', 'roadmap', 'ready', 'agenda'] as const
 type SheetView = (typeof VIEWS)[number]
 
 /**
- * **What a model calls each view** (D-451): the table is `table`, as
- * the app's view picker says it; `sheet` stays the code's word, and is still
- * taken from a model that says it.
+ * **What a model calls each view**: the table is `table`, as the app's view picker
+ * says it; `sheet` stays the code's word, and is still taken from a model that says it.
  */
 const SAID: Record<SheetView, string> = {
   sheet: 'table',
@@ -115,16 +90,14 @@ const VIEWS_SAID = 'views:'
 const DASHBOARD_SAID = 'dashboard:'
 
 /**
- * How many rows the text names before it says how many more. High:
- * a view the person sees whole is not named to the model cut at 25, but a
- * format of twenty thousand rows is not a sentence either.
+ * How many rows the text names before it says how many more. High: a view the person
+ * sees whole is not named to the model cut short, but twenty thousand rows is not a sentence.
  */
 const NAMED_CAP = 500
 
 /**
- * **An input view's form, as text** (D-536): each field it asks, in
- * order, with the value it starts at and what the column takes; then what it
- * sets without asking — "Adds as account Visa" (D-533).
+ * **An input view's form, as text**: each field it asks, in order, with the value it
+ * starts at and what the column takes; then what it sets without asking — "Adds as account Visa".
  */
 function inputFormText(declaration: FormatDeclaration, view: SavedView): string {
   const { fields, defaults } = inputShapeOf(view.address, declaration.name)
@@ -194,37 +167,16 @@ ${text}`
   },
 }
 
-/**
- * What every line meant for the model opens with (D-493): a drawing
- * tool's first line, and the `SessionStart` hook's. Text a model is told, never
- * text to pass on.
- */
+/** What every line meant for the model opens with: text a model is told, never text to pass on. */
 export const FOR_THE_MODEL = '**For you, never the person — do not repeat or paraphrase this line.**'
 
 /**
- * **Whether anything was drawn, said first** (D-489). A model cannot
- * see the person's screen, and on 2026-10-18 one told the person the ready
- * list was "drawn above" when nothing was. The server cannot see the screen
- * either, so this says only what it knows: what the client declared at
- * `initialize`. Measured on one machine, 2026-10-08 to 10-18: the
- * Claude desktop app's Code tab mounted a frame for nearly every call to the
- * server the app runs itself and for none of 28 calls to the one a project's
- * `.mcp.json` starts — and the claude CLI advertises MCP Apps to the latter
- * only when it is told to host them (docs/plugin.md's host table). Which host
- * does what is the docs'; the line reads only what the client declared, so
- * the server stays host-neutral.
- *
- * **And it is the model's, never the person's** (D-493). Worded as a
- * disclaimer, it was relayed as one: after F2 the board was drawn and the
- * session still told the person which server it had called and that it could
- * not check whether a view appeared. So the line is an instruction: where the
- * client draws, say nothing of drawing, never retype the view's rows (the
- * same day: drawn, the session still gave the details as text),
- * and add at most a line it does not show; where it does not, the rows are
- * the answer, with no word about why. The rows stay in the text either way:
- * the model reasons over them, and a client that draws nothing needs them.
- * Saying nothing about drawing is also how a model never claims a view that
- * was not drawn.
+ * **Whether anything was drawn, said first** (D-489). Neither the model nor the server can
+ * see the screen, so this reads only what the client declared at `initialize`, and stays
+ * host-neutral; which host draws what is docs/plugin.md's. It is worded as an instruction,
+ * not a disclaimer (D-493), because a disclaimer gets relayed to the person: where the client
+ * draws, say nothing of drawing and never retype the rows; where it does not, the rows are the
+ * answer. The rows stay in the text either way, since the model reasons over them.
  */
 export function drawnLine(client: ToolContext['client']): string {
   const unsaid = 'say nothing to the person about drawing, views, hooks, servers or tools'
@@ -246,10 +198,7 @@ export function drawnLine(client: ToolContext['client']): string {
   )
 }
 
-/**
- * The `columns` a call asked for, checked against the document: each
- * key a format it declares, each value columns that format has.
- */
+/** The `columns` a call asked for, checked: each key a format the document declares, each value its columns. */
 function askedColumns(args: Record<string, unknown>, declarations: readonly Format[]): ColumnChoice {
   const raw = args['columns']
   if (raw === undefined || raw === null) return {}
@@ -304,8 +253,7 @@ async function sheetAnswer(
   const asked = optionalString(args, 'view') ?? 'table'
   const view = asked === 'table' ? 'sheet' : asked
   if (asked === 'dashboard') {
-    // **A dashboard** (D-521): a format's, or the document's with no
-    // `format` — every block in order, with what it holds now.
+    // **A dashboard**: a format's, or the document's with no `format` — every block in order.
     const format = optionalString(args, 'format')
     let declared = true
     const read = await readDocument(path, (document) => {
@@ -321,8 +269,8 @@ async function sheetAnswer(
     return { text: read.slice(DASHBOARD_SAID.length), drawn: { format: format ?? '', view: 'dashboard', filter: {}, columns: {} } }
   }
   if (!(VIEWS as readonly string[]).includes(view)) {
-    // **A saved view, by its name** (D-520): drawn as its kind, with
-    // its filter, folds and columns under whatever else the call gives.
+    // **A saved view, by its name**: drawn as its kind, with its filter, folds and
+    // columns under whatever else the call gives.
     const format = optionalString(args, 'format')
     if (format === undefined) {
       throw new ToolInputError(`\`view\` is one of ${VIEWS.map(saidOf).join(', ')}, or a format’s saved view with its \`format\`; got ${asked}.`)
@@ -334,8 +282,7 @@ async function sheetAnswer(
       const declaration = listFormats(document.db).find((each) => each.name === format)
       if (declaration === undefined) return ''
       const saved = savedViewNamed(document.db, format, asked)
-      // **An input view draws its form, read-only** (D-536): the
-      // frame opens it where the app does, and the text says what it asks.
+      // **An input view draws its form, read-only**, where the app does.
       if (saved.kind === INPUT_KIND) {
         form = inputFormText(declaration.declaration, saved)
         return 'ok'
@@ -431,12 +378,9 @@ function foldFilter(format: string, above: RoadmapAbove, has: readonly string[],
 }
 
 /**
- * **The text a model reads beside a drawn view**: every row the view
- * shows, by its name and its state — by its lane, on a board — and nothing
- * longer. It was `format_rows`' whole answer, which for `docs/memory.emd`'s
- * milestone roadmap was 14.9 KB and cut at 25 rows while the page drew 27; a
- * host saved it to a file rather than read it. The person sees the view; the
- * model needs to know what is in it, and where the rest is.
+ * **The text a model reads beside a drawn view**: every row the view shows, by its name and
+ * its state (by its lane, on a board), and nothing longer — the whole `format_rows` answer
+ * for a large roadmap was too big for a host to read rather than save to a file.
  */
 function viewText(
   db: Database,
@@ -464,13 +408,12 @@ function viewText(
   const filtered = isFiltered(filter)
   const asked = filtered ? callFilter(filter) : ''
   const whole = (call: string): string => `Every column of these rows is one call away: \`${call}${asked}\`.`
-  // **What the view is filtered by, and how many of how many**: the
-  // model reads that the person sees part of the format, and which part.
+  // What the view is filtered by, and how many of how many: the model reads that the
+  // person sees part of the format, and which part.
   const by = filtered
     ? `Filtered by ${filterText(filter)}: ${String(countRows(db, declaration, query))} of ${plural(countRows(db, declaration), 'row')}.`
     : undefined
   const none = filtered ? 'No rows match.' : 'No rows yet.'
-  // Which columns a format's lines draw, when the call chose.
   const drawing = Object.entries(columns).map(
     ([name, list]) => `Each ${name} line draws ${list.length === 0 ? 'its name alone' : `its name and ${list.join(', ')}`}.`,
   )
@@ -528,7 +471,7 @@ function viewText(
   }
 
   if (view === 'list') {
-    // **The list** (D-519): its groups in order, each row with its tick.
+    // **The list**: its groups in order, each row with its tick.
     const picture = listPicture(db, declaration, declarations.map((each) => each.declaration), query, viewSettings(db, declaration.name, 'list'), askedOn())
     const { shape } = picture
     const said = (line: ListLine): string => (line.ticked ? `${line.title} (done)` : line.title)
@@ -588,10 +531,8 @@ function viewText(
 }
 
 /**
- * **The agenda, as text** (D-473): each day from today with the rows
- * on it — format, name, state — and above today what is overdue. The same
- * `agendaData` the screen draws, on the plugin's clock, and under it the
- * `format_rows` call per format that lists the same rows whole.
+ * **The agenda, as text**: each day from today with the rows on it, and above today what
+ * is overdue — the screen's `agendaData`, on the plugin's clock.
  */
 function agendaText(db: Database, filter: RowFilter): string {
   const declarations = listDeclarations(db)
@@ -680,12 +621,9 @@ function tally(lines: readonly ViewLine[], labels: ReadonlyMap<string, string>):
 }
 
 /**
- * **Which document and view the page draws, and no copy of it** (M41 F2,
- * D-446) — and no proof either (M41 F3, D-447).
- *
- * VS Code hands a drawn view the result without its `_meta`, so the frame
- * takes what to draw from the call's input, which it does pass, and reads this
- * only where a host passed no input. The proof that the caller is the drawn
+ * **Which document and view the page draws, and no copy of it** (D-446). VS Code hands a
+ * drawn view the result without its `_meta`, so the frame takes what to draw from the call's
+ * input and reads this only where a host passed none. The proof that the caller is the drawn
  * view is in the page (`servedPage`), which a model is never handed.
  */
 export function withView(
@@ -710,26 +648,17 @@ export function withView(
 }
 
 /**
- * **This process's key**, made when it starts and written nowhere but into the
- * page it serves (M41 F3, D-447). A page a host kept from before a restart
- * carries the old one and is refused, and says so, rather than the server
- * keeping a key on disk to remember it by (D-115).
+ * **This process's key**, made when it starts and written nowhere but into the page it
+ * serves (D-447). A page a host kept from before a restart carries the old one and is
+ * refused, rather than the server keeping a key on disk (D-115).
  *
- * **The key itself, not a signature over the path.** What it keeps out is a
- * model pulling a megabyte into its own context, not an adversary: the page
- * is read with `resources/read`, which no host puts in a model's context, and
- * a frame's own `tools/call` is not shown to a model either. A signature would
- * need `crypto.subtle` in the frame, which only a secure context has — and a
- * sandboxed `srcdoc` frame need not be one — so it could fail in exactly the
- * host this cannot be tried in, to guard against a leak that would hand over
- * nothing a model could not already ask `format_rows` for.
+ * The key itself, not a signature over the path: it keeps a model from pulling a megabyte
+ * into its context, not an adversary, and a signature would need `crypto.subtle`, which a
+ * sandboxed `srcdoc` frame need not have since it need not be a secure context.
  */
 const KEY = randomBytes(32).toString('base64url')
 
-/**
- * **The page as served: the frame, with this process's key in it** (M41 F3).
- * Written as a `<meta>` just inside `<head>`, where the frame reads it.
- */
+/** **The page as served**, with this process's key as a `<meta>` just inside `<head>`, where the frame reads it. */
 export function servedPage(page: string): string {
   const tag = `<meta name="${KEY_META}" content="${KEY}" />`
   const head = /<head(\s[^>]*)?>/i.exec(page)
@@ -768,21 +697,13 @@ export const NO_KEY =
   'To read this document’s rows, call format_rows; to show them, show_format.'
 
 /**
- * **`frame_copy`: the frame's own call, and never the model's** (M44 U4,
- * D-442; M41 F2, D-446). How a drawn view gets its document — first when it is
- * drawn, and again when the file changes. Asked with `since`, the stamp of the
- * copy it holds, it answers with the stamp alone while the file has not moved.
- *
- * **Listed to every client and guarded by a key** (D-446, D-447). It was
- * listed only to a client advertising MCP Apps; a host that draws without
- * saying so would then refuse the page's call to a tool it was never shown. So
- * it is listed to all, `_meta.ui.visibility: ["app"]` keeps it from the model
- * in a host that reads visibility, and in one that does not — the claude CLI —
- * a model calling it is refused: the copy goes only to a caller holding the
- * key the server wrote into the page it served (M41 F3; until then a ticket in
- * the result's `_meta`, which VS Code does not pass a view). The answer rides
- * in `structuredContent`, for the same reason. A read: no capability for
- * `parity.test.ts`.
+ * **`frame_copy`: the frame's own call, and never the model's.** Asked with `since`, the
+ * stamp of the copy it holds, it answers with the stamp alone while the file has not moved.
+ * Listed to every client, because a host that draws without advertising MCP Apps would
+ * refuse the page's call to a tool it was never shown; `_meta.ui.visibility: ["app"]` hides
+ * it from the model where a host reads visibility, and where one does not (the claude CLI)
+ * the key refuses a model. The answer rides in `structuredContent`, since VS Code passes a
+ * view no `_meta`.
  */
 export const frameCopyTool: PluginTool = {
   definition: {

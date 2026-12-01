@@ -1,18 +1,10 @@
 /**
  * **`export_format_rows`: the command line's `export`, from a conversation** (D-601)
- * — `exportCommand.ts` does the work, and this is its arguments
- * as JSON.
- *
- * **It writes only inside the document's folder and the folders under it** (the
- * maintainer's pick in D-601): `to` is read against that folder, and a path
- * that leaves it is refused with a sentence. The command line writes wherever it
- * is told, because a person typed it; a model asked by a document someone sent
- * should not be able to write anywhere else on the machine.
- *
- * **It reads the document and never writes it**, so it is a read for parity
- * (D-227) — but it writes a file, so its hints say it writes (D-602): a client
- * shows `readOnlyHint` to a person before a call, and a file appearing on disk
- * is not what *reads* promises.
+ * — `exportCommand.ts` does the work. **It writes only inside the document's folder
+ * and those under it**: `to` is read against that folder and a path leaving it is
+ * refused, since a model asked by a document someone sent must not write anywhere
+ * else on the machine. It never writes the document, yet its hints say it writes
+ * (D-602): a client shows `readOnlyHint` to a person, and a new file is not a read.
  */
 
 import { dirname, resolve as resolvePath } from 'node:path'

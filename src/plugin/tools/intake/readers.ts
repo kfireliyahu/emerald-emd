@@ -1,4 +1,4 @@
-/** `readers`: the saved readers a document keeps, listed, kept and forgotten. Split from tools/intake.ts (DUP-27). */
+/** `readers`: the saved readers a document keeps, listed, kept and forgotten. */
 
 import { forgetReader, listReaders, renameReader } from '@/data/repositories/formatIntakeRepository.ts'
 import type { FormatDeclaration } from '@/domain/format/declaration.ts'

@@ -1,25 +1,10 @@
 /**
- * Pension, hishtalmut and the other long-term funds, reachable from a
- * conversation — `funds` and `record_fund_readings` (D-112).
- *
- * The sibling of `paychecks.ts` and the reason that file exists at all: F13's
- * highest-value claim is that pairing what the payslip says was deducted
- * against what the fund says it received turns "my employer never deposited"
- * from invisible into a sentence. Both halves of that pair were app-only, so
- * the check could not be run from a conversation at all.
- *
- * Everything here is a wrapper over `fundRepository`, which is itself a
- * wrapper over `@/domain/funds.ts`. No arithmetic in this file: the
- * reconciliation, the returns and the effective fee each come back whole from
- * one call, precisely so a total and the rows under it cannot disagree.
- *
- * **A balance is a transcribed reading, not a derivation.** That is the
- * deliberate exception to "balances are always derived" (docs/conventions), and
- * it is why the write here is called `record_fund_readings` rather than
- * anything suggesting the app worked the number out. Every figure on the form
- * is optional except the balance and the date, because an empty box means "the
- * report did not say" and not zero — which the reconciliation and the fee panel
- * both branch on.
+ * Pension, hishtalmut and the other long-term funds — `funds` and `record_fund_readings`.
+ * Pairing what a payslip says was deducted with what the fund says it received is what turns
+ * "my employer never deposited" into a sentence. No arithmetic here: every figure comes whole
+ * from `fundRepository`, so a total and the rows under it cannot disagree. **A balance is a
+ * transcribed reading**, the one exception to derived balances; all but the balance and the date
+ * is optional, since an empty box means "the report did not say", never zero.
  */
 
 import type { Database } from 'sql.js'
@@ -120,7 +105,7 @@ function magnitude(amount: Money): Money {
   return amount.minor < 0 ? { ...amount, minor: -amount.minor } : amount
 }
 
-/** The months a fund's deposit table says fell short, said first and by name (D-389). */
+/** The months a fund's deposit table says fell short, said first and by name. */
 function shortMonths(months: readonly MonthlyDeposit[] | undefined): string | undefined {
   if (months === undefined || months.length === 0) return undefined
   const parts = [...new Set(months.flatMap((one) => one.missingParts))]
@@ -132,14 +117,9 @@ function shortMonths(months: readonly MonthlyDeposit[] | undefined): string | un
 }
 
 /**
- * The deposit check as a cell — short enough for a table, specific enough to
- * act on.
- *
- * Every branch that is not a verdict says **why there is no verdict**, in the
- * shape `projection` uses for debts: "we cannot tell yet, and here is what
- * would let us" is a useful answer and a blank cell is not. The four ways of
- * having no answer are four different sentences on the app's screen and they
- * are four different sentences here.
+ * The deposit check as a cell. Every branch that is not a verdict says **why there is no
+ * verdict** — "we cannot tell yet, and here is what would let us" — and the four ways of having
+ * no answer are four different sentences, as on the app's screen.
  */
 function depositVerdict(check: DepositReconciliation | undefined): string {
   if (check === undefined) return '—'
@@ -165,21 +145,14 @@ function depositVerdict(check: DepositReconciliation | undefined): string {
         case 'DEPOSITS_MISSING':
           return `**${money(check.gap)} missing**`
         case 'DEPOSITS_EXCEED_PAYSLIPS':
-          // The magnitude, because the sentence already carries the direction.
-          // `gap` is expected minus reported and is negative here, and a minus
-          // sign in front of "received more than" reads as the opposite finding.
+          // `gap` is expected minus reported and negative here, and a minus sign in front
+          // of "received more than" would read as the opposite finding.
           return `${money(magnitude(check.gap))} more received than the paychecks show`
       }
   }
 }
 
-/**
- * The same check as docs/packs/ledger/f13's one clear sentence, with what to do about it.
- *
- * "Followed by what to do about it, because that is the point." A gap that is
- * merely reported is a number; a gap with the employer's payroll department
- * named after it is an action.
- */
+/** The same check as one clear sentence, followed by what to do about it: the employer's payroll department, named. */
 function depositSentence(name: string, check: DepositReconciliation): string | undefined {
   if (check.kind !== 'CHECKED') return undefined
 
@@ -256,12 +229,9 @@ const FRESHNESS_TEXT = {
 } as const
 
 /**
- * Where the contributions a window's gain was measured against came from.
- *
- * Shown per row rather than assumed, because the two are not equally good: the
- * fund's own figure covers exactly the window the two balances bracket, while
- * the payslip fallback is the app guessing which slips the money came from and
- * shifting them by the deposit lag.
+ * Where the contributions a window's gain was measured against came from, shown per row
+ * because the two are not equally good: the fund's own figure covers exactly the window, while
+ * the payslip fallback guesses which slips the money came from and shifts them by the deposit lag.
  */
 const BASIS_TEXT: Readonly<Record<ContributionBasisKind, string>> = {
   FUND_REPORTED: 'the fund’s own deposit figure',
@@ -346,14 +316,9 @@ function periodsSection(periods: readonly DepositPeriod[]): string {
 }
 
 /**
- * The sharp answer, where the reports printed a deposit table to build it from
- * (D-153).
- *
- * Above the windows and never instead of them. A window is one deposits figure
- * against a lag this app has to guess, and its honest output is a running total;
- * a month row is what the document itself said, so it can name the month rather
- * than the quarter. A fund whose reports print no table has no rows here and
- * loses nothing it had.
+ * The sharp answer, where the reports printed a deposit table (D-153): above the windows and
+ * never instead of them. A window is one deposits figure against a guessed lag; a month row is
+ * what the document said, so it can name the month rather than the quarter.
  */
 function monthsSection(months: readonly MonthlyDeposit[]): string {
   if (months.length === 0) return ''
@@ -375,8 +340,8 @@ function monthsSection(months: readonly MonthlyDeposit[]): string {
         money(one.expected),
         money(one.received),
         money(one.gap),
-        // The base each document says the deposit was worked out on (D-169).
-        // Both figures where they disagree, because the pair is the fact.
+        // The base each document says the deposit was worked out on; both figures where
+        // they disagree, because the pair is the fact.
         one.salaryStatus === 'UNKNOWN'
           ? '—'
           : one.salaryStatus === 'AGREES'
@@ -402,10 +367,7 @@ function monthsSection(months: readonly MonthlyDeposit[]): string {
   )
 }
 
-/**
- * The month's verdict in words — and a part the payslips put in and the fund's
- * rows show none of, by name (D-389): a missing employer deposit fails out loud.
- */
+/** The month's verdict in words — and a part the payslips put in and the fund shows none of, by name: a missing employer deposit fails out loud. */
 function monthCheck(one: MonthlyDeposit): string {
   if (one.missingParts.length > 0) return `**failed: no ${one.missingParts.join(' or ')} part arrived**`
   switch (one.status) {
@@ -496,7 +458,7 @@ function renderFunds(document: Document, args: Args): string {
   const shown = only === undefined ? entries : entries.filter((entry) => entry.fund.id === only)
   const totals = longTermSavings(entries, currency)
   const checks = fundDepositChecks(document.db, currency, { includeArchived })
-  // A month the fund's own table says fell short fails on one report (D-389).
+  // A month the fund's own table says fell short fails on one report.
   const short = fundMissingMonths(document.db, { includeArchived })
   const types = listDeductionTypes(document.db)
   const institutions = new Map(listInstitutions(document.db).map((one) => [one.id, one.name]))
@@ -542,9 +504,8 @@ function renderFunds(document: Document, args: Args): string {
     only === undefined
       ? `${plural(entries.length, 'fund')}${includeArchived ? ', archived ones included' : ''}.`
       : `One fund of ${plural(entries.length, 'fund')} in this document, with its working.`,
-    // Skipped when one fund is named: these are the document's totals, and
-    // printing ₪305,000 above a table showing one fund reads as that fund's
-    // balance. The working is what `fund_id` was asked for.
+    // Skipped when one fund is named: the document's total above a table showing one fund
+    // reads as that fund's balance.
     only !== undefined
       ? undefined
       : table(
@@ -568,11 +529,9 @@ function renderFunds(document: Document, args: Args): string {
           : `, and **${plural(totals.withoutSnapshot, 'fund')} ` +
             `${verb(totals.withoutSnapshot, 'has', 'have')} no reading at all** — whatever they ` +
             'hold is missing from the total above rather than counted as zero.'),
-    // The components are read off the **newest** reading of each fund and no
-    // other, because that is the only one describing the balance the total is.
-    // A report that broke the components out last quarter and did not this
-    // quarter therefore shows the whole balance as unattributed, which looks
-    // like the app lost them unless it is said.
+    // The components are read off each fund's **newest** reading only, the one describing the
+    // balance the total is. A report that stopped breaking them out shows the whole balance as
+    // unattributed, which looks like the app lost them unless it is said.
     only !== undefined || totals.unattributed.minor === 0
       ? undefined
       : `${money(totals.unattributed)} is not attributed to a component. The three components ` +
@@ -719,7 +678,7 @@ interface RequestedReading {
   readonly feesMajor: number | undefined
   readonly returnMajor: number | undefined
   readonly note: string | undefined
-  /** The report's per-deposit table, where it prints one (D-153). */
+  /** The report's per-deposit table, where it prints one. */
   readonly deposits: readonly RequestedDeposit[]
 }
 
@@ -763,19 +722,15 @@ interface Requested {
 interface PlannedReading {
   readonly requested: RequestedReading
   readonly snapshot: NewSnapshot | undefined
-  /** The reading's deposit table, in the fund's own currency (D-153). */
+  /** The reading's deposit table, in the fund's own currency. */
   readonly deposits: readonly ReadDeposit[]
   readonly note: string | undefined
 }
 
 /**
- * One fund and everything the batch says about it.
- *
- * Entries are grouped rather than taken one at a time because four quarterly
- * reports for the same fund are four readings and **one** fund: a batch that
- * created a second "Menora pension" on the second report would be worse than
- * useless, since a duplicate fund splits the deposit check in half and both
- * halves then look wrong.
+ * One fund and everything the batch says about it. Grouped because four quarterly reports for
+ * one fund are four readings and **one** fund: a duplicate fund would split the deposit check in
+ * half, and both halves would then look wrong.
  */
 interface Group {
   readonly label: string
@@ -822,16 +777,10 @@ function readReading(record: Record<string, unknown>, where: string): RequestedR
 }
 
 /**
- * The deposit table a report prints, as the caller transcribed it (D-153).
- *
- * **The salary month is what makes a row worth writing**, so a row without one
- * is refused rather than stored: it would count towards the fund's total and
- * towards no month, which is the one thing this table exists to prevent.
- * Everything else on a row is optional, because a report that breaks a deposit
- * into three kinds of money and one that prints a single figure are both real.
- *
- * A row with no amount at all is refused for the reason `readDepositRow` refuses
- * one in the app: it is a heading, a total, or a line somebody miscounted.
+ * The deposit table a report prints, as the caller transcribed it. **A row without a salary
+ * month is refused**: it would count towards the fund's total and towards no month, which is
+ * what this table exists to prevent. A row with no amount at all is refused as `readDepositRow`
+ * refuses one in the app — it is a heading, a total, or a miscount. The rest is optional.
  */
 function readDepositTable(
   record: Record<string, unknown>,
@@ -995,17 +944,10 @@ function describesFund(requested: Requested): boolean {
 }
 
 /**
- * Work out what the batch would write, against the document as it is now.
- *
- * The funds are re-resolved here rather than carried over from whatever `funds`
- * printed, for the reason `mutatingCall` recomputes every plan: a fund created
- * or a reading added between the two calls should get an honest answer instead
- * of one applied blind.
- *
- * A fund is denominated in **whatever its readings already say**, falling back
- * to the document's currency for a new one — the rule `fundAnalysis` follows,
- * so a second reading of a fund recorded in euros does not silently arrive in
- * shekels.
+ * What the batch would write, against the document as it is now — funds re-resolved here, not
+ * carried over from `funds`, as `mutatingCall` recomputes every plan. A fund is denominated in
+ * **whatever its readings already say**, falling back to the document's currency for a new one,
+ * so a second reading of a fund kept in euros does not silently arrive in shekels.
  */
 function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const documentWide = documentCurrency(document.db)
@@ -1014,7 +956,6 @@ function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   )
   const institutions = new Set(listInstitutions(document.db).map((one) => one.id))
 
-  // Group by the fund each entry names, keeping the batch's order.
   const order: string[] = []
   const grouped = new Map<string, Requested[]>()
   for (const requested of batch) {
@@ -1053,9 +994,8 @@ function buildPlan(document: Document, batch: readonly Requested[]): Plan {
       }
     }
 
-    // Describing a fund that already exists is a request to edit it, and this
-    // tool does not edit. Refusing beats quietly ignoring the fields, which
-    // would leave a corrected fee silently unwritten.
+    // Describing a fund that already exists would be an edit, and this tool does not edit:
+    // refused, rather than leaving a corrected fee silently unwritten.
     const describing = members.filter(describesFund)
     if (existing !== undefined && describing.length > 0) {
       return {
@@ -1202,10 +1142,9 @@ function plannedReadings(
         ...(requested.note === undefined ? {} : { note: requested.note }),
       }
 
-      // `snapshotProblems` judges a stored shape, so it gets one — with a
-      // placeholder id, which is exactly what it compares by when looking for a
-      // clashing date. The parts against the total are the pack's identity
-      // (D-280), judged by the document's declaration as the screen's are.
+      // `snapshotProblems` judges a stored shape, so it gets one with a placeholder id —
+      // exactly what it compares by when looking for a clashing date. The parts against the
+      // total are the pack's identity (D-280), judged by the document's declaration.
       const asStored: FundBalanceSnapshot = {
         id: '',
         fundAccountId: '',
@@ -1261,10 +1200,8 @@ function planTable(plan: Plan): string {
       continue
     }
 
-    // The creation is announced once, on the first reading of the group, and
-    // the rest say what they are. Repeating "new fund" on all four quarterly
-    // reports would read as four funds, which is the one misreading this
-    // grouping exists to prevent.
+    // Announced once, on the group's first reading: "new fund" on all four quarterly reports
+    // would read as four funds.
     let creation = group.create === undefined ? undefined : `**creates a new ${group.create.fundType}**`
 
     for (const reading of group.readings) {
@@ -1334,13 +1271,8 @@ function describePlan(plan: Plan): string {
 }
 
 /**
- * What the deposit tables in this batch would write, named by the months they
- * cover (D-153).
- *
- * A count would not be enough. The value of the table is per row and per
- * **month** — a deposit for 11/2025 that arrived in January is late, and no
- * total says so — so a dry run that only said "9 rows" would be asking for
- * agreement to something it had not shown.
+ * What the batch's deposit tables would write, named by month: a deposit for 11/2025 that
+ * arrived in January is late, and no count or total says so.
  */
 function depositLine(plan: Plan): string | undefined {
   const months: string[] = []
@@ -1350,9 +1282,8 @@ function depositLine(plan: Plan): string | undefined {
     for (const reading of group.readings) {
       rows += reading.deposits.length
       for (const deposit of reading.deposits) {
-        // Never undefined on this path — `readDepositTable` refuses a row
-        // without one — but the shared shape allows it, because the app reads
-        // tables off a page and a page can print a row it cannot read.
+        // Never undefined here — `readDepositTable` refuses it — but the shared shape allows
+        // it, since the app reads tables off a page that can print a row it cannot read.
         if (deposit.salaryMonth === undefined) continue
         months.push(toYearMonthString(deposit.salaryMonth))
       }
@@ -1393,8 +1324,7 @@ function applyPlan(document: Document, plan: Plan): string {
     for (const reading of group.readings) {
       if (reading.snapshot === undefined) continue
       const saved = addSnapshot(document.db, { ...reading.snapshot, fundAccountId: fund.id }, now)
-      // The report's deposit table, against the reading it came off — after the
-      // insert, because a deposit row belongs to a snapshot that exists (D-153).
+      // After the insert, because a deposit row belongs to a snapshot that exists.
       if (reading.deposits.length > 0) {
         replaceSnapshotDeposits(document.db, saved.id, fund.id, reading.deposits, now)
       }
@@ -1408,12 +1338,8 @@ function applyPlan(document: Document, plan: Plan): string {
     }
   }
 
-  // The payoff, computed after the write rather than promised before it: the
-  // whole reason a reading is worth transcribing is what the check says once it
-  // is in. Recomputed from the document as it now stands, inside the same
-  // transaction, so the sentence and the file cannot disagree — including for a
-  // fund this very batch created, which two reports in one call can already
-  // give a verdict.
+  // The check, computed after the write and inside the same transaction, so the sentence and
+  // the file cannot disagree — including for a fund this batch created.
   const currency = documentCurrency(document.db)
   const verdicts = touched
     .map((fund) => {

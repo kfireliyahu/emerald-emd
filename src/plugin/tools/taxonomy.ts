@@ -1,35 +1,10 @@
 /**
- * `create_category` — the one taxonomy write that adds rather than rearranges.
- *
- * It exists because a conversation hit the wall: `choose_categories` keeps or
- * archives what is already there, and nothing among the other tools could add a
- * name the shipped list never had. That is a question no tool answered, which by
- * D-095 is a request for **a new shaped tool** rather than an argument for
- * reopening the general query the same decision closed.
- *
- * **No dry run and no backup**, and unlike `note_merchant_suggestions` that is
- * not because it touches nothing. It is because the write is *additive*: it
- * creates rows and changes none, so there is no prior state for a `.bak` to
- * hold and nothing a preview could warn about that the answer does not already
- * say. The undo is archiving the category, which keeps whatever was filed under
- * it. A `.bak` per category would mean five full copies of the document to add
- * five categories, which buys nothing.
- *
- * **It takes a list** (D-110). It shipped taking one name, which is how a
- * conversation ended up making eight calls to describe a taxonomy it had worked
- * out in a single thought — and every one of those round trips re-sends the
- * whole transcript. A batch is also what makes a *parent and its children*
- * expressible at all: entries are processed in order against the live document,
- * so `Pets` and then `Pets → Vet` in one call works, where two separate calls
- * only managed it by round-tripping for the parent's id.
- *
- * The rule that a subcategory **inherits its parent's kind** is not here — it
- * moved into `createCategory` itself, so it holds for this caller, the app's
- * form, and whatever writes next.
- *
- * **No groups since M28 F29** (D-348): a group was a top-level category by
- * another name, so a heading is made like any category and what goes under it
- * names it as its parent — three levels at most.
+ * `create_category` — the one taxonomy write that adds rather than rearranges (D-095).
+ * **No dry run and no backup**: the write is additive, so there is no prior state for a
+ * `.bak` to hold, and the undo is archiving the category. **It takes a list** (D-110),
+ * processed in order against the live document, so `Pets` then `Pets → Vet` works in
+ * one call. A subcategory inherits its parent's kind inside `createCategory` itself,
+ * and a heading is a top-level category like any other (D-348), three levels at most.
  */
 
 import {

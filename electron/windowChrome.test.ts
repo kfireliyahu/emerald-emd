@@ -12,11 +12,7 @@ import {
   windowChrome,
 } from './windowChrome.ts'
 
-/**
- * A colour token as `tokens.css` declares it: the first declaration is the
- * light theme's, and the one in the `:root[data-theme="dark"]` block that
- * declares it is the dark theme's.
- */
+/** A colour token in `tokens.css`: the first declaration is light, the one under `:root[data-theme="dark"]` dark. */
 function token(name: string, theme: 'light' | 'dark'): string {
   const css = readFileSync(join(__dirname, '..', 'src', 'ui', 'theme', 'tokens.css'), 'utf8')
   const declaration = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, 'i')

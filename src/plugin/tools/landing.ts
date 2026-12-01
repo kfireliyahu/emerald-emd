@@ -1,60 +1,10 @@
 /**
- * **Landing a unit is one call** (D-460).
- *
- * A week on three documents counted the writes: 302 of 346 carried one row,
- * each a turn at full context, and most of them were the closing pass — the
- * unit to `built` with `landed` and `files`, a decision row or two, review
- * entries, now and then the milestone. The claim at the start was another.
- * So the development pack's two moments get a tool each:
- *
- * - `claim_units` — planned to `in_progress`, with `taken_by` and `started`,
- *   each refused unless it is still planned, for a list of refs.
- * - `land_units` — for a list of units, their decisions, the units themselves,
- *   their review entries and the milestones they close, **as one batch**: the
- *   steps run in order inside one transaction, and the whole landing applies
- *   or none of it does.
- *
- * **Where a unit was worked, in git's words** (D-484). A claim may
- * name the `branch` it is taken on and a landing the `commit` that carries
- * the work, so the memory says who is where without depending on any host's
- * session API. A landing that names its branch is refused when the unit was
- * claimed on another, unless it says `other_branch: true`: a manager landing a
- * child's unit from the wrong checkout is the mistake this catches.
- *
- * **A child proposes, its manager lands** (D-485). A session run for
- * a manager lands nothing itself: it writes one `inbox` row, `state: new`,
- * whose `refs` name its unit and whose `body` holds one fenced `json` block in
- * the shape of one of `units` here (no `close_milestone`, the maintainer's word;
- * no `other_branch`, the manager's). `land_units inbox:[ids]` reads each,
- * lands them all in one commit, and moves each row to
- * `applied` with the unit it became and the decision it carried. A row that
- * is not a proposal, or not `new`, refuses the batch by its id and subject.
- * By id is safe here, though a text document derives ids from a row's
- * content (D-247): a proposal is never edited after it is written.
- *
- * **A stalled claim is taken over, and a landing names its commit and
- * carries its report**. A session interrupted mid-unit left its unit
- * `in_progress`, and `claim_units` could not take it, so a driver hand-edited
- * `taken_by`: `take_over` names whose claim this replaces, is refused unless
- * the unit is `in_progress` under that taker, resets `started` and keeps the
- * one it replaced on `taken_over_from`. Two units landed with no `commit`,
- * because a landing in the same commit as the work cannot name itself: a
- * landing without one is refused unless it says `same_commit: true`. And the
- * host cuts a child's note to its driver short, so a landing takes the child's
- * `report` and keeps it on the unit, one `format_rows` call away.
- *
- * **Shaped, never a general batch** (D-095). What it writes is four named
- * formats in a fixed order with the columns it names; a batch of mixed writes
- * to any format was the rejected alternative, because it is a general query by
- * another name.
- *
- * **No new write, and no second copy of one.** Each step is
- * `record_format_rows` or `update_format_rows`'s own mutation, judged by the
- * same plan and refused for the same reasons, so parity (D-227) is met by the
- * sheet already and `src/parity.test.ts` lists these as compositions. A step
- * that links to a row an earlier step writes — the unit naming the decision it
- * made — is judged by writing the earlier step first, rehearsed and taken back
- * in the dry run (`rehearse`, D-395), which is exactly what the commit does.
+ * **Claiming and landing units, one call each.** `land_units` writes decisions, units, review
+ * entries and closed milestones in one transaction, all or none, or lands a child's proposal
+ * from an `inbox` row; a proposal is named by id although a text document derives ids from a
+ * row's content (D-247), since it is never edited after it is written. Each step is
+ * `record_format_rows` or `update_format_rows`'s own mutation, rehearsed in the dry run:
+ * shaped, never a general batch of writes (D-095).
  */
 
 import { rehearse } from '@/data/db/database.ts'
@@ -118,7 +68,7 @@ interface Landing {
   readonly followUps: readonly FollowUp[] | undefined
 }
 
-/** The kinds of row a follow-up becomes (the maintainer, 2026-11-15). */
+/** The kinds of row a follow-up becomes. */
 const FOLLOW_UP_KINDS = ['unit', 'question', 'review'] as const
 
 /** One piece of work a landing leaves owed: its kind and the row's own columns. */
@@ -129,8 +79,7 @@ interface FollowUp {
 
 /**
  * A landing's `follow_ups`, or nothing when it does not say — which is not the
- * same as `[]`, *nothing is owed*. A follow-up unit carries a `brief`, so the
- * session that takes it needs no report to start (the maintainer, 2026-11-15).
+ * same as `[]`, *nothing is owed*.
  */
 function followUpsOf(entry: Record<string, unknown>, field: string): readonly FollowUp[] | undefined {
   if (entry['follow_ups'] === undefined || entry['follow_ups'] === null) return undefined
@@ -241,11 +190,9 @@ const LANDING_KEYS = new Set([
 ])
 
 /**
- * What a child may propose: a landing without `close_milestone`, which
- * is the maintainer's word and never a session's, without `other_branch`, which
- * is the manager's to say when it lands the proposal, and without
- * `accept_entries`: whether a report proves an entry is the driver's
- * to judge, or the maintainer's (the maintainer, 2026-11-15).
+ * What a child may propose: a landing without `close_milestone` (the maintainer's
+ * word), `other_branch` (the manager's, when it lands the proposal) or
+ * `accept_entries` (the driver's or the maintainer's to judge).
  */
 const PROPOSAL_KEYS: ReadonlySet<string> = new Set(
   [...LANDING_KEYS].filter((key) => key !== 'close_milestone' && key !== 'other_branch' && key !== 'accept_entries'),
@@ -469,7 +416,7 @@ function textCell(row: { readonly cells: Readonly<Record<string, unknown>> }, co
   return typeof value === 'string' && value !== '' ? value : undefined
 }
 
-/** The column a review entry and an open question are dated by (D-701). */
+/** The column a review entry and an open question are dated by. */
 const OPENED_ON = 'opened_on'
 
 /**
@@ -488,10 +435,7 @@ function byRef(document: Document, declaration: FormatDeclaration, ref: string) 
   return rows.length === 1 ? rows[0] : undefined
 }
 
-/**
- * Run the steps in order, each judged on the document the steps before it
- * left — rehearsed and taken back, so a dry run writes nothing (D-395).
- */
+/** Run the steps in order, each judged on what the steps before it left — rehearsed and taken back, so a dry run writes nothing. */
 function rehearsed(document: Document, steps: readonly Step[]): Omit<StepsPlan, 'blocked' | 'steps' | 'after'> {
   return rehearse(document.db, () => {
     const said: { heading: string; text: string }[] = []
@@ -583,8 +527,8 @@ function landingSteps(
   const stillOpen: string[] = []
   const owedUnits: Record<string, unknown>[] = []
   const owedQuestions: Record<string, unknown>[] = []
-  // A follow-up unit with no milestone is parked under Later where the document has one (the
-  // maintainer, 2026-11-15), so it never quietly holds the open milestone open.
+  // A follow-up unit with no milestone is parked under Later where the document has one,
+  // so it never quietly holds the open milestone open.
   const later = milestones === undefined ? undefined : byRef(document, milestones, 'Later')
   const closing = new Map<string, string>()
   /** Each unit's ref as its row has it and the decision it names, for the inbox row it answers. */
@@ -620,7 +564,7 @@ function landingSteps(
     }
     const ref = textCell(row, 'ref') ?? landing.unit
     const landed = landing.landed ?? toISODate(today())
-    // The day an entry or a question was left (D-701), where the document's pack has the column.
+    // Dated only where the document's pack has the column: an older one refuses the write whole.
     const entryDay = declares(document, 'review_entry', OPENED_ON) ? { [OPENED_ON]: landed } : {}
     const questionDay = declares(document, 'open_question', OPENED_ON) ? { [OPENED_ON]: landed } : {}
     // A decision row's milestone and scope are its unit's, unless it says otherwise.
@@ -647,8 +591,8 @@ function landingSteps(
       },
     })
     for (const entry of landing.reviewEntries) entries.push({ unit: ref, state: 'open', ...entryDay, ...entry })
-    // The entries already open on it: those its report proves accepted
-    // here, the rest listed beside the report after the diff.
+    // The entries already open on it: those its report proves are accepted here,
+    // the rest listed beside the report.
     const open = reviews === undefined ? [] : openEntries(document, reviews, row.id)
     const taken = new Set<string>()
     for (const start of landing.acceptEntries) {
@@ -670,7 +614,6 @@ function landingSteps(
     }
     const left = open.filter((each) => !taken.has(each.id))
     if (left.length > 0) stillOpen.push(stillOpenText(ref, left, landing.report ?? textCell(row, 'report')))
-    // What it leaves owed: each follow-up a row of its kind, with the rest of the landing.
     for (const owed of landing.followUps ?? []) {
       if (owed.kind === 'unit') {
         owedUnits.push({ milestone: later === undefined ? milestone : 'Later', scope, state: 'planned', ...owed.columns })
@@ -741,11 +684,9 @@ function landingSteps(
 }
 
 /**
- * **A decision that amends others marks them** (D-658): each one a new
- * decision names in `amends` goes from `live` to `amended`, the step after the
- * decisions are written, so the diff says so. One already `amended` or
- * `superseded` is left as it is, and a name no row has is left to the decision
- * step, which refuses it. A decision of the same landing is found by its ref.
+ * **A decision that amends others marks them `amended`**, from `live` only; a name
+ * no row has is left to the decision step, which refuses it. A decision of the same
+ * landing is found by its ref.
  */
 function amendedEdits(document: Document, decisions: readonly Record<string, unknown>[]): Record<string, unknown>[] {
   const named = decisions.flatMap((each) => namesIn(each['amends']))
@@ -798,12 +739,8 @@ const ENTRIES_SHOWN = 10
 const REPORT_SHOWN = 1500
 
 /**
- * **A unit's open review entries beside its report**, after the
- * diff: what each says should happen, and the report that may already prove
- * it. Side by side, and nothing picked: the session or the maintainer judges
- * which the report proves (the maintainer, 2026-11-15), and accepts those by
- * their `do`. Nothing else is written on an entry, since the report is kept on
- * the unit.
+ * **A unit's open review entries beside its report**, nothing picked: the session
+ * or the maintainer judges which the report proves and accepts those by their `do`.
  */
 function stillOpenText(ref: string, open: readonly OpenEntry[], report: string | undefined): string {
   const quoted = JSON.stringify(ref)
@@ -830,9 +767,9 @@ function stillOpenText(ref: string, open: readonly OpenEntry[], report: string |
 }
 
 /**
- * Words a report uses for work it leaves owed: leftovers *to remove*,
- * a fix *not yet* made, *polish in M3*. A line holding one is quoted back when
- * the landing gives no `follow_ups`; nothing is refused for it.
+ * Words a report uses for work it leaves owed — *to remove*, *not yet*, *polish in*.
+ * A line holding one is quoted back when the landing gives no `follow_ups`; nothing is
+ * refused for it.
  */
 const LEFT_OVER = /\b(?:to remove|later|not yet|todo|polish in|left over|leftovers?|follow[- ]?ups?|still to)\b/i
 
@@ -963,12 +900,9 @@ export const landUnitsTool: PluginTool = {
 // --- claim_units ------------------------------------------------------------------
 
 /**
- * **A take-over**: each unit `in_progress` under the taker named, to
- * the new one with `started` reset, the one it replaced added to
- * `taken_over_from` with the day they took it. Refused whole, by unit, when one
- * is not there, not `in_progress`, or held by someone else — and each edit
- * still `expect`s what was read, so two drivers taking over one unit cannot
- * both get it.
+ * **A take-over**: each unit `in_progress` under the taker named goes to the new one
+ * with `started` reset, the old taker kept on `taken_over_from`. Each edit still
+ * `expect`s what was read, so two drivers taking over one unit cannot both get it.
  */
 function takeOverSteps(
   document: Document,
@@ -1022,11 +956,8 @@ function takeOverSteps(
 }
 
 /**
- * **A claim opens its milestone** (D-702): the units taken, `planned` to
- * `in_progress`, and then each milestone they are under that is still
- * `planned` goes `open` — so the one being built says so, and `start_here`'s
- * open milestones name it. Later is never opened: a unit there is taken by
- * nobody until it is moved. Closing stays a person's word.
+ * **A claim opens its milestone** (D-702): each milestone the units are under that is
+ * still `planned` goes `open`. Later is never opened, and closing stays a person's word.
  */
 function claimSteps(
   document: Document,

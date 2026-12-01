@@ -1,25 +1,10 @@
 /**
- * `edit_categories` — what the Categories screen does to a category that is not
- * creating one (D-315): rename, colour, move, merge, archive, delete, and the
- * monthly target. `create_category` is the other half of the taxonomy and
- * `assign_category` is what puts rows in it.
- *
- * **A list, and a dry run** (D-110, D-092): one call is the whole tidy-up a
- * person described, with one preview and one `.bak`. Each entry is checked
- * against the document **before** anything is written, by the same rules the
- * repository enforces (a name another category has, three levels of nesting, a
- * category still in use), so the preview says *refused* where the commit would
- * have, instead of the commit being where the user learns it.
- *
- * **No groups since M28 F29** (D-348): a heading is a top-level category, so
- * moving one under a heading is `parent_id`, and renaming a heading is `name`.
- *
- * Merge and delete are the two that cannot be undone from the screen, so they
- * stand alone in an entry: `merge_into` and `delete` refuse to ride with other
- * fields. A delete of a category nothing uses goes; one still in use needs
- * `move_to`, where its rows, rules, subcategories, budgets and the rest go
- * first, and with nowhere of its kind to move them it is refused by what still
- * uses it (D-340) — the screen's rule, judged by the same functions.
+ * `edit_categories` — the Categories screen's edits besides creating one (D-315):
+ * rename, colour, move, merge, archive, delete, the monthly target. Each entry is
+ * checked by the repository's own rules **before** anything is written, so the dry
+ * run says *refused* where the commit would have (D-110). A heading is a top-level
+ * category (D-348). Merge and delete cannot be undone, so they ride alone in an
+ * entry, and a delete of a category still in use needs `move_to` (D-340).
  */
 
 import { fromMajorUnits } from '@/core/money.ts'

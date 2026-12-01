@@ -1,20 +1,11 @@
 /**
- * What the MCP server offers, in plain words and grouped (D-295).
+ * What the MCP server offers, in plain words for a person, grouped (D-295).
  *
- * **The screen at `#/mcp` reads this and the server never does**, and that is
- * the whole reason it is a file of its own: the server's tool definitions sit
- * beside the code that runs them, which opens files with `node:fs`, and the
- * renderer may import none of that. So this is pure data — no import at all —
- * and **`catalog.test.ts` pins it to the server's own definitions name for
- * name**: a tool added to `server.ts` without a line here, a line here for a
- * tool the server dropped, or a tool here that says it only reads when its
- * definition says it writes, and the suite goes red. That is how the screen
- * cannot drift without being a copy of the descriptions, which are written for
- * a model and not for a person.
- *
- * The sentences are short on purpose (T9): what the tool lets an assistant do,
- * not how to call it — the server's own descriptions say that, to the one
- * reader who needs it.
+ * **The screen at `#/mcp` reads this and the server never does**: the tool
+ * definitions sit beside code that uses `node:fs`, which the renderer may not
+ * import, so this is pure data with no import at all. **`catalog.test.ts` pins
+ * it to the server's definitions name for name**, and to whether each writes.
+ * Each sentence says what a tool lets an assistant do, not how to call it.
  */
 
 /** Which half of the server a tool is in. `--engine-only` offers the engine's. */

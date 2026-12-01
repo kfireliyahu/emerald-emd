@@ -25,7 +25,7 @@ interface Fixture {
 /** Four Shufersal rows — one categorized by hand — plus one elsewhere. */
 async function fixture(options: { readonly builtIns?: boolean } = {}): Promise<Fixture> {
   // No built-ins unless asked: every rule these tests read is the one the tool
-  // wrote. The built-ins are rows since M25 U2, so they would be read too.
+  // wrote, and the built-ins are rows, so they would be read too.
   const db = await createLedgerDatabase({ builtInRules: options.builtIns === true })
   const now = 1_700_000_000_000
   const account = createAccount(db, { name: 'Cal – Visa 1234', kind: 'CREDIT_CARD' }, now)
@@ -199,9 +199,8 @@ describe('the evidence comes back before the rule is written', () => {
   it('runs the built-ins too, and does not claim their work as its own', async () => {
     const { path, other } = await fixture({ builtIns: true })
     // A pattern that matches nothing, so every move in this pass is somebody
-    // else's — which is the cleanest way to show whose. (It used to be `ARomA`,
-    // which missed only because the fixture stores a merchant un-normalized;
-    // since M25 E4 the engine folds case on both sides, D-273.)
+    // else's — which is the cleanest way to show whose. The engine folds case on
+    // both sides (D-273), so a mixed-case spelling of a merchant would match.
     const preview = await createRuleTool.run(
       { path, category_id: other, pattern: 'NO SUCH SHOP' },
       NO_CLIENT,

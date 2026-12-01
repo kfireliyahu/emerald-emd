@@ -13,11 +13,7 @@ import { saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **Variants named, and a row written with its children in one call** (M66 U6,
- * D-657): a format with an enum `kind` and `x is required only when kind is A`
- * claims is a variant, refused through the tool either way it is broken and
- * shown per kind by `formats`; and `record_format_rows`' `nest` writes a row
- * and its child rows whole or not at all, in both encodings.
+ * **Variants named, and a row written with its children in one call** (D-657), in both encodings.
  */
 
 const ITEM = {

@@ -1,31 +1,11 @@
 /**
- * **`watch`: the line that wakes a session** (D-441).
- *
- * U2 measured that Claude Code neither subscribes nor listens, so a push over
- * MCP reaches no model. What does wake one is a line on the stdout of a command
- * it runs under its Monitor tool. So the server ships a second way in:
- *
- *     node dist-plugin/server.mjs watch docs/memory.emd --format inbox --match state=new
- *
- * which prints **one line per change** a model can act on —
- *
- *     inbox (state=new): 1 new row in F:/projects/financial-companion/docs/memory.emd — "Subject"
- *
- * — and nothing else. It is the same watch a subscription holds
- * (`formatWatch.ts`), taken in this process rather than asked for over a pipe
- * to a second one: there is nothing a protocol round trip would add.
- *
- * - **It reads and never writes**, and makes no network request: a directory
- *   watch and a read-only open, as every read tool here.
- * - **No polling.** `fs.watch` on the directory wakes it; the only timer is the
- *   one that keeps the process alive while it waits, which reads nothing.
- * - **With `--match`, only rows coming to match are told** — a new row, or one
- *   edited while it still matches. A row leaving the match is silent, because
- *   that is what the session's own triage does, and waking a session for its
- *   own write is the gap this exists to close.
- * - **It exits cleanly when the document goes away**: one line saying so, and
- *   code 0. A refusal while it runs (the document a schema ahead, a format
- *   whose table has not caught up) is said once and the watch keeps going.
+ * **`watch`: the line that wakes a session** (D-441). A host that neither
+ * subscribes nor listens is woken by a line on a command's stdout:
+ * `server.mjs watch docs/memory.emd --format inbox --match state=new` prints
+ * one line per change — the watch a subscription holds (`formatWatch.ts`).
+ * Reads only, no network, no polling. **With `--match`, only rows coming to match
+ * are told**: one leaving it is the session's own triage. Exits 0 when the
+ * document goes; a refusal while it runs is said once and the watch goes on.
  */
 
 import { stat } from 'node:fs/promises'

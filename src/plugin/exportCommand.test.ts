@@ -16,12 +16,8 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A format's rows to a JSON file** (D-601) — every type's value, the
- * same bytes from a document stored as text and as SQLite, twice; `--check`'s
- * three answers; and the tool kept inside the document's folder. The document
- * is made here, never a real one (D-390). And a child format folded into each
- * row.
- */
+ * A format's rows to a JSON file: every type's value, the same bytes from text and SQLite, `--check`'s answers,
+ * `--nest`, and the tool kept inside the document's folder — on a document made here, never a real one. */
 
 async function call(tool: typeof declareFormatTool, args: Record<string, unknown>): Promise<string> {
   return tool.run({ ...args, commit: true }, NO_CLIENT)

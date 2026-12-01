@@ -1,4 +1,4 @@
-/** `delete_format_rows`: removing rows, dry-run until `commit: true` (D-573). Split from tools/formats.ts. */
+/** `delete_format_rows`: removing rows, dry-run until `commit: true` (D-573). */
 
 import { type StoredRow } from '@/domain/format/row.ts'
 import { type FormatDeclaration } from '@/domain/format/declaration.ts'

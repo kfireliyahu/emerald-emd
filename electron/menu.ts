@@ -1,35 +1,9 @@
 /**
- * The application menu — a template, built as data so it can be tested.
- *
- * D-126 removed the menu on Windows and Linux because the default one is a
- * File/Edit/View/Help bar this app had no use for and whose Help entry opens a
- * website. **That reasoning was about the default menu, not about having one**
- * (D-128): now there is a document to open, a recents list to reach and
- * accelerators to declare, and those want a real File menu. It is hidden
- * behind Alt on Windows and Linux (`autoHideMenuBar`), and on macOS it is in
- * the system bar where it costs nothing.
- *
- * Two things this menu deliberately does not have:
- *
- * - **Reload.** The stock View role carries Reload and Force Reload, and in a
- *   document-based app a reload discards whatever is unsaved with no warning
- *   and no undo. DevTools stays, on the key D-126 already wired.
- * - **A website.** There is none to point at, and there is not going to be one
- *   (D-124). **Help holds Guide me** (D-330): the walk through the real
- *   screens, picked up where it stopped — the in-app help this menu was missing.
- *
- * **What Help gained is what a downloader is owed** (D-452): the license
- * and the third-party notices, each opened in a window of its own from the
- * app's own files, and the About. One item leaves the app — *Source code*, which
- * hands the repository's address, and only that one, to the system browser. It
- * is the source the AGPL promises, and a person asked for it by clicking. **Check for updates
- * now** (D-502) asks GitHub for the newest version once, with the setting on or off, and
- * answers in the window's notice.
- *
- * **Nothing here is reachable only behind Alt** (D-458): every item is
- * also a command in the palette, which has a button on every screen, and
- * `src/ui/menuParity.test.ts` fails when an item is added without one — or
- * without a reason written there why it needs none.
+ * The application menu, as data so it can be tested. **No Reload**: in a document-based
+ * app it discards unsaved work without a warning. Help's *Source code* is the one address
+ * handed to the system browser. **Nothing is reachable only behind Alt** (D-458): every
+ * item is a palette command too, and `src/ui/menuParity.test.ts` fails when one is added
+ * without one or a reason written there.
  */
 
 import type { MenuItemConstructorOptions } from 'electron'
@@ -41,7 +15,7 @@ import { shellWords, type ShellWords } from './language.ts'
 interface MenuActions {
   send(command: ShellCommand): void
   clearRecents(): void
-  /** Help › About: the page's own since M45 F3 (D-457), which `main.ts` fills from `about.ts`. */
+  /** Help › About: the page's own, which `main.ts` fills from `about.ts`. */
   showAbout(): void
   /** The license or the notices, from `dist/`, in a window of their own. */
   openText(text: BundledText): void
@@ -136,8 +110,7 @@ export function buildMenuTemplate(
         enabled: state.document,
         click: () => actions.send({ kind: 'save-as' }),
       },
-      // M45 U4 (D-455): the copies taken before a write, in Emerald's own
-      // folder, listed with Restore — what makes a copy there one a person finds.
+      // The copies taken before a write, listed with Restore — how a person finds them.
       {
         label: w.earlierCopies,
         enabled: state.document,
@@ -170,7 +143,7 @@ export function buildMenuTemplate(
     label: w.view,
     submenu: [
       {
-        // The title bar's button is *Commands* (M54 F7): one name for the palette.
+        // The title bar's button is *Commands*: one name for the palette.
         label: w.commands,
         accelerator: 'CmdOrCtrl+K',
         // Shown, not registered — see Toggle the sidebar below.
@@ -211,8 +184,8 @@ export function buildMenuTemplate(
       { label: w.notices, click: () => actions.openText('notices') },
       { label: w.source, toolTip: w.sourceHint, click: () => actions.openSource() },
       { type: 'separator' },
-      // M42 U8 (D-502): with the setting off too — pressing it is consent for that one check, and
-      // the answer is the window's quiet notice, never a dialog.
+      // With the setting off too: pressing it is consent for that one check, answered in the
+      // window's quiet notice, never a dialog.
       { label: w.checkForUpdates, click: () => actions.checkForUpdates() },
       // On macOS the About is the app menu's first item, as every Mac app has it.
       ...(mac ? [] : ([{ label: w.about, click: () => actions.showAbout() }] as MenuItemConstructorOptions[])),

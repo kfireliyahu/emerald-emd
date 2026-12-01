@@ -1,4 +1,4 @@
-/** `format_rows`: a format's rows, filtered, searched, joined one hop and cut short. Split from tools/formats.ts. */
+/** `format_rows`: a format's rows, filtered, searched, joined one hop and cut short. */
 
 import { toISODate } from '@/core/time.ts'
 import { today } from '../../today.ts'
@@ -30,20 +30,12 @@ import { Format } from '@/domain/format/format.ts'
 
 // --- format_rows ------------------------------------------------------------
 
-/**
- * The day a question is asked on, `YYYY-MM-DD` — the plugin's own clock
- * (`../today.ts`, S-064), read here at the edge and handed to the engine, which
- * reads none (D-472).
- */
+/** The day a question is asked on, `YYYY-MM-DD`, from the plugin's own clock (`../today.ts`): read at the edge and handed to the engine, which reads none (D-472). */
 export function askedOn(): string {
   return toISODate(today())
 }
 
-/**
- * **`match` and `search`, as every tool that filters a format's rows takes
- * them** — `format_rows`, and `show_format` since M44 U6 — so the two cannot
- * drift in what they promise. Read by `filterArgs`.
- */
+/** **`match` and `search`, as every tool that filters a format's rows takes them**, so `format_rows` and `show_format` cannot drift in what they promise. Read by `filterArgs`. */
 export const MATCH_PROP = {
   type: 'object',
   description:
@@ -56,13 +48,10 @@ export const MATCH_PROP = {
 
 export const SEARCH_PROP = stringProp('A substring, in every column as shown but yes/no.')
 
-// `chosenColumns` moved to `data/export/formatExport.ts`, where the app's export reads it too.
-
 /**
- * **A filter, read the one way every reader reads it**: the caller's
- * `match` and `search` as the `RowQuery` `filterQuery` makes of them, which is
- * what `show_format` and the app's format screen hand `listRows` too. Refused
- * in the tool's words, naming the argument.
+ * **A filter, read the one way every reader reads it**: `match` and `search` as the `RowQuery`
+ * `filterQuery` makes of them, which `show_format` and the app's format screen hand `listRows`
+ * too. Refused in the tool's words, naming the argument.
  */
 export function filterArgs(
   db: Database,
@@ -90,14 +79,12 @@ export function cellText(
 ): string {
   const value = readValue(column, row)
   if (value === undefined) return '-'
-  // **A link prints what the row it names is called**. The id is what
-  // is stored and what a write has to send; it is not what a reader came for,
-  // and `supersedes: 0c0af4de-…` cost a second call every time anybody read
-  // one. An id with no label is a row that is gone or a target with no text
-  // column, and then the id is the only name it has.
+  // **A link prints what the row it names is called**, not the stored id a reader would
+  // spend a second call on. An id with no label is a row that is gone or a target with no
+  // text column, and then the id is the only name it has.
   if (column.type === 'link' && typeof value === 'string') return labels.get(value) ?? value
-  // **A row elsewhere prints what it holds now beside it** (D-461):
-  // `F:/projects/site/site.emd S1 U5 → unit S1 U5 · built`, or why not.
+  // **A row elsewhere prints what it holds now beside it**:
+  // `site.emd S1 U5 → unit S1 U5 · built`, or why not.
   if (column.type === 'elsewhere' && typeof value === 'string') {
     const read = labels.get(value)
     return read === undefined ? value : `${value} → ${read}`
@@ -107,43 +94,26 @@ export function cellText(
     const read = labels.get(value)
     return read === undefined ? value : `${value} · ${read}`
   }
-  // Several rows, each by its name (D-300).
+  // Several rows, each by its name.
   if (isList(value)) return value.map((id) => labels.get(id) ?? id).join(', ')
   if (typeof value === 'boolean') return value ? 'yes' : 'no'
   if (typeof value === 'number') return String(value)
   if (typeof value === 'string') return value
-  // **A quantity prints its unit and is never a bare number** (D-225).
-  // `150` beside `200` where one is grams and the other millilitres is the
-  // reading this type exists to prevent, and a caller reads this text.
+  // **A quantity prints its unit and is never a bare number** (D-225): `150` beside `200`
+  // where one is grams and the other millilitres is the reading this type exists to prevent.
   if ('amount' in value) return `${String(value.amount)} ${value.unit}`
   return money(value)
 }
 
 /**
- * A row as a block rather than a table cell.
- *
- * Thirty-one columns across a markdown table is a row nobody can read, and the
- * format this engine was designed against has thirty-one. So: a table when the
- * caller narrowed the columns, and a block per row when it did not — which is
- * also what the vault note this format came from looks like. An empty column is
- * left out of a block entirely; that a figure is absent is legible from its
- * absence, and printing thirty dashes per row is the sort of output that makes
- * a conversation expensive for nothing.
- */
-/**
- * One row with its links resolved and its aggregates folded (D-224).
- *
- * Carried into `rowBlock` rather than recomputed inside it, because the two
- * things a reader sees — a total, and a verdict about that total — have to have
- * come off the same fold. A block printing `total_kcal: 2140` beside
- * `per_serving: proved` computed from a second, later fold would be a verifier
- * proving something other than what it showed, which is the law this file is
- * built on (D-138).
+ * One row with its links resolved and its aggregates folded, carried into `rowBlock` rather
+ * than recomputed there: a total and the verdict about it must come off the same fold, or the
+ * verifier proves something other than what it showed (D-138).
  */
 interface JoinedRow {
   readonly inputs: IdentityInputs
   readonly aggregates: readonly RowAggregate[]
-  /** Its derived figures, out of the same SQL the view is (D-334). */
+  /** Its derived figures, out of the same SQL the view is. */
   readonly derived?: readonly RowDerived[]
 }
 
@@ -162,10 +132,9 @@ function joinOf(
 }
 
 /**
- * Text longer than `max`, cut there and said to be — on one line, since it is
- * printed inside a list or a table. A dry run echoed a 16 KB note in
- * full, the largest cost of a read after the reading itself; what a person
- * checks there is that the right column landed, which the start shows.
+ * Text longer than `max`, cut there and said to be — on one line, since it is printed inside
+ * a list or a table. What a person checks in a dry run is that the right column landed, which
+ * the start shows.
  */
 export function cutShort(text: string, max: number): string {
   const flat = text.replace(/\s+/g, ' ').trim()
@@ -173,6 +142,10 @@ export function cutShort(text: string, max: number): string {
   return `${flat.slice(0, max).trimEnd()}… (${text.length.toLocaleString('en-US')} characters, cut short here)`
 }
 
+/**
+ * A row as a block: an empty column is left out, so a wide format is readable and absence is
+ * legible from absence. A table is drawn instead only when the caller narrowed the columns.
+ */
 export function rowBlock(
   declaration: FormatDeclaration,
   row: StoredRow,
@@ -185,18 +158,16 @@ export function rowBlock(
     .map((column) => ({ column, text: cutAt === undefined ? cellText(column, row, labels) : cutShort(cellText(column, row, labels), cutAt) }))
     .filter((one) => one.text !== '-')
     .map((one) => `- ${one.column.name}: ${one.text}${one.column.unit === undefined ? '' : ` ${one.column.unit}`}`)
-  // **The totals go above the proofs**, because an identity may name one:
-  // a reader following `per_serving: failed — 452 against 430` needs the figure
-  // that went into it to already be on the page.
+  // **The totals go above the proofs**, because an identity may name one: a reader following
+  // `per_serving: failed — 452 against 430` needs the figure that went into it on the page.
   const worked = (joined?.derived ?? []).map(
     (each) => `- ${each.compiled.declaration.name}: ${derivedValueText(each.value)} (derived)`,
   )
   const totals = (joined?.aggregates ?? []).map(
     (each) => `- ${aggregateSentence(each.aggregate, each.value)}`,
   )
-  // **The verdicts go with the row rather than in a summary underneath.** A
-  // proof that is true of something the reader has to go and find is the shape
-  // D-138 keeps catching, and this is the surface where a row is actually read.
+  // **The verdicts go with the row rather than in a summary underneath** (D-138): this is the
+  // surface where a row is actually read.
   const proofs = (
     joined === undefined
       ? verdictsOf(Format.of(declaration), row, units)
@@ -260,14 +231,12 @@ export const formatRowsTool: PluginTool = {
 
     return readDocument(path, (document) =>
       withFormat(document, name, async (declaration) => {
-        // **A saved view by its name** (D-520): its filter, order and
-        // columns laid under whatever this call gives.
+        // **A saved view by its name**: its filter, order and columns laid under whatever
+        // this call gives.
         const saved = viewName === undefined ? undefined : shownViewNamed(document.db, declaration.name, viewName)
         const args = saved === undefined ? given : savedViewArgs(saved, given, { withFolds: false, columnsAsList: true })
-        // A worked-out figure may be asked for by name beside the stored ones:
-        // a derived column (D-334), and a total folded from the rows that point
-        // here — `recipe has no column total_kcal` was a figure the
-        // full block printed and the table refused.
+        // A worked-out figure may be asked for by name beside the stored ones: a derived
+        // column, or a total folded from the rows that point here.
         const derivedNames = new Set((declaration.derived ?? []).map((each) => each.name))
         const totalNames = new Set(declaration.aggregates.map((each) => each.name))
         const asked = Array.isArray(args['columns']) ? (args['columns'] as unknown[]) : undefined
@@ -281,7 +250,7 @@ export const formatRowsTool: PluginTool = {
         )
         const narrowed = args['columns'] !== undefined && args['columns'] !== null
         const order = optionalString(args, 'order')
-        // A computed column sorts too (D-471), as the screen sorts it.
+        // A computed column sorts too, as the screen sorts it.
         if (order !== undefined && !declaration.columns.some((one) => one.name === order) && !derivedNames.has(order)) {
           throw new ToolInputError(
             `\`order\` names ${order}, which ${declaration.name} has not got. It has ` +
@@ -293,12 +262,8 @@ export const formatRowsTool: PluginTool = {
         if (valuesOf !== undefined) return valuesText(document.db, declaration, valuesOf, filterArgs(document.db, declaration, args).filter)
 
         const { query: filtered } = filterArgs(document.db, declaration, args)
-        // **The default order is the column a row is named by, not its id**
-        // (M22 U1). An id is generated rather than counted, so ordering by it
-        // shuffles: M20's units came back U5, T4, U3, U1, U6, T1, U4, U0, U7,
-        // U2. The screen has defaulted to this column since D-216 and the tool
-        // never did, which is a parity gap in the plain sense — the same rows,
-        // read two ways, in two orders.
+        // **The default order is the column a row is named by, as the screen's is, not its
+        // id**: an id is generated rather than counted, so ordering by it shuffles.
         const sorted = order ?? labelColumn(declaration)?.name
         const request: RowQuery = {
           ...filtered,
@@ -316,8 +281,8 @@ export const formatRowsTool: PluginTool = {
         }
         if (rows.length === 0) {
           const held = rowCountOf(document.db, declaration)
-          // A column that alone excludes everything names what it holds near
-          // the value asked (D-662) — never a guess across words.
+          // A column that alone excludes everything names what it holds near the value
+          // asked (D-662) — never a guess across words.
           const asked = args['match']
           const near =
             held === 0 || typeof asked !== 'object' || asked === null || Array.isArray(asked)
@@ -333,20 +298,15 @@ export const formatRowsTool: PluginTool = {
           )
         }
 
-        // **What this batch's links are called**, read once like the units and
-        // the formats below and for the same reason: it is a query, and it does
-        // not change between rows.
-        // A row in another document is read there, and what it holds now goes
-        // beside it (D-461) — the shown rows only, each file once.
+        // What this batch's links are called, read once since it does not change between rows.
+        // A row in another document is read there — the shown rows only, each file once.
         const labels = new Map([
           ...linkLabels(document.db, rows, declaration, listDeclarations(document.db)),
           ...(await elsewhereLabels(elsewhereValues(declaration, rows), path)),
           ...fileLabels(declaration, rows, path),
         ])
 
-        // **The rest is one call away, and the answer says which**.
-        // A trial listing 250 rows read the first 200 and had no way to the
-        // other fifty but a filter it had to invent.
+        // **The rest is one call away, and the answer says which.**
         const last = offset + rows.length
         const shown =
           total === rows.length ? '' : `, showing ${count(offset + 1)}–${count(last)}`
@@ -387,12 +347,8 @@ export const formatRowsTool: PluginTool = {
                 )
               })()
             : ((): string => {
-                // **The document's units and the document's formats** — U4a
-                // carried the first of these onto the plan and never spent it
-                // here, so a verdict was judged against the table this build
-                // ships rather than the one the file holds. Read once for the
-                // batch, because both are a query and neither changes between
-                // rows.
+                // **The document's units and formats**, not the ones this build ships, so a
+                // verdict is judged against the table the file holds. Read once for the batch.
                 const units = listUnits(document.db)
                 const formats = indexOf(listFormats(document.db))
                 return rows
@@ -415,9 +371,8 @@ export const formatRowsTool: PluginTool = {
 }
 
 /**
- * **A column's values, counted** — the header menu's list, as a
- * conversation reads it: under the other columns held and the search, the
- * column's own hold set aside, so the counts are what is left to narrow by.
+ * **A column's values, counted** — the header menu's list: under the other columns held and
+ * the search, the column's own hold set aside, so the counts are what is left to narrow by.
  */
 function valuesText(db: Database, declaration: FormatDeclaration, name: string, filter: RowFilter): string {
   const read = columnValues(db, declaration, name, filter, listDeclarations(db), askedOn())
@@ -437,7 +392,7 @@ function valuesText(db: Database, declaration: FormatDeclaration, name: string, 
   }
   return paragraphs(
     lead,
-    // A date's words around today first, as the header menu lists them (D-528).
+    // A date's words around today first, as the header menu lists them.
     found.words === undefined
       ? undefined
       : section(

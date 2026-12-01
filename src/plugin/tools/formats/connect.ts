@@ -1,4 +1,4 @@
-/** `connect_formats`: a link between two formats declared after both exist. Split from tools/formats.ts. */
+/** `connect_formats`: a link between two formats declared after both exist. */
 
 import { declarationProblems } from '@/domain/format/declarationProblems.ts'
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'

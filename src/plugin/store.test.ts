@@ -13,11 +13,8 @@ import { recordFormatRowsTool } from './tools/formats/record.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 
 /**
- * **The document behind a seam** (D-560): a store that is not the
- * file on this machine. The local store's behaviour is the rest of the suite,
- * which runs through it unchanged; these are what a store of another kind
- * meets — its bytes, its versions, its refusal, and no copies of ours.
- */
+ * A store that is not the file on this machine: its bytes, its versions, its refusal, and no copies of ours.
+ * The local store is the rest of the suite. */
 
 /** A document held in memory, at a revision that moves on every write it takes. */
 class MemoryStore implements DocumentStore {

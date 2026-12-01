@@ -1,11 +1,9 @@
 /**
- * `set_place_accounts` — the conversation half of a place naming its account (D-354).
- *
- * A place **links** to the account whose statements show its money; it is not
- * merged with one, and a place with no statements (a deposit, cash at home)
- * names none. The account's own cash is a holding in the place, made with the
- * link unless the call picks one already there. The Money map's place editor
- * is the screen half, and both write through `setPlaceAccount`.
+ * `set_place_accounts` — a place naming its account, from a conversation (D-354). A
+ * place **links** to the account whose statements show its money, never merged with
+ * it, and a place with no statements names none. The account's own cash is a holding
+ * in the place, made with the link unless the call picks one; the Money map's place
+ * editor writes through the same `setPlaceAccount`.
  */
 
 import { listAccounts, type Account } from '@/data/repositories/accountRepository.ts'

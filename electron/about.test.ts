@@ -12,10 +12,7 @@ import {
   taggedSourceUrl,
 } from './about.ts'
 
-/**
- * The About (D-452): what it says is what the AGPL and a plain reading of D-308 owe a
- * person who downloaded an installer — and its one address comes from `package.json` alone.
- */
+/** The About owes a downloader what the AGPL asks (D-452); its one address comes from `package.json` alone. */
 
 const ROOT = join(import.meta.dirname, '..')
 

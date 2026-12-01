@@ -1,23 +1,10 @@
 /**
- * A Claude Code PreToolUse hook: refuse a git command that would throw away
- * uncommitted writes to `docs/memory.emd`.
- *
- * Why it exists: M22 lost write #1. On 2026-09-20 one session wrote a row into
- * the document through the plugin, and a second session saw the file modified
- * in `git status`, took it for its own leftover, and ran
- * `git checkout -- docs/memory.emd`. The row was gone and nothing said so. The
- * document has more than one writer — the app, the plugin, every session — so a
- * diff on it is somebody's work, never debris.
- *
- * Silent unless the file is actually dirty, so ordinary git use is untouched.
- * Reads the hook payload on stdin; prints a deny decision or nothing.
- *
- * **And a worktree never commits its own copy**. In a linked git
- * worktree the hooks read, and the session writes, the main checkout's
- * document, so the worktree's copy is never the one written: a commit of it
- * would carry a stale copy back to main as a merge. A `git commit` there is
- * refused while the copy is staged, or while it has changed and `-a` or a
- * pathspec would take it.
+ * A Claude Code PreToolUse hook: refuse a git command that would throw away uncommitted
+ * writes to `docs/memory.emd`. The document has more than one writer — the app, the plugin,
+ * every session — so a diff on it is somebody's work, never debris. Silent unless the file
+ * is dirty; prints a deny decision or nothing. **And a worktree never commits its own copy**:
+ * its hooks and session write the main checkout's document, so a commit of the worktree's
+ * copy, staged or taken by `-a` or a pathspec, would carry a stale one back to main.
  */
 
 import { execFileSync } from 'node:child_process'

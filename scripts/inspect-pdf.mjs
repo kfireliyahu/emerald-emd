@@ -4,26 +4,11 @@
  *   node scripts/inspect-pdf.mjs "C:\\path\\to\\payslip.pdf"
  *   node scripts/inspect-pdf.mjs "C:\\path\\to\\payslip.pdf" --numbers-only
  *
- * **Nothing leaves your machine.** This prints to your terminal and writes
- * nothing. It exists because a payslip can read wrongly for several unrelated
- * reasons and the fix differs for each, so the first job is finding out which
- * one it is rather than guessing.
- *
- * It prints, per font, **what that font's text decodes to** and a census of the
- * scripts those characters fall in. Hebrew that comes out as `ª»«¬ª »≈` is a
- * font with shapes on the page and no statement of what they say — no
- * `ToUnicode` map, and glyph names a reader cannot turn back into letters. The
- * figures beside it are still right, because digits survive anything.
- *
- * Then the **raw runs** with their positions, before any line is reconstructed,
- * which is what says whether the columns are being grouped correctly.
- *
- * The lines the app builds out of those runs are visible in the app itself:
- * press **Discard** on the confirm surface and the text it read is in the box.
- *
- * `--numbers-only` replaces every letter with a middle dot, which leaves the
- * layout and the figures legible and the words unreadable. That is the version
- * to paste into a conversation.
+ * **Nothing leaves your machine**: it prints and writes nothing. Per font, what its text
+ * decodes to: Hebrew that comes out as `ª»«¬ª »≈` is a font with no `ToUnicode` map, while
+ * the digits beside it survive. Then the raw runs with their positions, before any line is
+ * rebuilt, which says whether the columns group correctly. `--numbers-only` turns every
+ * letter into a middle dot, keeping layout and figures: the version to paste into a conversation.
  */
 
 import { readFileSync } from 'node:fs'

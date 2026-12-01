@@ -1,9 +1,5 @@
 /**
- * **An agenda** — D-473's done-test: a synthetic planner of three
- * dated formats (assignments, exams, study blocks) and one with no date draws
- * one agenda that agrees with `format_rows`' due-within answers for each, with
- * the clock pinned; its date and what finished is are set from a conversation;
- * and `start_here` asks what is due within 7 days once a date was chosen.
+ * **An agenda** (D-473), on a synthetic planner of three dated formats and one undated.
  */
 
 import { join } from 'node:path'

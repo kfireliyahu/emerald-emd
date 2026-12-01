@@ -1,4 +1,4 @@
-/** `extend_format`: columns added, renamed, retyped or dropped on a declared format. Split from tools/formats.ts. */
+/** `extend_format`: columns added, renamed, retyped or dropped on a declared format. */
 
 import { type ReconcileStep } from '@/domain/format/reconcile.ts'
 import { declarationFollowingRenames, neighbourBreaks } from '@/domain/format/draft.ts'
@@ -27,15 +27,10 @@ import { Format } from '@/domain/format/format.ts'
 // --- extend_format ----------------------------------------------------------
 
 /**
- * **Add to a format that exists** — D-254. The screen's edit has two
- * verbs since D-237, add a column or remove the whole format, and this is the
- * first of them with an identity beside it (`M23 U2 #1`): an identity adds no
- * DDL and refuses no row, so it is the one alteration that loses nothing at all.
- *
- * The same rule as `connect_formats`, and checked the same way: every step of
- * the plan is an `ADD_COLUMN`, and a refusal is the reconciler's own sentence —
- * a required column on a table with rows is `REQUIRED_ON_ROWS`, never worked
- * around with a default nobody chose.
+ * **Add to a format that exists** (D-254): a column, or an identity, which adds no DDL
+ * and refuses no row. As with `connect_formats`, every step of the plan is an
+ * `ADD_COLUMN`, and a refusal is the reconciler's own sentence — a required column on a
+ * table with rows is `REQUIRED_ON_ROWS`, never worked around with a default nobody chose.
  */
 /**
  * **What a conversation changes about what a format has** (D-412). The
@@ -298,7 +293,7 @@ function extendMutation(
       offeredConstraints.forEach((offered, index) => {
         const parsed = constraintOf(offered, index)
         if (!parsed.ok) malformed.push({ column: undefined, message: parsed.error })
-        // One the format holds already is said as that, not as *declared twice* (M48 U1).
+        // One the format holds already is said as that, not as *declared twice*.
         else if ((base.constraints ?? []).some((each) => constraintKey(each) === constraintKey(parsed.value))) {
           malformed.push({
             column: undefined,
@@ -324,9 +319,9 @@ function extendMutation(
         if (parsed.ok) derived.push(parsed.value)
         else malformed.push({ column: undefined, message: parsed.error })
       })
-      // A total adds no column and refuses no row, as an identity does (M34
-      // U4, D-397) — `every: true` is how a conversation folds every row of a
-      // format nothing links from, which `connect_formats` cannot say.
+      // A total adds no column and refuses no row, as an identity does (D-397) —
+      // `every: true` is how a conversation folds every row of a format nothing
+      // links from, which `connect_formats` cannot say.
       const aggregates: AggregateDeclaration[] = []
       offeredAggregates.forEach((offered, index) => {
         const parsed = aggregateOf(offered, index)
@@ -390,7 +385,7 @@ function extendMutation(
       )
       if (problems.length > 0) return nothing(problemText(after, problems))
       // A pack's format takes a person's own column, and keeps the pack's
-      // as it declared them (M25 E5, D-269) — making one unique changes it.
+      // as it declared them (D-269) — making one unique changes it.
       const owned = declarationChangeRefusal(Format.of(before), after)
       if (owned !== undefined) return nothing(owned)
       // Another format reading what this changes is the sheet's refusal too (D-290).

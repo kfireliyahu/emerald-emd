@@ -1,11 +1,8 @@
 /**
- * **`keep_copy`: a copy from before, whenever it is asked** — D-399.
- *
- * A read or a batch of `NAMED_COPY_ROWS` rows or more keeps one by itself; this
- * is the same copy for anything else — a reshaping by hand, an afternoon of
- * small edits somebody wants a line under. The screen's half is the command
- * *Back up now*, and both name the file alike (`electron/bridge.ts`) and keep
- * it in the document's folder of earlier copies, never beside it (D-470).
+ * **`keep_copy`: a copy from before, whenever it is asked** (D-399). A read or a batch
+ * of `NAMED_COPY_ROWS` rows or more keeps one by itself; this is the same copy for
+ * anything else. The screen's *Back up now* names the file alike (`electron/bridge.ts`),
+ * and both keep it in the document's folder of earlier copies, never beside it (D-470).
  */
 
 import { keepCopyNow } from '../write.ts'

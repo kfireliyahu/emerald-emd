@@ -1,21 +1,11 @@
 #!/usr/bin/env node
 /**
- * **A screen measured in one command, with no browser pane** (D-534): the demo
- * served by Vite in this process on a free port, the app opened in an offscreen
- * Electron window, and `window.emeraldProbe()` (src/ui/probe.ts) run over every
- * route and theme asked for — text under AA, type off the ramp, controls with no
- * name or only a placeholder, round fields, platform selects and date inputs,
- * headings, a page wider than its window. It prints what it found and exits.
- *
- * Why not the pane: M54's units made 927 browser calls, most of them measuring
- * these same things by hand, and every unit that reviewed a screen needed the
- * one pane and the one demo port, so none could run beside another. This takes
- * neither — a worktree runs its own — and it is `check:tours`' Electron, so no
- * new dependency. The pane stays for what needs eyes: a screenshot, or a flow
- * clicked through.
- *
- * The demo documents are made once into `.demo/` (`make-demo-document.mjs`,
- * which needs `npm run build:plugin`); `--fresh` makes them again.
+ * **A screen measured in one command, with no browser pane** (D-534): the demo served by Vite
+ * in this process on a free port, the app in an offscreen Electron window, and
+ * `window.emeraldProbe()` (src/ui/probe.ts) run over every route and theme asked for — text
+ * under AA, type off the ramp, unnamed controls, headings, overflow, density. It needs neither
+ * the pane nor the demo port, so a worktree runs its own. The demo documents are made once into
+ * `.demo/` (`make-demo-document.mjs`, after `npm run build:plugin`); `--fresh` makes them again.
  *
  * Usage:
  *   node scripts/probe-screens.mjs --document project.emd --routes formats,dashboard
@@ -23,27 +13,22 @@
  *   node scripts/probe-screens.mjs --document custom.emd --routes '#/formats/card_charge/entry/new' --themes dark
  *   options: --themes light,dark (both by default) · --size 1280x800 · --root main
  *            --limit 10 (entries per list) · --json (everything, as JSON) · --fresh
- *            --dir rtl (or --lang he): the page mirrored as Hebrew draws it (D-586),
- *            with the rail's side and what is cut off sideways measured; --dir ltr pins it.
- *            --lang he also draws the app's words in Hebrew and lists what is still
- *            English outside a document's own values (D-589)
+ *            --dir rtl (or --lang he): the page mirrored as Hebrew draws it, with the rail's
+ *            side and what is cut off sideways measured; --dir ltr pins it. --lang he also
+ *            draws the app's words in Hebrew and lists what is still English outside a
+ *            document's own values
  *            --screen main: what the density measures read, the screen and not the chrome
  *            --budget docs/redesign/budget.json: limits per route, exits 1 naming each one a
- *            screen is over; a route on its `exempt` list (not redesigned yet) is reported and
- *            does not fail, and its `tools` (the specimen page) are not budgeted (D-615)
+ *            screen is over; `exempt` routes are reported and do not fail, `tools` are not budgeted
  *            --shots: a picture of every route and theme into .probe/shots/ (git ignores it),
- *            and .probe/shots/index.html, a contact sheet of every picture there (D-612)
+ *            and .probe/shots/index.html, a contact sheet of every picture there
  *
- * **Density** (D-612) is measured on every run: the words in the screen
- * and how many sit above the fold, its blocks (a heading-led section, a table, a
- * chart, a list of 3+ rows, a `data-block`), its headline figures (the
- * secondary-number step or larger, or a `data-figure`), its actions and how many
- * are primary, the type sizes and colours it spends, and how many windows tall it
- * is. A budget is JSON keyed by route hash (a `:id` segment stands for any one), `*` for every route, each a set of
- * maximums named as the measures are:
+ * A budget is JSON keyed by route hash (a `:id` segment stands for any one) or `*`, each a set
+ * of maximums named as the measures are:
  *   { "*": { "primary": 1 }, "#/": { "words": 300, "blocks": 6, "screens": 1.5 } }
- * (words, wordsAboveFold, blocks, blocksAboveFold, figures, actions, primary,
- * typeSizes, colours, screens).
+ * (words, wordsAboveFold, blocks, blocksAboveFold, figures, actions, primary, typeSizes,
+ * colours, screens). A block is a heading-led section, a table, a chart, a list of 3+ rows or a
+ * `data-block`; a figure is the secondary-number step or larger, or a `data-figure`.
  */
 
 import { spawn, spawnSync } from 'node:child_process'

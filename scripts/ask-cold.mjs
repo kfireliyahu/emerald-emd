@@ -7,32 +7,13 @@
  *   npm run check:cold -- [--only engine|full] [--model <m>] [--jobs <n>] [--out <file>]
  *                               [--question <text>] [--server <server.mjs>]
  *
- * D-506 and D-507 were both found by a session at the maintainer's workplace
- * that read the server cold — *built for money first*, then *its main strength
- * is checking numbers add up* — and neither by this project. This does that
- * read on purpose. Each question is its own fresh `claude -p`, run in a new
- * empty temp folder (so no CLAUDE.md, skill, memory or settings of this repo's
- * reach it), with `--strict-mcp-config` and an `--mcp-config` naming only
- * `node <repo>/dist-plugin/server.mjs`, once `--engine-only` and once without.
- * Settings load from `project` only, which that empty folder has none of, so
- * the user's own hooks and plugins stay out too; and built-in tools are off,
- * so what the model says comes from the server's text and its tools alone.
- *
- * For every answer it prints the tools the model called, the **red flags**
- * matched mechanically — the phrasings D-506 and D-507 fixed — and which of
- * the things those decisions say the server should convey the answer said.
- * A flag is a prompt for judgment, not a failure: the full server names the
- * ledger, and *add up* can be said rightly. **The session running this reads
- * the answers** and judges the rest against D-506 and D-507.
- *
- * The answers are written outside the repository (the OS temp folder unless
- * `--out` says where), never into it. **A maintainer's and session's tool
- * only**: it calls the Claude API through the user's own `claude` CLI, so it
- * never runs in CI and nothing in src/ imports it. The app and the server
- * still make no network call (D-124) — the network is the CLI's, here.
- *
- * The questions are a list below so it grows: when a session somewhere gets
- * Emerald wrong, its question goes in.
+ * Each question is a fresh `claude -p` in an empty temp folder, so no CLAUDE.md, skill, memory
+ * or settings of this repo's reach it, with `--strict-mcp-config` naming only the built server,
+ * once `--engine-only` and once without; built-in tools are off, so the answer comes from the
+ * server alone. It prints the tools called and the red flags matched (the phrasings D-506 and
+ * D-507 fixed) — a prompt for judgment, not a failure; the session running it reads the answers,
+ * which are written outside the repository. **A maintainer's tool only**: the network is the
+ * user's own `claude` CLI's, so it never runs in CI and nothing in src/ imports it.
  */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'

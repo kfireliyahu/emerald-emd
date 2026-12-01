@@ -11,11 +11,7 @@ import {
   type FetchLike,
 } from './runtimes.ts'
 
-/**
- * A server that is not there. `routes` maps a full URL to what it answers;
- * anything not in it fails the way a refused connection does, which is what
- * `absent` has to be recognised from.
- */
+/** `routes` maps a full URL to its answer; anything else fails as a refused connection does. */
 function serving(routes: Readonly<Record<string, unknown>>, status = 200): FetchLike {
   return (url) => {
     const body = routes[url]
@@ -105,12 +101,9 @@ describe('isLoopbackOrigin — the only thing standing between this app and the 
   })
 
   it('reaches every runtime by literal address, so no name is ever resolved', () => {
-    // M10's "done when" is that this works with no network up, and this is the
-    // structural half of it. `localhost` is a *name*: resolving it means a
-    // resolver, a hosts file, and on a misconfigured machine a DNS query going
-    // out of the box. A literal 127.0.0.1 has nothing to look up, so there is
-    // nothing for a network to be up for. The guard accepts `localhost` because
-    // a person may type it; the app never does.
+    // `localhost` is a name, and resolving it can send a DNS query out of the box on a
+    // misconfigured machine; a literal 127.0.0.1 needs no network. A person may type
+    // `localhost`, so the guard accepts it; the app never uses it.
     for (const runtime of RUNTIME_KINDS) {
       expect(new URL(DEFAULT_ORIGINS[runtime]).hostname).toMatch(/^127\./)
     }

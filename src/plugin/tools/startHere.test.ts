@@ -1,7 +1,5 @@
 /**
- * **What a row looks like, in the first call** (D-460): `start_here`
- * ends with one line per format, generated from the declarations, so a session
- * can write a row without asking `formats` once per format first.
+ * **What a row looks like, in the first call** (D-460): `start_here` ends with one line per format.
  */
 
 import { describe, expect, it } from 'vitest'

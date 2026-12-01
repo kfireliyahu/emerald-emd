@@ -1,4 +1,4 @@
-/** `delete_format`: a declared format and its table removed. Split from tools/formats.ts. */
+/** `delete_format`: a declared format and its table removed. */
 
 import { type FormatDeclaration, tableNameFor } from '@/domain/format/declaration.ts'
 import { deleteFormat, formatsPointingAt, rowCountOf } from '@/data/repositories/formatRepository.ts'

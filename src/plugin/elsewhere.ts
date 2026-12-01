@@ -1,13 +1,8 @@
 /**
- * **What a row in another document holds now** (D-461) — the half of
- * an `elsewhere` column that has to reach the disk, so it is the plugin's.
- *
- * Each document named is opened once, read-only, and closed; each row is found
- * by its name in that document's naming columns (`labelColumn`). Every way it
- * can fail to be found is an answer rather than a refusal: a file that is not
- * there, one this build cannot read, a name no row has, a name two rows share.
- * Nothing here writes, and nothing here follows a row elsewhere *of* that row —
- * one hop, as a link is (D-224).
+ * **What a row in another document holds now** (D-461) — the half of an
+ * `elsewhere` column that reaches the disk. Each document is opened once,
+ * read-only; each row found by name in its naming columns (`labelColumn`).
+ * Every way it can fail to be found is an answer, not a refusal. One hop, as a link is (D-224).
  */
 
 import { existsSync } from 'node:fs'

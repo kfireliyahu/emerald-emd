@@ -1,4 +1,4 @@
-/** The reading: a file's rows mapped onto a format's columns, coerced, and what each row was refused with. Split from tools/intake.ts (DUP-27). */
+/** The reading: a file's rows mapped onto a format's columns, coerced, and what each row was refused with. */
 
 import { formatsReadFrom, listReaders } from '@/data/repositories/formatIntakeRepository.ts'
 import { formatsNamed, indexOf } from '@/data/repositories/formatJoinRepository.ts'
@@ -216,8 +216,7 @@ function dateOrderFrom(args: Args): DateOrder | undefined {
 }
 
 /**
- * The reading this call is about — the ladder, as F17 states it and as the
- * screen draws it.
+ * The reading this call is about — the ladder, as the screen draws it.
  *
  * Three rungs: what the caller sent, else a reading this document already has
  * for a file with **exactly** this header, else a guess. The middle rung is

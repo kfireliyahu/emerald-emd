@@ -1,22 +1,10 @@
 /**
- * F07's writes — `create_goals` and `record_deposits` (D-113).
- *
- * The `savings` read lives in `wealth.ts` beside `debts` and `fixed_expenses`
- * and stays there; these are the writes it had none of. Wrappers over
- * `savingsRepository`, judged by `validateGoal` and `validateDeposit` so the
- * preview refuses exactly what the app's forms refuse.
- *
- * **Money lands in a holding, and a holding is an object, not a string** (D-175).
- * Both tools take one the same way — an `id`, or a `name` that creates the
- * holding when it matches nothing — and creating needs `kind`, `is_liquid`,
- * `provenance` *and* the `place` it sits at.
- *
- * **Two of those are refused rather than guessed, and for one reason each.**
- * Liquidity is the user's answer and not an inference from the kind (a פק"מ with
- * six months to run is a `DEPOSIT` and is not liquid), and provenance is
- * declared rather than inferred (D-176) — a fixed deposit with nothing
- * transcribed against it yet must still say that a statement is what would
- * confirm it, or the app can never tell the user their figure is stale.
+ * `create_goals` and `record_deposits` (D-113): wrappers over `savingsRepository`, judged
+ * by `validateGoal` and `validateDeposit`; the `savings` read is in `wealth.ts`. **Money
+ * lands in a holding, an object, not a string** (D-175): an `id`, or a `name` that
+ * creates it with `kind`, `is_liquid`, `provenance` and `place`. Liquidity is the user's
+ * answer, not the kind's (a פק"מ with six months to run is a `DEPOSIT` and not liquid),
+ * and provenance is declared, never inferred (D-176), so neither is guessed.
  */
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'
@@ -479,10 +467,10 @@ interface RequestedGoal {
   readonly priority: number | undefined
   readonly note: string | undefined
   readonly holding: RequestedHolding | undefined
-  /** *How much of it is already there?* (M30 F3), in major units, and the day it stands for. */
+  /** *How much of it is already there?*, in major units, and the day it stands for. */
   readonly alreadyThereMajor: number | undefined
   readonly alreadyThereOn: LocalDate | undefined
-  /** *Transfers into <account> are for this goal* (M30 F4). */
+  /** *Transfers into <account> are for this goal*. */
   readonly fromTransfers: boolean
 }
 

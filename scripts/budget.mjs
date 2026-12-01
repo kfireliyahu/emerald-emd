@@ -1,18 +1,10 @@
 /**
- * **The density budget, read and judged** (D-615). `probe:screens
- * --budget docs/redesign/budget.json` measures each route (D-612) against its
- * limits; this module reads the file and says which breaches fail the run.
- *
- * The file is `{ limits, exempt, tools }`:
- *   - `limits` — by route hash (`#/year`), `*` for every route, each a set of
- *     maximums named as the measures are (the route's own win over `*`);
- *   - `exempt` — routes not redesigned yet: their breaches are printed and do
- *     not fail. **The list only shrinks** (`src/ui/budget.test.ts` holds it to
- *     the ceiling U4 wrote): the unit that redesigns a route takes it off the
- *     list and tightens its limits in the same commit;
- *   - `tools` — pages that are not screens a person uses (the specimen page),
- *     never budgeted.
- * A plain map of limits, the shape before U4, still reads, with nothing exempt.
+ * **The density budget, read and judged**: `probe:screens --budget docs/redesign/budget.json`
+ * measures each route against its limits, and this says which breaches fail. The file is
+ * `{ limits, exempt, tools }`: `limits` by route hash (`#/year`) or `*`, the route's own
+ * winning; `exempt`, routes not redesigned yet, whose breaches print and do not fail — **the
+ * list only shrinks** (`src/ui/budget.test.ts`); `tools`, pages no person uses, never
+ * budgeted. A plain map of limits still reads, with nothing exempt.
  */
 
 /** The file, checked: what is wrong with it is a breach of its own, never skipped. */

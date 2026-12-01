@@ -1,21 +1,9 @@
 /**
- * The document from a conversation: making one, naming its accounts, and
- * trimming its categories.
- *
- * **This was onboarding's file, and onboarding went in M28 U9** (D-330). Its
- * seven screens became *Guide me*, a walk through the real screens that points
- * and does nothing of its own, and `onboarding_status` and `advance_onboarding`
- * became `guide_status` (`./guide.ts`): a conversation has no screen to walk, so
- * what it gets is the same list and what is done. `add_institutions` went with
- * the institutions screen: reading a statement makes its account (D-313), which
- * is `import_statement` here.
- *
- * **What stands in for a backup.** The write line of M7 promises a timestamped
- * `.bak` before any mutating batch, and these tools take one only when the
- * document holds work — an account or a transaction. An empty document holds
- * nothing older than the current conversation, so there is nothing a copy could
- * preserve (D-097). That used to be read off onboarding's progress; it is read
- * off the document now, which is what the progress was standing for.
+ * The document from a conversation: making one, naming its accounts, and trimming its
+ * categories; the guide's list is `guide_status` (`./guide.ts`) and a statement makes
+ * its own account (D-313). **What stands in for a backup**: these tools take a `.bak`
+ * only when the document holds work — an account or a transaction — since an empty
+ * document holds nothing a copy could preserve (D-097).
  */
 
 import {

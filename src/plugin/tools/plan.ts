@@ -1,19 +1,10 @@
 /**
- * The Plan screen, reachable from a conversation (D-319, D-227, D-234):
- * `plans` and `plan_month` read it, `set_fixed_expense_roles`, `set_plan`,
- * `plan_month` with `commit` and `edit_fixed_expenses` write it, and
- * `start_plan` is its *Start with 50 / 30 / 20* (D-580).
- *
- * **Each write takes a list and dry-runs until `commit: true`**, with one
- * preview and one `.bak` — the shape every tool here has (D-092, D-110). Each
- * entry is judged against the document *before* anything is written, by the
- * rules the repositories enforce, so the preview says *refused* where the
- * commit would have.
- *
- * **What a fixed expense does to a plan is the plan's** (D-319): a role per plan
- * and expense, and a bill the payslip already took is outside the choice
- * (D-053) — the tool refuses it by name rather than writing a role the plan
- * would never read.
+ * The Plan screen, from a conversation (D-319, D-227): `plans` and `plan_month` read
+ * it; `set_fixed_expense_roles`, `set_plan`, `plan_month` with `commit` and
+ * `edit_fixed_expenses` write it; `start_plan` is its *Start with 50 / 30 / 20* (D-580).
+ * Each write takes a list, is judged by the repositories' rules *before* anything is
+ * written, and dry-runs until `commit: true`. A fixed expense's role is per plan, and a
+ * bill the payslip already took is refused by name (D-053), never given an unread role.
  */
 
 import { fromMajorUnits, money, type CurrencyCode } from '@/core/money.ts'

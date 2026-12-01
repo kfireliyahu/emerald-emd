@@ -5,24 +5,12 @@
  *   node scripts/npm-package.mjs            # the last step of `npm run build:plugin`
  *   cd dist-plugin && npm pack               # the tarball; `npm publish --access public` is the maintainer's
  *
- * **One package, three bins, no dependencies.** The three files are already whole — every
- * package they reach is bundled into them (`published` in vite.config.ts) — so the manifest
- * names no dependency and an `npx` has nothing to install but the tarball:
- *
- *   emerald-mcp          server.mjs        the MCP server; `--engine-only` for the engine's tools alone;
- *                                          `watch` and `init` are its subcommands
- *   emerald-hooks        hooks.mjs         what a Claude Code hook prints (start-here, rows, status)
- *   emerald-status-line  status-line.mjs   Claude Code's status line
- *
- * A bin each rather than one bin with subcommands, because the inbox hook runs on every prompt and
- * the status line has 200 ms: a dispatcher in front of them would load the server's bundle, or be a
- * fourth file, to reach a file that is already its own entry.
- *
- * The version, licence, author and repository are the repository's own `package.json`'s, read here
- * rather than kept twice. The root manifest stays private: it is the app's.
- *
- * **`mcpName` is `server.json`'s `name`** (D-500): the MCP Registry lists the server from
- * that file and accepts it only when the package it points at, as published, carries the same name.
+ * **Three bins, no dependencies**: each file is already whole (`published` in vite.config.ts), so
+ * an `npx` installs only the tarball. A bin each, not one with subcommands, because the inbox hook
+ * runs on every prompt and the status line has 200 ms: a dispatcher would load the server's bundle
+ * to reach a file that is already its own entry. Version, licence, author and repository are the
+ * root `package.json`'s; the root manifest stays private. **`mcpName` is `server.json`'s `name`**
+ * (D-500): the MCP Registry accepts the published package only when the two match.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

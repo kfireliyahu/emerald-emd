@@ -1,30 +1,12 @@
 /**
- * The papers the tours show beside the app: the grocery
- * receipt the custom tour types in, drawn from `fixtures/synthetic/demo/receipt.json`,
- * and the paper timesheet the timesheet tour types in, drawn from the `paper`
- * of `timesheet.json` — each as `<name>.png` and `<name>-dark.png` beside them.
+ * The papers the tours show beside the app: the receipt from `fixtures/synthetic/demo/receipt.json`
+ * and the timesheet from `timesheet.json`'s `paper`, each as `<name>.png` and `<name>-dark.png`.
+ * **Drawn, never photographed**: made up and round, the receipt adding up to its printed total.
+ * The PNGs are committed so a build needs no Electron; run it again after changing the JSON.
+ * Narrow with large type, since the column is about 160 px at a 1024 px frame; **dark is its own
+ * paper**, not an inversion. `.cjs`: the main process hangs on `app.whenReady()` for an ES module.
  *
  *   npm run demo:receipt
- *
- * **Drawn, never photographed.** The shop and the job are made up and every
- * figure is round; the receipt's lines add up to its printed total, and the
- * timesheet's two days are the paycheck's gross. Run it again after changing
- * the JSON — the PNGs are committed so a build needs no Electron, and the JSON
- * is what they say.
- *
- * **Drawn for the column they sit in**: at a 1024 px frame the column
- * is about 160 px wide, so a paper is drawn narrow with large type — a figure
- * there is as tall as the app's own text beside it. **Dark is its own paper**,
- * not an inversion (the `ui` rule): a dim slip a step above the page, ink a
- * warm grey rather than white, so it never glares beside a dark app.
- *
- * **Electron is the rasterizer**, as in `make-icons.cjs` and for its reason:
- * Chromium is already in this repo, and a canvas inside the page draws exactly
- * the size asked for. `.cjs` for the same reason too — the main process hangs
- * on `app.whenReady()` when the entry is an ES module.
- *
- * The tour never says the app read these pictures. Each is shown beside the
- * app while the ring types what it says, as a person would.
  */
 
 const { app, BrowserWindow } = require('electron')

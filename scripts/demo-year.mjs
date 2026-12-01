@@ -1,36 +1,10 @@
 /**
- * **The synthetic year** (D-611): fourteen made-up months in
- * `.demo/year.emd`, from `fixtures/synthetic/demo/year/year.json`, standing in
- * for a real ledger now that no session reads the maintainer's own (D-608).
- *
- * **What intake makes, not what a script would like.** Every statement is a
- * file — an English card's xlsx, a Hebrew card's xlsx, a bank account's and a
- * savings account's csv — written per month from the fixture with a seeded
- * generator, so every build draws the same figures, and read through the
- * ledger's own `import_statement`, which refuses a file whose printed total
- * does not reconcile. What has no reader in a conversation (the slips, the fund
- * readings, the goals, the debt, the plan) goes in through the tools a
- * conversation uses.
- *
- * **Its calendar is the build's.** The last of the fourteen months is the one
- * the build runs in, still running: its bank rows stop at today and no card
- * statement covers it. The months before it are counted back from it, so the
- * year never goes stale; the figures are the same every build because the
- * generator draws by the month's index, not by its date.
- *
- * The cases a real ledger shows, each on purpose (the brief's list):
- *   - a bank account and two cards, billed early the next month (the 2nd and
- *     the 10th), so a card purchase and the bill that pays it fall in two months
- *     — today's rule counts it by the bill, U1's by the purchase (D-607)
- *   - installments over three and twelve payments, a slice on each statement
- *   - the second card's statement missing for one month, the bank still paying it
- *   - refunds on both cards; transfers between the person's own two accounts;
- *     one transfer to investments larger than that month's left over
- *   - monthly slips with tax, pension and study fund, December's with a bonus
- *   - rent and bills that repeat, and one (the internet) whose price changes
- *   - English and Hebrew shops, a few of them left uncategorized
- *   - two goals with deposits, two funds with quarterly readings, a debt, and a
- *     plan whose restaurants budget the months run over
+ * **The synthetic year**: fourteen made-up months in `.demo/year.emd`, from
+ * `fixtures/synthetic/demo/year/year.json`. Every statement is a file (English and Hebrew card xlsx,
+ * bank and savings csv) from a seeded generator, read through `import_statement` as intake reads
+ * it; what has no reader goes in through a conversation's tools. **Its calendar is the build's**:
+ * the last month is the current one, still running, and figures repeat because the generator draws
+ * by month index, not date. Cards bill the next month, so a purchase and its bill fall in two (D-607).
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'

@@ -1,13 +1,9 @@
 // node scripts/run-source.mjs <entry.ts> -- <args...>
 //
-// Runs one entry point from source, through this repository's own Vite config —
-// the `@` alias, `?bytes` and the rest — so a test can start the real process
-// (the stdio server, the watch command, a hook) without a build first. The
-// entry sees `process.argv` as if it had been run directly: node, the entry,
-// then everything after `--`.
-//
-// It was `vite-node` until Vitest 4 stopped bringing it; this is the
-// same thing over Vite's own module runner, which is what Vitest 4 runs on.
+// Runs one entry point from source, through this repository's own Vite config (the `@`
+// alias, `?bytes`) over Vite's module runner, so a test can start the real process (the
+// stdio server, the watch command, a hook) without a build first. The entry sees
+// `process.argv` as if run directly: node, the entry, then everything after `--`.
 import { resolve } from 'node:path'
 import { createServer, createServerModuleRunner } from 'vite'
 

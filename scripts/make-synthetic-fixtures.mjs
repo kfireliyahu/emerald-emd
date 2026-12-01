@@ -1,10 +1,6 @@
 /**
- * Builds the committed synthetic fixtures in fixtures/synthetic/.
- *
- * These are not statements and are not pretending to be. They exist to cover
- * file *shapes* (docs/conventions.md: real files never enter the repo, public
- * tests use synthetic fixtures only). Real Cal and Max exports stay in
- * fixtures/real/, which is gitignored.
+ * Builds the committed synthetic fixtures in fixtures/synthetic/: file *shapes*, not statements.
+ * Real files never enter the repo; real exports stay in fixtures/real/, which is gitignored.
  *
  *   node scripts/make-synthetic-fixtures.mjs
  */
@@ -36,7 +32,7 @@ class ExcelDate {
 const d = (year, month, day) => new ExcelDate(year, month, day)
 
 /**
- * A number carrying a currency number format — how Cal writes every amount.
+ * A number carrying a currency number format — how one card issuer writes every amount.
  * The cell is a real number; the shekel sign and the thousands separator live
  * in the format, not in the value. A reader that decides "has a format, must be
  * a date" or "shows a ₪, must be text" gets both of them wrong.
@@ -71,16 +67,15 @@ const rows = [
     'זוהה',
     'הערות',
   ], //  9  the real header row
-  // Currency-formatted numbers, as a real Cal export writes them.
+  // Currency-formatted numbers, as a real card export writes them.
   [d(2026, 7, 3), 'שופרסל דיל 344', ils(421.05), ils(421.05), d(2026, 8, 2), '', true, ''], // 10
   [d(2026, 7, 5), 'פז ילו', ils(289), ils(289), d(2026, 8, 2), '', true, 'דלק'], // 11
   [d(2026, 7, 11), 'ראמי לוי 12', ils(1184.2), ils(1184.2), d(2026, 8, 2), '1 מתוך 3', true, ''], // 12
   // Amounts as text: a trailing minus and a thousands separator, the two shapes
   // that break a naive parseFloat. They must stay strings here.
   [d(2026, 7, 14), 'החזר כספי', '1,234.56-', '1,234.56-', d(2026, 8, 2), '', false, ''], // 13
-  // A date written as text rather than stored as a date cell. This is not a
-  // hypothetical: a real Max export writes every date this way, so a whole file
-  // can arrive with no date cells in it at all.
+  // A date written as text rather than stored as a date cell: another issuer's real
+  // export writes every date this way, so a whole file can arrive with no date cells.
   ['19-07-2026', 'AMAZON.COM', 42.99, 158.3, d(2026, 8, 2), '', false, 'USD'], // 14
   [d(2026, 7, 22), 'קפה  נמרוד', 32, 32, d(2026, 8, 2), '', true, ''], // 15  double space
   [], // 16  blank row between data and totals
@@ -110,7 +105,7 @@ function toSheet(grid) {
     row.forEach((value, c) => {
       const cell = sheet[XLSX.utils.encode_cell({ r, c })]
       if (!cell) return
-      // Both format strings are copied verbatim from a real Cal export. The date
+      // Both format strings are copied verbatim from a real card export. The date
       // one is locale-tagged rather than a plain `dd/mm/yyyy`, which is exactly
       // the kind of format a hand-rolled "does this look like a date" check misses.
       if (value instanceof ExcelDate) cell.z = '[$-,101]d/m/yy;@'
@@ -135,7 +130,7 @@ write('typed-cells.xlsx', [['עסקאות', rows]])
 // --- Installments and foreign currency -------------------------------------
 //
 // The shape neither real export happened to contain (docs/packs/ledger/f01) and the one that
-// makes the "original amount" column ambiguous: on an installment row a Cal
+// makes the "original amount" column ambiguous: on an installment row one issuer's
 // file puts the **whole purchase** in `סכום עסקה` and the slice in `סכום חיוב`,
 // which reads exactly like a foreign row unless the currency is consulted.
 // See D-035.

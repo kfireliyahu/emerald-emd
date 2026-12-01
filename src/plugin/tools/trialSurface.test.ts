@@ -19,9 +19,7 @@ import { backupFolderFor } from '../backup.ts'
 import { SERVER_INSTRUCTIONS } from '../instructions.ts'
 
 /**
- * **The tool surface the trials tripped on**. M34 T1 was a stranger
- * driving the plugin over a recipe book; each test here is one place it
- * stumbled, asserted as what the surface does now.
+ * **The tool surface the trials tripped on**: a stranger driving the plugin over a recipe book.
  */
 
 async function emptyDocument(): Promise<{ path: string; folder: string }> {

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * **One tool call on the fresh build** (ENV-19): `dist-plugin/server.mjs` started over
- * stdio, one `tools/call`, its answer printed. The repository's own `emerald` server is off in most
- * sessions, and the one they talk to is the desktop app's build, which lags a change made this
- * session — so keeping a changed pack on `docs/memory.emd`, or trying a tool just built, is this.
+ * **One tool call on the fresh build**: `dist-plugin/server.mjs` started over stdio, one
+ * `tools/call`, its answer printed. The server a session talks to is usually the desktop app's
+ * build, which lags a change made this session, so trying a tool just built is this.
  *
  *   npm run build:plugin
  *   node scripts/mcp-call.mjs <tool> '<json args>' [--document <path>] [--server <server.mjs>] [--engine-only]
@@ -11,12 +10,9 @@
  *   node scripts/mcp-call.mjs record_format_rows @rows.json        # a long argument, from a file
  *
  * `path` is `--document`, else the one in the arguments, else the document `.claude/emerald.json`
- * names in this checkout. It prints the answer's text and exits 1 when the tool refused.
- *
- * **It is also the client the other scripts share** — try-frame, check-package, mcpb and
- * make-demo-document: `connect()` below. It answers what the server asks back (`roots/list`, which
- * otherwise leaves a call hanging; `ping`), and it imports only Node's own modules, so
- * check-package still runs on the oldest Node it checks with nothing installed.
+ * names. It exits 1 when the tool refused. **It is also the client the other scripts share**
+ * (`connect()`): it answers what the server asks back (`roots/list`, which otherwise leaves a call
+ * hanging; `ping`), and imports only Node's own modules, so check-package needs nothing installed.
  */
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'

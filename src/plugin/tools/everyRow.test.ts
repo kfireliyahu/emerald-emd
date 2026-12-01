@@ -1,12 +1,5 @@
 /**
- * **A total over every row of a format** — D-397.
- *
- * The done-test, against `fixtures/synthetic/degree/`: a degree states an
- * average of 85 by hand while its courses give 84.52. The degree folds every
- * course — no course names a degree — and an identity proves the stated figure
- * against the data: the sum of grade times points over the sum of points. It
- * fails naming both figures, unasked after a read and asked by
- * `format_problems`; changing one grade moves the verdict.
+ * **A total over every row of a format** (D-397), against `fixtures/synthetic/degree/`.
  */
 
 import { fileURLToPath } from 'node:url'

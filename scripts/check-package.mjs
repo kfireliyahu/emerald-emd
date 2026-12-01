@@ -4,23 +4,11 @@
  *
  *   npm run build:plugin && npm run check:package     # or node scripts/check-package.mjs [<folder>]
  *
- * Against a document it makes in an empty folder, with nothing installed:
- *
- * 1. **The server's handshake** — `server.mjs --engine-only` over stdio: `initialize`, `tools/list`,
- *    then `create_document` with the development pack, an inbox row recorded with `commit: true`, and
- *    `start_here` reading the document back; and the full server, without the flag, listing more.
- * 2. **A hook run** — `hooks.mjs start-here <folder>` and `hooks.mjs rows <folder> inbox --match
- *    state=new`, each printing the row; `status-line.mjs <folder>` exits cleanly.
- * 3. **Through npm, as the plugin calls it** — `npm pack`, then `npx -y -p <tarball> emerald-hooks
- *    rows …` with an empty npm cache, which installs the package and checks its `engines` on the way.
- *    On a Node below the range npm prints `npm warn EBADENGINE` before every hook (seen on a cloud
- *    host's Node 22, 2026-10-20); that warning fails the check.
- * 4. **`init` in an empty repository** — `npx -y -p <tarball> emerald-mcp init`, then the
- *    SessionStart hook it wrote printing start_here, then a second run that changes no file.
- *
- * It imports only Node's own modules — and `mcp-call.mjs`, the stdio client the scripts share, which
- * does too — and runs on the oldest Node it checks. It writes nothing in
- * the repository: the document, the tarball and the npm cache go in a temporary folder.
+ * In an empty folder: the server's handshake, a write and a read; the hooks printing a row; the
+ * package through `npm pack` and `npx` with an empty cache, where an `npm warn EBADENGINE` fails
+ * it, since npm prints it before every hook on a Node below the range; and `init` in an empty
+ * repository, twice, the second changing nothing. It imports only Node's own modules and
+ * `mcp-call.mjs`, so it runs on the oldest Node it checks, and writes nothing in the repository.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
