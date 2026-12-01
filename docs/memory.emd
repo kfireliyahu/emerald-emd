@@ -18486,15 +18486,18 @@ report: Settled through the tools, no src/ change. decision: 78 rows — amends 
 milestone: M67
 scope: engine
 title: Objects where a concept's data and operations travel together: a plugin Document, a Format, one object per column type
+landed: 2026-12-01
 decision: D-667
-state: in_progress
+state: built
 brief: "D-667. The structure survey's assessment is the starting point (its candidates, with before-and-after sketches, are summarised here): the code has 45 classes, nearly all Error subclasses, and is already object-shaped (88 PluginTool objects, the Mutation<T> strategy, the stores).\n\nBuild three: (1) a plugin `Document`, opened once per call and passed to the tool instead of `path` threaded through every function, with `.format(name)` returning the resolver U8 made; (2) a `Format` wrapping a declaration, with `.column(name)` and the lookups now copied 131 times as `columns.find(...)`; (3) one object per column type, gathering the column-type switches now spread over 11 files (what a type parses, checks, prints and compiles to), so a new type is one object. Repositories stay named functions taking the Database first (the rule *A repository owns its SQL* holds). Reword the rule row *Plain functions* to say when an object is right and when a function is, with this unit's decision in `decided_by`; `src/domain/format/` still imports nothing from the ledger, React, sql.js or the DOM.\n\nMigrate callers fully, one concept per commit; no tool answer or screen changes. Full suite once at the end."
-files: "src/plugin/tools/tool.ts\nsrc/domain/format/declaration.ts\nsrc/domain/format/view.ts"
+files: "src/plugin/document.ts\nsrc/plugin/formatLookup.ts\nsrc/domain/format/columnType.ts\nsrc/domain/format/sqlText.ts\nsrc/domain/format/jsonValue.ts\nsrc/domain/format/ddl.ts\nsrc/domain/format/reconcile.ts\nsrc/domain/format/row.ts\nsrc/domain/format/export.ts"
 blocks: ["M67 U9"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 675342d
 paths: "src/plugin/\nsrc/domain/format/"
+report: Two of D-667's three objects, each its own commit, every caller moved. (1) The plugin Document (2db8b9d): OpenDocument became the Document class in src/plugin/document.ts — path, db, encoding and version together, with .format(name) returning formatLookup's resolver; 18 resolve(document, …) calls became document.format(…) (exportCommand and formatWatch included) and 21 read tools take withDocument(args, …) instead of reading a path to pass on (52 files). (2) One object per column type (d57e815): src/domain/format/columnType.ts, a COLUMN_TYPE record over the closed list (a missing type does not compile) with what each compiles to (clauses, checks, bounds), its SQL columns' storage class, coerce (takes and refuses), read and exported — replacing the type switches in ddl.ts (two), reconcile.ts, row.ts (coerceValue, readValue, coerceMoney/Quantity/Links/Enums) and export.ts (cellValue). Quoting moved into sqlText.ts and the export's JSON values into jsonValue.ts so no import cycle forms. The DDL text is identical, so nothing stored changes and a document made before opens unchanged (the reconcile and DDL tests hold it). Left as their layer's own: presentation (view/ways.ts, the UI's width and field, the plugin's compact line), search SQL (formatRowRepository), the formula's figure (derived.ts) and intake's text reading (reading.ts). The rule Plain functions reworded, D-667 in decided_by. The Format object (3) is M67 U19: 141 columns.find outside tests, 58 engine functions declaration-first, too much to finish whole here. Full suite 407 files green; docs:check green.
 
 ### M67 U11
 milestone: M67
