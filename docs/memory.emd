@@ -5781,7 +5781,8 @@ location: src/domain/*.ts and src/domain/model/*.ts (54 non-test files)
 evidence: "41.9% of non-test lines and 50.2% of non-blank characters are comment; model/savings.ts 71%, model/funds.ts 67%, model/statistics.ts 65%, debt.ts 543 comment lines over 925 code. Preambles retell how the milestone was built: debt.ts:6-9 'Written and tested before a screen or a table exists, exactly as M2 opened with the rules engine, M3 with the paycheck figures, M4 with the fixed-expense detector...'.\n\nAsked the maintainer: Is a cap of ~8 lines on a file preamble (what the module is, its invariants) acceptable, with the argument moved to the decision rows it already cites? Ruled 2026-12-01 in the brief of M67 U13."
 action: fix
 risk: Low for behaviour (comments only); the real risk is cutting a why that holds a real-document lesson. Keep one sentence plus the D- tag for each.
-state: open
+state: done
+outcome: M67 U13: src/domain/ comment lines 16,533 -> 9,155 (non-test 15,275 -> ~7,900); every file preamble cut to 8 lines or fewer, invariants kept one line each with their D-tag, history and argument cut. Comments only: the comment-stripped AST of all 124 changed files is identical to the base.
 
 ### CMT-10
 found_by: M67 U0
@@ -5792,7 +5793,8 @@ location: src/plugin/tools/intake.test.ts:1-21; src/plugin/noSql.test.ts:1-30; s
 evidence: "intake.test.ts:11-13 'which U5 shipped without, and said so in `review.md`: *\"no `.xlsx` has been through it at all\"*. `typed-cells.xlsx` is the pack's own synthetic card statement'. 1,352 preamble lines over test files; 41 test files open with 10+ comment lines; src/parity.test.ts 74.\n\nAsked the maintainer: Cap a test file's preamble at ~3 lines (what it covers, which fixture), with the rest in the it() names? Ruled 2026-12-01 in the brief of M67 U15."
 action: fix
 risk: None; the describe/it names carry what the test proves.
-state: open
+state: done
+outcome: M67 U15: every test file's opening block in src/plugin/ and electron/ cut to at most 3 lines (what it covers, which fixture); intake.test.ts no longer retells units or quotes review.md, noSql.test.ts and annotations.test.ts condensed, the rest left to the it() names.
 
 ### CMT-11
 found_by: M67 U0
@@ -5803,7 +5805,8 @@ location: src/data/storage/encoding.test.ts:1-12; src/data/db/migrations.test.ts
 evidence: encoding.test.ts:2 '**U6 against the only real document the engine has** — M22 U6, D-246. ... U4 proved the serializer round-trips; what is proved here is the *file*'
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U14: test preambles that retold the unit (encoding.test, migrations.test, formatRowRepository.test and every other src/data test over 3 lines) cut to at most 3 lines saying what the file proves.
 
 ### CMT-12
 found_by: M67 U0
@@ -5814,7 +5817,8 @@ location: src/domain/format/declaration.ts:312 (81 lines over COLUMN_TYPES), vie
 evidence: 326 places where a 12+ line doc-comment sits on a declaration of 10 lines or fewer, 5,391 doc lines in all (domain 1,665, data 1,628, ui 1,562). A per-member list of what each enum value means is fine; the narrative around it is not.
 action: fix
 risk: Low.
-state: open
+state: done
+outcome: M67 U13, src/domain/ part: the 81-line doc comment over COLUMN_TYPES is a one-or-two-line-per-type list, unit.ts:178 shrunk, long doc comments over small declarations across the folder cut to what a reader needs. view.ts (outside src/domain/format/ files touched here) and the data/ui halves are other units'.
 
 ### CMT-13
 found_by: M67 U0
@@ -5825,7 +5829,8 @@ location: electron/bridge.ts:733-748; electron/main.ts (343 comment lines); elec
 evidence: bridge.ts:741-743 '(M48 U4, D-470, amending D-455: the first big write of a session left one in a project folder that was a git repository)'. 35% of electron lines are comment.
 action: fix
 risk: Low; the security reasons in main.ts (CSP, network) must stay.
-state: open
+state: done
+outcome: M67 U15: electron/ comments 2,079 -> 1,315 lines, no milestone or unit tag left; the decision trail in copies.ts (the text the finding placed in bridge.ts) and main.ts cut, the CSP, network, offline and app:// reasons kept, shortened.
 
 ### CMT-14
 found_by: M67 U0
@@ -5836,7 +5841,8 @@ location: src/data/importer/pdfText.ts:158-186 (29 lines over `const PANEL_GAP =
 evidence: pdfText.ts:169-170 'That is not a hypothetical: it is what the first real payslip did'. The why (panel boundary = wide gap followed by a word; 85% of gaps < 8.3, panels 13-55) earns its place and fits in ~8 lines.
 action: fix
 risk: Medium: this is the kind of comment that holds a real-document lesson; trim, never cut.
-state: open
+state: done
+outcome: M67 U14: pdfText.ts's 29-line PANEL_GAP story is a 6-line comment keeping the measurement (85% of gaps under 8.3 font sizes, panel gaps 13-55) and the gap-then-word rule; glyphOrder.ts and the other importer thresholds keep their measured figures in a line or two. pdfText comment lines 405 -> 186, glyphOrder 150 -> 57.
 
 ### CMT-15
 found_by: M67 U0
@@ -5907,7 +5913,8 @@ location: src/domain/format/aggregate.ts:1-111, document.ts:1-86, unit.ts:1-86, 
 evidence: aggregate.ts:7-11 'the whole of what D-209 permitted was stateless and within-row. **D-210 moved the line after a real domain needed a sum across a join**'; aggregate.ts:40 'So there are three states again (D-149), for the tenth time'. 35% of engine characters are comment; preambles alone are 13,516 lines across the repo.
 action: fix
 risk: Low; engine invariants (one hop, unchecked over a skipped row, computed on read) must survive as one line each.
-state: open
+state: done
+outcome: M67 U13: aggregate.ts preamble 111 -> 8 lines (one hop, unchecked over a skipped row, computed on read kept, each with its D-tag); document.ts, unit.ts, reconcile.ts, proposal.ts and declaration.ts preambles cut to 8 or fewer, decision arguments replaced by D-xxx citations.
 
 ### CMT-20
 found_by: M67 U0
@@ -6146,7 +6153,8 @@ location: src/ui/screens/FormatRows.tsx:452-454; src/ui/nav.ts:1-9; src/ui/Notic
 evidence: FormatRows.tsx:453 'The picker above has had this since U1 and the table never did, so a column of uuids was the one thing on this screen nobody could read (M22 U1).' nav.ts:4 'Until the sidebar, this lived in five places: a `Nav` in `App.tsx` and a sub-nav inside each of...'
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U16: history narration cut across src/ui, src/demo and src/frame — the 25 files with the most comment lines given a whole pass, every comment block over 8 lines rewritten, milestone/unit tags taken out of comment sentences (356 tagged lines to 24, all example data such as `M2 U3`). nav.ts's preamble and the cited FormatRows/Notices/Readers lines are gone.
 
 ### CMT-6
 found_by: M67 U0
@@ -6157,7 +6165,8 @@ location: src/data/repositories/goalDepositRepository.ts:373-392; src/data/stora
 evidence: goalDepositRepository.ts:391 '`syncGoalFeeds` and `syncPayrollDeposits` stored after every write until then'; encoding.test.ts:299 '// M27 U3 found this missing from `CARRIED` since M26 U6'. 156 history-pattern lines in data, 47 in data tests.
 action: fix
 risk: Low; dropStoredFeeds' doc must still say why it runs on every open.
-state: open
+state: done
+outcome: M67 U14: history narration cut across src/data/ (repositories and tests); goalDepositRepository's dropStoredFeeds doc keeps why it runs on every open (an older build's stored feed deposits would count twice); encoding.test's CARRIED line now says what it guards. Milestone/unit tags inside comment sentences rewritten folder-wide.
 
 ### CMT-7
 found_by: M67 U0
@@ -6168,7 +6177,8 @@ location: src/ui/funds/ReadReport.tsx:131-133, ReportReview.tsx:123-125, paychec
 evidence: 'Where leaving goes, named — `FlowFrame`'s rule, and it stopped being a constant when onboarding gained the same flow (D-166). "Back to the list" is a lie in a wizard step that has no list behind it.' — 3 lines x 5 copies. Also '`revision` is the dependency that matters: every write bumps it.' x9 (frame/routes.tsx:152, ui/CommandPalette.tsx:100, ui/RailFolder.tsx:111 ...). 28 such repeated lines, 117 occurrences.
 action: fix
 risk: None; say it once at the owner (FlowFrame), name the owner elsewhere.
-state: open
+state: done
+outcome: M67 U16: the leaveLabel paragraph is said once on FlowFrame's `leaveLabel` prop and the five copies name it; the nine `revision` lines are one short line each (the store's field owns the why); the six 'Split from EntryView.tsx' and four 'Moved out of FormatRows.tsx' history lines are gone; the D-205 paragraph pasted in ReportReview and SlipReview is one line each; nav.ts's translation-key paragraph is said once, on NavTab.
 
 ### CMT-8
 found_by: M67 U0
@@ -6179,7 +6189,8 @@ location: src/domain/bankImport.ts:5, debt.ts:6, fixedExpenses.ts:6 (+4); src/do
 evidence: 'Pure functions over plain values: no database, no clock, no React. Written and ...' x7 and 'React, no sql.js, no DOM, no database (docs/conventions.md).' x4 — a rule that already is a `rule` row and a boundary test.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U13: the 'Pure functions over plain values ... Written and tested before a screen' and 'no React, no sql.js, no DOM' boilerplate removed from every src/domain file that carried it.
 
 ### CMT-9
 found_by: M67 U0
@@ -6190,7 +6201,8 @@ location: src/data/repositories/debtRepository.ts:5, fundRepository.ts:9, saving
 evidence: 'Owns its SQL and its row decoding, like every repository here.' x3; 'Decoding is defensive, as everywhere else here: a `.emd` is a real SQLite database the user can open in any tool, and a row that no longer makes sense' x3.
 action: fix
 risk: None.
-state: open
+state: done
+outcome: M67 U14: 'Owns its SQL and its row decoding, like every repository here' and 'Decoding is defensive, as everywhere else here' removed from every repository preamble in src/data/ (debt, fund, savings, columnRole, format, unit and the rest); each preamble now at most 8 lines.
 
 ### CODE-1
 found_by: M67 U0
@@ -8216,6 +8228,34 @@ refs: M66 U5
 state: applied
 answered_by: D-658
 became_unit: M66 U5
+
+### M67 U13 landing: comments by judgment in src/domain/
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U13 is built on worktree-agent-a4c82cbf51f3501f1 at 33f0fce: src/domain/ comments 16,533 -> 9,155 lines, comments only.\n\n```json\n{\n  \"unit\": \"M67 U13\",\n  \"files\": \"src/domain/ (124 files: the 25 heaviest by comment lines, every preamble over 8 lines, and every comment carrying a milestone tag)\",\n  \"commit\": \"33f0fce\",\n  \"branch\": \"worktree-agent-a4c82cbf51f3501f1\",\n  \"report\": \"M67 U13: comments by judgment in src/domain/. Comments only: the comment-stripped AST of all 124 changed files is identical to the base (a TypeScript printer with removeComments, compared file by file).\\nComment lines in src/domain/: 16,533 -> 9,155 (non-test 15,275 -> ~7,920). The 25 heaviest files cut by about half (declaration.ts 596 -> 256, debt.ts 532 -> 254, identity.ts 529 -> 270, funds.ts 523 -> 219, savings.ts 482 -> 209, aggregate.ts 335 -> ~170), and every file preamble is 8 lines or fewer with its invariants one line each and their D-tag. Milestone/unit tags are gone from comments; the two left in document.ts are sample unit names in a links example, not tags.\\nComments made true on the way: rule.ts named ruleSetRejection's file wrongly (it is declarationProblems.ts), rollup.ts said ddl.ts for rollupSql.ts, bankImport.ts and model/banking.ts said merchantRaw for descriptionRaw, modelTasks.ts said four tasks for three, model/statistics.ts put the income note on fixedShareBasisPoints; several doc comments that sat over the wrong declaration moved onto theirs.\\nFindings CMT-1, CMT-2, CMT-8 and CMT-12 marked done (CMT-12 for src/domain/ only).\\nLeft: about a dozen describe/it titles in src/domain tests still carry a tag, e.g. '(M29 U2, D-332)'; they are string literals, and the unit changes no code.\\nNo decision made. Nothing for stale-names' ALLOWED list. docs:check in the worktree shows 4 errors, all pre-existing and outside src/domain: comments in scripts/ naming docs/archive/, which exists only in the main checkout.\",\n  \"decisions\": [],\n  \"review_entries\": [],\n  \"follow_ups\": []\n}\n```\n"
+refs: M67 U13
+state: new
+
+### M67 U14 ready to land: comments by judgment in src/data/ (worktree-agent-a145b0c3ddb86dda4 at 54d8a9f)
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U14 is built on branch worktree-agent-a145b0c3ddb86dda4 at 54d8a9f (base m67-cleanup 94a9819); land it with land_units inbox:[this row].\n\nReport: src/data/ comment lines 14,596 -> 10,336 (175 files, +1,915/-6,175 lines, comments only). The comment rule was applied to the 25 files with the most comment lines (all comments) and to every preamble over 8 lines (test files over 3), plus every milestone/unit tag inside a comment sentence in the folder (ledger feature-spec names such as F03 and F17 kept, since they name docs/packs/ledger notes). Findings CMT-6, CMT-9, CMT-11, CMT-14 marked done with outcomes. CMT-14: PANEL_GAP is now 6 lines keeping 85% of gaps under 8.3 and panel gaps 13-55; pdfText 405 -> 186 comment lines, glyphOrder 150 -> 57. Orphaned docblocks in pdfText.ts (extractPdfText, pageWords, loadPdfJs) and formatRepository.ts (deleteFormat) moved onto their functions. Product names in comments (two card issuers) replaced by generic wording (D-450). No code changed: each changed file was printed by the TypeScript printer with comments removed and compared with HEAD, all equal. Tests: typecheck green; vitest related on every changed file plus privacy.test and hosts/claude/plugin.test: 3062 passed, 1 failed, which was the 200 ms hook timing test under parallel load; it passes alone. docs:check: 4 errors, all present before this unit and none in src/data/ (scripts/archive-decisions.mjs, docs-check.mjs and stale-names.mjs name docs/archive/, which a worktree does not have); stale-names has no hit in src/data/. No decision made, nothing needs adding to ALLOWED.\n\n```json\n{\"unit\":\"M67 U14\",\"files\":\"src/data/ (175 files: repositories, importer, intake, packs/*.ts, storage, runtime, reference, export, db/migrations.test.ts, scale.test.ts)\",\"commit\":\"54d8a9f\",\"branch\":\"worktree-agent-a145b0c3ddb86dda4\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
+refs: M67 U14
+state: new
+
+### M67 U15 built: comments by judgment in the plugin, the shell and the scripts (c8a847c)
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U15 is built on branch worktree-agent-a857e9e02a1ac56b8 at c8a847c, comments only: comment lines 10,295 -> 6,884 (src/plugin 6,597 -> 4,472, electron 2,079 -> 1,315, scripts 1,619 -> 1,097). Every changed file's token stream without comments equals its parent's (a scanner check), so no code changed. The 25 heaviest files were rewritten by the rule, every preamble cut to 8 lines (a test file's to 3), and every milestone or unit tag in a comment is out (what is left is sample data or strings: try-frame's HOST_PAGE template, docs-check and guard-memory-emd error text, example refs like `S1 U5`). On the way: private path `F:/projects/financial-companion/...` gone from watchCommand.ts, product names in backup.ts, server.ts, store.ts, funds.ts, ingest.ts and make-synthetic-fixtures.mjs described by category, false pointers fixed (backup.ts and documents.ts now point at electron/copies.ts; runtimes.ts no longer claims to be the only socket). Findings CMT-10 and CMT-13 marked done. No decision. Typecheck green; vitest related (1,377 tests) green but for load timeouts in formatWatch.test.ts (real-process watch) and two formats.test.ts cases, which pass alone; privacy, hosts/claude, server.test and the path-reading tests green. docs:check: the only errors are 4 stale names `docs/archive/` in scripts/archive-decisions.mjs, docs-check.mjs and lib/stale-names.mjs, already there at the base: the folder is private and ignored, present in the main checkout and absent from a worktree, so the check is green in the main checkout. Nothing for ALLOWED. Light files in src/plugin/ had only their preamble and tags done, by the brief.\n\n```json\n{\"unit\":\"M67 U15\",\"files\":\"src/plugin/ (all comment edits)\\nelectron/\\nscripts/ (not scripts/lib/stale-names.mjs)\",\"commit\":\"c8a847c\",\"branch\":\"worktree-agent-a857e9e02a1ac56b8\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
+refs: M67 U15
+state: new
+
+### M67 U16 ready to land: comments by judgment in the screens and the demo
+from: F:/projects/emerald/docs/memory.emd
+sent_on: 2026-12-01
+body: "M67 U16 is built on branch worktree-agent-aedffd0fec7c7626e at bb94352 (work in c5ddcda). Only comments changed: all 353 files print the same code with comments removed, apart from whitespace-only JSX text, which React drops. The full suite passed (409 files, 6,335 tests) and so did typecheck. docs:check reports 4 errors, all from before this unit, in scripts/: they name docs/archive/, which a worktree does not have. Comment lines: src/ui 15211 to 11136, src/demo 1460 to 1169, src/frame 669 to 516. The 25 files with the most comment lines went from 4605 to 3153. Comment blocks over 8 lines went from 353 to 56, and those 56 hold traps. Tagged comment lines went from 356 to 24, all of them example data such as `M2 U3`. CMT-5 and CMT-7 are marked done. No decision was made, and no name needs adding to ALLOWED. Left as they were: the two-digit F03/F04/F08/F13/F17 references to ledger spec notes in paychecks/import. Worth a look: TypedField's comment about 'the field's right padding' names a physical side, not a logical one, and nobody checked it under RTL.\n\n```json\n{\"unit\":\"M67 U16\",\"files\":\"src/ui/ src/demo/ src/frame/ (comments only, 353 files)\",\"commit\":\"bb94352\",\"branch\":\"worktree-agent-aedffd0fec7c7626e\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
+refs: M67 U16
+state: new
 
 ### M67 U4 built for landing: dead code gone (5c0372f on worktree-agent-a48ccb553ac9c629f)
 from: F:/projects/emerald/docs/memory.emd
