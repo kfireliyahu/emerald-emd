@@ -18443,10 +18443,13 @@ report: "Commits: ec315e0 (routes.test: the filtered-sheet assertion scoped to t
 milestone: M67
 scope: practice
 title: Faster sessions and pushes: a shorter start, a prompt hook that skips an unchanged document, type checks once, the slowest tests
-state: planned
+state: in_progress
 brief: "Maintainer's ruling, 2026-12-01 (decision 14): all four. Findings with measurements: `format_rows finding match:{ref:[ENV-12, ENV-13, ENV-14, ENV-15, ENV-16, ENV-17, CODE-19, MEM-15]}`.\n\n(1) `start_here` (ENV-16, 19 KB today): units under Later and Held chains of parked milestones as one count line each; open questions and review entries as a count plus the newest five; the rest unchanged. The table in CLAUDE.md is generated from the pack's views and `pack.test.ts` prints the new one. (2) The UserPromptSubmit inbox hook (ENV-15, 2.1-2.5 s per prompt): skips opening the document when its modified time and size are what it saw last (a small cache file outside the repo). (3) Type checks once (ENV-13, 35 s each): incremental `tsc` with its build info cached, and the build scripts stop repeating a check the chain already ran; CI keeps one full check. (4) The slowest tests (ENV-12, CODE-19: src/demo/year.test.ts 76 s, landing.test.ts 54 s, 26 files over 10 s): made faster where the time is setup repeated per test; a CPU-timing assertion made robust; nothing skipped. Package workflow (ENV-14): build the plugin once and reuse it across the three Node versions. docs:check's standing warnings (ENV-17) either fixed or made quiet with a reason. (5) Claiming a milestone's first unit sets the milestone `open` (MEM-15), so the one being built says so; closing stays the maintainer's.\n\nMeasure each before and after and put the numbers in the report. Each finding taken: state `done` with an `outcome`."
 files: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\n.claude/settings.json\npackage.json\n.github/workflows/test.yml"
 blocks: ["M67 U5"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/plugin/tools/startHere.ts\nsrc/data/packs/development/views.md\nsrc/plugin/tools/claim.ts\nscripts/hooks/\ntsconfig.json\nvite.config.ts\nvitest.config.ts\n.github/workflows/\nsrc/demo/year.test.ts\nsrc/plugin/tools/landing.test.ts"
 
 ### M67 U7
