@@ -695,6 +695,16 @@ timestamp: D-462 rejected it. Reading git's objects without git: a second implem
 
 **Alternatives rejected.** `madge` through `npx` (a package fetched at check time, against D-124's offline rule, for what fifty lines over the TypeScript parser already in the tree do). An `import type` that hides a value. Passing a component through context to split a recursion (a rewrite, not a move).
 
+## D-723 · 2026-12-01 · `listFormats` and `readFormat` hand back a `Format`; the screens keep the plain list, and the row repositories keep the declaration <a id="d-723"></a>
+
+**Context.** M67 U21, the second half of U20's brief (D-667): `listFormats` returned declarations, so every caller that went on to the engine wrapped each one in `Format.of`.
+
+**Decision.** `listFormats` returns `readonly Format[]` and `readFormat` a `Format`, built where they are read. `listDeclarations` is the same read in the plain form: what the app's screens hold and pass down as props, building a `Format` where they read one. A list that is looked up by name for the engine takes formats: `formatNamed`, `declarationProblems`' neighbours, `FormatIndex` (`indexOf`), `RowQuery.formats`, the format maps of `reading.ts` and `fitReader`, `deleteRows` and `rowsLinkingTo`, `runRollup`, and the plugin's own list helpers. The row repositories (`listRows`, `insertRows`, `readRow`, `countRows`, `updateRow` …) keep `(db, declaration)`: their callers pass a plain declaration about three times in four (`listRows`: 76 calls unwrapping a format, 146 passing a declaration), so taking a `Format` would add more wrappers than it removed. A function that wrapped one declaration more than once builds it once.
+
+**Found.** A `Format` satisfies any `Pick<FormatDeclaration, …>` whose other fields are optional, and reads them as `undefined`: `namingScope` (columns and constraints), reached through a map typed for columns only, lost a format's constraints and a body link went unguessed. So `reading.ts` types its maps as `Format` maps and unwraps where it needs a constraint.
+
+**Alternatives rejected.** The screens holding formats (the brief keeps the wire form there). The row repositories taking a `Format` (measured above). Keeping `listFormats` plain and adding a second reader that builds formats (two names for the one read either way; the one the engine wants is the one called `listFormats`).
+
 ## Related
 
 07 Roadmap · [conventions](./conventions.md) · review · `docs/memory.emd` (the `decision` rows)
