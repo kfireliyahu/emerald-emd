@@ -1,12 +1,5 @@
 /**
- * **Reading the same source again** — D-408.
- *
- * The done-test: a synthetic folder of notes read, then one note edited, one
- * added and one removed, and read again — which changes exactly one row, adds
- * one and names one, and writes nothing else. Then the same in a document
- * stored as text, which until this unit could not keep a read at all; a row a
- * person edited since, left as it is; the gone row taken away only when asked;
- * and a spreadsheet keyed by its unique column.
+ * **Reading the same source again** (D-408): a synthetic folder of notes, a text document, a spreadsheet.
  */
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'

@@ -1,12 +1,5 @@
 /**
- * **Nested note folders, embeds left out, and rows from a .json file**.
- *
- * The done-test, against synthetic material written here: a folder of course
- * notes two levels deep, with a hidden settings folder, an attachments folder
- * and pasted-image embeds, read in one call with `recursive: true` — every note
- * a row, its folder a column the mapping sends somewhere, and no embed named as
- * a link that names no row; and a `rows.json` of 300 rows landing in one dry run
- * and one commit, as a `.csv` of them would.
+ * **Nested note folders, embeds left out, and rows from a .json file**, on synthetic material written here.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'

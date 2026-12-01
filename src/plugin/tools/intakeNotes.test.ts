@@ -1,12 +1,5 @@
 /**
- * **A folder of Markdown notes is a table**.
- *
- * The done-test, against `fixtures/synthetic/notes/`: a folder of ingredient
- * notes and a folder of recipe notes read in one call onto two formats, with
- * their links filled — Pancakes linking by `[[name]]` (one of them to a note
- * whose title is not its file name), Shortbread by `[text](file.md)` — and
- * Treacle tart, whose frontmatter names an ingredient no note is, refused and
- * named by its file. The mapping is the guess: nothing is sent but the folders.
+ * **A folder of Markdown notes is a table**, against `fixtures/synthetic/notes/`.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -140,8 +133,8 @@ describe('read_onto_format with a folder of notes (M34 U7)', () => {
 })
 
 /**
- * M38 U1's done-test: a synthetic folder holding a `._` copy and a README with
- * no extension, two notes headed alike, inline tags and a long note.
+ * A synthetic folder holding a `._` copy and a README with no extension, two
+ * notes headed alike, inline tags and a long note.
  */
 describe('read_onto_format over a folder with its small faults (M38 U1)', () => {
   const MEAL: FormatDeclaration = {
@@ -226,8 +219,8 @@ describe('read_onto_format over a folder with its small faults (M38 U1)', () => 
 })
 
 /**
- * M38 U2's done-test: a synthetic folder of dishes whose notes link only in
- * their bodies — `[[name]]`, `[text](file.md)`, an embedded `![[note#section]]`
+ * A synthetic folder of dishes whose notes link only in their bodies —
+ * `[[name]]`, `[text](file.md)`, an embedded `![[note#section]]`
  * — read beside the ingredient notes, fills the dish's one `links` column from
  * the guess; the link that resolves nowhere is named and its note still read.
  */

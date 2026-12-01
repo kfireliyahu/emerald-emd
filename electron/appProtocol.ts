@@ -1,18 +1,10 @@
 /**
- * The scheme the built renderer is served from inside the shell.
- *
- * **Not `file://`, and the reason is the same constraint the whole app is
- * built around** (D-115). A local file gets a unique opaque origin: no
- * IndexedDB, a File System Access API that refuses, and a `localStorage` that
- * is one shared bucket for every HTML file on the machine — which is where the
- * crash snapshot lives. A registered `app://` scheme, declared standard and
- * secure, gives the renderer a real origin and a secure context, and the
- * renderer does not have to change to get either.
- *
- * Both functions here are pure and take the root explicitly, because the
- * containment check below is the only thing standing between a crafted
- * `app://` URL and the rest of the disk, and that is worth a test rather than
- * a review.
+ * The scheme the built renderer is served from inside the shell. **Not `file://`**
+ * (D-115): a local file gets an opaque origin — no IndexedDB, a refusing File System
+ * Access API, and one `localStorage` shared by every HTML file on the machine, where
+ * the crash snapshot lives. `app://`, standard and secure, is a real origin and a
+ * secure context. Pure and rooted explicitly, since the containment check is all
+ * that stands between a crafted `app://` URL and the rest of the disk.
  */
 
 import { extname, resolve, sep } from 'node:path'

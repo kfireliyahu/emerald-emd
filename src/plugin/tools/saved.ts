@@ -1,13 +1,9 @@
 /**
- * **A saved view, as a tool's arguments** — D-514, D-520.
- *
- * A saved view is what an address holds under a name: `format_rows` and
- * `show_format` take that name as `view` and read it here as the `match`,
- * `search`, `order` and `columns` they already take — so a conversation
- * draws *Due today* by its name and gets tomorrow's rows tomorrow, because a
- * window around today is kept as its phrase and worked out when it is asked.
- * Anything the call gives as well is laid over it: a `match` adds to the
- * view's, and a `search`, `order` or `columns` given replaces the view's.
+ * **A saved view, as a tool's arguments** (D-514, D-520): `format_rows` and
+ * `show_format` take a view's name as `view` and read it here as the `match`, `search`,
+ * `order` and `columns` they already take. A window around today is kept as its phrase
+ * and worked out when asked, so *Due today* gets tomorrow's rows tomorrow. What the call
+ * gives as well is laid over it: a `match` adds to the view's; the rest replace it.
  */
 
 import type { Database } from 'sql.js'

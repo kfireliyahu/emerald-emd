@@ -18,9 +18,7 @@ import { documentFile } from '@/testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **Landing a unit is one call**. The closing pass was a write per
- * row; `land_units` is the decisions, the unit, its review entries and the
- * milestone as one batch, and `claim_units` is the claim for a list.
+ * **Landing a unit is one call**: `land_units` as one batch, and `claim_units` for a list.
  */
 
 const NOW = Date.UTC(2026, 9, 13)

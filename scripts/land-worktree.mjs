@@ -1,29 +1,16 @@
 #!/usr/bin/env node
 /**
- * **Lands worktree children's branches on the milestone's branch** (ENV-18, D-666): what
- * run-milestone's step 3 did by hand.
+ * **Lands worktree children's branches on the milestone's branch**, in the order given.
  *
  *   node scripts/land-worktree.mjs <branch>…        # in the main checkout, on the milestone's branch
  *
- * For each branch, in the order given: `git merge --no-edit`, which keeps the child's commit hash
- * that its proposal names. Two conflicts are known and resolved here:
- *
- * - **both sides appending decision-log entries** (`docs/09-decision-log.md`): every `## D-xxx`
- *   entry of both sides is kept, in number order. Anything else in the hunk — a changed line, one
- *   number on both sides — is not an append, and stops.
- * - **the plugin's version pin** (`hosts/claude/.claude-plugin/plugin.json`,
- *   `hosts/claude-plugin-release.json`), where two children each cut the next plugin version: this
- *   side is taken and `node scripts/pin-plugin.mjs --plugin` cuts one after both, in the merge.
- *
- * Any other conflict aborts that merge and stops, naming the files; the branches before it stay
- * landed, and a rerun skips them (`Already up to date`). Then `npm run docs:check`, and each landed
- * branch's worktree is removed — refused when its `node_modules` is a junction, which
- * `git worktree remove` deletes through (it emptied half of this repository's once) — and the branch
- * deleted with `git branch -d`, which refuses one that is not merged.
- *
- * docs:check red does not keep the worktrees: their commits are merged by then. Its usual red here
- * is a child's decision whose row is still in its inbox proposal, which `land_units inbox:[…]`
- * writes; that call stays the driver's, an MCP call. The script never pushes and refuses `main`.
+ * `git merge --no-edit` keeps the commit hash a child's proposal names. Two conflicts resolve
+ * here: both sides appending `## D-xxx` entries to `docs/09-decision-log.md` (anything else in
+ * the hunk stops), and the plugin's version pin, where this side is taken and
+ * `node scripts/pin-plugin.mjs --plugin` cuts one after both. Any other conflict stops; a rerun
+ * skips what landed. Then `npm run docs:check` (its red keeps no worktree: the commits are
+ * merged), each worktree removed — refused when its `node_modules` is a junction, which
+ * `git worktree remove` deletes through — and its branch `git branch -d`. Never pushes; refuses `main`.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'

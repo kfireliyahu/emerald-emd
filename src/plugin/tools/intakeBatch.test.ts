@@ -1,11 +1,5 @@
 /**
- * **Many files read in one call** — D-395.
- *
- * The done-test, against `fixtures/synthetic/linked/`: three CSVs — the
- * ingredients, the recipes, and the lines that name one of each — read in one
- * call with every link filled; a line naming a parent that is not there refused
- * and named by file and line; and nothing written before the plan is accepted.
- * The files are given children first on purpose, so the order is the tool's.
+ * **Many files read in one call** (D-395), against `fixtures/synthetic/linked/`, children first on purpose.
  */
 
 import { readFileSync } from 'node:fs'

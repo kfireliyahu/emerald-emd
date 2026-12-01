@@ -1,21 +1,9 @@
 /**
- * `assign_category` — the first tool that changes rows in a document somebody
- * cares about, and the one all three safeguards were built for.
- *
- * It dry-runs by default, it takes a timestamped copy before it commits, and
- * every row it touches comes out labelled `categorySource = 'AI'` (D-092,
- * D-098). None of those is a nicety: the plugin is what replaced the app's
- * review queue, and a batch that could categorize four hundred merchants needs
- * the size and the target to be visible *before* it happens, recoverable
- * *after* it happens, and identifiable *forever*.
- *
- * **The rule it will not break is the oldest one in the app.** "User overrides
- * win" (docs/conventions.md, D-009): a `MANUAL` assignment is never overwritten
- * by automation, and one instance of that being violated destroys confidence in
- * every other assignment in the document. So this tool touches only rows that
- * are uncategorized or that it assigned itself — and it counts and names what
- * it skipped rather than passing over it quietly, because a batch that silently
- * did less than it said is its own kind of wrong.
+ * `assign_category`: dry-runs by default, takes a timestamped copy before it commits, and
+ * labels every row it touches `categorySource = 'AI'` (D-092, D-098), so a batch's size and
+ * target are visible before, recoverable after and identifiable forever.
+ * **User overrides win** (D-009): it touches only rows that are uncategorized or that it
+ * assigned itself, and names what it skipped rather than silently doing less than it said.
  */
 
 import { formatMoney, money as makeMoney, type Money } from '@/core/money.ts'
@@ -52,10 +40,7 @@ import {
   type PluginTool,
 } from './tool.ts'
 
-/**
- * The ceiling on one batch, in rows across the whole call. Above it, the scope
- * is the thing to fix.
- */
+/** The ceiling on one batch, in rows across the whole call. Above it, the scope is the thing to fix. */
 const BATCH_MAX = 2000
 
 /** The ceiling on assignments in one call. Above it, so is the conversation. */
@@ -64,12 +49,7 @@ const ASSIGNMENTS_MAX = 200
 /** Rows shown in the diff of a single assignment. The counts are over everything. */
 const SAMPLE = 15
 
-/**
- * Why a row was left alone.
- *
- * Named rather than counted, because "34 rows were skipped" invites the wrong
- * next question and "34 rows you categorized by hand were skipped" answers it.
- */
+/** Why a row was left alone: "34 rows you categorized by hand were skipped" answers the next question that a bare count invites. */
 type SkipReason = 'MANUAL' | 'RULE' | 'ALREADY'
 
 const SKIP_TEXT: Readonly<Record<SkipReason, string>> = {
@@ -112,9 +92,8 @@ function filterFor(record: Record<string, unknown>, merchant: string | undefined
     ...(from === undefined ? {} : { from }),
     ...(to === undefined ? {} : { to }),
     ...(accountId === undefined ? {} : { accountId }),
-    // The ledger's own search, so "which rows do you mean" has one spelling
-    // (D-045). Narrowed to an exact normalized match below, because a rule and
-    // a batch must claim the same set of rows rather than nearly the same.
+    // The ledger's own search (D-045), narrowed to an exact normalized match below,
+    // because a rule and a batch must claim the same rows rather than nearly the same.
     ...(merchant === undefined ? {} : { search: merchant }),
   }
 }
@@ -129,18 +108,10 @@ function scopeText(merchant: string | undefined, ids: readonly string[] | undefi
 }
 
 /**
- * Read the batch before the document is opened.
- *
- * **This tool takes a list** (D-110), and it did not always: it shipped filing
- * one merchant per call and dry-running by default, so forty merchants meant
- * eighty round trips, each re-sending the whole conversation. The list is the
- * fix, and one list also means **one** preview, **one** yes, and **one** `.bak`
- * for the whole batch rather than forty of each.
- *
- * The flat single-assignment form it used to take is refused with the sentence
- * that rewrites it, rather than quietly accepted beside the list: two ways to
- * say the same thing is a surface nobody can keep honest, and a caller that
- * sent the old shape needs to be told once.
+ * Read the batch before the document is opened. **This tool takes a list** (D-110): one
+ * preview, one yes and one `.bak` for the whole batch, rather than round trips per merchant.
+ * The flat single-assignment form is refused with the sentence that rewrites it, rather than
+ * accepted beside the list: two ways to say one thing is a surface nobody can keep honest.
  */
 function readBatch(args: Args): readonly Requested[] {
   const raw = args['assignments']
@@ -222,8 +193,8 @@ function reasonFor(row: StoredTransaction, categoryId: string): SkipReason | und
 
 function sumOf(rows: readonly StoredTransaction[]): Money | undefined {
   const currencies = new Set(rows.map((row) => row.amount.currency))
-  // Adding agorot to cents needs a rate this document does not have (D-003), so
-  // a mixed batch reports no total rather than a wrong one.
+  // Adding agorot to cents needs a rate this document does not have (D-003), so a mixed
+  // batch reports no total rather than a wrong one.
   if (currencies.size !== 1) return undefined
   const [currency] = [...currencies]
   if (currency === undefined) return undefined
@@ -234,14 +205,8 @@ function sumOf(rows: readonly StoredTransaction[]): Money | undefined {
 }
 
 /**
- * Resolve the whole batch against the document, and **refuse a row claimed
- * twice**.
- *
- * Two assignments that both claim a row are not a conflict a batch may resolve
- * by order of appearance: whichever one lost would be a category the user was
- * shown in the preview and never got. It is a caller mistake with an obvious
- * fix, so it comes back as one sentence naming the row rather than as a silent
- * last-writer-wins.
+ * Resolve the whole batch against the document, and **refuse a row claimed twice**: whichever
+ * assignment lost would be a category the user was shown in the preview and never got.
  */
 function buildPlan(document: Document, batch: readonly Requested[]): Plan {
   const categories = listCategories(document.db, { includeArchived: true })
@@ -339,12 +304,8 @@ function planTable(entries: readonly Entry[]): string {
 }
 
 /**
- * The rows themselves, but only when there is one assignment to look at.
- *
- * A batch of forty merchants printing fifteen rows each is six hundred rows in
- * a conversation nobody will read, and the per-assignment table above already
- * carries what a reader checks: the category, the scope, the count and the
- * money. One assignment is the case where the rows *are* the question.
+ * The rows themselves, only when there is one assignment to look at: then the rows *are* the
+ * question, while for a batch the per-assignment table carries what a reader checks.
  */
 function sample(entries: readonly Entry[]): string | undefined {
   const only = entries.length === 1 ? entries[0] : undefined
@@ -364,13 +325,8 @@ function sample(entries: readonly Entry[]): string | undefined {
 }
 
 /**
- * The one line a reader takes away, which is a different sentence for one
- * assignment than for forty.
- *
- * A batch says how much money moved and how many categories it landed in; a
- * single assignment says which category, because that is the whole question.
- * The old shape of this tool only had the second sentence, and it is worth
- * keeping — most calls will still be one merchant somebody is checking.
+ * The one line a reader takes away: for a batch, how much money moved and into how many
+ * categories; for a single assignment, which category, because that is the whole question.
  */
 function summaryLine(plan: Plan, done: boolean): string {
   const withRows = plan.entries.filter((entry) => entry.targets.length > 0)
@@ -442,9 +398,8 @@ function applyPlan(document: Document, plan: Plan): string {
     for (const merchant of entry.merchants) merchants.add(merchant)
   }
 
-  // The question about these merchants has been answered, so the note that
-  // existed to stop it being asked again has done its job. A memo left beside a
-  // categorized merchant says a decision is still open when it is not.
+  // The question about these merchants is answered, and a memo left beside a categorized
+  // merchant would say a decision is still open when it is not.
   clearMerchantSuggestions(document.db, [...merchants], now)
 
   return paragraphs(
@@ -570,9 +525,8 @@ function readNotes(document: Document, args: Args): NoteBatch {
           'NO_SUGGESTION — say that instead.',
       )
     }
-    // Reported rather than refused: a category deleted between the suggestion
-    // and the note is the user's doing, and losing the whole batch over it
-    // would cost more than the one line it invalidates.
+    // Reported rather than refused: a category deleted between the suggestion and the
+    // note should not cost the whole batch.
     if (typeof categoryId === 'string' && categoryId !== '' && !known.has(categoryId)) {
       unknownCategories.push(`${merchant} → ${categoryId}`)
     }
@@ -608,18 +562,10 @@ function describeNotes(batch: NoteBatch, written: number): string {
 }
 
 /**
- * The memo that stops the same merchant being asked about twice.
- *
- * **It writes immediately — no dry run and no `.bak`** — and that is a
- * deliberate exception rather than an oversight. Those two safeguards exist for
- * batches that move money rows (D-098): they make the *size and target*
- * visible before the fact and recoverable after it. This tool touches one
- * `app_setting` key, changes no transaction, no category and no rule, and can
- * overwrite nothing except a note it wrote itself. Making it dry-run first
- * would mean two round trips to record "the user could not identify these
- * ten", and a safeguard that costs more than what it protects is a safeguard
- * people route around. It is the same weighing D-097 made for onboarding's
- * writes.
+ * The memo that stops the same merchant being asked about twice. **It writes immediately —
+ * no dry run and no `.bak`** — on purpose: those safeguards are for batches that move money
+ * rows (D-098), and this touches one `app_setting` key and can overwrite only a note it wrote
+ * itself. A safeguard that costs more than what it protects is one people route around (as D-097).
  */
 export const noteMerchantSuggestionsTool: PluginTool = {
   definition: {

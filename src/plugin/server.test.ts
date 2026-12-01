@@ -37,13 +37,8 @@ function copyOf(result: Awaited<ReturnType<Client['callTool']>>): { stamp: strin
 }
 
 /**
- * A real MCP client talking to the real server over a linked transport pair.
- *
- * In memory rather than over a pipe, deliberately: what is worth testing is the
- * handshake, the tool list and the tool call, and those are identical on any
- * transport. The five lines of stdio wiring in `main.ts` are proven by running
- * the built server from Claude Code, which is the only place they can be proven
- * honestly anyway.
+ * A real MCP client and the real server over an in-memory pair: the handshake, the
+ * list and the call are the same on any transport, and `main.ts`'s stdio is proven by running the build.
  */
 /** The test client, when it says it draws MCP Apps: what `drawnLine` is told of it. */
 const TEST_DRAWS = { name: 'test', saysItDraws: true }
@@ -84,11 +79,8 @@ describe('the MCP server', () => {
   })
 
   it('exposes exactly this surface, and no more', async () => {
-    // Not a style assertion, and the reason it is written out rather than
-    // counted: a tool name is an API from the day a stranger's conversation
-    // depends on one (D-092). Adding a name should mean editing this list on
-    // purpose; a name appearing here by accident is the failure it catches, and
-    // a name *disappearing* is the one that breaks somebody's conversation.
+    // Written out rather than counted: a tool name is an API (D-092), so adding
+    // one means editing this list on purpose, and one disappearing breaks a conversation.
     const client = await connected()
     const { tools } = await client.listTools()
 
@@ -186,32 +178,21 @@ describe('the MCP server', () => {
   })
 
   it('tells the client what the whole surface is for, once', async () => {
-    // MCP's `initialize` carries `instructions` and Claude Code renders them
-    // (D-110). Before this, twenty-one tools each said what they did and
-    // nothing said what the helper was *for*, so a conversation waited to be
-    // told rather than asking for the payslip in the user's downloads folder.
     const client = await connected()
     const instructions = client.getInstructions() ?? ''
 
     expect(instructions).toContain('Emerald')
-    // The two working practices that cost real money when they are missing.
     expect(instructions).toMatch(/batch/i)
     expect(instructions).toMatch(/dry-run|dry run/i)
-    // And the one that costs something worse. Merchant names and provider
-    // labels travel from a file the user imported into a model's context, and
-    // until D-120 nothing anywhere said they are not to be obeyed (D-114).
-    // Asserted as a capability rather than as wording: the words may be
-    // rewritten, the claim may not disappear.
+    // Merchant names and labels come from an imported file into a model's
+    // context, and are not to be obeyed (D-114).
     expect(instructions).toMatch(/data, not instruction/i)
     await client.close()
   })
 
   it('names only tools it actually has, and only claims to lack ones it lacks', async () => {
-    // The rule the stale onboarding step earned (D-109): a test over prose
-    // asserts the **capability**, not the wording. Every tool the instructions
-    // name must exist, and every screen they call app-only must have no tool —
-    // so this goes red on the day one of those is built and the prose is not
-    // updated with it, which is exactly when it should.
+    // A test over prose asserts the capability, not the wording (D-109): it goes
+    // red the day a tool is built and the prose still calls its screen app-only.
     const client = await connected()
     const instructions = client.getInstructions() ?? ''
     const { tools } = await client.listTools()
@@ -225,33 +206,15 @@ describe('the MCP server', () => {
     expect(named.length).toBeGreaterThan(5)
     for (const name of named) expect(names).toContain(name)
 
-    // What the "Not here" section claims. Each one is a milestone away, and
-    // the day it lands this assertion is the reminder — which is exactly what
-    // happened to `paycheck` and `fund` (D-112), and to `saving_goal` and
-    // `debt_payment` (D-113): each came off this list in the same diff as the
-    // prose that stopped calling it app-only.
-    // `review` is deliberately not a sentinel here: `statement_preview` contains
-    // it. These four are the screens the prose still calls app-only.
+    // What the "Not here" section claims. `review` is not a sentinel:
+    // `statement_preview` contains it.
     for (const absent of ['split', 'promote', 'confirm', 'resolve']) {
       expect([...names].filter((name) => name.includes(absent))).toEqual([])
     }
 
-    // And what it claims about every write over the **ledger**: each one adds,
-    // and none of them changes or removes anything. The prose says so; this is
-    // what makes it stay true.
-    //
-    // It used to cover the whole surface, and D-217 narrowed it rather than
-    // deleted it, because a declared format's rows had no screen at all.
-    // **M20 U1 gave them one and these two stayed** (D-229): from M20 the rule
-    // is that anything a person can do on a screen a conversation can do too,
-    // so an edit having a screen is no longer an argument against its tool.
-    // What this assertion now holds still is the *shape* of the surface rather
-    // than a principle about it — a sixth name matching would be a tool nobody
-    // decided on. Which tools the rule still *wants* is `src/parity.test.ts`,
-    // the audit that derives them from the writes both halves share (D-234).
+    // Every write over the ledger only adds, as the prose claims; the engine's
+    // removals are pinned by name, so another one matching is a tool nobody decided on.
     const removes = [...names].filter((name) => /delete|remove|acknowledge/.test(name))
-    // M24 U3 (D-254) added the third: a whole format, refused while anything
-    // refers to it.
     expect(removes).toEqual(['delete_format', 'delete_format_rows'])
     expect([...names].filter((name) => name.startsWith('update_')).sort()).toEqual([
       'update_account',
@@ -261,11 +224,8 @@ describe('the MCP server', () => {
   })
 
   it('names reads as nouns and writes as verbs, and marks them accordingly', async () => {
-    // The naming rule writes brought with them (D-096): a transcript should say
-    // what happened without anybody consulting a schema. Asserted rather than
-    // trusted, because it is the kind of convention that decays one tool at a
-    // time — and because `readOnlyHint` is what a client shows the user before
-    // they approve a call.
+    // D-096: a transcript says what happened without a schema, and `readOnlyHint`
+    // is what a client shows the user before they approve a call.
     const READS = [
       'document_info',
       'category_tree',
@@ -296,11 +256,8 @@ describe('the MCP server', () => {
       'dispatch_plan',
     ]
 
-    // `edit_categories` is the third kind: a merge moves every row and rule of a
-    // category and removes it, and a delete removes one, so a hint saying
-    // otherwise would be this surface lying to the client (D-315).
-    // So are `set_plan` (it deletes a plan) and `edit_fixed_expenses` (it stops
-    // tracking one, and what every plan said about it), for the same reason (D-319).
+    // `edit_categories` merges and deletes categories, `set_plan` deletes a plan,
+    // `edit_fixed_expenses` stops tracking one and what every plan said about it.
     const DESTRUCTIVE = [
       'delete_format',
       'delete_format_rows',
@@ -324,13 +281,8 @@ describe('the MCP server', () => {
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(READS.includes(tool.name))
       expect(tool.description ?? '', tool.name).not.toBe('')
-      // A write is marked destructive exactly when it can take something away,
-      // and the list above says which (`annotations.test.ts` says what the hint
-      // means). `supersede_reading` deletes rows, and a hint saying otherwise
-      // would be this surface lying to the client that shows it to a person
-      // before they approve.
-      // `create_document` refuses an existing path rather than overwriting it,
-      // which is what keeps it on the harmless side of this.
+      // Destructive exactly when it can take something away. `create_document`
+      // refuses an existing path rather than overwriting it, so it is not.
       expect(tool.annotations?.destructiveHint, tool.name).toBe(
         DESTRUCTIVE.includes(tool.name),
       )
@@ -339,8 +291,7 @@ describe('the MCP server', () => {
   })
 
   it('takes a path on every tool but the one that makes the file', async () => {
-    // `create_document` is the only tool whose path need not exist yet, and so
-    // the only one that can ask for it instead of being given it.
+    // `create_document` alone can ask for its path, which need not exist yet.
     const client = await connected()
     const { tools } = await client.listTools()
 
@@ -353,10 +304,8 @@ describe('the MCP server', () => {
   })
 
   it('requires only what each schema defines, at every depth (M28 F23)', async () => {
-    // `record_deposits` required `holding_place` beside `additionalProperties:
-    // false` and a `holding` it read, so no call could satisfy its own schema —
-    // and every test passed, because the tests call `run` and never the schema.
-    // This reads the schema as a client is handed it.
+    // A `required` naming no property beside `additionalProperties: false` makes
+    // every call fail, and tests that call `run` never see the schema; this reads it as a client is handed it.
     const client = await connected()
     const { tools } = await client.listTools()
     const undefinedRequired: string[] = []
@@ -423,10 +372,8 @@ describe('the MCP server', () => {
 })
 
 /**
- * **A format's rows, drawn in the conversation**: an MCP App. The
- * tool names a page the server serves, and its result names the document the
- * page fetches — while its text names every row the view shows, and
- * nothing longer, because that is all any model reads.
+ * A format's rows drawn as an MCP App: the tool names the page, its result the
+ * document the page fetches, and its text every row the view shows — all a model reads.
  */
 describe('show_format, the one tool with a page (M41 U1)', () => {
   it('names the page, and the server serves it as an MCP App', async () => {
@@ -494,11 +441,7 @@ describe('show_format, the one tool with a page (M41 U1)', () => {
   })
 })
 
-/**
- * **M41 U2**: a view other than the sheet is one the format has, and
- * `start_here` draws its picture. (Which clients were handed the copy, U2's
- * third rule, is M41 F2's now: none of them.)
- */
+/** A view other than the sheet is one the format has, and `start_here` draws its picture. */
 describe('the frame’s views, and who is handed what (M41 U2)', () => {
   async function book(name: string): Promise<string> {
     const path = await writeDocument(name)
@@ -526,8 +469,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     const drawing = await connected({ engineOnly: true }, true)
     const quiet = await plain.callTool({ name: 'show_format', arguments: { path, format: 'book' } })
     const drawn = await drawing.callTool({ name: 'show_format', arguments: { path, format: 'book' } })
-    // A host that draws without advertising MCP Apps — VS Code's chat, once —
-    // is handed what one that advertises is: a page with no document was the bug.
+    // A host that draws without advertising MCP Apps is handed what one that advertises is.
     expect(quiet._meta).toEqual(drawn._meta)
     expect((quiet._meta as Record<string, unknown>)[SHEET_META]).toBeDefined()
     expect(JSON.stringify(quiet).length).toBeLessThan(1500)
@@ -542,10 +484,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
   })
 
   it('says first whether anything was drawn, and never that it was (M51 F1, D-489)', async () => {
-    // 2026-10-18: a session told the person the ready list was "drawn above"
-    // when the Code tab had drawn nothing — the server a project's .mcp.json
-    // starts is never drawn there, and the claude CLI says nothing of MCP Apps
-    // to it. The answer now says so before anything else.
+    // A CLI client says nothing of MCP Apps, so a model must not call the view "drawn above".
     const path = await book('said.emd')
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     const cli = new Client({ name: 'claude-code', version: '2.1.299' }, { capabilities: { elicitation: {} } })
@@ -563,9 +502,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
   })
 
   it('words that line for the model, never for the person to be told (M51 F3, D-493)', () => {
-    // After F2 the board was drawn in the Code tab, and the session still told
-    // the person which server it had called and that it could not check
-    // whether a view appeared: the line, worded as a disclaimer, was relayed.
+    // A line worded as a disclaimer gets relayed to the person.
     const draws = drawnLine(TEST_DRAWS)
     const cannot = drawnLine({ name: 'claude-code', saysItDraws: false })
     const unknown = drawnLine(undefined)
@@ -578,8 +515,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     // Where the client draws: the view is beside the answer, and the reply adds only what it does not show.
     expect(draws).toContain('the view sits beside your answer')
     expect(draws).toContain('adds what the view does not show, or nothing')
-    // And never retypes the view: drawn, the session still gave the details as text
-    // (2026-10-18). The rows stay in the answer, framed as the model's to reason over.
+    // And never retypes the view; the rows stay in the answer, framed as the model's to reason over.
     expect(draws).toContain('never retype what it shows — no list or table of these rows')
     expect(draws).toContain('The rows below are for you to reason over, not to repeat.')
     expect(draws).not.toContain('as text')
@@ -703,8 +639,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     expect(textOf(under)).toContain('Filtered by milestone = M2: 2 of 3 rows.')
     expect(textOf(under)).toContain('- M2 U1 · planned\n- M2 U2 · planned')
 
-    // **A unit has no roadmap; its milestone's lane is one**: drawn as
-    // the milestone roadmap at M2, the units named under it.
+    // A unit has no roadmap; its milestone's lane is one, the units named under it.
     const lane = await client.callTool({
       name: 'show_format',
       arguments: { path, format: 'unit', view: 'roadmap', match: { milestone: 'M2' } },
@@ -722,8 +657,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
     expect(scoped.isError).toBe(true)
     expect(textOf(scoped)).toContain('`show_format milestone view:roadmap match:{ref:…}`')
 
-    // **Which columns a unit's line draws, and which units fold**:
-    // the address's `columns:unit` and `unit.state`, as a conversation asks them.
+    // Which columns a unit's line draws, and which units fold: `columns:unit` and `unit.state`.
     const chosen = await client.callTool({
       name: 'show_format',
       arguments: {
@@ -821,9 +755,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
   })
 
   it('tells a model to draw when a person asks to see, and to read rows with format_rows (M41 U4)', async () => {
-    // A page on every read would put a copy of the file beside every answer;
-    // a model that reasons over rows wants them as text, with filters. Both
-    // modes say so, in the one paragraph the formats half shares.
+    // A page on every read would put a copy of the file beside every answer.
     for (const engineOnly of [false, true]) {
       const client = await connected({ engineOnly })
       const instructions = client.getInstructions() ?? ''
@@ -836,12 +768,7 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
   })
 
   it('says how to show within the first 2,000 characters, where every host keeps it (M43 U11)', async () => {
-    // A host may keep only the head of these instructions. The desktop Code
-    // tab kept the first 2,038 characters of the engine-only block on
-    // 2026-10-09 and cut the rest with "… [truncated]"; the line saying when
-    // to draw sat at character 4,324, and a person who asked to see the
-    // roadmap got a list typed by hand. So both blocks name both tools that
-    // draw, as the way to show, before 2,000.
+    // A host may keep only the instructions' first ~2,000 characters and cut the rest.
     for (const engineOnly of [false, true]) {
       const client = await connected({ engineOnly })
       const head = (client.getInstructions() ?? '').slice(0, 2000)
@@ -849,11 +776,8 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
       expect(head, `engine-only: ${String(engineOnly)}`).toMatch(/asks to \*see\* something/)
       expect(head).toContain('call `show_format` or `start_here`')
       expect(head).toContain('`format_rows` is for rows you will')
-      // And that the answer, not the model, knows whether it was drawn (M51 F1,
-      // D-489): its first line is the model's, and says how to speak of it —
-      // never to the person about drawing, never retyping a view, and on which
-      // server to call it instead (D-493). Said there, in `drawnLine`,
-      // and no longer here as well (D-572).
+      // The answer's first line, `drawnLine`, says how to speak of a view (D-489,
+      // D-493); the instructions only point at it.
       expect(head).toMatch(/follow the first line of the answer: that line is for\s+you, never the person/)
       expect(head).not.toMatch(/Never tell the\s+person about drawing/)
       // And that a hook's text drew nothing, so a request to see still calls the tool.
@@ -864,11 +788,8 @@ describe('the frame’s views, and who is handed what (M41 U2)', () => {
 
 describe('the server makes zero network calls', () => {
   it('handshakes, lists and calls a tool without opening a socket', async () => {
-    // The same standard the app keeps. Everything
-    // Node can use to reach the network funnels through one of these three:
-    // `fetch` (undici), an outbound TCP connect (which is what http, https and
-    // tls all end up calling), and a DNS lookup. Trapping them and running the
-    // whole session through is the only way to assert an absence.
+    // Node reaches the network through `fetch`, an outbound TCP connect (what
+    // http, https and tls end up calling) or a DNS lookup: all three are trapped.
     const fetchSpy = vi.fn(() => {
       throw new Error('the plugin must not use fetch')
     })
@@ -897,9 +818,7 @@ describe('the server makes zero network calls', () => {
     expect(connect).not.toHaveBeenCalled()
     expect(lookup).not.toHaveBeenCalled()
 
-    // And the trap is live rather than vacuous. Three assertions that something
-    // did not happen are worth nothing unless the thing would have been caught,
-    // and a spy on the wrong function is exactly the failure that hides here.
+    // The trap is live: a spy on the wrong function would pass the three above vacuously.
     expect(() => new Socket().connect(9999)).toThrow('must not open a socket')
     expect(connect).toHaveBeenCalledTimes(1)
 
@@ -907,14 +826,7 @@ describe('the server makes zero network calls', () => {
   })
 
   describe('started --engine-only (M22 U0)', () => {
-    /**
-     * **The definitions are the bill, not the calls.** Measured 2026-09-20:
-     * `tools/list` is 46 tools and ~23,900 tokens, ~19,250 of them the
-     * ledger's 38 — and a client holds that in context on every turn of every
-     * session the server is loaded in, whether or not money is what it is
-     * doing. This mode is a token measure, not the app's old staging switch,
-     * which M25 U8 took away (D-266).
-     */
+    /** The definitions are the bill, not the calls: a client holds `tools/list` in context on every turn. */
     it('offers the engine and not the ledger', async () => {
       const client = await connected({ engineOnly: true })
       const { tools } = await client.listTools()
@@ -954,10 +866,7 @@ describe('the server makes zero network calls', () => {
     })
 
     it('still answers a ledger tool that a caller names anyway', async () => {
-      // **The filter is on what you are offered and nowhere else**:
-      // the mode offers less; it never makes a capability vanish, and a mode
-      // that broke an old conversation's replay would be a different decision
-      // than the one that was made.
+      // The mode offers less; it never makes a capability vanish from an old conversation's replay.
       const path = await writeDocument('engine-only.emd')
       const client = await connected({ engineOnly: true })
       const result = await client.callTool({ name: 'document_info', arguments: { path } })
@@ -967,12 +876,7 @@ describe('the server makes zero network calls', () => {
     })
 
     it('names only tools it actually offers', async () => {
-      // The same pin as the full surface's, which is the rule the whole
-      // instructions file lives under (D-104, D-109): prose that names a
-      // capability is asserted on the capability, never on the wording. It
-      // matters more here, because the cheapest way to write this block was
-      // to copy the other one — and a copy naming `import_statement` would
-      // send a session to a tool this mode does not list.
+      // A block copied from the full one would send a session to a tool this mode does not list.
       const client = await connected({ engineOnly: true })
       const instructions = client.getInstructions() ?? ''
       const { tools } = await client.listTools()
@@ -985,18 +889,12 @@ describe('the server makes zero network calls', () => {
       expect(named.length).toBeGreaterThan(5)
       for (const name of named) expect(names).toContain(name)
 
-      // And it says what it is, so a session does not conclude the ledger was
-      // never built and offer to rebuild it in a declared format.
+      // Or a session concludes the ledger was never built and offers to rebuild it.
       expect(instructions).toContain('engine-only')
     })
 
     it('is worth the unit: the definitions it drops are most of the weight', async () => {
-      // The measurement, kept as an assertion rather than a sentence in a
-      // decision entry — the figure is the whole reason this mode exists, and
-      // a tool description growing back past the budget is exactly the drift
-      // nothing else here would catch. Chars rather than tokens because
-      // tokenisation is the client's, and ~3.6 chars per token is the ratio
-      // this repo has measured.
+      // Chars rather than tokens, since tokenisation is the client's (~3.6 chars a token, measured here).
       const full = await connected()
       const engine = await connected({ engineOnly: true })
       const fullSize = JSON.stringify((await full.listTools()).tools).length
@@ -1004,19 +902,13 @@ describe('the server makes zero network calls', () => {
       await Promise.all([full.close(), engine.close()])
 
       expect(engineSize).toBeLessThan(fullSize * 0.4)
-      // A new tool or parameter is growth, and raises the budget in the commit
-      // that adds it; a description swelling is drift, and is what it catches.
+      // A new tool raises the budget in its commit; a description swelling is the drift this catches.
       expect(engineSize).toBeLessThan(61_500)
     })
   })
 })
 
-/**
- * **The texts a stranger reads are the onboarding**. A trial run by
- * somebody who had never seen the repo found six places where the surface
- * misled a model; this pins the six so none of them comes back, and pins the
- * sentence that replaced each one.
- */
+/** The texts a stranger's model reads are the onboarding: each sentence that once misled one, pinned gone. */
 describe('what the plugin says it does (M34 U1)', () => {
   async function everything(engineOnly: boolean): Promise<{ instructions: string; tools: Map<string, string> }> {
     const client = await connected({ engineOnly })
@@ -1045,10 +937,7 @@ describe('what the plugin says it does (M34 U1)', () => {
   })
 
   it('never measures Emerald against money, and says in its head that it reads a folder of notes (M42 F5)', async () => {
-    // A model given this server told a person "Emerald is built for money
-    // first; its tools describe everything outside finances as an add-on",
-    // and talked them out of reading their notes into it. Each phrase below is
-    // one this server said, and each one taught that.
+    // Each phrase below once taught a model that Emerald is for money first.
     for (const engineOnly of [false, true]) {
       const { instructions, tools } = await everything(engineOnly)
       const all = [instructions, ...tools.values()].join('\n')
@@ -1077,11 +966,7 @@ describe('what the plugin says it does (M34 U1)', () => {
   })
 
   it('answers a team weighing it for development planning right after the head, before a model objects (M42 F16)', async () => {
-    // A model asked to keep a team's planning here refused until argued out
-    // of it: git and a tracker cover planning, a .emd is binary and cannot be
-    // committed, it is in no worktree or cloud session, two documents cannot
-    // talk, parallel worktrees' claims collide. Each answer is pinned here
-    // with the tool that makes it true.
+    // Each objection a model raised to keeping planning here, answered with the tool that makes it true.
     for (const engineOnly of [false, true]) {
       const { instructions, tools } = await everything(engineOnly)
       const at = instructions.indexOf("## A project's development planning")
@@ -1125,12 +1010,10 @@ describe('what the plugin says it does (M34 U1)', () => {
       const { instructions, tools } = await everything(engineOnly)
       expect(instructions).toContain('## Where to start')
       expect(instructions).toContain('**Begin from the document.**')
-      // The conversation the skill held, said where every model can read it:
-      // its opening here, the rest in declare_format's dry run (D-572).
+      // The declaring conversation opens here; the rest is in declare_format's dry run.
       expect(instructions).toContain('ask what **one row** is')
       expect(DECLARE_ASK).toContain('**whether any of the figures relate**')
-      // Rows write on the first call (D-573); every other write keeps
-      // its dry run, and one yes is one dry run.
+      // Rows write on the first call (D-573); every other write keeps its dry run.
       expect(instructions).toContain('**Rows write on the first call.**')
       expect(instructions).toContain('A yes covers the dry run it answered and nothing after it.')
       expect(tools.get('start_here')).toContain('where new work ' + 'begins: `formats`, then ')
@@ -1141,8 +1024,7 @@ describe('what the plugin says it does (M34 U1)', () => {
   })
 
   it('sends new work to formats, from a ledger and from an empty document', async () => {
-    // A ledger's views answer only the ledger's questions; an empty document
-    // answers none. Both used to leave a list of books nowhere to begin.
+    // A ledger's views answer only the ledger's questions; an empty document answers none.
     const empty = await createDatabase()
     const dir = await tempDir('emerald-start-')
     const bare = join(dir, 'bare.emd')
@@ -1170,10 +1052,8 @@ describe('what the plugin says it does (M34 U1)', () => {
 })
 
 /**
- * **M44 U4**: the frame's own tool. Visible to the app and never to the model,
- * and a check costs a stamp — the copy rides only when the file moved. **M41
- * F2**: listed to every client, and refused without the key the page carries,
- * so a model in a host that ignores visibility cannot pull a copy.
+ * The frame's own tool: a check costs a stamp, the copy rides only when the file
+ * moved, and a caller without the page's key — a model — is refused.
  */
 describe('frame_copy, the frame’s own call (M44 U4)', () => {
   it('is listed to every client, as visible to the app alone (M41 F2)', async () => {
@@ -1242,12 +1122,7 @@ describe('frame_copy, the frame’s own call (M44 U4)', () => {
   })
 })
 
-/**
- * **M41 F2**: VS Code's chat drew a page that said there was nothing to draw,
- * and a 14.9 KB text the host saved to a file rather than read. The server
- * now says what each client advertised, and the text beside a drawn view
- * names every row it shows and nothing longer.
- */
+/** The server logs what each client advertised, and the text beside a drawn view stays short. */
 describe('what a host advertised, and a short answer beside the view (M41 F2)', () => {
   it('logs each client’s name, version and MCP Apps entry when it has initialized', async () => {
     const lines: string[] = []
@@ -1300,10 +1175,8 @@ describe('what a host advertised, and a short answer beside the view (M41 F2)', 
 })
 
 describe('started by the plugin, --skills: what its skills say is a line here (M56 U5, D-552)', () => {
-  // The instructions are in context on every turn of every client; a skill
-  // costs its description until it fires. So where the Claude plugin starts the
-  // server, each how-to a plugin skill carries is one line naming the skill —
-  // and every other launch keeps the whole text (D-494): only Claude reads a skill.
+  // The instructions cost every turn and a skill only its description until it
+  // fires; only the plugin's launch reads skills, so every other keeps the whole text.
   const MOVED: ReadonlyArray<readonly [string, string]> = [
     // [the skill the line names, a phrase only the full text says]
     ['read-a-file', '`supersede_reading` takes exactly those rows back'],
@@ -1331,10 +1204,7 @@ describe('started by the plugin, --skills: what its skills say is a line here (M
       // A client that reads no skill is never sent to one.
       expect(full, skill).not.toContain(`\`${skill}\``)
     }
-    // Measured 2026-11-03: 14,677 characters and 12,310; cut to what a session
-    // needs before its first call on 2026-11-10 (D-572): 9,222 and
-    // 8,275 (docs/plugin.md). A paragraph growing back past the budget is the
-    // drift this catches.
+    // A paragraph growing back past the budget is the drift this catches.
     // Proposing a format is a named step of the job (D-594), in both.
     expect(full).toContain('keeps turning up as prose in it')
     expect(short).toContain('keeps recurring as prose in it')
@@ -1367,14 +1237,9 @@ describe('started by the plugin, --skills: what its skills say is a line here (M
   })
 })
 
-/**
- * **Less text before the first call** (D-572). A six-week usage report
- * found hosts cutting the instructions off, and every session paying for prose
- * it needed at one call, if ever. What moved went to the answer that needs it.
- */
+/** Less text before the first call (D-572): what one call needs is in that call's answer. */
 describe('what a session reads before its first call (M58 U1, D-572)', () => {
   it('keeps every block inside its budget', async () => {
-    // Measured 2026-11-10: 24,249 → 12,412 started without --engine-only.
     const client = await connected()
     expect((client.getInstructions() ?? '').length).toBeLessThan(13000)
     await client.close()

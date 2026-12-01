@@ -1,17 +1,9 @@
 /**
- * **What this server's run has already said** (D-661).
- *
- * The server process is the conversation: a host starts one per session and
- * talks to it until the session ends. A note that explains the document rather
- * than the write — where its copies go, that a text document's ids end with the
- * call — is news the first time and noise the fortieth, and a long session read
- * each one thousands of times. So a note is said **once per document per run**,
- * keyed by what it is about: the ids note by the document *and its encoding*,
- * so a document stored the other way since is told again.
- *
- * A process serving several documents tells each one, since a model reading the
- * second has not been told about it. A write the store refused takes back what
- * its work said here (`unsay`), so the retry says it.
+ * **What this server's run has already said** (D-661). A host starts one process
+ * per session, so a note explaining the document rather than the write is said
+ * **once per document per run**, keyed by what it is about — the ids note by the
+ * document *and its encoding*, so one stored the other way since is told again.
+ * A write the store refused takes back what it said (`unsay`), so the retry says it.
  */
 
 import { resolve } from 'node:path'

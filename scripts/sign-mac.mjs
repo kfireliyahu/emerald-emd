@@ -1,14 +1,9 @@
-// electron-builder's `afterPack` hook: an ad-hoc signature on the Mac app, before the
-// disk image is made.
-//
-// `mac.identity: null` makes electron-builder skip signing altogether, and packing renames
-// Electron's app and rewrites its Info.plist, which breaks the signature Electron shipped with. A
-// downloaded app whose signature does not match its bundle is "damaged" to macOS, and that has no
-// Open Anyway. Signed ad hoc — `-`, no certificate, no account, no notarization (D-124 stands) —
-// the same download is an app Apple could not verify, which System Settings lets a person open.
-//
-// electron-builder 26 has no setting for this: `identity: "-"` is looked up in the keychain as a
-// name. So it is a hook, and it fails the build when codesign does.
+// electron-builder's `afterPack` hook: an ad-hoc signature on the Mac app, before the disk
+// image. `mac.identity: null` skips signing, and packing rewrites Electron's Info.plist, which
+// breaks the signature it shipped with: macOS calls such a download "damaged", with no Open
+// Anyway. Signed ad hoc (`-`, no certificate, no notarization) it is an app Apple could not
+// verify, which a person can open. `identity: "-"` would be looked up in the keychain as a
+// name, so it is a hook, and it fails the build when codesign does.
 
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'

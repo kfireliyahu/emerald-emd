@@ -16,9 +16,7 @@ import { reopen, saveDocument } from '../../testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **A document without the ledger, with a pack** (D-405). The
- * report: every document the MCP made was a ledger document and no
- * tool could keep a pack, so the development pack's formats were unreachable.
+ * **A document without the ledger, with a pack** (D-405).
  */
 
 const DEVELOPMENT = ['decision', 'inbox', 'milestone', 'open_question', 'review_entry', 'unit']
@@ -108,7 +106,7 @@ describe('keep_packs', () => {
   it('brings a kept pack’s view settings along, and names what the person chose and keeps it (D-491)', async () => {
     const path = await scratch('older.emd')
     await createDocumentTool.run({ path, packs: ['development'] }, NO_CLIENT)
-    // As a build before M51 U2 left it, and as the person arranged it since.
+    // As an older build left it, and as the person arranged it since.
     const db = await reopen(path)
     writeViewSettings(db, [{ format: 'unit', view: 'board', column: 'taken_by', setting: undefined }])
     setBoardLanes(db, 'unit', undefined)

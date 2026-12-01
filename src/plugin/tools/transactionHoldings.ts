@@ -1,12 +1,9 @@
 /**
- * `set_transaction_holdings` — the conversation half of a row naming what its
- * cash turned into.
- *
- * A transaction may name a holding and a quantity: a buy (cash out, quantity
- * positive) or a sale (cash in, quantity negative) inside one account. Such a
- * row counts in neither came in, went out nor moved, and the holding's quantity
- * is the sum of its rows'. The Transactions screen's detail panel is the screen
- * half, and both write through `setTransactionHolding`.
+ * `set_transaction_holdings` — a row naming what its cash turned into, from a
+ * conversation: a holding and a quantity, a buy (cash out, quantity positive) or a sale
+ * (cash in, quantity negative) inside one account. Such a row counts in neither came
+ * in, went out nor moved, and the holding's quantity is the sum of its rows'. The
+ * Transactions detail panel writes through the same `setTransactionHolding`.
  */
 
 import { holdingQuantity, setTransactionHolding, transactionHoldingProblem } from '@/data/repositories/transactionHoldingRepository.ts'

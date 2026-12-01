@@ -1,12 +1,9 @@
 /**
- * `fixed_expenses`, `debts` and `savings` — the three tools over the standing
- * commitments rather than over the ledger.
- *
- * Each one goes through the single summary call its screen already makes:
- * `debtsSummary` and `savingsSummary` compute every derived figure in one pass
- * precisely so that a total and the rows under it cannot disagree (D-071,
- * D-085). A plugin that added up the rows itself would be a second opinion on
- * arithmetic that already has one.
+ * `fixed_expenses`, `debts` and `savings` — the tools over standing commitments rather
+ * than the ledger. Each goes through its screen's single summary call: `debtsSummary`
+ * and `savingsSummary` compute every derived figure in one pass, so a total and the rows
+ * under it cannot disagree (D-071, D-085), and a plugin adding them up would be a second
+ * opinion on arithmetic that already has one.
  */
 
 import type { CurrencyCode } from '@/core/money.ts'
@@ -570,7 +567,7 @@ function movedAgainstPlan(row: GoalRow): string {
   return `${money(row.moved)} (plan: ${money(versus.planned)}${over})`
 }
 
-/** The set-aside amounts nobody has confirmed for 90 days, as the question to ask (S5). */
+/** The set-aside amounts nobody has confirmed for 90 days, as the question to ask. */
 function staleLines(rows: readonly GoalRow[]): string | undefined {
   const asking = rows.filter((row) => row.stale.length > 0)
   if (asking.length === 0) return undefined

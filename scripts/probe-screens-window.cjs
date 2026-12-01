@@ -1,14 +1,9 @@
 /**
- * The window half of `scripts/probe-screens.mjs` (D-534): opens the demo app at
- * `PROBE_URL` in a window nobody sees, waits for the dev build to publish
- * `window.emeraldProbe`, runs it with `PROBE_OPTIONS`, and prints one JSON line.
- *
- * A request for anything but the server being probed is refused and named, as
- * `check-tours-window.cjs` does, so a probe is also a check that the page makes
- * no request it did not serve itself.
- *
- * `.cjs` because the main process hangs on `app.whenReady()` when the entry is
- * an ES module (`make-icons.cjs`, `check-tours-window.cjs`).
+ * The window half of `scripts/probe-screens.mjs`: opens the demo app at `PROBE_URL` in a hidden
+ * window, waits for the dev build to publish `window.emeraldProbe`, runs it with `PROBE_OPTIONS`,
+ * and prints one JSON line. A request for anything but the probed server is refused and named,
+ * so a probe also checks that the page makes no request it did not serve itself. `.cjs` because
+ * the main process hangs on `app.whenReady()` when the entry is an ES module.
  */
 
 const fs = require('node:fs')

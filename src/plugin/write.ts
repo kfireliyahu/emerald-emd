@@ -1,21 +1,10 @@
 /**
  * The write path: creating a document, and saving one back.
  *
- * This is the first code in the plugin that changes anything on disk, and it
- * arrived with `create_document` on purpose (D-096). Creating a file that does
- * not exist is the only write in this milestone that needs none of the
- * safeguards the mutating tools will need — nothing to back up, no row to label
- * with provenance, and a dry-run diff that would read "an empty document" —
- * while still exercising every part of the machinery below. So the machinery
- * gets proven where a bug costs the user nothing.
- *
- * Two rules hold here and will keep holding when the mutating tools land:
- *
- * - **The document is replaced atomically.** Bytes go to a temp file beside the
- *   target and are renamed over it, so a crash half-way leaves the original
- *   intact rather than a truncated SQLite file. The document is the user's only
- *   copy (D-021), and a partial write is the one failure with no recovery.
- * - **Nothing is saved unless the work succeeded.** The mutation runs inside
+ * - **The document is replaced atomically**: a temp file beside it renamed over
+ *   it, so a crash half-way leaves the original rather than a truncated SQLite
+ *   file. It is the user's only copy (D-021).
+ * - **Nothing is saved unless the work succeeded**: the mutation runs inside
  *   `inTransaction`, and the export happens only after it returns.
  */
 
@@ -51,30 +40,20 @@ import { errorText } from '@/core/errorText.ts'
 export { LOCK_STALE_MS, lockPathFor } from './store.ts'
 
 /**
- * Put the document back through the call's store, **in the shape the file
- * already was** (D-246), given the version it was opened at.
+ * Put the document back through the call's store, **in the encoding the file
+ * already had** (D-246) — never a default, which would be an opinion about
+ * somebody else's file — given the version it was opened at.
  *
- * The local store replaces the file atomically — a temp file renamed over it —
- * and the whole reason is that the alternative has a window in which a crash
- * leaves the user with neither the old file nor the new one. Byte-agnostic, so
- * text costs it nothing.
- *
- * The encoding is the opened document's rather than an argument. A default
- * would be this surface having an opinion about a property of somebody else's
- * file, and the one call site that saves already knows what it opened.
- *
- * **What comes back is the store's refusal, if it made one** — a document
- * changed since it was read — as a problem the caller renders, never thrown.
+ * **Returns the store's refusal** (a document changed since it was read) as a
+ * problem the caller renders, never thrown.
  */
 async function saveDocument(
   store: DocumentStore,
   document: Document,
 ): Promise<DocumentProblem | undefined> {
   const encoded = await exportEncoded(document.db, document.encoding)
-  // Thrown rather than returned: this is called from inside `writeDocument`,
-  // after the work has already run and committed in memory, and a refusal there
-  // must abort the save rather than be a value somebody forgets to read. The
-  // document on disk is untouched either way.
+  // Thrown rather than returned: the work has already committed in memory, and
+  // a refusal must abort the save rather than be a value somebody forgets to read.
   if (!encoded.ok) throw new Error(encoded.error)
   return putBack(store, document, encoded.value)
 }
@@ -92,11 +71,9 @@ async function putBack(
 /**
  * Create a brand-new document at this build's schema.
  *
- * **Refuses a path that already exists**, and does it with the `wx` open flag
- * rather than by checking first: a check followed by a write has a window
- * between them, and the window is one in which somebody's document gets
- * overwritten. There is deliberately no force flag — this tool is not an
- * overwrite with a friendly name.
+ * **Refuses a path that already exists**, with the `wx` open flag rather than a
+ * check first, which would leave a window in which somebody's document gets
+ * overwritten. There is deliberately no force flag.
  */
 export async function createDocumentFile(
   path: string,
@@ -148,24 +125,18 @@ export async function createDocumentFile(
     })
   }
 
-  // `createDatabase` migrates to this build's schema by construction, so the
-  // number is not read back — there is nothing that could make it differ.
+  // `createDatabase` migrates to this build's schema by construction, so it is not read back.
   return ok(SCHEMA_VERSION)
 }
 
 /**
  * Open a document for writing, gate it, run the work, and save if it succeeded.
  *
- * The mirror of `readDocument`, and deliberately a separate function with a
- * different name rather than a flag on that one: **leaving the read-only mode
- * is the thing that should be visible in a diff** (D-094). A reviewer can tell
- * whether a tool writes by which helper it calls, without reading its body.
+ * A separate function from `readDocument` rather than a flag on it: **leaving
+ * read-only should be visible in a diff** (D-094), by which helper a tool calls.
  *
- * **The pack is installed before the work, under the lock** (D-378):
- * the open brings the document up to what this build declares, and the save
- * writes that with the change. So a document made before the latest pack
- * change takes a write with no app open, and the work never meets an older
- * shape. The backup, taken after the gate, is still the bytes on disk.
+ * **The pack is installed before the work, under the lock** (D-378), so the work
+ * never meets an older shape; the backup, taken after the gate, is still the bytes on disk.
  */
 export async function writeDocument(
   path: string,
@@ -186,11 +157,9 @@ function writeThrough(
   work: (document: Document) => string,
   options: { readonly afterGate?: (document: Document) => Promise<void> },
 ): Promise<Written> {
-  // **One writer at a time, from read to rename**. Without it two
-  // plugin processes each read the file, each change their copy, and the
-  // second rename silently undoes the first — and a conditional write (`expect`)
-  // would tell both sessions the unit was theirs. The local store holds the lock
-  // beside the file; a store whose write is conditional refuses instead.
+  // **One writer at a time, from read to rename**: otherwise two processes each
+  // change their copy and the second rename silently undoes the first. The local
+  // store holds a lock beside the file; a store whose write is conditional refuses instead.
   const store = documentStore()
   return store.exclusive(path, () => writeHeld(store, path, work, options))
 }
@@ -206,24 +175,14 @@ async function writeHeld(
 
   const document = opened.value
   try {
-    // Between the gate and the mutation, which is the only correct place for a
-    // backup: a refused document must not leave a `.bak` behind explaining that
-    // nothing happened, and a copy taken after the write would copy the wrong
-    // thing.
-    //
-    // The open document is handed over because whether a copy is *wanted* can
-    // depend on what is in it — onboarding's writes take none while the
-    // document is minutes old and take one afterwards (D-110). Reading that
-    // from the already-open handle beats opening the file a second time, and it
-    // is still the bytes on disk that get copied, since nothing is saved until
-    // the mutation returns.
+    // Between the gate and the mutation, the only correct place for a backup: a
+    // refused document leaves no copy, and one after the write copies the wrong
+    // thing. The open document is handed over because whether a copy is wanted
+    // can depend on what is in it (D-110); the bytes copied are still the disk's.
     await options.afterGate?.(document)
-    // A bank account's own cash is made with the account, so nothing
-    // is held to after the work any more.
     const { value: answer, marked } = collecting(() => inTransaction(document.db, () => work(document)))
-    // The work's answer is said only when the store took it: a refused write
-    // changed nothing, and an answer naming what it changed would be false —
-    // nor was a note in it said, so the retry says it (D-661).
+    // A refused write changed nothing, so its answer is false; and a note in it
+    // was not said, so the retry says it.
     const refused = await saveDocument(store, document)
     if (refused !== undefined) {
       unsay(marked)
@@ -241,20 +200,11 @@ async function writeHeld(
 }
 
 /**
- * Write, taking a `.bak` first — but only when the document has something to
- * lose (D-110).
+ * Write, taking a copy first — but only when the document has something to
+ * lose (D-110): one in its first run holds nothing older than the conversation.
  *
- * The onboarding tools were written on the invariant that a document in its
- * first run holds nothing older than the current conversation, which is why
- * they take no copy. The invariant is true and the conclusion drawn from it was
- * too strong: it justified skipping the copy, and it was used to refuse the
- * write outright once the first run was over. This is the same invariant with
- * the right conclusion — the predicate decides which of two protections applies,
- * and the answer says which one it was.
- *
- * There is no dry run here on purpose. These writes are additive or reversible
- * by their own tool (an archived category comes back), so a preview would show
- * a diff nobody needs to see; the copy is what stands behind them.
+ * No dry run on purpose: these writes are additive or reversible by their own
+ * tool, so the copy is what stands behind them.
  */
 export async function writeWithBackup(
   path: string,
@@ -285,16 +235,10 @@ export async function writeWithBackup(
 }
 
 /**
- * **Where the copies go, said once per document per run** (M66 U2,
- * D-661).
- *
- * Every write takes a copy, and every write used to say so in a paragraph: a
- * session of forty writes read the same paragraph forty times. **The first
- * write to a document in a run says where its copies go, and the rest are
- * silent** — unless something differs: copies of a gone document swept is said
- * whenever it happens. The copy is still taken every time; `keep_copy`, a named
- * copy and a refusal still name where the copies are, because those are the
- * moments somebody is looking for them.
+ * **Where the copies go, said once per document per run** (D-661): the copy is
+ * still taken every time, but a session of forty writes need not read the same
+ * paragraph forty times. A sweep of a gone document's copies is said whenever it
+ * happens; `keep_copy`, a named copy and a refusal always name the folder.
  */
 function backupNoteOnce(path: string, backup: BackupResult): string | undefined {
   if (firstTime('copies', path)) return backupNote(backup)
@@ -330,46 +274,32 @@ function sweptNote(backup: BackupResult): string {
 // --- the shape every mutating tool has -------------------------------------
 
 /**
- * A change, computed before it is made.
- *
- * `plan` runs against a **read-only** document and answers "what would this
- * touch"; `describe` turns that into the diff Claude puts in the conversation;
- * `apply` makes it. Splitting them is what lets the dry run be the default
- * without every tool writing the same two code paths and eventually letting
- * them disagree.
+ * A change, computed before it is made: `plan` runs against a **read-only**
+ * document, `describe` turns it into the diff, `apply` makes it — so the dry run
+ * and the write cannot drift into two code paths that disagree.
  */
 export interface Mutation<T> {
   plan(document: Document): T
   describe(plan: T): string
   apply(document: Document, plan: T): string
   /**
-   * Whether this plan will write nothing at all — optional, and the answer to a
-   * sentence that read wrongly (D-217).
-   *
-   * A tool that applies its batch whole or not at all ends a refused commit
-   * with *"Nothing was written"* immediately followed by *"The document was
-   * copied to …"*, because the copy is taken between the gate and the mutation
-   * and the mutation is what decides. The copy is harmless and the sentence is
-   * not: this surface's whole discipline is that what it says happened is what
-   * happened. A mutation that can know in advance says so here and the copy is
-   * skipped; one that cannot leaves this out and nothing changes for it.
+   * Whether this plan will write nothing at all (D-217). Said in advance, the
+   * copy is skipped — otherwise a refused commit reads "Nothing was written"
+   * followed by "The document was copied to …".
    */
   refuses?(plan: T): boolean
   /**
-   * What this plan comes before, and how many rows it writes (D-399).
-   * A plan of `NAMED_COPY_ROWS` rows or more takes a **named** copy as well as
-   * the rolling one — `memory.before-…-reading-tasks-csv.emd` — kept apart
-   * from the five so that the copy from before an import is still there six
-   * writes later. A mutation that leaves this out never takes one.
+   * What this plan comes before, and how many rows it writes (D-399): a plan of
+   * `NAMED_COPY_ROWS` rows or more also takes a **named** copy, pruned apart from
+   * the rolling ones so it outlives them. Left out, no named copy is taken.
    */
   copyBefore?(plan: T): CopyBefore | undefined
 }
 
 /**
- * **A write tool's `run`, written once** (DUP-10): the path, whether it
- * commits, and its mutation built from the rest of the arguments — then
- * `mutatingCall`. `commits` is `commitArg` (a dry run unless `commit: true`) or
- * `writesNow` (a write unless `commit: false`, D-573).
+ * **A write tool's `run`, written once**: the path, whether it commits, and its
+ * mutation built from the rest of the arguments. `commits` is `commitArg` (a dry
+ * run unless `commit: true`) or `writesNow` (a write unless `commit: false`, D-573).
  */
 export function writeRun<T>(
   build: (args: Args) => Mutation<T> | Promise<Mutation<T>>,
@@ -394,35 +324,16 @@ interface CopyBefore {
 }
 
 /**
- * Run a mutating tool: **a dry run unless told otherwise** (D-092, D-098).
+ * Run a mutating tool: **a dry run unless told otherwise** (D-092, D-098). The
+ * gate is a second explicit call with `commit: true` after showing the user — a
+ * gate on batch size and target, not a permissions system.
  *
- * The gate is a second, explicit call rather than a confirmation the caller can
- * satisfy on its own — Claude has to come back with `commit: true` after
- * showing the user what it is about to do. That is the whole of what replaced
- * the app's review queue, and it is worth being blunt about what it is and is
- * not: it is a real gate on *batch size and target*, and it is not a
- * permissions system. The three things behind it are the backup, the provenance
- * on every row, and the fact that nothing here can touch a `MANUAL` assignment.
- *
- * **The dry run is read-only by the engine, not by intention.** It goes through
- * `readDocument`, so the document is open with `PRAGMA query_only` and a `plan`
- * that tried to write would fail loudly rather than quietly mutating during
- * what the user was told was a preview (D-094).
- *
- * **A dry run that will refuse does not invite a commit** (D-220). The tail
- * below says *call this tool again with `commit: true` if they agree*, and there
- * is nothing to agree to when the plan already says it will write nothing — a
- * caller that follows the instruction spends a round trip to be told the same
- * sentence again. Same discipline as the backup D-217 stopped taking for a
- * refused batch, in the other half of the same function: what this surface says
- * is what is going to happen.
- *
- * **The plan is computed again at commit time**, inside the write transaction,
- * rather than being carried over from the dry run. Two reasons: the document
- * may have changed between the calls, and a stale plan applied blind is exactly
- * the failure a dry run is supposed to prevent rather than introduce. So the
- * committed answer reports what actually happened, which can differ from what
- * the preview said — and if it does, that difference is real news.
+ * - **The dry run is read-only by the engine**: `readDocument` opens with
+ *   `PRAGMA query_only`, so a `plan` that wrote would fail loudly (D-094).
+ * - **A dry run that will refuse does not invite a commit** (D-220).
+ * - **The plan is computed again at commit time**, inside the transaction: the
+ *   document may have changed, and a stale plan applied blind is the failure a
+ *   dry run exists to prevent. The committed answer says what actually happened.
  */
 export async function mutatingCall<T>(
   path: string,
@@ -452,12 +363,8 @@ export async function mutatingCall<T>(
     (document) => mutation.apply(document, mutation.plan(document)),
     {
       afterGate: async (document) => {
-        // Computed a second time, and deliberately: the plan is already
-        // recomputed inside the transaction below rather than carried over from
-        // the dry run, for the reason in this function's own comment. This one
-        // asks it two questions — is there going to be a write at all, and is
-        // it large enough to want a named copy before it (D-399). A store that
-        // keeps no copies of its own takes neither (D-562).
+        // A second plan, asked only: will anything be written, and is it large
+        // enough for a named copy (D-399)? A store that keeps no copies takes neither.
         if (copies === undefined) return
         const asked = mutation.refuses !== undefined || mutation.copyBefore !== undefined
         const plan = asked ? mutation.plan(document) : undefined
@@ -466,9 +373,7 @@ export async function mutatingCall<T>(
         try {
           backup = await copies.before(path)
         } catch (error) {
-          // Thrown rather than warned past. A batch with no way back is exactly
-          // the thing the copy exists for, and "we could not make one, so we
-          // went ahead" is the sentence nobody wants to read afterwards.
+          // Thrown rather than warned past: a batch with no way back is what the copy exists for.
           throw new Error(
             'Refusing to write: the backup failed ' +
               `(${errorText(error)}). Nothing was changed.` +
@@ -478,10 +383,8 @@ export async function mutatingCall<T>(
 
         const before = plan === undefined ? undefined : mutation.copyBefore?.(plan)
         if (before === undefined) return
-        // **And before the first rows of all**, whatever their
-        // number: the trial's empty starting file — formats declared, nothing
-        // in them — was the one copy worth keeping, and five small writes
-        // rolled it away.
+        // And before the first rows of all, whatever their number: the empty
+        // starting file — formats declared, nothing in them — would otherwise roll away.
         const first = before.rows > 0 && holdsNoRows(document)
         if (before.rows < NAMED_COPY_ROWS && !first) return
         try {
@@ -525,12 +428,9 @@ const DRY_RUN =
 const STORED_AS: Record<DocumentEncoding, string> = { text: 'text', sqlite: 'SQLite bytes' }
 
 /**
- * **The per-file choice, from a conversation**: the document written
- * again as text or as SQLite bytes — the app's *Save as text* and *Save as
- * SQLite* (`convertTo`, D-246). Refused by the app's own sentence when the text
- * would not carry the document (`exportEncoded`): a ledger, or links whose
- * target's names repeat (D-245). Backed up first, like every write; a dry run
- * until `commit`.
+ * **The document written again as text or as SQLite bytes** (D-246). Refused in
+ * `exportEncoded`'s words when text would not carry it — a ledger, or links whose
+ * target's names repeat (D-245). Backed up first; a dry run until `commit`.
  */
 export async function storeDocumentAs(path: string, encoding: DocumentEncoding, commit: boolean): Promise<string> {
   const said = STORED_AS[encoding]
@@ -576,10 +476,9 @@ export async function storeDocumentAs(path: string, encoding: DocumentEncoding, 
 }
 
 /**
- * Keep a named copy now, because somebody asked (`keep_copy`, D-399). Gated
- * like a read — a file that is not a document is refused, not copied — and
- * taken under the writers' lock, so it is never a document half-way through
- * somebody else's rename.
+ * Keep a named copy now, because somebody asked. Gated like a read — a file that
+ * is not a document is refused — and taken under the writers' lock, so it is
+ * never a document half-way through somebody else's rename.
  */
 export async function keepCopyNow(path: string, what: string): Promise<string> {
   const store = documentStore()

@@ -1,17 +1,9 @@
 /**
- * **The document the ledger's pictures are taken from**: a made-up
- * year in `.demo/showcase.emd`, from `fixtures/synthetic/demo/showcase.json`,
- * written through the plugin's own tools as every demo document is.
- *
- * The tours' documents stay as they are — a tour replays against exactly the
- * rows it was written for — so the split, where the money went, wealth and the
- * year are drawn from a document of their own, full enough that no screen is
- * empty and nothing on it is red that is not the point.
- *
- * The card statements are not files in the repository: one is written per
- * month in the layout of the tour's own (`card-statement-2026-08.xlsx`), from
- * the fixture's shops and a seeded generator, so every build draws the same
- * figures, and each is imported as a person would import it.
+ * **The document the ledger's pictures are taken from**: a made-up year in `.demo/showcase.emd`,
+ * from `fixtures/synthetic/demo/showcase.json`, written through the plugin's own tools. Not a
+ * tour's document, since a tour replays against exactly the rows it was written for. Its card
+ * statements are written per month in the tour statement's layout from a seeded generator, so
+ * every build draws the same figures, and imported as a person would import them.
  */
 
 import { mkdtempSync, rmSync } from 'node:fs'

@@ -1,4 +1,4 @@
-/** `record_units`: the write half of the unit table (D-223), beside the development tools. Split from tools/formats.ts. */
+/** `record_units`: the write half of the unit table (D-223), beside the development tools. */
 
 import { addUnit, correctUnit, documentCurrency, listUnits, setDocumentCurrency, chosenWeekStart, setDocumentWeekStart } from '@/data/repositories/unitRepository.ts'
 import { parseWeekday, weekdayText } from '@/domain/format/clock.ts'

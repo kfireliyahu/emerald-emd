@@ -1,18 +1,10 @@
 /**
- * `month_summary` and `year_summary` — the two tools that hand back a period
- * already added up.
- *
- * Both go through `monthlyReport` / `yearlyReport`, which are the same single
- * calls the Insights screens make, and for the same stated reason (D-071,
- * D-085, D-088): the headline, the chips, the breakdown and the split are all
- * views of one period, and anything that assembled them from separate reads is
- * something whose figures can disagree with each other. A plugin computing its
- * own totals would be a third place the definition of "an expense" lives, which
- * docs/packs/ledger/f10 warns about by name.
- *
- * The cumulative curve is deliberately not rendered. It is a shape, it is forty
- * numbers, and a conversation gets nothing from it that the totals and the
- * comparisons do not already say.
+ * `month_summary` and `year_summary` — a period already added up, through the same
+ * `monthlyReport` / `yearlyReport` calls the Insights screens make (D-071, D-085,
+ * D-088): the headline, chips, breakdown and split are views of one period, and a
+ * plugin adding up its own would be a third definition of "an expense". The
+ * cumulative curve is deliberately not rendered: forty numbers that say nothing the
+ * totals and comparisons do not.
  */
 
 import { documentCurrency, monthlyReport, monthlySummaries, payrollYear, yearlyReport, type MonthlyReport } from '@/data/repositories/statisticsRepository.ts'

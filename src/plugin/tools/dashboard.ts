@@ -1,12 +1,9 @@
 /**
- * **A dashboard, to a conversation** — D-514, D-521.
- *
- * Parity (D-227): `arrange_views` with `view: dashboard` adds, sizes (M53 F4,
- * D-527), orders and removes a dashboard's blocks as the screen does — a format's with its
- * `format`, the document's without one — and `show_format view:dashboard`
- * draws it, its text naming each block with what it reads and what it holds
- * now, in the words the screen draws (`ui/formats/dashboard.ts`). `start_here`
- * is unchanged.
+ * **A dashboard, to a conversation** (D-514, D-521). `arrange_views` with
+ * `view: dashboard` adds, sizes, orders and removes a dashboard's blocks as the
+ * screen does — a format's with its `format`, the document's without one — and
+ * `show_format view:dashboard` draws it, naming each block with what it reads and
+ * holds now, in the words the screen draws (`ui/formats/dashboard.ts`).
  */
 
 import type { Database } from 'sql.js'

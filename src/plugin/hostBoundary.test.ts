@@ -5,22 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * **What only Claude reads lives in `hosts/claude/`, and the server imports
- * none of it**.
- *
- * The MCP server is the same for every client that runs a local server; a hook,
- * a status line, a skill and a plugin manifest are Claude's alone. The line
- * between them is a folder, and a folder is a rule somebody has to remember —
- * so it is checked here, both ways:
- *
- * - nothing in `src/` or `electron/` imports from `hosts/`;
- * - a host's code reaches `src/` only through `src/plugin/host.ts`, what the
- *   server exports for hosts, and `electron/` only through `bridge.ts` and `copies.ts` (D-710), the
- *   constants every layer already shares. A host's test may also use
- *   `src/testing/`, the suite's own helpers.
- *
- * Packages and Node's modules are anybody's.
- */
+ * Nothing in `src/` or `electron/` imports from `hosts/`; a host reaches `src/` only through `src/plugin/host.ts`
+ * (its tests also `src/testing/`) and `electron/` only through `bridge.ts` and `copies.ts`. Packages are anybody's. */
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 

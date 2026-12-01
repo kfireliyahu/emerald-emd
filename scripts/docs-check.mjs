@@ -1,22 +1,10 @@
 /**
- * The closing pass, as a command rather than a discipline.
- *
- * `docs/` is the specification and it is versioned with the code, which means it
- * drifts the way code does — except nothing compiles it, so nothing complains.
- * This is what can be checked by a script: a decision entry with no row, a link
- * to a note that is not there, a closed milestone's history left in the live
- * document, a rule enforced by a file that is gone, CLAUDE.md's rules block
- * against the rows, the session hooks, the shipped skills, and a comment in the
- * code naming what is not there (`scripts/lib/stale-names.mjs`).
- *
- * What it cannot check is a claim that quietly became false — "the installer
- * has never been run", "next is the desktop shell" — which is why the
- * convention that points at this file also asks for one grep.
- *
- * **Errors fail; budgets only warn.** A budget is a tripwire for "this file is
- * turning back into a narrative", not a rule about length. Being over one is a
- * prompt to condense something before adding more, not a thing to fix by
- * deleting content that belongs somewhere.
+ * The closing pass's mechanical half: decision entries without rows, links to notes that
+ * are not there, closed milestones' history left live, rules enforced by gone files,
+ * CLAUDE.md's rules block against the rows, the session hooks, the shipped skills, and
+ * comments naming what is not there. A claim that quietly became false is the closing
+ * pass's grep, not this. **Errors fail; budgets only warn** — a tripwire for a note
+ * turning back into a narrative, not a rule about length.
  */
 
 import fs from 'node:fs'
@@ -28,10 +16,7 @@ import { staleCommentNames } from './lib/stale-names.mjs'
 const root = path.resolve(import.meta.dirname, '..')
 const docs = path.join(root, 'docs')
 
-/**
- * Set just above where each file sat when this script was written, so a budget
- * bites on the next drift rather than on the day it was introduced.
- */
+/** Set just above where each file sat when written, so a budget bites on the next drift. */
 const BUDGETS = [
   ['docs/09-decision-log.md', 800, 'a milestone may have closed — its entries move out of the log'],
   ['docs/04-data-model.md', 300, 'the engine has few tables on purpose; a declared one is not a schema change'],
@@ -40,28 +25,16 @@ const BUDGETS = [
 ]
 
 /**
- * A session pays for a note twice: once to read it, and again on every turn it
- * then sits in context. Measured over 67 sessions, whole-file reads of the four
- * largest notes were the biggest single line in the bill — the decision log was
- * read end to end 26 times, against a rule in CLAUDE.md that says to grep it.
- *
- * Nothing here fails or even warns. It prints what a whole read costs, at the
- * seam where the roadmap line is being condensed anyway, because the cost was
- * invisible and that is the only reason it grew.
+ * A note longer than this prints what a whole read of it costs. Nothing fails or
+ * warns: the cost was invisible, and that is the only reason it grew.
  */
 const READ_COST_LINES = 600
 
 /**
- * Grepping headings is what makes "read the section, not the file" possible: a
- * session runs `grep -n '^#\{2,3\} '` and slices with `sed -n`. That works only
- * while no single stretch is too long to slice, so this measures the longest run
- * of PROSE between headings — fenced blocks and table rows are excluded,
- * because the ledger's decision index is one long table and the source tree is
- * one 185-line fence, and a heading in the middle of either would be vandalism.
- *
- * Every note passes today; the worst prose run in `docs/` is 79 lines. The
- * threshold is set just above it, like the budgets, so it bites on the drift
- * rather than on the day it was written.
+ * A session slices a note by its headings (`grep -n '^#\{2,3\} '`, then `sed -n`), so
+ * this measures the longest run of prose between headings. Fenced blocks and table
+ * rows don't count: a long one is a single thing, and a heading inside it would be
+ * vandalism. Set just above the worst run when written, like the budgets.
  */
 const HEADING_MAP_LINES = 400
 const PROSE_RUN = 100
@@ -70,7 +43,6 @@ const errors = []
 const warnings = []
 const costs = []
 
-/** Every `.md` under `docs/`, recursively, repo-relative and slash-separated. */
 /** `docs/archive/` is kept privately and is not in the repository (D-495), so it is not checked. */
 const ARCHIVE = path.join(docs, 'archive')
 
@@ -90,11 +62,7 @@ const lines = (file) => read(file).split(/\r?\n/)
 
 // ── Errors ──────────────────────────────────────────────────────────────────
 
-/**
- * The files outside `docs/` that send a session somewhere: the one every session
- * reads, the README, the two a design tool reads (D-529), and the skills. A link
- * from one of them to a retired note sends a session nowhere.
- */
+/** The files outside `docs/` that send a session somewhere, so a link in one to a retired note is caught. */
 function orientationFiles() {
   const skills = path.join(root, '.claude', 'skills')
   const skillFiles = fs.existsSync(skills)
@@ -123,11 +91,7 @@ function checkLinks(files) {
   }
 }
 
-/**
- * An entry written out twice in the log. The log's index went in D-665 — the
- * decision rows are the index, and `checkDecisionRows` fails on an entry with
- * no row — so this is what is left of the index check.
- */
+/** An entry written out twice in the log; an entry with no row is `checkDecisionRows`'s. */
 function checkDecisionEntries() {
   const file = 'docs/09-decision-log.md'
   const entries = [...read(file).matchAll(/^## (D-\d+) · /gm)].map((m) => m[1])
@@ -136,10 +100,9 @@ function checkDecisionEntries() {
 }
 
 /**
- * A link to a decision's anchor — `09-decision-log.md#d-307`, an archive file's,
- * or `#d-307` inside either — whose entry is not in that file. A
- * renderer scrolls nowhere and says nothing, which is how 118 links went on
- * pointing at the log after their entries had moved to the archive.
+ * A link to a decision's anchor (`09-decision-log.md#d-307`, an archive file's, or
+ * `#d-307` inside either) whose entry is not in that file: a renderer scrolls nowhere
+ * and says nothing.
  */
 function checkDecisionAnchors(files) {
   const holds = new Map()
@@ -162,10 +125,8 @@ function checkDecisionAnchors(files) {
 }
 
 /**
- * The log holds the open milestones' entries and nothing else. Moving
- * a closed milestone's entries out was a step remembered by hand, and by
- * 2026-10-08 thirteen closures had skipped it. Which milestone an entry is, and
- * whether it is closed, are the `decision` and `milestone` rows.
+ * The log holds the open milestones' entries and nothing else. Which milestone an
+ * entry is, and whether it is closed, are the `decision` and `milestone` rows.
  */
 function checkClosedMilestonesArchived() {
   const left = closedEntriesInLog()
@@ -177,14 +138,10 @@ function checkClosedMilestonesArchived() {
 }
 
 /**
- * A decision written out in the log with no row in `docs/memory.emd`.
- * The rule "write the row as well as the entry" lasted four hours: the session
- * that wrote it recorded four decisions to markdown and not one row, because
- * the markdown was the easier path. This is where forgetting gets caught.
- *
- * The document does not hold the whole back-catalogue, so the rule starts at
- * the lowest decision it does hold. A document stored as SQLite bytes
- * cannot be read by a script, and that is a choice (D-246), so it is a note.
+ * A decision written out in the log with no row in `docs/memory.emd`, from the
+ * lowest decision the document holds, since it does not hold the back-catalogue.
+ * A document stored as SQLite bytes cannot be read by a script (D-246), so that is
+ * a note, not an error.
  */
 function checkDecisionRows() {
   const file = 'docs/memory.emd'
@@ -208,11 +165,9 @@ function checkDecisionRows() {
 }
 
 /**
- * A unit row too thin to be the record (D-286). Since the row is the only
- * record of a finished unit, a `built` one with no `landed` is a unit nobody
- * can date, and a `planned` one with no `files` sends the session that builds
- * it back to grep for what the session that planned it already knew. A built
- * unit with no decision is allowed: a unit can close short and decide nothing.
+ * A unit row too thin to be the record (D-286): a `built` one with no `landed`
+ * cannot be dated, and a `planned` one with no `files` sends its builder back to
+ * grep. A built unit with no decision is allowed — a unit can close short.
  */
 function checkUnitRows() {
   const file = 'docs/memory.emd'
@@ -225,8 +180,8 @@ function checkUnitRows() {
     if (state === 'built' && !/^landed: /m.test(block)) {
       errors.push(`${ref} is built and has no landed date in ${file} — the row is the record of a finished unit (D-286)`)
     }
-    // A unit under Later is taken by nobody until it is moved into a real milestone, which is when its
-    // files are listed: warning on it every run hid the warnings that mean something (ENV-17).
+    // A unit under Later gets its files when it moves into a real milestone; warning on it
+    // every run hid the warnings that mean something.
     const parked = /^milestone: Later\s*$/m.test(block)
     if (state === 'planned' && !parked && !/^files: \S/m.test(block)) {
       warnings.push(`${ref} is planned and has no files — list what a session should open first (D-286, M27 U1)`)
@@ -270,17 +225,11 @@ function memoryRows(format, file = 'docs/memory.emd') {
 }
 
 /**
- * History left in `docs/memory.emd` that `npm run archive:history` moves to
- * `docs/memory-archive.emd` (D-664): a closed milestone's unit texts, its
- * settled review entries and its done findings fail, like a closed milestone's
- * log entries do, because a closure is the one moment they become history. An
- * applied inbox row's body only warns — the driver applies inbox rows at every
- * landing, and the next closure's run takes them.
- *
- * The archive itself is checked to be what the archive is: text, and holding no
- * decision row, since decisions stay in the live document whatever closes (MEM-5).
- * No other check counts rows the archive took: a moved unit keeps its `landed`,
- * and decisions, rules and terms never move.
+ * History in `docs/memory.emd` that `npm run archive:history` moves to
+ * `docs/memory-archive.emd` (D-664): a closed milestone's unit texts, settled review
+ * entries and done findings fail. An applied inbox row's body only warns, since the
+ * driver applies inbox rows at every landing and the next closure takes them. The
+ * archive must be text and hold no decision row: decisions stay live whatever closes.
  */
 function checkHistoryArchived() {
   const archive = 'docs/memory-archive.emd'
@@ -311,13 +260,9 @@ function checkHistoryArchived() {
 }
 
 /**
- * A live decision's `affects` naming a file this machine cannot read (M58 U4,
- * D-569). The column is the prose a decision makes wrong, one path per line,
- * relative to the repository or absolute anywhere — `~/.claude/CLAUDE.md` too —
- * and the closing pass greps each for the claim made false. Whether the claim
- * is gone is that grep's, never this script's; this only says which file
- * nobody here could have checked. A warning, since a path in the home folder
- * is another machine's in CI.
+ * A live decision's `affects` naming a file this machine cannot read. Whether the
+ * claim in it is gone is the closing pass's grep; this only says which file nobody
+ * here could check. A warning, since a home-folder path is another machine's in CI.
  */
 function checkAffectedFiles() {
   for (const row of memoryRows('decision') ?? []) {
@@ -344,22 +289,12 @@ const RULES_OPEN = '<!-- rules: the rule rows marked always, rendered by `npm ru
 const RULES_CLOSE = '<!-- /rules -->'
 
 /**
- * The `rule` format (D-435): one place per rule. Three things only a
- * script can keep true, because the engine cannot say them:
- *
- * - **A live rule's `enforced_by` names files that exist** — the half of the
- *   *Code facts* question a format cannot answer, since a document knows
- *   nothing of the repo it sits in. An error: a rule citing a deleted test is
- *   a rule nobody is enforcing any more, and it reads as though somebody were.
- * - **A live rule resting on a superseded decision** — a warning, since a rule
- *   may outlive one of several decisions behind it. A computed column cannot
- *   read through a `links` column and an aggregate folds only the rows that
- *   point back, so this is here rather than a view (open question *Rules on a
- *   superseded decision*).
- * - **CLAUDE.md's rules block is the `always` rows, rendered** — CLAUDE.md is
- *   the one file every session loads, so it carries the few a session breaks
- *   before it would think to ask; a copy kept by hand is the drift this format
- *   was made to end, so it is generated, and `--write` regenerates it.
+ * The `rule` rows, where only a script can check them, since a document knows nothing of its repo:
+ * - a live rule's `enforced_by` names files that exist — an error, since a rule citing a
+ *   deleted test reads as enforced and is not;
+ * - a live rule resting on a superseded decision — a warning, since a rule may outlive one
+ *   of several; a computed column cannot read through a `links` column, so this is no view;
+ * - CLAUDE.md's rules block is the `always` rows, rendered, and `--write` regenerates it.
  */
 function checkRuleRows() {
   const rules = memoryRows('rule')
@@ -401,11 +336,8 @@ function checkRuleRows() {
 }
 
 /**
- * The `term` format (D-436): one name per thing. A term's `named_by` is
- * one link, and a computed column could read `named_by.state` through it — but
- * a computed column does arithmetic only and `state` is an enum, so a live term
- * whose naming decision was superseded is a warning here: the name may have
- * moved on without its row.
+ * A live term whose naming decision was superseded: the name may have moved on without
+ * its row. Not a computed column, which does arithmetic only, and `state` is an enum.
  */
 function checkTermRows() {
   const terms = memoryRows('term')
@@ -419,11 +351,8 @@ function checkTermRows() {
 }
 
 /**
- * **The hooks that put the build and the inbox in a session's context**.
- * A session that has to remember to look missed the row twice in one evening
- * and polled thirteen times for nothing; the hooks remember instead. So their
- * lines are kept here, the way the rows are: a settings edit that drops one
- * fails the closing pass rather than quietly sending sessions back to polling.
+ * **The hooks that put the build and the inbox in a session's context**: a settings
+ * edit that drops one fails here rather than quietly sending sessions back to polling.
  */
 const HOOK_LINES = [
   ['SessionStart', 'node "$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs" "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs" start-here "$CLAUDE_PROJECT_DIR"'],
@@ -456,11 +385,10 @@ function checkSessionHooks() {
 }
 
 /**
- * **A skill this repository uses as it ships has one source** (ENV-23):
- * `hosts/claude/skills/`, which the plugin ships. Claude Code finds this
- * repository's own skills under `.claude/skills/` alone, so the copy there is
- * the same file, byte for byte; `--write` copies the shipped one over it. A fix
- * made in the copy fails here rather than being lost at the next copy.
+ * **A skill this repository uses as it ships has one source**, `hosts/claude/skills/`.
+ * Claude Code finds this repository's own skills under `.claude/skills/` only, so the
+ * copy there must match byte for byte; a fix made in the copy fails here rather than
+ * being lost. `--write` copies the shipped one over it.
  */
 const SHIPPED_SKILLS = ['declare-a-format']
 
@@ -480,10 +408,8 @@ function checkShippedSkills() {
 }
 
 /**
- * **A comment that names what is not there** (D-668): a backticked identifier
- * nothing spells, or a path or a file name that is not in the repository. What
- * it reads and what it accepts is `scripts/lib/stale-names.mjs`'s header; the
- * fix is the comment, or, for a true name nothing here can spell, its `ALLOWED`.
+ * **A comment that names what is not there**, as `scripts/lib/stale-names.mjs` reads it.
+ * The fix is the comment, or its `ALLOWED` for a true name nothing here spells.
  */
 function checkCommentNames() {
   const stale = staleCommentNames(root)
@@ -504,11 +430,7 @@ function checkBudgets() {
 
 // ── Notes ───────────────────────────────────────────────────────────────────
 
-/**
- * What a whole read of the biggest notes costs, in the tokens a session spends
- * on it. Four characters to the token is the usual estimate and close enough to
- * make the point, which is comparative: this note against a grep of it.
- */
+/** Four characters to the token: rough, and enough, since the point is comparative. */
 function reportReadCost(files) {
   const heavy = files
     .filter((file) => !file.startsWith('docs/archive/') && !file.startsWith('docs/history/'))
@@ -521,13 +443,10 @@ function reportReadCost(files) {
   }
 }
 
-/**
- * Is this note still sliceable? See PROSE_RUN — fenced blocks and table rows do
- * not count, since a long one of either is a single thing and correct as it is.
- */
+/** Is this note still sliceable? See PROSE_RUN. */
 function checkHeadingMap(files) {
   for (const file of files) {
-    // History is prose moved out of a note verbatim (D-685): never sliced, never edited.
+    // History is prose moved out of a note verbatim and never edited, so it is never sliced.
     if (file.startsWith('docs/archive/') || file.startsWith('docs/history/')) continue
     const all = lines(file)
     if (all.length <= HEADING_MAP_LINES) continue

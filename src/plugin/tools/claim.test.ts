@@ -16,9 +16,7 @@ import { NO_CLIENT } from './tool.ts'
 import { documentFile } from '@/testing/documents'
 
 /**
- * **Claiming a unit**. A session addresses its unit by `ref`, never by
- * an id from an earlier call, and the write says what it expects, so of two
- * sessions claiming one unit exactly one gets it.
+ * **Claiming a unit** by `ref`, with what the write expects, so of two sessions exactly one gets it.
  */
 
 const NOW = Date.UTC(2026, 9, 1)

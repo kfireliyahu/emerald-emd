@@ -1,26 +1,15 @@
 /**
  * The server as a Claude desktop extension, `release/emerald.mcpb` (D-509): the file a
- * person double-clicks to add Emerald to the Claude desktop app, with no Node to install and no
- * configuration file to edit.
+ * person double-clicks to add Emerald to the Claude desktop app, with no Node to install.
  *
  *   npm run build:plugin && npm run build:mcpb     # release/emerald.mcpb; the release workflow attaches it
  *
- * **It is the npm package's server and nothing else.** `dist-plugin/server.mjs` is already whole —
- * every package it reaches is bundled into it (scripts/npm-package.mjs) — so the bundle holds that
- * one file, its two licence files and the icon, and needs no `node_modules`. It runs as the plugin
- * runs it, `--engine-only` (hosts/claude/.claude-plugin/plugin.json) — but not `--skills`, which only
- * the plugin passes: chat reads no plugin skill, so the bundle keeps the full instructions (D-552).
- *
- * **`server.type: "node"`, so the app runs it on the Node it ships** rather than on one the person
- * installed; the files target Node 20 (vite.config.ts), and `compatibility.runtimes.node` is the npm
- * package's floor, the oldest Node CI runs them on (.github/workflows/package.yml, D-510).
- * Measured on Windows (D-509): the chat side of the app runs it with no `node` on the machine.
- *
- * **The tools are the server's own list**, asked over stdio here rather than written twice, so the
- * install page shows what the server answers. Each keeps its first sentence.
- *
- * The version, licence, author and repository are the repository's own `package.json`'s, like the
- * npm package's. The icon is `build/extension.png`, cut from `src/ui/emerald.svg` at 512 by `npm run icons`.
+ * It is the npm package's `dist-plugin/server.mjs`, already whole, so the bundle needs no
+ * `node_modules`; it runs `--engine-only` but not `--skills`, since chat reads no plugin skill and
+ * needs the full instructions (D-552). `server.type: "node"` runs it on the Node the app ships, and
+ * `compatibility.runtimes.node` is the npm package's floor (D-510). The tools are the server's own
+ * list, asked over stdio rather than written twice. The icon is `build/extension.png`, cut from
+ * `src/ui/emerald.svg` at 512 by `npm run icons`.
  */
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

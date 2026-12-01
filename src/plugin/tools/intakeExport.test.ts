@@ -1,11 +1,5 @@
 /**
- * **An export read twice updates its rows by their unique key**.
- *
- * The done-test: the same csv read twice yields the same row count, under its
- * own name or another (next month's export); one changed cell in the second
- * file updates that cell and nothing else; the dry run names new and changed;
- * a format without a unique column reads as today and says why it cannot
- * repeat. Synthetic files only.
+ * **An export read twice updates its rows by their unique key**, on synthetic files only.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'

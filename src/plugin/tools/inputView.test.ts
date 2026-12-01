@@ -1,12 +1,5 @@
 /**
- * **Input views** — D-533, D-536.
- *
- * The done-test: on a synthetic card-charge format, a conversation saves
- * *Card charge* asking merchant and amount, with date today and account Visa,
- * marks it the default, and writes two rows with only merchant and amount —
- * both dated today and on Visa. Then each refusal, the default mark one per
- * format, a text document carrying it, and the screen's three ways of starting
- * a new row agreeing with `entryDefaults`.
+ * **Input views** (D-533, D-536), on a synthetic card-charge format.
  */
 
 import { readFileSync } from 'node:fs'

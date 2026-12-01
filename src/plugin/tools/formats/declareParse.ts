@@ -1,4 +1,4 @@
-/** Reading a `declare_format` call's arguments into a declaration: columns, aggregates, constraints, rule sets, rollups and identities, and what is wrong with them. Split from tools/formats.ts. */
+/** Reading a `declare_format` call's arguments into a declaration — columns, aggregates, constraints, rule sets, rollups and identities — and what is wrong with them. */
 
 import { type ReconcilePlan } from '@/domain/format/reconcile.ts'
 import { identity, readTolerance, type IdentityDeclaration } from '@/domain/format/identity.ts'
@@ -26,13 +26,9 @@ import { Format } from '@/domain/format/format.ts'
 // --- declare_format ---------------------------------------------------------
 
 /**
- * The keys a column object may carry.
- *
- * **An unknown one refuses the declaration rather than being dropped**, which
- * is D-217's rule about row keys applied one level up and for the same reason:
- * a caller that sent `enum: [...]` instead of `values` believes it declared an
- * enum, and a text column that silently arrived instead would be wrong in every
- * row anybody ever puts in it.
+ * The keys a column object may carry. **An unknown one refuses the declaration rather than
+ * being dropped** (D-217, one level up): a caller that sent `enum: [...]` instead of `values`
+ * believes it declared an enum, and a text column arriving instead would be wrong in every row.
  */
 const COLUMN_KEYS = [
   'name',
@@ -70,13 +66,9 @@ export interface DeclarePlan {
 }
 
 /**
- * The two slips forgiven here, and they are D-217's two.
- *
- * A number sent as a string and an enum member in the wrong case are
- * unambiguous — nothing else could have been meant — and the line is that a
- * coercion may never change *which* value was meant. Everything else is
- * refused by naming what was expected, because the reader of that sentence is a
- * model about to try again.
+ * The two slips forgiven (D-217): a number sent as a string and an enum member in the wrong
+ * case, since nothing else could have been meant. A coercion may never change *which* value was
+ * meant; everything else is refused naming what was expected, for a model about to try again.
  */
 function boundValue(value: unknown, key: string, column: string): Result<number | undefined, string> {
   if (value === undefined || value === null) return { ok: true, value: undefined }
@@ -140,16 +132,13 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
   const rawUnit = entry['unit']
   const unit = typeof rawUnit === 'string' && rawUnit.trim() !== '' ? rawUnit.trim() : undefined
 
-  // The other half of a ratio (D-225). Refused rather than dropped when it
-  // is not text, for the reason every other key here is: a caller that sent one
-  // believes it declared a bridge, and a column that quietly arrived without it
-  // would be a `via` that resolves to nothing on every row.
+  // The other half of a ratio. Refused rather than dropped when it is not text: a column
+  // that quietly arrived without it would be a `via` that resolves to nothing on every row.
   const rawPer = entry['per']
   const per = typeof rawPer === 'string' && rawPer.trim() !== '' ? rawPer.trim() : undefined
 
-  // The places a `decimal` keeps (D-257). A number sent as a string is
-  // D-217's forgiven slip; anything else is refused rather than dropped, since
-  // a decimal without its scale is a column that cannot be made.
+  // The places a `decimal` keeps. A number sent as a string is the forgiven slip; anything
+  // else is refused, since a decimal without its scale is a column that cannot be made.
   const rawScale = entry['scale']
   const scale =
     rawScale === undefined || rawScale === null
@@ -176,8 +165,7 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
     }
   }
 
-  // How a link is found (D-350): `date in period`. Refused rather than
-  // dropped when it does not read, for every other key's reason.
+  // How a link is found: `date in period`. Refused rather than dropped when it does not read.
   const rawFound = entry['found_by']
   let foundBy: FoundBy | undefined
   if (rawFound !== undefined && rawFound !== null && rawFound !== '') {
@@ -207,14 +195,10 @@ export function columnOf(offered: unknown, index: number): Result<ColumnDeclarat
   }
 }
 
-/** The keys an offered claim may carry. Anything else refuses the call. */
 /**
- * One offered aggregate, or the sentence saying why it is not one (D-224).
- *
- * The same shape as `columnOf` and `identityOf`, and the same rule: an unknown
- * key refuses rather than being dropped, because a caller that sent `sum` when
- * the key is `of` believes it said which fold it wanted, and a default that
- * quietly stood in for it would be a figure nobody asked for.
+ * One offered aggregate, or the sentence saying why not. An unknown key refuses rather than
+ * being dropped: a caller that sent `sum` when the key is `of` believes it chose the fold, and
+ * a default standing in would be a figure nobody asked for.
  */
 export function aggregateOf(offered: unknown, index: number): Result<AggregateDeclaration, string> {
   const where = `Aggregate ${String(index + 1)}`
@@ -250,8 +234,8 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
 
   const overFormat = typeof entry['over_format'] === 'string' ? entry['over_format'].trim() : ''
   const overColumn = typeof entry['over_column'] === 'string' ? entry['over_column'].trim() : ''
-  // **Every row, said in a word** (D-397): `every: true` instead of
-  // the column, never a column left out \u2014 a forgotten column is still refused.
+  // **Every row, said in a word**: `every: true` instead of the column, never a column
+  // left out — a forgotten column is still refused.
   const every = entry['every'] === true
   if (every && overColumn !== '') {
     return {
@@ -278,8 +262,8 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
   const rawUnit = entry['unit']
   const unit = typeof rawUnit === 'string' && rawUnit.trim() !== '' ? rawUnit.trim() : undefined
 
-  // One sentence, the artefact's spelling (D-260). Whether the column and
-  // the member are real is the declaration's check, against the source.
+  // One sentence, the artefact's spelling. Whether the column and the member are real is
+  // the declaration's check, against the source.
   let filter: AggregateFilter | undefined
   const rawWhere = entry['where']
   if (rawWhere !== undefined && rawWhere !== null && rawWhere !== '') {
@@ -294,9 +278,8 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
     filter = parsed
   }
 
-  // What a latest or earliest picks by (M25 E3, D-272): one column name.
-  // Whether the kind takes one, and whether the column can order, is the
-  // declaration's check against the source.
+  // What a latest or earliest picks by: one column name. Whether the kind takes one, and
+  // whether the column can order, is the declaration's check against the source.
   const rawBy = entry['by']
   let by: string | undefined
   if (rawBy !== undefined && rawBy !== null && rawBy !== '') {
@@ -327,23 +310,10 @@ export function aggregateOf(offered: unknown, index: number): Result<AggregateDe
 }
 
 /**
- * Whether every link in these cells names a row that is actually there (U4b,
- * D-224).
- *
- * **The refusal that holds**, because the `REFERENCES` clause in the table does
- * not: this app never sets `PRAGMA foreign_keys = ON` (D-067), so SQLite will
- * take an id pointing at nothing without a word. A row written that way is a
- * join that silently returns nothing for the rest of its life and an aggregate
- * that folds to `unchecked` with no obvious cause — which is why it is caught
- * here, at the moment it is written, with the column and the id in the sentence.
- */
-/**
- * The links in a row that name a row that is not there.
- *
- * **One implementation, in the repository**: U1's row form writes rows
- * too, and a second copy of this check is how a screen and a tool come to hold
- * different opinions about the same document. This is the document-shaped
- * wrapper around it and nothing more.
+ * The links in a row that name a row that is not there — **the refusal that holds**, because
+ * the table's `REFERENCES` does not: the app never sets `PRAGMA foreign_keys = ON` (D-067), so
+ * SQLite takes an id pointing at nothing without a word. A wrapper over the repository's one
+ * implementation, which the row form uses too.
  */
 export function danglingLinks(
   document: Document,
@@ -358,10 +328,9 @@ export function danglingLinks(
 const IDENTITY_KEYS = ['name', 'expression', 'tolerance', 'note']
 
 /**
- * One offered row constraint (D-259): a `rule`, the sentence the
- * artefact writes, and a `note`. The three shapes are the grammar; whether the
- * columns and members exist is `declarationProblems`', in one pass with the
- * rest. A sentence is read into fields and never reaches SQL as text.
+ * One offered row constraint: a `rule`, the sentence the artefact writes, and a `note`. Whether
+ * the columns and members exist is `declarationProblems`'. A sentence is read into fields and
+ * never reaches SQL as text.
  */
 export function constraintOf(offered: unknown, index: number): Result<RowConstraint, string> {
   const where = `Constraint ${String(index + 1)}`
@@ -384,7 +353,7 @@ export function constraintOf(offered: unknown, index: number): Result<RowConstra
   return parseConstraint(rule, typeof entry['note'] === 'string' ? entry['note'] : '')
 }
 
-/** One offered rule set (M25 E4, D-273): a `name`, the `sets` sentence and a `note`. */
+/** One offered rule set: a `name`, the `sets` sentence and a `note`. */
 export function ruleSetOf(offered: unknown, index: number): Result<RuleSetDeclaration, string> {
   const where = `Rule set ${String(index + 1)}`
   if (typeof offered !== 'object' || offered === null || Array.isArray(offered)) {
@@ -406,11 +375,7 @@ export function ruleSetOf(offered: unknown, index: number): Result<RuleSetDeclar
   return parseRuleSet(name, sets, typeof entry['note'] === 'string' ? entry['note'] : '')
 }
 
-/**
- * One offered rollup (M25 E2, D-271): a `name`, `works_out` — the sentence the
- * artefact writes — and a `note`. Whether its columns exist is
- * `declarationProblems`', in one pass with the rest.
- */
+/** One offered rollup: a `name`, `works_out` — the sentence the artefact writes — and a `note`; whether its columns exist is `declarationProblems`'. */
 export function rollupOf(offered: unknown, index: number): Result<RollupDeclaration, string> {
   const where = `Rollup ${String(index + 1)}`
   if (typeof offered !== 'object' || offered === null || Array.isArray(offered)) {
@@ -433,14 +398,9 @@ export function rollupOf(offered: unknown, index: number): Result<RollupDeclarat
 }
 
 /**
- * One offered identity, or the sentence saying why it is not one.
- *
- * `tolerance` is read the way the artefact writes it — `exactly`, `± 2`, `2%` —
- * and a bare number is taken as an absolute. **The equation itself is not
- * validated here**: `declarationProblems` does that against the columns, in one
- * pass with every other problem, so a caller gets *"the identity atwater names
- * fibre_g, and this format has no such column"* rather than a parser's opinion
- * in isolation.
+ * One offered identity, or the sentence saying why not. `tolerance` is read as the artefact
+ * writes it — `exactly`, `± 2`, `2%` — and a bare number is absolute. **The equation is not
+ * validated here** but by `declarationProblems`, in one pass with every other problem.
  */
 export function identityOf(offered: unknown, index: number): Result<IdentityDeclaration, string> {
   const where = `Claim ${String(index + 1)}`
@@ -499,12 +459,9 @@ export interface Wrong {
 }
 
 /**
- * Everything wrong with the declaration, each naming its column.
- *
- * **A list rather than the first one**, which is what `declarationProblems`
- * exists for (D-219): the reader here is a model that will rewrite the whole
- * call, and telling it one of four mistakes costs four round trips for no
- * reason. The editor draws the same sentences beside their fields.
+ * Everything wrong with the declaration, each naming its column — **a list rather than the
+ * first one** (D-219), since a model rewriting the whole call would otherwise pay a round trip
+ * per mistake. The editor draws the same sentences beside their fields.
  */
 export function wrongText(problems: readonly Wrong[]): string {
   return paragraphs(
@@ -563,10 +520,8 @@ export function describeDeclaration(declaration: FormatDeclaration): string {
 export function parseDeclare(
   args: DeclareArgs,
 ): { readonly declaration: FormatDeclaration } | { readonly blocked: string } {
-  // Shape first, and **all of it** — a column object that is not a column
-  // cannot become one, so these cannot be merged with the declaration's own
-  // problems below. Reporting them one at a time was the version of this
-  // that cost a round trip per mistake.
+  // Shape first, and **all of it**: a column object that is not a column cannot become one,
+  // so these cannot be merged with the declaration's own problems below.
   const columns: ColumnDeclaration[] = []
   const malformed: Wrong[] = []
   args.columns.forEach((offered, index) => {
@@ -671,16 +626,10 @@ export function judgeDeclaration(
   const problems = declarationProblems(Format.of(declaration), [...declared, ...others.map((each) => Format.of(each))], listUnits(document.db))
   if (problems.length > 0) return nothing(problemText(declaration, problems))
 
-  // **The last gate, and it is checked rather than assumed.** With the two
-  // refusals above passed, a format the document has not got can only plan
-  // to one `CREATE TABLE` — unless a `fmt_` table of that name is sitting
-  // there with no declaration behind it at all, which the app leaves
-  // strictly alone and so does this. A verifier proves what it checks
-  // (D-138), and what is claimed here is that this call creates and never
-  // alters. **This branch has no test**: reaching it means a `fmt_` table
-  // with its declaration rows gone, and building one needs raw SQL, which
-  // `src/plugin/` forbids with no exemptions (D-095). Kept anyway — the
-  // cost is eight lines and the thing it prevents is a silent `ALTER`.
+  // **The last gate, checked rather than assumed** (D-138): past the refusals above, a new
+  // format can only plan to one `CREATE TABLE` — unless a `fmt_` table of that name sits there
+  // with no declaration behind it, which the app leaves strictly alone. This branch has no test:
+  // building that state needs raw SQL, which `src/plugin/` forbids (D-095). It prevents a silent `ALTER`.
   const reconcile = planFor(document.db, declaration)
   const step = reconcile.steps[0]
   if (
@@ -700,10 +649,9 @@ export function judgeDeclaration(
 }
 
 /**
- * A list argument under its name, or under the one it had before M33 U3a:
- * `claims` was `identities` and `computed` was `derived`. A model reads the new
- * name in the schema; a conversation that learned the old one is still
- * answered. Both at once is refused rather than merged.
+ * A list argument under its name, or under its old one — `claims` was `identities` and
+ * `computed` was `derived` — so a conversation that learned the old name is still answered.
+ * Both at once is refused rather than merged.
  */
 export function renamedList(args: Args, key: string, before: string): unknown {
   const now = args[key]
@@ -785,10 +733,9 @@ export function declareArgsFrom(args: Args): DeclareArgs {
       `${String(columns.length)} columns is more than the ${String(COLUMNS_MAX)} this takes in one call.`,
     )
   }
-  // The name and the title are read leniently here and judged by
-  // `declarationProblems` — one authority on what a declaration may be, and
-  // it is the one whose sentences name the format. `requireString` would
-  // answer an empty title with a sentence about an argument.
+    // The name and the title are read leniently here and judged by `declarationProblems`,
+    // whose sentences name the format; `requireString` would answer an empty title with a
+    // sentence about an argument.
   return {
     name: optionalString(args, 'format') ?? '',
     title: optionalString(args, 'title') ?? '',
@@ -800,8 +747,7 @@ export function declareArgsFrom(args: Args): DeclareArgs {
     rollups,
     ruleSets,
     derived,
-    // **Nothing to add up is the default**: a list needs no flag
-    // saying so, and the trial's books spent a refusal learning the word.
+    // **Nothing to add up is the default**: a list needs no flag saying so.
     nothingMustHold: identities.length === 0,
   }
 }

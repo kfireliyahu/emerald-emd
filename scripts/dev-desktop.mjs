@@ -1,18 +1,10 @@
 #!/usr/bin/env node
 /**
- * The desktop dev loop: Vite serving the renderer with hot reload, and the
- * Electron shell pointed at it.
- *
- * Vite runs through its JavaScript API rather than as a spawned CLI, so this
- * is one process and a child instead of three processes and a wait: `listen()`
- * resolves when the server is actually answering, which is the thing Electron
- * has to be started after — loading a URL before the server replies gets a
- * Chromium error page and stays on it.
- *
- * **`electron/` is bundled once, here, and not watched.** A change under
- * `src/` hot-reloads in place; a change to the main process or the preload
- * needs this command restarted. Watching the shell would mean restarting the
- * process anyway, which is the same keystroke with more machinery.
+ * The desktop dev loop: Vite serving the renderer with hot reload, and the Electron shell
+ * pointed at it. Vite runs through its API so `listen()` resolves once the server answers:
+ * Electron loading a URL before then gets a Chromium error page and stays on it.
+ * **`electron/` is bundled once and not watched**: a change to the main process or the
+ * preload needs this command restarted.
  *
  *   npm run dev:desktop
  *   PORT=5180 npm run dev:desktop

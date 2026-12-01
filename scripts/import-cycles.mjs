@@ -1,16 +1,10 @@
 /**
- * **Import cycles, found over the import graph** (DUP-25).
- *
- * An ES module cycle works until one of its imports is used while the modules
- * are still loading, and then a reorder somewhere else fails with `undefined`.
- * So none are allowed: this walks every module under `src/` and `electron/`,
- * follows each import that exists at run time — never `import type`, never an
- * import whose names are all `type`, never a dynamic `import()`, which loads
- * after the cycle has settled — and names every cycle it finds.
+ * **Import cycles under `src/` and `electron/`**: a cycle works until one of its imports is
+ * used while the modules are still loading, so none are allowed. Only imports that exist at
+ * run time count — never `import type`, an all-`type` import, or a dynamic `import()`, which
+ * loads after the cycle has settled. `src/importCycles.test.ts` runs `importCycles()`.
  *
  *   node scripts/import-cycles.mjs     prints the cycles; exits 1 when there are any
- *
- * `importCycles()` is what `src/importCycles.test.ts` runs.
  */
 
 import fs from 'node:fs'

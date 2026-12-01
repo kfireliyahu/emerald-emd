@@ -1,13 +1,8 @@
 /**
- * The three tools that read the ledger and its taxonomy: `category_tree`,
- * `uncategorized_merchants` and `transactions`.
- *
- * They share a file because they share a vocabulary. A scope in this plugin is
- * a `TransactionFilter` — the ledger's own filter shape, the one re-apply also
- * scopes with (D-045) — so "which rows do you mean" has exactly one spelling
- * across the app, the plugin, and any rule the conversation goes on to write.
- * Three tools with three slightly different ideas of a date range would be
- * three bugs waiting for somebody to compare their answers.
+ * `category_tree`, `uncategorized_merchants` and `transactions` share a file because
+ * they share a vocabulary: a scope is a `TransactionFilter`, the ledger's own filter
+ * shape that re-apply also scopes with (D-045), so "which rows do you mean" has one
+ * spelling across the app, the plugin, and any rule a conversation writes.
  */
 
 import {
@@ -212,13 +207,10 @@ const MERCHANTS_MAX = 500
  *   and still listed, after every name that is waiting, because the screen has
  *   stopped asking about it and a conversation should not ask first either.
  *
- * **Amounts are ordered by and not printed** (D-120, closing D-114's disclosure
- * item): merchant categorization sends merchant names, the provider's label and
- * the category list, and **not** amounts — and this read used to print an `Outflow` column of real per-merchant
- * spending. The ordering it gave is worth keeping: the largest backlog first is
- * the right first question. Disclosing the figures to get it is not, because the
- * question being answered is *which merchant needs a category*, and no amount
- * helps answer it. So `groupWeight` still sorts on the totals and
+ * **Amounts are ordered by and not printed** (D-120): merchant categorization sends
+ * names, the provider's label and the category list, never amounts. The largest
+ * backlog first is the right first question, but no amount helps answer *which
+ * merchant needs a category*, so `groupWeight` sorts on the totals and
  * `include_amounts` is how a conversation that genuinely needs them asks.
  */
 function renderUncategorized(document: Document, args: Args): string {

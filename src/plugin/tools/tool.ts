@@ -1,13 +1,9 @@
 /**
- * What a tool is, and how its arguments are read.
- *
- * The server uses the SDK's low-level `Server`, so a tool's JSON Schema is
- * documentation for the caller rather than something the runtime enforces
- * (D-093). Arguments are therefore read here, by hand, with one rule: a wrong
- * argument comes back as a sentence naming the argument, never as a stack
- * trace and never as a silently-ignored field. An LLM that passed
- * `month: "August"` should be told what shape `month` takes, because it will
- * get it right on the next call.
+ * What a tool is, and how its arguments are read. The server uses the SDK's low-level
+ * `Server`, so a tool's JSON Schema documents the call and the runtime enforces none of
+ * it (D-093): arguments are read here by hand, and a wrong one comes back as a sentence
+ * naming it — never a stack trace, never a silently ignored field — so a model that sent
+ * `month: "August"` gets it right on the next call.
  */
 
 import type { Tool } from '@modelcontextprotocol/sdk/types.js'
@@ -38,7 +34,7 @@ export interface ToolAnswer {
 
 export type Args = Record<string, unknown>
 
-/** A bad argument. Caught by the server and returned as a tool failure; defined in `core/` since M63 U4, which the app's export throws it from. */
+/** A bad argument. Caught by the server and returned as a tool failure; defined in `core/`, since the app's export throws it too. */
 export { ToolInputError }
 
 export function requireString(args: Args, name: string): string {
@@ -156,7 +152,7 @@ export function commitArg(args: Args): boolean {
 }
 
 /**
- * A batch argument as its records (DUP-10): a non-empty list, at most
+ * A batch argument as its records: a non-empty list, at most
  * `max` long, of objects. Each tool still reads its own fields; what it says when
  * the list is missing is its own (`empty`), since that sentence teaches the shape.
  */

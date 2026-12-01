@@ -1,24 +1,12 @@
 /**
- * The copy taken before a mutating batch, and where it goes.
+ * The copy taken before a mutating batch, and where it goes: Emerald's own
+ * per-user folder (`backupsRoot` in `electron/copies.ts`), one folder per
+ * document, never beside it (D-455, D-470) — File › *Earlier copies of this
+ * document* lists them to restore.
  *
- * D-098 decided the copy and put it **beside the document**, named with a
- * timestamp, the last five kept, and the tool saying so in its own output — *a
- * backup the user cannot find is not a backup*. **D-455 moved it**: a
- * folder of timestamped copies beside every document a model writes to is a
- * folder nobody recognises as theirs, so the copy goes to Emerald's own
- * per-user folder (`backupsRoot` in `electron/bridge.ts`), one folder per
- * document, and the reason D-098 gave is answered by the app instead: File ›
- * *Earlier copies of this document* lists them to restore. Still timestamped,
- * still the last five, and the tool still names the full path — on the first
- * write to a document in a server's run, since M52 F2 (`write.ts`). **The named
- * copies followed them there** (D-470).
- *
- * Why a copy at all, when the plugin also dry-runs: the two protect against
- * different mistakes. A dry run catches the change you can see is wrong before
- * you make it. The backup catches the one you only recognise afterwards.
- *
- * `create_document` and the onboarding tools take none, deliberately. A backup
- * of a file that did not exist a moment ago restores nothing (D-096, D-097).
+ * A dry run catches the change you can see is wrong; the copy catches the one
+ * you recognise afterwards. `create_document` takes none: a copy of a file that
+ * did not exist a moment ago restores nothing.
  */
 
 import { constants } from 'node:fs'
@@ -43,7 +31,7 @@ function backupsRootHere(): string {
   return backupsRoot(process.platform, process.env, homedir())
 }
 
-/** `node:fs` and `node:path`, as the sweep in `bridge.ts` asks for them. */
+/** `node:fs` and `node:path`, as the sweep in `electron/copies.ts` asks for them. */
 const backupFileSystem = nodeBackupFileSystem({ readdir, lstat, stat, readFile, writeFile, rm }, { join, parse })
 
 export interface BackupResult {
@@ -59,15 +47,12 @@ export interface BackupResult {
 
 /**
  * Copy the document into its folder, then prune the oldest copies past
- * `BACKUPS_KEPT` — by the moment in their names (`rollingCopiesPast`). Named to
- * the millisecond, and never over a copy already there: two batches inside one
- * millisecond take `-2` (to the second, the later copy replaced the
- * earlier one).
+ * `BACKUPS_KEPT` by the moment in their names. Named to the millisecond, never
+ * over a copy already there: two batches inside one millisecond take `-2`.
  *
- * Then the housekeeping (D-457): the folder records whose it is, if it
- * does not yet, and the other folders of documents that are gone are swept once
- * their newest copy is past `ORPHANED_COPIES_DAYS` — `at` is the sweep's clock
- * too. Neither can fail the copy, which is the part that matters.
+ * Then (D-457) the folder records whose it is, and folders of documents that are
+ * gone are swept once their newest copy is past `ORPHANED_COPIES_DAYS` — `at` is
+ * the sweep's clock too. Neither can fail the copy.
  */
 export async function backupDocument(documentPath: string, at: Date = new Date()): Promise<BackupResult> {
   const resolved = resolve(documentPath)
@@ -96,32 +81,15 @@ export async function backupDocument(documentPath: string, at: Date = new Date()
 }
 
 /**
- * **A copy kept before something, by name** (D-399): before a read or a
- * batch of `NAMED_COPY_ROWS` rows or more, and whenever `keep_copy` is asked.
+ * **A copy kept before something, by name** (D-399): before a read or a batch of
+ * `NAMED_COPY_ROWS` rows or more, and whenever `keep_copy` is asked — so the
+ * copy from before an import outlives the rolling ones. Pruned only against its
+ * own kind, the last `NAMED_COPIES_KEPT`, never a file `isNamedCopyOf` does not
+ * recognise, so a copy somebody named by hand stays.
  *
- * The rolling five above could not be it. The Notion trial made thirty of
- * them, five were left, and none was the document before the import — the
- * model had to make that copy itself. So this one is named for what it came
- * before, is an `.emd` that opens like any other, and is pruned only against
- * its own kind: the last `NAMED_COPIES_KEPT`, oldest first, and never a file
- * `isNamedCopyOf` does not recognise, so a copy somebody named by hand stays.
- * **Oldest by the moment in its name, not its mtime**, and for a reason:
- * `copyFile` keeps the document's own modification time on Windows, so every
- * copy of one document claims the same moment, and the stamp is one this
- * function wrote. The rolling copies prune the same way since D-455.
- *
- * **In the document's folder of earlier copies, beside the rolling ones, never
- * beside the document** (D-470, reversing D-455's last clause): the
- * first big write of a session left one in a project folder that was a git
- * repository. Still named for what it came before, still outside the rolling
- * five, and the answer still names its full path; File › *Earlier copies of
- * this document* lists it, marked as named, with the same Restore. The folder
- * records whose it is, so a gone document's named copies are swept as its
- * rolling ones are (D-457); the sweep itself rides on the rolling copy.
- *
- * A copy of the bytes on disk, like the rolling one, so it keeps the file's
- * encoding (D-246). Two in one second with the same slug are one moment: the
- * first is kept and its path returned.
+ * **Oldest by the moment in its name, not its mtime**: `copyFile` keeps the
+ * document's own modification time on Windows, so every copy claims the same
+ * moment. Two in one second with the same slug are one: the first is kept.
  */
 export async function keepNamedCopy(
   documentPath: string,

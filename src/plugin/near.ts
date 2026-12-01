@@ -1,19 +1,11 @@
 /**
- * **A filter that matches nothing names the near values** (D-662).
- *
- * `format_rows unit match:{ref:"U1"}` answered *No unit rows match* while
- * `M32 U1` was a row, and the session concluded the row was missing. When one
- * column of an exact `match` (or an edit's `where`) alone excludes every row,
- * the answer names up to five values that column holds which are *near* the
- * one asked — the same after spacing and punctuation (`D-657` for `D657`),
- * ending with it, or holding it as a whole word (`M32 U1` for `U1`) — and the
- * call that finds them. Never an edit distance: `U10` is not near `U1`, and a
- * guess that names an unrelated row is worse than the plain miss.
- *
- * Only text, enum and link columns, held to one value: a list, a `not`, a
- * range or a date window says something else, and a column the match needs
- * together with another (each finds rows, the two do not) is not one to guess
- * about.
+ * **A filter that matches nothing names the near values** (D-662): when one
+ * column of an exact `match` (or an edit's `where`) alone excludes every row, up
+ * to five values it holds that are *near* the one asked — the same after spacing
+ * and punctuation (`D-657` for `D657`), ending with it, or holding it as a whole
+ * word (`M32 U1` for `U1`). Never an edit distance: `U10` is not near `U1`.
+ * Only text, enum and link columns held to one value, and never a column that
+ * excludes every row only together with another.
  */
 
 import type { Database } from 'sql.js'

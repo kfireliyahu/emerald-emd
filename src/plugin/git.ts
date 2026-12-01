@@ -1,18 +1,10 @@
 /**
- * **A document's last commit, read from git on this machine** (D-663).
- *
- * `formats since: commit` compares a document with the version its repository
- * last committed, and this is the one place that asks git for it: `git log` for
- * the commit, `git show HEAD:./<file>` for its bytes. Both are a local process
- * reading the repository's own objects — no remote is named and none is
- * reached, so the offline rule (D-124) holds — and neither writes: `GIT_OPTIONAL_LOCKS=0`
- * keeps even git's index refresh off the disk.
- *
- * **Git is optional.** Not installed, not a repository, no commit yet, or the
- * file never committed: each is an answer that says so, never a failure, and
- * the caller names the other way — an earlier copy by its path.
- *
- * Here and not in `src/domain/`, which imports nothing from Node.
+ * **A document's last commit, read from git on this machine**, for `formats
+ * since: commit`: `git log` for the commit, `git show HEAD:./<file>` for its
+ * bytes. A local process reading the repository's own objects — no remote is
+ * reached, so offline holds (D-124) — and `GIT_OPTIONAL_LOCKS=0` keeps even the
+ * index refresh off the disk. **Git is optional**: no git, no repository, no
+ * commit or a file never committed is an answer that says so, never a failure.
  */
 
 import { execFile } from 'node:child_process'

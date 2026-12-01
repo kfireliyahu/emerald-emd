@@ -1,33 +1,11 @@
 /**
- * **`export`: a format's rows to a JSON file** (D-601).
- *
- *     node dist-plugin/server.mjs export docs/memory.emd --format decision --to decisions.json
- *
- * Rows left a document only through a model; a project that wanted them for its
- * build opened the `.emd`'s SQLite tables with a script of its own, and could
- * not have read one stored as text. This is the way out D-285 named: the same
- * filters as `format_rows`, every matching row, and the same bytes every time,
- * so a build can run it and `--check` can fail a CI job when the file is stale.
- *
- * - **A subcommand of the one server file**, beside `init` and `watch` — never a
- *   second bin (D-441's reason, D-601).
- * - **The document is opened through `readDocument`**, the one gate every read
- *   tool goes through, so a document stored as text and one stored as SQLite
- *   bytes give the same file.
- * - **Worked out by `src/data/export/formatExport.ts`** — filtered by
- *   `format_rows`' own code, shaped by `src/domain/format/export.ts` — which the
- *   app's Settings › Export runs in the renderer too, so the two agree
- *   on every byte. What stays here is what needs Node: the file.
- * - **Written atomically**: a temporary file beside it, renamed over it.
- * - **`--check` writes nothing**: 0 when the file holds exactly these bytes, 1
- *   when it differs or is missing, 2 for an argument or a format that is wrong.
- * - **`--nest` folds a child format in**: the rows whose link points at
- *   each exported row, as an array under a key of their own. One spec string —
- *   `keyword.card as=keywords order=position` — so a saved export can hold one
- *   per line and the tool takes the same string.
- *
- * The tool `export_format_rows` is the same call from a conversation, and writes
- * only inside the document's folder (`tools/exportRows.ts`).
+ * **`export`: a format's rows to a JSON file** (D-601) — `format_rows`' filters,
+ * every matching row, the same bytes every time, so a build can run it. Worked out
+ * by `src/data/export/formatExport.ts`, which the app's Settings › Export runs too,
+ * so the two agree on every byte; only the file is Node's. Written atomically.
+ * **`--check` writes nothing**: 0 when the file holds these bytes, 1 when it differs
+ * or is missing, 2 for a wrong argument or format. **`--nest`** takes one spec string
+ * — `keyword.card as=keywords order=position` — so a saved export holds one per line.
  */
 
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'

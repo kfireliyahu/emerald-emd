@@ -1,23 +1,15 @@
 /**
- * The licences of everything a build bundles, written beside what it built (D-449).
- *
- * Emerald is AGPL-3.0-only, but the installers, the plugin and the demo also carry other
- * people's code: pdf.js, tesseract.js and SheetJS under Apache-2.0, sql.js, React and the MCP
- * SDK under MIT, the IBM Plex fonts under OFL-1.1. Each of those licences asks that its text and
- * notices travel with the copy, and electron-builder adds only Electron's and Chromium's. So
- * every build that ships something ends with this, and writes `THIRD_PARTY_NOTICES.txt` — and
- * Emerald's own `LICENSE`, as `LICENSE.txt` — into each directory it is given:
+ * The licences of everything a build bundles, written beside what it built (D-449): each bundled
+ * licence asks that its text travel with the copy, and electron-builder adds only Electron's and
+ * Chromium's. Writes `THIRD_PARTY_NOTICES.txt`, and Emerald's own `LICENSE` as `LICENSE.txt`, into
+ * each directory given:
  *
  *   node scripts/third-party-notices.mjs dist [dist-plugin ...]
  *
- * **What is listed is the production dependency tree**, what `npm ls --omit=dev` would print, read
- * from `package-lock.json` plus the files vendored outside npm. Not from `npm ls` itself: npm
- * redacts anything shaped like a UUID in what it prints, its old token format, so a clone under a
- * directory with one in its name read `***` for its own root and failed the build. That can name a package the bundler shook out entirely, which costs a
- * few lines; leaving out one it kept would be the breach, so it errs the cheap way.
- *
- * **It fails rather than guesses**: a package that declares no licence stops the build, because
- * a notices file that silently skips one is the same as having none.
+ * **The production dependency tree**, read from `package-lock.json` plus what is vendored outside
+ * npm — not from `npm ls`, which redacts anything shaped like a UUID, so a clone under such a folder
+ * failed. It may list a package the bundler shook out, never miss one it kept. **It fails rather
+ * than guesses**: a package that declares no licence stops the build.
  */
 import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

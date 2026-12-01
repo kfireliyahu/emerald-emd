@@ -1,25 +1,10 @@
 /**
- * **Windows' download and Install and restart** (D-503): electron-updater, electron-builder's
- * own, held to what `updates.ts` asks of a `Downloader` and nothing more.
- *
- * - **It never checks on its own.** M42 U8's check (the release API) decides there is a newer
- *   version; this is handed that version and reads *that* release's `latest.yml` — a generic feed at
- *   `releases/download/v<version>/`, so the file it fetches is the release the check found, not
- *   whatever is newest a second later. `latest.yml` naming another version is a refusal.
- * - **It downloads only when asked**, never installs on quit (`autoDownload` and
- *   `autoInstallOnAppQuit` off), and installs on Install and restart: the installer per-user (the
- *   NSIS target is `perMachine: false`) and silent (`/S`), starting Emerald again after (`--force-run`).
- * - **The guarantee is the checksum.** electron-updater checks the file against the sha512 in
- *   `latest.yml` and deletes it on a mismatch. It would also check the installer's code signature
- *   against a publisher name, but the installers are unsigned (D-124) and `app-update.yml` names no
- *   publisher, so that check is skipped: what stands behind the file is that `latest.yml` and the
- *   installer came from this repository's own release, built and attested by its workflow (D-452) —
- *   the GitHub account is the real guard, as it is for anybody downloading from the page.
- * - **Differential download is off**: every update fetches the whole installer, one request to one
- *   file. The blockmap is published beside it, so turning it on later is a decision, not a rebuild.
- * - **Nothing identifying is sent**: no staging id (electron-updater would otherwise make one and send
- *   it as `x-user-staging-id`), `User-Agent: Emerald/<version>`, and `main.ts` holds its session to
- *   `isAllowedDownloadRequest` and strips the header again there.
+ * **Windows' download and Install and restart** (D-503): electron-updater, held to `Downloader`.
+ * - **Never checks on its own**: it reads the `latest.yml` of the version `updates.ts` found;
+ *   one naming another version is refused. Downloads only when asked, never installs on quit.
+ * - **The checksum is the guarantee**: the installers are unsigned, so the signature check is
+ *   skipped and the repository's own release is the guard.
+ * - **No differential download**, and **nothing identifying sent**: no staging id, a fixed user agent.
  */
 
 import { CancellationToken, NsisUpdater } from 'electron-updater'

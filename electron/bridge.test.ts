@@ -163,7 +163,7 @@ describe("Emerald's own folder of earlier copies (M45 U4, D-455)", () => {
     expect(rollingCopyName('memory.emd', moment)).toBe('memory.emd.20261009T121112.315.bak')
     expect(rollingCopyName('memory.emd', moment, 2)).toBe('memory.emd.20261009T121112.315-2.bak')
     expect(rollingCopyMoment('memory.emd', 'memory.emd.20261009T121112.315-2.bak')).toBe(moment.getTime())
-    // A copy named to the second before M45 F2 is still one, at its second's first millisecond.
+    // An older copy named to the second is still one, at its second's first millisecond.
     expect(rollingCopyMoment('memory.emd', 'memory.emd.20261009T121112.bak')).toBe(Date.UTC(2026, 9, 9, 12, 11, 12))
     expect(rollingCopyMoment('memory.emd', 'memory.emd.20261009T121112.31.bak')).toBeUndefined()
     expect(rollingCopyMoment('memory.emd', 'memory.emd.20261009T121112.315-0.bak')).toBeUndefined()

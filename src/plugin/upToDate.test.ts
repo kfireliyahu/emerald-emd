@@ -14,13 +14,8 @@ import { saveDocument } from '../testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
- * **A conversation brings a document up to date itself** (D-378).
- *
- * A ledger written before the pack's latest growth — here, before `plan_month`
- * and before a bucket could point at a fund or an account (D-319) —
- * and never opened in the app since. The plugin used to read it through probes
- * and second paths, and refuse what those could not cover.
- */
+ * A conversation brings a document up to date itself (D-378): a ledger written before `plan_month` and before a
+ * bucket could point at a fund or an account, never opened in the app since. */
 async function olderLedger(name: string): Promise<string> {
   const db = await createDatabase()
   installLedgerPack(db, 1)

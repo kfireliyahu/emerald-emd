@@ -1,22 +1,9 @@
 /**
- * What the Transactions screen does to a row that is not a category — the four
- * tools M28 U6 added so a conversation can do what the right-click menu does
- * (D-227, D-315, S6 of its approval).
- *
- * - `set_excluded_from_totals` — *Leave out of totals* and *Count it again*;
- * - `set_transaction_notes` — *Add or edit a note*;
- * - `set_card_payers` — *This pays a card*, for a bank row;
- * - `skip_merchants` — *Skip for now* on By merchant, and putting one back.
- *
- * **Every one takes a list and dry-runs until `commit: true`** (D-110, D-092),
- * and every one writes through the repository function the screen calls, so
- * there is one spelling of each write. A leave-out is the one that moves a
- * figure on Home, which is why the dry run names the amount it would take out of
- * the totals and not only the rows.
- *
- * Nothing here categorizes a row and nothing here is a rule: `assign_category`
- * and `create_rule` are those, and the categories themselves are
- * `edit_categories`.
+ * What the Transactions screen's right-click menu does to a row, besides its category
+ * (D-227, D-315): `set_excluded_from_totals`, `set_transaction_notes`, `set_card_payers`
+ * and `skip_merchants`. Each takes a list, dry-runs until `commit: true` (D-110), and
+ * writes through the repository function the screen calls. A leave-out moves a figure
+ * on Home, so its dry run names the amount it would take out of the totals.
  */
 
 import { rescanSettlements } from '@/data/importer/settlementScan.ts'

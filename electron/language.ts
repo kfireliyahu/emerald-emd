@@ -1,20 +1,9 @@
 /**
- * **The shell in the app's language** (D-588, after D-583 and D-584).
- *
- * The menu, the shell's dialogs and its windows' titles are words the shell writes itself, so it
- * has to have them before any page has loaded: on a first run on a Hebrew computer, and from the
- * first frame after a restart. So **the words are bundled into the shell**, not sent by the page:
- * `src/i18n/en/shell.ts` and `src/i18n/he/shell.ts` are data that import nothing at run time, and
- * this is the one file in `electron/` that reaches them — and `src/i18n/language.ts`, which is the
- * same kind of file. `language.test.ts` holds the shell to that list.
- *
- * **Which language is the page's word, kept per machine.** The page holds the choice in its own
- * `localStorage`, which the shell cannot read, so it says which language it settled on over the
- * bridge (`EmeraldWindow.setLanguage`), as it does the theme; the shell writes it to `settings.json`
- * beside the updates setting and rebuilds its menu. Until a page has ever said, it follows the
- * computer: `app.getLocale()`, read the way the page reads `navigator.language`.
- *
- * Pure and string-in, string-out, so all of it is a test.
+ * **The shell in the app's language** (D-588). Its words must exist before any page loads —
+ * a first run on a Hebrew computer — so **they are bundled**: `src/i18n/en/shell.ts`,
+ * `src/i18n/he/shell.ts` and `src/i18n/language.ts`, import-free data and the only `src/` this
+ * reaches (`language.test.ts` holds it). Which language is the page's word, kept in
+ * `settings.json`; until a page has said, the computer's `app.getLocale()`.
  */
 
 import { shell as english } from '../src/i18n/en/shell.ts'

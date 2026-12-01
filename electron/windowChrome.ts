@@ -1,24 +1,9 @@
 /**
- * The shape of a window that draws its own title bar (D-130, M9.5).
- *
- * The frame is one decision made in two places: `main.ts` configures the
- * window, and the renderer lays a title bar out inside it. Those two have to
- * agree to the pixel — a bar shorter than the OS's caption buttons clips them,
- * and a bar that starts left of macOS's traffic lights puts the document name
- * underneath them. So the numbers live here, once, and both sides read them.
- *
- * Pure and platform-parameterised, so the agreement is testable in Node rather
- * than discovered by opening the app on the other operating system.
- *
- * Two mechanisms, because the platforms do not offer one:
- *
- * - **macOS** hides the title bar and keeps the traffic lights, positioned by
- *   `trafficLightPosition`. The app leaves room at the inline start.
- * - **Windows and Linux** get a *Window Controls Overlay*: Chromium draws the
- *   caption buttons at the inline end, in colours we hand it, and the page owns
- *   everything to their left. The app leaves room at the inline end — and,
- *   because that width is Chromium's rather than ours, the renderer prefers the
- *   live `titlebar-area` geometry and falls back to `insetEnd` here.
+ * A window that draws its own title bar (D-130): `main.ts` and the renderer must agree to
+ * the pixel, so the numbers live here once, pure and tested in Node.
+ * - **macOS** keeps its traffic lights (`trafficLightPosition`); room at the inline start.
+ * - **Windows and Linux** get a Window Controls Overlay at the inline end, in colours we
+ *   hand it; its width is Chromium's, so the renderer prefers the live `titlebar-area`.
  */
 
 import type { WindowChrome } from './bridge.ts'

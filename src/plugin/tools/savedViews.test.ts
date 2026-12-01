@@ -1,12 +1,5 @@
 /**
- * **Saved views** — D-514, D-520.
- *
- * The done-test: *Due today* saved on the synthetic task format as the screen
- * saves it, listed with the format's views, and drawn by `show_format
- * view:"Due today"` tomorrow with tomorrow's rows — the window kept as its
- * phrase, never a fixed date; and a conversation saving *Open by project*,
- * which the screen then reads. Renamed, deleted, refused by name, and carried
- * by a text document.
+ * **Saved views** (D-514, D-520), on the synthetic task format.
  */
 
 import { readFileSync } from 'node:fs'

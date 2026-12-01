@@ -1,11 +1,8 @@
 /**
- * `set_no_pay_months` and `count_card_charges` — the conversation half of the
- * two answers Home's waiting list added (D-367).
- *
- * Both close a question that could otherwise only be closed by a document that
- * may never exist: "No payslip for September", for a month with no pay, and a
- * card charge in the bank for a card with no statement, counted as the spending
- * it stands for. Neither moves a figure; each stores the answer, and Home's
+ * `set_no_pay_months` and `count_card_charges` — the two answers Home's waiting list
+ * takes, from a conversation (D-367). Each closes a question only a document that may
+ * never exist could close: a month with no pay, and a bank card charge for a card with
+ * no statement, counted as the spending it stands for. Neither moves a figure; Home's
  * buttons write through the same two functions.
  */
 

@@ -1,24 +1,9 @@
 /**
- * The shell's main process: one window, showing the app that already exists.
- *
- * This is the host M9 is for (D-115). Nothing in `src/` changes to run inside
- * it — the renderer is the same bundle `dist/` has always been, loaded from
- * `app://` instead of over HTTP, and it does not know the difference. What the
- * shell adds in this unit is the process itself and the three things a process
- * can enforce that a browser tab cannot: an origin the renderer owns, a
- * session that cancels any request to anywhere else (D-124), and a preload
- * that is the only opening between the page and Node.
- *
- * It also serves the document: the native dialogs, the atomic write and the
- * watcher behind `src/data/storage/desktop.ts` (D-127). The mechanics of all
- * three are in `documents.ts`; what is here is the wiring, the window they
- * belong to, and the check that the renderer only ever names a file the user
- * pointed at.
- *
- * Since D-130 it also owns the *frame*: the window draws no title bar of its
- * own, and what the platform still draws — macOS's traffic lights, Chromium's
- * caption buttons on Windows and Linux — is positioned and coloured from
- * `windowChrome.ts`, which the renderer lays its own bar out against.
+ * The shell's main process: one window, the same bundle as `dist/` loaded from `app://`.
+ * It adds what a process can enforce and a browser tab cannot: an origin the renderer
+ * owns, a session that cancels any request to anywhere else (D-124), and a preload as the
+ * only opening to Node. It wires the document's dialogs, write and watcher (`documents.ts`),
+ * lets the renderer name only files the user pointed at, and places the frame (`windowChrome.ts`).
  */
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -81,59 +66,34 @@ import {
 import { createWindowsDownloader, QuietNsisUpdater, UPDATER_PARTITION } from './windowsUpdater.ts'
 import { titleBarOverlay, trafficLightPosition, usesControlsOverlay, windowBackground } from './windowChrome.ts'
 
-/**
- * Set by `scripts/dev-desktop.mjs` and by nothing else. Present means the
- * renderer comes from Vite with hot reload; absent means it comes from `dist/`
- * over `app://`, which is what a packaged app does.
- */
+/** Set only by `scripts/dev-desktop.mjs`: the renderer comes from Vite instead of `dist/` over `app://`. */
 const DEV_SERVER_URL = process.env['EMERALD_DEV_SERVER_URL']
 
-/**
- * A file holding a release answer, read instead of asking GitHub — for verifying the notice in an
- * unpackaged shell, and honoured only there: a packaged app ignores it. Reading it makes no request.
- */
+/** A release answer read instead of asking GitHub, to verify the notice; an unpackaged shell only. */
 const UPDATE_ANSWER_FILE = process.env['EMERALD_UPDATE_ANSWER']
 
 /**
- * A local feed laid out as a GitHub release is (`<feed>v<version>/latest.yml` and the installer),
- * downloaded from instead of GitHub — for verifying Windows' download in an unpackaged shell, and
- * honoured only there. With it set, the download's gate allows that feed and no GitHub host.
+ * A local feed laid out as a GitHub release (`<feed>v<version>/latest.yml` and the
+ * installer), to verify Windows' download; an unpackaged shell only. With it set,
+ * the download's gate allows that feed and no GitHub host.
  */
 const UPDATE_FEED = process.env['EMERALD_UPDATE_FEED']
 
-/**
- * `dist/` sits beside `dist-electron/`, in the repo and inside a packaged app
- * alike, so one relative path serves both and there is no `isPackaged` branch
- * to get wrong.
- */
+/** `dist/` sits beside `dist-electron/` in the repo and a packaged app alike, so no `isPackaged` branch. */
 const RENDERER_ROOT = join(__dirname, '..', 'dist')
 
 /**
- * The renderer loads one script, one stylesheet and its fonts, all its own,
- * and reaches nothing else. Two concessions, and each one is a fact about this
- * app rather than a loosening for comfort:
- *
- * - **`wasm-unsafe-eval`**, because the database is SQLite compiled to
- *   WebAssembly and Chromium refuses to instantiate a module under a CSP
- *   without it. It permits compiling wasm and nothing else; `unsafe-eval`,
- *   which would also hand the page `eval`, is not here. The bytes it compiles
- *   are the ones the build inlined into the bundle.
- * - **`unsafe-inline` for styles**, which a React tree with `style` attributes
- *   and hand-rolled SVG charts needs.
- *
- * This is belt to the session guard's braces. The guard is what actually stops
- * a request; a header stops the markup that would have made one.
+ * The renderer loads its own script, stylesheet and fonts, and reaches nothing else. Two concessions:
+ * - **`wasm-unsafe-eval`**: SQLite is WebAssembly, and Chromium will not instantiate a
+ *   module under a CSP without it. It permits compiling wasm only — not `unsafe-eval`'s `eval`.
+ * - **`unsafe-inline` for styles**: React `style` attributes and the hand-rolled SVG charts.
+ * The session guard is what stops a request; this header stops the markup that would make one.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  // **`worker-src` exists for one caller and grants nothing outward** (D-147).
-  // Tesseract runs its model on a worker, and `default-src 'none'` blocked it,
-  // which is why D-118's "no Web Worker anywhere" was a CSP line as well as a
-  // measurement. `'self'` is this app's own `app://` origin and `blob:` is the
-  // worker script it builds from that origin; neither reaches the network, and
-  // the session guard that actually stops requests is untouched — the test
-  // naming Ollama's port still expects `false`.
+  // For the OCR worker (D-147): `'self'` is `app://` and `blob:` the worker script
+  // built from it; neither reaches the network, and the session guard is untouched.
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
@@ -144,9 +104,8 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
 ].join('; ')
 
-// Before `app.ready`, which is the only time this may be called. `standard`
-// gives the renderer a real origin — and with it `localStorage`, which is
-// where the crash snapshot lives — and `secure` makes it a secure context.
+// Only before `app.ready`. `standard` gives the renderer a real origin — and with
+// it `localStorage`, where the crash snapshot lives — and `secure` a secure context.
 protocol.registerSchemesAsPrivileged([
   {
     scheme: APP_SCHEME,
@@ -171,8 +130,7 @@ function serveRenderer(): void {
         },
       })
     } catch {
-      // A missing file here means a broken or half-copied build, which is
-      // worth seeing as a 404 in the console rather than as a crash.
+      // A broken or half-copied build: a 404 in the console, not a crash.
       return new Response('Not found', { status: 404 })
     }
   })
@@ -187,16 +145,15 @@ function guardSession(): void {
     callback({ cancel: !allowed })
   })
 
-  // A local-first finance app has nothing to ask the operating system for.
+  // A local-first app has nothing to ask the operating system for.
   current.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
   current.setPermissionCheckHandler(() => false)
   current.setDevicePermissionHandler(() => false)
 }
 
 /**
- * Help's license and notices (D-452): a plain window over a file `dist/` already holds,
- * served by the same `app://` handler and behind the same session guard as everything else, so
- * reading them asks nothing of the network. One window per text; asking again brings it forward.
+ * Help's license and notices: a plain window over a file in `dist/`, served by the
+ * same `app://` handler behind the same session guard. One window per text.
  */
 const textWindows = new Map<BundledText, BrowserWindow>()
 
@@ -204,9 +161,9 @@ const textWindows = new Map<BundledText, BrowserWindow>()
 const CRASH_AGAIN_MS = 10_000
 
 /**
- * The document's window is the one that is not a text window. Everything that speaks to "the
- * window" — the menu's commands, the unsaved-work question, a second launch — means that one,
- * and a license window must neither receive a command nor reset the page's listening flag.
+ * "The window" — for menu commands, the unsaved-work question, a second launch —
+ * is the document's: a license window must neither get a command nor reset the
+ * page's listening flag.
  */
 function isTextWindow(window: BrowserWindow): boolean {
   for (const open of textWindows.values()) if (open === window) return true
@@ -237,10 +194,9 @@ function openText(text: BundledText): void {
     // No preload: a page of text has no business with the bridge.
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   })
-  // **No menu of its own**: on Windows and Linux the menu is the window's, and the
-  // application menu here put New and Open… on keys that acted on the document's window behind
-  // it. Copy and Select all are the page's own keys and need none. macOS's one menu bar is the
-  // app's, and `fromMenu` brings the document's window forward before it acts.
+  // No menu of its own: on Windows and Linux the menu is the window's, and New and
+  // Open… would act on the document's window behind it. On macOS the one menu bar is
+  // the app's, and `fromMenu` brings the document's window forward first.
   if (process.platform !== 'darwin') window.removeMenu()
   // A text file has no <title>, and the page would otherwise rename the window to its URL.
   window.on('page-title-updated', (event) => event.preventDefault())
@@ -250,11 +206,7 @@ function openText(text: BundledText): void {
   void window.loadURL(`${APP_ORIGIN}/${file}`)
 }
 
-/**
- * The theme the page last settled on. The preference lives in the page's localStorage,
- * which the shell cannot read, so the page says it on every change (`WINDOW_CHANNELS.theme`);
- * until it has, the system's.
- */
+/** The page's theme, which lives in its localStorage where the shell cannot read; the system's until it says. */
 let pageTheme: 'light' | 'dark' | undefined
 
 function currentTheme(): 'light' | 'dark' {
@@ -262,9 +214,9 @@ function currentTheme(): 'light' | 'dark' {
 }
 
 /**
- * **`settings.json`, the shell's per-machine settings** — the updates switch and the
- * language (D-588) — read once and held here, so writing one keeps the other. Writes go one
- * after another, so the file ends as the last one left it.
+ * **`settings.json`, the shell's per-machine settings** — the updates switch and
+ * the language — read once and held, so writing one keeps the other. Writes are
+ * chained, so the file ends as the last one left it.
  */
 let settings: { text: string | undefined } | undefined
 let settingsWrites: Promise<void> = Promise.resolve()
@@ -303,10 +255,9 @@ function saveSettings(patch: Readonly<Record<string, unknown>>): Promise<void> {
 }
 
 /**
- * **The language the shell writes in** (D-588): the page's word, kept in `settings.json`
- * from the last time it said — so the menu is right from the first frame after a restart — and the
- * computer's until a page ever has. `app.getLocale()` is only right once the app is ready, which
- * everything that asks for words is after.
+ * **The language the shell writes in** (D-588): the page's last word, kept in
+ * `settings.json` so the menu is right from the first frame after a restart, else
+ * the computer's. `app.getLocale()` is right only once the app is ready.
  */
 let shellLanguage: Language | undefined
 
@@ -320,9 +271,8 @@ function words(): ShellWords {
 }
 
 /**
- * **Help's text in the app's theme and type**, not the plain-text viewer's mono on the
- * system's scheme: the app's own stylesheet from `dist/`, so every colour and size is a token and
- * none is copied here, and the theme the page settled on as the page sets it, on `data-theme`.
+ * **Help's text in the app's theme and type**: the app's own stylesheet from
+ * `dist/`, so every colour and size is a token, and the page's theme on `data-theme`.
  */
 function dressText(window: BrowserWindow): void {
   if (window.isDestroyed()) return
@@ -351,24 +301,20 @@ function textWindowCss(): string {
 }
 
 /**
- * Help → Source code: the one address this app hands to anything outside itself, and only on a
- * click. It is a constant read from `package.json` (`about.ts`), never a URL from the renderer,
- * and it opens in the person's own browser — the page still reaches nothing (D-124).
+ * Help › Source code: a constant from `package.json` (`about.ts`), never a URL from
+ * the renderer, opened in the person's own browser on a click — the page still reaches nothing.
  */
 function openSource(): void {
   void shell.openExternal(SOURCE_URL)
 }
 
 /**
- * **Updates, if you turn them on** (D-502) — the one request this app makes, and only on
- * the person's say: the setting, or a press of Help › Check for updates now.
- *
- * It asks from **a session of its own**, held in memory, which nothing the page loads runs in: the
- * page's session above refuses the address with the setting on or off, and this one allows that
- * address alone, only while a check is asking (`isAllowedUpdateRequest`). It tells GitHub the app's
- * name and version and a fixed language (`setUserAgent`), and a redirect is an error, not a second host.
- *
- * The setting is the app's, in `settings.json` beside `recents.json`, never the document's.
+ * **Updates, if you turn them on** (D-502) — the one request this app makes, on
+ * the setting or a press of Check for updates now. It asks from **a session of
+ * its own**, which nothing the page loads runs in: the page's session refuses the
+ * address either way, and this one allows that address alone, only while a check
+ * asks (`isAllowedUpdateRequest`). It sends only the app's name, version and a
+ * fixed language, and a redirect is an error, not a second host.
  */
 function serveUpdates(): Updates {
   const stub = app.isPackaged || UPDATE_ANSWER_FILE === undefined || UPDATE_ANSWER_FILE === '' ? undefined : UPDATE_ANSWER_FILE
@@ -392,8 +338,7 @@ function serveUpdates(): Updates {
       if (!response.ok) throw new Error(`GitHub answered ${String(response.status)}.`)
       return (await response.json()) as unknown
     },
-    // The switch still holds for this run if the file cannot be written; the next start reads
-    // off, which is the safe side.
+    // If the file cannot be written the switch holds for this run; the next start reads off, the safe side.
     saveAutomatic: (on) => saveSettings({ automaticUpdates: on }),
     publish: (state) => {
       for (const window of documentWindows()) window.webContents.send(UPDATE_CHANNELS.changed, state)
@@ -414,10 +359,10 @@ function serveUpdates(): Updates {
   })
   ipcMain.handle(UPDATE_CHANNELS.checkNow, () => updates.checkNow())
   ipcMain.handle(UPDATE_CHANNELS.later, () => updates.later())
-  // Download: the newest release's page, a constant — never an address the answer named.
+  // A constant — never an address the answer named.
   ipcMain.handle(UPDATE_CHANNELS.openReleasePage, () => shell.openExternal(RELEASES_PAGE))
 
-  // At start, then every hour asking whether a day has passed: nothing at all while it is off.
+  // At start, then hourly asking whether a day has passed; nothing at all while it is off.
   void updates.tick()
   const timer = setInterval(() => void updates.tick(), TICK_MS)
   app.on('will-quit', () => clearInterval(timer))
@@ -425,13 +370,12 @@ function serveUpdates(): Updates {
 }
 
 /**
- * **Windows' download** (D-503): electron-updater (`windowsUpdater.ts`) in the session it
- * names, held to `isAllowedDownloadRequest` — that one release's `latest.yml` and installer, only
- * while `Updates` says that version is downloading, which it does only with the setting on. The same
- * fixed language and user agent as the check, and electron-updater's staging-id header dropped.
- *
- * `undefined` — nothing downloads, a newer version is only said — on macOS (its updater needs a signed
- * app) and in an unpackaged shell, unless that shell was pointed at a local feed to verify itself.
+ * **Windows' download** (D-503): the updater in `windowsUpdater.ts`, its session
+ * held to `isAllowedDownloadRequest` — one release's `latest.yml` and installer,
+ * only while that version is downloading — with the same user agent and language
+ * as the check and the updater's staging-id header dropped. `undefined` (a newer
+ * version is only said) on macOS, whose updater needs a signed app, and in an
+ * unpackaged shell not pointed at a local feed.
  */
 function serveDownloads(updates: () => Updates): Downloader | undefined {
   if (process.platform !== 'win32') return undefined
@@ -439,7 +383,7 @@ function serveDownloads(updates: () => Updates): Downloader | undefined {
   if (!app.isPackaged && feed === undefined) return undefined
   const base = feed ?? RELEASE_DOWNLOADS
 
-  // Created here first, with the options electron-updater asks for, so the guard is on the session it uses.
+  // Created here first, with the options the updater asks for, so the guard is on the session it uses.
   const fetching = session.fromPartition(UPDATER_PARTITION, { cache: false })
   fetching.setUserAgent(`Emerald/${app.getVersion()}`, 'en')
   fetching.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
@@ -477,34 +421,22 @@ function writeFileSyncSafe(file: string, text: string): void {
 }
 
 /**
- * The document side of the shell: the dialogs, the file operations, the
- * recents list, the File menu, and the documents the operating system hands us.
- *
- * `grants` is the whole access model: a path is usable only after the user
- * pointed at it — from a dialog in this run, or from the recents list, which is
- * the same promise remembered across runs (D-128). The renderer is our own code
- * behind a session that cannot navigate anywhere else, so this is not a defence
- * against a hostile page — it is the File System Access API's handle model kept
- * rather than traded away, so that a mistake in the renderer stays a mistake
- * about the user's document and not about the user's disk.
+ * The document side: dialogs, file operations, recents, the File menu, and the
+ * documents the operating system hands us. `grants` is the access model: a path
+ * is usable only once the user pointed at it — a dialog this run, or the recents
+ * (D-128). Not a defence against a hostile page, but so that a renderer mistake
+ * stays about the user's document and not about the user's disk.
  */
 function serveDocuments(updates: Updates): void {
   const grants = createPathGrants()
   const recentsFile = join(app.getPath('userData'), 'recents.json')
   let recents: readonly RecentDocument[] = []
 
-  /**
-   * Set when the operating system hands us a document before there is a page
-   * listening for it — which is the ordinary case at launch, not the odd one.
-   * Flushed when the renderer says it has subscribed.
-   */
+  /** A document handed over before the page listens — the ordinary case at launch; flushed on `ready`. */
   let pendingOpen: string | undefined
   let listening = false
 
-  /**
-   * Pushed by the renderer, because the shell cannot see inside the document: its name, whether
-   * there is unsaved work, and whether Guide me has a ledger to walk.
-   */
+  /** Pushed by the renderer, since the shell cannot see inside the document. */
   let held: ShellDocumentState = { unsaved: false, guide: false }
   const menuState = (): MenuState => ({ document: held.name !== undefined, guide: held.guide })
 
@@ -515,7 +447,7 @@ function serveDocuments(updates: Updates): void {
   })
   app.on('will-quit', () => watcher.close())
 
-  /** Asked at each dialog, so the filter's name is in the language now (D-588). */
+  /** Asked at each dialog, so the filter's name is in the language now. */
   const filters = () => [
     { name: words().dialogs.documentFilter, extensions: [DOCUMENT_EXTENSION.replace(/^\./, '')] },
   ]
@@ -523,8 +455,7 @@ function serveDocuments(updates: Updates): void {
   function send(command: ShellCommand): void {
     const [window] = documentWindows()
     if (window === undefined || !listening) {
-      // Nothing is listening yet. Only `open-path` is worth holding: the rest
-      // come from a menu, which cannot be clicked before there is a window.
+      // Only `open-path` is worth holding: the rest come from a menu, which needs a window.
       if (command.kind === 'open-path') pendingOpen = command.path
       return
     }
@@ -532,9 +463,8 @@ function serveDocuments(updates: Updates): void {
   }
 
   /**
-   * A command from the menu. On macOS the one menu bar is the app's, so a key pressed in a text
-   * window reaches it too: the document's window comes forward first, rather than being acted on
-   * out of sight behind the license.
+   * On macOS the one menu bar is the app's, so a key pressed in a text window
+   * reaches it too: the document's window comes forward first, not acted on out of sight.
    */
   function fromMenu(command: ShellCommand): void {
     const focused = BrowserWindow.getFocusedWindow()
@@ -551,8 +481,7 @@ function serveDocuments(updates: Updates): void {
           {
             send: fromMenu,
             clearRecents: () => void writeRecents([]),
-            // The page's About, not the native panel (D-457): it shows the folder of
-            // earlier copies, with a button to open it, which the panel cannot hold.
+            // The page's About, not the native panel: it shows the folder of earlier copies with a button to open it.
             showAbout: () => fromMenu({ kind: 'about' }),
             openText,
             openSource,
@@ -565,10 +494,7 @@ function serveDocuments(updates: Updates): void {
     )
   }
 
-  /**
-   * **The page's language** (D-588), said on every change as the theme is: kept for the
-   * next start when it differs from what is kept, and the menu and Help's windows redrawn in it.
-   */
+  /** The page's language, said on every change: kept for the next start, the menu and Help's windows redrawn. */
   ipcMain.on(WINDOW_CHANNELS.language, (_event, value: unknown) => {
     if (value !== 'en' && value !== 'he') return
     if (keptLanguage(settingsText()) !== value) void saveSettings({ language: value })
@@ -593,8 +519,7 @@ function serveDocuments(updates: Updates): void {
     try {
       await saveRecents(recentsFile, next)
     } catch (error) {
-      // A recents list that cannot be written is a smaller problem than a save
-      // that fails because of it. Noted, not raised.
+      // Noted, not raised: a save must not fail because the recents could not be written.
       console.warn(`[emerald] could not write ${recentsFile}: ${String(error)}`)
     }
   }
@@ -609,8 +534,7 @@ function serveDocuments(updates: Updates): void {
 
   function granted(value: unknown): string {
     if (typeof value !== 'string' || !grants.isGranted(value)) {
-      // Reaches the renderer as a rejected promise, which the document store
-      // already turns into a visible error rather than a silent nothing.
+      // Reaches the page as a rejected promise, which the store shows as an error.
       throw new Error('That file was never opened here. Use Open… to choose it.')
     }
     return value
@@ -637,11 +561,9 @@ function serveDocuments(updates: Updates): void {
 
   ipcMain.handle(DOCUMENT_CHANNELS.chooseSavePath, async (event, suggestedName: unknown) => {
     const window = BrowserWindow.fromWebContents(event.sender)
-    // Spread rather than an explicit `undefined`: `exactOptionalPropertyTypes`
-    // is on, and an absent option is not the same as one set to nothing.
+    // Spread, not an explicit `undefined`: under `exactOptionalPropertyTypes` they differ.
     const options = {
-      // The act's own name (D-531): Windows titles an untitled one Save As, under an item
-      // that said something else.
+      // Windows would otherwise title it Save As, under an item that says something else.
       title: words().dialogs.saveAsTitle,
       filters: filters(),
       ...(typeof suggestedName === 'string' ? { defaultPath: suggestedName } : {}),
@@ -661,13 +583,11 @@ function serveDocuments(updates: Updates): void {
     try {
       read = await readDocument(file)
     } catch (error) {
-      // A recent that is not there any more takes itself off the list rather
-      // than sitting in the menu offering to fail again.
+      // A recent that is gone leaves the list rather than offering to fail again.
       void writeRecents(withoutRecent(recents, file))
       throw missingRecent(error, file)
     }
-    // Opened from the list, it rises to the top of it, as a document picked from
-    // Open… does: the list is most recent first.
+    // Opened from the list, it rises to the top of it, as one picked from Open… does.
     noteOpened(file)
     return read
   })
@@ -675,21 +595,17 @@ function serveDocuments(updates: Updates): void {
   ipcMain.handle(DOCUMENT_CHANNELS.write, async (_event, path: unknown, bytes: unknown) => {
     if (!(bytes instanceof Uint8Array)) throw new Error('A document is written as bytes.')
     const file = granted(path)
-    // Noted before the write's own filesystem event can arrive, so saving the
-    // document never reports the document as having changed underneath us.
+    // Noted before the write's own filesystem event can arrive, so a save is never reported as a change.
     watcher.noteOurWrite(file, await writeDocument(file, bytes))
   })
 
   ipcMain.handle(DOCUMENT_CHANNELS.mark, (_event, path: unknown) => readDocumentMark(granted(path)))
 
-  // Emerald's own folder of earlier copies (D-455) — the one the plugin
-  // copies into before a write, computed in plain Node the same way, local and
-  // never Electron's roaming `userData`. Read per call, so the variable that
-  // moves it moves it for both halves alike.
+  // The same folder of earlier copies the plugin writes to, local and never
+  // Electron's roaming `userData`. Read per call, so the variable that moves it moves it for both.
   const copiesRoot = (): string => backupsRoot(process.platform, process.env, homedir())
 
-  // A named copy of a document this window already holds, into its
-  // folder of earlier copies since M48 U4 (D-470). The page names neither the
+  // A named copy of a document this window holds. The page names neither the
   // folder nor the file: both come from the granted path.
   ipcMain.handle(DOCUMENT_CHANNELS.backup, async (_event, path: unknown, bytes: unknown, label: unknown) => {
     if (!(bytes instanceof Uint8Array)) throw new Error('A document is written as bytes.')
@@ -706,7 +622,7 @@ function serveDocuments(updates: Updates): void {
   ipcMain.handle(DOCUMENT_CHANNELS.restoreEarlierCopy, async (_event, path: unknown, copy: unknown) => {
     if (typeof copy !== 'string') throw new Error('An earlier copy is named by its file name.')
     const file = granted(path)
-    // The recents name the folders made before each one recorded its document (D-457).
+    // The recents name the folders made before each one recorded its document.
     const restored = await restoreEarlierCopy(
       copiesRoot(),
       file,
@@ -719,8 +635,6 @@ function serveDocuments(updates: Updates): void {
     return restored.safetyCopy
   })
 
-  // Help › About (D-457): what the native panel said, and the folder of
-  // earlier copies — where, how large — with the one folder it may open.
   ipcMain.handle(APP_CHANNELS.about, async (): Promise<AboutFacts> => {
     const panel = aboutPanelOptions(app.getVersion())
     return {
@@ -740,17 +654,16 @@ function serveDocuments(updates: Updates): void {
     if (failure !== '') throw new Error(failure)
   })
 
-  // The document the window is working on: the one it watches, which the page
-  // points at on every open, save and Save as (`src/data/storage/desktop.ts`).
+  // The document the window works on, which the page points at on every open,
+  // save and Save as (`src/data/storage/desktop.ts`).
   let openDocument: string | undefined
   ipcMain.handle(DOCUMENT_CHANNELS.watch, (_event, path: unknown) => {
     openDocument = path === undefined ? undefined : granted(path)
     return watcher.watch(openDocument)
   })
 
-  // Saved exports (D-605): only the open document's, and every file held
-  // to its folder here, in the main process — `exportFiles.ts` — never only in
-  // the page that sent the names.
+  // Saved exports: only the open document's, every file held to its folder here
+  // in the main process (`exportFiles.ts`), never only in the page that sent the names.
   const openExporting = (path: unknown): string => {
     const file = granted(path)
     if (file !== openDocument) throw new Error('Saved exports are written for the document open in this window.')
@@ -764,10 +677,8 @@ function serveDocuments(updates: Updates): void {
   )
 
   ipcMain.handle(DOCUMENT_CHANNELS.recents, () => recents)
-  // File › Open recent › Clear recent documents, from the palette: the same write the menu makes.
   ipcMain.handle(DOCUMENT_CHANNELS.clearRecents, () => writeRecents([]))
 
-  // Help's License, Third-party notices and Source code, from the palette.
   // The page names which text, and only one of the two; the address is never the page's.
   ipcMain.handle(APP_CHANNELS.openText, (_event, text: unknown) => {
     if (text !== 'license' && text !== 'notices') throw new Error('No such text.')
@@ -793,29 +704,25 @@ function serveDocuments(updates: Updates): void {
   })
 
   ipcMain.on(DOCUMENT_CHANNELS.closeWindow, (event) => {
-    // The renderer has just saved and is answering the question below. `destroy`
-    // rather than `close`, so the guard does not ask again.
+    // The renderer has just saved, answering the question below. `destroy`, not
+    // `close`, so the guard does not ask again.
     BrowserWindow.fromWebContents(event.sender)?.destroy()
   })
 
   /**
-   * The question a document-based app owes the person closing it.
-   *
-   * `beforeunload` cannot do this: in Electron a `beforeunload` that objects
-   * cancels the close and shows **nothing**, so the window simply refuses to
-   * shut and never says why. That is what the app did between D-126 and here.
+   * The question a document-based app owes the person closing it. Not
+   * `beforeunload`: in Electron one that objects cancels the close and shows
+   * **nothing**, a window that refuses to shut and never says why.
    */
   function guardClose(window: BrowserWindow): void {
     window.on('close', (event) => {
       if (!held.unsaved || isTextWindow(window)) return
-      // A page that has gone holds nothing to save: what it had is the crash snapshot,
-      // which the page offers back when it opens. Asking would send Save to nobody,
-      // and the window would stay open on it.
+      // A crashed page holds nothing to save — its crash snapshot is offered back when
+      // it opens — and asking would send Save to nobody, leaving the window open.
       if (window.webContents.isCrashed()) return
       event.preventDefault()
 
-      // **The question names the document, and says restart when it is one**:
-      // Install and restart closes the window through here too.
+      // Names the document, and says restart when Install and restart is what closes it.
       const said = words().dialogs
       const name = isolated(held.name ?? said.thisDocument)
       const choice = dialog.showMessageBoxSync(window, {
@@ -828,9 +735,8 @@ function serveDocuments(updates: Updates): void {
       })
 
       if (choice === 1) window.destroy()
-      // The renderer saves and then asks to be closed, so a save that refuses —
-      // because the file changed underneath us (D-092) — leaves the window open
-      // with the conflict on screen, which is the only safe answer.
+      // The renderer saves, then asks to be closed: a save refused because the file
+      // changed underneath (D-092) leaves the window open on the conflict.
       else if (choice === 0) send({ kind: 'save-and-close' })
       // Cancel keeps the window, and an Install and restart that asked for the close is off.
       else stopInstalling()
@@ -838,10 +744,10 @@ function serveDocuments(updates: Updates): void {
   }
 
   /**
-   * **Install and restart**: the window closes the ordinary way — the unsaved-work question
-   * included — and the installer runs only once the app is quitting because of it. Cancel cancels
-   * it. The document open now is written down first, if it is one this run handed out, and opened
-   * again when the installer starts Emerald after itself. The document itself is never touched.
+   * **Install and restart**: the window closes the ordinary way, unsaved-work
+   * question included, and the installer runs only once the app quits because of
+   * it; Cancel cancels it. The open document is written down first, if this run
+   * handed it out, and reopened after the installer. The document is never touched.
    */
   const reopenFile = join(app.getPath('userData'), 'reopen.json')
   let installing = false
@@ -897,11 +803,9 @@ function serveDocuments(updates: Updates): void {
   app.on('second-instance', (_event, argv) => openFromSystem(documentFromArguments(argv)))
 
   /**
-   * **A page that crashes reloads** (D-532), and opens on the notice that
-   * offers back the unsaved work its crash snapshot kept — Restore, Discard, Not
-   * now — rather than leaving a blank window that says nothing. A second crash
-   * within `CRASH_AGAIN_MS` of that reload is not reloaded into a loop: it says
-   * so, once, and closing the window loses nothing the snapshot did not keep.
+   * **A page that crashes reloads** (D-532), onto the notice offering back what its
+   * crash snapshot kept. A second crash within `CRASH_AGAIN_MS` of that reload is
+   * not reloaded into a loop: it says so, once.
    */
   let reloadedAt = 0
 
@@ -924,15 +828,11 @@ function serveDocuments(updates: Updates): void {
 
   app.on('browser-window-created', (_event, window) => {
     guardClose(window)
-    // A reload — the dev loop's hot restart, DevTools, or a crash's — throws
-    // away the subscription, and the page says so again when it comes back. A
-    // text window loading is not the page reloading (asked at the event: the
-    // window is not in `textWindows` until its constructor has returned).
-    //
-    // **Only a new document, never a move within one**: this was
-    // `did-start-loading`, which Electron also fires for every `#/` route the
-    // page goes to — so the first click in the rail stopped the File menu
-    // reaching the page at all, and greyed it as though nothing were open.
+    // A reload throws away the subscription, and the page says so again when it
+    // comes back. Asked at the event, since a text window is not in `textWindows`
+    // until its constructor returns. **A new document only, never a move within
+    // one**: `did-start-loading` also fires for every `#/` route, which would
+    // stop the File menu reaching the page after the first click in the rail.
     window.webContents.on('did-start-navigation', (details) => {
       if (isTextWindow(window) || !details.isMainFrame || details.isSameDocument) return
       listening = false
@@ -947,27 +847,17 @@ function serveDocuments(updates: Updates): void {
 }
 
 /**
- * The local model runtime: the one place in this process that opens a
- * socket, and it opens it only when somebody asked.
- *
- * `guardSession` above cancels every request the *renderer* makes to anywhere
- * but `app://`, and `localhost` is on the wrong side of that line deliberately
- * (D-124). This handler is the other side of it: the page asks a question, the
- * main process answers it, and `electron/runtimes.ts` refuses any origin that
- * is not this machine's loopback. Node's `fetch` does not pass through the
- * session guard, which is exactly why that refusal is a tested predicate
- * rather than a comment.
- *
- * Registered at startup; **called at startup by nothing.** Off by default is
- * kept here by there being no caller, and in the renderer by no screen asking
- * until a person opens one.
+ * The local model runtime: the one socket this process opens, and only when
+ * somebody asked. The renderer cannot reach `localhost` (D-124); the main process
+ * answers for it, and `electron/runtimes.ts` refuses any origin not this machine's
+ * loopback — tested, because Node's `fetch` does not pass the session guard.
+ * Registered at startup, **called at startup by nothing**: that is off by default.
  */
 function serveRuntimes(): void {
   ipcMain.handle(RUNTIME_CHANNELS.detect, () => detectRuntimes())
 
   ipcMain.handle(RUNTIME_CHANNELS.generate, (event, request: unknown) =>
-    // Progress goes back to the window that asked, not to every window: two
-    // windows would otherwise each see the other's token count.
+    // Progress goes to the window that asked, so two windows never see each other's count.
     generate(request as GenerateRequest, (tokens) => {
       if (!event.sender.isDestroyed()) event.sender.send(RUNTIME_CHANNELS.progress, tokens)
     }),
@@ -977,10 +867,9 @@ function serveRuntimes(): void {
 }
 
 /**
- * **A `file` cell's four questions**: pick a file, is it there, open
- * it, show it in its folder. `linkedFiles.ts` is the gate — no program run, no
- * share reached, no address but a local app's — and nothing comes back to the
- * page but a path the person picked, a yes or no, or why not.
+ * **A `file` cell's four questions**: pick, is it there, open, show in folder.
+ * `linkedFiles.ts` is the gate — no program run, no share reached, no address but
+ * a local app's — and the page gets back only a picked path, a yes or no, or why not.
  */
 function serveFiles(): void {
   const io: LinkedFileSystem = {
@@ -1009,11 +898,8 @@ function serveFiles(): void {
 }
 
 /**
- * The one thing the frame needs from the page: which theme it settled on.
- *
- * Only the caption buttons Chromium paints for us care — everything else in
- * the bar is the page's own CSS. `setTitleBarOverlay` throws where there is no
- * overlay, so macOS never reaches it.
+ * The page's theme, for the caption buttons Chromium paints. `setTitleBarOverlay`
+ * throws where there is no overlay, so macOS never reaches it.
  */
 function serveWindow(): void {
   ipcMain.on(WINDOW_CHANNELS.theme, (event, value: unknown) => {
@@ -1032,8 +918,7 @@ function serveWindow(): void {
 
 /** Applied to every `WebContents` the app ever creates, not only the first. */
 function hardenContents(contents: WebContents): void {
-  // There is nowhere for a second window to go: no external links, no OAuth,
-  // no help site. `window.open` and `target="_blank"` both land here.
+  // Nowhere for a second window to go; `window.open` and `target="_blank"` both land here.
   contents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
   contents.on('will-navigate', (event, url) => {
@@ -1043,8 +928,7 @@ function hardenContents(contents: WebContents): void {
 
   contents.on('will-attach-webview', (event) => event.preventDefault())
 
-  // The menu bar is behind Alt on Windows and Linux (see `createWindow`), and
-  // this key works whether or not anyone finds it.
+  // The menu bar is behind Alt on Windows and Linux; this key works either way.
   contents.on('before-input-event', (_event, input) => {
     if (input.type !== 'keyDown') return
     const key = input.key.toLowerCase()
@@ -1057,20 +941,14 @@ function hardenContents(contents: WebContents): void {
 }
 
 /**
- * The window draws its own title bar (D-130).
- *
- * `hidden` keeps the window's own behaviours — the drag, the double-click to
- * maximise, the snap layouts on Windows — and stops it painting a bar. What is
- * left for the platform is the caption buttons: macOS keeps its traffic lights
- * and we move them down to sit in a taller bar, Windows and Linux get an
- * overlay Chromium paints in colours we hand it. Both sets of numbers come from
- * `windowChrome.ts`, which is also what the renderer lays its bar out against.
+ * The app draws its own title bar (D-130). `hidden` keeps the drag, double-click
+ * to maximise and Windows' snap layouts but paints no bar; macOS keeps its traffic
+ * lights, moved down, and Windows and Linux get an overlay in colours we hand it.
  */
 function frameOptions(): Electron.BrowserWindowConstructorOptions {
   const dark = nativeTheme.shouldUseDarkColors
   if (usesControlsOverlay(process.platform)) {
-    // Following the system until the renderer says what the theme actually is:
-    // the preference is in the page's localStorage and the shell cannot read it.
+    // The system's until the renderer says, since the shell cannot read its localStorage.
     return { titleBarStyle: 'hidden', titleBarOverlay: titleBarOverlay(dark ? 'dark' : 'light') }
   }
   return { titleBarStyle: 'hidden', trafficLightPosition: trafficLightPosition() }
@@ -1080,29 +958,18 @@ function createWindow(): void {
   const window = new BrowserWindow({
     width: 1280,
     height: 860,
-    // The minimum is the app's now, not the browser's, which is what lets the
-    // sidebar be a column rather than a tax (D-130 reversing D-054).
     minWidth: 960,
     minHeight: 640,
     title: 'Emerald',
     ...frameOptions(),
-    // The File menu exists now (D-128), and on Windows and Linux it lives
-    // behind Alt: the accelerators and Open recent are there for whoever looks,
-    // and the window keeps the clean edge the design language asks for. It stays
-    // hidden now that the palette has a button on every screen (D-458):
-    // every item in the menu is a palette command too, so nothing is behind Alt only.
+    // Behind Alt on Windows and Linux: every menu item is a palette command too.
     autoHideMenuBar: true,
-    // A packaged app takes its icon from the executable and the bundle; this is
-    // for the dev loop, which would otherwise wear Electron's own (D-129).
+    // A packaged app takes its icon from the executable; the dev loop would otherwise wear Electron's.
     ...(app.isPackaged ? {} : { icon: join(__dirname, '..', 'build', 'icon.png') }),
-    // Shown on `ready-to-show` instead, so the first thing the user sees is
-    // the app rather than a white rectangle filling in.
+    // Shown on `ready-to-show`, so the first sight is the app, not a white rectangle.
     show: false,
-    // The renderer decides the theme from localStorage before its first paint
-    // (`initTheme` in `src/main.tsx`); the shell cannot read that, so it
-    // follows the system — or the page's word, once a page has said it — and
-    // the two agree in every case but a deliberate override. The colour is
-    // `--color-background`, held to the tokens by `windowChrome.test.ts`.
+    // The page's theme is in localStorage, read before its first paint; this follows
+    // the system or the page's last word. `--color-background`, held by `windowChrome.test.ts`.
     backgroundColor: windowBackground(currentTheme()),
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
@@ -1122,11 +989,9 @@ function createWindow(): void {
 }
 
 /**
- * One instance, because a double-clicked `.emd` has to reach the window
- * that is already open rather than start a second copy — which would be two
- * writers over one file, which is the one thing this app's storage layer spends
- * its effort refusing to become. The second launch's argument is forwarded to
- * the first instance by `second-instance`, which `serveDocuments` handles.
+ * One instance: a double-clicked `.emd` must reach the open window, not start a
+ * second writer over the same file. The second launch's argument reaches the
+ * first by `second-instance`, which `serveDocuments` handles.
  */
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -1140,19 +1005,15 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on('web-contents-created', (_event, contents) => hardenContents(contents))
 
-  // Windows groups taskbar buttons and files a jump list by this id, and it has
-  // to be the one the installer registered or `addRecentDocument` lands nowhere
-  // (D-129). It must match `appId` in `electron-builder.yml`.
+  // Windows groups taskbar buttons and the jump list by this id; it must match
+  // `appId` in `electron-builder.yml` or `addRecentDocument` lands nowhere.
   if (process.platform === 'win32') app.setAppUserModelId('com.kfireliyahu.emerald')
 
   void app.whenReady().then(() => {
-    // macOS shows it from the app menu, Windows and Linux from Help → About Emerald.
+    // macOS shows it from the app menu, Windows and Linux from Help › About Emerald.
     app.setAboutPanelOptions(aboutPanelOptions(app.getVersion()))
     guardSession()
     serveRenderer()
-    // Builds the menu as well: File is where Open recent lives, and D-126's
-    // `setApplicationMenu(null)` was about the *default* menu, not about
-    // having one.
     serveDocuments(serveUpdates())
     serveWindow()
     serveRuntimes()

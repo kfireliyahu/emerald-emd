@@ -1,9 +1,5 @@
 /**
- * **A conversation arranges a view** — D-403.
- *
- * The done-test: a tool call sets a column's Show as, the header line and the
- * entry's order, and the entry's settings read back as the screen reads them;
- * an unknown column, or a way the type does not offer, is refused by name.
+ * **A conversation arranges a view** (D-403), read back as the screen reads it.
  */
 
 import { join } from 'node:path'
@@ -327,7 +323,7 @@ describe('an entry order kept exactly (M42 F11)', () => {
 })
 
 /**
- * **One resolver, so one refusal** (DUP-8): arranging views and a dashboard
+ * **One resolver, so one refusal**: arranging views and a dashboard
  * looked a format up by hand and served a table that had not caught up with its
  * declaration, which every other tool refuses.
  */

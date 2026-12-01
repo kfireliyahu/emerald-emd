@@ -1,4 +1,4 @@
-/** Reading one file onto a format: the plan, its dry run, the audit and the write. Split from tools/intake.ts (DUP-27). */
+/** Reading one file onto a format: the plan, its dry run, the audit and the write. */
 
 import { auditWritten } from '@/data/intake/batchReading.ts'
 import { rehearse } from '@/data/db/database.ts'
@@ -25,8 +25,8 @@ import { Format } from '@/domain/format/format.ts'
 // --- read_onto_format -------------------------------------------------------
 
 /**
- * The plan, which since M26 U5 is `planReading`'s — the bulk reading screen
- * judges a file with the same calls — plus how its reading was arrived at.
+ * The plan, which is `planReading`'s — the bulk reading screen judges a file
+ * with the same calls — plus how its reading was arrived at.
  */
 export interface Plan extends Omit<ReadingPlan, 'blocked'> {
   readonly declaration: FormatDeclaration | undefined

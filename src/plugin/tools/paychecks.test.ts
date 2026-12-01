@@ -23,13 +23,7 @@ import { tempDir } from '../../testing/tempDir'
 import { listBackups } from '../backup.ts'
 
 /**
- * An empty document, which is where a payslip conversation actually starts.
- *
- * The interesting fixture here is not a ledger — nothing in F04 reads one — it
- * is the **vocabulary**, which the ledger pack seeds into every document under
- * the ids migration 012 gave it. A slip cannot be written without
- * those ids, so the tests below quote them exactly as a conversation would
- * have to.
+ * An empty document: the fixture is the deduction types the ledger pack seeds, quoted by id as a slip must.
  */
 async function fixture(options: { readonly withFund?: boolean } = {}): Promise<string> {
   const db = await createLedgerDatabase()

@@ -1,13 +1,8 @@
 /**
- * **`guide_status`** — the guide's list, from a conversation (S7, D-330).
- *
- * The app's *Guide me* moves a person between screens, which a conversation has
- * no use for; what it can use is the same list and what is done, so a model can
- * say "next is Plan" from the **same checks** the line on Home reads
- * (`guideRepository.ts`) — the two cannot disagree. It replaces
- * `onboarding_status` and `advance_onboarding`: there is no flow left to move,
- * and the guide adds no write of its own (choice b, A). Each step is done with
- * the tool its screen already has, which this answer names.
+ * **`guide_status`** — the guide's list, from a conversation (D-330): the steps and
+ * which are done, from the **same checks** the line on Home reads
+ * (`guideRepository.ts`), so the two cannot disagree. The guide adds no write of its
+ * own; each step is done with the tool its screen already has, which this names.
  */
 
 import { guideFor, packsKeptBy } from '@/data/packs/packs.ts'

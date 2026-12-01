@@ -1,8 +1,5 @@
 /**
- * A rule set, end to end through the tools (M25 E4, D-273): declared by
- * `declare_format`, applied by `record_format_rows` and `update_format_rows` as
- * they write, run over what is already there by `apply_rules` — and never over
- * a value a person set.
+ * A rule set, end to end through the tools (D-273) — and never over a value a person set.
  */
 
 import { join } from 'node:path'

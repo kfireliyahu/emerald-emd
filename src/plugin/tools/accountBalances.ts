@@ -1,13 +1,10 @@
 /**
- * `set_opening_balances` — the write behind Overview's Accounts table (M28 U8,
- * D-325): what an account held before its first statement, and the day that
- * stands for everything before.
- *
- * A document cannot read this off a file, so a person says it once, and the
- * check it buys — opening plus what the statements moved equals the balance the
- * last one ended on — is shown beside it. The tool takes the whole list, and
- * its answer carries the check so a conversation does not need a second call to
- * learn whether the number it just wrote was right.
+ * `set_opening_balances` — the write behind Overview's Accounts table (D-325): what
+ * an account held before its first statement, and the day that stands for everything
+ * before. A document cannot read this off a file, so a person says it once. The answer
+ * carries the check it buys — opening plus what the statements moved equals the
+ * balance the last one ended on — so a conversation needs no second call to learn
+ * whether the number it wrote was right.
  */
 
 import { formatMoney, fromMajorUnits, type Money } from '@/core/money.ts'
@@ -225,7 +222,7 @@ export const setOpeningBalancesTool: PluginTool = {
   }),
 }
 
-/** The balance, the day its statement ends, and — plainly — when a later statement offered none (F24). */
+/** The balance, the day its statement ends, and — plainly — when a later statement offered none. */
 function lastStatement(one: AccountBalance): string {
   if (one.statementBalance === undefined) return '—'
   const dated = one.balanceTo === undefined ? formatMoney(one.statementBalance) : `${formatMoney(one.statementBalance)} (to ${toISODate(one.balanceTo)})`

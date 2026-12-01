@@ -1,21 +1,15 @@
 /**
- * Moves finished work's text out of `docs/memory.emd` into `docs/memory-archive.emd` (D-664)
- * — run it when a milestone closes, in the same commit as
- * `node scripts/archive-decisions.mjs`.
+ * Moves finished work's text out of `docs/memory.emd` into `docs/memory-archive.emd` (D-664);
+ * run it when a milestone closes, in the same commit as `node scripts/archive-decisions.mjs`.
  *
  *   npm run archive:history            # move it
  *   npm run archive:history -- --dry   # say what would move, write nothing
  *   npm run archive:history -- --root <folder>   # another checkout's docs
  *
- * What moves: the `brief` and `report` of every unit under a closed milestone
- * (the row stays, with its ref, state, commit and decision), every settled
- * review entry and done finding of a closed milestone (whole), and the `body`
- * of every applied inbox row. Decision rows never move. The archive declares
- * the same formats, so a session asks it by the same ref:
- * `format_rows unit match:{ref:"M54 U3"}` with the archive's path. `start_here`
- * and the hooks read `docs/memory.emd` only. The work is
- * `src/data/packs/development/archive.ts`, run through Vite's module runner as
- * `scripts/run-source.mjs` does, so both files are written by the engine.
+ * What moves: a closed milestone's unit `brief` and `report` (the row stays), its settled
+ * review entries and done findings, and every applied inbox row's `body`; decisions never
+ * move. The work is `src/data/packs/development/archive.ts`, run through Vite's module
+ * runner as `scripts/run-source.mjs` does, so both files are written by the engine.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

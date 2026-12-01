@@ -1,4 +1,4 @@
-/** Many files in one call (D-395): each read as one would be, refused or written as one batch. Split from tools/intake.ts (DUP-27). */
+/** Many files in one call (D-395): each read as one would be, refused or written as one batch. */
 
 import { planBatch, writeBatch, type BatchFile } from '@/data/intake/batchReading.ts'
 import { lineCounts, planWrites } from '@/data/intake/readingPlan.ts'

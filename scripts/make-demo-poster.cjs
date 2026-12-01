@@ -1,32 +1,13 @@
 /**
- * **The poster** (D-418): the custom tour at the end of its first
- * scene, 1600 x 1000 — what a page embedding it shows before a visitor clicks,
- * and all a phone there sees. Drawn from the built demo, so it is the frame as
- * it is and not a picture of it:
+ * **The poster** (D-418): the custom tour at the end of its first and last scenes, 1600 x 1000,
+ * light and dark, drawn from the built demo so it is the frame as it is. Committed into
+ * `fixtures/synthetic/demo/` so a site embedding the tour needs no build; run it again when the
+ * frame, the captions or those scenes change. A frame is taken while its scene's caption is held;
+ * if the scene has moved on, nothing is written and the script fails. Served on loopback to an
+ * offscreen window with its own profile and a session per picture, so no theme or speed leaks
+ * between them. `.cjs`: the main process hangs on `app.whenReady()` for an ES module entry.
  *
  *   npm run build:demo && npm run demo:poster
- *
- * writes four pictures into `fixtures/synthetic/demo/` (committed beside the
- * receipt, so a site embedding the tour can take them without building anything):
- * `poster.png` and `poster-dark.png`, the first scene in each scheme, and
- * `poster-claim.png` and `poster-claim-dark.png`, the last scene — the claim
- * not adding up, which is the tour's point — for a site that shows two
- * (2026-10-11). Run it again whenever the frame, the tour's captions or
- * the scenes these are taken from change.
- *
- * **The end of a scene** (2026-10-07: the first frame was a bare
- * list of formats): the tour plays with `autoplay`, and the frame is taken once
- * the scene's outline has finished drawing — for the first, the card statement
- * open, the Corner Market row outlined, the first caption up — while that
- * caption is still held. If the scene has moved on by the time the capture is
- * taken, nothing is written and the script fails.
- *
- * `dist-demo/` is served on loopback, as `check-tours` serves it, and the
- * window is offscreen, so nothing is shown and nothing leaves the machine. A
- * profile of its own, and a session of its own per picture, so no theme a
- * person picked in another Electron window, and no speed one picture leaves,
- * reaches the next. `.cjs`: the main process hangs on `app.whenReady()` when
- * the entry is an ES module (`make-icons.cjs`).
  */
 
 const { app, BrowserWindow, nativeTheme } = require('electron')

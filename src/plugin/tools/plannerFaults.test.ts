@@ -1,14 +1,5 @@
 /**
- * **Four engine faults a study planner found**. A session moved a
- * semester's worth of rows into a document of its own and hit each of these;
- * the rows here are synthetic and only the shapes are its.
- *
- * - a batch is judged by where it ends, so moving `Current` from one semester
- *   to the next is one call, not two;
- * - an enum's new list keeps the constraints that read it, and the answer says
- *   so rather than *No longer held to*;
- * - a note's body link names a concept within the course the read is fixed to,
- *   when the concept is one row per course and name.
+ * **Engine faults a study planner found**: the rows are synthetic, and only the shapes are its.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'

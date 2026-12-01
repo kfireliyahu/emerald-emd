@@ -1,14 +1,5 @@
 /**
- * **Dashboards** — D-514, D-521.
- *
- * The done-test, the conversation's half: the synthetic task format's
- * dashboard with *Due today*, *Open by project*, a monthly done-count chart and
- * an open count, made by `arrange_views view:dashboard` and drawn by
- * `show_format view:dashboard`; and the document's, with blocks from two
- * formats. The screen's half writes through the same `setDashboardBlocks`,
- * which is held here too: a text document carries every block, a renamed saved
- * view takes its blocks with it, a deleted one or a deleted format takes them
- * away, and a headline total sums money per currency.
+ * **Dashboards** (D-514, D-521): the synthetic task format's, and the document's from two formats.
  */
 
 import { readFileSync } from 'node:fs'

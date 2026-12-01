@@ -1,33 +1,12 @@
 /**
- * Opening a `.emd` from disk, and the gate that decides whether this
- * build of the plugin is allowed to say anything about it.
+ * Opening a `.emd`, and the schema gate every tool passes through (D-092).
  *
- * This is the first file of the plugin because it is the one rule that cannot
- * be retrofitted (D-092). Every other tool the milestone adds
- * arrives through `openDocument`, so the gate is not something a later tool can
- * forget to ask for.
- *
- * **The plugin never migrates.** `openDatabase` in `data/db/database.ts`
- * migrates upward unconditionally, which is correct in the app — there the code
- * that migrates is the code that renders. Here it is destructive: a plugin one
- * schema ahead of the user's app would answer a read-only question and write a
- * newer `schema_version` back, leaving that app correctly refusing to open its
- * owner's own document with `SchemaTooNewError`. So the plugin calls
- * `openDatabaseWithoutMigrating`, reads the version, and stops.
- *
- * **It does bring the pack up to date** (D-378), which is not the
- * same thing: a migration changes the engine's own tables and the version an
- * older app checks, while a pack's growth is declarations and rows the
- * document's own reconciler adopts, which the app does on every open anyway.
- * Without it, every pack change left a document unwritable until it was
- * opened in the app, and every repository carried a probe and a second read
- * path for the shape before. So every open — a read or a write — installs what
- * this build's packs declare into the copy in memory. A read never saves it; a
- * write saves it with its own change, under the lock (`write.ts`).
- *
- * A document is opened from its bytes into memory. Nothing here writes; the
- * bytes are read through the call's store (`store.ts`) — the file on
- * disk, unless the call runs with another — and nothing is held open past it.
+ * **The plugin never migrates**: one schema ahead of the user's app, it would
+ * write a newer `schema_version` back and the app would refuse its own document.
+ * **It does bring the packs up to date** (D-378) — declarations and rows the
+ * reconciler adopts, as the app does on every open — in the copy in memory; a
+ * read never saves it, a write saves it with its change. Bytes come through the
+ * call's store (`store.ts`), and nothing is held open past the call.
  */
 
 import type { Database } from 'sql.js'
@@ -54,11 +33,9 @@ import type { Format } from '@/domain/format/format.ts'
 export const PLUGIN_VERSION = '0.5.0'
 
 /**
- * **The open document, for the length of one call** (D-667): its path
- * and database together, with what a tool asks of them — so a tool is handed
- * one thing rather than a path threaded through every function and a `db`
- * that could be another document's. Built only by the opens below, and closed
- * by whoever opened it; it holds nothing between calls.
+ * **The open document, for the length of one call** (D-667): its path and
+ * database together, so a `db` cannot be another document's. Built only by the
+ * opens below, and closed by whoever opened it.
  */
 export class Document {
   constructor(
@@ -66,40 +43,24 @@ export class Document {
     readonly schemaVersion: number,
     readonly db: Database,
     /**
-     * Which shape the file was in — SQLite bytes or text (D-246).
-     *
-     * Carried through so that **a write puts the document back the way it was
-     * found**. The format is a property of the file and this surface does not get
-     * an opinion about it: a plugin that saved a text document as binary would
-     * silently undo a choice somebody made in the app, and the diff a person
-     * chose text *for* would be gone from the next commit.
+     * SQLite bytes or text (D-246), so **a write puts the document back the way
+     * it was found** — saving text as bytes would undo a person's choice.
      */
     readonly encoding: DocumentEncoding,
-    /**
-     * The store's token for the bytes this was opened from: a write
-     * hands it back, and a store that keeps versions refuses one that is stale.
-     */
+    /** The store's token for the bytes opened: a store that keeps versions refuses a stale one. */
     readonly version: string,
   ) {}
 
   /**
-   * A declared, readable, settled format by name — a `Format`, its declaration
-   * and its columns together — or the sentence that refuses it
-   * (`formatLookup.ts`). `declared` is the document's formats when the
-   * caller has them already.
+   * A declared, readable, settled format by name, or the sentence that refuses it.
+   * `declared` is the document's formats when the caller has them already.
    */
   format(name: string, declared?: readonly Format[]): Resolved {
     return resolve(this, name, declared)
   }
 }
 
-/**
- * Why the plugin will not serve a document.
- *
- * A code as well as a message because Claude reads the message and later tools
- * branch on the code — `SCHEMA_BEHIND` is the one a user can fix in thirty
- * seconds, and telling them exactly how is most of the value of refusing.
- */
+/** Why the plugin will not serve a document: the model reads the message, code branches on the code. */
 export interface DocumentProblem {
   readonly code:
     | 'UNREADABLE'
@@ -118,12 +79,9 @@ export interface DocumentProblem {
 }
 
 /**
- * The gate itself, as a function of one number, so that both directions are
- * testable without fabricating a document at a schema this build cannot write.
- *
- * Both directions refuse, and they refuse with different advice, because the
- * two mismatches are fixed at opposite ends: an old document is fixed by the
- * app, and an old plugin is fixed by rebuilding the plugin.
+ * The gate, as a function of one number so both directions are testable. Each
+ * refuses with its own advice: an old document is fixed by the app, an old
+ * plugin by rebuilding it.
  */
 export function assessSchema(fileSchemaVersion: number, path: string): DocumentProblem | undefined {
   if (fileSchemaVersion === SCHEMA_VERSION) return undefined
@@ -162,33 +120,22 @@ export function assessSchema(fileSchemaVersion: number, path: string): DocumentP
 }
 
 /**
- * Read a `.emd` and hand back a database the caller may query, or the
- * reason it will not.
- *
- * The caller owns the returned `db` and must `close()` it. Nothing is cached
- * between calls: the plugin holds no document open, which is why the tools are
- * named for questions rather than for a session (see `documentInfo.ts`).
+ * Read a `.emd` read-only, or the reason it will not be served. The caller owns
+ * the returned `db` and must `close()` it.
  */
 export async function openDocument(path: string): Promise<Result<Document, DocumentProblem>> {
   const opened = await openGated(path)
   if (opened.ok) {
-    // Read-only by the engine rather than by intention. `PRAGMA query_only`
-    // means a write cannot happen by accident — not through a repository
-    // function, not through a mistake nobody notices because the document is
-    // only rewritten on `export` (D-094).
+    // Read-only by the engine rather than by intention (D-094).
     setQueryOnly(opened.value.db, true)
   }
   return opened
 }
 
 /**
- * The same document, opened so that it can be changed.
- *
- * A separate exported name rather than an option on `openDocument`, for the
- * reason `openDatabaseWithoutMigrating` is a separate name: **the moment a
- * caller stops being read-only should be legible in a diff**. Everything that
- * writes goes through `writeDocument` in `write.ts`, which is this plus an
- * atomic save.
+ * The same document, opened so that it can be changed — a separate name so
+ * **the moment a caller stops being read-only is legible in a diff**. Writes go
+ * through `writeDocument` in `write.ts`, which adds the atomic save.
  */
 export async function openDocumentForWriting(
   path: string,
@@ -206,9 +153,9 @@ async function openGated(path: string): Promise<Result<Document, DocumentProblem
 }
 
 /**
- * **An earlier version of a document, from its bytes** (D-663): the last
- * git commit's, read by `git show`, through the same gate and the same packs as
- * the file itself, so the two are compared as this build reads them. Read-only.
+ * **An earlier version of a document, from its bytes** — the last commit's —
+ * through the same gate and packs as the file, so the two compare as this build
+ * reads them. Read-only.
  */
 export async function openDocumentBytes(
   label: string,
@@ -227,9 +174,8 @@ async function openBytes(
   let db: Database
   let encoding: DocumentEncoding
   try {
-    // Either shape, detected from the file (D-246). A text document is rebuilt
-    // at the version its own header records, which is what keeps the refusals
-    // below saying the same thing they say about a binary one.
+    // Either encoding, detected. A text document is rebuilt at the version its
+    // header records, so the refusals below read the same for both.
     ;({ db, encoding } = await openEncodedWithoutMigrating(bytes))
   } catch (error) {
     return err({
@@ -248,23 +194,19 @@ async function openBytes(
 
   const problem = assessSchema(schemaVersion, path)
   if (problem !== undefined) {
-    // Closed rather than returned alongside the refusal: a document the plugin
-    // will not serve is one no caller may hold a handle to by accident.
+    // Closed, so no caller holds a handle to a refused document by accident.
     db.close()
     return err(problem)
   }
 
-  // **Up to what this build's packs declare, before anything reads it** (D-378).
-  // In memory only: a read closes it unsaved, and a write saves it with its own
-  // change. One transaction, so a refusal half-way leaves nothing half-done in
-  // the copy either.
+  // Up to what this build's packs declare, in memory, in one transaction so a
+  // refusal half-way leaves nothing half-done.
   let upToDate: ReturnType<typeof bringUpToDate>
   try {
     upToDate = inTransaction(db, () => {
       const brought = bringUpToDate(db, Date.now())
-      // **And the triggers that mark a format's change** (D-462), for a
-      // document the app has not opened since there were any: a write from
-      // here moves its own format's mark like a write in the app.
+      // And the triggers that mark a format's change, so a write from here moves
+      // its mark like a write in the app.
       if (brought.ok) keepChangeMarks(db)
       return brought
     })
@@ -288,15 +230,11 @@ async function openBytes(
 }
 
 /**
- * A refusal, rendered for the conversation.
- *
- * One renderer rather than one per tool, because the refusal is the same fact
- * whichever question provoked it and a user who reads two different wordings
- * for one problem learns there are two problems.
+ * A refusal, rendered for the conversation — one renderer, since two wordings
+ * for one problem read as two problems.
  */
 export function refusalText(path: string, problem: DocumentProblem): string {
-  // Not a question of schema, so it says nothing of one: the document was read,
-  // the work ran, and the store would not take what came back.
+  // Not a question of schema, so it says nothing of one.
   if (problem.code === 'WRITE_REFUSED') {
     return [
       `REFUSED — nothing was written to ${path}.`,
@@ -319,13 +257,9 @@ export function refusalText(path: string, problem: DocumentProblem): string {
 }
 
 /**
- * Open, read, close — the shape of every read tool.
- *
- * The document is opened fresh for each call and closed in a `finally`, so the
- * plugin holds nothing between calls and a tool that throws does not leak a
- * wasm heap. Its real job, though, is that **the schema gate guards every tool
- * by construction**: a tool reaches its own body only by going through here,
- * so tier 1 could not have added nine ways to skip the gate even carelessly.
+ * Open, read, close — the shape of every read tool, so **the schema gate guards
+ * every tool by construction**. Closed in a `finally`, so a tool that throws does
+ * not leak a wasm heap.
  */
 export async function readDocument(
   path: string,
@@ -347,10 +281,7 @@ export async function readDocument(
   }
 }
 
-/**
- * **A read tool's document** (D-667): the `path` argument, opened for
- * this call — `readDocument` for a tool, as `writeRun` is `mutatingCall`.
- */
+/** **A read tool's document**: the `path` argument, opened for this call. */
 export function withDocument(
   args: Args,
   read: (document: Document) => string | Promise<string>,
@@ -359,17 +290,10 @@ export function withDocument(
 }
 
 /**
- * **A ledger tool asked about a document that keeps no ledger**.
- *
- * Since D-378 no repository probes for the shape it reads, so a ledger tool on
- * a document of declared formats alone reaches a `fmt_` table that is not
- * there. That is not this server's fault and not a fact the document said; it
- * is a question with no ledger to ask, and it is answered in one sentence here
- * — the one path every read and every write goes through — rather than by a
- * check in each of the ledger's tools.
- *
- * Only for a document the pack has never seeded, and only for a missing table
- * the ledger declares: anything else is still a failure and still says so.
+ * **A ledger tool asked about a document that keeps no ledger**: it reaches a
+ * `fmt_` table that is not there, answered in one sentence here — the path every
+ * read and write goes through — rather than a check in each ledger tool. Only
+ * for a document never seeded and a table the ledger declares; anything else still fails.
  */
 export function noLedgerRefusal(path: string, db: Database, error: unknown): string | undefined {
   if (!missesLedger(error)) return undefined

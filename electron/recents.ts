@@ -1,20 +1,10 @@
 /**
- * The documents this person has opened, most recent first.
- *
- * **The list is authority as well as convenience** (D-128). D-127 gave the
- * renderer no ambient access to the disk: a path works only after coming back
- * from a dialog the user answered *in this run*. A recents list is the same
- * promise across runs — every path in it is one the user chose once — so
- * loading it at startup grants exactly those paths and nothing else. That is
- * what lets "Open Recent" and a double-clicked document work without widening
- * the renderer's reach by a single file.
- *
- * It lives in the main process, in `userData`, rather than in the renderer's
- * `localStorage` beside the crash snapshot. Three reasons, in order: the
- * grants above have to be decided where the file operations happen; the File
- * menu is built in main and needs the list before a page exists; and a list of
- * paths on someone's disk is a property of the installation rather than of any
- * document.
+ * The documents this person has opened, most recent first. **The list is authority
+ * as well as convenience** (D-128): a path works only after a dialog the user
+ * answered, and every path here is one chosen once, so loading it grants exactly
+ * those. It lives in the main process's `userData`, not the page's `localStorage`:
+ * grants are decided where the file operations happen, the File menu needs the list
+ * before a page exists, and paths on someone's disk belong to the installation.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'

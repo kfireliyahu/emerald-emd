@@ -1,4 +1,4 @@
-/** `supersede_reading`: an earlier reading's rows replaced by a new one's. Split from tools/intake.ts (DUP-27). */
+/** `supersede_reading`: an earlier reading's rows replaced by a new one's. */
 
 import { listIntakes, supersedeIntake, type Intake } from '@/data/repositories/formatIntakeRepository.ts'
 import { listFormats, rowCountOf } from '@/data/repositories/formatRepository.ts'

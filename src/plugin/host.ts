@@ -1,16 +1,10 @@
 /**
- * **What a host's own code may use of the server**.
- *
- * The MCP server is host-neutral: any client that runs a local server gets the
- * same tools, and MCP Apps (the frame) is an open extension, so it stays here.
- * What only one host reads — Claude Code's hooks, its status line, its skills,
- * the plugin's manifest — lives in `hosts/<host>/`, and reaches the server
- * through this file and nothing else (and the shell through `bridge.ts`, the
- * constants every layer shares). Nothing in `src/` imports from `hosts/`.
- * `src/plugin/hostBoundary.test.ts` holds both halves.
- *
- * A host gets the engine's answers the way a client does — a tool's `run` —
- * so what a hook prints is what the tool says, never a second rendering.
+ * **What a host's own code may use of the server.** The server is host-neutral;
+ * what only one host reads — hooks, a status line, skills, a plugin manifest —
+ * lives in `hosts/<host>/` and reaches the server through this file alone.
+ * Nothing in `src/` imports from `hosts/` (`src/plugin/hostBoundary.test.ts`).
+ * A host gets answers as a client does, through a tool's `run`, so what a hook
+ * prints is what the tool says.
  */
 
 export { err, ok, type Result } from '@/core/result.ts'

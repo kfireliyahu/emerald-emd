@@ -1,23 +1,12 @@
 /**
- * **Told when one format's rows change, and only then** (D-441).
+ * **Told when one format's rows change, and only then** (D-441): a document's
+ * subscription fires on every write, so on each change `watch.ts` hears, one
+ * format's rows are read read-only as they print and compared with the last reading.
  *
- * U2's subscription is to a document, so `memory.emd changed` fires on every
- * write — a driver's own unit row included — and a session waiting on its inbox
- * would be woken by all of them. This narrows it: on each change `watch.ts`
- * hears, the document is opened read-only, **one format's rows are read as they
- * print**, and the listener is told only when those rows differ from the last
- * reading.
- *
- * **Rows are compared by what they say, not by their id.** A text document
- * renews every id on every write (D-246), so an id-keyed comparison would call
- * every row of a text document changed on every save. A row is its columns as
- * `format_rows` prints them — a link by the name of the row it names, for the
- * same reason — and two readings are compared as multisets of those. A row that
- * left and a row that arrived under the same name are reported as one row
- * changed; that pairing is for the sentence, and nothing else depends on it.
- *
- * It reads and never writes: `openDocument` opens the copy in memory with
- * `query_only` set, and the file is not held open past the read.
+ * **Rows are compared by what they say, not by their id**: a text document renews
+ * every id on every write (D-246). A row is its columns as `format_rows` prints
+ * them, links by name; readings compare as multisets. A row that left and one that
+ * arrived under the same name are one row changed — for the sentence only.
  */
 
 import { stat } from 'node:fs/promises'

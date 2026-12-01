@@ -1,44 +1,12 @@
 /**
- * **`init`: a repository set up to keep its planning in a document, by one
- * command**.
- *
- *     npx emerald-mcp init [path/to/document.emd]
- *
- * run in the repository's folder. A study of seventeen sessions on three
- * documents (2026-10-13) found `formats` called up to eight times a session and
- * the columns learned again every session, because those projects' CLAUDE.md
- * said nothing about the document. This writes what this repository's own
- * CLAUDE.md has, for any repository:
- *
- * 1. **The document.** Named, or the one `.claude/emerald.json` already names, or
- *    the one `.emd` in the folder, or `docs/memory.emd`. One that does not exist
- *    is created keeping the development pack — **stored as text** when it is
- *    inside the repository, so it is committed and diffs, and as SQLite bytes
- *    when it is kept outside every repository. One that exists is only read.
- *    `.claude/emerald.json` names it, which is how a hook finds it.
- * 2. **A marked section of CLAUDE.md**, between `<!-- emerald-init: … -->` and
- *    `<!-- /emerald-init -->`: the questions `start_here` answers, from the
- *    document's own views (the table `startTableOf` writes for this repository),
- *    and one line per format — the same lines `start_here` ends with
- *    (`compactDeclarations`, D-460). A run writes that section again in
- *    place and touches nothing outside it; a file without one gets it at the end.
- * 3. **The two hooks**, SessionStart → `start-here` and UserPromptSubmit → the
- *    inbox's new rows, into `.claude/settings.json` — **only where the Claude
- *    plugin is not enabled**, which brings the same two. Merged into what is
- *    there; a hook already printing start_here that this did not write is left
- *    alone and said. And, plugin or not, **the hooks module's three reads** in
- *    `permissions.allow` (D-541, D-547): Claude Code asks the
- *    person before a plugin's own call of a tool, so without them the pane waits
- *    on a press and the inbox is left to the npx hook.
- * 4. **What it wrote, and what a session here now sees first**: start_here.
- *
- * **Idempotent**: a second run writes nothing, so CLAUDE.md and the settings stay
- * byte-identical; after a format changes, only the section is written again.
- * Every file is compared before it is written, and nothing is written that
- * would come out the same.
- *
- * Here stdout is lines for a person, as under `watch`: this is a subcommand of
- * the server's own bin, never the server.
+ * **`init`: a repository set up to keep its planning in a document**
+ * (`npx emerald-mcp init [document.emd]`): the document — created **as text**
+ * inside the repository so it diffs, as bytes outside — named in
+ * `.claude/emerald.json`; a marked section of CLAUDE.md between
+ * `<!-- emerald-init: … -->` and `<!-- /emerald-init -->`; the two hooks into
+ * `.claude/settings.json` only where the plugin is not enabled; and, either way,
+ * the hooks module's three reads in `permissions.allow` (D-541, D-547).
+ * **Idempotent**: every file is compared first, and nothing is written that would come out the same.
  */
 
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'

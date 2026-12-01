@@ -1,28 +1,10 @@
 /**
- * The document on the real filesystem: read it, write it, and notice when
- * something else writes it.
- *
- * This is the half of M9's third storage adapter that runs in the main
- * process. The renderer half is `src/data/storage/desktop.ts`, which sits
- * behind the same `StorageAdapter` seam the download and File-System-Access
- * adapters sit behind; nothing above that seam learns that the file is real.
- *
- * Three things here are worth more than the lines they cost:
- *
- * - **A write is a rename, not a truncate.** The bytes go to a sibling
- *   temporary file and are renamed over the document, which is atomic on one
- *   filesystem. A crash mid-save leaves the previous document intact instead
- *   of half a SQLite file, and a second reader — the Claude plugin
- *   — never sees a partial database.
- * - **The watcher watches the directory, not the file.** Watching the file is
- *   the obvious thing and it breaks on exactly the write above: a rename
- *   replaces the inode, and a per-file watch either follows the old one or
- *   stops reporting. Every writer worth catching writes this way, so the
- *   directory is what has to be watched, filtered down to one basename.
- * - **The renderer has no ambient authority over the disk.** A path becomes
- *   usable only by coming back from a dialog the user answered, which is the
- *   File System Access API's handle model rebuilt out of paths. It costs a
- *   `Set`, and it means a bug in the renderer cannot read `~/.ssh`.
+ * The document on disk, the main-process half of `src/data/storage/desktop.ts`.
+ * - **A write is a rename, not a truncate**: a crash mid-save leaves the old document.
+ * - **The watcher watches the directory, not the file**: a rename replaces the inode,
+ *   and a per-file watch follows the old one or goes quiet.
+ * - **No ambient authority over the disk**: a path is usable only once a dialog the
+ *   user answered handed it out, so a renderer bug cannot read `~/.ssh`.
  */
 
 import { constants, watch, watchFile, unwatchFile, type FSWatcher } from 'node:fs'
@@ -34,10 +16,8 @@ import { NAMED_COPY_PREFIX, claimRollingCopy, documentBackupFolderName, marksDif
 import { errorText } from '../src/core/errorText.ts'
 
 /**
- * Coalesces the burst of events one save produces into one question. Long
- * enough that a writer copying in chunks is asked about once; short enough
- * that the conflict bar is there before the user types another line into a
- * copy that is already stale.
+ * Coalesces one save's burst of events into one question: long enough for a
+ * chunked writer, short enough that the conflict bar beats the next typed line.
  */
 const SETTLE_MS = 150
 
@@ -45,23 +25,18 @@ const SETTLE_MS = 150
 const POLL_MS = 2_000
 
 /**
- * A save dialog answered without an extension still means an Emerald
- * document. Windows appends the filter's extension itself; macOS and Linux
- * hand back exactly what was typed, so a file called `finances` would carry no
- * file association and open in nothing.
+ * Windows appends the filter's extension to a save dialog's answer; macOS and
+ * Linux hand back what was typed, which would carry no file association.
  */
 export function withDocumentExtension(path: string): string {
   return extname(path) === '' ? `${path}${DOCUMENT_EXTENSION}` : path
 }
 
 /**
- * The document the operating system launched us with, if any.
- *
- * A double-clicked `.emd` arrives as an argument on Windows and Linux —
- * macOS sends an `open-file` event instead — and so does a second launch while
- * one window is already open, which Electron forwards as `second-instance`.
- * Everything else in `argv` is ours: the executable, `.` in the dev loop,
- * Chromium's own switches, and the version argument the preload reads.
+ * The document the operating system launched us with, if any: an argument on
+ * Windows and Linux (macOS sends `open-file`), and on a second launch, forwarded
+ * as `second-instance`. The rest of `argv` is ours — the executable, `.` in the
+ * dev loop, Chromium's switches, the version argument.
  */
 export function documentFromArguments(argv: readonly string[]): string | undefined {
   return argv
@@ -73,11 +48,8 @@ export function documentFromArguments(argv: readonly string[]): string | undefin
 }
 
 /**
- * The paths the user has pointed at, this run.
- *
- * Every path the renderer sends has to have come from here first. Paths are
- * compared after `resolve`, so `x/../finances.emd` is the same grant as
- * `finances.emd` and neither is a way around the check.
+ * The paths the user has pointed at, this run. Compared after `resolve`, so
+ * `x/../finances.emd` is the same grant as `finances.emd`, not a way around it.
  */
 interface PathGrants {
   /** Records the path and returns it resolved, which is the form to keep. */
@@ -105,12 +77,8 @@ export async function readDocument(path: string): Promise<DocumentFile> {
 }
 
 /**
- * Write, atomically (`writeAtomically`), and say what is on disk afterwards.
- *
- * The pid in the scratch name should never matter here, because the shell holds
- * a single-instance lock — but the plugin writes the same files from its own
- * process, and "should be impossible" is not a reason to name a scratch file
- * something a second writer would also choose.
+ * Write atomically and say what is on disk afterwards. The pid in the scratch
+ * name matters despite the single-instance lock: the plugin writes the same files.
  */
 export async function writeDocument(path: string, bytes: Uint8Array): Promise<DocumentMark> {
   await writeAtomically({ pid: process.pid, writeFile, rename, unlink }, path, bytes)
@@ -118,29 +86,21 @@ export async function writeDocument(path: string, bytes: Uint8Array): Promise<Do
 }
 
 /**
- * Where a copy of a document is kept: `finances.emd` with the label
- * `pre-M25` is `finances.pre-M25.emd`, the name older backups
- * already had — **in the document's folder of earlier copies, never beside
- * it** (D-470). The label is a word, never a path, so the copy cannot
- * land anywhere but that folder.
+ * Where a copy is kept: `finances.emd` labelled `pre-import` is `finances.pre-import.emd`,
+ * in the document's folder of earlier copies, never beside it. The label is a
+ * word, never a path, so the copy cannot land anywhere else.
  */
 export function backupPathFor(root: string, path: string, label: string): string {
-  // Sixty, not forty, since a named copy's label carries its moment and a slug (D-399).
+  // Sixty: a named copy's label carries its moment and a slug.
   if (!/^[A-Za-z0-9-]{1,60}$/.test(label)) throw new Error('A backup is labelled with a word.')
   return join(earlierCopiesFolder(root, path), namedCopyName(basename(path), label))
 }
 
 /**
- * Keep a copy of a document as it was, in its folder of earlier copies — once.
- * An existing copy is left as it is and `undefined` comes back: the `wx` flag
- * refuses rather than checking first, for `create_document`'s reason.
- *
- * **A named copy prunes its own kind** (D-399): a label `before-…` is
- * one of the copies kept before a read or when asked, and past
- * `NAMED_COPIES_KEPT` of them the oldest goes — by the moment in its name, and only
- * a file `isNamedCopyOf` recognises. Any other label is kept for good, as M25's
- * was. **Beside the rolling copies since M48 U4** (D-470): the File menu lists
- * both, and the folder records whose it is, as the plugin's copy does.
+ * Keep a copy as it was, once: an existing copy is left and `undefined` comes
+ * back — the `wx` flag refuses rather than checking first, which would race.
+ * **A `before-…` label prunes its own kind** past `NAMED_COPIES_KEPT`, only files
+ * `isNamedCopyOf` recognises; any other label is kept for good. The folder records whose it is.
  */
 export async function writeBackup(
   root: string,
@@ -171,20 +131,12 @@ async function pruneNamedCopies(path: string, keep: string): Promise<readonly st
   return pruned
 }
 
-/**
- * This document's folder of earlier copies inside Emerald's own (D-455):
- * the folder the plugin copies into before a write, computed alike from the
- * same pure pieces in `bridge.ts`.
- */
+/** This document's folder of earlier copies — the plugin's too, from the same pieces in `copies.ts`. */
 export function earlierCopiesFolder(root: string, path: string): string {
   return join(root, documentBackupFolderName(resolve(path), process.platform))
 }
 
-/**
- * The copies taken of this document, newest first; none when its folder is not
- * there. The rolling ones and, since M48 U4 (D-470), the named ones, which carry
- * what they came before.
- */
+/** Rolling and named copies, newest first; none when the folder is not there. */
 export async function listEarlierCopies(root: string, path: string): Promise<readonly EarlierCopy[]> {
   const folder = earlierCopiesFolder(root, path)
   const name = basename(path)
@@ -209,15 +161,10 @@ export async function listEarlierCopies(root: string, path: string): Promise<rea
 }
 
 /**
- * Put an earlier copy back over the document (D-455).
- *
- * Three steps, in an order that loses nothing: the earlier copy's bytes are read
- * first — so the copy of the current file, which may prune the oldest, cannot
- * prune the one being restored — then the file as it is now is copied into the
- * same folder, then the earlier bytes are written over the document atomically.
- * The copy is named by a name `listEarlierCopies` gave, never a path: a name that
- * is not one of this document's copies is refused, so this reaches nothing but
- * that folder.
+ * Put an earlier copy back, in an order that loses nothing: its bytes are read
+ * first — the copy of the current file may prune the oldest — then the current
+ * file is copied, then the earlier bytes are written atomically. `copy` is a name
+ * `listEarlierCopies` gave, never a path; any other is refused.
  */
 export async function restoreEarlierCopy(
   root: string,
@@ -249,9 +196,7 @@ export async function restoreEarlierCopy(
   const pruned = rollingCopiesPast(name, await readdir(folder), basename(safetyCopy))
   // A copy that cannot be removed now is removed by the next one; it never fails the restore.
   for (const each of pruned) await unlink(join(folder, each)).catch(() => undefined)
-  // The plugin's housekeeping, the same function (D-457): this folder
-  // says whose it is, and the folders of documents gone past the limit go.
-  // `known` is the recents, which names a folder made before records were.
+  // The plugin's housekeeping too. `known` is the recents, which name a folder with no record.
   await recordBackupFolder(backupFileSystem, folder, resolve(path))
   await sweepBackupFolders(backupFileSystem, {
     root,
@@ -264,7 +209,7 @@ export async function restoreEarlierCopy(
   return { safetyCopy, mark: await writeDocument(path, bytes) }
 }
 
-/** `node:fs` and `node:path`, as the sweep in `bridge.ts` asks for them. */
+/** `node:fs` and `node:path`, as the sweep in `copies.ts` asks for them. */
 const backupFileSystem = nodeBackupFileSystem({ readdir, lstat, stat, readFile, writeFile, rm }, { join, parse })
 
 /** Emerald's whole folder of earlier copies, for Help › About: where, how large, for how many documents. */
@@ -274,18 +219,12 @@ export function measureEarlierCopies(root: string): Promise<BackupsFolder> {
 
 async function markDocument(path: string): Promise<DocumentMark> {
   const info = await stat(path)
-  // Rounded, because `mtimeMs` carries sub-millisecond digits on some
-  // filesystems and the renderer's mark is a whole-millisecond `lastModified`
-  // from the File System Access API. Two marks of the same file have to be
-  // equal whichever half of the app took them.
+  // Rounded: `mtimeMs` has sub-millisecond digits on some filesystems, and the
+  // renderer's `lastModified` is whole milliseconds; both halves' marks must agree.
   return { lastModified: Math.round(info.mtimeMs), size: info.size }
 }
 
-/**
- * `markDocument`, but a file that has been moved, renamed, deleted or locked
- * is an answer rather than a throw — the store has a state for it and the
- * conflict bar has words for it.
- */
+/** `markDocument`, but a file moved, renamed, deleted or locked is an answer, not a throw. */
 export async function readDocumentMark(path: string): Promise<DocumentMarkReading> {
   try {
     return { kind: 'mark', mark: await markDocument(path) }
@@ -303,12 +242,9 @@ export interface DocumentWatcher {
 }
 
 /**
- * One watch at a time, because there is one open document at a time.
- *
- * `notify` fires only when the file's mark actually moved off what we last
- * saw. That is what makes our own saves silent — `noteOurWrite` moves the mark
- * before the write's own event arrives — and it is also what keeps a touch
- * that changed nothing from putting a conflict bar in front of someone.
+ * One watch at a time, as there is one open document. `notify` fires only when
+ * the mark moved off what we last saw: our own saves are silent (`noteOurWrite`
+ * moves it first), and a touch that changed nothing raises no conflict bar.
  */
 export function createDocumentWatcher(notify: () => void): DocumentWatcher {
   let watched: string | undefined
@@ -350,8 +286,7 @@ export function createDocumentWatcher(notify: () => void): DocumentWatcher {
     if (watched !== path) return
 
     if (reading.kind === 'unreadable') {
-      // Moved, renamed or deleted. The renderer's own `readMark` says the same
-      // thing when it asks; what matters here is that it is prompted to ask.
+      // Moved, renamed or deleted: the renderer is prompted to ask, and finds out itself.
       if (known === undefined) return
       known = undefined
       notify()
@@ -359,17 +294,14 @@ export function createDocumentWatcher(notify: () => void): DocumentWatcher {
     }
 
     if (known !== undefined && !marksDiffer(known, reading.mark)) return
-    // Noted before notifying: the renderer compares against its own mark, and
-    // this one exists only to stop the same change being reported twice.
+    // Only so one change is not reported twice; the renderer compares against its own mark.
     known = reading.mark
     notify()
   }
 
   /**
-   * `fs.watch` on the containing directory, filtered to one name. Where it
-   * cannot run at all — a network share, an exhausted inotify budget —
-   * `fs.watchFile` polls instead. A slower answer is still an answer; no
-   * answer is the failure D-092 exists to prevent.
+   * `fs.watch` on the directory, filtered to one name; where it cannot run — a
+   * network share, an exhausted inotify budget — `fs.watchFile` polls instead.
    */
   function start(path: string): void {
     const name = basename(path)
@@ -399,8 +331,7 @@ export function createDocumentWatcher(notify: () => void): DocumentWatcher {
       stop()
       if (path === undefined || closed) return
       watched = path
-      // The mark we start from, so the first event is compared against the
-      // file as it was when watching began rather than against nothing.
+      // The first event is compared with the file as watching began, not with nothing.
       const reading = await readDocumentMark(path)
       if (watched !== path) return
       known = reading.kind === 'mark' ? reading.mark : undefined

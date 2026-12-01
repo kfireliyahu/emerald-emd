@@ -21,12 +21,8 @@ import {
 import { tempDir } from '../src/testing/tempDir'
 import { BACKUP_RECORD_NAME, BACKUPS_KEPT, ORPHANED_COPIES_DAYS, marksDiffer, namedCopyLabel, rollingCopyName } from './copies.ts'
 
-/**
- * The filesystem half of the desktop adapter (D-127), against a real temporary
- * directory rather than a mock: an atomic write and a directory watch are
- * claims about the operating system, and a fake filesystem would agree with
- * whatever we wrote here.
- */
+// The desktop adapter's filesystem half, against a real temporary directory: an atomic
+// write and a directory watch are claims about the OS, which a fake would simply agree with.
 
 let directory: string
 let document: string

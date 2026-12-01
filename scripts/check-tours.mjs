@@ -1,28 +1,12 @@
 #!/usr/bin/env node
 /**
- * **Every tour, replayed in a real browser** (D-413): `dist-demo/`
- * served on loopback, the frame opened with `?check` in a hidden Electron
- * window, and each tour played once at fast-forward — no travel, no typing, no
- * holds — over the document as the app page opened it. It fails on the first
- * step whose anchor, or whose highlight, never comes on the screen, naming the
- * step, so a screen that changes under a tour breaks the build rather than the
- * demo — and, at a phone size, on one whose ring would be outside the crop's
- * window (D-426).
- *
- * **It plays the frame itself**, not a copy of the runner: the strip, the
- * layout the frame gives the app at that size (`layout.ts`) and the paper
- * beside it in its scene are all there. It runs at two sizes by default — a
- * desktop, where the app is laid out at the window's width, and a phone, where
- * it is laid out at `LAYOUT_LEAST` and drawn as a crop around the action — because
- * an anchor can be on the screen at one and not the other. **And nothing
- * leaves the page**: a request for anything this server does not
- * serve is refused in the window and fails the check, by URL.
- *
- * Electron rather than a new dependency: it is already in devDependencies (the
- * icons and the receipt are drawn with it), and it is Chromium. The window
- * script is `.cjs` for `make-icons.cjs`'s reason — the main process hangs on
- * `app.whenReady()` when the entry is an ES module — so this file serves and
- * reports, and `check-tours-window.cjs` drives.
+ * **Every tour, replayed in a real browser**: `dist-demo/` served on loopback, the frame itself
+ * (not a copy of the runner) opened with `?check` in a hidden Electron window, each tour played
+ * at fast-forward at a desktop and a phone size, since an anchor can be on screen at one and not
+ * the other. It fails on the first step whose anchor or highlight never comes on screen, or whose
+ * ring at a phone size falls outside the crop (D-426), and on any request this server does not
+ * serve. The window script is `.cjs` because the main process hangs on `app.whenReady()` when the
+ * entry is an ES module; this file serves and reports, and `check-tours-window.cjs` drives.
  *
  * Usage:
  *   npm run check:tours                      builds the demo, then checks it
@@ -66,7 +50,7 @@ const TYPES = {
   '.emd': 'application/octet-stream',
 }
 
-// The folder, as a static host serves it: `/` is index.html (Emerald's page, M33 U8; the
+// The folder, as a static host serves it: `/` is index.html (Emerald's page; the
 // frame is tour.html beside it), and nothing outside it.
 const server = createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname)

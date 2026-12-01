@@ -24,13 +24,7 @@ import { NO_CLIENT } from './tool.ts'
 import { documentFile, ledgerDocument } from '@/testing/documents'
 
 /**
- * A document with enough in it that every tool has something to say, built the
- * way the app builds one — repositories only, no SQL. That constraint is not
- * ceremony: it is the same claim the tools themselves make, exercised from the
- * other side.
- *
- * Two merchants and one of them partly categorized, so the backlog has a group
- * that already knows what the user tends to file it under.
+ * A document built as the app builds one, repositories only and no SQL, with one merchant partly categorized.
  */
 async function seededDocument(): Promise<{ path: string; groceries: string }> {
   const db = await createLedgerDatabase()

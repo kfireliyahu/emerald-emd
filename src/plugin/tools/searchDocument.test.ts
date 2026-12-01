@@ -16,10 +16,7 @@ import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../../testing/tempDir'
 
 /**
- * **A search across the whole document, and the scan before it is shared** —
- * A project's memory with a made-up address, a made-up note and a
- * made-up account name spread over three formats and a format's own notes, the
- * way the real one was before it was committed: one call names every row.
+ * **A search across the whole document, and the scan before it is shared**, on made-up values over three formats.
  */
 
 const NOW = Date.UTC(2026, 9, 13)
@@ -83,7 +80,7 @@ describe('search_document (M47 U6)', () => {
       expect(answer).toMatch(/\| ″ \| brief \| example lane \| Mail goes to 12 EXAMPLE LANE\. \|/)
       expect(answer).toMatch(/\| D-1 \| question \| Old Sample Account \|/)
       expect(answer).toContain('Not found: “not anywhere”.')
-      // A row that only links to a hit is not one: M1 U2 names M1 and holds nothing.
+      // A row that only links to a hit is not one: the unrelated unit names its milestone and holds nothing.
       expect(answer).not.toContain('Unrelated')
     })
   }

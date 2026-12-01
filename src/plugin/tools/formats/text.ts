@@ -1,4 +1,4 @@
-/** How a format is told in a tool's answer: its columns, units, variants, constraints, rule sets, rollups, derived columns and identities, as lines. Split from tools/formats.ts. */
+/** How a format is told in a tool's answer: its columns, units, variants, constraints, rule sets, rollups, derived columns and identities, as lines. */
 
 import { toleranceText } from '@/domain/format/identity.ts'
 import { companionKeyOf, type StoredValue } from '@/domain/format/row.ts'
@@ -129,7 +129,7 @@ export function describeFormat(document: Document, declaration: FormatDeclaratio
     declaration.notes.trim() === ''
       ? undefined
       : section('What the declaration says about this format', declaration.notes.trim()),
-    // M35 U4 (D-403): read before `arrange_views` changes it.
+    // Read before `arrange_views` changes it (D-403).
     arrangementText(document, declaration),
     'A row is written with `record_format_rows`, read with `format_rows`, corrected with ' +
       '`update_format_rows` and removed with `delete_format_rows`. A `money` column takes the ' +
@@ -250,7 +250,7 @@ export function ruledOnly(
 }
 
 /**
- * The rollups (M25 E2, D-271), each as the sentence `declare_format` takes, and
+ * The rollups (D-271), each as the sentence `declare_format` takes, and
  * the tool that runs one. Nothing for a format that has none.
  */
 export function rollupsText(declaration: FormatDeclaration): string {

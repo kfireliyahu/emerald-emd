@@ -1,4 +1,4 @@
-/** `record_format_rows` and what the three writes share: a batch, a refusal, and a row's children written in the same call. Split from tools/formats.ts. */
+/** `record_format_rows` and what the three writes share: a batch, a refusal, and a row's children written in the same call. */
 
 import { savedViewNamed } from '../saved.ts'
 import { INPUT_KIND, inputDraft } from '@/domain/format/inputView.ts'
@@ -279,7 +279,7 @@ function throughInputView(
 
 /**
  * `resolve`, for a tool about to write the format's rows: a format a pack owns
- * is written only through the pack (M25 E5, D-269), and the refusal says where.
+ * is written only through the pack (D-269), and the refusal says where.
  * Asked in the plan, so the dry run says it before anybody commits.
  */
 export function resolveWritable(

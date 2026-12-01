@@ -17,32 +17,20 @@ import { parseWatchArgs, runWatch } from './watchCommand.ts'
 import { parseExportArgs, runExport } from './exportCommand.ts'
 
 /**
- * `--engine-only` offers the engine's tools and not the ledger's.
- *
- * **An argument rather than anything read from a document**: `tools/list`
- * carries no document (D-217), so at the moment this process has to answer
- * there is no `.emd` to ask. It exists for the bill, not for staging (M20 U0's
- * switch is gone, D-266): ~23,900 tokens of definitions become ~4,600, on every
- * turn of every session that has this server loaded.
- *
- * An unknown argument is ignored rather than fatal. Nothing may be written to
- * stdout to complain about it, and a server that refuses to start because a
- * client passed a flag it did not recognise is worse than one that starts.
+ * `--engine-only` is **an argument, never read from a document**: `tools/list`
+ * carries no document. An unknown argument is ignored rather than fatal —
+ * nothing may go to stdout to complain, and a server that will not start over a
+ * flag is worse than one that starts.
  */
 const argv = process.argv.slice(2)
 
 /**
- * **`watch` is one of three other things this file runs** (D-441), `init` the second and `export` the third: a
- * subcommand rather than a second bin, because the server is one file a person
- * already has and `build:plugin` writes one server — a second entry would be a
- * second thing to build, ship and keep in step. There, and only there, stdout
- * is lines for a model rather than JSON-RPC: `watchCommand.ts`. What a Claude
- * Code hook prints (`start-here`, `rows`, `status`) was here too until M42 U6;
- * it is Claude's alone, so it is `hosts/claude/hooks/main.ts` → `hooks.mjs`.
+ * `watch`, `init` and `export` are subcommands rather than more bins: the server
+ * is one file a person already has, and `build:plugin` writes one. Only there is
+ * stdout for something other than JSON-RPC.
  */
 if (argv[0] === 'init') {
-  // **`init`, the other**: a repository set up to keep its planning
-  // in a document — `init.ts`. Run once by a person, so stdout is theirs.
+  // A repository set up to keep its planning in a document — `init.ts`. Run once by a person, so stdout is theirs.
   const args = parseInitArgs(argv.slice(1), process.cwd())
   if (!args.ok) {
     process.stderr.write(`${args.error}
@@ -57,9 +45,8 @@ if (argv[0] === 'init') {
     })
   }
 } else if (argv[0] === 'export') {
-  // **`export`, the third** (D-601): a format's rows to a JSON file,
-  // the same bytes every time — `exportCommand.ts`. Run by a person or a
-  // build, so stdout is one line saying what was written.
+  // A format's rows to a JSON file, the same bytes every time — `exportCommand.ts`.
+  // Stdout is one line saying what was written.
   const args = parseExportArgs(argv.slice(1), process.cwd())
   if (!args.ok) {
     process.stderr.write(`${args.error}
@@ -97,10 +84,9 @@ if (argv[0] === 'init') {
   }
 } else {
   const engineOnly = argv.includes('--engine-only')
-  // Only the Claude plugin passes it: its skills say what the text then does not (D-552).
+  // Only the Claude plugin passes it: its skills say what the text then does not.
   const skills = argv.includes(SKILLS_FLAG)
-  // What each client advertised goes to stderr, which a host shows in its own
-  // log — VS Code under Output → MCP: <server>.
+  // What each client advertised goes to stderr, which a host shows in its own server log.
   await createServer({ engineOnly, skills, log: (line) => process.stderr.write(`${line}
 `) }).connect(new StdioServerTransport())
 }

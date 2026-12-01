@@ -5,21 +5,12 @@
  *   node scripts/pin-plugin.mjs           # after `npm publish` of the root package.json's version
  *   node scripts/pin-plugin.mjs --plugin  # a change to the plugin's own files: skills, hooks, README
  *
- * The plugin is served from `main` and runs `npx emerald-mcp@<pin>`, so a pin pushed before its
- * publish starts nothing for anyone who updates. The version is cut first — `package.json`,
- * `server.json` and the server's `PLUGIN_VERSION`, pushed like any commit — and the pins follow
- * once the package is there: this asks npm, refuses while it has no such version, and otherwise
- * rewrites every `emerald-mcp@<version>` the plugin carries and the manifest's `version`.
- * Committing and pushing the result is the caller's; that push lists the version in the MCP
- * Registry (`.github/workflows/registry.yml`).
- *
- * **The manifest's `version` is how an installed plugin learns there is an update**:
- * Claude Code compares it as a string with the one it installed, so a change
- * under an unchanged version never reaches anyone who already has it (D-504).
- * A pin move makes it the bare package version; `--plugin` asks npm nothing,
- * keeps the pins and makes it `<pin>+<n>`, the n-th plugin release on that pin.
- * Both record the digest of what the plugin ships (`hosts/claude/release.ts`) in
- * `hosts/claude-plugin-release.json`, which `hosts/claude/plugin.test.ts` holds.
+ * The plugin runs `npx emerald-mcp@<pin>` from `main`, so a pin pushed before its publish starts
+ * nothing: this asks npm and refuses while it has no such version. Committing and pushing is the
+ * caller's. **The manifest's `version` is how an installed plugin learns of an update**, compared
+ * as a string, so a change under an unchanged version reaches nobody who has it: a pin move makes
+ * it the package version, `--plugin` makes it `<pin>+<n>`. Both record the digest of what the
+ * plugin ships in `hosts/claude-plugin-release.json`, which `hosts/claude/plugin.test.ts` holds.
  */
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

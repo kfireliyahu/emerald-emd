@@ -1,11 +1,8 @@
 /**
- * **Whether a `file` cell's file is there** — what `format_rows` prints
- * beside a path whose file has gone: `scans/a.pdf · missing`.
- *
- * Looked for on every read, each path once, and never on a write: a file that
- * has gone is a cell that says so, never a refusal. An app's address is not
- * looked for — the app it names is the one that knows — and neither is a value
- * on another machine, which no write lets in and looking would reach.
+ * **Whether a `file` cell's file is there**: `scans/a.pdf · missing`. Looked for
+ * on every read, never on a write; a gone file is a cell that says so, never a
+ * refusal. An app's address is not looked for, nor a value on another machine —
+ * looking would reach the network.
  */
 
 import { existsSync } from 'node:fs'

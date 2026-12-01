@@ -1,25 +1,10 @@
 /**
- * `statement_preview` and `import_statement` — the app's own import pipeline,
- * reached from a conversation.
- *
- * SheetJS runs in Node, so the importer is reusable as-is: `readWorkbook`,
- * `matchSavedMapping`, `guessMapping`, `applyMapping`, `assignNaturalKeys`,
- * `findPrintedTotal`, `stageImport`, `commitSession`. Nothing here parses a
- * statement — it drives the thing that does.
- *
- * **The user maps the columns; the app only guesses** (D-013). That rule is why
- * there are two tools rather than one. `statement_preview` reads the file and
- * shows what it found — the header row, what each column looks like, what the
- * guesser thinks each column is, and the first rows parsed with that guess —
- * and `import_statement` takes the answer. A saved mapping matched by header
- * signature skips all of it, exactly as it does in the app: a second import of
- * a known format does not ask again.
- *
- * **The staging area is not used as a queue.** The app stages so a review
- * screen can exist and so an import survives the tab closing; from here the
- * confirmation already happened in the conversation, so staging and committing
- * are one call and one transaction. That is the same reasoning D-092 applied to
- * the review queue, arriving at the import path (D-100).
+ * `statement_preview` and `import_statement` drive the app's own import pipeline; nothing here
+ * parses a statement. **The user maps the columns; the app only guesses** (D-013), which is why
+ * there are two tools: the preview shows the header, the guess and the first rows parsed with
+ * it, and the import takes the answer — unless a saved mapping matches the header signature.
+ * Staging and committing are one call and one transaction (D-100): the confirmation already
+ * happened in the conversation.
  */
 
 import { columnRoleIds } from '@/data/repositories/columnRoleRepository.ts'
@@ -122,18 +107,16 @@ async function readSheet(
     )
   }
 
-  // The same identity the app uses: a file is one import per *sheet*, because a
-  // Max export is one file whose two sheets are two separate statements.
+  // A file is one import per *sheet*, because one card issuer's export holds two
+  // statements on two sheets.
   const { sheet: table, sheets, hash, fileName, workbook } = await readSheetOffered(file, sheetName)
   return { table, sheets, hash, fileName, workbook, named: sheetName !== undefined }
 }
 
 /**
- * **Every card the file holds, each a sheet of its own** — the screen's
- * `sheetsFrom` (D-578): the sheet cut at a repeated header or a card
- * line, or by a card column holding several, and — when the call did not name a
- * sheet — every other sheet of the file in the same layout. One card read once
- * is one sheet, and the import goes the way it always went.
+ * **Every card the file holds, each a sheet of its own** — the screen's `sheetsFrom`: cut at a
+ * repeated header or card line, or by a card column holding several, and, when the call named
+ * no sheet, every other sheet in the same layout.
  */
 function statementsOf(read: Awaited<ReturnType<typeof readSheet>>, resolved: Resolved): readonly StatementSheet[] {
   const others = read.named ? [] : sameLayoutSheets(read.workbook, read.table, resolved.mapping)
@@ -179,12 +162,8 @@ interface Resolved {
 }
 
 /**
- * The `columns` argument, checked against **this document's** vocabulary (D-213).
- *
- * Against the `const` it would refuse a role somebody added in the app for a
- * column no release could name (D-208) — so the conversation and the app would
- * disagree about what a role is, which is the one thing this tool surface must
- * never do.
+ * The `columns` argument, checked against **this document's** roles (D-213), not the build's
+ * `const`: a role somebody added in the app must be one the conversation can map to as well.
  */
 function columnsFrom(args: Args, roles: readonly string[]): ReadonlyMap<number, ColumnRoleId> | undefined {
   const raw = args['columns']
@@ -211,16 +190,10 @@ function columnsFrom(args: Args, roles: readonly string[]): ReadonlyMap<number, 
 }
 
 /**
- * Which amount convention a supplied mapping is in.
- *
- * The convention and the roles have to agree — `requiredRolesFor` asks the
- * convention what a mapping may leave out, so a caller who maps `amount` onto a
- * file the guesser read as a bank statement would otherwise be told that
- * `debit` and `credit` are missing from a mapping that does not want them.
- * Reading it back off the roles is what makes "map these columns" a complete
- * instruction rather than one that needs a second, invisible field to go with
- * it. An explicit `amount_convention` still wins, for the one case the roles
- * cannot express: whether a positive number is a charge or a credit.
+ * Which amount convention a supplied mapping is in, read back off its roles: otherwise a caller
+ * mapping `amount` on a file guessed as debit/credit would be told `debit` and `credit` are
+ * missing. An explicit `amount_convention` still wins, for what the roles cannot say: whether a
+ * positive number is a charge or a credit.
  */
 function conventionFor(
   columns: ReadonlyMap<number, ColumnRoleId>,
@@ -239,9 +212,8 @@ function conventionFor(
 
   const roles = new Set(columns.values())
   if (roles.has('debit') || roles.has('credit')) return 'SEPARATE_DEBIT_CREDIT'
-  // A single amount column, on a mapping the guesser had read as debit/credit:
-  // signed is the only convention that column can be in, since nothing else
-  // states the direction.
+  // A single amount column on a mapping guessed as debit/credit can only be signed,
+  // since nothing else states the direction.
   if (roles.has('amount') && fallback === 'SEPARATE_DEBIT_CREDIT') return 'SIGNED_SINGLE'
   return fallback
 }
@@ -357,8 +329,7 @@ function renderPreview(document: Document, args: Args, read: Awaited<ReturnType<
       ? '**This document has no accounts yet.** Pass `new_account` — name, kind and last 4 ' +
         'digits — to `import_statement`, and the import makes it.'
       : `Import into one of: ${accounts.map((one) => `${one.name} (${one.id})`).join(', ')}.`,
-    // This document's list, not this build's (D-213) — a role somebody added in
-    // the app is one the conversation can map to in the same breath.
+    // This document's list, not this build's (D-213).
     'Roles you can map to: ' + columnRoleIds(document.db, 'STATEMENT').join(', ') +
       '. Only date, amount and merchant are ' +
       'required; a file with separate debit and credit columns maps those instead of amount.',
@@ -415,7 +386,7 @@ interface Plan {
   readonly parsed: readonly ParsedRow[]
   readonly newRows: number
   readonly duplicates: number
-  /** Another account already holding rows of this file — the screen's *Already in* (M28 F11). */
+  /** Another account already holding rows of this file — the screen's *Already in*. */
   readonly elsewhere: RowsHeld | undefined
   readonly errors: number
   readonly skipped: number
@@ -427,12 +398,8 @@ interface Plan {
 }
 
 /**
- * **A statement makes its account** (D-313, and M28 U9 for the conversation):
- * the screen has resolved a file's account by its last four digits since the
- * statement batch, and `add_institutions` went with onboarding's institution
- * step. So a new document's first statement names the account it is for, and
- * the commit finds it by those digits or makes it — `resolveAccountForImport`,
- * the screen's own write.
+ * **A statement makes its account** (D-313): the commit finds it by its last four digits or
+ * makes it with `resolveAccountForImport`, the screen's own write.
  */
 interface NewAccount {
   readonly name: string
@@ -519,7 +486,7 @@ function buildPlan(document: Document, args: Args, read: Plan['read']): Plan {
     lastDataRowIndex,
     currency: resolved.mapping.defaultCurrency,
   })
-  // Charges less refunds, as the file prints it (D-613) — the screen's own check.
+  // Charges less refunds, as the file prints it (D-613).
   const { totals: parsedTotals, reconciles } = reconcileRows(printed, drafts.map((draft) => draft.amount))
 
   return {
@@ -599,9 +566,8 @@ function describePlan(plan: Plan): string {
 }
 
 function applyPlan(document: Document, plan: Plan): string {
-  // A backstop. The tool refuses before it gets here, in a read pass that runs
-  // before any backup is taken; this exists so the rule holds for anything that
-  // ever calls `applyPlan` directly.
+  // A backstop: the tool refuses before this, in a read pass before any backup; this
+  // keeps the rule for anything that calls `applyPlan` directly.
   if (plan.reconciles === false && !plan.ignoreTotal) {
     throw new ToolInputError(`Refusing to import ${plan.read.fileName}: ${reconciliation(plan)}`)
   }
@@ -651,20 +617,17 @@ function applyPlan(document: Document, plan: Plan): string {
     now,
   )
 
-  // The staging area is a review queue in the app and a step on the way here:
-  // the confirmation already happened in the conversation, so the new rows are
-  // accepted and committed in the same breath (D-100). Duplicates are left
-  // unaccepted, which is what makes re-importing a statement a no-op.
+  // Accepted and committed in the same breath (D-100). Duplicates are left unaccepted,
+  // which is what makes re-importing a statement a no-op.
   acceptAllNew(document.db, staged.sessionId, now)
-  // The commit records the mapping's use: it is the session's (M25 U3b found
-  // this counted twice).
+  // The commit records the mapping's use; recording it here too would count it twice.
   const result = commitSession(document.db, staged.sessionId, now)
 
   return paragraphs(
     `Imported **${count(result.imported)} transactions** from ${plan.read.fileName} into ` +
       `${plan.accountName}, \`account_id\` ${accountId}.`,
-    // A batch in a conversation is one call per file: the account the
-    // first file made is the one the next file of it names, in the same pass.
+    // One call per file: the account the first file made is the one the next file of
+    // it names, in the same pass.
     plan.accountId === undefined
       ? 'The next file of this account — another month, or another export of it — passes that ' +
         '`account_id`, so its rows land here and the ones it shares with this file are left out.'
@@ -696,7 +659,7 @@ function applyPlan(document: Document, plan: Plan): string {
   )
 }
 
-// --- a file holding more than one card (D-578) -----------------------
+// --- a file holding more than one card -----------------------
 
 /**
  * What a file of several cards, or of one card in several parts, comes to before
@@ -729,9 +692,8 @@ function planFor(document: Document, args: Args, read: Plan['read']): AnyPlan {
   const statements = missingRequiredRoles(resolved.mapping).length > 0 ? [] : statementsOf(read, resolved)
   if (statements.length <= 1) return { kind: 'one', plan: buildPlan(document, args, read) }
 
-  // An account named is the account of the card whose digits it has — or, when
-  // it has none, of the first card, which teaches it its digits (the screen's
-  // bound reader). Every other card finds or makes its own.
+  // An account named is the account of the card whose digits it has — or, when it has
+  // none, of the first card, which teaches it its digits. Every other card finds or makes its own.
   const givenId = optionalString(args, 'account_id')
   const newAccount = givenId === undefined ? newAccountOf(args) : undefined
   if (givenId !== undefined && listAccounts(document.db, { includeArchived: true }).every((one) => one.id !== givenId)) {
@@ -913,10 +875,8 @@ export const importStatementTool: PluginTool = {
     }
 
     if (commit) {
-      // Checked in its own read pass, **before** `mutatingCall` takes a backup.
-      // A file that does not add up is refused rather than imported, and a
-      // refused call must not leave a `.bak` behind whose only meaning is that
-      // nothing happened — the same ordering the schema gate keeps (D-098).
+      // Checked in its own read pass, **before** `mutatingCall` takes a backup, so a refused
+      // file leaves no `.bak` behind — the ordering the schema gate keeps (D-098).
       const objection = await readDocument(path, (document) =>
         refuses(planFor(document, args, read)) ? REFUSE : '',
       )

@@ -1,15 +1,10 @@
 /**
- * `record_holdings_statement` — a statement of an account with holdings,
- * read by the conversation and written in one batch.
- *
- * There is no app reader for a broker's PDF, and that is a decision,
- * not a gap waiting for one (2026-10-04): it was built before D-308 and cost
- * more than it read. The conversation reads the file and sends what it printed;
- * `src/data/importer/holdingStatement.ts` checks it — the printed balance after
- * every row against the one before it plus the row — and writes the movements
- * onto the account and the holdings table as dated readings. Each row is keyed
- * by its value date, its amount and the balance after it, so the half-year file
- * that repeats every monthly row adds nothing the months did not.
+ * `record_holdings_statement` — a statement of an account with holdings, read by the
+ * conversation and written in one batch; an app reader for a broker's PDF is refused
+ * on purpose, since one cost more than it read. `src/data/importer/holdingStatement.ts`
+ * checks the printed balance after every row against the one before plus the row, and
+ * writes the movements and dated readings. A row is keyed by value date, amount and
+ * balance after, so a half-year file repeating the monthly rows adds nothing new.
  */
 
 import { fromMajorUnits, type CurrencyCode, type Money } from '@/core/money.ts'

@@ -1,15 +1,10 @@
 /**
- * `record_holding_readings` — the conversation half of a dated reading of what a
- * holding is worth (D-358).
- *
- * A statement prints what each holding was worth on a day, and often its
- * quantity, its cost and a price; a conversation reads the statement and writes
- * them here. Nothing is fetched (D-308). A goal fed by the holding is then worth
- * its latest reading, with what went in beside it, and each reading proves what
- * it can about the rows: the cost against the buys, the quantity against their
- * quantities, quantity × price against the value, and an account's cash line
- * against its running balance. The goal's page is the screen half, and both
- * write through `recordHoldingReading`.
+ * `record_holding_readings` — a dated reading of what a holding is worth (D-358), as
+ * a conversation reads it off a statement; nothing is fetched (D-308). A goal fed by
+ * the holding is worth its latest reading, and each reading proves what it can: the
+ * cost against the buys, the quantity against theirs, quantity × price against the
+ * value, a cash line against the running balance. The goal's page writes through the
+ * same `recordHoldingReading`.
  */
 
 import { fromMajorUnits, type Money } from '@/core/money.ts'

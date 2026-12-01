@@ -1,14 +1,12 @@
 #!/usr/bin/env node
 /**
- * **The project's hooks, run where they are built** (ENV-20):
+ * **The project's hooks, run where they are built**:
  *
  *   node scripts/run-hook.mjs <path to dist-plugin/hooks.mjs> <command> …
  *
- * runs the built hooks with the rest of its arguments, as `.claude/settings.json` ran them before.
- * `dist-plugin/` is not tracked, so a fresh worktree has none until it builds, and the hooks used to
- * print nothing there — no start_here, and no word that it was missing. Now `start-here` prints one
- * line instead, naming the document a worktree's child writes its proposal to: the main checkout's,
- * by its absolute path (D-666). The inbox hook stays quiet; that line has said it.
+ * `dist-plugin/` is not tracked, so a fresh worktree has none until it builds; there `start-here`
+ * prints one line naming the document a worktree's child writes its proposal to, the main
+ * checkout's by its absolute path (D-666), and the inbox hook stays quiet.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'

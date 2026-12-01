@@ -1,31 +1,10 @@
 /**
- * Payslips, reachable from a conversation — `paychecks` and `record_paychecks`
- * (D-112).
- *
- * F04 has been built since M3 and the plugin could not see any of it. The
- * server's own instructions told a caller to read a payslip PDF, say what it
- * contained, and then hand the user back to the app to type it in — which is
- * the tell D-109 and D-111 both found, a screen with no tool, except worse,
- * because here there was not even a read.
- *
- * Everything here is a wrapper. `listPaychecksWithLines` loads the slips,
- * `@/domain/paycheck.ts` computes every figure, and `createPaycheck` writes.
- * Nothing in this file does arithmetic on money: a second implementation of the
- * reconciliation delta would be a second opinion on the one number the user is
- * checking against the paper in their hand.
- *
- * **The vocabulary comes back with the slips, always**, and that is the shape
- * decision worth stating. A payslip cannot be written without the id of the
- * deduction type each line names, and the app's entry screen has that as a
- * picker beside the form — structure a tool answer has to say in words (D-111).
- * Ten rows on every read is cheaper than one round trip, and the round trip is
- * the bill (D-110).
- *
- * **One write, taking a list**, dry-running through `mutatingCall` like every
- * other tool that touches rows. Editing a slip, deleting one and confirming a
- * bonus month are still app-only, and each refusal here names the screen
- * rather than leaving the caller to guess; a deduction type the slip needs is
- * `set_deduction_types`' to make.
+ * Payslips from a conversation — `paychecks` and `record_paychecks` (D-112). Every
+ * figure is `@/domain/paycheck.ts`'s and nothing here does arithmetic on money, so the
+ * reconciliation delta has one opinion. **The deduction types come back with the slips,
+ * always**: a slip cannot be written without the id each line names, and ten rows on
+ * every read is cheaper than a round trip (D-110, D-111). Editing, deleting and
+ * confirming a bonus month stay app-only, and each refusal names the screen.
  */
 
 import { fromMajorUnits, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -458,7 +437,7 @@ interface Entry {
   readonly alreadyThere: number
   /** Which funds this slip's lines would produce expected contributions for. */
   readonly fundsFed: readonly string[]
-  /** Saving lines whose type points at nothing. The silent failure of F13. */
+  /** Saving lines whose type points at nothing: every fund then answers that it has no payslips. */
   readonly unlinkedSaving: readonly string[]
   readonly note: string | undefined
 }

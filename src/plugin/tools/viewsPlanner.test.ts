@@ -1,11 +1,5 @@
 /**
- * **A conversation sets every view a screen can**.
- *
- * The done-test: from a conversation alone — `declare_format`,
- * `record_format_rows`, `arrange_views` — a synthetic planner document gets a
- * start-here question that `start_here` then answers, a ready list, and a
- * roadmap `show_format` draws. Until this unit only a pack's `views.md` could
- * set them, so a document made in a conversation could not be given one.
+ * **A conversation sets every view a screen can**, on a synthetic planner document.
  */
 
 import { join } from 'node:path'

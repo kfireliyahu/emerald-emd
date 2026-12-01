@@ -1,28 +1,13 @@
 /**
- * **The ledger's pictures**: four of its screens — the split, a
- * paycheck, wealth and the year — taken from the made-up year in
- * `showcase.emd`, in the light scheme and the dark, for the ledger's section of
- * Emerald's page, which shows the pair matching its own theme:
+ * **The ledger's pictures**: four screens of `showcase.emd` (the split, a paycheck, wealth, the
+ * year), light and dark, committed to `fixtures/synthetic/demo/` as `ledger-<view>.png` and
+ * `ledger-<view>-dark.png`. Each is a region from a view's first element to its last, the width
+ * of the main column, drawn at a device scale of 2 in a viewport emulated taller than any region,
+ * so it stays sharp and no short screen cuts it. Served on loopback to an offscreen window with
+ * its own profile and a session per picture. `.cjs`: the main process hangs on `app.whenReady()`
+ * for an ES module entry.
  *
  *   npm run build:demo && npm run demo:shots
- *
- * writes eight pictures into `fixtures/synthetic/demo/` (`ledger-<view>.png` and
- * `ledger-<view>-dark.png`), committed beside the posters and copied beside the
- * page by the demo build. Run it again when one of these screens or the
- * showcase's figures change.
- *
- * Each picture is a region of the screen rather than the window — from the
- * element a view begins at to the one it ends at, the width of the app's main
- * column — so the sidebar, the address bar and Home's waiting line stay out.
- * Drawn at twice the pixels through the devtools protocol (a device scale of 2,
- * in a viewport emulated taller than any region), so it stays sharp on a dense
- * screen and a screen shorter than the region cannot cut it.
- *
- * `dist-demo/` is served on loopback, as `check-tours` serves it, and the
- * window is offscreen, so nothing is shown and nothing leaves the machine. A
- * profile of its own, and a session of its own per picture, as the posters
- * have. `.cjs`: the main process hangs on `app.whenReady()` when the entry is
- * an ES module (`make-icons.cjs`).
  */
 
 const { app, BrowserWindow, nativeTheme } = require('electron')

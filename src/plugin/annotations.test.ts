@@ -5,26 +5,8 @@ import { ENGINE_INSTRUCTIONS, SERVER_INSTRUCTIONS } from './instructions.ts'
 import { APP_TOOLS, ENGINE_TOOLS, LEDGER_TOOLS, listedDefinition } from './server.ts'
 
 /**
- * **Every tool says what it does to the machine, the way a directory checks it**.
- *
- * A directory's review fails a tool without a title and the hints that say
- * whether it reads, removes or reaches past the machine. What the hints mean
- * here, so that each one is a claim somebody can check:
- *
- * - `readOnlyHint` — the call never writes. **A write that dry-runs until
- *   `commit: true` is not read-only**: the same tool, called once more, writes.
- * - `destructiveHint` — the call can take away something a person kept: a row,
- *   a column or a claim, a saved reader, a plan, a category. Correcting a value
- *   is not, since every committed write copies the document first; neither is
- *   pruning the oldest of those copies, which the server made itself.
- * - `idempotentHint`, on every write — the same committed call twice leaves the
- *   document as the first one left it (a value set, an import that dedupes).
- *   One that refuses the second time, or makes a second thing, says false.
- * - `openWorldHint` — false everywhere: nothing here leaves the machine.
- *
- * Which tools remove is pinned name by name in `catalog.ts`, which the MCP screen
- * reads; `catalog.test.ts` holds it to these hints.
- */
+ * Every tool's title and hints, as a directory's review checks them. `destructiveHint`: it can take away what a person
+ * kept (a corrected value is not: a write copies first); `idempotentHint`: the same call twice leaves what the first left. */
 function annotationFaults(definition: Tool): string[] {
   const faults: string[] = []
   const hints = definition.annotations
@@ -33,8 +15,10 @@ function annotationFaults(definition: Tool): string[] {
   if (hints.title !== definition.title) faults.push('annotations.title is not its title')
   if (typeof hints.readOnlyHint !== 'boolean') faults.push('no readOnlyHint')
   if (typeof hints.destructiveHint !== 'boolean') faults.push('no destructiveHint')
+  // Nothing here leaves the machine.
   if (hints.openWorldHint !== false) faults.push('openWorldHint is not false')
   const properties = (definition.inputSchema.properties ?? {}) as Record<string, unknown>
+  // A write that dry-runs until `commit: true` is not read-only: called once more, it writes.
   if (hints.readOnlyHint === true) {
     if (hints.destructiveHint === true) faults.push('read-only and destructive')
     if ('commit' in properties) faults.push('takes `commit`, so it writes')

@@ -45,9 +45,7 @@ const TWO_QUARTERS = [
 /**
  * Three salary months whose pension line feeds the fund.
  *
- * The link is made the way the app makes it, because that is the only way it
- * can be made: `DeductionType.linkedFundId` is F13's dependency and the
- * plugin deliberately does not write it.
+ * The link is made the way the app's screen makes it.
  */
 async function withPayslips(path: string, pensionPerMonth: number): Promise<void> {
   const db = await reopen(path)

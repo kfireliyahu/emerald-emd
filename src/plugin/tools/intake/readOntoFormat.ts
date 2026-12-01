@@ -1,53 +1,10 @@
 /**
- * **Reading a document onto a declared format, from a conversation** — M20 U7,
- * [D-235](../../../../docs/09-decision-log.md).
- *
- * The half M19 U5 left out and U6 counted. `IntakePanel` has read a spreadsheet
- * onto a declared format since D-226, and the tool that met it in the same
- * `coerceRow` was the ledger's `import_statement` — which reads onto the pack's
- * transactions table and can never read onto a declared one. So intake had a
- * screen and no tool, and a person whose four hundred lines were in a file could
- * only be told to go and click.
- *
- * These two are the general form of `statement_preview` and `import_statement`.
- * **Nothing here parses anything** — `readWorkbook` reads the file, `readTableOf`
- * hands the engine a rectangle of typed cells, and `guessReading`, `readRows`
- * and `tally` are the same functions the screen calls. What is new is that the
- * caller is a conversation rather than a person in front of a grid, and that
- * changes exactly two things:
- *
- * 1. **The mapping has to be legible in text.** The grid shows a column, the key
- *    it is bound to and six rows of the file all at once; the dry run prints the
- *    same three things as a table, with the header cell beside every binding.
- *    That is not decoration: a remembered reading follows a moved column by its
- *    header cell, and the sample beside the key is how a person sees
- *    that it followed the right one.
- * 2. **A link the caller names has to be checked.** On the screen a fixed link
- *    is a select over rows that exist, so it cannot dangle. A tool takes an id
- *    somebody typed, `REFERENCES` enforces nothing in this app (D-067), and
- *    `insertRows` would write it. So `danglingLinks` runs here and the screen
- *    gets it for free — the same check, arrived at from the side that needs it.
- *    And since M24 U9 (D-261) a column of the file may fill a link by the
- *    target's unique name, which only this side offers yet: the screen's select
- *    still holds a link fixed, and `parity.md` is where that trails.
- *
- * ## Two tools and not three
- *
- * The pack splits the preview from the import because `statement_preview` is
- * read-only and the mapping loop is iterative (D-013). **Here the dry run *is*
- * the preview**: `mutatingCall` opens the document with `PRAGMA query_only`,
- * prints the mapping, the rows and the verdict, and writes nothing until
- * `commit: true`. A third tool saying the same thing with a different
- * annotation is the cost D-095's note warns about — and adding one later is
- * cheap, where removing one is not.
- *
- * ## The proof is the declaration's, and the two counts stay two
- *
- * `tally(declaration, stagedRows(read))` is D-226's sentence: the confirm
- * surface does not verify the import, the document does. **Rows that would not
- * type** and **rows that do not add up** are printed as two counts and neither
- * is folded into the other, because a surface reporting one number for both
- * would be claiming a proof it never ran (D-138).
+ * **Reading a document onto a declared format, from a conversation** (D-235): the
+ * general form of `statement_preview` and `import_statement`, through the screen's own
+ * `guessReading`, `readRows` and `tally`. The dry run is the preview, each binding beside
+ * its header cell and a sample, since a remembered reading follows a moved column by its
+ * header. A named link is checked by `danglingLinks`, as `REFERENCES` enforces nothing
+ * here (D-067); rows that would not type and rows that do not add up stay two counts.
  */
 
 import { lineCounts } from '@/data/intake/readingPlan.ts'

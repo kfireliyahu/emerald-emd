@@ -1,17 +1,10 @@
 /**
- * **A document's saved exports, checked and written for the app** (M63 U4,
- * D-605) — the main-process half of Settings › Export's saved exports.
- *
- * The page works the bytes out (`src/data/export/formatExport.ts`, the same code
- * the command line runs) and sends them with the file each `export` row names.
- * **Where that file is, is decided here**: relative to the open document's
- * folder, by `inDocumentFolder` in `bridge.ts` — the one rule the command line
- * and the tool hold a saved export to — and refused anywhere outside it. A document someone sends
- * is a list of file names a page reads, and the page is not what is trusted to
- * keep those names inside the folder.
- *
- * Nothing on disk is handed back: a check answers with a word per file, so the
- * page learns whether a file holds its bytes and nothing of what else it holds.
+ * **A document's saved exports, checked and written for the app** — the main-process
+ * half of Settings › Export. The page works the bytes out (`src/data/export/formatExport.ts`)
+ * and sends them with each `export` row's file name; **where that file is, is decided
+ * here**, by `inDocumentFolder` in `bridge.ts`, and anywhere outside the document's
+ * folder is refused — the names come from a document someone may have sent. Nothing on
+ * disk is handed back: a check answers a word per file.
  */
 
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'

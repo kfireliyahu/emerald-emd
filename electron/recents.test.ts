@@ -15,12 +15,8 @@ import {
 } from './recents.ts'
 import { tempDir } from '../src/testing/tempDir'
 
-/**
- * The recents list (D-128). It is authority as much as convenience — every
- * path in it is granted at startup — so the two things worth proving are that
- * it holds what the user actually opened, and that a corrupted file on disk
- * costs the entry rather than the app's ability to start.
- */
+// The recents list, whose every path is granted at startup: it holds what the user opened,
+// and a corrupted file costs the entry, not the app's start.
 
 let directory: string
 

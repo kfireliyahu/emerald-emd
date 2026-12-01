@@ -1,21 +1,10 @@
 /**
- * "No network calls. None, and there is no longer an exception" (D-124),
- * enforced in code rather than by review — **with one exception since M42 U8
- * (D-502): the update check, in a session of its own, to one address, while a
- * check is asking — and since M42 U9 (D-503) Windows' download, in
- * electron-updater's session, to one release's two files, while it downloads.**
- * The page's session below is unchanged and never reaches either.
- *
- * The rule has held so far because a browser tab full of code that never wrote
- * a `fetch` cannot make a request by accident. A shell is a new place for one
- * to appear — a dependency that phones home, an update check somebody adds
- * because desktop apps have them, a stray `<img src="https://…">` in a future
- * screen. This predicate is the answer: the session cancels anything it does
- * not recognise, so a request that should not exist fails loudly in
- * development instead of quietly succeeding in someone's house.
- *
- * Pure and string-in, boolean-out, so the list of what is allowed is a test
- * rather than a comment.
+ * No network calls (D-124), enforced in code: the session cancels anything it does not
+ * recognise, so a dependency that phones home or a stray `<img src="https://…">` fails
+ * loudly in development instead of quietly succeeding in someone's house. **Two
+ * exceptions, each in a session of its own**: the update check, to one address while a
+ * check asks (D-502), and Windows' download, to one release's two files while it
+ * downloads (D-503). The page's session never reaches either. Pure, so the list is a test.
  */
 
 import { APP_ORIGIN } from './appProtocol.ts'

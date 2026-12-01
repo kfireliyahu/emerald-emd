@@ -1,10 +1,5 @@
 /**
- * **What is wrong, said without being asked** — D-396.
- *
- * The done-test, against `fixtures/synthetic/audit/`: assignments where one
- * names no course while the rest do, one is in twice, and one does not add up
- * — all three said after reading, unasked, and again by `format_problems`; and
- * every line of the file accounted for, the tally summing to its lines.
+ * **What is wrong, said without being asked** (D-396), against `fixtures/synthetic/audit/`.
  */
 
 import { readFileSync } from 'node:fs'

@@ -1,42 +1,10 @@
 /**
- * Asking a local model a question, under ceilings, without letting it take the
- * app with it.
- *
- * M10's "done when" is two clauses and this file is the second one: *a runaway
- * generation cannot hang the UI or fill a disk*. Every ceiling here is a
- * measured failure rather than a precaution — D-114 ran a payslip through
- * qwen3 with reasoning on and got **21,864 tokens over 38 minutes and no
- * answer**, which is the exact shape of a thing that must not be possible from
- * inside the app.
- *
- * **Three decisions the rest of the file follows from.**
- *
- * *It streams, and not for the reason streaming is usually chosen.* Nothing
- * here renders a token as it arrives. It streams because a non-streaming
- * request holds the socket open with no headers until the whole answer exists,
- * and D-114 already lost a run to exactly that: Node's `fetch` gives up after
- * 300 seconds waiting for headers, and a model that does not fit in VRAM takes
- * longer than that per turn. Streaming makes the headers arrive at once, turns
- * the token cap into something enforced *as it happens* rather than measured
- * afterwards, and makes cancelling instant instead of theoretical.
- *
- * *It uses `node:http`, not `fetch`.* Same finding: the header timeout is
- * undici's and is not configurable per request. A cold 17 GB model can be
- * minutes from its first byte while the runtime loads weights, and that is a
- * normal first request, not a fault.
- *
- * *The answer's shape is a grammar, not an instruction.* Both runtimes will
- * constrain decoding to a JSON schema. A model that is asked in prose for JSON
- * sometimes returns prose; a model whose decoder cannot emit anything else
- * cannot. Under D-132 every question this app asks has a known answer shape —
- * a mapping template — so there is never a reason not to.
- *
- * **The origin is re-checked here, and that is not paranoia about our own
- * code.** The provider reaches this file from the renderer, which read it out
- * of `localStorage` (D-135) — a place the machine's owner can edit and anything
- * with DevTools can write. `isLoopbackOrigin` is applied to it again before a
- * socket opens, because "the renderer would not do that" is not a property the
- * main process can check and this is (D-134).
+ * Asking a local model under ceilings: one run gave 21,864 tokens over 38 minutes and no answer (D-114).
+ * - *It streams*, not to render: headers come at once, the cap holds live, cancel is instant.
+ * - *`node:http`, not `fetch`*: undici's 300 s header timeout is not settable per request,
+ *   and a cold 17 GB model can be minutes from its first byte.
+ * - *The answer's shape is a grammar*, a JSON schema the decoder cannot leave.
+ * **The origin is re-checked** (D-134): the provider comes from the page's editable `localStorage`.
  */
 
 import { request as httpRequest, type ClientRequest, type IncomingMessage } from 'node:http'
@@ -45,28 +13,16 @@ import type { GenerateRequest, GenerateResult, GenerateStop, Provider } from './
 import { isLoopbackOrigin } from './runtimes.ts'
 
 /**
- * Defaults, each one a number D-114 arrived at rather than picked.
- *
- * `maxTokens` is generous for a mapping template and nowhere near a runaway.
- * `deadlineMs` is five minutes: long enough for a cold load plus a slow answer
- * on a card the model does not fit on, short enough that nobody watches 38
- * minutes of nothing. `contextTokens` is the one that is not a ceiling but a
- * floor — Ollama's own default is 4096, and a prompt carrying preloaded
- * context runs past that silently, with everything above the cut simply not
- * there and the model looking far worse than it is.
+ * `deadlineMs` is five minutes: a cold load plus a slow answer, not 38 of nothing.
+ * `contextTokens` is a floor, not a ceiling: Ollama's default 4096 silently cuts
+ * a prompt carrying preloaded context.
  */
 const DEFAULTS = { maxTokens: 4096, deadlineMs: 300_000, contextTokens: 32_768 } as const
 
-/**
- * A hard stop on accumulated characters, in case a runtime reports tokens in a
- * way we are not counting. Belt to the token cap's braces, and the reason the
- * word "disk" in the milestone's done-when has an answer here even though
- * nothing in this file writes one: unbounded accumulation is the same fault
- * pointed at memory.
- */
+/** A hard stop on accumulated characters, in case a runtime's tokens are not what we count. */
 const MAX_CHARS = 4_000_000
 
-/** Reasoning blocks are narration, and the app has no use for them (D-114). */
+/** Reasoning blocks are narration, and the app has no use for them. */
 export function stripReasoning(text: string): string {
   return text
     .replace(/<think>[\s\S]*?<\/think>/g, '')
@@ -75,12 +31,8 @@ export function stripReasoning(text: string): string {
 }
 
 /**
- * The body each runtime wants, from one request.
- *
- * Ollama takes its ceilings in `options` and its schema in `format`; the
- * OpenAI-compatible surface takes `max_tokens` and a `response_format`. The
- * shapes differ and neither is ours, so the translation lives in one function
- * with both spellings visible side by side.
+ * The body each runtime wants: Ollama takes ceilings in `options` and the schema
+ * in `format`; the OpenAI-compatible surface takes `max_tokens` and `response_format`.
  */
 export function requestBody(request: GenerateRequest): Record<string, unknown> {
   const limits = {
@@ -97,9 +49,7 @@ export function requestBody(request: GenerateRequest): Record<string, unknown> {
       model: request.provider.model,
       messages,
       stream: true,
-      // Off by default, and the single most expensive default there is: with
-      // it on, one payslip produced 21,864 tokens over 38 minutes and no
-      // answer. Nothing this app asks benefits from narration it discards.
+      // With it on, one payslip produced 21,864 tokens over 38 minutes and no answer.
       think: false,
       ...(request.schema === undefined ? {} : { format: request.schema }),
       options: {
@@ -133,11 +83,8 @@ function chatPath(provider: Provider): string {
 }
 
 /**
- * One line of a stream → the text it carries, if any.
- *
- * Ollama streams NDJSON, one object per line. The OpenAI-compatible surface
- * streams Server-Sent Events — `data: {…}` lines, ending with `data: [DONE]`.
- * Both are read here so nothing downstream knows which it is.
+ * One line of a stream → its text: Ollama's NDJSON, or the OpenAI-compatible
+ * surface's Server-Sent Events (`data: {…}`, ending `data: [DONE]`).
  */
 export function readChunk(
   runtime: Provider['runtime'],
@@ -178,15 +125,9 @@ export function readChunk(
 }
 
 /**
- * Roughly how many tokens a piece of text is, for enforcing a cap we are not
- * told the true count of mid-stream.
- *
- * Four characters per token is the usual English approximation and it is wrong
- * for Hebrew, which tokenises worse — so this **overestimates** for the text
- * this app actually handles, and a cap that trips early is the safe direction
- * for a ceiling whose whole job is to stop a runaway. The exact count comes
- * back with the final chunk when the runtime sends one; this is what governs
- * until then.
+ * Tokens, roughly, for a cap enforced mid-stream. Four characters a token is
+ * English's ratio; Hebrew tokenises worse, so this **overestimates** for it, and
+ * a cap that trips early is the safe side.
  */
 function approximateTokens(chars: number): number {
   return Math.ceil(chars / 4)
@@ -275,21 +216,16 @@ const httpTransport: Transport = (url, body, handlers) => {
   return {
     abort: () => {
       request?.destroy()
-      // Not an error: the caller asked for this, and the stop reason it wants
-      // is `cancelled` rather than "socket hang up".
+      // Not an error: the stop reason wanted is `cancelled`, not "socket hang up".
       finish()
     },
   }
 }
 
 /**
- * Ask the model, and come back with an answer or a reason there is not one.
- *
- * **This never rejects for anything the model or the runtime did.** A refusal,
- * a cap, a timeout and a cancel are all results, because every one of them is
- * a sentence a screen has to be able to say. The only thing that throws is
- * being asked to do two at once, which is a caller mistake rather than a
- * condition of the world.
+ * Ask the model: an answer or a reason there is none. **Never rejects for
+ * anything the model or runtime did** — a refusal, cap, timeout and cancel are
+ * all results a screen must say. A second call in flight is a `failed` result too.
  */
 export async function generate(
   request: GenerateRequest,
@@ -303,7 +239,7 @@ export async function generate(
     return { kind: 'failed', reason: 'a model is already answering', elapsedMs: since() }
   }
   if (!isLoopbackOrigin(request.provider.origin)) {
-    // The provider came from `localStorage`, which is editable. See the header.
+    // The provider came from `localStorage`, which is editable.
     return {
       kind: 'failed',
       reason: 'a model runtime is reached on this machine or not at all',
@@ -338,9 +274,7 @@ export async function generate(
         try {
           value = JSON.parse(cleaned)
         } catch {
-          // Left undefined. A truncated answer is the ordinary way this
-          // happens and the caller can see `stop` for itself; throwing here
-          // would turn "the model ran out of room" into an exception.
+          // Left undefined: a truncated answer is ordinary, and the caller sees `stop`.
           value = undefined
         }
       }
@@ -386,8 +320,7 @@ export async function generate(
             settle({ kind: 'failed', reason: error.message, elapsedMs: since() })
             return
           }
-          // The stream ended without a done marker. Whatever arrived is the
-          // answer, and `stop` already says if a ceiling ended it.
+          // Ended without a done marker: whatever arrived is the answer.
           answer()
         },
       },

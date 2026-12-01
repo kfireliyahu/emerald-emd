@@ -5,13 +5,8 @@ import { ENGINE_TOOLS, LEDGER_TOOLS, SERVER_NAME } from './server.ts'
 import type { PluginTool } from './tools/tool.ts'
 
 /**
- * **The MCP screen cannot drift from the server** (D-295).
- *
- * The screen reads `catalog.ts` because it may not import the server; this is
- * what makes that a reading of the server's own definitions rather than a
- * second list somebody keeps: every tool the server offers has exactly one
- * line, in the right half, saying what its annotations say it does.
- */
+ * The MCP screen's `catalog.ts` against the server's own definitions: every tool one line, in the right half,
+ * saying what its annotations say it does. */
 describe('the catalog the MCP screen reads', () => {
   const inCatalog = (half: ToolHalf): string[] =>
     TOOL_GROUPS.filter((group) => group.half === half)

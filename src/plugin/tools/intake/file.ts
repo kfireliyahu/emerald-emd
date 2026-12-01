@@ -1,4 +1,4 @@
-/** The file a reading is made from: loaded from a path, sized, and told apart by its kind (csv, xlsx, json, a folder of notes). Split from tools/intake.ts (DUP-27). */
+/** The file a reading is made from: loaded from a path, sized, and told apart by its kind (csv, xlsx, json, a folder of notes). */
 
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { readTableOf } from '@/data/intake/sheetReading.ts'
@@ -70,9 +70,9 @@ export interface Loaded {
   /** The body links that named a file that is not a note — an image — left out and counted. */
   readonly fileLinks?: number
   /**
-   * The notes' list items or table rows, read as a table of their own (M38
-   * U4): which, under which heading, and the folder the notes' own rows are
-   * read from — what each item's `note` names.
+   * The notes' list items or table rows, read as a table of their own: which,
+   * under which heading, and the folder the notes' own rows are read from —
+   * what each item's `note` names.
    */
   readonly items?: { readonly from: ItemsFrom; readonly under: string | undefined; readonly source: string; readonly units: readonly string[] }
 }

@@ -4,12 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { recentFolders, type RecentDocument, type ShellCommand } from './bridge.ts'
 import { buildMenuTemplate, menuText, NOTHING_OPEN, type MenuState } from './menu.ts'
 
-/**
- * The menu as data (D-128). Worth testing for two reasons that have nothing to
- * do with layout: every item is a second route into the document store, and one
- * item — Reload — would discard an unsaved document with no warning if it were
- * ever allowed back in.
- */
+// The menu as data: every item is a second route into the document store, and Reload
+// would discard an unsaved document with no warning if it ever came back.
 
 const RECENTS: RecentDocument[] = [
   { path: '/home/k/2026.emd', name: '2026.emd', openedAt: 2 },
