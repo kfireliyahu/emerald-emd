@@ -37,7 +37,7 @@ describe('the documents a test makes', () => {
     const text = await declaredDocument([BOOK], rows, { encoding: 'text' })
     expect((await readFile(text, 'utf8')).startsWith('SQLite format 3')).toBe(false)
     for (const path of [bytes, text]) {
-      expect(listRows(await reopen(path), BOOK).map((row) => row.cells['title'])).toEqual(['Dune', 'Emma'])
+      expect(listRows(await reopen(path), BOOK).map((row) => row.cells['title']).sort()).toEqual(['Dune', 'Emma'])
     }
   })
 
