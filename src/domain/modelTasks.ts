@@ -44,7 +44,7 @@ export const MODEL_TASKS = [
   'statement-columns',
 ] as const
 
-export type ModelTaskId = (typeof MODEL_TASKS)[number]
+type ModelTaskId = (typeof MODEL_TASKS)[number]
 
 /**
  * The shape a task takes lives in `modelTask.ts`, where the engine can reach
@@ -57,7 +57,7 @@ export type { ModelTask }
 
 /* -------------------------------------------------------------- a payslip */
 
-export interface PayslipContext {
+interface PayslipContext {
   /** The slip's text, as extracted. Hebrew, right to left, with its layout. */
   readonly text: string
 }
@@ -334,7 +334,7 @@ export function resolveLines(template: PayslipLines, text: string): ResolvedTemp
 
 /* ----------------------------------------------------------- a fund report */
 
-export interface FundReportContext {
+interface FundReportContext {
   /** The report's text, as extracted. Hebrew, right to left, with its layout. */
   readonly text: string
   /**
@@ -527,7 +527,7 @@ export interface FundReportLines {
 }
 
 /** The one place a fund report's field names are spelled. */
-export const FUND_REPORT_FIELDS = [
+const FUND_REPORT_FIELDS = [
   'closingBalanceLine',
   'openingBalanceLine',
   'depositsLine',

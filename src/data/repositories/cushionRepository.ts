@@ -103,7 +103,7 @@ function cushionAccountIds(db: Database): readonly string[] {
 }
 
 /** One account as the card lists it: its balance, the statement's day, and whether it counts. */
-export interface CushionAccount {
+interface CushionAccount {
   readonly accountId: string
   readonly name: string
   readonly last4: string | undefined

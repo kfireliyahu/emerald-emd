@@ -45,7 +45,7 @@ import {
 } from './tool.ts'
 
 /** `to` against the document's folder, or the sentence refusing it. */
-export function exportTarget(documentPath: string, to: string): string {
+function exportTarget(documentPath: string, to: string): string {
   const target = withinFolder(documentPath, to)
   if (target === undefined) {
     throw new ToolInputError(

@@ -182,7 +182,7 @@ export interface BankImportPlan {
   readonly unmatched: readonly UnmatchedSettlement[]
 }
 
-export interface BankImportInput {
+interface BankImportInput {
   readonly rows: readonly BankRow[]
   /** Every `CREDIT_CARD` account, archived ones included — see docs/04 on `findAccountByLast4`. */
   readonly cards: readonly CardAccountRef[]
@@ -476,7 +476,7 @@ function buildOrphans(
  * The four other groups come back because the screen has to show them. An amount
  * silently dropped from a total is indistinguishable from one the app lost.
  */
-export interface BankSpendingBasis {
+interface BankSpendingBasis {
   /** Money out that is genuinely this account's own spending. Negative. */
   readonly total: Money
   readonly counted: readonly ClassifiedBankRow[]
@@ -579,9 +579,9 @@ export function bankSpendingBasis(
  * nothing longer. Any statement with two different amounts in it fails both
  * readings, which is what the check is for.
  */
-export type BalanceOrder = 'OLDEST_FIRST' | 'NEWEST_FIRST'
+type BalanceOrder = 'OLDEST_FIRST' | 'NEWEST_FIRST'
 
-export type BalanceCheckUnavailable =
+type BalanceCheckUnavailable =
   | 'NO_BALANCE_COLUMN'
   | 'INCOMPLETE'
   | 'TOO_FEW_ROWS'
@@ -732,12 +732,12 @@ function verified(rows: readonly BankRow[], order: BalanceOrder): BalanceCheck {
  * "look in a window rather than guess a date" move the settlement matcher makes
  * about billing periods (D-060).
  */
-export const SALARY_LAG_MONTHS = 1
+const SALARY_LAG_MONTHS = 1
 
 /** What the app has been told to do about a month's salary deposits. */
 export type SalaryDecision = 'PENDING' | 'EXCLUDED' | 'COUNTED'
 
-export type SalaryVerdict =
+type SalaryVerdict =
   /** The deposits sum exactly to a payslip's net. */
   | 'MATCHED'
   /** A payslip covers the period and disagrees. Usually the payslip is wrong. */
@@ -749,7 +749,7 @@ export type SalaryVerdict =
  * A payslip as the matcher needs it: passed in, never looked up, because this
  * file does not read a database.
  */
-export interface PaycheckNet {
+interface PaycheckNet {
   readonly id: string
   readonly period: YearMonth
   readonly net: Money
@@ -781,7 +781,7 @@ export interface SalaryGroup {
   readonly decision: SalaryDecision
 }
 
-export interface SalaryMatchInput {
+interface SalaryMatchInput {
   readonly rows: readonly ClassifiedBankRow[]
   readonly paychecks: readonly PaycheckNet[]
   readonly currency: CurrencyCode

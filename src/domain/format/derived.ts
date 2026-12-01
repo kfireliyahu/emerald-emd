@@ -133,7 +133,7 @@ export function derivedViewNameFor(format: Pick<FormatDeclaration, 'name'>): str
 }
 
 /** The view's columns for one derived column — two for money, like a stored one. */
-export function derivedColumnsOf(name: string, type: DerivedType): readonly string[] {
+function derivedColumnsOf(name: string, type: DerivedType): readonly string[] {
   if (type.kind === 'MONEY') {
     const names = moneyColumnNames({ name })
     return [names.minor, names.currency]
@@ -158,7 +158,7 @@ export interface CompiledDerived {
 }
 
 /** A problem with one derived column, by its position in the declaration. */
-export interface DerivedProblem {
+interface DerivedProblem {
   readonly index: number
   readonly message: string
 }
@@ -1079,7 +1079,7 @@ export function inputsWithDerived(
 }
 
 /** The first name the expression reads that this row has nothing in. */
-export function firstMissing(expression: Expression, inputs: IdentityInputs): string | undefined {
+function firstMissing(expression: Expression, inputs: IdentityInputs): string | undefined {
   switch (expression.kind) {
     case 'NUMBER':
     case 'DAYS':

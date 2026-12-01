@@ -15,7 +15,7 @@ export interface Box {
   readonly height: number
 }
 
-export interface FlipPlan {
+interface FlipPlan {
   /** Present before and after, somewhere else: played back from where it was. */
   readonly moves: readonly { readonly key: string; readonly dx: number; readonly dy: number }[]
   /** New since the last measure: grows into place. */

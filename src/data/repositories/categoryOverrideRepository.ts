@@ -63,7 +63,7 @@ function recordOverride(
  * improved for every row ever written, while a stored label freezes whatever
  * the build that wrote it happened to think.
  */
-export type OverrideReason =
+type OverrideReason =
   /** The row had no category. The most common one by far, and the weakest signal. */
   | 'FILLED_BLANK'
   /** A rule had answered, and the user disagreed. The signal a rule set learns most from. */
@@ -75,7 +75,7 @@ export type OverrideReason =
   /** The category was taken off rather than changed. */
   | 'CLEARED'
 
-export interface CategoryOverride {
+interface CategoryOverride {
   readonly id: string
   readonly transactionId: string
   readonly previousCategoryId: string | undefined
@@ -198,7 +198,7 @@ export function correctCategory(
  * forty rows of forty shops, and "always categorize these as Groceries?" is not
  * a question that can be asked about the second.
  */
-export interface BulkCorrection {
+interface BulkCorrection {
   /** Rows whose category actually moved. Re-picking what a row already had is not a change. */
   readonly changed: number
   readonly merchantNormalized: string | undefined
@@ -223,7 +223,7 @@ export interface BulkCorrection {
 }
 
 /** One row a bulk correction changed, as it was. */
-export interface FiledRow {
+interface FiledRow {
   readonly transactionId: string
   readonly overrideId: string
   readonly previousCategoryId: string | undefined

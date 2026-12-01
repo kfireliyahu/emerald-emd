@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import {
-  countCellKinds,
   isSupportedFileName,
   readWorkbook,
   ssfFrom,
@@ -164,15 +163,6 @@ describe('cell types survive the read', () => {
     if (merchant.kind !== 'string') throw new Error('expected a string')
     expect(merchant.value).toBe('קפה  נמרוד')
     expect(merchant.text).toBe('קפה  נמרוד')
-  })
-
-  it('reports the mix of kinds it read', () => {
-    const counts = countCellKinds(load())
-    expect(counts.date).toBeGreaterThan(0)
-    expect(counts.number).toBeGreaterThan(0)
-    expect(counts.string).toBeGreaterThan(0)
-    expect(counts.boolean).toBeGreaterThan(0)
-    expect(counts.error).toBe(0)
   })
 })
 

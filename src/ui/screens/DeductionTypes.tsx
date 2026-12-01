@@ -745,7 +745,7 @@ function DestinationLink({
  * What one choice means, as the three columns it writes: all three always, two
  * of them `undefined` — "one destination per line" is the control's property.
  */
-export interface Destination {
+interface Destination {
   readonly linkedFundId: string | undefined
   readonly linkedSavingGoalId: string | undefined
   readonly linkedDebtId: string | undefined

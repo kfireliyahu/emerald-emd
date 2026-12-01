@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { LEDGER_GUIDE } from '@/data/packs/ledger/guide.ts'
-import { forwardLabel } from '@/domain/guide.ts'
 import { translate, type MessageKey } from '@/i18n/catalogue.ts'
 
 import { forwardWords, stepWords } from './stepWords.ts'
@@ -38,12 +37,15 @@ describe('the guide’s words (M60 U5)', () => {
     }
   })
 
-  it('labels the forward button as the domain does, in English', () => {
+  it('labels the forward button as the mockup does, in English: skip to the next screen while open, Finish once all is done', () => {
+    const expected = {
+      open: ['Skip, go to Transactions', 'Skip, go to Categories', 'Skip, go to Plan', 'Skip for now', 'Skip, go to Wealth', 'Skip, go to Plan', 'Finish'],
+      done: LEDGER_GUIDE.map(() => 'Finish'),
+    }
     for (const done of [false, true]) {
       const checks = Object.fromEntries(LEDGER_GUIDE.map((step) => [step.id, { done }]))
-      for (let index = 0; index < LEDGER_GUIDE.length; index++) {
-        expect(forwardWords(LEDGER_GUIDE, checks, index, english)).toBe(forwardLabel(LEDGER_GUIDE, checks, index))
-      }
+      const said = LEDGER_GUIDE.map((_, index) => forwardWords(LEDGER_GUIDE, checks, index, english))
+      expect(said).toEqual(done ? expected.done : expected.open)
     }
   })
 })

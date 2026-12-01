@@ -134,7 +134,7 @@ export interface IdentityDraft {
  * pick the format, then pick which of its links points back here. The text
  * form is for a file a person diffs; a form has room to be unambiguous.
  */
-export interface AggregateDraft {
+interface AggregateDraft {
   readonly key: string
   readonly name: string
   readonly kind: AggregateKind
@@ -540,7 +540,7 @@ export function acceptsRatio(type: ColumnType): boolean {
 }
 
 /** Where a problem belongs on the screen. */
-export type DraftLocation =
+type DraftLocation =
   /** The declaration itself, and which part of it (T1, D-237). */
   | { readonly kind: 'FORMAT'; readonly about: FormatAspect | undefined }
   | { readonly kind: 'COLUMN'; readonly key: string }

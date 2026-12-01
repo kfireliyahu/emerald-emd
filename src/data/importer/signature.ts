@@ -80,7 +80,7 @@ export function headerCellsFromSignature(signature: string): readonly string[] |
  * Both maps are between column *indices*, which is the whole point: a saved
  * mapping's roles are indices, and an inserted column shifts every one of them.
  */
-export interface HeaderDifference {
+interface HeaderDifference {
   /** Saved column index → the column holding the same header now. */
   readonly currentForSaved: ReadonlyMap<number, number>
   /** Current columns with no counterpart in the saved header — added or renamed. */
@@ -91,7 +91,7 @@ export interface HeaderDifference {
   readonly similarity: number
 }
 
-export type SignatureMatch =
+type SignatureMatch =
   | { readonly kind: 'exact' }
   | ({ readonly kind: 'close' } & HeaderDifference)
   | { readonly kind: 'none' }
@@ -197,12 +197,12 @@ function alignByLcs(
 // --- Matching a file against what is already saved --------------------------
 
 /** The shape `matchSavedMapping` needs. The repository's `SavedMapping` satisfies it. */
-export interface MappingCandidate {
+interface MappingCandidate {
   readonly headerSignature: string
   readonly mapping: DraftMapping
 }
 
-export interface MappingMatch<T extends MappingCandidate> {
+interface MappingMatch<T extends MappingCandidate> {
   readonly candidate: T
   /** Where this file's header actually is, which is not necessarily where it was last time. */
   readonly headerRowIndex: number

@@ -10,7 +10,7 @@
  * the 64-unit box, along the line through its own centroid, a little over half
  * the distance. What the eye reads is the gem coming apart along its own cuts.
  */
-export interface Facet {
+interface Facet {
   readonly d: string
   readonly fill: string
   /** Where it sits when it is out, in the mark's own units. */

@@ -298,7 +298,7 @@ export function placeBalances(
  * as its row; before U12 its balance came in beside the holdings, and a pension
  * kept both ways was counted twice.
  */
-export interface LiquiditySplit {
+interface LiquiditySplit {
   readonly total: Money
   readonly liquid: Money
   readonly locked: Money
@@ -358,7 +358,7 @@ export interface MonthlyExpenses {
  * goal is no exception since M36 U09 — the months it once multiplied are the
  * cushion's (D-360).
  */
-export type EffectiveTarget = { readonly kind: 'NONE' } | { readonly kind: 'AMOUNT'; readonly amount: Money }
+type EffectiveTarget = { readonly kind: 'NONE' } | { readonly kind: 'AMOUNT'; readonly amount: Money }
 
 /**
  * The target of a goal. One function so that the progress ring and the
@@ -389,7 +389,7 @@ export function targetAmountOf(target: EffectiveTarget): Money | undefined {
  * **up**: N payments of a rounded-down figure land short of the target, which is
  * the direction that quietly misses.
  */
-export type RequiredMonthly =
+type RequiredMonthly =
   | { readonly kind: 'NO_TARGET' }
   | { readonly kind: 'NO_TARGET_DATE'; readonly shortfall: Money }
   | { readonly kind: 'REACHED'; readonly surplus: Money }
@@ -440,7 +440,7 @@ function requiredMonthly(
 }
 
 /** How many months of contributions the completion estimate averages over. */
-export const RECENT_CONTRIBUTION_WINDOW_MONTHS = 3
+const RECENT_CONTRIBUTION_WINDOW_MONTHS = 3
 
 /**
  * How far ahead a completion date is worth printing: fifty years.
@@ -449,7 +449,7 @@ export const RECENT_CONTRIBUTION_WINDOW_MONTHS = 3
  * ₪50 a month against a ₪400,000 house deposit is a real situation and "August
  * 2692" is not a useful way to say so.
  */
-export const PROJECTION_HORIZON_MONTHS = 600
+const PROJECTION_HORIZON_MONTHS = 600
 
 /**
  * When the goal gets there at the rate of the last three months.
@@ -467,7 +467,7 @@ export const PROJECTION_HORIZON_MONTHS = 600
  * morning moved nothing on screen. The months averaged over come back in the
  * result so the screen can say what it counted.
  */
-export type ProjectedCompletion =
+type ProjectedCompletion =
   | { readonly kind: 'NO_TARGET' }
   | { readonly kind: 'REACHED' }
   | {
@@ -531,7 +531,7 @@ function projectedCompletion(
 }
 
 /** How far back the activity figures look. */
-export const ACTIVITY_WINDOW_MONTHS = 12
+const ACTIVITY_WINDOW_MONTHS = 12
 
 /**
  * Whether the user is actually feeding this goal — docs/f07's contribution
@@ -546,7 +546,7 @@ export const ACTIVITY_WINDOW_MONTHS = 12
  * anything — the same "a partial month is not a verdict" argument D-055 made
  * about the fixed-expense screen.
  */
-export interface ContributionActivity {
+interface ContributionActivity {
   readonly lastDepositDate: LocalDate | undefined
   readonly monthsSinceLastDeposit: number | undefined
   /** Consecutive months with a contribution, counting back from now. */
@@ -678,7 +678,7 @@ const NO_FIGURES: GoalFigures = {
 }
 
 /** The sentence a goal whose deposits are in two currencies carries. */
-export const GOAL_MIXED_CURRENCY =
+const GOAL_MIXED_CURRENCY =
   'Its deposits are in more than one currency, and nothing in this document knows a rate between them — ' +
   'so its balance is not one figure.'
 
@@ -764,7 +764,7 @@ export function goalProgress(input: GoalProgressInput): GoalProgress {
  * summed into one cell. An empty `holdingPlaceId` is the bucket for money in a
  * holding this document no longer has.
  */
-export interface GoalPlaceAmount {
+interface GoalPlaceAmount {
   readonly goalId: string
   readonly holdingPlaceId: string
   readonly balance: Money
@@ -935,7 +935,7 @@ export interface MoneyMap {
   readonly unknownHoldingIds: readonly string[]
 }
 
-export interface MoneyMapInput {
+interface MoneyMapInput {
   readonly deposits: readonly SavingDeposit[]
   readonly holdings: readonly Holding[]
   readonly places: readonly HoldingPlace[]
@@ -985,7 +985,7 @@ export function moneyMap(input: MoneyMapInput): MoneyMap {
  * nobody will ever be prompted about it — so the app has to be the prompt, and a
  * little sooner than it is for the documents that arrive by post.
  */
-export const UNCONFIRMED_HOLDING_MONTHS = 5
+const UNCONFIRMED_HOLDING_MONTHS = 5
 
 /** One holding nobody has counted lately, with how long it has been. */
 export interface UnconfirmedHolding {
@@ -1059,7 +1059,7 @@ export function unconfirmedHoldings(
  * Employee and employer sides both count: both are the user's wealth, which is
  * what `countsAsSaving` means and what docs/05's savings rate sums.
  */
-export interface PayrollSavingDeposit {
+interface PayrollSavingDeposit {
   readonly goalId: string
   readonly paycheckId: string
   /** `paycheckId:goalId` — stable across an edit, unlike a line id. */
@@ -1143,7 +1143,7 @@ export function depositSourceKey(
  * that reads the holding (D-072 clamped the fee screen's sliders for the same
  * reason).
  */
-export const MAX_EXPECTED_RETURN_BASIS_POINTS = 2_000
+const MAX_EXPECTED_RETURN_BASIS_POINTS = 2_000
 
 export type GoalProblem =
   | 'NO_NAME'
@@ -1167,7 +1167,7 @@ export function validateGoal(goal: SavingGoal): readonly GoalProblem[] {
   return [...new Set(problems)]
 }
 
-export type HoldingPlaceProblem = 'NO_NAME'
+type HoldingPlaceProblem = 'NO_NAME'
 
 /**
  * A place is a name and a kind now, so this is a name check and nothing more.
@@ -1180,7 +1180,7 @@ export function validateHoldingPlace(place: HoldingPlace): readonly HoldingPlace
   return place.name.trim() === '' ? ['NO_NAME'] : []
 }
 
-export type HoldingProblem = 'NO_NAME' | 'RETURN_OUT_OF_RANGE' | 'FEE_OUT_OF_RANGE'
+type HoldingProblem = 'NO_NAME' | 'RETURN_OUT_OF_RANGE' | 'FEE_OUT_OF_RANGE'
 
 /**
  * **Whether a holding's money is reachable, worked out rather than asked** (M36 U11).
@@ -1247,7 +1247,7 @@ export type DepositProblem =
   | 'WITHDRAWAL_WITHOUT_REASON'
   | 'MIXED_CURRENCY'
 
-export interface DepositContext {
+interface DepositContext {
   readonly goal: SavingGoal | undefined
   readonly holdings: readonly Holding[]
 }
@@ -1322,7 +1322,7 @@ export function depositWarnings(
   return balance.minor + deposit.amount.minor < 0 ? ['WITHDRAWAL_EXCEEDS_BALANCE'] : []
 }
 
-export type TransferProblem =
+type TransferProblem =
   | 'NOT_TWO_LEGS'
   | 'DOES_NOT_NET_TO_ZERO'
   | 'SAME_HOLDING'

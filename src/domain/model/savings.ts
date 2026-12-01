@@ -135,7 +135,7 @@ export type ReturnBasis = (typeof RETURN_BASES)[number]
  * (D-003), and this one ends up in `projectBalance`, which is integer
  * throughout.
  */
-export interface ExpectedReturn {
+interface ExpectedReturn {
   readonly basisPoints: number
   readonly basis: ReturnBasis
 }

@@ -147,7 +147,7 @@ export function attention(input: AttentionInput): readonly AttentionItem[] {
 }
 
 /** The kinds that make this month's *totals* wrong until answered, not only a breakdown. */
-export function changesTotals(kind: AttentionKind): boolean {
+function changesTotals(kind: AttentionKind): boolean {
   return kind === 'PENDING_SETTLEMENTS' || kind === 'PENDING_TRANSFERS' || kind === 'UNMATCHED_CHARGES' || kind === 'MISSING_STATEMENT'
 }
 

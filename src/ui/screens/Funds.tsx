@@ -94,7 +94,6 @@ export function Funds() {
     if (!forming) return
     setPanel(undefined)
     if (openId !== undefined) void navigate('/wealth/funds')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forming])
 
   const entries = useMemo(() => (db === undefined ? [] : listFundsWithLatest(db, { includeArchived: showArchived })), [db, revision, showArchived])

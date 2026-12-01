@@ -27,7 +27,7 @@ import { loadPdfJs, openOptions, paintPage, type LineBox } from './pdfText.ts'
  * arithmetic anybody should be doing by hand, since it also carries the page's
  * rotation.
  */
-export interface PlacedBox {
+interface PlacedBox {
   readonly left: number
   readonly top: number
   readonly width: number

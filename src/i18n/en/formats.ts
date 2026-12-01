@@ -23,7 +23,6 @@ export const formats = {
     },
     changedHint: 'The day a row was last added, changed or removed, or the format itself was changed',
     readFile: 'Read a file into {title}',
-    open: 'Open {title}',
   },
   /** What waits on the person, below the answer. */
   waiting: {

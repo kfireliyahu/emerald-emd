@@ -117,17 +117,17 @@ export function foundByRejection(
 }
 
 /** Does this date fall in this target cell, at this grain? */
-export function fallsIn(date: string, value: string, grain: FoundGrain): boolean {
+function fallsIn(date: string, value: string, grain: FoundGrain): boolean {
   return grain === 'DAY' ? date === value : date.slice(0, 7) === value.slice(0, 7)
 }
 
 /** The target rows a date falls in. */
-export type Found =
+type Found =
   | { readonly kind: 'ONE'; readonly id: string }
   | { readonly kind: 'NONE' }
   | { readonly kind: 'MANY'; readonly ids: readonly string[] }
 
-export function findRow(found: FoundBy, date: string, rows: readonly StoredRow[]): Found {
+function findRow(found: FoundBy, date: string, rows: readonly StoredRow[]): Found {
   const ids = rows
     .filter((row) => {
       const value = row.cells[found.in]
@@ -163,7 +163,7 @@ export interface FoundRefusal {
   readonly reason: string
 }
 
-export interface FoundWrite {
+interface FoundWrite {
   readonly cells: Readonly<Record<string, StoredValue>>
   readonly refusals: readonly FoundRefusal[]
 }
@@ -240,7 +240,7 @@ function refusalOf(finder: Finder, date: string, decided: Found): string {
 /* ------------------------------------------------- applied to the rows there */
 
 /** A row the rule would fill, the day it is found by, and the row it found. */
-export interface Placement {
+interface Placement {
   readonly id: string
   /** What the row is called — its first text column — or undefined. */
   readonly name: string | undefined

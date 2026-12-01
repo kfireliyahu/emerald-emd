@@ -37,7 +37,7 @@ import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 
 const ALIAS_KEY = 'settlement.aliases'
 
-export interface SettlementAlias {
+interface SettlementAlias {
   readonly merchantNormalized: string
   readonly cardAccountId: string
   /** When the user said so. Shown so an old answer is distinguishable from today's. */

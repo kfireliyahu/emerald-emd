@@ -1,7 +1,7 @@
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
 
 /** One budgeted category against what the month spent in it (D-327). */
-export interface BudgetLine {
+interface BudgetLine {
   readonly categoryId: string
   readonly name: string
   readonly spent: Money

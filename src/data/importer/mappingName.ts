@@ -77,7 +77,7 @@ const LAST4_LEADING = /(?<!\d)(\d{4})\s*[-‑–]\s*[A-Za-z֐-׿]/
  */
 const CARD_WORD = /ויזה|visa|מאסטרקארד|מסטרקארד|כרטיס|card|מסתיים ב/i
 
-export interface MappingNameInput {
+interface MappingNameInput {
   readonly fileName: string
   readonly table: SheetTable
   readonly headerRowIndex: number

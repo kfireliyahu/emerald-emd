@@ -108,7 +108,7 @@ export function formulaPieces(text: string): readonly FormulaPiece[] {
 }
 
 /** What the word under the cursor could become, and the stretch it would replace. */
-export interface Completion {
+interface Completion {
   readonly from: number
   readonly to: number
   readonly options: readonly FormulaName[]

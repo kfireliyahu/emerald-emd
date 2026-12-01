@@ -88,7 +88,7 @@ import { SEEDED_UNITS, type UnitTable } from './unit.ts'
  * it may in the text, because a hop is a name to everything but the repository
  * that resolves it.
  */
-export interface Factor {
+interface Factor {
   readonly column: string
   /** `in g` — what this figure is to be read as before the arithmetic. */
   readonly unit: string | undefined
@@ -142,7 +142,7 @@ export function termOf(column: string, coefficient = 1): Term {
  * Total and never throws. See the note above for what does not flatten and why
  * refusing is the right answer rather than a gap.
  */
-export function balanceOf(equation: Equation): Balance | undefined {
+function balanceOf(equation: Equation): Balance | undefined {
   const left = flatten(equation.left, 1)
   if (left === undefined) return undefined
   const right = flatten(equation.right, 1)
@@ -280,7 +280,7 @@ function figure(value: number): string {
 /* ------------------------------------------------------------ the weighing */
 
 /** One chip, and what it came to in this row. */
-export interface WeighedTerm {
+interface WeighedTerm {
   readonly term: Term
   /** What the chip reads, unsigned — `4 * carbs_g`. */
   readonly text: string
@@ -358,7 +358,7 @@ function unsigned(term: Term): Term {
 }
 
 /** One chip as something the evaluator can be given. Built, never re-parsed. */
-export function expressionOf(term: Term): Expression {
+function expressionOf(term: Term): Expression {
   const factors = term.factors.map(factorExpression)
   let product: Expression
   const [first, ...rest] = factors

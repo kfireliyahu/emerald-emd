@@ -112,7 +112,7 @@ export function workedOutOfText(text: string): WorkedOut | undefined {
  * who typed `kcal = 4 * protein_g` into the box is still read, and is rewritten
  * the canonical way round the moment the surface edits it.
  */
-export function workedOutOf(balance: Balance): WorkedOut | undefined {
+function workedOutOf(balance: Balance): WorkedOut | undefined {
   return read(balance.right, balance.left) ?? read(balance.left, balance.right)
 }
 

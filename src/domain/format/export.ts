@@ -48,13 +48,13 @@ import { PERCENT_DENOMINATOR } from './percent.ts'
 import { currencyKeyOf, idsIn, readValue, unitKeyOf, type StoredRow } from './row.ts'
 
 /** A JSON number, as the digits it is written with. */
-export interface JsonNumber {
+interface JsonNumber {
   readonly kind: 'number'
   readonly digits: string
 }
 
 /** A JSON object whose keys keep the order they were put in. */
-export interface JsonObject {
+interface JsonObject {
   readonly kind: 'object'
   readonly entries: readonly (readonly [string, JsonValue])[]
 }
@@ -247,7 +247,7 @@ export function computedNames(declaration: FormatDeclaration): readonly string[]
 }
 
 /** One row's keys and values, in declaration order, its empty columns left out. */
-export function rowEntries(shape: ExportShape, row: StoredRow): readonly (readonly [string, JsonValue])[] {
+function rowEntries(shape: ExportShape, row: StoredRow): readonly (readonly [string, JsonValue])[] {
   const asked = shape.columns === undefined ? undefined : new Set(shape.columns)
   const entries: (readonly [string, JsonValue])[] = shape.ids === true ? [[ROW_ID_COLUMN, row.id]] : []
   for (const column of shape.declaration.columns) {

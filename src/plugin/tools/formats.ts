@@ -412,7 +412,7 @@ function unitsText(units: UnitTable, currency?: string | undefined, weekStart?: 
  * added, changed or removed, or its declaration changed. A text document
  * written before there were marks has none until its next write.
  */
-export function changedDay(mark: number | undefined): string {
+function changedDay(mark: number | undefined): string {
   return mark === undefined ? 'not marked yet' : instantDay(mark)
 }
 
@@ -1368,7 +1368,7 @@ interface ChildPlan {
  * `nest` (D-603) taken back in — the child as `child` or `child.link`, the key
  * each row holds its children under, and those children by the row they came in.
  */
-export interface WrittenNest {
+interface WrittenNest {
   readonly format: string
   readonly as: string
   readonly rows: readonly { readonly parent: number; readonly row: Record<string, unknown> }[]
@@ -1406,7 +1406,7 @@ function writtenNestOf(given: unknown): { readonly format: string; readonly as: 
  * **Each row's children taken out of it** (M66 U6), under its nest's key, and
  * the batch's ceiling counting them: a call is as long as everything it writes.
  */
-export function familiesOf(
+function familiesOf(
   args: Args,
   rows: readonly Record<string, unknown>[],
 ): { readonly rows: readonly Record<string, unknown>[]; readonly nests: readonly WrittenNest[] } {
@@ -1499,7 +1499,7 @@ function childrenOf(
  * `day` — and the columns each row took, for the dry run to say. A field a row
  * names, even empty, is the row's. Refused for a view that is not an input view.
  */
-export function throughInputView(
+function throughInputView(
   db: Database,
   declaration: FormatDeclaration,
   name: string,

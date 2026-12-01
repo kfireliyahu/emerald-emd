@@ -252,10 +252,10 @@ function progressOf(share: number | undefined): number | undefined {
 // --- When it will be paid off -----------------------------------------------
 
 /** docs/f08's window: the average monthly payment over the last three. */
-export const RECENT_PAYMENT_MONTHS = 3
+const RECENT_PAYMENT_MONTHS = 3
 
 /** Fifty years. Past it, a projection is arithmetic rather than information. */
-export const PAYOFF_HORIZON_MONTHS = 600
+const PAYOFF_HORIZON_MONTHS = 600
 
 /**
  * How many monthly payments of `each` clear `left`: 0 when nothing is left,
@@ -318,9 +318,9 @@ export function payoffMonth(
  * pay what you said you would", and a screen cannot write either sentence from a
  * bare number of months.
  */
-export const PAYOFF_BASES = ['OBSERVED', 'EXPECTED'] as const
+const PAYOFF_BASES = ['OBSERVED', 'EXPECTED'] as const
 
-export type PayoffBasis = (typeof PAYOFF_BASES)[number]
+type PayoffBasis = (typeof PAYOFF_BASES)[number]
 
 /**
  * When this debt runs out, or why that cannot be said.
@@ -514,7 +514,7 @@ export function selfDiscoveringDebts(
  * argument, and the reason that shape is worth copying rather than returning a
  * bare `Money`.
  */
-export interface DebtObligationBasis {
+interface DebtObligationBasis {
   /** The monthly total that comes off the top, in `currency`. */
   readonly total: Money
   readonly subtracted: readonly Debt[]
@@ -600,41 +600,6 @@ export function debtObligationBasis(
   }
 }
 
-/** One overlap between a debt's tracking and a fixed expense's matching. */
-export interface DebtExpenseOverlap {
-  readonly debtId: string
-  readonly expenseId: string
-  /** The ref both of them name, for a message that can quote it. */
-  readonly ref: string
-}
-
-/**
- * The debts and fixed expenses that are watching the same money.
- *
- * docs/04: "a debt tracked by merchant pattern names the same string this row's
- * `matchRef` does — M6 computes the overlap by comparing the two rather than
- * asking the user to maintain a third copy." This is that comparison, exported
- * because two screens need it for different sentences — the debt editor warns at
- * save time, and the plan says why an obligation is not in its total.
- */
-export function debtFixedExpenseOverlaps(
-  debts: readonly Debt[],
-  expenses: readonly FixedExpense[],
-): readonly DebtExpenseOverlap[] {
-  const overlaps: DebtExpenseOverlap[] = []
-
-  for (const debt of debts) {
-    if (debt.isClosed) continue
-    for (const expense of expenses) {
-      if (!expense.isActive) continue
-      if (!sharesTrackingRef(debt, expense)) continue
-      overlaps.push({ debtId: debt.id, expenseId: expense.id, ref: trackingRef(debt) ?? '' })
-    }
-  }
-
-  return overlaps
-}
-
 function trackingRef(debt: Debt): string | undefined {
   switch (debt.tracking.kind) {
     case 'MERCHANT_PATTERN':
@@ -711,7 +676,7 @@ export type PaymentProvenance =
       readonly total: number
     }
 
-export function sourceKindOf(provenance: PaymentProvenance): PaymentSourceKind {
+function sourceKindOf(provenance: PaymentProvenance): PaymentSourceKind {
   return provenance.kind
 }
 
@@ -752,14 +717,14 @@ export interface AmbiguousMatch {
   readonly debtIds: readonly string[]
 }
 
-export interface PaymentDiscovery {
+interface PaymentDiscovery {
   readonly payments: readonly DiscoveredPayment[]
   readonly ambiguous: readonly AmbiguousMatch[]
   /** Claims dropped because the user has already said no to them. */
   readonly dismissed: number
 }
 
-export interface DiscoveryInput {
+interface DiscoveryInput {
   readonly debts: readonly Debt[]
   /** The ledger rows to read. Already resolved to one date basis (D-006). */
   readonly transactions: readonly PaymentObservation[]
@@ -1194,7 +1159,7 @@ export interface InstallmentDebtCandidate {
   readonly lastChargeDate: LocalDate
 }
 
-export interface InstallmentCandidateOptions {
+interface InstallmentCandidateOptions {
   /** Purchases split into more than this many payments. Default 3. */
   readonly threshold?: number
   /** Groups already promoted, which must not be offered twice. */
@@ -1543,7 +1508,7 @@ export type PaymentProblem =
   | 'INTEREST_EXCEEDS_PAYMENT'
   | 'MIXED_CURRENCY'
 
-export interface PaymentContext {
+interface PaymentContext {
   readonly debt: Debt | undefined
 }
 

@@ -11,7 +11,6 @@ import {
   inputFormOf,
   inputViewName,
   keptSentence,
-  lackingSentence,
   ONE_DAY,
   withAsked,
   withDefault,
@@ -38,7 +37,6 @@ describe('the input view form (M55 U3)', () => {
     expect(form.asked.map((each) => each.name)).toEqual(['merchant'])
     expect(form.lacking.map((each) => each.name)).toEqual(['amount'])
     expect(addsAsWords(form.sets)).toBe('date today · account Visa')
-    expect(lackingSentence(charge, form.lacking[0]!)).toBe('This view does not ask amount, which every card charge needs')
   })
 
   it('starts a new one asking every required column, named by the title or the next free number', () => {

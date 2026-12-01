@@ -24,7 +24,7 @@ export function sha256Hex(data: Uint8Array | string): string {
   return createHash('sha256').update(data).digest('hex')
 }
 
-export interface FileRead {
+interface FileRead {
   readonly bytes: Uint8Array
   /** The last part of the path, either separator. */
   readonly fileName: string
@@ -42,7 +42,7 @@ export async function readFileOffered(file: string): Promise<FileRead> {
   return { bytes, fileName: file.split(/[\\/]/).pop() ?? file, hash: sha256Hex(bytes) }
 }
 
-export interface SheetRead {
+interface SheetRead {
   readonly sheet: SheetTable
   /** Every sheet's name, in the workbook's order. */
   readonly sheets: readonly string[]

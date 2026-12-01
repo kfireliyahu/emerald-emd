@@ -402,7 +402,7 @@ every row the view shows and nothing longer, which is what a client that draws n
   plays a themed host on the stand-in (`src/frame/hostThemes.json`, plausible, not captured; a
   `vscode` host leaves its iframe unschemed and marks the page as VS Code's webview does), and
   `--no-styles` one that sends the theme alone (the page's *theme only* entry);
-  `launch.json`'s `frame-live-vscode` draws the roadmap that way on 4187.
+  `--view=roadmap --live --host-theme=vscode-dark` draws the roadmap that way.
   A cancelled call (`ui/notifications/tool-cancelled`) is said, not waited on.
 - **Trying it without a host**: after `npm run build:plugin`, `npm run frame:try -- <absolute .emd
   path> <format>` plays a host on this machine — `scripts/try-frame.mjs` starts the built server
@@ -416,8 +416,9 @@ every row the view shows and nothing longer, which is what a client that draws n
   call and reaches no server — answering only the frame's first `frame_copy`, recorded when the
   page was written — unless `--live` (M44 U4, below). **`--no-ui` plays a host that draws without
   advertising MCP Apps** in its `initialize` (M41 F2), and **`--strip-meta` one that hands the frame
-  every result without its `_meta`** (M41 F3); `launch.json`'s `frame-live-noui` plays VS Code as
-  last seen (no advertisement, `_meta` stripped, no forwarded subscription, its dark theme) on 4188. `.claude/launch.json`'s `frame-try`
+  every result without its `_meta`** (M41 F3); `--live --no-push --no-ui --strip-meta
+  --host-theme=vscode-dark` plays VS Code as last seen (no advertisement, `_meta` stripped, no
+  forwarded subscription, its dark theme). `.claude/launch.json`'s `frame-try`
   serves it on `127.0.0.1:4183`.
   It found one thing: the frame refused MCP's `ping`, which now gets an empty answer.
   `--server=<path>` starts a copy installed elsewhere instead of this checkout's: a clean copy of
@@ -468,8 +469,7 @@ VS Code does not show, would confirm it.
 page itself on `127.0.0.1:4184` (`--port=`), and forwards the frame's `tools/call` and
 `resources/subscribe` to the server and `notifications/resources/updated` back; `--no-push` forwards
 the calls and refuses the subscription. It prints what the frame says and every call it forwards.
-`launch.json`'s `frame-live` and `frame-live-check` draw `open_question` of `docs/memory.emd` that
-way on 4184 and 4185. Measured there: a row written by another process appeared ~330 ms after the
+Run on `open_question` of `docs/memory.emd`, with `--no-push` and without, on 4184 and 4185 (M44 U4). Measured there: a row written by another process appeared ~330 ms after the
 save by push and within one 15 s interval by check, with no new tool call; a check that found
 nothing was one 148-byte answer; the open entry stayed open across the redraw; deleting the row
 left `memory.emd` byte-identical. **That proves our side only.**

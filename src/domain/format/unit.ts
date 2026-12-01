@@ -258,7 +258,7 @@ export function unitNamed(units: UnitTable, symbol: string): UnitRow | undefined
  * declaration's refusal, the identity's `unchecked`, the editor's problem list.
  * None of them can ask a follow-up question (D-219).
  */
-export type Conversion =
+type Conversion =
   | { readonly factor: number }
   | { readonly problem: string }
 
@@ -318,7 +318,7 @@ export interface Quantity {
  * `per` — so the pair is visible in the artefact, refused by the reconciler
  * when it changes, and never a convention this build assumed.
  */
-export interface Ratio {
+interface Ratio {
   readonly amount: number
   readonly unit: string
   readonly per: string

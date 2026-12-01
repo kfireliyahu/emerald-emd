@@ -52,7 +52,7 @@ export async function elsewhereLabels(values: Iterable<string>, holder: string):
 }
 
 /** Each value, read. */
-export async function readElsewhere(values: Iterable<string>, holder: string): Promise<Map<string, ElsewhereReading>> {
+async function readElsewhere(values: Iterable<string>, holder: string): Promise<Map<string, ElsewhereReading>> {
   const readings = new Map<string, ElsewhereReading>()
   const byPath = new Map<string, { value: string; elsewhere: Elsewhere }[]>()
   for (const value of new Set(values)) {

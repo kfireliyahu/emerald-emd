@@ -85,7 +85,7 @@ import { RECENT } from '@/domain/statementGaps.ts'
 export const AVERAGE_MONTHS = 3
 
 /** Twelve slots, January first, whatever the document actually holds. */
-export const MONTHS_IN_YEAR = 12
+const MONTHS_IN_YEAR = 12
 
 // --- One month --------------------------------------------------------------
 
@@ -137,7 +137,7 @@ export function monthSummary(observation: MonthObservation): MonthSummary {
  * (a negative `moved`) stays what it is: the month saved less than nothing, a
  * smaller figure rather than a hidden one (D-309).
  */
-export function putAside(
+function putAside(
   moved: Money,
   leftOver: Money,
 ): { readonly saved: Money; readonly fromEarlierSavings: Money; readonly moved: Money } {

@@ -14,7 +14,7 @@ import { shellWindow } from '@/data/storage/desktop.ts'
  * is not ours to draw.
  */
 
-export interface WindowFrame {
+interface WindowFrame {
   readonly height: number
   /** macOS's traffic lights sit here. */
   readonly insetStart: number
@@ -39,10 +39,16 @@ interface ControlsOverlay {
   removeEventListener(type: 'geometrychange', listener: () => void): void
 }
 
+declare global {
+  interface Navigator {
+    /** Chromium's, in a frameless window; absent everywhere else. */
+    readonly windowControlsOverlay?: ControlsOverlay
+  }
+}
+
 function controlsOverlay(): ControlsOverlay | undefined {
   if (typeof navigator === 'undefined') return undefined
-  const found = (navigator as unknown as Record<string, unknown>)['windowControlsOverlay']
-  return typeof found === 'object' && found !== null ? (found as ControlsOverlay) : undefined
+  return navigator.windowControlsOverlay ?? undefined
 }
 
 function measure(): WindowFrame | undefined {

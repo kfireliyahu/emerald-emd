@@ -63,7 +63,7 @@ export function withinFolder(documentPath: string, file: string): string | undef
  * work; the plugin hands in its clock and its own `resolve`, whose refusals tell
  * a model what to call.
  */
-export function exportRows(document: OpenDocument, ask: ExportAsk): Result<Exported, string> {
+function exportRows(document: OpenDocument, ask: ExportAsk): Result<Exported, string> {
   return exportFromDatabase(document.db, ask, { on: askedOn(), resolve: (name) => resolve(document, name) })
 }
 
@@ -82,7 +82,7 @@ export async function exportFrom(path: string, ask: ExportAsk): Promise<Result<E
 }
 
 /** What a file holds against what an export would write. */
-export type FileState = 'current' | 'differs' | 'missing'
+type FileState = 'current' | 'differs' | 'missing'
 
 export async function fileState(to: string, text: string): Promise<FileState> {
   const held = await readFile(to, 'utf8').catch(() => undefined)
@@ -130,7 +130,7 @@ export function wroteLine(state: FileState, to: string, exported: Exported): str
 
 // --- the command line ---------------------------------------------------------
 
-export interface ExportArgs {
+interface ExportArgs {
   readonly path: string
   readonly to: string
   readonly ask: ExportAsk
@@ -138,7 +138,7 @@ export interface ExportArgs {
 }
 
 /** `export <document.emd>` alone: every saved export it lists (M63 U3). */
-export interface SavedArgs {
+interface SavedArgs {
   readonly path: string
   readonly check: boolean
   readonly saved: true
@@ -292,7 +292,7 @@ export async function runExport(args: ExportArgs | SavedArgs, output: ExportOutp
 // --- every saved export (M63 U3) ----------------------------------------------
 
 /** What became of one saved export, and the line that says so. */
-export interface SavedOutcome {
+interface SavedOutcome {
   /** As the row holds it. */
   readonly file: string
   readonly state: 'written' | FileState | 'refused'
@@ -300,7 +300,7 @@ export interface SavedOutcome {
 }
 
 /** Every saved export's outcome, in file order, and the exit code they make. */
-export interface SavedRun {
+interface SavedRun {
   readonly outcomes: readonly SavedOutcome[]
   /** 0 all written or current; 1 a check found one stale or missing; 2 one was refused. */
   readonly code: number

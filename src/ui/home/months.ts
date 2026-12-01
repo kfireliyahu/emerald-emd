@@ -10,7 +10,7 @@ import { versusRecentAverage, type ComparisonMetric } from '@/domain/statistics.
  */
 
 /** How many months the month chart shows: a year and a little, as Paychecks does. */
-export const CHART_MONTHS = 14
+const CHART_MONTHS = 14
 
 /**
  * **The newest month that has data** (S1) — where the Year tab opens and the

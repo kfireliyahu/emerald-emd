@@ -45,7 +45,7 @@ import { parseAmountText, parseDateText } from './normalize.ts'
 /** How many lines that are not rows may sit between the heading and the first one. */
 const LEADING_SKIPS = 2
 
-export interface DepositTableRead {
+interface DepositTableRead {
   readonly rows: readonly ReadDeposit[]
   /** Lines that sat in the table's place and were not rows, for the surface. */
   readonly skipped: number

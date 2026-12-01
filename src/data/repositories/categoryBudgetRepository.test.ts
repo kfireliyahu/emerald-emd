@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { money } from '@/core/money.ts'
 import { localDate, type LocalDate } from '@/core/time.ts'
-import { starterBuckets, unplacedHeadings } from '@/domain/starterPlan.ts'
+import { starterBuckets } from '@/domain/starterPlan.ts'
 import { query } from '../db/database.ts'
 import { createAccount } from './accountRepository.ts'
 import {
@@ -156,9 +156,6 @@ describe('a first plan from statements alone', () => {
     }
 
     const headings = starterHeadings(db, asOf, 'ILS')
-    // One question, about the one heading the person made.
-    expect(unplacedHeadings(headings).map((one) => one.name)).toEqual(['Hobbies'])
-
     const buckets = starterBuckets(headings, new Map([[hobbies, 'WANTS']]))
     const plan = createSplitPlan(
       db,

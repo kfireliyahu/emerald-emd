@@ -17,7 +17,7 @@ export const MOST_SERIES = 8
 const MOST_MONTHS = 240
 
 /** A rollup's groups as the general chart's plain series, and what it leaves out. */
-export interface RollupChart {
+interface RollupChart {
   /** `2026-03`, one per month from the first to the last, as the table writes a month. */
   readonly labels: readonly string[]
   /** The same, for under the columns. */

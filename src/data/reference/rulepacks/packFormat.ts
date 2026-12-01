@@ -77,7 +77,7 @@ const PACK_ID = /^[a-z0-9]+(?:[-.][a-z0-9]+)*$/
 const PACKABLE_KINDS: ReadonlySet<string> = new Set(RULE_KINDS.filter(takesPattern))
 
 /** The engine-facing id of a rule a pack calls `packRuleId`. */
-export function builtInRuleId(packRuleId: string): string {
+function builtInRuleId(packRuleId: string): string {
   return `${BUILT_IN_PREFIX}${packRuleId}`
 }
 

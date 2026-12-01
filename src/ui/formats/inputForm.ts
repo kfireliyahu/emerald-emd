@@ -20,13 +20,13 @@ import type { Translate } from '@/i18n/current.ts'
 const english: Translate = (key, parts) => translate('en', key, parts)
 
 /** One value an input view sets without asking it: its column and the default as written. */
-export interface InputSet {
+interface InputSet {
   readonly column: ColumnDeclaration
   readonly text: string
 }
 
 /** What the form draws: the fields asked, the required ones it lacks, and what it sets. */
-export interface InputForm {
+interface InputForm {
   readonly asked: readonly ColumnDeclaration[]
   /** Required, neither asked nor set: asked last on the form, and said once above it. */
   readonly lacking: readonly ColumnDeclaration[]
@@ -74,11 +74,6 @@ export function defaultCellRefusal(column: ColumnDeclaration, text: string): str
   if (text.trim() === '') return undefined
   if (column.type === 'date') return dayOfDefault(text, '2000-01-01') === undefined ? ONE_DAY : undefined
   return defaultRefusal(column, text)
-}
-
-/** *This view does not ask amount, which every card charge needs.* */
-export function lackingSentence(declaration: FormatDeclaration, column: ColumnDeclaration, t: Translate = english): string {
-  return t('formats.input.lacking', { column: entryLabel(column), one: declaration.title.toLowerCase() })
 }
 
 /** A new input view's name: the format's title, or *Card charge 2* when that is taken. */

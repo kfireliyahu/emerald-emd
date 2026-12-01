@@ -42,7 +42,7 @@ export interface ReportBatch {
   readonly step: number
 }
 
-export interface BatchOutcome {
+interface BatchOutcome {
   readonly name: string
   readonly outcome: 'saved' | 'skipped'
 }

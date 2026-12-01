@@ -13,6 +13,8 @@
 
 # Build output
 /dist
+# The hosted endpoint's build (M57 U4), made on its own branch
+/dist-hosted
 /out-tsc
 /tmp
 
@@ -30,6 +32,8 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+# Git Bash's crash dumps, written into whatever folder it ran in
+*.stackdump
 
 # Obsidian. docs/ is a vault; its settings, pane layout and open tabs are one
 # editor's state, not the spec. Leading `**/`, because a pattern containing a

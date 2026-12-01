@@ -22,7 +22,7 @@ import { nameColumnOf } from '@/domain/format/view.ts'
 /** How many entries a folder draws before *All n*. */
 export const FOLDER_SIZE = 12
 
-export interface FolderEntry {
+interface FolderEntry {
   readonly id: string
   /** What the entry is called: its first text column, or its day (D-401's title). */
   readonly title: string
@@ -30,7 +30,7 @@ export interface FolderEntry {
   readonly state: string | undefined
 }
 
-export interface Folder {
+interface Folder {
   /** Every entry the format holds. */
   readonly total: number
   /** The entries the filter line holds — `total` when it holds nothing. */
@@ -41,7 +41,7 @@ export interface Folder {
 }
 
 /** The query a folder reads, which is `format_rows`' for the same `search` and `limit`. */
-export function folderQuery(
+function folderQuery(
   db: Database,
   declaration: FormatDeclaration,
   declarations: readonly FormatDeclaration[],

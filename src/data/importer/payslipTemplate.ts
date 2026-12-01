@@ -111,7 +111,7 @@ export function readSingleAmount(line: string): number | undefined {
  * the ambiguous half of the month is where a person looking at the confirm
  * surface is the check — which is exactly what the surface is for.
  */
-export function readPayDate(line: string): LocalDate | undefined {
+function readPayDate(line: string): LocalDate | undefined {
   for (const token of line.split(/\s+/)) {
     const date = parseDateText(token, 'DMY')
     if (date !== undefined) return date
@@ -131,7 +131,7 @@ const MONTH_YEAR = /^(\d{1,2})[./-](\d{4})$/
  * month. Taking the full date's month would file August's payment against
  * August, which is a slip in the wrong month with every figure right.
  */
-export function readSalaryMonth(line: string): YearMonth | undefined {
+function readSalaryMonth(line: string): YearMonth | undefined {
   for (const token of line.split(/\s+/)) {
     const match = MONTH_YEAR.exec(token)
     const month = Number(match?.[1])
@@ -187,7 +187,7 @@ export function readAnchoredPayslip(
  * settled by what its reading reconciles to, and a reading that remembered
  * where it came from would invite a caller to weigh the two differently.
  */
-export function readResolved(
+function readResolved(
   resolved: ResolvedTemplate,
   currency: CurrencyCode = 'ILS',
 ): PayslipReading {

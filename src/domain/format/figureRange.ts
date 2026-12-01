@@ -55,7 +55,7 @@ export function figureRangeSaid(range: FigureRangeWords, written?: (figure: stri
 }
 
 /** The keys `figureRangeSaying` says a range with; the `In` ones end with its unit. */
-export type FigureRangeKey = `formats.range.${'between' | 'betweenIn' | 'atLeast' | 'atLeastIn' | 'atMost' | 'atMostIn'}`
+type FigureRangeKey = `formats.range.${'between' | 'betweenIn' | 'atLeast' | 'atLeastIn' | 'atMost' | 'atMostIn'}`
 
 /**
  * `figureRangeSaid` as a screen says it (M64 F20): the catalogue's key and the

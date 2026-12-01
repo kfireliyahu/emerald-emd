@@ -52,7 +52,7 @@ const ORIGIN_TIER: Readonly<Record<CategoryRule['origin'], number>> = {
 /** The engine's bound on a pattern (D-273), re-exported for the rules screen. */
 export { MAX_PATTERN_LENGTH }
 
-export interface Explanation {
+interface Explanation {
   /** The rule that assigns the category, or undefined for uncategorized. */
   readonly winner: CategoryRule | undefined
   /**
@@ -235,7 +235,7 @@ function hasBound(conditions: RuleConditions): boolean {
  * rule that can never fire. There is no case-sensitive option for the same
  * reason: the matching form has one casing by construction (D-037).
  */
-export function compileRegex(pattern: string): Result<RegExp, string> {
+function compileRegex(pattern: string): Result<RegExp, string> {
   return compilePattern(pattern)
 }
 

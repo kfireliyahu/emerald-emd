@@ -2,7 +2,7 @@ import type { Database } from 'sql.js'
 
 import { formatMoney } from '@/core/money.ts'
 import { filterQuery, type RowFilter } from '@/data/repositories/formatFilterRepository.ts'
-import { linkLabels, listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
+import { listRows, type RowQuery } from '@/data/repositories/formatRowRepository.ts'
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 import { isList, readValue, type StoredRow } from '@/domain/format/row.ts'
 import {
@@ -28,25 +28,11 @@ import {
  */
 
 /** How an entry's page is arranged — what `entryLayout` needs beyond the declaration. */
-export interface EntryShape {
+interface EntryShape {
   readonly places: ReadonlyMap<string, number>
   readonly chosen: ReadonlyMap<string, ShowAs>
   readonly headers: ReadonlySet<string>
   readonly long: ReadonlySet<string>
-}
-
-/** One value under a row's title: as text, or an enum's member to draw as its dot. */
-export interface ListCell {
-  readonly column: string
-  readonly text: string
-  /** The member, when the column is an enum — drawn as `.fc-dot` beside its text. */
-  readonly member?: string
-}
-
-export interface ListRow {
-  readonly id: string
-  readonly title: string
-  readonly line: readonly ListCell[]
 }
 
 /** How many header-line columns a row of the list says under its title. */
@@ -82,35 +68,6 @@ export function listQuery(
     ...(read.ok ? read.value : { today: day }),
     ...(order === undefined ? {} : { order: order.column, descending: order.descending }),
   }
-}
-
-/** Every row the query holds, as the list draws it. */
-export function entryList(
-  db: Database,
-  declaration: FormatDeclaration,
-  declarations: readonly FormatDeclaration[],
-  query: RowQuery,
-  shape: EntryShape,
-): readonly ListRow[] {
-  const rows = listRows(db, declaration, query)
-  const { title, line } = listColumns(declaration, shape)
-  const labels = line.some((column) => column.type === 'link' || column.type === 'elsewhere')
-    ? linkLabels(db, rows, declaration, declarations)
-    : new Map<string, string>()
-  const untitled = `Untitled ${declaration.title.toLowerCase()}`
-  return rows.map((row) => {
-    const named = title === undefined ? '' : valueText(title, row, labels)
-    return {
-      id: row.id,
-      title: named.trim() === '' ? untitled : named,
-      line: line.flatMap((column): ListCell[] => {
-        const text = valueText(column, row, labels)
-        if (text === '') return []
-        if (column.type === 'enum') return [{ column: column.name, text, member: String(readValue(column, row)) }]
-        return [{ column: column.name, text }]
-      }),
-    }
-  })
 }
 
 /** One value as a row of the list says it — the header's words, without its controls. */

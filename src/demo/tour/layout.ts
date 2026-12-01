@@ -77,7 +77,7 @@ export const CROP_MARGIN = 16
 /** How far inside the window's edge a crop keeps the ring's centre, in app pixels: the whole ring and a margin. */
 export const RING_ROOM = 2 * CROP_MARGIN
 
-export interface AppLayout {
+interface AppLayout {
   /** Drawn size over laid-out size; 1 at or above `LAYOUT_LEAST`. */
   readonly scale: number
   /** Watched, never taken over (P6) — and drawn as a crop. */
@@ -111,12 +111,12 @@ export function layoutOf(frameWidth: number, viewportHeight: number, beside: boo
   }
 }
 
-export interface Size {
+interface Size {
   readonly width: number
   readonly height: number
 }
 
-export interface Area {
+interface Area {
   readonly left: number
   readonly top: number
   readonly width: number

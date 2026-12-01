@@ -108,7 +108,7 @@ export function openingShape(draft: FormatDraft): Shape {
 }
 
 /** A format being made: the problems worth drawing, and what Create still waits on. */
-export interface Creation {
+interface Creation {
   readonly shown: readonly DraftProblem[]
   readonly waiting: readonly string[]
 }

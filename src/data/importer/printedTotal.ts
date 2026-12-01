@@ -56,7 +56,7 @@ export interface PrintedTotal {
   readonly text: string
 }
 
-export interface PrintedTotalScan {
+interface PrintedTotalScan {
   readonly headerRowIndex: number
   /** The last row that produced a transaction. Everything after it is trailing. */
   readonly lastDataRowIndex: number
@@ -201,7 +201,7 @@ export function totalsAgree(printed: Money, parsed: Money): boolean {
 }
 
 /** What the parsed rows came to beside the file's own figure. */
-export interface Reconciliation {
+interface Reconciliation {
   /** One per currency: the figure the printed total was compared with. */
   readonly totals: readonly Money[]
   /** `undefined` when the file prints no total: unchecked, not agreed (D-149). */

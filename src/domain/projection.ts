@@ -31,7 +31,7 @@ import { applyBasisPoints } from '@/core/percent.ts'
  * the fund type here would make F07 construct a pension to project a bank
  * deposit.
  */
-export interface ProjectionAssumptions {
+interface ProjectionAssumptions {
   readonly openingBalance: Money
   /** Paid in over each year, in one lump for the purposes of this arithmetic. */
   readonly annualContribution: Money

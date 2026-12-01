@@ -148,10 +148,8 @@ export function PromotionPanel({
  * decision, and pretending one implies the other would put rows in a category
  * nobody chose (D-009).
  *
- * A name a debt already claims gets the double-count warning here rather than
- * only on the debts screen. `debtFixedExpenseOverlaps` catches the state after
- * the fact and prints it beside the monthly figure; this panel is where the two
- * answers are now **one click apart**, so it says so before the second click
+ * A name a debt already claims gets the double-count warning here, where the
+ * two answers are **one click apart**, so it says so before the second click
  * rather than after.
  *
  * **Enter saves it** (M64 F2): it is a form, and its button is its submit.

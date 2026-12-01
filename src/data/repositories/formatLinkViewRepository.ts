@@ -283,7 +283,7 @@ export function entryLineShape(db: Database, format: FormatDeclaration): LineSha
 }
 
 /** A held row: its line, and the rows still open that it waits on. */
-export interface HeldLines {
+interface HeldLines {
   readonly line: ViewLine
   readonly by: readonly ViewLine[]
 }
@@ -358,7 +358,7 @@ export function readyData(
 }
 
 /** A done ready row that rows of another format's start question still point at. */
-export interface OwedLine {
+interface OwedLine {
   readonly line: ViewLine
   /** The row's name, as its line is headed. */
   readonly name: string
@@ -369,7 +369,7 @@ export interface OwedLine {
 }
 
 /** A row the ready rows fold under that nothing of theirs holds open. */
-export interface ClosingLine {
+interface ClosingLine {
   readonly line: ViewLine
   /** How many ready rows fold under it, every one done. */
   readonly rows: number
@@ -377,7 +377,7 @@ export interface ClosingLine {
   readonly open: number
 }
 
-export interface OwedData {
+interface OwedData {
   /** The ready view's done members: what *done* means for the rows owed. */
   readonly done: readonly string[]
   /** The format the ready rows fold under in a roadmap, and its members a list ticks as done. */
@@ -400,7 +400,7 @@ export interface OwedData {
  * of the roadmap the ready rows fold under, not ticked by that format's list
  * `done`, with every row under them done. Nothing without those views.
  */
-export function owedData(
+function owedData(
   db: Database,
   declaration: FormatDeclaration,
   declarations: readonly FormatDeclaration[],
@@ -516,7 +516,7 @@ export function formatViews(
  * and then what can be started. Chosen by the document's views and by nothing
  * a pack wrote for a screen (M32's line). Empty when the views say neither.
  */
-export interface StartPicture {
+interface StartPicture {
   /** The formats whose roadmap is drawn, in the document's order. */
   readonly roadmaps: readonly string[]
   /** The formats whose ready list is drawn. */
@@ -709,7 +709,7 @@ function textIn(column: ColumnDeclaration | undefined, row: StoredRow): string {
 export const AGENDA_DATE = 'date'
 
 /** How many rows of one format the agenda reads ahead — a long list, and it says how many it left. */
-export const AGENDA_CAP = 500
+const AGENDA_CAP = 500
 
 /** One row on the agenda: its line, the day it is on, and whether that day is behind it. */
 export interface AgendaLine extends ViewLine {
@@ -718,7 +718,7 @@ export interface AgendaLine extends ViewLine {
 }
 
 /** A format the agenda reads, by which date, and how many of its rows it left past the cap. */
-export interface AgendaFormat {
+interface AgendaFormat {
   readonly declaration: FormatDeclaration
   readonly shape: AgendaShape<ColumnDeclaration>
   readonly more: number
@@ -739,7 +739,7 @@ export interface AgendaData {
 }
 
 /** Every format a document puts on its agenda, each with the shape it is read by. */
-export function agendaFormats(
+function agendaFormats(
   db: Database,
   declarations: readonly FormatDeclaration[],
 ): readonly { readonly declaration: FormatDeclaration; readonly shape: AgendaShape<ColumnDeclaration> }[] {

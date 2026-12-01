@@ -50,7 +50,7 @@ const COLUMN_GAP = 132
 const ROW_GAP = 32
 const MARGIN = 24
 
-export type Side = 'LEFT' | 'RIGHT'
+type Side = 'LEFT' | 'RIGHT'
 
 /** One endpoint, placed. */
 export interface PlacedPort {
@@ -61,7 +61,7 @@ export interface PlacedPort {
 }
 
 /** One bubble, placed, with every endpoint on it. */
-export interface PlacedNode {
+interface PlacedNode {
   readonly node: GraphNode
   readonly x: number
   readonly y: number
@@ -85,7 +85,7 @@ export interface PlacedGroup {
   readonly height: number
 }
 
-export interface Placement {
+interface Placement {
   /** Every bubble drawn — which leaves out the formats of a folded pack. */
   readonly nodes: readonly PlacedNode[]
   /** Every pack, folded or open. */
@@ -95,7 +95,7 @@ export interface Placement {
 }
 
 /** What a canvas knows beyond the graph's shape (D-291). */
-export interface CanvasOptions {
+interface CanvasOptions {
   /** The pack that owns each format a pack owns (D-269). */
   readonly packOf?: ReadonlyMap<string, string>
   /** The packs a person has opened. Every other pack is folded. */

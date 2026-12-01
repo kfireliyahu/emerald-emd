@@ -13,7 +13,7 @@ import { createStore } from '@/state/store.ts'
  * (WAI-ARIA's modal dialog); closed, focus goes back to what had it before —
  * the control that opened it, or wherever the person was when the menu did.
  */
-export type ModalDialog = 'about' | 'earlier-copies'
+type ModalDialog = 'about' | 'earlier-copies'
 
 export const openDialog = createStore<ModalDialog | undefined>(undefined)
 

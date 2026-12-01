@@ -30,7 +30,7 @@ import { planReapply, type ReapplyCandidate } from '@/domain/reapply.ts'
 export const INSISTENT_AFTER = 3
 
 /** What just happened, and what the rule set currently makes of the same row. */
-export interface CorrectionFacts {
+interface CorrectionFacts {
   /** The corrected transaction, as the engine sees it. */
   readonly subject: RuleSubject
   /** The category the user chose. Undefined when they cleared it instead. */

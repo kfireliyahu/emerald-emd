@@ -9,7 +9,6 @@ import { createAccount } from './accountRepository.ts'
 import {
   categoryTotals,
   createCategory,
-  countUncategorized,
   listCategories,
   setCategoryManually,
   UNCATEGORIZED_ID,
@@ -138,18 +137,6 @@ describe('manual categorization', () => {
     const [row] = listTransactions(db)
     expect(row?.categoryId).toBeUndefined()
     expect(row?.categorySource).toBe('NONE')
-  })
-
-  it('counts what is still uncategorized', async () => {
-    const { db, transactionId } = await seeded()
-    expect(countUncategorized(db)).toBe(1)
-
-    setCategoryManually(db, transactionId, 'cat:groceries', Date.now())
-    expect(countUncategorized(db)).toBe(0)
-
-    // Assigning the system Uncategorized category still counts as uncategorized.
-    setCategoryManually(db, transactionId, UNCATEGORIZED_ID, Date.now())
-    expect(countUncategorized(db)).toBe(1)
   })
 })
 

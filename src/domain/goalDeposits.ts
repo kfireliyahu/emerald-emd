@@ -18,7 +18,7 @@ import { money, type CurrencyCode, type Money } from '@/core/money.ts'
 import type { DepositSourceKind, SavingDeposit } from './model/savings.ts'
 import type { Unchecked } from './unchecked.ts'
 
-export const DEPOSIT_ORIGINS = ['DERIVED', 'SET_ASIDE', 'ALREADY_THERE', 'GROWTH'] as const
+const DEPOSIT_ORIGINS = ['DERIVED', 'SET_ASIDE', 'ALREADY_THERE', 'GROWTH'] as const
 export type DepositOrigin = (typeof DEPOSIT_ORIGINS)[number]
 
 const ORIGIN: Readonly<Record<DepositSourceKind, DepositOrigin>> = {
@@ -42,7 +42,7 @@ export function sourceKindForOrigin(origin: 'SET_ASIDE' | 'ALREADY_THERE'): Depo
   return origin === 'ALREADY_THERE' ? 'OPENING_BALANCE' : 'MANUAL'
 }
 
-export type OriginSplit = Readonly<Record<DepositOrigin, Money>>
+type OriginSplit = Readonly<Record<DepositOrigin, Money>>
 
 /**
  * A goal's balance by kind. Sums to the balance exactly: every deposit lands in

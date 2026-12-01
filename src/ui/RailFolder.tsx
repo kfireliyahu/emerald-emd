@@ -109,7 +109,6 @@ export function RailFolder({
   const total = useMemo(
     () => (db === undefined || declaration === undefined ? undefined : countRows(db, declaration, {})),
     // `revision` is the dependency that matters: every write bumps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, declaration, revision],
   )
   const folder = useMemo(
@@ -117,7 +116,6 @@ export function RailFolder({
       !open || db === undefined || declaration === undefined
         ? undefined
         : folderOf(db, declaration, declarations, filter, current),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [open, db, declaration, declarations, filter, current, revision],
   )
 

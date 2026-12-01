@@ -65,7 +65,7 @@ export function savePaycheckDraft(
 }
 
 /** One slip of a batch, as Write receives it (M28 U3). */
-export interface BatchWrite {
+interface BatchWrite {
   readonly slip: BatchSlip
   readonly draft: PaycheckDraft
   /** Its own arithmetic closed. A reader is stored or credited only then (F17). */

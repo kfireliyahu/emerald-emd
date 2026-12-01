@@ -65,7 +65,7 @@ import {
 } from './aggregate.ts'
 
 /** The month a row belongs to, and where it comes from. */
-export interface RollupPeriod {
+interface RollupPeriod {
   /** `billing_period`, or with `truncate` a date column — `charge_date`. */
   readonly column: string
   /** The column read when the first is empty — `transaction_date`. */
@@ -180,7 +180,7 @@ export interface RollupQueryRow {
 }
 
 /** A figure of a group — money in minor units beside its currency, or a plain figure. */
-export interface RollupFigure {
+interface RollupFigure {
   readonly value: number
   readonly currency?: string | undefined
 }

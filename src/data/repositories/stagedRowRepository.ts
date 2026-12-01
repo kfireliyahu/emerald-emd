@@ -92,7 +92,7 @@ function cellsOf(row: InsertableStagedRow): Record<string, string | number | nul
   }
 }
 
-export interface StagedRowFilter {
+interface StagedRowFilter {
   readonly status?: StagedRowStatus | undefined
   readonly decision?: UserDecision | undefined
 }

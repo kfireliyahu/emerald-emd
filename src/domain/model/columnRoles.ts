@@ -61,7 +61,7 @@ export type RoleVocabulary = (typeof ROLE_VOCABULARIES)[number]
 export type ColumnRoleId = string
 
 /** Where a row came from, and therefore whether any code understands it. */
-export type ColumnRoleOrigin = 'SEEDED' | 'USER'
+type ColumnRoleOrigin = 'SEEDED' | 'USER'
 
 /** One row of `column_role`. */
 export interface ColumnRoleRow {
@@ -107,7 +107,7 @@ export const isDepositRole = (role: ColumnRoleId): role is DepositColumnRole =>
  * escape, and an escaped string inside a grammar is the exact shape that
  * truncated `סה"כ ברוטו` at its gershayim (D-137).
  */
-export const ROLE_PATTERN = /^[a-z][A-Za-z0-9]{0,31}$/
+const ROLE_PATTERN = /^[a-z][A-Za-z0-9]{0,31}$/
 
 /**
  * Why this role may not be added, or `undefined` if it may.

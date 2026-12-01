@@ -15,7 +15,7 @@ import { createStore } from '@/state/store.ts'
  */
 
 export type ThemePreference = 'light' | 'dark' | 'system'
-export type ResolvedTheme = 'light' | 'dark'
+type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'fc-theme'
 
@@ -29,7 +29,7 @@ function systemPrefersDark(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-export function resolve(preference: ThemePreference): ResolvedTheme {
+function resolve(preference: ThemePreference): ResolvedTheme {
   if (preference === 'system') return systemPrefersDark() ? 'dark' : 'light'
   return preference
 }
@@ -42,7 +42,7 @@ function apply(preference: ThemePreference): void {
   document.documentElement.dataset.theme = resolve(preference)
 }
 
-export interface ThemeState {
+interface ThemeState {
   readonly preference: ThemePreference
   readonly resolved: ResolvedTheme
 }

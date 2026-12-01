@@ -8,91 +8,6 @@ import type { ReactNode } from 'react'
  * CSS rule in tokens; the comment beside it names the rule.
  */
 
-/** `.screen`: the page's frame. No width cap: the page takes the window it is given (F2). */
-export function Screen({ children }: { children: ReactNode }) {
-  return <div className="fc-view-enter @container flex flex-col gap-5 px-8 pt-6 pb-12">{children}</div>
-}
-
-/** `.ph`: the title (and anything under it) on the left, the page's actions on the right. */
-export function PageHead({ title, under, actions }: { title: string; under?: ReactNode; actions?: ReactNode }) {
-  return (
-    <header className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-4">
-      <div className="flex flex-col gap-2.5">
-        <h1 className="m-0 text-title font-medium">{title}</h1>
-        {under}
-      </div>
-      {actions !== undefined && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
-    </header>
-  )
-}
-
-/** `.hero`: figures in one ruled line, four (or three) across, two on a narrow page. */
-export function Hero({ children, columns = 4 }: { children: ReactNode; columns?: 3 | 4 }) {
-  return (
-    <div
-      className={`grid grid-cols-2 border-y border-hairline ${columns === 3 ? '@3xl:grid-cols-3' : '@3xl:grid-cols-4'} [&>div+div]:border-s [&>div+div]:border-hairline [&>div+div]:ps-4`}
-    >
-      {children}
-    </div>
-  )
-}
-
-/** `.hero > div`: a label, the figure, and one quiet line. */
-export function HeroCell({
-  label,
-  small,
-  problem = false,
-  children,
-}: {
-  label: string
-  small?: ReactNode
-  problem?: boolean
-  children: ReactNode
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 py-3 pe-4">
-      <span className="text-caption font-medium text-ink-secondary uppercase">{label}</span>
-      <span
-        className={`text-title font-medium tabular-nums ${problem ? 'text-flow-out' : ''}`}
-      >
-        {children}
-      </span>
-      {small !== undefined && <small className="text-caption text-ink-secondary">{small}</small>}
-    </div>
-  )
-}
-
-/** `.sect` + `.sh`: a section's heading, its one line, and an action on the right. */
-export function Section({
-  title,
-  sub,
-  action,
-  label,
-  guide,
-  children,
-}: {
-  title: ReactNode
-  sub?: ReactNode
-  action?: ReactNode
-  label?: string
-  /** A place the guide can point at (M28 U9, S4): `data-guide`. */
-  guide?: string
-  children: ReactNode
-}) {
-  return (
-    <section className="flex flex-col gap-3" aria-label={label} data-guide={guide}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="m-0 text-heading font-medium">{title}</h2>
-          {sub !== undefined && <p className="m-0 mt-0.5 text-caption text-ink-secondary">{sub}</p>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  )
-}
-
 /**
  * `.vseg`: the time switch. The chosen one is accent-soft with an accent edge and
  * ink text, in both themes; never a dark fill (M28 F10's light-mode fault).
@@ -160,42 +75,10 @@ export function Tag({ tone = 'plain', children }: { tone?: TagTone; children: Re
   )
 }
 
-/** `.need`: the small line under a figure in a right-aligned cell. */
-export function Need({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-1 flex items-center justify-end gap-1.5 text-caption font-medium whitespace-nowrap text-ink-secondary">
-      {children}
-    </div>
-  )
-}
-
-/** `.need button`: a plain accent word that acts. */
-export function NeedButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="border-b border-transparent text-accent hover:border-accent"
-    >
-      {children}
-    </button>
-  )
-}
-
 /** `.src`: the quiet line under a name. */
 export function Src({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`text-caption text-ink-secondary ${className}`}>{children}</div>
 }
-
-/** `th`, `td`, `.gtable td`: the table cells, as class strings. */
-export const TH =
-  'border-b border-hairline px-2.5 py-2 text-start text-caption font-medium whitespace-nowrap text-ink-secondary uppercase'
-export const TH_R = `${TH} text-end`
-/** A plain row: 38px. */
-export const TD = 'h-10 border-b border-hairline px-2.5 whitespace-nowrap'
-/** A deciding row (`.gtable`): 64px, middle. */
-export const GTD = 'h-16 border-b border-hairline px-2.5 align-middle whitespace-nowrap'
-export const GTD_R = `${GTD} text-end tabular-nums`
 
 /** `.fld.wide`: the amount field in a deciding row. */
 export const AMOUNT_FIELD =

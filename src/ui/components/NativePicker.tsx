@@ -3,7 +3,7 @@ import { forwardRef, useImperativeHandle, useRef } from 'react'
 import { useT } from '@/i18n/current.ts'
 
 /** What a picker chooses: a calendar day, a month, or a time of day. */
-export type PickerKind = 'date' | 'month' | 'time'
+type PickerKind = 'date' | 'month' | 'time'
 
 /** The shape each kind's picker hands back, and takes as where to open. */
 const SHAPE: Record<PickerKind, RegExp> = {

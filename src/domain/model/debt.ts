@@ -218,7 +218,7 @@ export interface PaymentObservation {
  * These have been on the ledger since migration `007`, which landed in M1 for a
  * reason recorded at the time: M6 needs them and cannot ask the file again.
  */
-export interface InstallmentSlice {
+interface InstallmentSlice {
   readonly sequence: number
   readonly total: number
   readonly groupKey: string

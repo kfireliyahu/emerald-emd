@@ -26,12 +26,12 @@ import { formatMoney, money, type CurrencyCode } from '@/core/money.ts'
 import { distribute } from '@/core/percent.ts'
 import { formatMonthAbbrev, formatMonthShort, formatYearMonth, type YearMonth } from '@/core/time.ts'
 
-export type StarterShare = 'NEEDS' | 'WANTS' | 'SAVING'
+type StarterShare = 'NEEDS' | 'WANTS' | 'SAVING'
 
 /** What a heading is to the starter: a share, or no part of a split at all. */
 export type StarterAnswer = StarterShare | 'NONE'
 
-export const STARTER_SHARES: readonly { readonly share: StarterShare; readonly name: string; readonly basisPoints: number }[] = [
+const STARTER_SHARES: readonly { readonly share: StarterShare; readonly name: string; readonly basisPoints: number }[] = [
   { share: 'NEEDS', name: 'Needs', basisPoints: 5000 },
   { share: 'WANTS', name: 'Wants', basisPoints: 3000 },
   { share: 'SAVING', name: 'Saving', basisPoints: 2000 },
@@ -57,7 +57,7 @@ export interface StarterHeading {
   readonly spentMinor: number
 }
 
-export interface StarterBucket {
+interface StarterBucket {
   /** The share it was made for: the heading it is under on Plan (M31 U4). */
   readonly share: StarterShare
   readonly name: string
@@ -78,7 +78,7 @@ const NO_ANSWERS: ReadonlyMap<string, StarterAnswer> = new Map()
  * kind — a saving or a debt-payment category (`KIND`) — the person's say (`CHOSEN`), no part of a
  * split at all — income, a transfer, a heading the app keeps (`NOT_SPLIT`) — or nothing yet (`ASK`).
  */
-export type StarterPlacedBy = 'DEFAULT' | 'KIND' | 'CHOSEN' | 'NOT_SPLIT' | 'ASK'
+type StarterPlacedBy = 'DEFAULT' | 'KIND' | 'CHOSEN' | 'NOT_SPLIT' | 'ASK'
 
 /** Where a heading goes and why. An answer overrides the starter's own placing, never `NOT_SPLIT`. */
 export function starterPlacement(
@@ -93,11 +93,6 @@ export function starterPlacement(
   if (heading.kind === 'SAVING') return { answer: 'SAVING', by: 'KIND' }
   if (heading.kind === 'DEBT_PAYMENT') return { answer: 'NEEDS', by: 'KIND' }
   return { answer: undefined, by: 'ASK' }
-}
-
-/** The headings the starter cannot place by itself — what the screen asks about. */
-export function unplacedHeadings(headings: readonly StarterHeading[]): readonly StarterHeading[] {
-  return headings.filter((heading) => starterShareOf(heading) === undefined)
 }
 
 /**
@@ -136,7 +131,7 @@ export function starterBuckets(
 }
 
 /** How a heading's part of its share was sized. */
-export type StarterSizedBy =
+type StarterSizedBy =
   /** By what went out under it, beside the others of its share. */
   | 'SPENT'
   /** Evenly: nothing went out under any heading of its share. */
@@ -212,7 +207,7 @@ export function starterWindow(months: readonly YearMonth[]): string | undefined 
 }
 
 /** Why a heading is in its share, in a few words. */
-export function starterPlacedWhy(line: StarterLine): string {
+function starterPlacedWhy(line: StarterLine): string {
   const { heading, answer, placedBy } = line
   switch (placedBy) {
     case 'DEFAULT':
@@ -233,7 +228,7 @@ export function starterPlacedWhy(line: StarterLine): string {
 }
 
 /** How its part was sized, in a few words; undefined when it is in no share. */
-export function starterSizedWhy(line: StarterLine, months: number, currency: CurrencyCode): string | undefined {
+function starterSizedWhy(line: StarterLine, months: number, currency: CurrencyCode): string | undefined {
   switch (line.sizedBy) {
     case 'SPENT':
       return `${formatMoney(money(Math.round(line.heading.spentMinor / Math.max(1, months)), currency))} a month went out`

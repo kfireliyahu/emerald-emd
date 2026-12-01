@@ -86,7 +86,7 @@ export class BalanceCheckFailedError extends Error {
   }
 }
 
-export interface CommitOptions {
+interface CommitOptions {
   /**
    * Import anyway despite a failed balance check.
    *

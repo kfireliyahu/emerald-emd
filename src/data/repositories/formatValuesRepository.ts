@@ -34,7 +34,7 @@ import { countRows, holdsPassages, valueCounts } from './formatRowRepository.ts'
 import { documentWeekStart } from './unitRepository.ts'
 
 /** A value longer than a line is a passage, not a thing to filter by: such a column is searched instead. */
-export const VALUE_LONGEST = 80
+const VALUE_LONGEST = 80
 
 /** One value a column may be held to: what a filter writes, how it reads, and the rows holding it. */
 export interface ColumnValue {

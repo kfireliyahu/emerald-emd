@@ -9,7 +9,7 @@ import { createStore } from '@/state/store.ts'
  * each file goes onto; and with no format to read onto, the offer of a ledger.
  * `writable` is the formats a file may be read onto, a person's own first.
  */
-export type DropTarget =
+type DropTarget =
   | { readonly kind: 'format'; readonly name: string }
   | { readonly kind: 'ask'; readonly name: string }
   | { readonly kind: 'ledger' }

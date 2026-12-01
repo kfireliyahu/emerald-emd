@@ -73,7 +73,7 @@ export class CategoryTakenError extends Error {
   }
 }
 
-export class NoSuchCategoryError extends Error {
+class NoSuchCategoryError extends Error {
   constructor(readonly categoryId: string) {
     super(`No category with id ${categoryId}.`)
     this.name = 'NoSuchCategoryError'
@@ -168,13 +168,13 @@ export function goalFeeds(db: Database): ReadonlyMap<string, GoalFeed> {
   return feeds
 }
 
-export interface DepositCategoryInfo {
+interface DepositCategoryInfo {
   readonly id: string
   readonly name: string
   readonly kind: CategoryKind
 }
 
-export function findCategoryInfo(db: Database, id: string): DepositCategoryInfo | undefined {
+function findCategoryInfo(db: Database, id: string): DepositCategoryInfo | undefined {
   const row = query(db, 'SELECT id, name, kind FROM fmt_category WHERE id = ?', [id])[0]
   return row === undefined
     ? undefined
@@ -266,7 +266,7 @@ export type GoalFeedChoice =
   | undefined
 
 /** The one judgement for any feed; undefined when the goal can take it. */
-export function goalFeedProblem(db: Database, goal: SavingGoal, choice: GoalFeedChoice): Error | undefined {
+function goalFeedProblem(db: Database, goal: SavingGoal, choice: GoalFeedChoice): Error | undefined {
   if (choice === undefined) return undefined
   if (choice.kind === 'CATEGORY') return depositCategoryProblem(db, goal, choice.categoryId)
   return choice.kind === 'HOLDING' ? holdingFeedProblem(db, goal) : transferFeedProblem(db, goal)
@@ -366,7 +366,7 @@ function claimedByTransfers(db: Database, rowIds: readonly string[]): ReadonlySe
 }
 
 /** The id a deposit worked out on read carries: never a stored row's, so no edit or delete takes it. */
-export const FED_PREFIX = 'fed:'
+const FED_PREFIX = 'fed:'
 
 /**
  * **The deposits a build before M36 U05 stored for a feed, removed** (D-381):
@@ -546,7 +546,7 @@ export function holdingPutIn(db: Database, holdingId: string, currency: Currency
 }
 
 /** What a goal fed by its holding is worth, and what went in — the goal views' two figures (M30 U5). */
-export interface GoalWorth {
+interface GoalWorth {
   /** The day of the holding's latest reading. */
   readonly asOf: string
   /** The goal's balance: its latest reading, and what went in after its day at cost. */

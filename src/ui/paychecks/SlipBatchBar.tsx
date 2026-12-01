@@ -10,7 +10,7 @@ import { Working } from '@/ui/components/Working.tsx'
 import { useWindowTaken } from '@/ui/useFullWindow.ts'
 
 /** Where the batch is read. */
-export const READ_SLIPS = '/paychecks/read'
+const READ_SLIPS = '/paychecks/read'
 
 /**
  * The payslips being read, at the foot of the window, while you are somewhere

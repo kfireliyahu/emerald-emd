@@ -4,7 +4,7 @@ import { useT } from '@/i18n/current.ts'
 import { useDismiss } from '@/ui/components/useDismiss.ts'
 
 /** What the format's + makes. */
-export type PlusPick = 'input' | 'view' | 'chart'
+type PlusPick = 'input' | 'view' | 'chart'
 
 /**
  * **The format's +** — M55 U3, D-535 (U1's brief §6): one place to make a

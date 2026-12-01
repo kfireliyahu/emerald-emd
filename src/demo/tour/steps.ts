@@ -159,7 +159,7 @@ export function readingTime(caption: string): number {
  * About sixteen characters a second, after a moment to find the line: what
  * was 0.75x of 1000 and 48 became 1x (2026-10-07).
  */
-export const READING = { base: 1333, perChar: 64 } as const
+const READING = { base: 1333, perChar: 64 } as const
 
 /** The selector a `data-tour` anchor is found by. */
 export function selectorOf(anchor: string): string {

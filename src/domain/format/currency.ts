@@ -18,7 +18,7 @@
 
 import { err, ok, type Result } from '@/core/result.ts'
 
-export interface Currency {
+interface Currency {
   /** ISO 4217, upper case: `ILS`. */
   readonly code: string
   /** The sign it is written with: `₪`. */

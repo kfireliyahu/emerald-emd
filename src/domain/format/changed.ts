@@ -34,7 +34,7 @@ import { isListType, memberTableNameFor, tableNameFor, type FormatDeclaration } 
 const EVENTS = ['insert', 'update', 'delete'] as const
 
 /** What marks a format's change triggers, after the table's name. */
-export const CHANGED_TRIGGER_MARKER = '__changed__'
+const CHANGED_TRIGGER_MARKER = '__changed__'
 
 /**
  * Now, in epoch milliseconds, as SQLite reads its own clock — the unit
@@ -43,7 +43,7 @@ export const CHANGED_TRIGGER_MARKER = '__changed__'
 const NOW_MS_SQL = "CAST(ROUND((julianday('now') - 2440587.5) * 86400000) AS INTEGER)"
 
 /** One trigger: its name, the table it is on, and the statement that makes it. */
-export interface ChangeTrigger {
+interface ChangeTrigger {
   readonly name: string
   readonly table: string
   readonly sql: string

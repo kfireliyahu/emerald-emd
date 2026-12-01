@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { money } from '@/core/money.ts'
 import { addMonths, localDate, monthEnd, type YearMonth } from '@/core/time.ts'
 import { createAccount } from './repositories/accountRepository.ts'
-import { countUncategorized } from './repositories/categoryRepository.ts'
 import { debtsSummary } from './repositories/debtRepository.ts'
 import { listFixedExpenses } from './repositories/fixedExpenseRepository.ts'
 import { listPaychecks } from './repositories/paycheckRepository.ts'
@@ -253,7 +252,6 @@ describe('ten years of transactions', () => {
     const asOf = localDate(2026, 6, 30)
     const period = { year: 2026, month: 6 } as const
 
-    measure('  home: countUncategorized', () => countUncategorized(db))
     measure('  home: debtsSummary', () => debtsSummary(db, period, { currency: 'ILS' }))
     measure('  home: listFixedExpenses', () => listFixedExpenses(db))
     measure('  home: listPaychecks', () => listPaychecks(db))

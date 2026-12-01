@@ -69,7 +69,7 @@ export interface NewAllocation {
   readonly isLocked?: boolean | undefined
 }
 
-export interface NewSplitPlan {
+interface NewSplitPlan {
   readonly name: string
   readonly currency: CurrencyCode
   readonly basisKind?: BasisKind | undefined
@@ -80,7 +80,7 @@ export interface NewSplitPlan {
   readonly allocations?: readonly NewAllocation[] | undefined
 }
 
-export interface SplitPlanEdit {
+interface SplitPlanEdit {
   readonly name?: string | undefined
   readonly basisKind?: BasisKind | undefined
   readonly basisPaycheckId?: string | undefined
@@ -90,7 +90,7 @@ export interface SplitPlanEdit {
   readonly allocations?: readonly NewAllocation[] | undefined
 }
 
-export interface NewSplitBucket {
+interface NewSplitBucket {
   readonly name: string
   readonly targetKind?: TargetKind | undefined
   readonly targetId?: string | undefined
@@ -99,7 +99,7 @@ export interface NewSplitBucket {
   readonly share?: BucketShare | undefined
 }
 
-export interface SplitBucketEdit {
+interface SplitBucketEdit {
   readonly name?: string | undefined
   readonly targetKind?: TargetKind | undefined
   readonly targetId?: string | undefined
@@ -109,7 +109,7 @@ export interface SplitBucketEdit {
 }
 
 /** A plan with everything the splitter needs to draw it. */
-export interface PlanWithAllocations {
+interface PlanWithAllocations {
   readonly plan: SplitPlan
   readonly allocations: readonly Allocation[]
 }
@@ -159,7 +159,7 @@ export function defaultSplitPlan(db: Database): PlanWithAllocations | undefined 
   return plan === undefined ? undefined : findSplitPlan(db, plan.id)
 }
 
-export function listAllocations(
+function listAllocations(
   db: Database,
   planId: string,
   currency: CurrencyCode,
@@ -704,7 +704,7 @@ export function setBucketInCushion(db: Database, bucketId: string, inCushion: bo
  * from the map**. That is not zero, and `planVersusActual` keeps it out of both
  * totals rather than reporting the plan as underspent by the whole of it.
  */
-export interface MeasuredMonth {
+interface MeasuredMonth {
   readonly period: YearMonth
   /**
    * Whether the ledger holds any row for this month.

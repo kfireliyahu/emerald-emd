@@ -21,7 +21,7 @@ import { CostBasis } from './CostBasis.tsx'
 import { WherePicker } from './WherePicker.tsx'
 
 /** A Money moved category the fold can read a goal's deposits from. */
-export interface FoldCategory {
+interface FoldCategory {
   readonly id: string
   readonly path: string
   /** Another goal already reads it: that goal's name. */

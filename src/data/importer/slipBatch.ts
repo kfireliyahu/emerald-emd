@@ -54,7 +54,7 @@ export interface SlipFile {
 }
 
 /** The id a reader worked out in this batch carries until Write stores it. */
-export const LEARNED = 'new:'
+const LEARNED = 'new:'
 
 export function isLearned(reader: string): boolean {
   return reader.startsWith(LEARNED)
@@ -66,7 +66,7 @@ export function isLearned(reader: string): boolean {
  * `fits` and `new` are the two that reconciled; `close` read the slip and its
  * figures do not add up; `none` read nothing.
  */
-export type SlipFit =
+type SlipFit =
   | { readonly kind: 'fits'; readonly reader: string; readonly name: string }
   | { readonly kind: 'new'; readonly reader: string }
   | { readonly kind: 'close'; readonly name: string | undefined }

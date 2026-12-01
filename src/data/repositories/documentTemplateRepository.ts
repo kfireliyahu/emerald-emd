@@ -36,7 +36,7 @@ import { query } from '../db/database.ts'
 import { declared, instantOf, millisOf } from '../packs/ledger/tables.ts'
 import { insertRows, updateRow } from './formatRowRepository.ts'
 
-export interface SaveTemplateInput {
+interface SaveTemplateInput {
   readonly kind: TemplateKind
   readonly name: string
   readonly labelSignature: string

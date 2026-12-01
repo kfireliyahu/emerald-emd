@@ -41,14 +41,14 @@ import { readAnchoredFundReport, readFundReport } from './fundReportTemplate.ts'
 import { anchorFundReport } from './labelTemplate.ts'
 
 export type ReportRead = LadderRead<FundReportTemplate, FundReportReading, FundReportDocumentTemplate>
-export type ReportOutcome = LadderOutcome<
+type ReportOutcome = LadderOutcome<
   FundReportTemplate,
   FundReportReading,
   FundReportDocumentTemplate
 >
 
 /** What a deriving rung has to provide. A model, the plugin, or a seed. */
-export type DeriveFundReport = Derive<FundReportLines>
+type DeriveFundReport = Derive<FundReportLines>
 
 function reportShape(
   currency: CurrencyCode,

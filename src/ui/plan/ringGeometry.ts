@@ -21,7 +21,7 @@ export interface RingDims {
   readonly inner: number
 }
 
-export interface Point {
+interface Point {
   readonly x: number
   readonly y: number
 }
@@ -45,12 +45,12 @@ export function morphPoint(fraction: number, edge: 0 | 1, t: number, dims: RingD
 }
 
 /** Samples along an edge: enough that the ring reads as round, never fewer than 2. */
-export function samplesFor(from: number, to: number): number {
+function samplesFor(from: number, to: number): number {
   return Math.max(2, Math.ceil(Math.abs(to - from) * 120))
 }
 
 /** The segment's outer edge from `from` to `to` (fractions of the whole), at `t`. */
-export function edgePoints(from: number, to: number, edge: 0 | 1, t: number, dims: RingDims): Point[] {
+function edgePoints(from: number, to: number, edge: 0 | 1, t: number, dims: RingDims): Point[] {
   const count = samplesFor(from, to)
   const points: Point[] = []
   for (let i = 0; i <= count; i++) points.push(morphPoint(from + ((to - from) * i) / count, edge, t, dims))

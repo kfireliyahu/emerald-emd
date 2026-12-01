@@ -42,7 +42,7 @@ import { chatUpTo, readingTime, sceneAt, scenesOf, type Scene, type TourStep } f
  * still opening its document, so the wait is reading time (M33 U3).
  * `catching-up` is a replay's fast-forward: the strip says so and the shield stays.
  */
-export type TourMode = 'ready' | 'opening' | 'watch' | 'try' | 'catching-up'
+type TourMode = 'ready' | 'opening' | 'watch' | 'try' | 'catching-up'
 
 export interface TourSnapshot {
   readonly mode: TourMode
@@ -197,7 +197,7 @@ export type TourCheck =
  * ring on `target` and `highlight` outlined, is the ring off what a visitor
  * sees? What is wrong, or `undefined`.
  */
-export type RingCheck = (target: HTMLElement, highlight: HTMLElement | undefined, names: boolean) => string | undefined
+type RingCheck = (target: HTMLElement, highlight: HTMLElement | undefined, names: boolean) => string | undefined
 
 /** The ring's point outside what the frame shows, found by the check (M33 F4). */
 class RingOutside extends Error {

@@ -39,7 +39,7 @@ function textOf(row: StoredRow, column: string): string | undefined {
 }
 
 /** `unit M51 U8 — Title`: the format, the row's label, and its line when the entry view heads it with one. */
-export function rowName({ format, row, entry }: Handed): string {
+function rowName({ format, row, entry }: Handed): string {
   const label = labelColumn(format)
   const name = (label === undefined ? undefined : textOf(row, label.name)) ?? row.id
   const heading = format.columns.find(

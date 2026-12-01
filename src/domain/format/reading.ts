@@ -189,7 +189,7 @@ export function withPendingRows(
 }
 
 /** The line a `pendingRowId` stands for, or `undefined` for any other value. */
-export function pendingRowLine(value: unknown): number | undefined {
+function pendingRowLine(value: unknown): number | undefined {
   if (typeof value !== 'string') return undefined
   const match = /^\(this read's line (\d+)\)$/.exec(value)
   return match === null ? undefined : Number(match[1]) - 1
@@ -237,7 +237,7 @@ export interface ReadingColumn {
 }
 
 /** A key whose value is the same for every row of this file, chosen once by a person. */
-export interface ReadingFixed {
+interface ReadingFixed {
   readonly key: string
   readonly value: string
 }
@@ -523,7 +523,7 @@ export function readingProblems(
   return problems
 }
 
-export function linkColumnProblem(
+function linkColumnProblem(
   column: ColumnDeclaration,
   formats: ReadonlyMap<string, Pick<FormatDeclaration, 'columns' | 'constraints'>> | undefined,
   /**
@@ -998,7 +998,7 @@ const FIGURE_NOISE = /[₪$€£%]/g
  * reader the importer uses too (`parseNumericDate`, M45 F1): a space between the
  * parts is a separator and `26` is 2026, because real statements print both.
  */
-export function parseDateText(text: string, order: DateOrder): string | undefined {
+function parseDateText(text: string, order: DateOrder): string | undefined {
   const date = parseNumericDate(cleanText(text), order)
   return date === undefined ? undefined : toISODate(date)
 }
@@ -1020,7 +1020,7 @@ export function inferDateOrder(texts: readonly string[]): DateOrder {
 /* ------------------------------------------------------------- the guessing */
 
 /** How far down a header may be. The pack's real files put theirs on row 4. */
-export const HEADER_SEARCH_DEPTH = 20
+const HEADER_SEARCH_DEPTH = 20
 
 /**
  * Guess which row is the header and which column is which key.

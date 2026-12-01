@@ -110,7 +110,7 @@ export interface PackDescription {
   readonly guide?: PackGuide
 }
 
-export interface PackGuide {
+interface PackGuide {
   readonly steps: readonly GuideStep[]
   readonly checks: (db: Database, asOf: LocalDate) => GuideChecks
   readonly progress: (db: Database) => GuideProgress

@@ -70,7 +70,7 @@ export const FIXED_EXPENSE_SOURCES = [
 
 export type FixedExpenseSource = (typeof FIXED_EXPENSE_SOURCES)[number]
 
-export const CONFIDENCE_LEVELS = ['HIGH', 'MEDIUM', 'LOW'] as const
+const CONFIDENCE_LEVELS = ['HIGH', 'MEDIUM', 'LOW'] as const
 
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number]
 

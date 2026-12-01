@@ -94,7 +94,7 @@ function pageIsHidden(): boolean {
  * than from the previous target, which is what makes dragging a slider look
  * like one continuous movement instead of a series of restarts.
  */
-export function useAnimatedNumber(
+function useAnimatedNumber(
   target: number,
   options: {
     readonly durationMs?: number

@@ -110,7 +110,7 @@ export interface NewDebt {
   readonly note?: string | undefined
 }
 
-export type DebtEdit = Partial<NewDebt>
+type DebtEdit = Partial<NewDebt>
 
 const DEBT_SELECT = `SELECT id, name, kind, principal_currency AS currency, principal_minor,
                             opened AS opened_date, expected_end AS expected_end_date,
@@ -141,7 +141,7 @@ export function findDebt(db: Database, id: string): Debt | undefined {
  * fall out of the result, which is what an inner join would do to a debt nobody
  * has paid yet.
  */
-export function listDebtsWithPayments(
+function listDebtsWithPayments(
   db: Database,
   options?: { readonly includeClosed?: boolean },
 ): readonly DebtWithPayments[] {
@@ -272,7 +272,7 @@ export function deductionTypesForDebt(db: Database, debtId: string) {
 
 // --- Payments ---------------------------------------------------------------
 
-export interface NewPayment {
+interface NewPayment {
   readonly debtId: string
   readonly date: LocalDate
   /** A magnitude. The column refuses a direction and so does this. */
@@ -284,7 +284,7 @@ export interface NewPayment {
   readonly note?: string | undefined
 }
 
-export type PaymentEdit = Partial<Omit<NewPayment, 'debtId'>> & { readonly debtId?: string }
+type PaymentEdit = Partial<Omit<NewPayment, 'debtId'>> & { readonly debtId?: string }
 
 /**
  * A payment found in a transaction names it with a link; one from a payslip or
@@ -313,7 +313,7 @@ export function listPayments(db: Database, debtId?: string): readonly DebtPaymen
   return decodePayments(rows)
 }
 
-export function findPayment(db: Database, id: string): DebtPayment | undefined {
+function findPayment(db: Database, id: string): DebtPayment | undefined {
   return decodePayments(query(db, `${paymentSelect(db)} AND p.id = ?`, [id]))[0]
 }
 
@@ -441,7 +441,7 @@ export function listPaymentObservations(
 
 // --- Discovery --------------------------------------------------------------
 
-export interface DiscoverySyncResult {
+interface DiscoverySyncResult {
   /** Unconfirmed payments written. What the review queue's badge counts. */
   readonly created: number
   /** Payroll payments an edited payslip moved rather than duplicated. */
@@ -745,7 +745,7 @@ export interface ReviewItem {
 }
 
 /** A row two debts claim, and the debts to choose between. */
-export interface ReviewAmbiguity extends AmbiguousMatch {
+interface ReviewAmbiguity extends AmbiguousMatch {
   readonly debts: readonly Debt[]
 }
 
@@ -989,7 +989,7 @@ export interface DebtRow extends DebtWithPayments {
   readonly projection: PayoffProjection
 }
 
-export interface DebtsSummary extends DebtsOverview {
+interface DebtsSummary extends DebtsOverview {
   readonly rows: readonly DebtRow[]
   /**
    * What is still to be charged on card installments across every group,
@@ -1042,7 +1042,7 @@ export function debtsSummary(
  * this app is: the slices are the record, and a stored figure would be a second
  * answer that goes stale the moment a statement lands.
  */
-export function installmentCommitment(db: Database, currency: CurrencyCode): Money {
+function installmentCommitment(db: Database, currency: CurrencyCode): Money {
   // Slices only, which is the whole reason `listPaymentObservations` takes an
   // option at all. `outstandingInstallmentTotal` groups by `installment` and
   // skips every row without one, so the wider read was building an object per
@@ -1066,7 +1066,7 @@ export function installmentCommitment(db: Database, currency: CurrencyCode): Mon
  * "the user can decline, and can set the threshold or disable the prompt" — and
  * the declines sit beside them because they are the same kind of fact.
  */
-export interface InstallmentPromotionSettings {
+interface InstallmentPromotionSettings {
   /** Purchases split into **more** than this many payments are offered. */
   readonly threshold: number
   /** Off means the offer is not made at all. Nothing already promoted changes. */
@@ -1250,7 +1250,7 @@ export function promoteInstallmentGroup(
   return debt
 }
 
-export interface DebtDetail {
+interface DebtDetail {
   readonly debt: Debt
   readonly payments: readonly DebtPayment[]
   readonly balance: DebtBalance

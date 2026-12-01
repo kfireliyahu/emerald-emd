@@ -125,7 +125,7 @@ export function staleSetAside(db: Database, asOf: LocalDate): ReadonlyMap<string
   return byGoal
 }
 
-export interface SettledSetAside {
+interface SettledSetAside {
   readonly deposits: number
   readonly amount: ReturnType<typeof money> | undefined
 }

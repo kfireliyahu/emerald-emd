@@ -38,7 +38,7 @@ export interface GuideStep {
 }
 
 /** What the document says about one step. `says` names what it found (S1). */
-export interface GuideCheck {
+interface GuideCheck {
   readonly done: boolean
   readonly says?: string | undefined
 }
@@ -113,7 +113,7 @@ export function resumeAt(steps: readonly GuideStep[], checks: GuideChecks, progr
  * What the step says about itself under its words: done and what was found,
  * later and why, or waiting on the screen.
  */
-export type StepState =
+type StepState =
   | { readonly kind: 'done'; readonly says: string }
   | { readonly kind: 'later'; readonly until: string }
   | { readonly kind: 'waiting'; readonly test: string }
@@ -123,27 +123,6 @@ export function stepState(step: GuideStep, checks: GuideChecks): StepState {
   if (check?.done === true) return { kind: 'done', says: check.says ?? 'Done.' }
   if (step.needs !== undefined && !isDone(checks, step.needs.step)) return { kind: 'later', until: step.needs.until }
   return { kind: 'waiting', test: step.test }
-}
-
-/** The first word of `where` — the screen a step stands on: `Plan`. */
-export function screenOf(step: GuideStep): string {
-  return step.where.split(' › ')[0] ?? step.where
-}
-
-/**
- * The label on the step's forward button, as the mockup words it: `Next` on the
- * same screen, `Next: Plan` when the next step is on another, `Finish` at the
- * end — and while a step is not done, `Skip for now` or `Skip, go to Plan`.
- */
-export function forwardLabel(steps: readonly GuideStep[], checks: GuideChecks, index: number): string {
-  const step = steps[index]
-  if (step === undefined) return 'Finish'
-  const next = move(steps, checks, index, 1)
-  const target = steps[next]
-  if (target === undefined) return 'Finish'
-  const otherScreen = screenOf(target) !== screenOf(step)
-  if (isDone(checks, step.id)) return otherScreen ? `Next: ${screenOf(target)}` : 'Next'
-  return otherScreen ? `Skip, go to ${screenOf(target)}` : 'Skip for now'
 }
 
 /** The step's title as the end of a sentence: `Next: give each shop a category, once.` */

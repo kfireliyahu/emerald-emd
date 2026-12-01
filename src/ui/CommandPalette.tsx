@@ -98,7 +98,6 @@ export function CommandPalette({ onImportStatement }: { onImportStatement: () =>
   const declarations = useMemo(
     () => (open && db !== undefined ? listFormats(db) : []),
     // `revision` is the dependency that matters: every write bumps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [open, db, revision],
   )
   const groups = useMemo(

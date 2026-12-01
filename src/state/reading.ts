@@ -38,9 +38,9 @@ import { createStore } from './store.ts'
  * sharing a kind would each collect the other's read, and the whole point of
  * this store is that a read outlives the screen that started it (D-171).
  */
-export type ReadKind = 'payslip' | 'report'
+type ReadKind = 'payslip' | 'report'
 
-export interface DocumentRead {
+interface DocumentRead {
   readonly id: number
   readonly kind: ReadKind
   /** The hash the flow lives at, so the bar can offer to go back to it. */

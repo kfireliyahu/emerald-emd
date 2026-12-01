@@ -36,7 +36,7 @@ import { PLACE_KIND_HEBREW } from './labels.ts'
 /** What a place can name, as *+ New…* offers it: no card, which holds no money. */
 const NEW_ACCOUNT_KINDS = ['BANK', 'CASH', 'HOLDINGS'] as const satisfies readonly AccountKind[]
 
-export interface PlaceAccountChoice {
+interface PlaceAccountChoice {
   readonly accountId: string | undefined
   /** `undefined` makes a new `Cash` holding for the account. */
   readonly cashHoldingId: string | undefined

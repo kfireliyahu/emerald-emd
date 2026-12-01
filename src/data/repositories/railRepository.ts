@@ -19,7 +19,7 @@ import { dashboardBlocks } from './formatViewRepository.ts'
 import { countsCondition } from './movedRepository.ts'
 import { spentIn } from './monthBasis.ts'
 
-export interface LedgerHolds {
+interface LedgerHolds {
   /** Transactions in two or more calendar months: Home's Year. */
   readonly severalMonths: boolean
   /** A paycheck: Paychecks, and Home's Taxes figure. */
@@ -70,7 +70,3 @@ export function ledgerHolds(db: Database): LedgerHolds {
   }
 }
 
-/** Whether the document holds a paycheck — Home's Taxes figure asks only this. */
-export function holdsPaycheck(db: Database): boolean {
-  return query(db, 'SELECT EXISTS (SELECT 1 FROM fmt_paycheck) AS any')[0]?.['any'] === 1
-}

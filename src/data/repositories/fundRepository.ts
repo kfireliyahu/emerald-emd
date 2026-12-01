@@ -97,7 +97,7 @@ export interface NewFundAccount {
   readonly notes?: string | undefined
 }
 
-export type FundAccountEdit = Partial<NewFundAccount>
+type FundAccountEdit = Partial<NewFundAccount>
 
 // The fee columns are percentages to two places, stored as the basis points
 // the domain reads (D-257). A fund's fee on what it holds is the holding's
@@ -281,7 +281,7 @@ export interface NewSnapshot {
   readonly note?: string | undefined
 }
 
-export type SnapshotEdit = Partial<Omit<NewSnapshot, 'fundAccountId'>>
+type SnapshotEdit = Partial<Omit<NewSnapshot, 'fundAccountId'>>
 
 // A reading is in one currency (`validateSnapshot` refuses a mix), so the
 // value's is the one every amount is decoded in.
@@ -439,7 +439,7 @@ function depositIdsOf(db: Database, snapshotId: string): string[] {
  * A reading that left a part out is unchecked, which refuses nothing: a report
  * that broke out one part has claimed nothing about the sum.
  */
-export interface SnapshotJudgement {
+interface SnapshotJudgement {
   readonly problems: readonly SnapshotProblem[]
   /** The identity's verdict on the reading, when the document declares one. */
   readonly parts: Verdict | undefined
@@ -698,7 +698,7 @@ export function fundDepositCheck(
  * D-066's signature exists to prevent. One function, one set of inputs, four
  * answers that cannot disagree with each other.
  */
-export interface FundAnalysis {
+interface FundAnalysis {
   readonly fund: FundAccount
   readonly snapshots: readonly FundBalanceSnapshot[]
   /** The cumulative verdict — docs/f13's one clear sentence. */

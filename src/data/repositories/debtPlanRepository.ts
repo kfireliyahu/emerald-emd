@@ -24,7 +24,7 @@ export interface DebtPlanRow {
   readonly status: DebtStatus
 }
 
-export interface DebtsPlan {
+interface DebtsPlan {
   readonly month: YearMonth
   readonly currency: CurrencyCode
   readonly rows: readonly DebtPlanRow[]

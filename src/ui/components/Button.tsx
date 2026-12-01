@@ -29,10 +29,10 @@ import { Working } from '@/ui/components/Working.tsx'
  * of their own (it was 13px, off the ramp). It forwards its ref, so a
  * confirmation can anchor to it and a panel can hand focus back to it.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
-export type ButtonSize = 'sm' | 'md'
+type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+type ButtonSize = 'sm' | 'md'
 
-export type ButtonProps = {
+type ButtonProps = {
   variant?: ButtonVariant
   size?: ButtonSize
   /** The glyph in the leading tile. Ignored on `ghost`, which is a word. */

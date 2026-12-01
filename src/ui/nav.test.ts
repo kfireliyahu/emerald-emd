@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { addressFilter, addressView, filterAddress } from './formats/addressFilter.ts'
 import {
-  isSectionTabs,
   DASHBOARD_PATH,
   dashboardBack,
   dashboardEntry,
@@ -166,11 +165,6 @@ describe('deduction types as a view of Paychecks', () => {
     expect(activeTab(tabs ?? [], '/paychecks/deductions')?.label).toBe('Deduction types')
     // The deepest match wins, so standing on the tab does not light up its owner.
     expect(activeTab(tabs ?? [], '/paychecks')?.label).toBe('Paychecks')
-  })
-
-  it("is one of a section's own views, which the rail lists under it (M28 U4)", () => {
-    expect(isSectionTabs(tabsFor('/paychecks/deductions') ?? [])).toBe(true)
-    expect(isSectionTabs(tabsFor('/wealth/funds') ?? [])).toBe(false)
   })
 
   it('leaves the sidebar showing Paychecks while you are on it', () => {

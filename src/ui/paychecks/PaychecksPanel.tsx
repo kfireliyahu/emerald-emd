@@ -406,7 +406,7 @@ function Slip({
 }
 
 /** What the bank says about the paycheck open: quiet when it agrees, a red dot and the words when it does not. */
-export function BankLine({ bank }: { readonly bank: SalaryBank | undefined }) {
+function BankLine({ bank }: { readonly bank: SalaryBank | undefined }) {
   if (bank === undefined) return null
   const words = { money: kitMoney, date: (day: LocalDate) => toISODate(day) }
   return (

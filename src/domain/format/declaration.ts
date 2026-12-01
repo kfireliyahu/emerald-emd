@@ -118,21 +118,21 @@ import { SEEDED_UNITS, unitNamed, type UnitTable } from './unit.ts'
 export const DECLARATION_LANGUAGE = 24
 
 /** The first language a `unique` column may be written in. */
-export const UNIQUE_LANGUAGE = 5
+const UNIQUE_LANGUAGE = 5
 
 /**
  * The first language `decimal`, `month` and `instant` may be written in (M24
  * U6, D-257). A build that did not know them would read a `decimal` as nothing
  * at all, and a column it cannot read is a format it cannot reconcile.
  */
-export const TIME_AND_SCALE_LANGUAGE = 6
+const TIME_AND_SCALE_LANGUAGE = 6
 
 /**
  * The first language a row constraint may be written in (M24 U7, D-259). A
  * build that could not read one would write the rows it forbids, so it refuses
  * the format instead.
  */
-export const CONSTRAINT_LANGUAGE = 7
+const CONSTRAINT_LANGUAGE = 7
 
 /**
  * The first language an aggregate may say `where` in (M24 U8, D-260). A build
@@ -148,14 +148,14 @@ export const FILTER_LANGUAGE = 8
  * cannot parse, which is right — but one that parsed only the other three
  * would write the repeats it forbids, so the number says it.
  */
-export const ONE_PER_LANGUAGE = 9
+const ONE_PER_LANGUAGE = 9
 
 /**
  * The first language a rollup may be written in (M25 E2, D-271). A build that
  * did not know the table would read the format without its rollups, and a
  * view somebody declared would go missing without a word.
  */
-export const ROLLUP_LANGUAGE = 10
+const ROLLUP_LANGUAGE = 10
 
 /**
  * The first language an aggregate may be `latest` or `earliest` (M25 E3,
@@ -171,42 +171,42 @@ export const LATEST_LANGUAGE = 11
  * did not know the table would read the rule format without its rule set, and
  * rows a person expected sorted would arrive unsorted without a word.
  */
-export const RULE_LANGUAGE = 12
+const RULE_LANGUAGE = 12
 
 /**
  * The first language a format may say which pack owns it (M25 E5, D-269). A
  * build that did not know it would read the pack's format unlocked, and let a
  * generic write past the pack's code — so it refuses the format instead.
  */
-export const OWNED_LANGUAGE = 13
+const OWNED_LANGUAGE = 13
 
 /**
  * The first language a column may be `links` — a link to several rows (M27 U2,
  * D-300). A build that did not know it would find no stored column for it and
  * read every row as naming nothing, so it refuses the format instead.
  */
-export const LINKS_LANGUAGE = 14
+const LINKS_LANGUAGE = 14
 
 /**
  * The first language a column may be `percent` (M29 U3, D-333). A build that
  * did not know it would read `125000` as a figure rather than 12.5%, so it
  * refuses the format instead.
  */
-export const PERCENT_LANGUAGE = 15
+const PERCENT_LANGUAGE = 15
 
 /**
  * The first language a format may declare a derived column (M29 U3b, D-334).
  * A build that did not know them would read the format without its worked-out
  * figures, and a column somebody declared would go missing without a word.
  */
-export const DERIVED_LANGUAGE = 16
+const DERIVED_LANGUAGE = 16
 
 /**
  * The first language a column may be a `time` of day (M29 U4, D-335). A build
  * that did not know it would hold `09:30` as text nobody can take a span of,
  * so it refuses the format instead.
  */
-export const TIME_LANGUAGE = 17
+const TIME_LANGUAGE = 17
 
 /**
  * The first language a link may say how it is found — `found by date in
@@ -231,7 +231,7 @@ export const FILTER_TESTS_LANGUAGE = 19
  * that did not know it refused the column as something a derived column did not
  * read yet; the language says so before that build tries.
  */
-export const LATEST_DERIVED_LANGUAGE = 20
+const LATEST_DERIVED_LANGUAGE = 20
 
 /**
  * The first language a total may fold **every row** of a format — `every
@@ -246,7 +246,7 @@ export const EVERY_ROW_LANGUAGE = 21
  * did not know it would read the column as one it cannot store, so it refuses
  * the format instead.
  */
-export const ENUMS_LANGUAGE = 22
+const ENUMS_LANGUAGE = 22
 
 /**
  * The first language a column may be **a row in another document** —
@@ -255,7 +255,7 @@ export const ENUMS_LANGUAGE = 22
  * would read `F:/site/site.emd S1 U5` as text and never resolve it, so it
  * refuses the format instead.
  */
-export const ELSEWHERE_LANGUAGE = 23
+const ELSEWHERE_LANGUAGE = 23
 
 /**
  * The first language a column may be **a file on this computer** — `file`
@@ -263,7 +263,7 @@ export const ELSEWHERE_LANGUAGE = 23
  * that did not know it would show `scans/a.pdf` as text with nothing to open,
  * so it refuses the format instead.
  */
-export const FILE_LANGUAGE = 24
+const FILE_LANGUAGE = 24
 
 /**
  * The types a `latest` or `earliest` may pick by: ones whose stored values sort
@@ -279,7 +279,7 @@ export const ORDER_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
 ])
 
 /** The three types language 6 added. */
-export const LANGUAGE_6_TYPES: ReadonlySet<string> = new Set(['decimal', 'month', 'instant'])
+const LANGUAGE_6_TYPES: ReadonlySet<string> = new Set(['decimal', 'month', 'instant'])
 
 /**
  * How many digits after the point a `decimal` may keep — one to nine.
@@ -289,7 +289,7 @@ export const LANGUAGE_6_TYPES: ReadonlySet<string> = new Set(['decimal', 'month'
  * and at six — the ledger's `_micro` columns — it is nine thousand million.
  * Zero is refused because a decimal with no places is an `integer`.
  */
-export const MAX_SCALE = 9
+const MAX_SCALE = 9
 
 /**
  * The types a column may be `unique` on — a value a person would name a row by.
@@ -1347,7 +1347,7 @@ export function declarationProblems(
  * A name's column type, through one hop as `resolveName` reads it — what
  * `pointProblem` asks of a date, a time or an instant (M29 U4, D-335).
  */
-export function pointTypeOf(
+function pointTypeOf(
   self: Pick<FormatDeclaration, 'name' | 'columns'>,
   neighbours: readonly FormatDeclaration[],
 ): (name: string) => ColumnType | undefined {
@@ -1425,7 +1425,7 @@ export function resolveName(
     : { column }
 }
 
-export function identityRejection(
+function identityRejection(
   identity: IdentityDeclaration,
   self: Pick<FormatDeclaration, 'name' | 'columns'>,
   neighbours: readonly FormatDeclaration[] = [],
@@ -1879,7 +1879,7 @@ const RULE_ORDER_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>(['integer'
  * `self` is the rule format and the target is a neighbour — a document holding
  * the rules and not what they set is refused rather than half-declared.
  */
-export function ruleSetRejection(
+function ruleSetRejection(
   each: RuleSetDeclaration,
   self: Pick<FormatDeclaration, 'name' | 'columns'>,
   neighbours: readonly FormatDeclaration[] = [],
@@ -2019,7 +2019,7 @@ export function declarationRejection(
 }
 
 /** One column's own rules, which are the ones that become `CHECK`s. */
-export function columnRejection(column: ColumnDeclaration): string | undefined {
+function columnRejection(column: ColumnDeclaration): string | undefined {
   const nameProblem = nameRejection(column.name, 'column')
   if (nameProblem !== undefined) return nameProblem
 

@@ -38,7 +38,7 @@ import type { LocalDate } from '@/core/time.ts'
 import type { HoldingBalance } from '@/domain/savings.ts'
 
 /** What the figure is missing, said rather than absorbed. */
-export type NetWorthGapKind =
+type NetWorthGapKind =
   /** A deposit naming a holding place this document no longer has. Counted as locked. */
   | 'UNKNOWN_HOLDING'
   /** Deposits denominated in something else. There is no rate here (D-003). */

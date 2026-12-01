@@ -154,12 +154,12 @@ export interface Copy {
 }
 
 /** A way in, in the page's last section: its name, which is the link, and one line. */
-export interface Way {
+interface Way {
   readonly name: string
   readonly line: string
 }
 
-export interface Tour {
+interface Tour {
   readonly label: string
   readonly lead: string
   /** The frame's title, for a screen reader. */
@@ -167,19 +167,19 @@ export interface Tour {
 }
 
 /** A made-up project in the inbox diagram: its name, and its document's file. */
-export interface Project {
+interface Project {
   readonly name: string
   readonly file: string
 }
 
 /** A picture of one of the app's screens: what it shows, for a reader who cannot see it, and its caption. */
-export interface Shot {
+interface Shot {
   readonly label: string
   readonly alt: string
   readonly caption: string
 }
 
-export interface Section {
+interface Section {
   readonly heading: string
   readonly body: readonly string[]
 }
@@ -219,7 +219,7 @@ export function rememberLanguage(lang: string): void {
 }
 
 /** A key like `hero.tagline` or `tours.receipt.lead`, read off the copy. */
-export function lookup(copy: Copy, key: string): unknown {
+function lookup(copy: Copy, key: string): unknown {
   let at: unknown = copy
   for (const part of key.split('.')) {
     if (typeof at !== 'object' || at === null) return undefined

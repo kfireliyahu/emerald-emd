@@ -133,7 +133,6 @@ export function ListDetail({ children, overlay = false }: { children: ReactNode;
     )
     return () => opening.cancel()
     // Only when the pane appears: switching from one fund to the next keeps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showing])
   useEffect(() => {
     const at = historyIndex()

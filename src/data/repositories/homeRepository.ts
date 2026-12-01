@@ -45,7 +45,7 @@ import { billedIn } from './monthBasis.ts'
  * function no longer makes the most expensive read in the app (D-118) for a
  * headline that is drawn beneath it anyway.
  */
-export interface HomeSummary {
+interface HomeSummary {
   readonly period: YearMonth
   readonly netWorth: NetWorth
   readonly attention: readonly AttentionItem[]

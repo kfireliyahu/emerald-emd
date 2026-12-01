@@ -12,7 +12,6 @@
  */
 
 import type {
-  DepositSourceKind,
   HoldingKind,
   HoldingPlaceKind,
   SavingDeposit,
@@ -46,22 +45,6 @@ export const HOLDING_KIND_HEBREW: Readonly<Record<HoldingKind, string>> = {
 }
 
 /**
- * **How the balance is known** — the money map's third column (D-176).
- *
- * Each is a sentence about where the number came from rather than a label for a
- * kind of account, because that is the distinction that decides whether the app
- * can ever tell the user their figure is out of date.
- */
-export const SOURCE_LABEL: Readonly<Record<DepositSourceKind, string>> = {
-  MANUAL: 'Entered by hand',
-  FROM_TRANSACTION: 'From a transaction',
-  FROM_PAYCHECK_DEDUCTION: 'From a paycheck',
-  FROM_PLAN: 'From a split plan',
-  OPENING_BALANCE: 'Was already there',
-  GROWTH: 'Growth, not a deposit',
-}
-
-/**
  * The note `recordTransfer` writes when the user gave none.
  *
  * Both movement lists drop it, because a row that already says "moved between
@@ -69,7 +52,7 @@ export const SOURCE_LABEL: Readonly<Record<DepositSourceKind, string>> = {
  * facts rather than one. The repository still writes it, so a movement is never
  * a bare row in a file opened somewhere else.
  */
-export const DEFAULT_TRANSFER_NOTE = 'Moved between holdings'
+const DEFAULT_TRANSFER_NOTE = 'Moved between holdings'
 
 /**
  * Only today's wording: the one migration 024 left on older transfers is no

@@ -62,19 +62,19 @@ import { startHereTool } from './tools/startHere.ts'
 import { NO_CLIENT } from './tools/tool.ts'
 import { createDocumentFile } from './write.ts'
 
-export interface InitArgs {
+interface InitArgs {
   /** The repository's folder: where the command runs. */
   readonly folder: string
   /** The document, as given, resolved against the folder; undefined to find or make one. */
   readonly document?: string
 }
 
-export interface InitPlace {
+interface InitPlace {
   /** Where the person's Claude settings are: `CLAUDE_CONFIG_DIR`, or `~/.claude`. */
   readonly configDir: string
 }
 
-export interface InitOutput {
+interface InitOutput {
   readonly line: (text: string) => void
   readonly complain: (text: string) => void
 }
@@ -85,10 +85,10 @@ const INIT_USAGE =
   'marked section of CLAUDE.md, and, where the Claude plugin is not enabled, its two hooks.'
 
 /** The document a repository gets when it names none and holds none. */
-export const DEFAULT_DOCUMENT = 'docs/memory.emd'
+const DEFAULT_DOCUMENT = 'docs/memory.emd'
 
 /** Where a project names its document — what a hook reads (`hosts/claude/hooks/project.ts`). */
-export const PROJECT_FILE = join('.claude', 'emerald.json')
+const PROJECT_FILE = join('.claude', 'emerald.json')
 
 /** The section's first line starts with this, and its last line is `SECTION_END`. */
 export const SECTION_BEGIN = '<!-- emerald-init:'
@@ -241,7 +241,7 @@ async function pluginEnabled(folder: string, place: InitPlace): Promise<string |
 }
 
 /** The settings with the two hooks merged in, and what happened to each. */
-export function withHooks(settings: Record<string, unknown>): Result<{ settings: Record<string, unknown>; said: readonly string[] }, string> {
+function withHooks(settings: Record<string, unknown>): Result<{ settings: Record<string, unknown>; said: readonly string[] }, string> {
   const hooks = (settings['hooks'] ?? {}) as Record<string, unknown>
   if (typeof hooks !== 'object' || hooks === null || Array.isArray(hooks)) return err('its `hooks` is not an object')
   const next: Record<string, unknown> = { ...hooks }
@@ -289,7 +289,7 @@ export const PANE_READS = [
 ] as const
 
 /** The settings with the module's reads in `permissions.allow`, and what happened. */
-export function withPaneReads(settings: Record<string, unknown>): Result<{ settings: Record<string, unknown>; said: string }, string> {
+function withPaneReads(settings: Record<string, unknown>): Result<{ settings: Record<string, unknown>; said: string }, string> {
   const permissions = (settings['permissions'] ?? {}) as Record<string, unknown>
   if (typeof permissions !== 'object' || permissions === null || Array.isArray(permissions)) return err('its `permissions` is not an object')
   const allow = (permissions['allow'] ?? []) as unknown

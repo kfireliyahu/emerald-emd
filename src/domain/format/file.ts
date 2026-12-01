@@ -89,7 +89,7 @@ function onAnotherMachine(value: string): string {
 }
 
 /** Whether a stored value is an app's address rather than a path. */
-export function isFileAddress(value: string): boolean {
+function isFileAddress(value: string): boolean {
   return SCHEME.test(value)
 }
 
@@ -113,7 +113,7 @@ export function fileValueFor(written: string, holder: string | undefined): strin
 }
 
 /** Where a stored value points: an address, or a path made absolute against the holder. */
-export type FileWhere =
+type FileWhere =
   | { readonly kind: 'address'; readonly address: string }
   | {
       readonly kind: 'path'

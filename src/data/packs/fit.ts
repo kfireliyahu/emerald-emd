@@ -15,7 +15,7 @@
 
 import type { ColumnDeclaration, FormatDeclaration } from '@/domain/format/declaration.ts'
 
-export interface Fit {
+interface Fit {
   /** The optional columns the pack declares and the document's format lacks: what keeping the pack adds. */
   readonly missing: readonly ColumnDeclaration[]
   /** Why the document's format is not the pack's, a sentence per column. Empty when it is. */

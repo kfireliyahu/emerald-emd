@@ -18,14 +18,6 @@ import type { MoneyMapFund, PlaceBalance } from '@/domain/savings.ts'
 export const NET_WORTH_GROUPS = ['BANK', 'HOLDINGS', 'BY_HAND', 'FUNDS', 'OWED'] as const
 export type NetWorthGroup = (typeof NET_WORTH_GROUPS)[number]
 
-export const GROUP_LABEL: Readonly<Record<NetWorthGroup, string>> = {
-  BANK: 'Bank accounts and cash',
-  HOLDINGS: 'Accounts with holdings',
-  BY_HAND: 'Places kept by hand',
-  FUNDS: 'Funds',
-  OWED: 'Owed',
-}
-
 export type Reach = 'Reachable' | 'Locked' | 'Part reachable'
 
 /** One row of Net worth: an account or a place, a fund, or a debt — each once. */
@@ -68,7 +60,7 @@ export type NetWorthRow =
       readonly figure: Money | undefined
     }
 
-export interface NetWorthTable {
+interface NetWorthTable {
   readonly rows: readonly NetWorthRow[]
   /** The one net worth (D-383): the table's last line and the hero. */
   readonly worth: NetWorth
@@ -80,7 +72,7 @@ export interface NetWorthTable {
  * Reachable, locked, or both: what the holdings in it are (D-175) — by what they
  * hold, or, while they hold nothing yet, by what they are.
  */
-export function reachOf(place: PlaceBalance | undefined): Reach {
+function reachOf(place: PlaceBalance | undefined): Reach {
   if (place === undefined) return 'Reachable'
   const empty = place.liquid.minor === 0 && place.locked.minor === 0
   const liquid = empty ? place.holdings.some((held) => held.isLiquid) : place.liquid.minor !== 0

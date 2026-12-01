@@ -52,7 +52,7 @@ export function weekdayText(day: Weekday): string {
 }
 
 /** A calendar period a window names: a week, a month, a year. */
-export type Period = 'week' | 'month' | 'year'
+type Period = 'week' | 'month' | 'year'
 
 /** Which days a clock filter takes, before today is known. */
 export type ClockWindow =

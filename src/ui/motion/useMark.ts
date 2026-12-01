@@ -33,7 +33,7 @@ export function useMark<T extends HTMLElement>(times: number | undefined, tone: 
 }
 
 /** The tint: the verdict's tone, stronger for a failure, on nothing else. */
-export function markTint(tone: MarkTone): string {
+function markTint(tone: MarkTone): string {
   if (tone === 'negative') return 'color-mix(in srgb, var(--color-negative) 24%, transparent)'
   if (tone === 'positive') return 'color-mix(in srgb, var(--color-positive) 16%, transparent)'
   return 'color-mix(in srgb, var(--color-ink) 10%, transparent)'

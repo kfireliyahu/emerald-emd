@@ -280,7 +280,7 @@ export interface YearOverview {
  * salary out of the bank statement instead would be a second definition of the
  * same figure — the one thing D-078 exists to prevent.
  */
-export type IncomeSourceKind = 'PAYSLIP' | 'LEDGER'
+type IncomeSourceKind = 'PAYSLIP' | 'LEDGER'
 
 /**
  * One thing that brought money in, before the shares are worked out.

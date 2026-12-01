@@ -32,7 +32,7 @@ export const ENTRY_SEARCH_MIN = 2
 export const ENTRIES_PER_FORMAT = 4
 
 /** 0 a name that starts with it · 1 a word in it does · 2 it holds it · 3 another column does. */
-export type EntryRank = 0 | 1 | 2 | 3
+type EntryRank = 0 | 1 | 2 | 3
 
 export interface PaletteEntry {
   readonly id: string
@@ -124,7 +124,7 @@ export function moreAddress(
   return first === undefined ? formatPath(format.name) + held : entryPath(format.name, first) + held
 }
 
-export interface Snippet {
+interface Snippet {
   readonly before: string
   readonly hit: string
   readonly after: string

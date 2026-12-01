@@ -26,7 +26,7 @@ import { restoreViewSettings } from '../repositories/formatViewRepository.ts'
 import { fitOf, followingRenames, type PackRename } from './fit.ts'
 
 /** A pack of declared formats, as keeping it needs it. */
-export interface DeclaredPack {
+interface DeclaredPack {
   /** How a refusal names it: `The development pack`. */
   readonly title: string
   /** Its declarations, each after the formats it links to. */

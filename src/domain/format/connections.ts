@@ -323,8 +323,8 @@ export function graphOf(declarations: readonly FormatDeclaration[]): readonly Gr
  * F10, wording A): they say the relationship rather than the storage, and
  * which end is the many before anything is dragged.
  */
-export const NEW_LINK_WORDS = 'belongs to one…'
-export const NEW_FIGURE_WORDS = 'has many…'
+const NEW_LINK_WORDS = 'belongs to one…'
+const NEW_FIGURE_WORDS = 'has many…'
 
 /* -------------------------------------------------------------- the words */
 
@@ -355,19 +355,8 @@ export function pluralOf(title: string): string {
   return `${noun}s`
 }
 
-/**
- * **A link said as what it is** (M54 F3, *Words name the rule*): one row or
- * several, and by which column when the column is not just the other format's
- * name — so two links to one format never read the same. *Each recipe line
- * belongs to one recipe*; *each open question names one decision in opened
- * by*; *each unit names any number of units in blocks*.
- */
-export function linkSaid(from: string, column: { readonly name: string; readonly type: ColumnType }, to: string): string {
-  return english(linkSpoken(from, column, to))
-}
-
 /** `linkSaid` as a screen says it (M64 F35). */
-export function linkSpoken(from: string, column: { readonly name: string; readonly type: ColumnType }, to: string): Spoken {
+function linkSpoken(from: string, column: { readonly name: string; readonly type: ColumnType }, to: string): Spoken {
   const words = column.name.replace(/_/g, ' ')
   const parts = { ...named('many', from), ...named('one', to), column: words }
   if (column.type === 'links') return { key: 'connections.said.namesAny', parts }
@@ -795,7 +784,7 @@ function addsUp(
  * A kind of total, in the window's words: *smallest* and *largest*, where the
  * declaration says `minimum` and `maximum`.
  */
-export function kindWord(kind: AggregateKind): KindWord {
+function kindWord(kind: AggregateKind): KindWord {
   switch (kind) {
     case 'SUM':
       return 'sum'
@@ -817,7 +806,7 @@ export function kindWord(kind: AggregateKind): KindWord {
 /* ------------------------------------------------------- the words, by key */
 
 /** A kind of total's word (`kindWord`). */
-export type KindWord = 'sum' | 'count' | 'average' | 'smallest' | 'largest' | 'latest' | 'earliest'
+type KindWord = 'sum' | 'count' | 'average' | 'smallest' | 'largest' | 'latest' | 'earliest'
 
 /**
  * The sentences this file says, by name (M64 F35, as D-632's `Said`): each a
@@ -900,7 +889,7 @@ export const CONNECTION_SAID_ENGLISH = SAID_ENGLISH
 type SaidName = Exclude<keyof typeof SAID_ENGLISH, 'type'> | `type.${ColumnType}`
 
 /** A key this file says a sentence with — a literal the catalogue holds (`boundary.test.ts`: no import from `src/i18n`). */
-export type ConnectionKey = `connections.said.${SaidName}` | `connections.total.kinds.${KindWord}` | 'connections.belongsTo'
+type ConnectionKey = `connections.said.${SaidName}` | `connections.total.kinds.${KindWord}` | 'connections.belongsTo'
 
 /**
  * **A sentence as a screen says it, with sentences inside it** (M64 F35): view.ts's
@@ -920,7 +909,7 @@ function named(role: string, title: string): Record<string, string> {
 }
 
 /** A spoken sentence in English — what a conversation reads. */
-export function english(said: Spoken): string {
+function english(said: Spoken): string {
   const name = said.key.slice(said.key.lastIndexOf('.') + 1)
   const template =
     said.key === 'connections.belongsTo'

@@ -62,7 +62,7 @@ export interface BatchFile {
   readonly removeGone?: boolean | undefined
 }
 
-export interface BatchPlan {
+interface BatchPlan {
   /** Positions in the list given, in the order the files are read. */
   readonly order: readonly number[]
   /** Each file's plan, at its position in the list given. */
@@ -75,7 +75,7 @@ export interface BatchPlan {
   readonly audits: readonly FormatAudit[]
 }
 
-export interface BatchWritten extends BatchPlan {
+interface BatchWritten extends BatchPlan {
   /** What each file wrote, at its position in the list given; empty when nothing was. */
   readonly intakes: readonly (Intake | undefined)[]
 }

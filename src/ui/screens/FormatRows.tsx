@@ -2401,7 +2401,7 @@ function linkedRows(
 }
 
 /** A problem with an entry, at its field — or about the row, when `column` is nothing (M55 U5, D-545). */
-export interface EntryProblem {
+interface EntryProblem {
   readonly column: string | undefined
   readonly reason: string
 }

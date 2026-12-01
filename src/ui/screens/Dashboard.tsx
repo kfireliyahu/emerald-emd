@@ -32,7 +32,6 @@ export function DocumentDashboard() {
     const reading = [...new Set(blocks.map((each) => each.format))]
     return { blocks: blocks.length, formats: reading.map((format) => declarations.find((each) => each.name === format)?.title ?? format) }
     // `revision` is the dependency that matters: every write bumps it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, revision])
   if (db === undefined || read === undefined) return null
   return (

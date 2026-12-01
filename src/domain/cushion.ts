@@ -22,7 +22,7 @@ import { money, type CurrencyCode, type Money } from '@/core/money.ts'
  * (D-149, D-224's rule for a sum): the balance would be a smaller number, not a
  * truer one.
  */
-export interface CushionAccountInput {
+interface CushionAccountInput {
   readonly accountId: string
   readonly name: string
   readonly last4: string | undefined
@@ -39,7 +39,7 @@ export interface GoalPartInput {
   readonly amount: Money
 }
 
-export interface AccountShort {
+interface AccountShort {
   readonly accountId: string
   readonly name: string
   readonly last4: string | undefined
@@ -50,7 +50,7 @@ export interface AccountShort {
   readonly by: Money
 }
 
-export type CushionSplitCheck =
+type CushionSplitCheck =
   | { readonly kind: 'ADDS_UP' }
   | { readonly kind: 'OVER'; readonly by: Money }
   /** A ticked account has no balance, so nothing can be said. */

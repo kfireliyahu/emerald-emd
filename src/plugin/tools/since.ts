@@ -41,7 +41,7 @@ import { cellText } from './formats.ts'
 import { differingPassage } from './partEdit.ts'
 
 /** Rows listed per kind of change in one format, before the rest is counted. */
-export const SHOWN_ROWS = 25
+const SHOWN_ROWS = 25
 
 /** A value longer than this, or on more than one line, is shown by the passage that changed. */
 const SHORT = 60

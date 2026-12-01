@@ -22,7 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * them — so `onActivate` and `keys` are handed in.
  */
 
-export interface RowCursor {
+interface RowCursor {
   readonly index: number
   readonly set: (index: number) => void
   /** Spread onto the scrolling container. */

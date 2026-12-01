@@ -428,6 +428,8 @@ function useUpdateNotice(): Notice | undefined {
   const t = useT()
   const state = useUpdateState()
   const updates = shellUpdates()
+  // Why the last Install and restart did not restart, said under the notice it was pressed on.
+  const [installFailure, setInstallFailure] = useState<string | undefined>(undefined)
   const notice = state?.notice
   if (notice === undefined || updates === undefined) return undefined
 
@@ -482,6 +484,9 @@ function useUpdateNotice(): Notice | undefined {
                 release: <strong className="font-medium">{t('chrome.notices.release', { version: notice.version })}</strong>,
               }}
             />
+            {installFailure !== undefined && (
+              <> <span className="text-negative">{t('chrome.notices.installFailed', { why: installFailure })}</span></>
+            )}
           </>
         ),
         actions: [
@@ -493,7 +498,10 @@ function useUpdateNotice(): Notice | undefined {
                   onClick: () => {
                     // The document open now, to open again after; the shell takes only a path it handed out.
                     const { db, adapter } = useDocumentStore.getState()
-                    void install(db === undefined ? undefined : adapter.location?.()).catch(() => undefined)
+                    setInstallFailure(undefined)
+                    void install(db === undefined ? undefined : adapter.location?.()).catch((error: unknown) =>
+                      setInstallFailure(error instanceof Error ? error.message : String(error)),
+                    )
                   },
                   lead: true,
                 },

@@ -15,7 +15,7 @@ export interface TrendMonth {
   readonly running?: boolean | undefined
 }
 
-export interface TrendSeries {
+interface TrendSeries {
   readonly key: string
   readonly name: string
   /** One per month, in major units; nothing where the month has no value. */

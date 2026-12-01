@@ -46,7 +46,7 @@ import { computeLabelSignature, matchLabelTemplate } from './labelTemplate.ts'
  * loud — a reading nobody asked for reads differently from one somebody picked
  * (D-148).
  */
-export type LadderSource = 'stored' | 'derived' | 'chosen'
+type LadderSource = 'stored' | 'derived' | 'chosen'
 
 export interface LadderRead<
   Anchors extends TemplateAnchors,
@@ -72,7 +72,7 @@ export interface LadderRead<
   readonly attempts: readonly string[]
 }
 
-export interface LadderUnread {
+interface LadderUnread {
   readonly kind: 'unread'
   readonly signature: string
   readonly attempts: readonly string[]

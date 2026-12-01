@@ -20,7 +20,7 @@ import type { SplitBucket } from '@/domain/model/plan.ts'
 import type { PlanVersusActual, VarianceVerdict } from '@/domain/splitter.ts'
 
 /** One month of one bucket: what its plan gave it and what it got. */
-export interface PlanYearMonth {
+interface PlanYearMonth {
   readonly period: YearMonth
   readonly planned: Money
   /** Undefined when the month could not be measured for this bucket. */

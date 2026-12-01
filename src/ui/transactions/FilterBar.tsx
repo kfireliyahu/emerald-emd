@@ -62,7 +62,7 @@ export function isFiltered(fields: FilterFields): boolean {
 }
 
 /** How many of the filters behind *Filter* are set: search and the month are in sight. */
-export function filtersOn(fields: FilterFields): number {
+function filtersOn(fields: FilterFields): number {
   return [fields.accountId, fields.category, fields.min, fields.max].filter((value) => value !== '').length
 }
 

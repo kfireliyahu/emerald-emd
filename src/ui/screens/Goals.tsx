@@ -548,7 +548,7 @@ export function Goals() {
 type SavingGoalDraft = Parameters<typeof GoalEditor>[0]['initial']
 
 /** Moved against planned, only over the months the goal was taking money (U9's first task). */
-export function versusPlanWords(versus: VersusPlan, words: WealthWords): string {
+function versusPlanWords(versus: VersusPlan, words: WealthWords): string {
   const { t } = words
   if (versus.kind === 'PAUSED') return t('wealth.goals.versus.paused')
   if (versus.kind === 'NOTHING_YET') return t('wealth.goals.versus.nothing')
@@ -711,7 +711,7 @@ function Projection({
 }
 
 /** One `DepositDraft` written, whichever of the three shapes it is. */
-export function applyDraft(db: import('sql.js').Database, draft: DepositDraft, now: number): void {
+function applyDraft(db: import('sql.js').Database, draft: DepositDraft, now: number): void {
   if (draft.kind === 'TRANSFER') {
     recordTransfer(
       db,

@@ -22,7 +22,7 @@ export interface PickedFile {
   readonly path: string
 }
 
-export interface NoteFolder {
+interface NoteFolder {
   /** The folder's name with a slash, `ingredients/`, or `notes` for loose notes. */
   readonly name: string
   readonly notes: readonly Note[]

@@ -62,7 +62,7 @@ const SINK_MS = 4000
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const
 
 /** A date's weekday, short, in the language now: `Fri` · `יום ו׳`. */
-export function weekdayWord(t: Translate, date: string): string {
+function weekdayWord(t: Translate, date: string): string {
   const day = weekdayOf(date)
   const name = day === undefined ? undefined : WEEKDAYS[day]
   return name === undefined ? '' : t(`settings.calendar.short.${name}`)
@@ -168,7 +168,7 @@ function useFolds(format: string) {
 
 // ---------------------------------------------------------------- the list
 
-export interface ListLinesProps {
+interface ListLinesProps {
   readonly format: string
   readonly shape: ListShape<ColumnDeclaration>
   readonly groups: readonly ListGroup<ListLine>[]
@@ -746,7 +746,7 @@ function QuickFieldsLine({
  * is the same for lateness (M54 F2, D-532): a date says *late* only once
  * somebody picks it as the date a row is due by.
  */
-export function ListSettings({
+function ListSettings({
   shape,
   columns,
   locked,

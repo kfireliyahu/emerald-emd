@@ -13,7 +13,6 @@ import {
   entryDefaults,
   entryLabel,
   entryLayout,
-  entryNeeds,
   entryShown,
   entryWayOf,
   withArticle,
@@ -238,10 +237,7 @@ describe('what an entry draws, and its Empty line (M53 U3, D-518)', () => {
     expect(entryLabel({ name: 'h', unit: 'h' })).toBe('h')
   })
 
-  it('says what a new entry needs in one line, with the right article', () => {
-    expect(entryNeeds('Task', columns, (name) => name === 'state')).toBe('A task needs a title.')
-    expect(entryNeeds('Ingredient', columns, (name) => name === 'title')).toBe('An ingredient needs a state.')
-    expect(entryNeeds('Task', columns, () => true)).toBeUndefined()
+  it('says a word with the right article', () => {
     expect(withArticle('estimate')).toBe('an estimate')
   })
 
@@ -254,7 +250,6 @@ describe('what an entry draws, and its Empty line (M53 U3, D-518)', () => {
     expect(withArticle('umbrella')).toBe('an umbrella')
     expect(withArticle('uninvited guest')).toBe('an uninvited guest')
     expect(withArticle('card charge')).toBe('a card charge')
-    expect(entryNeeds('Unit', columns, (name) => name === 'state')).toBe('A unit needs a title.')
   })
 
   it('starts only a required enum at its first member, and never one something implies', () => {

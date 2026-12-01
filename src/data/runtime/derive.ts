@@ -46,7 +46,7 @@ import {
   type StatementContext,
 } from '@/domain/modelTasks.ts'
 
-export type DeriveResult<Lines> =
+type DeriveResult<Lines> =
   | {
       readonly kind: 'lines'
       readonly lines: Lines

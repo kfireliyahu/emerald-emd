@@ -26,11 +26,7 @@ function read(): boolean {
 
 const collapsed = createStore(read())
 
-export function isSidebarCollapsed(): boolean {
-  return collapsed.get()
-}
-
-export function setSidebarCollapsed(next: boolean): void {
+function setSidebarCollapsed(next: boolean): void {
   if (next === collapsed.get()) return
   writePreference(STORAGE_KEY, String(next))
   collapsed.set(next)

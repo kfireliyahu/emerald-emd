@@ -35,7 +35,7 @@ import type { LocalDate, YearMonth } from '@/core/time.ts'
  * a paycheck. The rest are labels that make the cash-flow view readable, and the
  * last two are the honest answer when nothing else fits.
  */
-export const ROW_CLASSES = [
+const ROW_CLASSES = [
   'CARD_SETTLEMENT',
   'SALARY',
   'INTERNAL_TRANSFER',

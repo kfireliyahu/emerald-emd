@@ -31,13 +31,13 @@ import type { Holding, HoldingPlace, SavingGoal } from '@/domain/model/savings.t
 import type { SplitResult } from '@/domain/splitter.ts'
 
 /** Which half of the month the row belongs to: before the net existed, or after. */
-export type TraceStage = 'PAYROLL' | 'SPLIT'
+type TraceStage = 'PAYROLL' | 'SPLIT'
 
 /**
  * Why a chain stops. Each is a **link that is missing**, named so the screen can
  * say which one — never a diagnosis of the money.
  */
-export type TraceBreak =
+type TraceBreak =
   /** A saving deduction whose type names no fund, goal or debt (`unlinkedSavingTypes`). */
   | 'DEDUCTION_NAMES_NOTHING'
   /** The goal is named and has no holding, so no deposit could be generated (F07). */
@@ -377,7 +377,7 @@ function totalOf(rows: readonly TraceRow[], currency: CurrencyCode, fallback: Mo
  * list of arrows — two deductions into one fund are one destination holding
  * their total, which is the sentence a person would say out loud.
  */
-export interface TraceLanding {
+interface TraceLanding {
   readonly kind: 'HOLDING' | 'FUND' | 'DEBT'
   readonly id: string
   readonly name: string

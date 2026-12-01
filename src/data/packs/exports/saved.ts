@@ -25,7 +25,7 @@ import { listRows } from '../../repositories/formatRowRepository.ts'
 import { documentHasExports, EXPORT_FORMAT } from './pack.ts'
 
 /** One saved export: the file it writes, and what it asks — or why its row cannot be read as one. */
-export interface SavedExport {
+interface SavedExport {
   readonly id: string
   /** As the row holds it: relative to the document's folder. */
   readonly file: string
@@ -73,7 +73,7 @@ function linesOf(value: StoredValue | undefined): readonly string[] {
 }
 
 /** One row's cells, as the export it asks for — or the sentence saying which cell cannot be read. */
-export function askOf(cells: Readonly<Record<string, StoredValue>>): Result<ExportAsk, string> {
+function askOf(cells: Readonly<Record<string, StoredValue>>): Result<ExportAsk, string> {
   const format = textOf(cells['format']).trim()
   if (format === '') return err('it names no format.')
   const match = new Map<string, (string | null)[]>()

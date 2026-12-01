@@ -3,7 +3,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 
 import { drawn, kitMoney, share } from './kit.ts'
 
-export interface Part {
+interface Part {
   readonly key: string
   readonly name: string
   readonly value: Money

@@ -514,10 +514,8 @@ html:has(:root[data-theme="dark"]),
    never arrives.
 
    So the exemption is declared here rather than remembered at each call site.
-   Anything you can operate opts back out of the drag by being what it is, and
-   `.app-no-drag` is the escape hatch for the rest (a scroller, a chart, a row
-   you can select). The failure this prevents is silent and it is the specific
-   one D-130 named: a title bar that swallows the click meant for Save. */
+   Anything you can operate opts back out of the drag by being what it is. The
+   failure this prevents is silent and it is the specific one D-130 named: a title bar that swallows the click meant for Save. */
 .app-drag {
   -webkit-app-region: drag;
   user-select: none;
@@ -536,8 +534,7 @@ html:has(:root[data-theme="dark"]),
 /* Anything with a hover title (M54 F7): Windows delivers no hover inside a drag
    region, so the document's name, whose title says where the file lives, said
    it to nobody. */
-.app-drag [title],
-.app-no-drag {
+.app-drag [title] {
   -webkit-app-region: no-drag;
 }
 
@@ -1476,67 +1473,12 @@ input[type="number"] {
   color: var(--color-flow-tax);
 }
 /* `wait` is hollow, like `waiting`: its dot is drawn above. */
-/* Uncategorized on Home's Where it went: an absence, so a dashed bar. */
-.fc-bar-unknown {
-  background: repeating-linear-gradient(90deg, var(--color-ink-tertiary) 0 3px, transparent 3px 6px);
-}
 .fc-state-dot {
   width: 6px;
   height: 6px;
   margin-inline-end: 6px;
   border-radius: 50%;
   background: currentColor;
-}
-
-/* The net line's points: each a button that opens its month. */
-.fc-pt {
-  cursor: pointer;
-}
-.fc-pt:focus-visible {
-  outline: none;
-}
-.fc-pt-dot {
-  fill: var(--color-background);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
-}
-.fc-pt:hover .fc-pt-dot {
-  r: 4.5;
-}
-.fc-pt-ring {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 1;
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-.fc-pt-on .fc-pt-dot {
-  fill: var(--color-accent);
-  stroke: var(--color-accent);
-}
-.fc-pt-on .fc-pt-ring,
-.fc-pt:focus-visible .fc-pt-ring {
-  opacity: 1;
-}
-.fc-pt-gap {
-  cursor: default;
-}
-.fc-pt-gap .fc-pt-dot {
-  stroke: var(--color-ink-tertiary);
-  stroke-dasharray: 2 2;
-}
-.fc-pt-tick {
-  fill: var(--color-ink-tertiary);
-  font-size: 11px;
-  font-family: var(--font-sans);
-}
-.fc-pt-on .fc-pt-tick {
-  fill: var(--color-ink);
-}
-.fc-pt-val {
-  fill: var(--color-ink);
-  font-size: 12px;
-  font-family: var(--font-mono);
 }
 
 /* A month arriving from the side it was paged from. */
@@ -1604,53 +1546,10 @@ input[type="number"] {
   box-shadow: inset -2px 0 0 var(--color-accent);
 }
 
-/* Home's month chart (M28 U5): every month a column you press to open it. */
-.fc-col {
-  cursor: pointer;
-}
-.fc-col[aria-hidden='true'] {
-  cursor: default;
-}
-.fc-col-hit {
-  fill: transparent;
-  transition: fill var(--duration-micro);
-}
-.fc-col:hover .fc-col-hit {
-  fill: color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-.fc-col-on .fc-col-hit,
-.fc-col-on:hover .fc-col-hit {
-  fill: var(--color-accent-soft);
-}
-.fc-col-sel {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 1;
-  opacity: 0;
-}
-.fc-col-on .fc-col-sel,
-.fc-col:focus-visible .fc-col-sel {
-  opacity: 1;
-}
-.fc-col:focus-visible {
-  outline: none;
-}
 /* An axis's labels are text a reader needs: `ink-secondary` (D-531, M54 F3). */
 .fc-col-tick {
   fill: var(--color-ink-secondary);
   font-size: var(--text-label);
-  font-family: var(--font-sans);
-}
-.fc-col-on .fc-col-tick {
-  fill: var(--color-ink);
-}
-.fc-col-val {
-  font-size: 12px;
-  font-family: var(--font-mono);
-}
-.fc-col-part {
-  fill: var(--color-negative);
-  font-size: 11px;
   font-family: var(--font-sans);
 }
 

@@ -18,9 +18,9 @@
 import { CATALOG_SERVER_NAME, ENGINE_ONLY_FLAG } from '@/plugin/catalog.ts'
 
 /** The npm package the server ships as. */
-export const SERVER_PACKAGE = 'emerald-mcp'
+const SERVER_PACKAGE = 'emerald-mcp'
 
-export interface ConnectInput {
+interface ConnectInput {
   /** The open document's absolute path, or `undefined` when it has none yet. */
   readonly documentPath: string | undefined
   /** True when the document keeps no ledger, so its tools are not worth offering. */
@@ -29,7 +29,7 @@ export interface ConnectInput {
   readonly windows?: boolean
 }
 
-export interface ConnectSnippets {
+interface ConnectSnippets {
   readonly claudeCode: string
   readonly desktop: string
   /** `undefined` when there is no path to name. */

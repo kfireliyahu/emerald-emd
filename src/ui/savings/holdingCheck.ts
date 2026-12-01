@@ -5,7 +5,7 @@ import { countKey } from '@/i18n/count.ts'
 import type { Translate } from '@/i18n/current.ts'
 
 /** When a holding was last counted: never, or on a day so many whole months ago. */
-export type LastChecked = { readonly kind: 'NEVER' } | { readonly kind: 'ON'; readonly day: LocalDate; readonly months: number }
+type LastChecked = { readonly kind: 'NEVER' } | { readonly kind: 'ON'; readonly day: LocalDate; readonly months: number }
 
 /** What a holding's row says about when it was last counted, and whether it asks. */
 export interface HoldingCheck {

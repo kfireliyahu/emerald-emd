@@ -58,7 +58,7 @@ import { today } from '@/ui/today.ts'
  * cannot be saved, `draftDelta` for the sentence. The form has no opinion of
  * its own about a payslip.
  */
-export interface PaycheckFormProps {
+interface PaycheckFormProps {
   readonly initial: PaycheckDraft
   readonly isNew: boolean
   readonly currency: CurrencyCode

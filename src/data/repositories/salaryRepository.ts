@@ -42,9 +42,9 @@ import { listPaychecks } from './paycheckRepository.ts'
 import { readJsonSetting, writeSetting } from './settingsRepository.ts'
 
 /** Where the answers live. One key, a month-to-answer map. */
-export const SALARY_DECISIONS_KEY = 'salary.decisions'
+const SALARY_DECISIONS_KEY = 'salary.decisions'
 
-export function readSalaryDecisions(db: Database): ReadonlyMap<string, SalaryDecision> {
+function readSalaryDecisions(db: Database): ReadonlyMap<string, SalaryDecision> {
   const stored = readJsonSetting(db, SALARY_DECISIONS_KEY) ?? {}
   const decisions = new Map<string, SalaryDecision>()
   for (const [period, value] of Object.entries(stored)) {

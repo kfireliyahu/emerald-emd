@@ -172,7 +172,7 @@ export function MoreFields({
       <div
         id={id}
         className={`grid transition-[grid-template-rows] duration-[var(--duration-base)] ease-[var(--ease-out)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-        {...(open ? {} : { inert: '' as unknown as boolean, 'aria-hidden': true })}
+        {...(open ? {} : { inert: '', 'aria-hidden': true })}
       >
         <div className="min-h-0 overflow-hidden">
           <div className="flex flex-col gap-5 pt-4">{children}</div>

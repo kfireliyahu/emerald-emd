@@ -469,7 +469,6 @@ function Handing({ where, children }: { where: Where; children: ReactNode }) {
         : {}),
     }),
     // `send` and `handed` read `db` and `where`, which these name.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [message, modelContext, picked, db, where.name, where.path],
   )
 
@@ -485,7 +484,6 @@ function Handing({ where, children }: { where: Where; children: ReactNode }) {
     void link.tellModel(selectionContext(rows, where, view)).then((answer) => {
       if (!answer.ok) link.log(`ui/update-model-context refused: ${answer.message}`)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelContext, picked, view])
 
   // The open entry, which *Ask about this* names.
