@@ -5898,7 +5898,8 @@ location: src/frame/main.tsx:472, :488; src/ui/CommandPalette.tsx:101 (+16)
 evidence: "19 '// eslint-disable-next-line react-hooks/exhaustive-deps' lines; eslint is in neither package.json nor package-lock.json and there is no eslint config.\n\nAsked the maintainer: Delete the eslint-disable lines, or does an editor setup outside the repo still read them? Ruled 2026-12-01 in the brief of M67 U4."
 action: maintainer
 risk: None if no editor relies on them.
-state: open
+state: done
+outcome: M67 U4: all 19 eslint-disable lines removed.
 
 ### CMT-32
 found_by: M67 U0
@@ -6033,7 +6034,8 @@ location: src/ui/savings/CushionPanel.tsx
 evidence: knip (all entries, tests included) lists it as an unused file; `CushionPanel` appears nowhere else in src/. Its last consumer went in M64 U9 (20cc5c5, D-621).
 action: delete
 risk: None found: no route, test or tool reaches it.
-state: open
+state: done
+outcome: M67 U4: CushionPanel.tsx deleted.
 
 ### CODE-10
 found_by: M67 U0
@@ -6044,7 +6046,8 @@ location: src/ui/theme/tokens.css:540 (.app-no-drag), :841-886 (.fc-card, .fc-ca
 evidence: None of these class names appears in any .ts/.tsx/.html outside docs/mockups, including as a template prefix. Their last users went in M64 U5, U8, U11 and U13 (adef2ef, 419d79d, 7335f58, 0e2f24b); .app-no-drag never had one. All 157 custom properties are used (the category tokens are built dynamically).
 action: delete
 risk: None in the app; docs/mockups HTML has its own copies.
-state: open
+state: done
+outcome: M67 U4: point, column and bar classes and .app-no-drag deleted; .fc-card and .fc-card-link kept, demo-page.html uses them.
 
 ### CODE-11
 found_by: M67 U0
@@ -6055,7 +6058,8 @@ location: fixtures/synthetic/card-statement-big.xlsx
 evidence: `git grep card-statement-big` matches nothing anywhere in the repository, and no folder-reading test or script reads the synthetic/ root wholesale. Every other fixture is read by name, by folder or by a script's pattern.
 action: delete
 risk: None found; it may have been a by-hand scale probe.
-state: open
+state: done
+outcome: M67 U4: card-statement-big.xlsx deleted.
 
 ### CODE-12
 found_by: M67 U0
@@ -6066,7 +6070,8 @@ location: repo-wide; heaviest in src/domain/format/declaration.ts (the *_LANGUAG
 evidence: knip with every entry including tests: 317 value exports and 334 types unused outside their file, 23 of them unused even inside it (listed in the findings above). tsc's noUnusedLocals cannot see these because they are exported.
 action: fix
 risk: None if done mechanically (drop the `export` keyword); a knip step in CI would keep it from growing back.
-state: open
+state: done
+outcome: M67 U4: export dropped from 655 file-local declarations by script (tests, src/testing, hosts, scripts, electron/bridge.ts and entries skipped); six left with no use deleted.
 
 ### CODE-13
 found_by: M67 U0
@@ -6077,7 +6082,8 @@ location: scripts/rewrite-history.mjs, scripts/rewrite-history.md
 evidence: "Written for D-430's single history rewrite before going public (M43 U8). D-495 published the public repository as one orphan commit instead, and nothing in package.json, CI or another script runs it; only memory.emd rows mention it.\n\nAsked the maintainer: The repository went public as one fresh commit rather than a rewritten history. Do you still want the history-rewrite script kept, or can it go? Ruled 2026-12-01 in the brief of M67 U4."
 action: maintainer
 risk: Losing a tested recipe if another history rewrite is ever needed.
-state: open
+state: done
+outcome: M67 U4: rewrite-history.mjs and its runbook deleted.
 
 ### CODE-14
 found_by: M67 U0
@@ -6100,7 +6106,8 @@ location: src/ui/formats/ConnectionGraph.tsx:346, :394, :421; src/ui/formats/Inp
 evidence: No eslint package in package.json or node_modules/.bin, and no eslint config; 18 of them silence react-hooks/exhaustive-deps, which nothing checks.
 action: fix
 risk: None; where the deliberately partial dependency list matters, keep the reason as a plain comment.
-state: open
+state: done
+outcome: M67 U4: all 19 eslint-disable lines removed.
 
 ### CODE-16
 found_by: M67 U0
@@ -6111,7 +6118,8 @@ location: src/data/importer/ocr.ts:35
 evidence: knip reports tesseract.js-core as an unlisted dependency; it resolves only because tesseract.js pulls it in transitively. Every other listed dependency is used (@fontsource via tokens.css url(), @anthropic-ai/mcpb via a node_modules path in scripts/mcpb.mjs).
 action: fix
 risk: A tesseract.js update that changes or hoists its core differently breaks reading a scanned payslip.
-state: open
+state: done
+outcome: M67 U4: tesseract.js-core added to package.json.
 
 ### CODE-17
 found_by: M67 U0
@@ -6122,7 +6130,8 @@ location: src/data/storage/desktop.ts:39, src/data/storage/fileSystem.ts:51, src
 evidence: 5 `as unknown as` outside tests (34 more in tests). No `as any`, @ts-ignore or @ts-expect-error anywhere. The window/navigator ones want a `declare global` augmentation; PanelForm's `inert: '' as unknown as boolean` is a React 18 workaround.
 action: fix
 risk: None at runtime; it is type safety only.
-state: open
+state: done
+outcome: M67 U4: all 5 casts gone (global declarations, inert attribute, new Lazy; lazy-val now listed).
 
 ### CODE-18
 found_by: M67 U0
@@ -6133,7 +6142,8 @@ location: src/App.tsx:821 (recents), src/ui/Notices.tsx:496 (installing an updat
 evidence: `.catch(() => undefined)` with no comment saying why. Of the 55 such catches and 18 comment-only catch blocks repo-wide, the rest are commented and deliberate (lock files, temp-file cleanup, optional stat). No empty catch blocks.
 action: fix
 risk: If they stay, a failed update install or export check fails silently.
-state: open
+state: done
+outcome: M67 U4: a failed recents read, update install or saved-exports check now says so on screen, in en and he.
 
 ### CODE-19
 found_by: M67 U0
@@ -6155,7 +6165,8 @@ location: src/ui/home/parts.tsx:20 (Flow), :22 (FLOW_TEXT), :29 (FLOW_BG), :159 
 evidence: Every importer of home/parts.tsx takes only Pager, useFilePicker, useReadFiles, useReadPaychecks; Figure/Figures/Legend/Key/BlockHead have one occurrence each (the declaration), and Flow/FLOW_TEXT/FLOW_BG are used only by them. Orphaned by M64 U5/U11 (adef2ef, 7335f58).
 action: delete
 risk: None: no screen renders them.
-state: open
+state: done
+outcome: M67 U4: 8 of Home's kit pieces deleted from home/parts.tsx.
 
 ### CODE-20
 found_by: M67 U0
@@ -6166,7 +6177,8 @@ location: dist-hosted/, sh.exe.stackdump
 evidence: "Neither is in git or .gitignore; no script, config or doc in the repo names dist-hosted. The stackdump is a Git Bash crash from 2026-11-14.\n\nAsked the maintainer: There is a dist-hosted/ folder and a crash dump in the project folder that nothing builds or uses. OK to delete them, or add dist-hosted/ to .gitignore? Ruled 2026-12-01 in the brief of M67 U4."
 action: maintainer
 risk: dist-hosted may be another session's or a branch's hosted-endpoint build; deleting it loses only a build.
-state: open
+state: done
+outcome: M67 U4: /dist-hosted and *.stackdump ignored; the driver deleted both from the checkout.
 
 ### CODE-3
 found_by: M67 U0
@@ -6177,7 +6189,8 @@ location: src/ui/wealth/parts.tsx:12 (Screen), :17 (PageHead), :30 (Hero), :41 (
 evidence: Importers take only Tag, Seg, AMOUNT_FIELD, Legend, LegendItem, Src, SWATCH, TagTone; each listed name occurs once (its declaration). Orphaned by M64 U10 (ec3961b, D-622).
 action: delete
 risk: None: `Screen` is named in src/parity.test.ts only as a word, not an import.
-state: open
+state: done
+outcome: M67 U4: 12 of Wealth's page pieces deleted from wealth/parts.tsx.
 
 ### CODE-4
 found_by: M67 U0
@@ -6188,7 +6201,8 @@ location: src/ui/import/SettlementPrompt.tsx:37, src/ui/import/TransferPrompt.ts
 evidence: WaitingList.tsx imports SettlementLine and TransferLine only; the Prompt components have no other occurrence. Last consumer removed in M64 U12 (cff9e72, D-624).
 action: delete
 risk: None; src/i18n/words.test.ts lists the two files by path, which stays valid while the Line components remain.
-state: open
+state: done
+outcome: M67 U4: SettlementPrompt and TransferPrompt deleted; their Line siblings stay.
 
 ### CODE-5
 found_by: M67 U0
@@ -6199,7 +6213,8 @@ location: src/ui/wealth/netWorthRows.ts:21 (GROUP_LABEL), src/ui/debts/labels.ts
 evidence: Each is exported and used nowhere, not even in its file; their callers switched to t(...) in M64 U10, F2 and F26 (ec3961b, e713d24, d004672) under the one-translation-layer decision D-583.
 action: delete
 risk: None; they are English strings no screen reads any more.
-state: open
+state: done
+outcome: M67 U4: GROUP_LABEL, TRACK_KIND_LABEL and SOURCE_LABEL deleted.
 
 ### CODE-6
 found_by: M67 U0
@@ -6210,7 +6225,8 @@ location: src/data/repositories/railRepository.ts:74
 evidence: Production code never imports it (knip without tests); only railRepository.test.ts does. Home's call went in M64 U5 (adef2ef).
 action: delete
 risk: Its test case goes with it.
-state: open
+state: done
+outcome: M67 U4: holdsPaycheck and its test line deleted.
 
 ### CODE-7
 found_by: M67 U0
@@ -6221,7 +6237,8 @@ location: src/domain/format/view.ts:767 (entryNeeds), src/ui/formats/inputForm.t
 evidence: knip run with tests removed from the entries reports each as unused, and each has no use inside its own file: the only callers are *.test.ts. entryNeeds and lackingSentence lost their callers in M55 U5 and M64 F9/F10; the rest since the public release.
 action: delete
 risk: The tests that cover only these functions go too; check each test is not the last guard of a behaviour that moved elsewhere (watchedDocumentCount and isWindowTaken may be deliberate test seams). Comments in src/ui/guide/stepWords.ts:51 and src/ui/categorize/PromotionPanel.tsx:152 name forwardLabel and debtFixedExpenseOverlaps and go stale with them.
-state: open
+state: done
+outcome: M67 U4: 10 functions deleted with their test cases; isWindowTaken and watchedDocumentCount kept, their tests being the only check on claimWindow and the watch clean-up.
 
 ### CODE-8
 found_by: M67 U0
@@ -6232,7 +6249,8 @@ location: src/ui/useSidebar.ts:29 (isSidebarCollapsed), src/domain/format/view.t
 evidence: One occurrence each across src, electron, hosts and scripts.
 action: delete
 risk: None.
-state: open
+state: done
+outcome: M67 U4: isSidebarCollapsed, AgendaPart and ShownKind deleted.
 
 ### CODE-9
 found_by: M67 U0
@@ -6243,7 +6261,8 @@ location: src/i18n/en/*.ts and src/i18n/he/*.ts: chrome.rail.commands, chrome.ki
 evidence: Script over all 4,904 English leaf keys: none of these appears as a literal key, nor under any template-literal prefix (`area.x.${...}`), in non-test code under src, electron or hosts; plural .one/.other and shell.*/dates.* (built dynamically) excluded. Most are Plan and Paychecks words left by M64 U8/U9.
 action: delete
 risk: None if the check is right; catalogue.test.ts's missingWords would not notice either way.
-state: open
+state: done
+outcome: M67 U4: 14 keys deleted in en and he (the finding listed 14, not 15).
 
 ### DUP-1
 found_by: M67 U0
@@ -6663,7 +6682,8 @@ location: .claude/launch.json
 evidence: 5 try-frame variants (frame-live, -roadmap, -check, -vscode, -noui on 4184-4188, from M41), demo-embed (docs/mockups/m33-u4) and page-mockup (docs/mockups/m33-u8) from M33; the live ones are dev, demo-tour, demo-tour-1..4, demo-static, frame-try.
 action: fix
 risk: Low.
-state: open
+state: done
+outcome: M67 U4 removed 7 launch configurations (5 frame-live, demo-embed, page-mockup); U3 removed the two m33 mockup ones.
 
 ### ENV-12
 found_by: M67 U0
@@ -6818,7 +6838,8 @@ location: scripts/rewrite-history.mjs (24 KB), scripts/rewrite-history.md (4.3 K
 evidence: "M43 U8, last changed 2026-10-18; referenced only by itself and memory.emd. D-495 replaced history rewriting with a one-orphan-commit public repo, so it is not on any current path.\n\nAsked the maintainer: Delete rewrite-history.mjs/.md now that public is one orphan commit, or keep them as the record? Ruled 2026-12-01 in the brief of M67 U4."
 action: maintainer
 risk: Low; it is the record of how the public history was scrubbed.
-state: open
+state: done
+outcome: M67 U4: rewrite-history.mjs and its runbook deleted.
 
 ### ENV-25
 found_by: M67 U0
@@ -6872,7 +6893,7 @@ found_by: M67 U0
 kind: leftover
 area: git
 title: M62 spike branch and a 13-day-old inbox row about it
-location: claude/m62-spike-5ceb51; docs/memory.emd inbox row 8515a9fc-1835-8593-95be-bfead630e4c1
+location: claude/m62-spike-5ceb51; docs/memory.emd inbox row "M62 U1 landed for review: spike report, D-599, D-600, M62 #8 and #9, corrected goal"
 evidence: "1 commit ahead of main, 2026-11-18, merged nowhere. M62 U1 Stalled in_progress since 2026-11-18. The inbox row 'M62 U1 landed for review' (sent 2026-11-18) is still state=new, so the UserPromptSubmit hook prints it in full (9,154 bytes) on the first prompt of every session in this repo.\n\nAsked the maintainer: Land or drop M62 U1 (the spike), and mark its inbox row read so every session stops getting 9 KB of it? Ruled 2026-12-01 in the brief of M67 U1."
 action: maintainer
 risk: The inbox row costs ~9 KB of context per session until it is answered; deleting the branch loses the spike unless merged or kept.
@@ -6888,7 +6909,8 @@ location: F:/projects/emerald/dist-hosted/
 evidence: 8.0 MB (index.mjs 7.98 MB, THIRD_PARTY_NOTICES, LICENSE, package.json), all 2026-11-09 — M57 U4's HTTP endpoint build (commit 35a1172 on m57-drive-connector). Nothing on main or conversation-gaps refers to it, and .gitignore has no /dist-hosted line, so it shows in every `git status` as ?? and is one `git add -A` away from a commit to the public repo.
 action: delete
 risk: None for main; it is rebuilt by the M57 branch's build. If kept, add /dist-hosted to .gitignore on the M57 branch.
-state: open
+state: done
+outcome: M67 U4 ignored it; the driver deleted it.
 
 ### ENV-7
 found_by: M67 U0
@@ -6899,7 +6921,8 @@ location: F:/projects/emerald/sh.exe.stackdump
 evidence: 538 bytes, 2026-11-14, a Git Bash (msys) crash dump. Untracked, not ignored: shows in every git status.
 action: delete
 risk: None. Consider `*.stackdump` in .gitignore since Git Bash on this machine writes them into the cwd.
-state: open
+state: done
+outcome: M67 U4 ignored it; the driver deleted it.
 
 ### ENV-8
 found_by: M67 U0
@@ -6910,7 +6933,8 @@ location: release/, dist-mcpb/, dist-electron/, .frame-try/, .demo/new-ledger.em
 evidence: release/emerald.mcpb 2.4 MB (2026-11-02, the v0.1.5-era desktop extension; current release is v0.5.0); dist-mcpb/ 7.9 MB (2026-11-02, its staging); dist-electron/ 1.7 MB (2026-10-18); .frame-try/m53-tasks.emd 756 KB (2026-10-22); .demo/new-ledger.emd 1.07 MB (2026-11-11, not rewritten since, unlike the other demo documents of 2026-11-30). All ignored. Total ~14 MB.
 action: delete
 risk: Low: each is regenerated by its build (build:mcpb, build:electron, frame:try, build:demo). Check new-ledger.emd is not made by a current script before deleting (no script names it).
-state: open
+state: done
+outcome: The driver deleted release/, dist-mcpb/, dist-electron/, .frame-try/ and .demo/new-ledger.emd (about 14 MB, all rebuildable).
 
 ### ENV-9
 found_by: M67 U0
@@ -7985,7 +8009,8 @@ from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U4 is built on its worktree branch and asks to be landed; the finding rows' states are in the unit's report to the driver (follow_ups cannot carry them).\n\n```json\n{\"unit\": \"M67 U4\", \"files\": \"src/ui/savings/CushionPanel.tsx (deleted)\\nsrc/ui/home/parts.tsx\\nsrc/ui/wealth/parts.tsx\\nsrc/ui/import/SettlementPrompt.tsx\\nsrc/ui/import/TransferPrompt.tsx\\nsrc/ui/wealth/netWorthRows.ts\\nsrc/ui/debts/labels.ts\\nsrc/ui/savings/labels.ts\\nsrc/ui/theme/tokens.css\\nsrc/i18n/en/*.ts, src/i18n/he/*.ts (chrome, formats, paychecks, plan, settings)\\nsrc/App.tsx\\nsrc/ui/Notices.tsx\\nsrc/ui/export/SavedExports.tsx\\nsrc/data/storage/desktop.ts\\nsrc/data/storage/fileSystem.ts\\nsrc/ui/useWindowFrame.ts\\nsrc/ui/components/PanelForm.tsx\\nelectron/windowsUpdater.ts\\npackage.json\\npackage-lock.json\\n.gitignore\\n.claude/launch.json\\ndocs/plugin.md\\nscripts/rewrite-history.mjs (deleted)\\nscripts/rewrite-history.md (deleted)\\nfixtures/synthetic/card-statement-big.xlsx (deleted)\\nsrc/ui/guide/words.test.ts\\nsrc/ui/formats/entryList.test.ts\\nand ~250 files where only `export` was dropped (CODE-12)\", \"commit\": \"5c0372f\", \"branch\": \"worktree-agent-a48ccb553ac9c629f\", \"decisions\": [], \"review_entries\": [], \"follow_ups\": []}\n```"
 refs: M67 U4
-state: new
+state: applied
+became_unit: M67 U4
 
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
@@ -18380,12 +18405,14 @@ report: "Built at 109a535 on m67-cleanup; docs:check green (0 errors, 8 warnings
 milestone: M67
 scope: app
 title: Dead code gone: the redesign's leftovers, unused classes and words, test-only functions, the history script, root debris
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: "Maintainer's rulings, 2026-12-01 (decision 9): delete what the survey proved dead. Findings, each with its evidence and locations: `format_rows finding match:{ref:[CODE-1, CODE-2, CODE-3, CODE-4, CODE-5, CODE-6, CODE-7, CODE-8, CODE-9, CODE-10, CODE-11, CODE-12, CODE-13, CODE-15, CODE-16, CODE-17, CODE-18, CODE-20, CMT-31, ENV-6, ENV-7, ENV-8, ENV-11, ENV-24]}`.\n\nDelete: the M64 leftovers in the UI (CushionPanel, Home's and Wealth's unused parts, the unused prompts, the English label maps, CODE-1 to CODE-5, CODE-8), the functions only tests call and their tests' cases for them (CODE-6, CODE-7), the 15 unused catalogue keys in en and he (CODE-9), the unused CSS classes in tokens.css (CODE-10), the unused fixture (CODE-11), scripts/rewrite-history.mjs and its runbook (CODE-13, ENV-24), the 19 eslint-disable lines (CODE-15, CMT-31; there is no ESLint), the root's dist-hosted/ and sh.exe.stackdump with both added to .gitignore (CODE-20, ENV-6, ENV-7), old built outputs at the root (ENV-8), and launch.json's configurations for finished work (ENV-11). Fix: unexport what only its own file uses (CODE-12; a mechanical pass, no behaviour change), add tesseract.js-core to package.json or import through tesseract.js (CODE-16), the unchecked casts (CODE-17), and the three dropped promises, which must say a failure on the screen (CODE-18). Kept by ruling: the ledger's investment-platform institution kind and its seeded brokers (CODE-14, a person's document may use them) — mark it `kept`.\n\nRemoval that changes what a person or a tool can do is out of scope: stop and report it rather than delete. Full test suite once at the end. Each finding taken: state `done` with an `outcome`."
-files: "src/ui/home/parts.tsx\nsrc/ui/wealth/parts.tsx\nsrc/ui/theme/tokens.css\nsrc/importer/ocr.ts\npackage.json\n.gitignore"
+files: "src/ui/savings/CushionPanel.tsx (deleted)\nsrc/ui/home/parts.tsx\nsrc/ui/wealth/parts.tsx\nsrc/ui/import/SettlementPrompt.tsx\nsrc/ui/import/TransferPrompt.tsx\nsrc/ui/wealth/netWorthRows.ts\nsrc/ui/debts/labels.ts\nsrc/ui/savings/labels.ts\nsrc/ui/theme/tokens.css\nsrc/i18n/en/*.ts, src/i18n/he/*.ts (chrome, formats, paychecks, plan, settings)\nsrc/App.tsx\nsrc/ui/Notices.tsx\nsrc/ui/export/SavedExports.tsx\nsrc/data/storage/desktop.ts\nsrc/data/storage/fileSystem.ts\nsrc/ui/useWindowFrame.ts\nsrc/ui/components/PanelForm.tsx\nelectron/windowsUpdater.ts\npackage.json\npackage-lock.json\n.gitignore\n.claude/launch.json\ndocs/plugin.md\nscripts/rewrite-history.mjs (deleted)\nscripts/rewrite-history.md (deleted)\nfixtures/synthetic/card-statement-big.xlsx (deleted)\nsrc/ui/guide/words.test.ts\nsrc/ui/formats/entryList.test.ts\nand ~250 files where only `export` was dropped (CODE-12)"
 taken_by: run-milestone driver
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-a48ccb553ac9c629f
+commit: 5c0372f
 paths: "src/ui/savings/\nsrc/ui/home/\nsrc/ui/wealth/\nsrc/ui/theme/tokens.css\nsrc/i18n/\nsrc/data/\nsrc/domain/\nfixtures/synthetic/\nscripts/rewrite-history.mjs\nscripts/rewrite-history.md\n.gitignore\npackage.json\n.claude/launch.json"
 
 ### M67 U5
