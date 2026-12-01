@@ -18548,10 +18548,13 @@ milestone: M67
 scope: practice
 title: Comments, the mechanical part: false names fixed, moved paths, milestone and unit tags, and a check that keeps them true
 decision: D-668
-state: planned
+state: in_progress
 brief: "D-668, step 1 of 2: what a script can do. Findings: `format_rows finding match:{ref:[CMT-3, CMT-4, CMT-15, CMT-16, CMT-17, CMT-18, CMT-19, CMT-20, CMT-21, CMT-22, CMT-23, CMT-24, CMT-25, CMT-26, CMT-27, CMT-28, CMT-29, CMT-30, CMT-32, CMT-33]}`.\n\n(1) A stale-name check in `npm run docs:check`: a backticked identifier or a path in a comment that names nothing in the code or the repo fails the check (the survey's finder found the false ones in a second; start from it, and tune it until the current tree passes only after the fixes). (2) Fix every false comment it finds (CMT-15 to CMT-28), and the 387 `docs/fNN` paths that moved to docs/packs/ledger/ (CMT-29). The comment naming the gone review.md (CMT-30): check whether the second-sheet supersede issue is a review_entry row; if not, write one, then fix the comment. (3) Milestone, unit and follow-up tags (`M54 U6`, `F12`) leave code comments; a bare `D-xxx` stays where code obeys a non-obvious decision (CMT-4, CMT-33). The test changelog in server.test.ts goes (CMT-3), and script headers stop narrating removed notes (CMT-32). (4) Write the rule row: *A comment says what the code cannot — why this and not the obvious way, a trap, a unit or a locale — in the fewest lines that hold it; never what a session did, what the code used to be, or an argument a decision row already makes*, with why, this unit's decision in `decided_by`, and the check in `enforced_by`; mark it `always` and run `npm run docs:check -- --write`.\n\nMechanical only: no judgment cuts here, so the diff reads quickly. Each finding taken: state `done` with an `outcome`."
 files: "scripts/docs-check.mjs\nsrc/plugin/server.test.ts"
 blocks: ["M67 U11"]
+taken_by: run-milestone driver 3
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/\nelectron/\nscripts/\nscripts/docs-check.mjs"
 
 ### M67 U13
