@@ -3,13 +3,13 @@ import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { exportEncoded } from '@/data/storage/encoding.ts'
 
 import { declareFormatTool } from './tools/formats/declare.ts'
 import { formatRowsTool } from './tools/formats/read.ts'
 import { recordFormatRowsTool } from './tools/formats/record.ts'
 import { updateFormatRowsTool } from './tools/formats/update.ts'
 import { NO_CLIENT } from './tools/tool.ts'
+import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -19,20 +19,12 @@ import { tempDir } from '../testing/tempDir'
  * web address is refused with the reason.
  */
 
-async function emptyDocument(path: string): Promise<void> {
-  const db = await createDatabase()
-  const bytes = await exportEncoded(db, 'sqlite')
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
-  await writeFile(path, bytes.value)
-}
-
 describe('a file column through the conversation (M37 U6)', () => {
   it('stores a file under the document’s folder beside it, reads missing when it goes, and refuses the web', async () => {
     const root = (await tempDir('emerald-file-')).replace(/\\/g, '/')
     await mkdir(`${root}/plans/scans`, { recursive: true })
     const path = `${root}/plans/plans.emd`
-    await emptyDocument(path)
+    await saveDocument(path, await createDatabase())
     await writeFile(`${root}/plans/scans/receipt.txt`, 'a made-up receipt')
 
     const declared = await declareFormatTool.run(

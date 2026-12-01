@@ -1,15 +1,16 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 import { installLedgerPack } from '@/data/packs/ledger/pack.ts'
 import { adoptFormat, deleteFormat, readFormat } from '@/data/repositories/formatRepository.ts'
 import { listPlanMonths, listSplitBuckets, createSplitBucket } from '@/data/repositories/splitPlanRepository.ts'
 
 import { readDocument } from './document.ts'
 import { writeDocument } from './write.ts'
+import { saveDocument } from '../testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -36,8 +37,7 @@ async function olderLedger(name: string): Promise<string> {
   }
   if (adoptFormat(db, older, 1).refusals.length > 0) throw new Error('could not make the older shape')
   const path = join(await tempDir('emerald-up-to-date-'), name)
-  await writeFile(path, exportDatabase(db))
-  db.close()
+  await saveDocument(path, db)
   return path
 }
 

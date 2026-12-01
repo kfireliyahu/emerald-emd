@@ -16,6 +16,7 @@ import { ENGINE_INSTRUCTIONS, PLUGIN_INSTRUCTIONS } from './instructions.ts'
 import { DECLARE_ASK } from './tools/formats/declare.ts'
 import { SERVER_NAME, type ServerOptions, clientLine, createServer } from './server.ts'
 import { drawnLine, FOR_THE_MODEL, NO_KEY, servedPage } from './tools/sheet.ts'
+import { saveDocument } from '../testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -1237,8 +1238,7 @@ describe('what the plugin says it does (M34 U1)', () => {
     const empty = await createDatabase()
     const dir = await tempDir('emerald-start-')
     const bare = join(dir, 'bare.emd')
-    await writeFile(bare, exportDatabase(empty))
-    empty.close()
+    await saveDocument(bare, empty)
     const ledger = await writeDocument('ledger.emd')
 
     const client = await connected()

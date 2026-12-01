@@ -3,7 +3,6 @@ import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 
 import { createDatabase } from '@/data/db/database.ts'
-import { exportEncoded } from '@/data/storage/encoding.ts'
 
 import { parseExportArgs, runExport } from './exportCommand.ts'
 import { exportFormatRowsTool } from './tools/exportRows.ts'
@@ -13,6 +12,7 @@ import { updateFormatRowsTool } from './tools/formats/update.ts'
 import { keepPacksTool } from './tools/packs.ts'
 import { storeDocumentAsTool } from './tools/storeAs.ts'
 import { NO_CLIENT } from './tools/tool.ts'
+import { saveDocument } from '@/testing/documents'
 import { tempDir } from '../testing/tempDir'
 
 /**
@@ -23,14 +23,6 @@ import { tempDir } from '../testing/tempDir'
  * row (M63 U2).
  */
 
-async function emptyDocument(path: string): Promise<void> {
-  const db = await createDatabase()
-  const bytes = await exportEncoded(db, 'sqlite')
-  db.close()
-  if (!bytes.ok) throw new Error(bytes.error)
-  await writeFile(path, bytes.value)
-}
-
 async function call(tool: typeof declareFormatTool, args: Record<string, unknown>): Promise<string> {
   return tool.run({ ...args, commit: true }, NO_CLIENT)
 }
@@ -38,7 +30,7 @@ async function call(tool: typeof declareFormatTool, args: Record<string, unknown
 /** A made-up shop: a supplier format, and an item linking to it with one column of every kind. */
 async function shop(root: string): Promise<string> {
   const path = `${root}/shop.emd`
-  await emptyDocument(path)
+  await saveDocument(path, await createDatabase())
   expect(
     await call(declareFormatTool, {
       path,
@@ -265,7 +257,7 @@ describe('export (M63 U1, D-601)', () => {
 /** A made-up deck: cards, their keywords by position, and a pair format linking to card twice. */
 async function deck(root: string): Promise<string> {
   const path = `${root}/deck.emd`
-  await emptyDocument(path)
+  await saveDocument(path, await createDatabase())
   expect(
     await call(declareFormatTool, {
       path,

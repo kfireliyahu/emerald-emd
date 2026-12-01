@@ -1,16 +1,15 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 import { describe, expect, it } from 'vitest'
 
-import { createDatabase, exportDatabase } from '@/data/db/database.ts'
+import { createDatabase } from '@/data/db/database.ts'
 
 import { LEDGER_TOOLS } from './server.ts'
 import { createDebtsTool } from './tools/debts.ts'
 import { transactionsTool } from './tools/ledger.ts'
 import { debtsTool, savingsTool } from './tools/wealth.ts'
 import { NO_CLIENT, ToolInputError } from './tools/tool.ts'
-import { tempDir } from '../testing/tempDir'
+import { documentFile } from '@/testing/documents'
 
 /**
  * **A ledger tool on a document that keeps no ledger refuses in a sentence**
@@ -19,10 +18,7 @@ import { tempDir } from '../testing/tempDir'
  */
 async function formatsOnly(): Promise<string> {
   const db = await createDatabase()
-  const path = join(await tempDir('emerald-no-ledger-'), 'formats.emd')
-  await writeFile(path, exportDatabase(db))
-  db.close()
-  return path
+  return documentFile(db, { name: 'formats.emd' })
 }
 
 describe('a ledger tool on a document with no ledger', () => {
