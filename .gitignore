@@ -48,6 +48,8 @@ Thumbs.db
 # all, so the rule above does not apply to it. Every write beside it leaves a
 # timestamped `.bak` (the plugin's own protection) and those are not the document.
 !/docs/memory.emd
+# ...and its archive, the same formats holding closed milestones' history (M67 U2, D-664).
+!/docs/memory-archive.emd
 *.emd.*.bak
 # The old extension stays ignored: real documents named before D-156 are still
 # on the machine, and this list exists to keep them out of the repo.

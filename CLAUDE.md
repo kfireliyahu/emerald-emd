@@ -81,7 +81,7 @@ files and **one of them was written down nowhere at all**; the document answers 
 engine decision before it, D-001 to D-208, and the ledger's M5-M7 and M13-M17.** That is where M22 U2
 stopped, on purpose: **the ledger's M1-M4 decisions (D-001 to D-059 in `docs/packs/ledger/decisions.md`),
 and units and review entries before M19, stay in the ledger notes and the private record — a miss
-there means grep, never that the answer does not exist.** It is stored as text (D-246), so it diffs in git like any other file.
+there means grep, never that the answer does not exist.** It is stored as text (D-246), so it diffs in git like any other file. **A closed milestone's unit briefs and reports, settled review entries and findings, and applied inbox bodies are in `docs/memory-archive.emd`** — the same formats, asked by the same ref with its path, and never read by `start_here` or the hooks (D-664).
 
 **If you make a decision, write the row as well as the entry** — and `npm run docs:check` now
 fails when you don't (M22 U5): any `## D-xxx` in the log at or above the lowest decision the
@@ -155,6 +155,7 @@ npm run dist:mac       # the macOS disk image → release/   (needs a Mac)
 npm run test           # Vitest
 npm run typecheck      # tsc --noEmit
 npm run docs:check     # the closing pass, mechanical half — run it before you commit
+npm run archive:history  # a milestone closed: its history to docs/memory-archive.emd
 
 node scripts/inspect-pdf.mjs <file.pdf> [--numbers-only]
                        # why a document read wrongly: its fonts, what they decode to, and

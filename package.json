@@ -26,6 +26,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "docs:check": "node scripts/docs-check.mjs",
+    "archive:history": "node scripts/archive-history.mjs",
     "frame:try": "node scripts/try-frame.mjs",
     "fixtures": "node scripts/make-synthetic-fixtures.mjs && node scripts/make-payslip-pdf.mjs",
     "icons": "electron scripts/make-icons.cjs",

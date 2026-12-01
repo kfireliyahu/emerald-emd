@@ -267,8 +267,8 @@ function checkUnitRows() {
  * had to quote (multi-line, padded, starting with a quote) is a JSON string,
  * and a `links` value is a JSON list — the two shapes `document.ts` writes.
  */
-function memoryRows(format) {
-  const text = read('docs/memory.emd')
+function memoryRows(format, file = 'docs/memory.emd') {
+  const text = read(file)
   if (!text.startsWith('<!-- emerald document')) return undefined
   const section = text.split(/^<!-- emerald: /m).find((part) => part.startsWith(`${format}.format.md`)) ?? ''
   const rows = section.split(/^## rows\s*$/m)[1] ?? ''
@@ -294,6 +294,47 @@ function memoryRows(format) {
       }
       return row
     })
+}
+
+/**
+ * History left in `docs/memory.emd` that `npm run archive:history` moves to
+ * `docs/memory-archive.emd` (M67 U2, D-664): a closed milestone's unit texts, its
+ * settled review entries and its done findings fail, like a closed milestone's
+ * log entries do, because a closure is the one moment they become history. An
+ * applied inbox row's body only warns — the driver applies inbox rows at every
+ * landing, and the next closure's run takes them.
+ *
+ * The archive itself is checked to be what the archive is: text, and holding no
+ * decision row, since decisions stay in the live document whatever closes (MEM-5).
+ * No other check counts rows the archive took: a moved unit keeps its `landed`,
+ * and decisions, rules and terms never move.
+ */
+function checkHistoryArchived() {
+  const archive = 'docs/memory-archive.emd'
+  if (!fs.existsSync(path.join(root, archive))) {
+    errors.push(`${archive} is missing — npm run archive:history writes it, and closed milestones' history lives there (D-664)`)
+  } else if (memoryRows('decision', archive) === undefined) {
+    errors.push(`${archive} is stored as SQLite bytes — it is committed as text (D-664); open it and save it as text`)
+  } else if ((memoryRows('decision', archive) ?? []).length > 0) {
+    errors.push(`${archive} holds decision rows — decisions stay in docs/memory.emd (MEM-5, D-664)`)
+  }
+
+  const milestones = memoryRows('milestone')
+  if (milestones === undefined) return
+  const closed = new Set(milestones.filter((row) => row.state === 'closed').map((row) => row.label))
+  const units = memoryRows('unit') ?? []
+  const milestoneOf = new Map(units.map((row) => [row.label, row.milestone]))
+  const onClosed = (unit) => closed.has(milestoneOf.get(unit))
+  const left = [
+    ...units.filter((row) => closed.has(row.milestone) && ['built', 'dropped'].includes(row.state) && (row.brief || row.report)).map((row) => `${row.label}'s brief or report`),
+    ...(memoryRows('review_entry') ?? []).filter((row) => ['accepted', 'fault', 'dropped'].includes(row.state) && onClosed(row.unit)).map((row) => `a ${row.state} review entry on ${row.unit}`),
+    ...(memoryRows('finding') ?? []).filter((row) => row.state === 'done' && onClosed(row.found_by)).map((row) => `finding ${row.label}`),
+  ]
+  if (left.length > 0) {
+    errors.push(`docs/memory.emd still holds closed milestones' history (${left.slice(0, 3).join(', ')}${left.length > 3 ? ` and ${left.length - 3} more` : ''}) — npm run archive:history moves it to docs/memory-archive.emd`)
+  }
+  const bodies = (memoryRows('inbox') ?? []).filter((row) => row.state === 'applied' && row.body).length
+  if (bodies > 0) warnings.push(`${bodies} applied inbox rows in docs/memory.emd still hold their body — npm run archive:history moves them at the next closure`)
 }
 
 /**
@@ -521,6 +562,7 @@ checkDecisionAnchors([...files, ...orientationFiles()])
 checkClosedMilestonesArchived()
 checkDecisionRows()
 checkUnitRows()
+checkHistoryArchived()
 checkAffectedFiles()
 checkRuleRows()
 checkTermRows()
