@@ -1,27 +1,13 @@
-/** A saved view: its kind, its name and the address it keeps. Split from format/view.ts by job. */
+/** A saved view: its kind, its name and the address it keeps. */
 
 import { DASHBOARD_VIEW } from './dashboard.ts'
 
 /**
- * **A saved view** — D-514, D-520.
- *
- * A format's filter, order, columns and kind under a name: what a view's
- * address already holds (`?due=today&state!=done&order:due=ascending`), and
- * which of the format's views draws it, kept so a person can open it again from
- * the rail and a conversation can draw it by name. **Not a format**: a view is
- * how to look at the rows, never rows of its own (D-514).
- *
- * Its own table, `format_saved_view` (063), rather than more rows of
- * `format_view_column`: a view setting is one word of at most 32 characters
- * for one column, and an address is a sentence about the whole format.
- *
- * **The address is kept as it is spelled**, so a window around today stays the
- * phrase — `due=today`, `due=within+7+days` — and is worked out on the day it
- * is opened, never the day it was saved. What the spelling means is
- * `addressFilter.ts`'s, and what a filter means is `filterQuery`'s: this file
- * only keeps the words.
- *
- * Named per format: `task` / `Due today` is what a dashboard points at.
+ * **A saved view** (D-514, D-520): a format's address
+ * (`?due=today&state!=done&order:due=ascending`) and the kind that draws it,
+ * under a name per format. Never rows of its own. Kept in `format_saved_view`.
+ * **The address is kept as spelled**, so `due=today` is worked out on the day
+ * it is opened, never the day it was saved; `addressFilter.ts` reads it.
  */
 export const SAVED_KINDS = ['table', 'board', 'list', 'roadmap', 'ready', 'input'] as const
 
@@ -34,10 +20,9 @@ export interface SavedView {
   /** The address's query as the address spells it — `?due=today` — or empty for every row. */
   readonly address: string
   /**
-   * **The format's default input view** (D-533, D-536): the one Add,
-   * the list's + and quick add open, and whose defaults every new row starts
-   * from. At most one per format (066's partial unique index), and only an
-   * input view. Absent is not the default.
+   * **The format's default input view** (D-533, D-536): the one Add and quick
+   * add open, whose defaults every new row starts from. At most one per format,
+   * and only an input view.
    */
   readonly isDefault?: boolean
 }

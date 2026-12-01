@@ -1,34 +1,21 @@
 /**
  * A payslip, its lines, and the vocabulary a line names — docs/04-data-model.md
- * ("Income") and docs/packs/ledger/f04-paycheck-tracking.md.
+ * ("Income") and docs/packs/ledger/f04-paycheck-tracking.md. The math is `@/domain/paycheck.ts`.
  *
- * Shapes only; the math is `@/domain/paycheck.ts`. Plain TypeScript: no React,
- * no sql.js, no DOM, no database (docs/conventions.md).
- *
- * The Israeli slip has three sides and the model keeps them distinct, because
- * confusing any two makes the savings rate and total compensation nonsense:
- *
- * - **Employee deductions** that reduce net — tax, national insurance, health,
- *   the employee share of pension and study fund, union dues, loan repayments.
- * - **Employer contributions** that never touch net but are money the user owns
- *   or accrues — the employer share of the same pension line, and severance.
- * - **Notional additions** that inflate gross for tax without being cash —
- *   company car value, meal card.
- *
- * Which side an amount is on is decided by two flags on the type and by which
- * of the two columns it was entered into, and by nothing else.
+ * An Israeli slip has three sides, kept distinct: employee deductions that reduce
+ * net; employer contributions that never touch net but are the user's (pension's
+ * employer share, severance); notional additions that inflate gross without being
+ * cash (company car, meal card). Which side is decided by the type's two flags
+ * and the column an amount was entered in, and by nothing else.
  */
 
 import type { Money } from '@/core/money.ts'
 import type { LocalDate, YearMonth } from '@/core/time.ts'
 
 /**
- * What a deduction is, for the figures that group by it: the effective tax rate
- * sums `TAX`, `SOCIAL_INSURANCE` and `HEALTH`, and nothing else asks.
- *
- * The two flags carry the arithmetic; the kind carries the grouping. They are
- * not the same question — `PENSION` and `STUDY_FUND` share both flags and are
- * still two different rows on the slip.
+ * What a deduction is, for the figures that group by it. The flags carry the
+ * arithmetic, the kind the grouping: `PENSION` and `STUDY_FUND` share both flags
+ * and are still two rows.
  */
 export const DEDUCTION_KINDS = [
   'TAX',
@@ -53,14 +40,7 @@ export const PAYCHECK_SOURCE_KINDS = ['MANUAL', 'PDF_PARSED', 'AI_PARSED'] as co
 
 export type PaycheckSourceKind = (typeof PAYCHECK_SOURCE_KINDS)[number]
 
-/**
- * One entry in the vocabulary — "Pension", "Income tax" — shipped or added by
- * the user.
- *
- * Rows in the document, seeded by migration 012 (D-049). A `PaycheckLine` holds
- * a real foreign key into this table, and the links and flags below are
- * per-document state that has to be stored somewhere regardless.
- */
+/** One entry in the vocabulary — "Pension", "Income tax" — shipped or the user's: rows in the document (D-049). */
 export interface DeductionType {
   readonly id: string
   readonly name: string
@@ -71,11 +51,11 @@ export interface DeductionType {
   readonly reducesNet: boolean
   /** True for pension, study fund and severance: wealth, not spending. */
   readonly countsAsSaving: boolean
-  /** Route a line of this type into a savings balance (F07). */
+  /** Route a line of this type into a savings balance. */
   readonly linkedSavingGoalId: string | undefined
-  /** A payroll-deducted loan reduces a debt (F08). */
+  /** A payroll-deducted loan reduces a debt. */
   readonly linkedDebtId: string | undefined
-  /** Which fund this feeds, producing the expected contributions F13 reconciles. */
+  /** Which fund this feeds, producing the expected contributions a fund reconciles. */
   readonly linkedFundId: string | undefined
   /** Shipped with the app. Editable, not deletable. */
   readonly isBuiltIn: boolean
@@ -85,16 +65,9 @@ export interface DeductionType {
 /**
  * One deduction or addition on the slip.
  *
- * **Both amounts are magnitudes.** "How much was taken" is what the slip prints
- * and what the user types, and the direction is the type's `reducesNet` — a
- * signed amount here would put a minus in front of a number the slip shows
- * without one. D-004's sign convention is about a transaction's direction and
- * does not reach this table.
- *
- * `employerAmount` is undefined where the type has no employer side at all,
- * which is a different fact from an employer share of zero: one says the
- * question does not apply, the other says it applies and the answer was nothing
- * this month.
+ * Both amounts are **magnitudes**, as the slip prints them; the direction is the
+ * type's `reducesNet` (D-004's sign convention does not reach this table).
+ * `employerAmount` undefined means no employer side at all, not a share of zero.
  */
 export interface PaycheckLine {
   readonly id: string
@@ -108,13 +81,7 @@ export interface PaycheckLine {
   readonly sortOrder: number
 }
 
-/**
- * One payslip.
- *
- * `net` is **entered, never derived**. The app must never argue with the slip:
- * what it does instead is show the reconciliation delta and let the user decide
- * whether the difference is worth itemizing (`reconciliationDelta`).
- */
+/** One payslip. `net` is entered, never derived; the difference is `reconciliationDelta`'s to show. */
 export interface Paycheck {
   readonly id: string
   /** The salary month, not the month it was paid in. */
@@ -136,11 +103,9 @@ export interface PaycheckWithLines {
   readonly paycheck: Paycheck
   readonly lines: readonly PaycheckLine[]
   /**
-   * **What the document works out about a stored slip** — the
-   * figures the pack declares on `paycheck`, read by the repository. Absent on
-   * a draft, which has no row to work them out on; a figure inside is
-   * `undefined` when the engine would not give one (a line whose type the
-   * document no longer has).
+   * The figures the pack declares on a stored `paycheck`, read by the
+   * repository. Absent on a draft; a figure is `undefined` when the engine
+   * gives none (a line whose type the document no longer has).
    */
   readonly figures?: PaycheckFigures | undefined
 }
@@ -164,28 +129,15 @@ export interface PaycheckFigures {
 /* ------------------------------------------- a payslip, before it is a record */
 
 /**
- * What executing a mapping template found on one document.
- *
- * **Types here rather than beside the executor that produces them**, which is
- * `src/data/importer/payslipTemplate.ts`. The executor has to live in the data
- * layer — it reads text with the importer's own amount parser (D-138) — and the
- * review that decides what a person is shown has to live in the domain. Types
- * are the one thing both may hold, and the dependency arrow only points one
- * way: `data/` may import `domain/`, never the reverse (docs/02).
- *
- * The same split `DraftMapping` already takes: the shape in `domain/model/`,
- * the algorithm over it in `data/importer/`.
+ * What executing a mapping template found on one document. The executor
+ * (`src/data/importer/payslipTemplate.ts`) is data-layer; the review is domain;
+ * so the types live here, since `domain/` never imports `data/`.
  */
 export interface DeductionReading {
   /**
-   * Which anchor produced this row — `deduction[0]` and its siblings.
-   *
-   * Carried rather than re-derived from this array's index, which is what the
-   * review surface used to do. The two agree only while every deduction anchor
-   * resolved: one anchor that pointed at a blank line makes `deductions[1]` the
-   * reading of `deduction[2]`, and everything keyed by position after it names
-   * the wrong row — a doubt about the wrong line, and, now that a naming is
-   * stored against the format, a naming on the wrong one.
+   * Which anchor produced this row — `deduction[0]` and its siblings. Carried,
+   * not taken from the array index: one unresolved anchor shifts every position
+   * after it onto the wrong row.
    */
   readonly field: string
   readonly line: number
@@ -197,46 +149,27 @@ export interface DeductionReading {
 }
 
 /**
- * Everything a template found on one slip, and whether the slip agrees.
- *
- * `delta` is the point. Zero means the itemization accounts for every agora and
- * the template can be trusted for next month's slip; anything else means it
- * cannot, and F17 says that routes to re-derivation rather than to a warning.
+ * Everything a template found on one slip, and whether the slip agrees. A
+ * non-zero `delta` means the template cannot be trusted and routes to re-derivation.
  */
 export interface PayslipReading {
   readonly gross?: Money
   readonly net?: Money
   readonly statedDeductionsTotal?: Money
   /**
-   * The month the pay is for, and the day it was paid.
-   *
-   * Values, read off the lines a template names, exactly as the figures are — a
-   * date is not a thing a model is ever asked for (D-132). Absent when the
-   * template names no such line or the line prints nothing date-shaped, which is
-   * the honest answer: the confirm surface asks for it rather than guessing, and
-   * a slip filed under the wrong month is wrong in a way every figure on it
-   * being right does not fix.
+   * The month the pay is for, and the day it was paid — read off the lines the
+   * template names, never asked of a model (D-132). Absent when nothing
+   * date-shaped is there, so the confirm surface asks instead of guessing.
    */
   readonly salaryMonth?: YearMonth
   readonly payDate?: LocalDate
   readonly deductions: readonly DeductionReading[]
-  /**
-   * Which line of the document each field was read off, by field name.
-   *
-   * **The reading's own account of where it looked**, which is what lets a
-   * confirm surface point at the page rather than name a line number nobody can
-   * check (D-168). A field the template did not resolve is simply absent, the
-   * same as its figure is.
-   */
+  /** Which line each field was read off, by field name, so a surface can point at the page (D-168). */
   readonly lines: Readonly<Record<string, number>>
   readonly unresolved: readonly { readonly field: string; readonly reason: string }[]
   /**
-   * Fields whose figure was on a line the template did not name — a boxed total,
-   * whose name and number sit on separate lines once the page is flattened.
-   *
-   * Reported rather than hidden. The reading is checked by the same arithmetic
-   * either way, and a person looking at the surface should know that a figure
-   * came from somewhere nobody pointed at.
+   * Fields whose figure was on a line the template did not name — a boxed
+   * total, its name and number on separate lines. Reported, never hidden.
    */
   readonly borrowed: readonly {
     readonly field: string
@@ -246,12 +179,9 @@ export interface PayslipReading {
   /** `gross − Σ employee deductions − net`. Zero is the slip agreeing with itself. */
   readonly delta?: Money
   /**
-   * `Σ employee deductions − the total the slip printed`, when it printed one.
-   *
-   * A second proof, independent of the first: `delta` can come out zero with a
-   * deduction line missed *and* the gross misread by the same amount, and this
-   * would not. Absent when the slip does not print a total, which is the honest
-   * answer rather than a pass.
+   * `Σ employee deductions − the total the slip printed`, when it printed one. A
+   * second proof: `delta` can be zero with a missed line and a gross misread by
+   * the same amount; this cannot.
    */
   readonly statedTotalDelta?: Money
   readonly reconciles: boolean

@@ -1,28 +1,10 @@
 /**
  * **A format: its declaration, and what every caller asks of it** (D-667).
  *
- * The third of D-667's objects, beside the plugin's `Document` and `COLUMN_TYPE`.
- * A column by its name was `declaration.columns.find((each) => each.name === name)`
- * written out a hundred times; it is `.column(name)` here, and the sentence
- * refusing a name the format does not have is `.columnNamed(name)`, said one way.
- *
- * **The declaration stays the plain form.** It is what a document stores, what a
- * tool sends and what git diffs; a `Format` is built from it where it is read
- * (`formatNamed`, so the plugin's `Document.format`) and is never stored or sent —
- * `.declaration` is the JSON, as it was. It holds nothing but the declaration,
- * so building one is free and two built from one declaration answer alike. The
- * engine's functions that take a whole declaration first take the format itself,
- * so a caller holding the plain form builds one where it calls them;
- * `listFormats` and `readFormat` hand back formats, and `listDeclarations` the
- * plain form the app's screens keep and pass on.
- *
- * **A shape that is not yet a declaration asks its own columns** — a draft on the
- * screen, a `Pick` of one being checked before it is declared, an observed table.
- * A `Format` is a whole declaration, and only one.
- *
- * It sits beside `declaration.ts` and below everything that takes it, so a
- * module that asks a column of a format imports it without making a cycle;
- * `declaration.ts` is the one module that answers its own lookups by hand.
+ * - The declaration stays the plain form a document stores and a tool sends; a `Format` is built where it is read, never stored or sent.
+ * - It holds nothing but the declaration, so building one is free and two built from one answer alike.
+ * - A shape that is not yet a whole declaration — a draft, a `Pick`, an observed table — asks its own columns.
+ * - It sits below everything that takes it, so importing it makes no cycle; `declaration.ts` answers its own lookups by hand.
  */
 
 import type { ColumnDeclaration, FormatDeclaration } from './declaration.ts'

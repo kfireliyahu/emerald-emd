@@ -1,35 +1,17 @@
 /**
- * Compounding a balance forward — the arithmetic behind every "what would this
- * be worth" figure in the app.
- *
- * One function, because there is one honest way to do this and two copies of it
- * would eventually disagree about what a year's deposits earn. It was written
- * inside `domain/funds.ts` for the fee-drag illustration (D-066); it moves here
- * on its second caller, the fee-impact screen, and F07's savings projection is
- * the third — the habit `ratioBasisPoints` and `monthsBetween` both followed.
- *
- * **Nothing here is a forecast.** It is an illustration of an assumption, and
- * every screen that shows one has to say so and has to show the assumption
- * beside the answer. Which is why `projectBalance` takes its assumptions as
- * plain values with no defaults: a default return rate is a prediction the app
- * would be making on the user's behalf without ever printing it.
- *
- * Pure and integer: the fees and the return are basis points and the balance is
- * minor units, so no float is ever within reach of an amount (D-003).
+ * Compounding a balance forward — the arithmetic behind every "what would this be
+ * worth" figure.
+ * - Nothing here is a forecast: assumptions are plain values with no defaults, so a
+ *   screen always shows them beside the answer.
+ * - Integer throughout: fees and return in basis points, balance in minor units (D-003).
  */
 
 import { money, type Money } from '@/core/money.ts'
 import { applyBasisPoints } from '@/core/percent.ts'
 
 /**
- * What a projection needs to know, stated rather than assumed.
- *
- * The two fees are plain basis points rather than a `FundFees`, because a
- * pension's דמי ניהול and a savings account's charges are the same two
- * arithmetic slots wearing different names — the fee taken off the balance each
- * year, and the fee taken off each contribution before it is invested. Taking
- * the fund type here would make F07 construct a pension to project a bank
- * deposit.
+ * What a projection needs, stated rather than assumed. The fees are plain basis
+ * points, not a fund's, so a bank deposit is projected without building a pension.
  */
 interface ProjectionAssumptions {
   readonly openingBalance: Money
@@ -45,17 +27,10 @@ interface ProjectionAssumptions {
 }
 
 /**
- * A balance projected forward, year by year, in integer minor units.
- *
- * Each year: the contribution arrives net of the contribution fee, and the
- * year's net return (gross minus the balance fee) is applied to the opening
- * balance plus **half** the contribution — the same mid-period assumption
- * `periodReturn` makes, so the projection and the measurement do not disagree
- * about what a year of deposits earns (docs/packs/ledger/05).
- *
- * A negative net return is arithmetic, not an error: a 2% gross return against
- * a 3% fee loses money every year, and that is precisely the case a fee
- * illustration exists to show.
+ * A balance projected forward year by year, in minor units. Each year the
+ * contribution arrives net of its fee, and the net return applies to the opening
+ * balance plus half the contribution — the mid-period assumption measured returns
+ * use too. A negative net return is arithmetic, not an error.
  */
 export function projectBalance(assumptions: ProjectionAssumptions): Money {
   const {

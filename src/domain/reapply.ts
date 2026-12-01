@@ -1,25 +1,9 @@
 /**
- * Re-apply — running the current rules over transactions that are already in
- * the ledger (F03, "Re-apply").
+ * Re-apply: which rows already in the ledger the current rules would change, and
+ * to what. The preview and the change that lands come from this one function.
  *
- * This file is the *decision*: given the rules and a set of rows, which rows
- * would change and to what. It writes nothing, reads no clock and touches no
- * database, so the preview the user approves and the change that lands are
- * computed by the same function from the same inputs — which is the only way
- * "1,204 transactions, 312 would change" can be a promise rather than an
- * estimate.
- *
- * Two rules govern what comes out of here, and both are narrower than "make the
- * ledger match the rules":
- *
- * 1. **A manually categorized row is never a candidate.** That is D-009, and it
- *    is enforced in the SQL that gathers rows rather than here — this function
- *    cannot see `categorySource` and should not have to be trusted with it.
- * 2. **Re-apply never clears a category.** A row whose rule has since been
- *    deleted, and which no current rule matches, keeps what it was given.
- *    "Nothing is auto-deleted" (docs/conventions.md), and deleting a rule does
- *    not un-happen what it categorized (D-041). Re-apply assigns; it does not
- *    retract.
+ * - A manually categorized row is never a candidate (D-009) — filtered in the SQL that gathers rows.
+ * - Re-apply never clears a category: deleting a rule does not undo what it did (D-041).
  */
 
 import { firstMatch } from '@/domain/categorization.ts'
@@ -34,11 +18,7 @@ export interface ReapplyCandidate {
 }
 
 interface ReapplyChange {
-  /**
-   * The row that would move. A ledger transaction when re-apply runs over the
-   * ledger, and a **staged row** when it runs over an import under review
-   * (D-192) — which is why this is not called `transactionId` any more.
-   */
+  /** The row that would move: a ledger transaction, or a staged row under review (D-192). */
   readonly rowId: string
   /** What it holds now. Undefined means uncategorized. */
   readonly from: string | undefined
@@ -55,13 +35,8 @@ export interface ReapplyPlan {
 }
 
 /**
- * What running the current rules over these rows would do.
- *
- * `firstMatch` per row, which is the same entry point an import calls, so a
- * re-apply and an import cannot disagree about what a rule set means. A row
- * whose winner already assigns the category it has is not a change and does not
- * appear — the count the user reads is rows that would *move*, not rows that
- * matched.
+ * What running the current rules over these rows would do — `firstMatch`, as an
+ * import calls it. Only rows that would move are changes.
  */
 export function planReapply(
   rules: readonly CategoryRule[],

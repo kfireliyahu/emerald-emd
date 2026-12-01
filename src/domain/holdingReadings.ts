@@ -1,15 +1,9 @@
 /**
- * **A dated reading of what a holding is worth** (D-358).
+ * A dated reading of what a holding is worth (D-358) — transcribed, never fetched (D-308).
+ * Growth is the reading less what went in, derived and keyed by the reading, so it can go down.
  *
- * A statement prints what a holding was worth on a day, and that figure is the
- * holding's worth — transcribed, never fetched (D-308). What went in is the
- * rows; the difference is growth, and it is derived, keyed by the reading, so a
- * goal fed by the holding is worth its latest reading and can go down.
- *
- * The checks here are three answers and never a silent fourth (D-149): each
- * says `PROVED`, `FAILED` with both figures, or `UNCHECKED` with why, as a code
- * the screen and a conversation each say in their own words.
- * None of them is a source of a figure — a price only checks a value.
+ * Each check is `PROVED`, `FAILED` with both figures, or `UNCHECKED` with why (D-149); none is
+ * a source of a figure.
  */
 
 import type { CurrencyCode, Money } from '@/core/money.ts'
@@ -39,12 +33,9 @@ interface PutInPoint {
 }
 
 /**
- * **Growth is a reading less what went in by its day** — cumulatively, so each
- * reading's deposit is what changed since the one before it, and together they
- * leave the goal's balance on the latest reading exactly (plus anything put in
- * after it). A reading in another currency than the goal's is passed over: it
- * cannot be subtracted from, and is no figure here (D-003). A step of zero is no
- * deposit, since a deposit is never zero.
+ * Growth is a reading less what went in by its day, cumulatively, so together the deposits
+ * leave the goal on the latest reading exactly. A reading in another currency is passed over
+ * (D-003); a zero step is no deposit, since a deposit is never zero.
  */
 export function readingGrowth(
   readings: readonly ReadingPoint[],
@@ -89,9 +80,8 @@ export function quantityCheck(
 }
 
 /**
- * **An account's cash line against its running balance** — what the account's
- * rows add up to by the reading's day, from its opening balance when it has one.
- * Exact: both are what the broker printed.
+ * An account's cash line against what its rows add up to by the reading's day. Exact: both are
+ * what the broker printed.
  */
 export function cashCheck(running: Money | undefined, value: Money): ReadingCheck<Money> {
   if (running === undefined) return { kind: 'UNCHECKED', why: { code: 'NO_ACCOUNT_ROWS' } }

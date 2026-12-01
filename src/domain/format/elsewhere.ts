@@ -1,25 +1,10 @@
 /**
- * **A row in another document** — the `elsewhere` column (D-461).
+ * **A row in another document** — the `elsewhere` column (D-461): the other
+ * document's path and the row's name, `F:/projects/site/site.emd S1 U5`.
  *
- * Every reference between this project's documents was prose until it: an
- * inbox row's `from` was a path in a text column, `became_unit` could not point
- * outside its own file, and a hand-off had to say *M1 U10 can be marked built*
- * because nothing could name the row it meant. The value is the other
- * document's path and the row's name — `F:/projects/site/site.emd S1 U5`.
- *
- * **By name, never by id** (D-241, D-245): a text document renews its ids on
- * every write, so an id written into another file would be stale by the next
- * save of that file. The name is the row's naming column — its first text
- * column (`labelColumn`) — which is what a person writes and what the other
- * document's own links are read back as.
- *
- * **Unresolved is an answer, not a failure.** The other file may be closed,
- * moved, renamed or on another machine; a write never refuses a value for being
- * out of reach, and a read says what it could not find and why. Only the shape
- * is checked at write time: a path ending in `.emd` and a name after it.
- *
- * This file is the shape and the words; reading the other file is whoever can
- * reach the disk (the plugin's `elsewhere.ts`).
+ * By name (its `labelColumn`), never by id (D-241, D-245): a text document renews its
+ * ids on every save. Unresolved is an answer, not a failure: a write checks only the
+ * shape, and a read says what it could not find. Reading the other file is the plugin's.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'

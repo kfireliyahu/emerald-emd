@@ -1,28 +1,8 @@
 /**
  * A row of a declared format while it is being typed (D-227).
- *
- * **Every field is the text it was typed as**, which is the same choice
- * `draft.ts` made for a declaration being written and for the same reason: a
- * form that parses on every keystroke cannot represent `-` on the way to `-3`,
- * and a number field holding `undefined` because the user cleared it is a field
- * that has lost what they did. The draft is text; `coerceRow` is the only thing
- * that turns text into cells, and it is the one the plugin already goes through
- * (D-217).
- *
- * That is the whole of what makes this unit's screen and `record_format_rows`
- * the same write: the form does not check anything. It collects strings, hands
- * them to the engine's own coercion, and prints the sentence that comes back.
- * **A second implementation of "is this a valid date" is how a screen and a tool
- * come to disagree about a document** — which is the divergence M20's parity
- * rule was written about.
- *
- * ## Why a whole row goes in, on an edit as much as on an add
- *
- * `coerceEdit` exists for a caller that names three columns out of thirty and
- * means *leave the rest*. **A form is not that caller**: it shows every column,
- * so it writes every column. The ninth instance of D-138 in this project was an
- * edit form that showed six fields and wrote two, and the shape that prevents it
- * is that what is displayed and what is written come off one object.
+ * - Every field is the text it was typed as (`-` on the way to `-3`), as in `draft.ts`.
+ * - The form checks nothing: `coerceRow` alone turns text into cells, as for a tool (D-217).
+ * - A form writes every column it shows, on an edit as on an add — never `coerceEdit` (D-138).
  */
 
 import { toDecimalString } from '@/core/money.ts'
@@ -42,25 +22,12 @@ import { dayOfWord } from './completion.ts'
 import { stringListOf } from './stringList.ts'
 import { Format } from './format.ts'
 
-/**
- * One row being typed: an offered key to the text in its field.
- *
- * Keyed by *offered* key rather than by column, so `price` and `price_currency`
- * are two entries — the same two words `record_format_rows` takes, which is
- * what lets the draft be handed to `coerceRow` unchanged.
- */
+/** One row being typed: an offered key (`price`, `price_currency`) to the text in its field. */
 export type RowDraft = Readonly<Record<string, string>>
 
 /**
- * An empty row, with the two kinds of companion carried over from a row that is
- * already there.
- *
- * **A currency and a unit are carried; nothing else is.** Every row of a format
- * is usually in the same currency and a form that makes you type `ILS` thirty
- * times is a form people stop using — but a *figure* copied from the last row
- * is a value nobody entered, sitting in a field that looks like they did. The
- * line is the one D-137 draws for a model and it holds for a form: the shape of
- * an answer may be offered, the answer may not.
+ * An empty row, with the previous row's currency and unit carried over — and nothing else:
+ * a figure copied from the last row would be a value nobody entered (D-137).
  */
 export function blankDraft(
   format: Format,
@@ -75,22 +42,15 @@ export function blankDraft(
     if (companion === undefined) continue
     const carried = previous?.cells[companion]
     if (typeof carried === 'string' && carried !== '') draft[companion] = carried
-    // **The document's currency, when no row above says one** (M29 F3,
-    // D-344): offered as every carried currency is — a companion, written only
-    // beside a figure (`offeredOf`), so it never makes an empty row a row.
+    // Else the document's currency (D-344) — written only beside a figure (`offeredOf`).
     else if (column.type === 'money' && currency !== undefined && currency !== '') draft[companion] = currency
   }
   return draft
 }
 
 /**
- * A row that is already stored, as the text a form would show for it.
- *
- * **`money` comes back as major units** — the one field whose stored form and
- * typed form genuinely differ, because the column is two cells of minor units
- * and a code and the person typed `12.90`. `toDecimalString` is the inverse of
- * the `fromMajorUnits` on the way in, and it is exact: both sides are integers
- * and a decimal point, and no float is involved in either direction.
+ * A stored row, as the text a form shows for it. Money comes back in major units (`12.90`)
+ * from its minor-unit cell, exactly — no float either way.
  */
 export function draftOfRow(format: Format, row: StoredRow): RowDraft {
   const draft: Record<string, string> = {}
@@ -116,30 +76,15 @@ function fieldText(column: ColumnDeclaration, value: ReturnType<typeof readValue
   if ('minor' in value) return toDecimalString(value)
   // A quantity's figure and its unit are two fields, and this is the figure.
   if ('amount' in value) return String(value.amount)
-  // Unreachable; the union above is exhaustive. Named rather than cast, so a
-  // tenth type in the language arrives here as an empty field somebody notices
-  // rather than as a compile that quietly kept working.
+  // Unreachable while the union above is exhaustive; a new value shape shows as an empty field.
   void column
   return ''
 }
 
 /**
- * The draft as something to hand to `coerceRow` — **and the one place the form
- * takes anything back out**.
- *
- * `blankDraft` carries a currency and a unit forward so nobody types `ILS`
- * thirty times, and that carry has a sharp edge: a money column and
- * a quantity column both treat *one half given and the other blank* as a
- * mistake, which it is when a caller wrote it. **A companion the form filled in
- * for you is not something you wrote.** Left alone, carrying `ILS` into a new
- * row would make an optional money column refuse until a price was typed —
- * turning a convenience into a required field, which is the opposite of what it
- * is for.
- *
- * So: a companion is offered only when the figure beside it is. Nothing else is
- * touched but a date typed as a one-day word, given `today`, and in
- * particular nothing is trimmed, normalised or guessed — what goes to the
- * engine is what is in the fields.
+ * The draft as something to hand to `coerceRow`. A companion is offered only beside a
+ * figure, or a carried `ILS` would make an optional money column refuse a row with no price.
+ * Otherwise nothing is trimmed or guessed, but a date typed as a one-day word, given `today`.
  */
 export function offeredOf(
   format: Format,
@@ -149,8 +94,7 @@ export function offeredOf(
   const offered: Record<string, string | readonly string[]> = {}
   for (const column of format.columns) {
     const typed = draft[column.name] ?? ''
-    // **A date typed as a word is the day it names** (D-545), given
-    // today: `tomorrow` in a cell or on the form is offered as its date.
+    // A date typed as a word (`tomorrow`) is offered as the day it names (D-545).
     const value = column.type === 'date' && today !== undefined ? (dayOfWord(typed, today) ?? typed) : typed
     // A list is offered as one (D-300): the members a form picked, or
     // the one name typed or pasted into it, which resolves like any other.
@@ -163,12 +107,8 @@ export function offeredOf(
 }
 
 /**
- * **What a line of a file held, as the fields of a row being typed** (M55 U9,
- * D-540) — a line a read refused, opened in the format's Add so it can be put
- * right by hand. The reading's offered values are what the file said, never a
- * value made up, so a field starts with exactly that: text as it was, a figure
- * as its digits, several of a list as the list, and a key the format has no
- * field for left out.
+ * A line a read refused, as the fields of a row to put right by hand (D-540): exactly what
+ * the file said, and a key the format has no field for left out.
  */
 export function draftOfOffered(
   format: Format,
@@ -197,16 +137,8 @@ export function withField(draft: RowDraft, key: string, text: string): RowDraft 
 }
 
 /**
- * Whether anything here has been typed at all.
- *
- * What *Add* is disabled on, and it is asked of `offeredOf`'s answer rather
- * than of the draft: a currency the form carried forward on its own is not
- * something the person typed, so a row holding only that is still an empty row.
- *
- * It matters because `coerceRow` refuses an all-blank row only when the format
- * has a required column. A format with none would otherwise take a row of
- * nothing — a row nobody meant, about which no message would be useful, because
- * nothing is wrong with it.
+ * Whether anything has been typed — what *Add* is disabled on. Ask it of `offeredOf`'s answer,
+ * so a carried currency alone is still empty; `coerceRow` would take a blank row of a format with no required column.
  */
 export function isEmpty(draft: Readonly<Record<string, string | readonly string[]>>): boolean {
   return Object.values(draft).every((text) => (typeof text === 'string' ? text.trim() === '' : text.length === 0))

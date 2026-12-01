@@ -1,56 +1,12 @@
 /**
- * **Connections: the graph across formats** — M20 U5,
- * [D-233](../../../docs/09-decision-log.md).
- *
- * A `link` and an aggregate are the two halves of the third arrow — *make
- * connections to other formats* — and until now both were authored in prose
- * sections of a form about **one** format. That is the wrong place for them by
- * construction: a connection is a fact about two formats, and a form that can
- * only see one of them has to ask a person to remember the other. The editor's
- * aggregate section said so out loud — *"Nothing points at this format yet.
- * Declare that one first, then come back"* — which is a screen admitting its
- * ordering is the wrong way round.
- *
- * **A graph has no *create this one first*.** Both formats are on it, the edge
- * between them is the connection, and the gesture that makes one is a drag from
- * an endpoint on the first to an endpoint on the second. This file is that
- * graph's structure and its meaning; the pixels are `ui/formats/`.
- *
- * ## Nothing here is stored
- *
- * There is no connection declaration type, no new table, nothing new in the
- * artefact and nothing new in `declare_format`. A link is a `link` column and
- * an aggregate is an `AggregateDeclaration`, exactly as they were — this module
- * **reads** the graph out of the declarations and **writes** the same two
- * things back. That is U4's rule again (D-232) and for the same reason: a second
- * representation is a second vocabulary, and a second vocabulary is the drift
- * D-227 caught between the editor and the tool. The parity rule survives
- * because there are no other characters to write.
- *
- * ## The ports carry the direction, so the drag does not have to
- *
- * A connection has a direction — `recipe_line.recipe` names a row of `recipe`,
- * and `recipe.total_kcal` gathers back along it — but **the direction is in the
- * two endpoints, not in which one your finger left first.** So `proposalFor` is
- * symmetric: it tries the pair both ways round and answers with the one
- * connection the pair can mean. A person dragging the "wrong" way gets what
- * they meant rather than nothing happening, and there is no arrowhead to learn
- * before you can draw one.
- *
- * The one pair that is genuinely ambiguous is a bubble on a bubble — two rows,
- * no column, and no way to say which of them gathers from the other — and that
- * is refused with a sentence naming what to drag instead.
- *
- * ## What a drag may not do, and why the refusal is the reconciler's
- *
- * Making an existing column a link **retypes** it, which is one of the four
- * things `planReconcile` refuses on a column with data in it (D-216) — and it
- * is the dangerous one, because every figure under it would change meaning.
- * Nothing here re-implements that check. A proposal is what the gesture means;
- * whether the document will accept it is the plan's answer, printed verbatim on
- * the dialog before anything is written (D-140). **A verifier proves what it
- * checks and nothing else** (D-138), and this one deliberately checks only the
- * shape of the gesture.
+ * **Connections: the graph across formats** (D-233): formats as bubbles, links and
+ * aggregates as the edges between them, made by a drag from one endpoint to another.
+ * - Nothing is stored: the graph is read out of the declarations, and a drag writes a
+ *   `link` column or an `AggregateDeclaration` back (D-232).
+ * - The direction is in the endpoints, so `proposalFor` is symmetric; only a bubble on
+ *   a bubble is ambiguous, and is refused naming what to drag instead.
+ * - Only the gesture's shape is checked here; whether the document accepts it is the
+ *   reconcile plan's answer (D-138, D-140).
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -82,13 +38,9 @@ import { capitalize } from '@/core/text.ts'
 import { Format } from './format.ts'
 
 /**
- * A place a connection can start or end — an *endpoint*, in the roadmap's word.
- *
- * Five kinds, and the two `NEW_` ones are the only endpoints on this screen
- * that are not already a fact about the document. They exist because the
- * alternative is a person discovering that a drag from a column means something
- * by trying it: a port labelled *belongs to one…* says what the gesture is for
- * before the gesture — and, since M29 F10, which end is the many.
+ * A place a connection can start or end. The two `NEW_` kinds are not yet facts about
+ * the document: a port labelled *belongs to one…* says what a drag is for, and which
+ * end is the many, before anybody drags.
  */
 export type Port =
   /** A row of this format — what a link names. Drawn on the bubble's head. */
@@ -119,7 +71,7 @@ export interface GraphPort {
   readonly target: string | undefined
   /** How many connections run through it. A port with none is drawn quiet. */
   readonly edges: number
-  /** The quiet words after the label — *one Paycheck*, *from work days* (M29 F10). */
+  /** The quiet words after the label — *one Paycheck*, *from work days*. */
   readonly detail: string | undefined
   /** What the port is and what a drag from it does, in a sentence: its hover. */
   readonly says: string
@@ -132,15 +84,9 @@ export interface GraphNode {
   readonly name: string
   readonly title: string
   /**
-   * How far this format is from one that names nobody — 0 for a format with no
-   * links, otherwise one more than the deepest thing it names.
-   *
-   * It is the graph's only opinion about arrangement, and it is the useful one:
-   * the most composed format is drawn first and **what a format is made of ends
-   * up to its right**, so a link mostly runs one way across the screen and the
-   * figure that gathers back along it is the one curve that returns. A cycle — two formats naming each other — is not an
-   * error and is not resolved; the counting simply stops, because a rank that
-   * threw would make a legal document undrawable.
+   * How far this format is from one that names nobody — 0 for no links, else one
+   * more than the deepest thing it names — so what a format is made of is drawn to
+   * its right. A cycle is legal: the counting stops rather than throws.
    */
   readonly rank: number
   /** The row port, which is the bubble itself. */
@@ -194,14 +140,7 @@ export type Proposal =
       readonly format: string
       readonly over: AggregateSource
     }
-  /**
-   * Both, in one gesture — the ordering problem answered.
-   *
-   * A figure dropped on a format that does not point here yet needs the link
-   * that gathers it, and on a graph both formats are already on the screen. So
-   * the dialog writes two declarations rather than sending somebody away to
-   * declare the first one and come back.
-   */
+  /** Both in one gesture: a figure dropped on a format that does not point here yet. */
   | { readonly kind: 'LINK_AND_FIGURE'; readonly format: string; readonly from: string }
   /**
    * Nothing, and the reason names what to drag instead. `detail` is the quieter
@@ -319,20 +258,15 @@ export function graphOf(declarations: readonly FormatDeclaration[]): readonly Gr
   })
 }
 
-/**
- * The two ports that start a connection, in the words chosen (M29
- * F10, wording A): they say the relationship rather than the storage, and
- * which end is the many before anything is dragged.
- */
+/** The two ports that start a connection: the relationship, not the storage, and which end is the many. */
 const NEW_LINK_WORDS = 'belongs to one…'
 const NEW_FIGURE_WORDS = 'has many…'
 
 /* -------------------------------------------------------------- the words */
 
 /**
- * A format's title as a noun inside a sentence — *Work day* is *work day* in
- * "each work day belongs to one paycheck". A word in capitals stays
- * as it is: an acronym lowered is a different word.
+ * A format's title as a noun inside a sentence — *Work day* is *work day*. A word in
+ * capitals stays: an acronym lowered is a different word.
  */
 export function nounOf(title: string): string {
   return title
@@ -377,12 +311,8 @@ export function titleIn(declarations: readonly FormatDeclaration[]): (name: stri
 }
 
 /**
- * Every connection in the document.
- *
- * **A dangling one is still an edge.** A link at a format that has been deleted
- * and an aggregate over a column that is gone are both drawn, marked, because
- * the alternative is a graph that quietly omits the thing a person came here to
- * fix — which is the shape of D-138 in a picture.
+ * Every connection in the document. A dangling one is still an edge, drawn and
+ * marked, never quietly omitted (D-138).
  */
 export function edgesOf(declarations: readonly FormatDeclaration[]): readonly Edge[] {
   const index = new Map(declarations.map((each) => [each.name, each]))
@@ -437,12 +367,8 @@ export function edgesOf(declarations: readonly FormatDeclaration[]): readonly Ed
 }
 
 /**
- * How far each format is from one that names nobody. See `GraphNode.rank`.
- *
- * Depth-first with the visiting set as the cycle guard, which is the only part
- * worth the care: `recipe` naming `recipe` is a legal declaration — a
- * sub-recipe is one hop, not a traversal (D-224) — so this has to terminate on
- * it rather than treat it as a fault.
+ * How far each format is from one that names nobody (`GraphNode.rank`). The visiting
+ * set guards cycles: `recipe` naming `recipe` is legal (D-224).
  */
 export function ranksOf(declarations: readonly FormatDeclaration[]): ReadonlyMap<string, number> {
   const index = new Map(declarations.map((each) => [each.name, each]))
@@ -474,13 +400,7 @@ export function ranksOf(declarations: readonly FormatDeclaration[]): ReadonlyMap
 
 /* -------------------------------------------------------- what a drag means */
 
-/**
- * What a drag from one endpoint to another would declare.
- *
- * Symmetric in its two arguments — see the head of this file. Everything it
- * answers is about the *shape* of the pair; whether the document will accept
- * the change is the reconciler's answer and is asked separately.
- */
+/** What a drag from one endpoint to another would declare, tried both ways round. */
 export function proposalFor(
   one: Port,
   other: Port,
@@ -508,23 +428,19 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
   const title = titleIn(declarations)
   const missing = (name: string): Proposal => nothing({ key: 'connections.said.noFormat', parts: named('format', title(name)) })
 
-  // A new link column, pointed wherever it was dropped. The plain case, and
-  // the only one that needs nothing to exist yet.
+  // A new link column, pointed wherever it was dropped.
   if (from.kind === 'NEW_LINK' && to.kind === 'ROW') {
     if (!index.has(to.format)) return missing(to.format)
     return { kind: 'LINK', from: from.format, to: to.format, column: undefined, retyping: false }
   }
 
-  // **Either end starts the one gesture**: *belongs to one…* on a
-  // work day dropped on *has many…* on its paycheck says both halves at
-  // once — the link, and the total along it — exactly as the other way round.
+  // *belongs to one…* dropped on *has many…* is the link and the total along it at once.
   if (from.kind === 'NEW_LINK' && to.kind === 'NEW_FIGURE') {
     if (!index.has(to.format)) return missing(to.format)
     return { kind: 'LINK_AND_FIGURE', format: to.format, from: from.format }
   }
 
-  // An existing column, re-pointed or retyped. Which of the two it is matters
-  // only for the sentence: the reconciler decides whether it may happen.
+  // An existing column, re-pointed or retyped; the reconciler decides whether it may.
   if (from.kind === 'COLUMN' && to.kind === 'ROW') {
     const column = Format.of(index.get(from.format))?.column(from.column)
     if (column === undefined) {
@@ -566,8 +482,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
   }
 
   // A figure, dropped on the whole bubble. One link aimed here is the figure;
-  // none is the link and the figure together; two is a question only a person
-  // can answer, so it is asked rather than guessed.
+  // none is the link and the figure together; two or more is asked, not guessed.
   if (from.kind === 'NEW_FIGURE' && to.kind === 'ROW') {
     const source = index.get(to.format)
     if (source === undefined) return missing(to.format)
@@ -601,10 +516,7 @@ function read(from: Port, to: Port, declarations: readonly FormatDeclaration[]):
   return nothing({ key: 'connections.said.noConnect', parts: { words: BELONGS } })
 }
 
-/**
- * What the connection window's answers say so far — the ones the headline is
- * built from.
- */
+/** What the connection window's answers say so far — what the headline is built from. */
 export interface Answers {
   /** A date finds the row: the same month, or the same day. Nothing while it is picked. */
   readonly found?: FoundGrain | undefined
@@ -613,15 +525,9 @@ export interface Answers {
 }
 
 /**
- * What a proposal would make true, in the sentence a person would say out loud
- * — *each work day belongs to one paycheck* (D-352).
- *
- * It is the window's headline and it is built from the answers, so it always
- * says what will be true rather than how it is stored: the found-by choice, the
- * "add up" tick and the kind of total each change it. It is here rather than in
- * the window because it is the product of the screen, and a gesture whose
- * meaning is only visible after it has happened is a gesture nobody can be sure
- * of.
+ * What a proposal would make true, as a person would say it — *each work day belongs
+ * to one paycheck* (D-352). The window's headline, rebuilt from every answer, so the
+ * gesture's meaning shows before it happens.
  */
 export function headlineOf(
   proposal: Proposal,
@@ -674,12 +580,8 @@ export function headlineSaid(
 }
 
 /**
- * A connection that already exists, in the same words.
- *
- * Separate from `headlineOf` because a proposal and a fact are different things
- * to say: opening a link to change its note is not re-pointing it. And a
- * connection whose other end is gone says so plainly, because the alternative
- * is a window that quietly reads as if nothing were wrong (D-138).
+ * A connection that already exists, in the same words — a fact, not a proposal, so
+ * opening a link is not re-pointing it. One whose other end is gone says so (D-138).
  */
 export function edgeHeadline(edge: Edge, declarations: readonly FormatDeclaration[]): string {
   return english(edgeHeadlineSaid(edge, declarations))
@@ -724,9 +626,8 @@ function edgeGone(edge: Edge, declarations: readonly FormatDeclaration[]): Spoke
 }
 
 /**
- * A connection as the list beside the graph says it: the sentence, and the
- * quieter line under it naming where it lives. No code — the old list
- * printed `work_day.paycheck → paycheck` under a heading that said *in words*.
+ * A connection as the list beside the graph says it: the sentence, and the quieter
+ * line under it naming where it lives — in words, never code.
  */
 export function edgeWords(
   edge: Edge,
@@ -781,10 +682,7 @@ function addsUp(
   return { key: 'connections.said.shows', parts: { rows, name, kind: { key: `connections.total.kinds.${kindWord(total.kind)}` } } }
 }
 
-/**
- * A kind of total, in the window's words: *smallest* and *largest*, where the
- * declaration says `minimum` and `maximum`.
- */
+/** A kind of total in the window's words: *smallest* and *largest* for `minimum` and `maximum`. */
 function kindWord(kind: AggregateKind): KindWord {
   switch (kind) {
     case 'SUM':
@@ -810,10 +708,9 @@ function kindWord(kind: AggregateKind): KindWord {
 type KindWord = 'sum' | 'count' | 'average' | 'smallest' | 'largest' | 'latest' | 'earliest'
 
 /**
- * The sentences this file says, by name (as D-632's `Said`): each a
- * key in `connections.said` of the catalogue, whose English is `SAID_ENGLISH`
- * below — the same words, so a conversation and a screen in English read one
- * sentence; `src/i18n/connectionsSaid.test.ts` fails when the two drift.
+ * The sentences this file says, each a key in the catalogue's `connections.said`
+ * (D-632); this is their English, kept equal to the catalogue's by
+ * `src/i18n/connectionsSaid.test.ts`, so a conversation and a screen read one sentence.
  */
 const SAID_ENGLISH = {
   plain: '{said}',
@@ -893,9 +790,8 @@ type SaidName = Exclude<keyof typeof SAID_ENGLISH, 'type'> | `type.${ColumnType}
 type ConnectionKey = `connections.said.${SaidName}` | `connections.total.kinds.${KindWord}` | 'connections.belongsTo'
 
 /**
- * **A sentence as a screen says it, with sentences inside it**: view.ts's
- * `Said`, whose parts may be said themselves — *Each {one} {adds}*, where
- * *adds* is a phrase of its own. A screen says it with `spoken(t, …)`.
+ * A sentence as a screen says it, whose parts may be sentences themselves — *Each
+ * {one} {adds}*, where *adds* is a phrase of its own.
  */
 export interface Spoken {
   readonly key: ConnectionKey
@@ -929,28 +825,16 @@ function english(said: Spoken): string {
 
 /* ------------------------------------------------------------ the two names */
 
-/**
- * A free column name on this format, from a base.
- *
- * The base of a new link is the format it names — `ingredient`, which is what
- * every one of these is called by hand — and the suffix is only reached when
- * the obvious name is taken, which is a recipe line with two ingredients on it.
- */
+/** A free column name on this format: the base, or the base with a number when it is taken. */
 export function freeColumnName(format: FormatDeclaration | undefined, base: string): string {
   const taken = new Set((format?.columns ?? []).map((each) => each.name))
   return free(taken, base)
 }
 
 /**
- * A name for a new total, suggested from what it adds up.
- *
- * The window used to open a total with an empty name and a red *a total needs a
- * name* above it, which is a refusal of something nobody had typed yet. So a
- * name is always offered, and it follows what is being added up until a person
- * types their own: a count is `work_day_count`, a sum of `grams *
- * ingredient.kcal / 100` is `total_kcal` — the last name in the line — and a
- * sum of nothing yet is `work_day_total`. It is a suggestion; it is never
- * written behind anybody's back.
+ * A name for a new total, suggested from what it adds up until a person types their
+ * own: a count is `work_day_count`, a sum of `grams * ingredient.kcal / 100` is
+ * `total_kcal` (the last name in the line), a sum of nothing yet `work_day_total`.
  */
 export function suggestedFigureName(
   kind: AggregateKind,
@@ -984,20 +868,9 @@ function free(taken: ReadonlySet<string>, base: string): string {
 /* ---------------------------------------------- what the two ends can name */
 
 /**
- * The names an expression folded over a link may use — the source's own
- * figures and times, its worked-out columns, and one hop through each of *its*
- * links — each with what it is, for the formula field to offer.
- *
- * Listed rather than left to be discovered, for the reason the identity box
- * lists its own: nobody would guess that `ingredient.kcal` is allowed on a
- * recipe line, and that hop is the entire point of the feature (D-224). **A
- * worked-out column is here too** (D-349): a work day's `earned` is
- * what its row shows, so a paycheck's total of it is the sum of what they show
- * — and a list of stored numbers only was the hint that hid it.
- *
- * It lived in the editor until U5 and moved here with the aggregate itself, so
- * that the one place a fold is authored and the one place its names are
- * computed are the same place.
+ * The names an expression folded over a link may use, for the formula field to offer:
+ * the source's figures and times, its worked-out columns (D-349), and one hop through
+ * each of its links — nobody would guess `ingredient.kcal` is allowed (D-224).
  */
 export function foldNames(
   source: Format,
@@ -1020,15 +893,9 @@ export function foldNames(
 }
 
 /**
- * What a total of `expression` over the source's rows comes out as — money,
- * or a figure in the unit its rows agree on — or `undefined` while it does not
- * compile yet.
- *
- * Asked by compiling the line as if it were one more worked-out column of the
- * source, which is the typing F7 already folds by (D-349): a total of money is
- * in its rows' currency, carried with the figure, and **needs no unit** — the
- * panel offered `kcal` for one and refused `ILS`, which is not a unit but a
- * currency.
+ * What a total of `expression` over the source's rows comes out as, or `undefined`
+ * while it does not compile — typed as one more worked-out column of the source
+ * (D-349). A total of money carries its rows' currency and needs no unit.
  */
 export function foldType(
   expression: string,
@@ -1052,13 +919,8 @@ export function foldType(
 }
 
 /**
- * The aggregates that gather their rows by this column.
- *
- * Asked before a link is taken away, and it is the same guard the formats
- * screen already puts on deleting a whole format: a fold whose link is gone
- * would be a figure over rows nothing selects. **Nothing in this document is
- * removed on somebody's behalf**, so the answer is a refusal with the figures
- * named rather than a cascade.
+ * The aggregates that gather their rows by this column — asked before a link is taken
+ * away, so the answer is a refusal naming them, never a cascade.
  */
 export function foldsOver(
   declarations: readonly FormatDeclaration[],
@@ -1075,13 +937,8 @@ export function foldsOver(
 /* ------------------------------------------------- a connection, as a request */
 
 /**
- * A connection asked for in words rather than drawn — parity gap #11.
- *
- * The screen's drag ends in a `Proposal` and a dialog of fields; a conversation
- * has neither, and says the whole thing at once: *`recipe_line.recipe` names a
- * `recipe`, and `recipe` sums `amount_g` back along it.* `figure` carries no
- * `over`, because the link being made **is** the over — a fold aimed anywhere
- * else is not this connection and is a different call.
+ * A connection asked for in words rather than drawn, as a conversation says it.
+ * `figure` carries no `over`: the link being made is the over.
  */
 export interface ConnectionRequest {
   /** The format that gets the link column — the many side. */
@@ -1093,29 +950,17 @@ export interface ConnectionRequest {
   readonly note: string
   readonly figure: Omit<AggregateDeclaration, 'over'> | undefined
   /**
-   * How the link is filled while it is empty — `date in period` (M29 F8,
-   * D-350). On a link that already exists and is found by nothing, this is the
-   * whole request: it only adds.
+   * How the link is filled while it is empty — `date in period` (D-350). On an
+   * existing link found by nothing, this is the whole request: it only adds.
    */
   readonly foundBy?: FoundBy | undefined
 }
 
 /**
- * The declarations a connection revises, **in the order they have to be
- * adopted**: the link's format first, because the figure's own validation asks
- * whether a column aimed here exists. A self-link with a figure over it is one
- * declaration carrying both, and the panel's `buildDrafts` meets the same case.
- *
- * **An existing link is taken as it is** when it already names the target, so
- * *add a figure over the link I already have* is the same request with the
- * column named — which is the screen's `FIGURE` drag. A column of that name that
- * is anything else is refused rather than retyped: retyping is an alteration
- * whose loss the reconciler has to judge against rows, and nobody asked for it.
- *
- * Only the shape of the request is checked here. Whether the declarations are
- * sound — names, the figure's expression, a duplicate aggregate — is
- * `declarationProblems`'s, and whether the table can take them is the plan's:
- * the same two authorities the screen asks (D-138).
+ * The declarations a connection revises, in the order they must be adopted: the
+ * link's format first, since the figure's validation asks for a column aimed here.
+ * An existing link to the target is taken as it is; a same-named column of another
+ * type is refused, never retyped. Only the request's shape is checked here (D-138).
  */
 export function connect(
   declarations: readonly FormatDeclaration[],
@@ -1184,9 +1029,8 @@ export function connect(
 
   const folded = (owner: FormatDeclaration): FormatDeclaration => ({
     ...owner,
-    // A filter needs the language that can say it (D-260); a figure
-    // without one leaves the owner's language as it was.
-    // A pick by an order needs language 11 (M25 E3, D-272).
+    // A filter needs the language that can say it (D-260), and a pick by an
+    // order language 11 (D-272); a figure with neither leaves the language as it was.
     language: Math.max(
       owner.language,
       figure.where === undefined ? 0 : isWiderFilter(figure.where) ? FILTER_TESTS_LANGUAGE : FILTER_LANGUAGE,

@@ -1,28 +1,9 @@
 /**
- * **Today in questions, never in claims** — D-472.
- *
- * A planner's *what is due in the next fortnight?* and *what is
- * overdue?* are questions about today, and so is *days left*. A question may
- * read the clock: **a filter** (`due is within 14 days`, `due is before
- * today`, `due is after today`, `due is today`), **a view's sort**, and **a
- * computed column shown on a screen or in `format_rows`** (`days_left = due -
- * today`). A claim may not: **an identity, a declared total (which a claim
- * reads), a rule set (which writes what it decides) and the stored view** are
- * refused with `CLOCK_REASON`. A proof that held yesterday must not fail
- * tomorrow with nothing changed — that is a document lying about itself.
- *
- * **Nothing here reads the clock.** Today arrives as `YYYY-MM-DD`, from the
- * one runtime that asked — the app's `ui/today.ts` or the plugin's
- * `plugin/today.ts` (S-064's twins, both the local calendar day, D-023) — so a
- * test pins it by handing one in, and the two halves cannot disagree about
- * which rows a filter names.
- *
- * **The words around today grew in M53 F6** (D-528): `yesterday`, `tomorrow`,
- * `last 7 days` (today and the six days before it — `within`'s backward
- * twin), and the calendar's periods, `this|last|next week|month|year`. Which
- * day a week starts on is the document's (`document_setting`, beside its
- * currency), never the machine's, so two runtimes name the same rows; Monday
- * when a document says nothing.
+ * Today in questions, never in claims (D-472).
+ * - A filter (`due is within 14 days`), a view's sort and a computed column on a screen may read today.
+ * - An identity, a declared total, a rule set and the stored view may not (`CLOCK_REASON`): a proof must not fail tomorrow with nothing changed.
+ * - Nothing here reads the clock: today arrives as `YYYY-MM-DD` from the runtime that asked, the local calendar day (D-023).
+ * - The week starts on the document's day, never the machine's — Monday when it says nothing (D-528).
  */
 
 import type { Expression } from './identity.ts'

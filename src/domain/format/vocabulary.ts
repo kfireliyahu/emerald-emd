@@ -3,48 +3,17 @@ import { COLUMN_TYPES, type ColumnType } from './declaration.ts'
 /**
  * **What each of the types is, in words a person can read**.
  *
- * The bar for this unit was *something to help the user feel like he
- * knows what he's doing*, and a `<select>` reading `text integer real date
- * boolean enum money link quantity` is the opposite of that. Three of those
- * words are jargon (`real`, `enum`, `quantity`), one is a relation rather than
- * a value (`link`), and one compiles to two columns without saying so
- * (`money`).
- *
- * **The stored word never changes.** A screen that wrote `decimal` where a
- * conversation wrote `real` would be a second vocabulary for the same language,
- * and the half a person typed into a screen would stop matching the half a
- * conversation wrote — which is precisely the drift M20's parity rule exists to
- * stop, and precisely what D-227 caught between the editor and
- * `declare_format`. So the declaration's word is the one kept, and what this
- * file adds beside it is a sentence, an example — and, since M55 U8 (D-539),
- * the name the type picker shows a person (`shown`: *Whole number*, never
- * `integer`), one per type and never written down.
- *
- * **It lives in the domain because both surfaces read it.** The editor draws a
- * tile per type from these rows; `declare_format`'s description is generated
- * from the same rows rather than written a second time in prose. That is not
- * tidiness — the hand-written list in the plugin had gone stale, naming seven
- * of the nine and leaving `link` and `quantity` out of the enumeration, and a
- * tool description is the only documentation a model gets.
- *
- * No React, no DOM, no sql.js — it is a table of strings, and
- * `boundary.test.ts` is what keeps it that way.
+ * - The stored word never changes: a screen and a conversation write one vocabulary (D-227); this adds a name a picker shows, a sentence and an example (D-539).
+ * - Both the editor and `declare_format`'s description are generated from these rows, so a new type reaches a model by the same edit.
  */
 interface TypeWords {
-  /**
-   * What a screen calls the type (D-539) — the maintainer's pick of
-   * three drafts. Shown, never stored: the declaration keeps the word.
-   */
+  /** What a screen calls the type (D-539). Shown, never stored. */
   readonly shown: string
   /** One sentence. What a column of this type holds. */
   readonly gloss: string
   /** A column a person might actually declare with it, `snake_case`. */
   readonly like: string
-  /**
-   * The thing about this type that surprises somebody who picked it, or
-   * nothing. Two of the nine compile to two columns and one is a relation;
-   * those are the three a person finds out about afterwards otherwise.
-   */
+  /** The thing about this type that surprises somebody who picked it, or nothing. */
   readonly catch?: string
 }
 
@@ -163,12 +132,8 @@ export function wordsForTypes(): string {
 }
 
 /**
- * Every type, one line each, for a tool description.
- *
- * Generated rather than written, so the day a tenth type is added the model is
- * told about it by the same edit that adds it. The `catch` is included because
- * it is the half a caller gets wrong: a model that does not know `money`
- * becomes two columns writes a float into a document that has no float in it.
+ * Every type, one line each, for a tool description. The `catch` is included
+ * because it is the half a caller gets wrong — `money` is two columns, not a float.
  */
 export function typeBriefing(): string {
   return COLUMN_TYPES.map((type) => {

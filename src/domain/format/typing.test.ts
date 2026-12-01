@@ -1,6 +1,5 @@
 /**
- * **A percent, a time and a currency, as a person types them** — M29 F3,
- * D-344. One reading each, shared by the sheet, the entry page and
+ * **A percent, a time and a currency, as a person types them** (D-344). One reading each, shared by the sheet, the entry page and
  * `record_format_rows`: `coerceValue` is what all three go through, so it is
  * what is tested here, beside the hint the screens draw from it.
  */

@@ -1,55 +1,10 @@
 /**
- * **A rollup by a period** (M25 E2, D-267, D-271).
- *
- * *The sum of `amount` of `transaction`, by month and `category`, where
- * `direction` is `OUTFLOW`.* A pivot: a figure keyed by a month and, if the
- * sentence says so, by one link. The month views, the statistics, a year's
- * summary and M27's units per milestone are all this one shape, and every pack
- * after the ledger would otherwise write it again in TypeScript.
- *
- * ## One sentence, and nothing it could grow into
- *
- * `sum of amount by month of charge_date or transaction_date and category
- * where direction is OUTFLOW and is_excluded_from_stats is false`
- *
- * - **a kind** — the five an aggregate already has (`aggregate.ts`), and
- *   `count` takes no column;
- * - **one column** to fold — an integer, real, decimal or money column of this
- *   format, by name. Not an expression: a rollup is compiled to one `GROUP BY`,
- *   and an expression language compiled to SQL is the query language D-095 and
- *   D-209 refuse;
- * - **one period** — a `month` column, or `month of` a `date` column, and at
- *   most one fallback after `or` for a row that has none (the ledger's D-006
- *   basis: the charge date, else the transaction date). An `instant` is not a
- *   period here: which month a moment falls in depends on a time zone, and the
- *   document does not hold one;
- * - **at most one link** to group by, after `and`;
- * - **filters**, each D-260's — one column of the row, or one hop through its
- *   link: `is` a member, and since M36 U04 `is not`, `is one of`, `is empty`
- *   (D-380) — joined by `and` and never by `or`.
- *
- * ## Compiled to SQL, never folded here
- *
- * Sixty thousand transactions are not folded in TypeScript (D-267). `ddl.ts`
- * compiles the sentence to one `GROUP BY` over the period, the link and — for
- * money — the currency; this file only reads the few hundred groups back. A
- * money figure is summed per currency and never across two, and it stays minor
- * units: *money is never a number*, so `average` of money is refused rather
- * than rounded.
- *
- * ## A group that cannot answer says so, and only that group
- *
- * The aggregate's rule (D-224, D-138), one level down: a row with nothing in
- * the folded column, or nothing in a column a filter reads, makes **its own
- * group** `unchecked`, naming the row — a month's total that skipped a line is
- * a smaller number and not a truer one. The other months are still true, and
- * saying so is the reason this is per group rather than per rollup.
- *
- * Computed on read and never stored, as every figure here is (D-222).
- *
- * This file imports nothing from `declaration.ts` at run time, so that file can
- * judge a rollup without a cycle; the checks against the columns are
- * `rollupRejection` there, and the SQL is `rollupQuerySql` in `ddl.ts`.
+ * A rollup by a period — `sum of amount by month of charge_date or transaction_date and category where direction is OUTFLOW` (D-271).
+ * - One fold kind, one column (never an expression, D-095), one month or `month of` a date with one `or` fallback, at most one link, and filters joined by `and`.
+ * - An `instant` is not a period: its month depends on a time zone the document does not hold.
+ * - Compiled to one `GROUP BY` in SQL (`rollupQuerySql`), never folded here (D-267); money is summed per currency, and its `average` is refused.
+ * - A row with nothing to fold or filter on makes only its own group unchecked, naming the row (D-224, D-138).
+ * - Computed on read, never stored (D-222). Imports nothing from `declaration.ts` at run time, so that file judges a rollup without a cycle.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -99,12 +54,9 @@ const BY = /^(month of )?(\w+)(?: or (\w+))?(?: and (\w+))?$/
 const EXAMPLE = '`sum of amount by month of transaction_date and category where direction is OUTFLOW`'
 
 /**
- * `sum of amount by billing_period and category where direction is OUTFLOW` —
- * the one spelling a rollup has, in the artefact's cell, the stored row and a
- * tool's `works_out` alike.
- *
- * Only the shape is read here; whether the columns exist and are the right
- * types is `rollupRejection`'s, which has the declaration.
+ * `sum of amount by billing_period and category where direction is OUTFLOW` — the
+ * one spelling a rollup has. Only the shape is read here; the columns are checked
+ * by `rollupRejection`.
  */
 export function parseRollup(name: string, text: string, note = ''): Result<RollupDeclaration, string> {
   const sentence = text.trim().replace(/\s+/g, ' ')
@@ -164,7 +116,7 @@ export function rollupText(each: RollupDeclaration): string {
 
 /**
  * One row of what the compiled query returns: a group, split by currency when
- * the figure is money. Named here so `ddl.ts` writes the aliases this reads.
+ * the figure is money. Named here so `rollupSql.ts` writes the aliases this reads.
  */
 export interface RollupQueryRow {
   readonly period: string | null
@@ -199,14 +151,9 @@ export interface RollupGroup {
 }
 
 /**
- * The query's rows back into groups.
- *
- * **Assembly, not a fold**: at most one row per group per currency arrives, and
- * the arithmetic is already done. What happens here is the part SQL cannot say
- * in words — which group is unchecked and why.
- *
- * `scale` is a decimal column's, whose stored integer is the figure times ten
- * to it (D-257); a money figure stays minor units and says its currency.
+ * The query's rows back into groups — assembly, not a fold: SQL did the arithmetic,
+ * and this says which group is unchecked and why. `scale` is a decimal column's
+ * (D-257); a money figure stays minor units and says its currency.
  */
 export function assembleRollup(
   each: RollupDeclaration,
@@ -263,8 +210,7 @@ export function assembleRollup(
 
 /**
  * A group's figure as a line says it — `₪1,234.50`, `3 rows`, `12.5`. A real
- * number prints to six significant digits, as a verdict does (DUP-16):
- * it printed twelve, so a sum over reals showed its float noise.
+ * number prints to six significant digits, as a verdict does, hiding float noise.
  */
 export function groupFigureText(
   figure: RollupFigure,

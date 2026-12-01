@@ -1,20 +1,11 @@
 /**
- * What a stored mapping template is, for the documents that have no header row.
+ * What a stored mapping template is, for the documents that have no header row
+ * (docs/mapping-templates.md). `src/data/importer/labelTemplate.ts` builds and
+ * resolves one; `documentTemplateRepository.ts` stores it.
  *
- * Pure TypeScript: no React, no sql.js, no DOM. See docs/mapping-templates.md
- * and D-132 — a model produces a template, never a value, and this is the
- * artifact it produces. `src/data/importer/labelTemplate.ts` builds and resolves
- * one; `documentTemplateRepository.ts` stores it.
- *
- * **A field is anchored to the words on its line, not to the line.** The model
- * answers with line numbers (D-137: a JSON grammar truncates `סה"כ ברוטו` at the
- * gershayim, so it is never asked for text), and code reads the label off that
- * line before anything is stored. Line numbers are a fact about one document;
- * labels are a fact about the format, which is the difference between a template
- * that survives next month's slip and one that does not.
- *
- * **Nothing here holds a figure.** A template says where a number is. Reading it
- * happens every time the document is opened, in `payslipTemplate.ts`.
+ * - A model produces a template, never a value (D-132); nothing here holds a figure.
+ * - A field is anchored to the words on its line, not the line number (D-137):
+ *   labels belong to the format, so the template survives next month's slip.
  */
 
 import type { ColumnRoleId } from './columnRoles.ts'
@@ -24,58 +15,35 @@ export const TEMPLATE_KINDS = ['PAYSLIP', 'FUND_REPORT'] as const
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number]
 
 /**
- * Which rung of F17's ladder produced a template. The three deriving rungs emit
- * the same artifact and are told apart only so the confirm surface can say
- * where a proposal came from; `MANUAL` is the user pointing at the fields, the
- * rung that always terminates.
+ * What produced a template. The three deriving sources emit the same artifact,
+ * told apart only for the confirm surface; `MANUAL` is the user pointing at the
+ * fields, the one that always terminates.
  */
 export const DERIVED_BY = ['LOCAL_MODEL', 'PLUGIN', 'SEED', 'MANUAL'] as const
 
 export type DerivedBy = (typeof DERIVED_BY)[number]
 
 /**
- * One field, pinned to the words that introduce it.
- *
- * `occurrence` is which line carrying that label this is, counting from zero. A
- * payslip prints `מס הכנסה` in its deductions table and again under the
- * year-to-date totals; without an ordinal the two are the same anchor, and the
- * template would read the cumulative figure for the monthly one.
+ * One field, pinned to the words that introduce it. `occurrence` counts lines
+ * with that label from zero: a slip prints `מס הכנסה` in its deductions and again
+ * under year-to-date, and without it the template would read the cumulative figure.
  */
 export interface FieldAnchor {
   readonly field: string
   /** The normalized label. `labelOf` in `labelTemplate.ts` is what produced it. */
   readonly label: string
   readonly occurrence: number
-  /**
-   * The line it sat on when the template was derived.
-   *
-   * A hint for the confirm surface — "this is what it read" — and never how the
-   * field is found again. Anything that resolves a template by this number has
-   * undone the point of anchoring.
-   */
+  /** The line it sat on when derived: a hint for the confirm surface, never how the field is found again. */
   readonly derivedLine: number
 }
 
 /**
- * A deduction row, which is an anchor plus what the row's columns are.
+ * A deduction row: an anchor plus what its columns are. No deriver ever says
+ * what kind of deduction it is (D-132).
  *
- * The flags say a row carries an employer or a basis figure. **No deriver ever
- * says what kind of deduction it is**: the template says a deduction line lives
- * here, and the user says it is pension and what it pays into (D-132).
- *
- * `deductionTypeId` is that answer, kept — and it narrows D-132 without
- * reversing it (D-145). The model still never names a type; what changed is
- * that the user's naming is remembered against the **format** rather than
- * re-asked every month. A label like `פנסיה אלפא מקיפה` is the employer's
- * wording for a fund, and no exact match against a deduction type's name will
- * ever find it — so the second slip of that format asked the same question the
- * first one already answered.
- *
- * **Set only by a human action.** Nothing that derives a template may write it:
- * `derivePayslipLines` produces anchors with this absent, and it arrives only
- * through `nameDeductionRows`, from the confirm surface. A row whose named type
- * has since been deleted resolves to nothing and is asked again, which is the
- * same answer an unnamed row gets.
+ * `deductionTypeId` is the user's naming, remembered against the format (D-145),
+ * since an employer's wording like `פנסיה אלפא מקיפה` matches no type name. Set
+ * only by a human action, through `nameDeductionRows`; a deleted type is asked again.
  */
 export interface DeductionAnchor extends FieldAnchor {
   readonly hasEmployerColumn: boolean
@@ -84,15 +52,8 @@ export interface DeductionAnchor extends FieldAnchor {
 }
 
 /**
- * The columns a fund report's deposit table can have, as roles.
- *
- * `COLUMN_ROLES`'s vocabulary for the one table that lives inside a label-value
- * document, and it is a closed list for D-114's reason: unaided, a model asked
- * to use an app's vocabulary invents members of it.
- *
- * `ignore` earns its place because a role here is **positional** — a report
- * prints a running total or a policy number between the columns that matter,
- * and a list that could only name the useful ones could not say where they are.
+ * The columns a fund report's deposit table can have, as roles — a closed list
+ * (D-114). Roles are positional, so `ignore` names a column that does not matter.
  */
 export const DEPOSIT_COLUMN_ROLES = [
   'employerName',
@@ -112,31 +73,17 @@ export interface DepositColumn {
   /** Counting from zero, in the order the row's cells read. */
   readonly index: number
   /**
-   * A role from **this document's** deposit-table vocabulary (D-213).
-   *
-   * `ColumnRoleId` rather than the union, because a mapping may name a role
-   * somebody added when a real file printed a column no release could name
-   * (D-208). Readers ask `isDepositRole` first; past that guard the union is
-   * back and a `switch` over it is exhaustive again. An added role is **named,
-   * not stored** — it reaches the mapping and no cell (D-211).
+   * A role from **this document's** deposit-table vocabulary (D-213), which may
+   * hold one a person added (D-208). Ask `isDepositRole` first; an added role is
+   * named, not stored (D-211).
    */
   readonly role: ColumnRoleId
 }
 
 /**
- * The deposit table, as a template describes it: **one anchor and an order**
- * (D-153).
- *
- * The one place F17's "anchor every field to its label" does not fit, and the
- * reason is that a deposit table has no labels — every cell in it is data, and
- * the number of rows changes every quarter. A template naming this quarter's
- * row lines would be wrong by construction the next time one is read.
- *
- * So what is stored is what is actually stable about the table: the **heading
- * line**, which is words that do not change, and the **order of its columns**,
- * which is a fact about the format exactly as a statement's column roles are.
- * The rows are found by walking down from the heading and taking every line
- * that still parses as a row — a shape test, run on the document, every time.
+ * The deposit table: **one anchor and an order** (D-153). Its rows carry no labels
+ * and change every quarter, so the stable parts are stored — the heading line and
+ * the column order — and the rows are found below the heading by shape, every time.
  */
 export interface DepositTableAnchor {
   readonly header: FieldAnchor
@@ -145,10 +92,7 @@ export interface DepositTableAnchor {
 
 /**
  * The field name the deposit table answers to, for pinning and for a correction.
- *
- * It is not a member of `fields` and never resolves to a figure; it exists so
- * that "the format found the wrong table" is a correction a user can make in the
- * one vocabulary every other correction already uses.
+ * Not a member of `fields`, and never resolves to a figure.
  */
 export const DEPOSIT_TABLE_FIELD = 'depositTable'
 
@@ -165,43 +109,22 @@ export interface PayslipTemplate {
 
 /**
  * A fund report's field map — a pension, hishtalmut, provident or savings
- * statement.
- *
- * **The same artifact as a payslip's, and its repeating part is a different
- * shape.** A slip's deductions are rows whose *names* are stable and whose count
- * is stable, so each one is anchored to its own label. A report's deposits are
- * rows with no labels at all and a count that changes every quarter, so the
- * table is anchored once at its heading and its rows are found by shape
- * (`DepositTableAnchor`, D-153). Everything F17 says about anchoring holds for
- * both — the words that do not change between quarters are the schema and the
- * numbers are the data.
- *
- * What *is* different is the proof. A payslip carries its own arithmetic
- * internally; a report prints only sometimes enough to check, which is why the
- * reading has a third state and not a boolean (`fundReportTemplate.ts`).
+ * statement. Its repeating part is a deposit table anchored at its heading
+ * (`DepositTableAnchor`), not per-row labels like a slip's deductions.
  */
 export interface FundReportTemplate {
   readonly shape: 'fundReport'
   readonly fields: readonly FieldAnchor[]
   /**
-   * The deposit table, where the report prints one (D-153).
-   *
-   * Optional, and absent is the ordinary case: an annual statement often prints
-   * only totals. Kept beside `fields` rather than among them because it is not
-   * a field — it is one anchor plus an order, and it resolves by a different
-   * rule (a heading carries no figure, so the digit guard every field goes
-   * through would reject it).
+   * The deposit table, where the report prints one (D-153); often absent. Not a
+   * field: a heading carries no figure, so the digit guard would reject it.
    */
   readonly depositTable?: DepositTableAnchor
 }
 
 /**
- * Every shape a stored template can take.
- *
- * Two, and they are the two `TEMPLATE_KINDS` names. A shape and a kind are
- * kept separate because the kind is what the schema stores and the shape is what
- * a reader switches on; the repository is where they are checked against each
- * other, and a row whose two disagree does not decode.
+ * Every shape a stored template can take — the two `TEMPLATE_KINDS`. The kind is
+ * stored, the shape switched on; a row whose two disagree does not decode.
  */
 export type TemplateAnchors = PayslipTemplate | FundReportTemplate
 
@@ -227,15 +150,7 @@ export interface FundReportDocumentTemplate extends DocumentTemplate {
   readonly anchors: FundReportTemplate
 }
 
-/**
- * The two guards a caller uses instead of trusting `kind`.
- *
- * The repository will not decode a row whose kind and shape disagree, so in
- * practice these never reject anything — which is exactly why they are cheap to
- * keep. A reader that took the union and switched inside itself would have to
- * answer "what does a payslip reader do with a fund report" at every step; a
- * list filtered once has nothing to answer.
- */
+/** The two guards a caller uses instead of trusting `kind`, so a list is filtered once. */
 export function isPayslipTemplate(
   template: DocumentTemplate,
 ): template is PayslipDocumentTemplate {
@@ -266,18 +181,11 @@ export interface DocumentTemplate {
 }
 
 /**
- * Carry the fields the user fixed by hand across a re-derivation.
+ * Carry the fields the user fixed by hand across a re-derivation — user
+ * overrides win, which is what makes re-deriving safe to do automatically.
  *
- * "User overrides win" ([conventions](../../../docs/conventions.md)) applied to
- * a template, and it is the one rule that makes re-derivation safe to do
- * automatically. A format that changed in one place re-derives whole — that is
- * what a signature miss means — and without this, the correction the user made
- * last month is silently replaced by the guess it was made to fix.
- *
- * A pinned field the fresh template does not have is **kept**, not dropped: the
- * user said that field is there, and a deriver that missed it is the thing being
- * corrected. A pinned field the previous template never had is not a correction
- * of anything, and carries nothing.
+ * A pinned field the fresh template lacks is kept: the deriver that missed it
+ * is what is being corrected.
  */
 export function carryPinnedFields(
   previous: DocumentTemplate,
@@ -292,10 +200,7 @@ export function carryPinnedFields(
   }
   if (kept.size === 0) return derived
 
-  // A shape carries nothing across to another shape. Two templates of different
-  // shapes describe different documents, so a "correction" from one to the other
-  // would be a label from a payslip pinned onto a fund report — which names no
-  // line on either.
+  // A label from a payslip pinned onto a fund report names no line on either.
   if (previous.anchors.shape !== derived.shape) return derived
 
   if (derived.shape === 'fundReport') {
@@ -303,9 +208,7 @@ export function carryPinnedFields(
     const present = new Set(fields.map((anchor) => anchor.field))
     const missing = [...kept.values()].filter((anchor) => !present.has(anchor.field))
     // The deposit table travels whole or not at all: a pinned heading with a
-    // freshly derived column order describes a table that exists on neither
-    // document. `depositTable` is the field name a user pins to say "you found
-    // the wrong table", and what they corrected was both halves at once.
+    // fresh column order describes a table on neither document.
     const table =
       kept.has(DEPOSIT_TABLE_FIELD) && previous.anchors.shape === 'fundReport'
         ? previous.anchors.depositTable
@@ -320,15 +223,11 @@ export function carryPinnedFields(
   const fields = replaceAnchors(derived.fields, kept)
   const deductions = derived.deductions.map((row) => {
     const held = kept.get(row.field)
-    // A pinned deduction keeps its anchor and its column flags together: they
-    // were corrected as one row, and a label from one template with the column
-    // shape of another describes no row that exists.
+    // A pinned deduction keeps its anchor and column flags together, as one row.
     return held !== undefined && isDeduction(held) ? held : row
   })
 
-  // Anything pinned that the fresh template lost. Appended rather than
-  // interleaved — a template that dropped a field has no position to restore
-  // it to, and the confirm surface is what orders these for a person anyway.
+  // Pinned fields the fresh template lost are appended: there is no position to restore.
   const present = new Set([...fields, ...deductions].map((anchor) => anchor.field))
   const missing = [...kept.values()].filter((anchor) => !present.has(anchor.field))
 

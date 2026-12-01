@@ -1,12 +1,11 @@
-/** What a view reads off a format's links: the columns in order, the link that names another format, the name column, a line's shape. Split from format/view.ts by job. */
+/** What a view reads off a format's links: the columns in order, the link that names another format, the name column, a line's shape. */
 
 import type { BoardColumn } from './board.ts'
 
 /**
- * What a page kept, per column: `body` and `line`. **Retired by M35 U2**
- * (D-401): the page and the entry are one view, a body is the entry's
- * `markdown` and a line its `header`. The words are still read, so a document
- * that holds them opens; nothing draws them.
+ * What a page kept, per column: `body` and `line`. Retired (D-401): the page is
+ * the entry now. The words are still read, so a document that holds them opens;
+ * nothing draws them.
  */
 type PagePart = 'body' | 'line'
 
@@ -61,12 +60,10 @@ export function linksNaming<C extends LinkViewColumn, F extends ViewFormat<C>>(
   )
 }
 
-/** How one format's rows are drawn as a line: its name, its state (its first enum), and its `line` columns. */
 /**
  * **The column a row is called by**: the first text column, or — for a format
- * with none, a timesheet's day — its first date or month. A day worked
- * is known by the day, and a row named by its id in another format's *Links
- * here* is a row nobody can read.
+ * with none, a timesheet's day — its first date or month, so no row is named
+ * by its id.
  */
 export function nameColumnOf<C extends BoardColumn>(columns: readonly C[]): C | undefined {
   return (
@@ -75,6 +72,7 @@ export function nameColumnOf<C extends BoardColumn>(columns: readonly C[]): C | 
   )
 }
 
+/** How one format's rows are drawn as a line: its name, its state (its first enum), and its `line` columns. */
 export interface LineShape<C> {
   readonly name: C | undefined
   readonly state: C | undefined

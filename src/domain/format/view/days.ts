@@ -1,4 +1,4 @@
-/** Days and months in words: today, tomorrow, in three days, last month. Split from format/view.ts by job. */
+/** Days and months in words: today, tomorrow, in three days, last month. */
 
 import { formatDayMonth, formatMonthShort, parseISODate, parseYearMonth } from '@/core/time.ts'
 import type { Said } from './ways.ts'

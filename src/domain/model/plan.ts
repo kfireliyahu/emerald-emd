@@ -1,23 +1,11 @@
 /**
  * The splitter — `SplitPlan`, `SplitBucket` and `Allocation` in
- * docs/04-data-model.md, and docs/packs/ledger/f05-paycheck-splitter.md.
+ * docs/04-data-model.md, and docs/packs/ledger/f05-paycheck-splitter.md. The math
+ * is `@/domain/splitter.ts`.
  *
- * Shapes only; the math is `@/domain/splitter.ts`. Plain TypeScript: no React,
- * no sql.js, no DOM, no database (docs/conventions.md).
- *
- * This is the app's forward-looking half. Everything else in the model records
- * what happened; this records what the user intends to happen, which is why
- * nothing here is derived from a transaction and nothing here changes a ledger.
- *
- * Two of docs/04's fields are deliberately not on these types, each because it
- * was a second name for something the model already had — the same call D-037
- * made about three `CategoryRule` fields:
- *
- * - **A subtract-fixed-expenses flag** is `fixedExpenseMode !== 'NONE'`. Two
- *   fields that can disagree about one fact is a bug with a schema behind it.
- * - **`Allocation.percentage` as a decimal** is a float in the money path's
- *   vicinity. Rates in this app are integer basis points and always have been
- *   (docs/packs/ledger/05), so the column is `basisPoints`: 2350 is 23.5%.
+ * - What the user intends, never derived from a transaction and never changing a ledger.
+ * - No subtract-fixed-expenses flag: it is `fixedExpenseMode !== 'NONE'` (as D-037).
+ * - Rates are integer basis points, never a decimal: 2350 is 23.5%.
  */
 
 import type { CurrencyCode, Money } from '@/core/money.ts'
@@ -34,14 +22,9 @@ export const BASIS_KINDS = [
 export type BasisKind = (typeof BASIS_KINDS)[number]
 
 /**
- * What a bucket points at, and therefore what applying the plan would do.
- *
- * **All five ship in the schema**, including the two whose tables do not exist
- * yet. A `CHECK` constraint cannot be altered in SQLite without rebuilding the
- * table, and migrations are immutable after release (D-020) — so the vocabulary
- * is the one thing here that has to be complete on day one. Which of them the
- * *screen* offers is a different question with a different answer, and it is
- * answered on the screen (D-056).
+ * What a bucket points at, and therefore what applying the plan would do. The
+ * schema's `CHECK` holds every kind, since SQLite cannot alter one (D-020); which
+ * the screen offers is the screen's question (D-056).
  */
 export const TARGET_KINDS = [
   /** Its budget is this bucket, read and written as one figure (D-327). */
@@ -50,11 +33,7 @@ export const TARGET_KINDS = [
   'SAVING_GOAL',
   /** Suggests a payment. */
   'DEBT',
-  /**
-   * A fund, or an account: where the money is meant to end up, compared with
-   * nothing and applied as nothing (D-319). Stored as itself since
-   * M36 U09, beside the link it names.
-   */
+  /** A fund, or an account: where the money is meant to end up, compared with nothing and applied as nothing (D-319). */
   'FUND',
   'ACCOUNT',
   /** A plan and nothing else. "Fun money." */
@@ -67,12 +46,7 @@ export const ALLOCATION_MODES = ['PERCENTAGE', 'FIXED_AMOUNT', 'REMAINDER'] as c
 
 export type AllocationMode = (typeof ALLOCATION_MODES)[number]
 
-/**
- * A saved plan: where the money comes from, and what comes off the top.
- *
- * The buckets are **not** owned by a plan — see `SplitBucket`. What a plan owns
- * is its basis and its allocations.
- */
+/** A saved plan: its basis and its allocations. The buckets are shared, not owned — see `SplitBucket`. */
 export interface SplitPlan {
   readonly id: string
   readonly name: string
@@ -92,14 +66,9 @@ export const BUCKET_SHARES = ['NEEDS', 'WANTS', 'SAVING'] as const
 export type BucketShare = (typeof BUCKET_SHARES)[number]
 
 /**
- * A destination. **Shared across plans**, which is what docs/04's
- * `SplitPlan ──< Allocation ──> SplitBucket` diagram says and what makes
- * "Default" and "Bonus month" comparable: the same six buckets, different
- * percentages.
- *
- * `isBuffer` is therefore a property of the destination rather than of a plan.
- * Two plans disagreeing about which bucket absorbs a stray agora is a
- * distinction with nothing behind it.
+ * A destination, **shared across plans**, so "Default" and "Bonus month" are the
+ * same buckets with different percentages. `isBuffer` is therefore the bucket's,
+ * not a plan's.
  */
 export interface SplitBucket {
   readonly id: string
@@ -111,11 +80,8 @@ export interface SplitBucket {
   readonly sortOrder: number
   /**
    * Absorbs the **rounding** leftover — the agorot floor division threw away,
-   * never more than one per other bucket.
-   *
-   * Not to be confused with a `REMAINDER` allocation, which absorbs the
-   * **balance**: everything the plan did not assign, which can be thousands.
-   * docs/04 and docs/packs/ledger/05 describe both and it is easy to read them as one thing.
+   * never more than one per other bucket. Not a `REMAINDER` allocation, which
+   * absorbs the **balance** the plan did not assign.
    */
   readonly isBuffer: boolean
   /**
@@ -139,4 +105,3 @@ export interface Allocation {
   /** A locked allocation never moves when another slider is dragged. */
   readonly isLocked: boolean
 }
-

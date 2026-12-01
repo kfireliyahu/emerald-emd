@@ -1,32 +1,9 @@
 /**
- * **A .json file of rows, as a table**.
- *
- * Rows a model or a script already holds as JSON were pasted through tool calls
- * two hundred at a time, because nothing read the file. A file of rows is a
- * kind of file, so it is read like a `.csv`: one object a row, its keys the
- * header, and everything downstream — the guessed mapping, the dry run, the
- * refusals by line — the one a spreadsheet gets. **Nothing here knows which
- * program wrote the file** (readers are generic by kind of file, never by
- * product).
- *
- * ## What it reads
- *
- * - **An array of objects** — one table;
- * - **an object holding one or more** — each array of objects under a key is a
- *   table named by that key, as a workbook's sheets are named, and the read
- *   takes the first unless a sheet is named.
- *
- * Anything else is refused, saying which of the two it is not.
- *
- * ## The cells
- *
- * The header is every key, in the order the rows first use it. A string is
- * text and a blank one empty; a number and a boolean keep their kind, as a
- * spreadsheet's typed cell does; `null` is empty. **A list stays a list**: an
- * array of plain values is its members joined by `; `, and the table records
- * that the column is split by `;` — the file said so, as a note's frontmatter
- * list does. An object, or an array holding one, is its JSON text: a value of
- * the column it lands on, never silently dropped.
+ * A .json file of rows, as a table read like a `.csv` — generic, never one program's export.
+ * - An array of objects is one table; an object's arrays of objects are tables named by key, like sheets.
+ * - The header is every key in first-use order; numbers and booleans keep their kind, `null` is empty.
+ * - An array of plain values is joined by `; ` and its column recorded as split by `;`.
+ * - An object, or an array holding one, is its JSON text — never silently dropped.
  */
 
 import type { ReadCell, ReadTable } from './reading.ts'

@@ -1,16 +1,8 @@
 /**
- * **The category tree's shape** (D-348).
- *
- * Groups and top-level categories were two names for one thing, a heading that
- * collects what is under it, so they are one tree now: **three levels at most**
- * (Living → Utilities → Electricity). A top-level category is a heading Plan
- * and the Categories screen list things under; any category can be a budget's
- * target, and a figure for one counts everything filed under it.
- *
- * Pure, over anything with an id and a parent id, so the repository, the
- * screens and the plugin judge depth with the same few lines. The cap is pack
- * code and not a constraint: it compares a row with the rows it links to, and a
- * row constraint sees one (D-259).
+ * The category tree's shape (D-348): three levels at most (Living → Utilities →
+ * Electricity), and a figure for a category counts everything under it.
+ * The cap is pack code, not a constraint: it compares a row with the rows it
+ * links to, and a row constraint sees one (D-259).
  */
 
 /** How deep the tree goes: a top-level category, its children, and theirs. */

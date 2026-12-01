@@ -1,46 +1,9 @@
 /**
- * **A link found by a date** (D-350).
- *
- * *A day worked is paid by the paycheck of its month.* A link column may say
- * how it is filled: `found by date in period` — this row's `date` falls in the
- * target's `period` — and the engine fills it **on a write**, when the link is
- * empty, from the one target row the date falls in.
- *
- * ## It stores the link, and it never searches on read
- *
- * D-224 has no traversal and no join on read, and this adds none: the rule
- * runs where D-273's rule sets run — every generic write, before the row is
- * judged, so a dry run shows it — and what it finds is stored like a link a
- * person picked. An aggregate over the link folds exactly the rows that name
- * the slip, and nothing re-decides them every time a total is read.
- *
- * ## No row and two rows are refusals, never guesses
- *
- * A day with no slip of its month, or with two, is refused **naming them**
- * (D-272's refusal to guess): a default — the first, the latest — is an
- * opinion nobody declared, and a day folded into the wrong slip is a gross
- * that proves against the wrong figure.
- *
- * ## A link a person set is theirs
- *
- * The rule fills an empty link and nothing else. A write that changes the link
- * — to a row or to nothing — is a person's and is left alone. The one link the
- * rule moves is one it would have found itself: when the date changes and the
- * link still names the row the *old* date fell in, the row is found again for
- * the new date. A link a person set to that same row is indistinguishable from
- * the rule's and is the same answer, so nothing is lost.
- *
- * ## Two grains, one word each
- *
- * - `date in period` — the same **month**. `period` may be a month or a date
- *   (a slip printed with the day it was paid is found by that day's month).
- * - `date on paid_on` — the same **day**, a date against a date.
- *
- * Which target column it is, is the person's choice: the engine knows only
- * *this date falls in that column's month* or *on that day*.
- *
- * Plain functions over plain values: the repository reads the target's rows
- * and writes what is found.
+ * A link found by a date (D-350): `date in period` (same month) or `date on paid_on` (same day).
+ * - Filled on a write, where rule sets run (D-273), and stored like a picked link — never searched on read (D-224).
+ * - No row or two rows is a refusal naming them, never a guess (D-272).
+ * - Only an empty link is filled; a write that changes the link is the person's. The one link moved is
+ *   the rule's own answer: the date changed and the link still names the old date's row.
  */
 
 import { err, ok, type Result } from '@/core/result.ts'
@@ -264,10 +227,7 @@ export type Unplaced =
       readonly names: readonly string[]
     }
 
-/**
- * **What applying a found-by rule to the rows already there would do** (M29
- * F11, D-353): every row whose link is empty, placed or said why not.
- */
+/** What applying a found-by rule to the rows already there would do (D-353): each empty link, placed or why not. */
 export interface FindPlan {
   /** The link column. */
   readonly column: string
@@ -294,13 +254,7 @@ function nameIn(row: StoredRow | undefined, naming: ColumnDeclaration | undefine
   return typeof cell === 'string' && cell !== '' ? cell : undefined
 }
 
-/**
- * The rule run over `rows`, the rows of the format the link is on — **only
- * where the link is empty**. A link already set, whether a person picked it or
- * the rule found it, is not asked about at all: applying to the rows there
- * fills what is missing and moves nothing (the write-time rule's promise,
- * D-350, kept on demand).
- */
+/** The rule run over the rows of the format the link is on, only where the link is empty: it fills, and moves nothing. */
 export function planFinds(finder: Finder, self: Pick<FormatDeclaration, 'columns'>, rows: readonly StoredRow[]): FindPlan {
   const { column, target } = finder
   const found = column.foundBy

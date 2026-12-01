@@ -1,22 +1,9 @@
 /**
- * Fixed monthly expenses — `FixedExpense` and `FixedExpenseCandidate` in
- * docs/04-data-model.md, and docs/packs/ledger/f09-fixed-monthly-expenses.md.
+ * Fixed monthly expenses — the shapes; the math is `@/domain/fixedExpenses.ts`.
  *
- * Shapes only; the math is `@/domain/fixedExpenses.ts`. Plain TypeScript: no
- * React, no sql.js, no DOM, no database (docs/conventions.md).
- *
- * Two things this model insists on, because getting either wrong makes every
- * plan the splitter produces wrong:
- *
- * - **A candidate is not a fixed expense.** The detector's output is regenerated
- *   from the ledger on demand and never stored (docs/packs/ledger/f09). Only the user
- *   confirming one creates a row. That is why `FixedExpenseCandidate` has no
- *   `id`: there is nothing to address it by, because it does not persist.
- * - **`matchKind` decides whether an amount is subtracted at all.** A
- *   `PAYCHECK_DEDUCTION` is already out of net, so subtracting it from net again
- *   double-counts it — docs/packs/ledger/f09 calls that the most dangerous bug in the
- *   feature. The rule is enforced in one place, `fixedExpenseBasis`, and this
- *   enum is what it reads.
+ * - A candidate is not a fixed expense: regenerated on demand, never stored, so it has no `id`.
+ * - `matchKind` decides whether an amount is subtracted at all: a `PAYCHECK_DEDUCTION`
+ *   is already out of net (D-053).
  */
 
 import type { CurrencyCode, Money } from '@/core/money.ts'
@@ -43,11 +30,8 @@ export const CADENCES = ['MONTHLY', 'BIMONTHLY', 'QUARTERLY', 'YEARLY', 'IRREGUL
 export type Cadence = (typeof CADENCES)[number]
 
 /**
- * How many months one cycle of a cadence spans — what amortization divides by.
- *
- * `IRREGULAR` is 1 because it has no cycle to divide by: an expense with no
- * schedule is planned for at whatever it was last worth, every month, which is
- * the only assumption that does not silently under-provide.
+ * How many months one cycle spans — what amortization divides by. `IRREGULAR` is 1:
+ * planned at its last figure every month, the one assumption that cannot under-provide.
  */
 export const CYCLE_MONTHS: Readonly<Record<Cadence, number>> = {
   MONTHLY: 1,
@@ -75,12 +59,8 @@ const CONFIDENCE_LEVELS = ['HIGH', 'MEDIUM', 'LOW'] as const
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number]
 
 /**
- * A recurring bill the user has committed to, in the document.
- *
- * `startedAt` is also the **cadence anchor**: which months a non-monthly charge
- * actually lands in is counted in whole cycles from it. That is why it is not
- * decoration — an annual premium with no start date has a monthly share and no
- * charge month, and the screen has to be able to say so.
+ * A recurring bill the user has committed to. `startedAt` is also the cadence
+ * anchor: a non-monthly charge's months are counted in whole cycles from it.
  */
 export interface FixedExpense {
   readonly id: string
@@ -94,10 +74,7 @@ export interface FixedExpense {
   readonly amountVariability: AmountVariability
   readonly cadence: Cadence
   readonly dayOfMonthHint: number | undefined
-  /**
-   * Fixed and necessary are different axes (docs/packs/ledger/08 B1). A gym membership is
-   * fixed and cuttable; rent is neither.
-   */
+  /** Fixed and necessary are different axes: a gym is fixed and cuttable; rent is neither. */
   readonly isDiscretionary: boolean
   readonly source: FixedExpenseSource
   readonly isActive: boolean
@@ -107,25 +84,16 @@ export interface FixedExpense {
   readonly endedAt: LocalDate | undefined
 }
 
-/**
- * One month of a candidate's history — what the amount sparkline draws.
- *
- * A month rather than a charge: two charges from one merchant in one month are
- * one month's worth of that bill, and it is the monthly figure a projection
- * plans against.
- */
+/** One month of a candidate's history — a month, not a charge — what the sparkline draws. */
 export interface CandidateMonth {
   readonly period: YearMonth
   /** A magnitude. Outflows are stored signed and compared unsigned here. */
   readonly amount: Money
-  /** How many charges made it up. More than one is not disqualifying (docs/packs/ledger/f09). */
+  /** How many charges made it up. More than one is not disqualifying. */
   readonly charges: number
 }
 
-/**
- * Detector output awaiting an answer. **Never stored** (docs/packs/ledger/f09) — regenerated
- * from the ledger every time the screen asks, which is why it has no id.
- */
+/** Detector output awaiting an answer. Never stored — regenerated on every ask, so no id. */
 export interface FixedExpenseCandidate {
   readonly merchantNormalized: string
   /** The spelling most of its rows use, for showing a name the user recognizes. */
@@ -150,13 +118,8 @@ export interface FixedExpenseCandidate {
 }
 
 /**
- * One charge, as the detector reads it: the pure input `detectFixedExpenses`
- * groups.
- *
- * Deliberately smaller than `StoredTransaction`. The detector is pure over rows
- * (docs/conventions.md), the date basis has already been resolved by whoever
- * built these — charge date falling back to transaction date, D-006 — and
- * nothing in here can be traced back to a database.
+ * One charge, as `detectFixedExpenses` reads it, with the date basis already
+ * resolved (charge date falling back to transaction date, D-006).
  */
 export interface ExpenseObservation {
   readonly merchantNormalized: string
@@ -175,11 +138,9 @@ export interface ExpenseObservation {
 }
 
 /**
- * What one fixed expense does to one plan (D-319): it comes out of net
- * before the split, it is one share of the split, or the plan leaves it out.
- * **The choice is per plan and per expense**, which is what replaced the two
- * plan-wide settings that could only say it for all of them at once. A bill
- * taken from the payslip is outside the choice (D-053).
+ * What one fixed expense does to one plan (D-319): off net before the split, one
+ * share of the split, or left out — chosen per plan and per expense. A bill taken
+ * from the payslip is outside the choice (D-053).
  */
 export const FIXED_ROLES = ['NET', 'SPLIT', 'IGNORE'] as const
 

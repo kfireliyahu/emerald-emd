@@ -1,24 +1,10 @@
 /**
  * Paycheck math — docs/packs/ledger/05-domain-rules-and-calculations.md, "Paycheck math".
  *
- * Pure functions over plain values: no database, no clock, no React. The whole
- * of F04's acceptance criterion — "entering a real slip reproduces its net
- * exactly with a zero reconciliation delta" — is `reconciliationDelta` below,
- * which is why it is written and tested before a screen exists to show it.
- *
- * Three things hold everywhere in here:
- *
- * - **`net` is entered, never derived.** Nothing in this file computes a net.
- *   The delta is *shown*, and it is a warning rather than a blocker, because a
- *   real slip contains items the user will not itemize.
- * - **Line amounts are magnitudes** (`@/domain/model/paycheck.ts`). The sign of
- *   a deduction is its type's `reducesNet`, not a minus on the number.
- * - **A rate is not money.** Rates come back as integer basis points, so no
- *   float ever touches an amount (D-003). 2350 is 23.5%.
- *
- * Every figure takes the deduction types it needs rather than looking them up:
- * the flags decide the arithmetic, and a function that cannot see them would be
- * guessing.
+ * - `net` is entered, never derived; the reconciliation delta is a warning, never a blocker.
+ * - Line amounts are magnitudes (`@/domain/model/paycheck.ts`); a deduction's sign is its type's `reducesNet`.
+ * - A rate is integer basis points, never a float on money (D-003). 2350 is 23.5%.
+ * - Every figure takes the deduction types it needs: the flags decide the arithmetic.
  */
 
 import { abs, add, money, sum, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -37,14 +23,9 @@ function index(types: readonly DeductionType[]): ReadonlyMap<string, DeductionTy
 }
 
 /**
- * Lines whose deduction type is not in the set given.
- *
- * Sums below skip these rather than guessing which side of the slip they were
- * on — a line counted as net-reducing when it was not would move the delta, and
- * the delta is the one number the user is checking the app against. A screen
- * that has some shows them: an orphaned line is money on the slip that the
- * totals are not accounting for, and that has to be visible rather than
- * absorbed.
+ * Lines whose deduction type is not in the set given. Sums skip them rather
+ * than guess a side, and a screen shows them: money on the slip the totals do
+ * not account for.
  */
 export function unresolvedLineIds(
   entry: PaycheckWithLines,
@@ -81,24 +62,16 @@ export function netReducingTotal(
 }
 
 /**
- * `gross − Σ(net-reducing lines) − net`.
- *
- * Zero means the itemization accounts for every agora between gross and net.
- * Positive means something was taken that has not been entered — the entry
- * screen offers to add it as one "Other deduction" line. Negative means more
- * has been itemized than the difference allows, which is usually an employer
- * share typed into the employee column.
- *
- * Never enforced, never auto-corrected. The slip is authoritative.
+ * `gross − Σ(net-reducing lines) − net`. Positive: something taken that was not
+ * entered. Negative: more itemized than the difference allows, usually an
+ * employer share in the employee column. Never enforced; the slip is authoritative.
  */
 export function reconciliationDelta(
   entry: PaycheckWithLines,
   types: readonly DeductionType[],
 ): Money {
-  // A stored slip's is the document's own figure — `paycheck.unexplained`, the
-  // signed side of the `net` identity. The sum below is a draft's,
-  // which has no row yet; and a stored slip's only when the document cannot
-  // answer, which is a line whose type is gone and which the screen lists.
+  // A stored slip's is the document's own `paycheck.unexplained`; the sum is a
+  // draft's, or a stored slip's whose line type is gone.
   const declared = entry.figures?.unexplained
   if (declared !== undefined) return declared
   const { gross, net } = entry.paycheck
@@ -120,13 +93,7 @@ export function employerTotal(entry: PaycheckWithLines): Money {
   return sum(amounts, currency)
 }
 
-/**
- * `gross + Σ employer amounts` — what the job actually pays.
- *
- * The figure that makes the employer's pension and severance contributions
- * visible as the compensation they are, rather than as money that never
- * appeared.
- */
+/** `gross + Σ employer amounts` — what the job actually pays, employer pension and severance included. */
 export function totalCompensation(entry: PaycheckWithLines): Money {
   return entry.figures?.compensation ?? add(entry.paycheck.gross, employerTotal(entry))
 }
@@ -138,12 +105,9 @@ interface PayrollSavings {
 }
 
 /**
- * What this slip put away rather than spent: both sides of every line whose
- * type `countsAsSaving` — pension, study fund, severance.
- *
- * Split rather than one number because the two answer different questions:
- * "how much of my pay did I save" is the employee side, and "how much wealth
- * did this month add" is the total.
+ * What this slip put away: both sides of every line whose type `countsAsSaving`.
+ * Split because "how much of my pay did I save" is the employee side and "how
+ * much wealth did this month add" is the total.
  */
 export function payrollSavings(
   entry: PaycheckWithLines,
@@ -151,8 +115,7 @@ export function payrollSavings(
 ): PayrollSavings {
   const currency = entry.paycheck.gross.currency
   const saving = (type: DeductionType): boolean => type.countsAsSaving
-  // A stored slip's employee side is the document's `saved_employee`;
-  // the sum is a draft's, as `reconciliationDelta`'s is.
+  // A stored slip's employee side is the document's `saved_employee`; the sum is a draft's.
   const employee = entry.figures?.savedEmployee ?? totalWhere(entry.lines, types, currency, saving)
   const employer = totalWhere(entry.lines, types, currency, saving, (line) => line.employerAmount)
   return { employee, employer, total: add(employee, employer) }
@@ -166,9 +129,8 @@ interface PayrollSavingLine {
 }
 
 /**
- * The lines `payrollSavings.employee` adds up, one per line — so a figure built
- * on it can say which pension or study fund the money went to. Same
- * predicate, same pick: they sum to `payrollSavings(entry, types).employee`.
+ * The lines `payrollSavings.employee` adds up, one per line, so a figure can
+ * say which fund the money went to. They sum to that figure.
  */
 export function payrollSavingLines(
   entry: PaycheckWithLines,
@@ -185,9 +147,8 @@ export function payrollSavingLines(
 }
 
 /**
- * Σ of income tax, national insurance and health tax (docs/packs/ledger/05). A stored slip's
- * is the document's `tax`; the sum is a draft's, and a stored slip's
- * only where the document cannot answer.
+ * Σ of income tax, national insurance and health tax (docs/packs/ledger/05). A
+ * stored slip's is the document's `tax`; the sum is a draft's.
  */
 export function taxTotal(entry: PaycheckWithLines, types: readonly DeductionType[]): Money {
   const declared = entry.figures?.tax
@@ -211,11 +172,7 @@ export function effectiveTaxRateBasisPoints(
 /**
  * `(payroll savings + savings deposited in the period) ÷ total compensation`,
  * in basis points — docs/packs/ledger/05's effective savings rate.
- *
- * `additionalSavings` is the deposits half, which lives in F07 and does not
- * exist yet. It is a parameter rather than an omission so that the definition
- * here is docs/packs/ledger/05's whole definition, and M5 passes the deposits in rather than
- * a second version of this function appearing beside it.
+ * `additionalSavings` is the deposits half.
  */
 export function savingsRateBasisPoints(
   entry: PaycheckWithLines,
@@ -235,14 +192,9 @@ export type PaycheckProblem =
   | 'MIXED_CURRENCY'
 
 /**
- * What makes a slip unenterable, and nothing else.
- *
- * Deliberately short. A non-zero reconciliation delta is **not** here: it is
- * information, not an error, and blocking on it would be the app arguing with
- * the slip. What is here is the set of things that cannot be true of any
- * payslip — a negative net is a typo (docs/packs/ledger/f04), a net above gross means the
- * two fields were swapped, and a line in another currency would make every sum
- * below throw rather than answer.
+ * What makes a slip unenterable — what no payslip can be. A non-zero
+ * reconciliation delta is not here: it is information, not an error. Mixed
+ * currencies are, since every sum would throw.
  */
 export function validatePaycheck(
   entry: PaycheckWithLines,
@@ -276,13 +228,9 @@ export function sortByPeriodDescending(
 }
 
 /**
- * The median net of a set of slips, or nothing if there are none.
- *
- * Median rather than mean, for the same reason fixed-expense detection uses one
- * (docs/packs/ledger/05): one bonus month must not drag the figure that decides which months
- * are bonus months. An even count takes the lower of the two middles rather than
- * averaging them — it keeps the result an amount that actually occurred, and
- * halving an odd number of agorot would invent one that did not.
+ * The median net of a set of slips, or nothing if there are none. Median so one
+ * bonus month cannot drag the figure; an even count takes the lower middle, an
+ * amount that actually occurred rather than a halved agora.
  */
 export function medianNet(paychecks: readonly Paycheck[]): Money | undefined {
   if (paychecks.length === 0) return undefined
@@ -299,16 +247,9 @@ interface AverageNet {
 }
 
 /**
- * The mean net of the most recent `months` slips, bonus months excluded.
- *
- * Excluded by default and only by the flag the user confirmed — a month the app
- * merely suspects is still in the average, because a number quietly computed
- * over a different set than the one on screen is worse than a skewed one.
- *
- * Rounded half-up to the agora, in integers. The sample size comes back with
- * the amount because a missing month is information (docs/packs/ledger/f04): the average of
- * the three slips that exist is not the average of the last twelve months, and
- * the screen has to be able to say which it is showing.
+ * The mean net of the most recent `months` slips, rounded half-up to the agora.
+ * Bonus months are excluded only by the flag the user confirmed, never by
+ * suspicion; the sample size comes back because a missing month is information.
  */
 export function averageNet(
   paychecks: readonly Paycheck[],
@@ -350,12 +291,9 @@ interface YearToDate {
 }
 
 /**
- * Gross, net, tax and payroll savings for one calendar year, summed over the
- * slips whose **period** falls in it.
- *
- * By salary month rather than payment date: a December salary paid in January
- * is December's everywhere else in the app, and a year total that disagreed
- * with the list it is the sum of would be the worse kind of wrong.
+ * Gross, net, tax and payroll savings for one calendar year, by salary
+ * **period** rather than payment date: a December salary paid in January is
+ * December's everywhere in the app.
  */
 export function yearToDate(
   entries: readonly PaycheckWithLines[],
@@ -378,11 +316,8 @@ export function yearToDate(
 type WaterfallStepKind = 'GROSS' | 'DEDUCTION' | 'UNEXPLAINED' | 'NET'
 
 /**
- * One step of the gross→net waterfall.
- *
- * `amount` is always a **magnitude** — how much this step takes out, or, for the
- * two ends, the figure itself. Which direction it moves is the kind, plus
- * `isAddBack` for the one step that can go either way.
+ * One step of the gross→net waterfall. `amount` is always a **magnitude**; the
+ * direction is the kind, plus `isAddBack` for the one step that can go either way.
  */
 export interface WaterfallStep {
   readonly kind: WaterfallStepKind
@@ -397,22 +332,11 @@ export interface WaterfallStep {
 }
 
 /**
- * Gross to net as the steps between them — the waterfall of docs/packs/ledger/f04, which is
- * the clearest presentation of a payslip there is and the reason that screen
- * exists.
+ * Gross to net as the steps between them (docs/packs/ledger/f04).
  *
- * **The steps sum to net. Always.** That is F04's acceptance criterion, and it
- * is met by the one step that makes it honest: when the itemization does not
- * account for the whole difference, the remainder appears as an explicit
- * `UNEXPLAINED` step rather than the chart quietly not adding up. A negative
- * delta — more itemized than the difference allows — comes back as the same
- * step with `isAddBack`, because the arithmetic has to close either way.
- *
- * Only net-reducing lines are steps: the employer's side never touched net, and
- * putting it in this chart is the mistake the chart exists to make visible.
- * Lines of zero are left out — a step that drops nothing is a row that says
- * nothing — and so are lines whose type is missing, for the same reason
- * `reconciliationDelta` skips them: they are counted in what is unexplained.
+ * The steps always sum to net: what the itemization does not account for is an
+ * explicit `UNEXPLAINED` step, `isAddBack` when negative. Only net-reducing,
+ * non-zero lines with a known type are steps; the employer's side never touched net.
  */
 export function grossToNetSteps(
   entry: PaycheckWithLines,
@@ -481,22 +405,11 @@ interface NetPoint {
 }
 
 /**
- * Net by salary month over a window, gaps included.
+ * Net by salary month over a window, gaps included and drawn as breaks.
  *
- * The gaps are the point: a month with no slip is drawn as a break in the line
- * and named underneath, rather than the chart joining the two months either
- * side of it into a trend that never happened.
- *
- * **Two slips in one month are summed**, which is what docs/packs/ledger/f04 says statistics
- * do with a second job — and what a bonus month means too. Irregular months are
- * *not* excluded here: this is what happened, and it is the averages that leave
- * bonuses out.
- *
- * `months` is a **maximum**. Empty months before the first slip are dropped, so
- * a document with three paychecks draws three points across the width instead
- * of three points and nine months of blank chart — and the gaps that remain are
- * the ones that mean something: months inside a working history with no slip
- * recorded.
+ * Two slips in one month are summed (a second job, a bonus); irregular months
+ * are kept — only the averages leave bonuses out. `months` is a maximum: empty
+ * months before the first slip are dropped, so the gaps left mean something.
  */
 export function netTrend(
   paychecks: readonly Paycheck[],
@@ -554,22 +467,10 @@ export function missingPeriods(
 }
 
 /**
- * Saving deduction types that appear on a slip and say what they pay into —
- * and the ones that do not (D-170).
- *
- * **The question a screen has to ask before it can tell you about a screen you
- * have never opened.** A pension line on a payslip with no
- * `linkedFundId` produces no expected contribution, so the fund's
- * deposit check compares against nothing, the deposit table's salary column is
- * set against nothing, and every one of those surfaces reports *"no payslips
- * cover this"* — which reads as a missing document rather than as a missing
- * link. This is what turns that into a sentence a person can act on.
- *
- * **Only types that are on a slip.** The vocabulary ships with more types than
- * any one employer uses, and naming a study fund nobody contributes to would
- * make the notice permanent furniture on a screen where it is meant to be a
- * finding. A saving type with a goal or a debt behind it is answered too: it
- * pays into something, just not a fund.
+ * Saving deduction types on a slip that say nothing about what they pay into
+ * (D-170). Unlinked, a pension line produces no expected contribution, and
+ * every fund surface reads as a missing document rather than a missing link.
+ * Only types some slip carries; a goal or a debt behind one answers it too.
  */
 export function unlinkedSavingTypes(
   types: readonly DeductionType[],
@@ -587,12 +488,9 @@ export function unlinkedSavingTypes(
 }
 
 /**
- * **A slip in four parts** (D-620): the gross, what went to taxes, what
- * went to funds, everything else, and the net — so a screen can say where the
- * gross went without summing a thing. Taxes are `taxTotal`, funds the employee
- * side of `payrollSavings`, and *other* is what is left between them and the
- * net, so the four always come back to the gross exactly (an addition or an
- * unexplained gap lands in *other*, and may make it negative).
+ * A slip in four parts (D-620): taxes (`taxTotal`), funds (the employee side of
+ * `payrollSavings`), *other*, and the net. *Other* is the remainder, so the parts
+ * always come back to the gross exactly, and it may be negative.
  */
 interface SlipParts {
   readonly gross: Money
@@ -623,10 +521,9 @@ export function isTaxType(type: Pick<DeductionType, 'kind'>): boolean {
 }
 
 /**
- * **Each deduction type's total over the slips given** (D-620), in the
- * order of the types, for the types `pick` keeps — the taxes read by deduction
- * type (income tax, national insurance, health) for a month or a year. A type
- * no slip carries is left out; a line whose type is gone is not counted.
+ * Each deduction type's total over the slips given (D-620), in the types'
+ * order, for the types `pick` keeps. A type no slip carries is left out; a line
+ * whose type is gone is not counted.
  */
 export function totalsByType(
   entries: readonly PaycheckWithLines[],

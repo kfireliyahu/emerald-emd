@@ -85,7 +85,7 @@ describe('blankDraft', () => {
     expect(blankDraft(localDate(2026, 1, 9), ILS).period).toEqual({ year: 2025, month: 12 })
   })
 
-  // M64 F30 (D-634): on the synthetic year, last month already had a slip, so
+  // D-634: on the synthetic year, last month already had a slip, so
   // the form opened saying so.
   it('opens on the month after the newest slip when last month already has one', () => {
     const taken = [

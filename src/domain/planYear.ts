@@ -1,17 +1,9 @@
 /**
- * **The plan over a year** (D-631).
+ * The plan over a year (D-631): a bucket's year is the sum of its months, each measured by the
+ * caller with `planVersusActual` on Home's month basis (D-607), given in any order.
  *
- * The maintainer, 2026-11-26: *"if i had a monthly bucket id like to see how much total in the
- * year went to the bucket out of planned."* So a bucket's year is the sum of its months: what each
- * month's plan gave it, and what the ledger says it got in that month, on the same month basis as
- * Home (D-607) because the months are measured by the same `planVersusActual`.
- *
- * **A month a bucket cannot be measured in stays out of both of its sums**, the rule
- * `planVersusActual` keeps for one month (a free bucket, a month with no statement): adding its
- * plan to the planned side with nothing beside it would report the bucket under its plan by
- * exactly the months nobody could check. Those months are counted, so the screen can say so.
- *
- * Pure: the months are measured by the caller, one `PlanVersusActual` each, in any order.
+ * A month a bucket cannot be measured in stays out of both its sums — adding only its plan would
+ * read as under plan — and is counted, so the screen can say so.
  */
 
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -120,10 +112,9 @@ export interface PlanYearTotal {
 }
 
 /**
- * **The year said by what a bucket is for** (D-631): over a category's plan is money spent past it,
- * and more into a goal or onto a debt than planned is no problem — so the two are never one sum.
- * `spent` is the categories, `into` the goals and debts (the only other buckets anything measures);
- * each is undefined when no line of its kind could be measured.
+ * The year by what a bucket is for (D-631): over a category's plan is overspending, more into a
+ * goal or debt is not, so `spent` (categories) and `into` (goals and debts) are never one sum.
+ * Each is undefined when no line of its kind could be measured.
  */
 export function planYearByKind(reading: PlanYear, currency: CurrencyCode): {
   readonly spent: PlanYearTotal | undefined

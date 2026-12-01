@@ -1,36 +1,10 @@
 /**
- * Net worth — **one figure, one meaning**.
- *
- * Pure functions over plain values, like everything else in `domain/`. Before
- * U07 the app computed this four ways — Home's from the deposits with no
- * statement in it, Overview's from the statements, the savings tool's `Total`
- * with no debt in it, and the money map's display override — and two screens
- * could print two figures under the same name. Now there is this one, which
- * every screen and tool reads through `netWorth` in the repository.
- *
- * **Everything owned, each once, less what is owed** — Overview's meaning since
- * M30 F6, because it is the only one of the four that counted the bank:
- *
- * - **In the bank** — the bank accounts' last statements (D-325), plus liquid
- *   money held outside them, less what is only set aside, which is still inside
- *   a statement. A bank account's own cash is inside its statement
- *   while it has one, and counted there and nowhere else.
- * - **Held** — liquid money at an account with holdings: reachable, and not
- *   in the bank.
- * - **Locked** — every holding that is not liquid and not inside a statement: a
- *   fixed deposit, a lock-up at a broker.
- * - **In funds** — each pension and study fund: **a fund is a holding** (M36
- *   U12, D-389), worth its latest reading like any other, and counted here
- *   rather than in Locked. Before U12 its balance came in beside the holdings,
- *   and a pension kept both ways counted twice.
- * - **Owed** — each debt's declared `outstanding`, never below zero.
- *
- * A holding is worth its latest reading where it has one and its deposits
- * otherwise (D-186 ruling 1); a debt the document cannot give one
- * figure for is **named, not summed** (D-349) — `gaps`.
- *
- * **Negative is a real answer.** Someone six months into a mortgage is worth
- * less than nothing on this measure, and clamping it would be the app lying.
+ * Net worth — one figure: everything owned, each once, less what is owed; negative is real.
+ * - In the bank: bank statements (D-325) plus liquid money outside them, less what is set aside.
+ * - Held: liquid money at an account with holdings. Locked: non-liquid holdings outside a statement.
+ * - In funds: each pension and study fund, a holding at its latest reading (D-389).
+ * - Owed: each debt's `outstanding`, never below zero; an unchecked one is in `gaps` (D-349).
+ * A holding is worth its latest reading, else its deposits (D-186).
  */
 
 import { money, type CurrencyCode, type Money } from '@/core/money.ts'

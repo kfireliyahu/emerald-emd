@@ -1,4 +1,4 @@
-/** A list: its setting, its ticks, what is due and the groups it falls into. Split from format/view.ts by job. */
+/** A list: its setting, its ticks, what is due and the groups it falls into. */
 
 import { formatDayMonth, parseISODate } from '@/core/time.ts'
 import type { BoardColumn } from './board.ts'
@@ -8,33 +8,16 @@ import { isMemberOf } from './ready.ts'
 import type { Said } from './ways.ts'
 
 /**
- * **The list** (D-519).
+ * **The list** (D-519): rows as one line each — a tick, the name, the line's
+ * columns — grouped by one column, ticked rows folded at each group's foot. Kept
+ * per column in `format_view_column`; one column may hold several words:
  *
- * Any format's rows as one line each: a tick, the name, and the line's
- * columns — grouped by one column, its ticked rows folded at each group's
- * foot. A view like the others, kept per column in `format_view_column`, and
- * three words a column may hold **together**, as the entry's do, because one
- * column can be both what the list groups by and on its line:
- *
- * - `group` — on an enum (a group per member), a link (a group per row it may
- *   name, in that format's order, then *No …*) or a date (Late, Today,
- *   Tomorrow, In the next 7 days, Later, No … date). None by default.
- * - `line` — a column after the name. Nobody choosing gives the default line:
- *   the first list of members, the first link and the first date (*tags,
- *   project, due*), a date always last because it is read right-aligned.
- * - `due` — on a date: the date a row is due by, one column's. **Nobody
- *   choosing gives no due** (D-532): only this column's dates say
- *   *late*, order the rows within a group, and name a date group's *Late*;
- *   every other date on the line is only its day. A card charge's date is when
- *   it happened, and the list took the first date for a due until F2.
- * - `done <members>` — last, as the agenda's: what ticks a row, an enum's
- *   members or `done true` on a boolean. **Nobody choosing gives no tick**
- *   (D-524, amending D-519's guess of the first enum's last member):
- *   a list ticks only where a person, a conversation or a pack's `views.md`
- *   said what done is, and is plain lines everywhere else.
- *
- * Ticking writes the first `done` member; unticking the member the row held
- * before, else the first that is not done (`tickValue`). Today is an argument.
+ * - `group` — on an enum, a link or a date (Late, Today, … No … date). None by default.
+ * - `line` — a column after the name. The default line is the first list of
+ *   members, the first link and the first date, a date last (right-aligned).
+ * - `due` — on a date. **None by default** (D-532): only its dates say *late*
+ *   and order a group; any other date (a charge's) is only its day.
+ * - `done <members>` — last, what ticks a row. **No tick by default** (D-524).
  */
 export interface ListSetting {
   readonly group: boolean
@@ -110,8 +93,8 @@ export interface ListShape<C> {
   /** The line as drawn: without the column the rows are grouped by, a date last. */
   readonly shown: readonly C[]
   /**
-   * The date a row is due by, as a setting said it — or nothing (M54 F2,
-   * D-532): only its dates say late, and rows are in its order within a group.
+   * The date a row is due by, as a setting said it — or nothing (D-532): only
+   * its dates say late, and rows are in its order within a group.
    */
   readonly due: C | undefined
 }
@@ -154,7 +137,7 @@ export function isTicked(done: { readonly members: readonly string[] } | undefin
 }
 
 /**
- * **What a tick writes** (the mockup's (d)): the first done member, or `true`;
+ * **What a tick writes**: the first done member, or `true`;
  * and an untick the member the row held before the tick, else the first member
  * that is not done — or `false` on a boolean.
  */
@@ -242,7 +225,7 @@ function dayAfter(date: string, days: number): string | undefined {
 }
 
 /**
- * **A due as the list reads it** (the mockup's (b)): `today`, `tomorrow`,
+ * **A due as the list reads it**: `today`, `tomorrow`,
  * `Sat, in 2 days` within a week, then `5 Nov` (with the year when it is not
  * this one). An open row before today is late — `yesterday`, `3 days late` —
  * the one thing on the line drawn in colour; a ticked one is only its date.
@@ -326,7 +309,7 @@ const DATE_GROUPS: readonly { readonly bucket: DueBucket; readonly name: string;
 ]
 
 /**
- * The rows into the list's groups (the mockup's (c)). An enum's members in
+ * The rows into the list's groups. An enum's members in
  * their order — the done ones last when they are what ticks a row — then the
  * rows with none, when there are some; a link's rows in `targets`' order, then
  * *No …*; a date's buckets, a bucket that is not one value left out while it

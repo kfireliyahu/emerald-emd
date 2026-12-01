@@ -1,67 +1,12 @@
 /**
- * **A folder of Markdown notes, as a table**.
- *
- * A notes vault, a wiki, an export: a folder of `.md` files, each one a thing
- * and its frontmatter the thing's fields. Nothing read them, so a folder like
- * that ended in hand-typing. This turns one into the same `ReadTable` a
- * spreadsheet becomes, so everything downstream — the guessed mapping, the
- * plan, the refusals by line, the batch read in link order — is the one a
- * `.csv` gets, and **nothing here knows which program wrote the folder**
- * (readers are generic by kind of file, never by product).
- *
- * ## The table
- *
- * One note is one row. The header row is `title`, `file`, then every
- * frontmatter key in the order the notes first use it, then `inline tags` and
- * `body links` when any note has one, then `body`:
- *
- * - **`title`** is the frontmatter's `title`, else the note's file name without
- *   `.md`. **Never its first heading**: two recipes both headed
- *   `# For 1 serving` were two rows of one name, and a heading is the body's;
- * - **`file`** is the file name, so a row can always be found again — its path
- *   under the folder read, when the read went into the folders inside it;
- * - **`folder`**, only when a note sits in such a folder, is that
- *   folder's path under the one read: `Year 1` at depth one;
- * - **`inline tags`** are the `#tags` written in the body, a list like a
- *   frontmatter one — what the mapping does with them is the mapping's;
- * - **`body links`** are the notes the body links to, each read as a
- *   frontmatter link is — the title of the note it names — a list again, and
- *   **prose** (`ReadTable.prose`): a member that names no row is left out of
- *   the row and named in the read's report, never a refusal of the note. A
- *   link to a file that is not a note — `![[Pasted image.png]]` — is no link
- *   at all, and is counted rather than named;
- * - **`body`** is everything under the frontmatter, whole.
- *
- * **A hidden file is not a note**: a name starting with `.` — the `._`
- * copy a disk leaves beside every file it touched, binary and not Markdown —
- * is skipped and named as not read, like a file with no extension.
- *
- * The frontmatter is read as the small part of YAML notes use — `key: value`,
- * quoted or not, a list as `[a, b]` or as `- a` lines, and `|` or `>` blocks. A
- * nested map is not a column and is left out; a value is text, which is what
- * every cell of a `.csv` is too, and the column it lands on types it.
- *
- * ## A list stays a list
- *
- * A frontmatter list is several members, and the file says so — it is not a
- * guess. Its cell holds the members joined by `NOTE_LIST_SEPARATOR`, and the
- * table records that the column is split by it (`separators`), so a guessed
- * mapping onto an `enums` or `links` column splits it without a person naming
- * a separator (D-398's rule is that a separator is never *guessed*; here it
- * was written by the file).
- *
- * ## A link names a row by its exact name
- *
- * Both common forms are read: `[[name]]` (with `|alias` or `#heading` after the
- * name ignored) and `[text](path/to/file.md)`. Either way the link names a
- * **note**, and the cell is the **title of that note** when it is among the
- * notes read — found by its file name, or by its title — so `[Plain flour](flour.md)`
- * becomes `Plain flour`, the row `flour.md` writes. A link to a note not among
- * them keeps the name it was written with. Then the engine fills the link by
- * the exact unique name of its row and refuses the line otherwise (D-261) — a
- * link is never matched loosely here either. Only a value that is wholly a link
- * (or a list of them) is rewritten; a link inside a sentence is text — and is
- * also one of the note's `body links` when it sits in the body.
+ * **A folder of Markdown notes, as a table** — the same `ReadTable` a `.csv`
+ * becomes, so everything downstream is a spreadsheet's; nothing here knows which
+ * program wrote the folder (readers are generic by kind of file).
+ * Frontmatter is the small part of YAML notes use; a nested map is no column.
+ * A frontmatter list's cell is split by `NOTE_LIST_SEPARATOR`, recorded in
+ * `separators`: written by the file, so not a guessed separator (D-398).
+ * A value that is wholly a link becomes its note's title, and the engine fills it
+ * by exact unique name (D-261); a link inside a sentence stays text.
  */
 
 import type { ItemPart, ReadCell, ReadTable } from './reading.ts'
@@ -110,7 +55,10 @@ export const BODY_LINKS_HEADER = 'body links'
 /** The header cell a note's folder under the one read is read into. */
 export const FOLDER_HEADER = 'folder'
 
-/** Whether a file is hidden: its name, any folder left off, starts with a dot. */
+/**
+ * Whether a file is hidden: its name, any folder left off, starts with a dot. A
+ * hidden file — the binary `._` copy a disk leaves — is never a note.
+ */
 export function isHiddenFileName(name: string): boolean {
   return (name.split(/[\\/]/).pop() ?? name).startsWith('.')
 }
@@ -127,11 +75,10 @@ function noteStem(file: string): string {
 }
 
 /**
- * Whether a link's target names **a file that is not a note**: an
- * extension other than `.md` — `Pasted image 2026.png`, `syllabus.pdf`. An
- * embedded image is not a link to a note, and naming one as a link that named
- * no row was a report's worth of noise per folder. A note whose own name looks
- * like that — `Node.js` — is still found by its name first (`linkedTitles`).
+ * Whether a link's target names **a file that is not a note**: an extension
+ * other than `.md` — `Pasted image 2026.png`. Such links are counted, not named.
+ * A note whose own name looks like that — `Node.js` — is still found by its
+ * name first (`linkedTitles`).
  */
 export function isFileTarget(name: string): boolean {
   const extension = /\.([\p{L}\p{N}]{1,8})$/u.exec(name.trim())?.[1]
@@ -408,9 +355,12 @@ function resolveValue(value: string, index: NoteIndex): string {
 /* ------------------------------------------------------------- the table */
 
 /**
- * Notes as a table: a header row, then a row per note in the order given.
- * `index` resolves the links — every note read in the same call, so a recipe
- * in one folder names an ingredient in another by its title.
+ * Notes as a table: a header row, then a row per note in the order given. The
+ * header is `title` (frontmatter's, else the file name — never the first heading,
+ * which two notes can share), `file`, `folder` when any note is nested, every
+ * frontmatter key in first-use order, `inline tags` and `body links` when any note
+ * has one, then `body`. Body links are prose (`ReadTable.prose`): one naming no
+ * row is reported, never a refusal. `index` resolves links across every note read.
  */
 export function notesTable(notes: readonly ParsedNote[], index: NoteIndex = noteIndex(notes)): ReadTable {
   const keys: string[] = []
@@ -423,8 +373,7 @@ export function notesTable(notes: readonly ParsedNote[], index: NoteIndex = note
     }
   }
 
-  // The body's tags and links are a column each only when a note writes one,
-  // so a folder with none reads exactly as it did.
+  // The body's tags and links are a column each only when a note writes one.
   const tagged = notes.some((note) => note.tags.length > 0)
   const linking = notes.some((note) => linkedTitles(note, index).length > 0)
   // A folder column only when a note sits in a folder inside the one read.
@@ -514,35 +463,11 @@ export function notesDigestText(notes: readonly Note[]): string {
 /* ------------------------------------------------------------- items */
 
 /**
- * **A note's list items, or the rows of a table in its body, as rows of a table
- * of their own**.
- *
- * One note is one row, so a recipe's ingredient lines and a board's cards were
- * typed by hand. This turns what a note's body *lists* into a second table, one
- * row per item, read onto a second format like any spreadsheet — and nothing
- * here knows which program wrote the notes. Its header row is:
- *
- * - **`note`** — the file name of the note the item sits in. It is the item's
- *   way back to its note's row, and is resolved by the **key the note's row was
- *   written under** (`keyedBy`, D-408), never by a name: two notes may share a
- *   title, never a file name;
- * - **`section`** — the heading the item sits under, and **`position`**, its
- *   place among the note's items, from 1;
- * - for a list: **`item`** as written (a checkbox taken off), **`checked`** for
- *   a task item (`- [x]`), **`figure`** and **`unit`** — a leading figure, a
- *   fraction counted out, and the unit right after it when the document knows
- *   that unit — **`link`**, the first note the item links to, read as a
- *   frontmatter link is, and **`text`**, what is left: the words, with each
- *   link as the text it shows;
- * - for a table: its own header cells, a cell that is wholly a link read as the
- *   note it names and a cell that is `[x]` or `[ ]` as ticked or not.
- *
- * **Only top-level items are items**: an indented one belongs to the item
- * above it, as its detail. `under` reads only the items under a heading of that
- * name — a recipe's `Ingredients` and not its `Method`. Each row is named by its
- * note and place (`Pancakes.md, item 3`), which is also its key when the folder
- * is read again: an edited line is that row changed, a line added at the end a
- * row added.
+ * **A note's list items, or the rows of a table in its body, as a second table**,
+ * one row per top-level item (an indented one is its parent's detail).
+ * `note` is the item's file name, resolved by the key its note's row was written
+ * under (`keyedBy`, D-408) — two notes may share a title, never a file name.
+ * Each row is named by note and place (`Pancakes.md, item 3`), its key on re-read.
  */
 
 /** Where a note's items come from: its list items, or the rows of a table in its body. */

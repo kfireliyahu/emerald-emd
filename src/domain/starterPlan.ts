@@ -1,25 +1,10 @@
 /**
- * **50/30/20, onto the person's own categories**.
+ * **50/30/20, onto the person's own categories** — headings in, buckets out.
  *
- * The starter used to make three buckets called Needs, Wants and Saving that
- * pointed at nothing — and a budget is a bucket that points at a category
- * (D-327), so a first plan gave Home no *Against the budget* at all. A bucket
- * points at one category, so the starter makes one per top-level category: the
- * half that is needs is shared among the headings that are needs, by what went
- * out under each, and the same for wants and saving.
- *
- * **It knows the seeded headings and the kinds, and asks about the rest.** A
- * heading the person made themselves is not something code can sort into needs
- * or wants; the screen asks once, for all of them together, and an answer of
- * *not in the plan* leaves it out.
- *
- * **And it shows every placement before it makes anything** (D-580): a
- * person who saw only the finished plan could not tell why Transport was a need
- * or why Health got nothing. `starterProposal` is every heading with its share,
- * its part and why; an answer changes any heading the starter placed by itself
- * too, not only the ones it asked about.
- *
- * Pure: headings in, buckets out.
+ * - One bucket per top-level category, since a budget is a bucket pointing at a
+ *   category (D-327); each share is divided among its headings by what went out.
+ * - It knows the seeded headings and the kinds, and asks about the rest.
+ * - It shows every placement before it makes anything (D-580): `starterProposal`.
  */
 
 import { formatMoney, money, type CurrencyCode } from '@/core/money.ts'
@@ -96,14 +81,11 @@ export function starterPlacement(
 }
 
 /**
- * The starter's buckets, in the shares' order and each share's headings the
- * biggest first, ties in the person's order. **Each share adds up to its whole** — 5000, 3000 and 2000
- * basis points — divided by what went out under its headings, or evenly when
- * none of them has spent anything yet. A heading that spent nothing beside one
- * that did gets no bucket: a bucket of nothing is no budget. A share no heading
- * answers to is one bucket in its own name, pointing at nothing, as before.
- *
- * A heading the person was asked about and did not answer is left out.
+ * The starter's buckets, in the shares' order, each share's headings biggest
+ * first. **Each share adds up to its whole** (5000, 3000, 2000 basis points),
+ * divided by what went out, or evenly when nothing has. A heading that spent
+ * nothing beside one that did gets no bucket; a share no heading answers to is
+ * one bucket in its own name, pointing at nothing. Unanswered headings are left out.
  */
 export function starterBuckets(
   headings: readonly StarterHeading[],

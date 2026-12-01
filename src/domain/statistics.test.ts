@@ -76,7 +76,7 @@ describe('monthSummary', () => {
   })
 
   /**
-   * The trap M6 was warned about: since D-077 a payslip line linked to a goal
+   * The trap: since D-077 a payslip line linked to a goal
    * produces a payroll saving line **and** a `FROM_PAYCHECK_DEDUCTION` deposit.
    * The two halves are separate fields so the one place they are added is here,
    * and `deposited` is the deposits the payslip did not already account for.
@@ -495,7 +495,7 @@ describe('yearOverview', () => {
     expect(year.months[6]).toBeUndefined()
   })
 
-  /** F10's first acceptance criterion, and it holds by construction. */
+  /** Holds by construction. */
   it('sums to exactly what the months say', () => {
     const summaries = summarizeMonths(sixMonths())
     const year = yearOverview(summaries, 2026, ILS)

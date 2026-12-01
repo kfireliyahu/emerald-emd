@@ -1,19 +1,11 @@
-/** A roadmap: rows in their order, folded under the row they belong to. Split from format/view.ts by job. */
+/** A roadmap: rows in their order, folded under the row they belong to. */
 
 import { type LineShape, lineShapeOf, linksNaming, type LinkViewColumn, orderColumns, type SettingsOf, type ViewFormat } from './links.ts'
 
 /**
- * **The roadmap and the page** — D-302.
- *
- * Two more kinds of the one thing, and both read links rather than lanes: the
- * roadmap is *rows of X in order, with the Ys that name each*, and the page is
- * *one row, with what it names and what names it*. Both are one hop (D-224):
- * a page shows the next step of a chain and never walks it, and a roadmap
- * folds the rows that name a row and not the rows that name those.
- *
- * Neither keeps anything but settings, so both re-render from the document on
- * every revision and hold no copy of their own — which is what M27 U6 needs of
- * the roadmap when a session moves a unit while it is open.
+ * **The roadmap** (D-302): *rows of X in order, with the Ys that name each*. One
+ * hop (D-224): it folds the rows that name a row, never the rows that name those.
+ * It keeps only settings, so it re-renders from the document on every revision.
  */
 
 /**
@@ -92,7 +84,7 @@ export function inRoadmapOrder<R>(
   })
 }
 
-/** Names compared as a person counts them: `M27 U2` before `M27 U10`. */
+/** Names compared as a person counts them: `page 2` before `page 10`. */
 export function byName(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 }

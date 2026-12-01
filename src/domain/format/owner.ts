@@ -1,38 +1,10 @@
 /**
- * **A pack's formats: read anywhere, written only through the pack** — M25 E5,
- * D-269.
- *
- * U2 put the ledger's rows in declared tables, and the engine's generic
- * surfaces could then write them past the pack's code: a third level of
- * categories from `#/formats/category`, and — once U3 moves transactions — a
- * row that skipped the importer's dedupe and the settlement logic. The answer:
- * lock them per operation, not wholesale.
- *
- * ## What is locked
- *
- * - **Rows.** Every generic write — the format's page, `record_format_rows`,
- *   `update_format_rows`, `delete_format_rows`, a reading onto it or its
- *   supersession, and `apply_rules` onto it — refuses in one sentence naming
- *   where to go instead. Reads stay open everywhere: a table nobody can see is
- *   not checkable (D-214).
- * - **The declaration.** The pack's columns are the pack's. A person may add a
- *   column of their own, and may not change or drop one of the pack's, nor take
- *   away anything else it declared. Deleting the format is refused.
- *
- * ## Where the lock sits
- *
- * **In the generic callers, never in the row functions.** The pack's own code
- * writes through `insertRows`, `updateRow` and `deleteRows` like anybody's, and a
- * lock in them would lock the pack out of its own tables. So these functions
- * answer *may a generic surface do this?* and each caller asks before it acts.
- *
- * ## Where it is kept
- *
- * **In the document**, on the format, and in its text as front matter
- * (`pack:`, `written:`, `pack columns:`). Not derived from the pack's code:
- * the engine-only server never loads that code, and it is exactly the surface
- * that has to refuse. Language 13, so a build that could not read the lock
- * refuses the format rather than reading it unlocked.
+ * **A pack's formats: read anywhere, written only through the pack** (D-269).
+ * Every generic row write refuses in one sentence naming where to go; reads stay open
+ * (D-214). A person may add columns and claims but never change or drop the pack's.
+ * The lock sits in the generic callers, never in the row functions, which the pack's
+ * own code writes through. It is kept in the document (`pack:`, `written:`,
+ * `pack columns:`), not derived from pack code the engine-only server never loads.
  */
 
 import { labelColumn, type ColumnDeclaration, type FormatDeclaration } from './declaration.ts'
@@ -65,10 +37,9 @@ export function rowWriteRefusal(format: Format): string | undefined {
 }
 
 /**
- * **The same, for a person on a screen** (Words name the rule): where
- * the rows are written, without the tools a conversation writes them with.
- * `on the Debts screen, or with \`create_debts\`` reads *on the Debts screen*;
- * a pack that names only tools reads *in the pack's own screens*.
+ * The same for a person on a screen: the places without the tools, so *on the Debts
+ * screen, or with a tool* reads *on the Debts screen*, and tools alone read *in the
+ * pack's own screens*.
  */
 export function rowWriteRefusalOnScreen(format: Format): string | undefined {
   const owner = format.declaration.owner
@@ -94,12 +65,8 @@ export function deleteFormatRefusal(format: Format): string | undefined {
 }
 
 /**
- * Why a generic surface may not turn `before` into `after`, or nothing.
- *
- * A person may add — a column, an identity, a constraint — and may change what
- * is theirs. What the pack declared stays exactly as it is: its columns, and
- * everything else the format held, which a generic surface never learns was
- * the pack's and so may not take away.
+ * Why a generic surface may not turn `before` into `after`, or nothing. Anything the
+ * format held stays: a generic surface cannot tell which of it was the pack's.
  */
 export function declarationChangeRefusal(
   before: Format,
@@ -123,10 +90,8 @@ export function declarationChangeRefusal(
       return `${whose}, and ${name} is one of its columns, so it stays as the pack declared it. Add a column of your own instead.`
     }
   }
-  // **What the pack's entries are called by is the pack's** (D-332).
-  // Columns move freely, but a text column moved ahead of the one that names
-  // the entries would rename every one of them where it is read back — the
-  // pack's links, its pickers, its rows' headings in a text document.
+  // Columns move freely, but a text column moved ahead of the naming one would
+  // rename every entry where it is read back — links, pickers, headings (D-332).
   const naming = labelColumn(before.declaration)?.name
   if (naming !== undefined && owner.columns.includes(naming) && labelColumn(after)?.name !== naming) {
     return `${whose}, and its entries are called by their ${naming}, so ${naming} stays its first text column.`

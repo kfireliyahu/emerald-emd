@@ -51,10 +51,8 @@ const JUNE_2026: YearMonth = { year: 2026, month: 6 }
  * offered — a one-off purchase, a coffee habit with an irregular gap, a refund,
  * and a subscription that ended before the window opened.
  *
- * This is F09's first acceptance criterion in a fixture: "detection over a known
- * 6-month fixture finds the seeded recurring merchants and nothing else". The
- * rows are written here rather than read from a spreadsheet because the detector
- * is pure over rows — no xlsx is involved in any of it.
+ * Detection over this known six-month fixture must find the seeded recurring
+ * merchants and nothing else.
  */
 function sixMonths(): readonly ExpenseObservation[] {
   const rent = [1, 2, 3, 4, 5, 6].map((month) =>
@@ -573,8 +571,7 @@ describe('fixedExpenseBasis', () => {
    * docs/packs/ledger/f09: "subtracting a payroll deduction from net twice makes every plan
    * wrong. It deserves an explicit test."
    *
-   * This is it, and it is a real one rather than a notional one — M3 built the
-   * paycheck lines it matches against, so the same ₪1,500 can be followed
+   * It matches against real paycheck lines, so the same ₪1,500 can be followed
    * through both halves of the arithmetic at once.
    */
   it('never subtracts a payroll deduction from net a second time', () => {

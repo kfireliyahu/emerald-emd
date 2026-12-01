@@ -1,5 +1,5 @@
 /**
- * A matching rule (M25 E4, D-273): the sentence, the predicate, the order a
+ * A matching rule (D-273): the sentence, the predicate, the order a
  * rule wins by, and the one law — a rule never overwrites a person's value.
  */
 

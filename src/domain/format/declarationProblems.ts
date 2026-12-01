@@ -1,4 +1,4 @@
-/** **What is wrong with a declaration**, every problem at once and each said in the words the declaration is written in: its name, its columns, its identities, aggregates, rollups, rule sets and derived columns. Split from declaration.ts, which keeps the shape and the names (DUP-25). */
+/** **What is wrong with a declaration**, every problem at once and each said in the words the declaration is written in: its name, its columns, its identities, aggregates, rollups, rule sets and derived columns. `declaration.ts` keeps the shape and the names. */
 
 import {
   AGGREGATE_KINDS,
@@ -28,29 +28,18 @@ import { column, COLUMN_TYPES, type ColumnDeclaration, type ColumnType, CONSTRAI
 import { Format } from './format.ts'
 
 /**
- * One problem with a declaration, and **which column it is about**.
- *
- * The index rather than the name, because the one case where two problems are
- * genuinely about different columns is the case where the two columns are
- * called the same thing. A name would collapse exactly the collision this
- * reports.
- *
- * `columnIndex` is `undefined` for the format's own problems — its name, its
- * title, its language, its having no columns at all.
- */
-/**
- * What a problem about the format as a whole is about (T1, D-237).
- *
- * A column's problem already named its column and an identity's named its
- * identity; the four that are about the declaration itself named nothing,
- * because the one screen that read them had one place to draw them. A walk has
- * four, and *which step can fix this* is a fact the code raising the problem
- * knows and nothing downstream can recover. So it is carried rather than
- * guessed at.
+ * What a problem about the format as a whole is about (D-237) — which step of
+ * a walk can fix it, which only the code raising the problem knows.
  */
 export type FormatAspect = 'LANGUAGE' | 'NAME' | 'TITLE' | 'COLUMNS' | 'IDENTITIES'
 
+/** One problem with a declaration, and which part of it it is about. */
 export interface DeclarationProblem {
+  /**
+   * The column, by index rather than name: two columns called the same thing
+   * is exactly the collision a name would collapse. `undefined` for the
+   * format's own problems.
+   */
   readonly columnIndex: number | undefined
   /** Which part of the declaration itself, when it is about no column at all. */
   readonly about?: FormatAspect | undefined
@@ -60,9 +49,9 @@ export interface DeclarationProblem {
   readonly aggregateIndex?: number | undefined
   /** The row constraint it is about. */
   readonly constraintIndex?: number | undefined
-  /** The rollup it is about (M25 E2). */
+  /** The rollup it is about. */
   readonly rollupIndex?: number | undefined
-  /** The rule set it is about (M25 E4). */
+  /** The rule set it is about. */
   readonly ruleSetIndex?: number | undefined
   /** The derived column it is about. */
   readonly derivedIndex?: number | undefined
@@ -72,20 +61,12 @@ export interface DeclarationProblem {
 /**
  * Everything wrong with a declaration, in reading order.
  *
- * **Every rejection names the thing it is about**, because these are read in
- * three places that cannot ask a follow-up question: a person diffing a file, a
- * model being told its last attempt was wrong, and — since D-219 — a field in an
- * editor, which is the one that needs to know *which* field. That is the whole
- * reason this returns a list and `declarationRejection` is one line over it: a
- * text box can only show the first problem, and a form can show each one beside
- * the control that caused it.
+ * Every rejection names the thing it is about, since a person diffing a file, a
+ * model retrying and a form field (D-219) cannot ask a follow-up question; a
+ * form shows each beside its control, and `declarationRejection` the first.
  *
- * `neighbours` are the other formats in the document — a declaration is checked
- * against them, not only against itself. **Whole declarations rather than names
- * since U4b** (D-224), because a link has to be checked against what it points
- * at: that the format exists, that a hop through it reaches a real column, and
- * that an aggregate's source really does point back here. A list of names could
- * answer the first of those three and would have made the other two unsayable.
+ * `neighbours` are the other formats in the document, as whole declarations so
+ * a link can be checked against what it points at (D-224).
  */
 export function declarationProblems(
   format: Format,
@@ -272,9 +253,7 @@ export function declarationProblems(
     named.add(each.name)
   })
 
-  // The aggregates, judged the same way and against the same neighbours. They
-  // come after the identities because an identity may name one, and a reader
-  // following a problem list reads them in the order the format declares them.
+  // The aggregates, in the order the format declares them.
   const folded = new Set<string>()
   format.declaration.aggregates.forEach((each, index) => {
     if (each.where !== undefined && format.declaration.language < FILTER_LANGUAGE) {
@@ -398,7 +377,7 @@ export function declarationProblems(
     rolled.add(each.name)
   })
 
-  // The rule sets (M25 E4, D-273), against this format's own columns and the
+  // The rule sets (D-273), against this format's own columns and the
   // target's. A name is shared with nothing else the format declares.
   const ruled = new Set<string>()
   ;(format.declaration.ruleSets ?? []).forEach((each, index) => {
@@ -441,7 +420,7 @@ export function declarationProblems(
     ruled.add(each.name)
   })
 
-  // Which pack owns it (M25 E5, D-269): a language that can say so, and
+  // Which pack owns it (D-269): a language that can say so, and
   // columns the format has.
   const owner = format.declaration.owner
   if (owner !== undefined) {
@@ -493,10 +472,8 @@ export function declarationProblems(
     }
   }
 
-  // H3: a format with nothing that must hold is allowed, and **since M38 U5 it
-  // is the default** — it needs no flag saying so (D-345's prompt is gone). A
-  // declaration that says nothing adds up *and* declares an identity is still
-  // refused: one or the other.
+  // A format with nothing that must hold is the default; one that says so
+  // *and* declares an identity is refused.
   if (format.declaration.identities.length > 0 && format.declaration.nothingMustHold) {
     wrongFormat(
       `The format ${format.name} says it makes no claim and then declares ${format.declaration.identities.length === 1 ? 'a claim' : `${format.declaration.identities.length} claims`}. One or the other.`,
@@ -507,16 +484,6 @@ export function declarationProblems(
   return problems
 }
 
-/**
- * One identity's own rules: a name, an equation that parses, and columns that
- * exist and hold numbers.
- *
- * **Every column is checked against the declaration it arrived in**, which is
- * what makes a renamed column a refusal rather than a silent `unchecked` on
- * every row for the rest of the format's life. That is the one failure mode an
- * identity has that a `CHECK` does not: it is evaluated later, somewhere else,
- * against data nobody is looking at.
- */
 /**
  * A name's column type, through one hop as `resolveName` reads it — what
  * `pointProblem` asks of a date, a time or an instant (D-335).
@@ -531,6 +498,11 @@ function pointTypeOf(
   }
 }
 
+/**
+ * One identity's own rules: a name, an equation that parses, and columns that
+ * exist and hold numbers. Checked against the declaration it arrived in, so a
+ * renamed column is a refusal rather than a silent `unchecked` on every row.
+ */
 function identityRejection(
   identity: IdentityDeclaration,
   self: Pick<FormatDeclaration, 'name' | 'columns'>,
@@ -538,13 +510,7 @@ function identityRejection(
   units: UnitTable = SEEDED_UNITS,
   /**
    * Names that are not columns but are numbers all the same — this format's
-   * aggregates.
-   *
-   * **This is the line that makes an aggregate worth declaring.** A figure the
-   * engine worked out across a link is a figure an identity can be written
-   * about: `total_kcal / servings = per_serving_kcal` is the sentence a recipe
-   * card prints, and until an aggregate could be named here it was a number the
-   * app computed and nobody checked.
+   * aggregates, so `total_kcal / servings = per_serving_kcal` can be claimed.
    */
   computed: readonly { readonly name: string; readonly unit: string | undefined }[] = [],
 ): string | undefined {
@@ -577,14 +543,9 @@ function identityRejection(
     if (numeric !== undefined) return numeric
   }
 
-  // Every `in` it asks for, judged against the units this document knows (U4a,
-  // D-223). Here rather than in the evaluator for the reason the column check
-  // above is here: an identity is judged later, somewhere else, against rows
-  // nobody is looking at, and `weight in g` where `weight` is millilitres is
-  // wrong on every row that will ever be typed.
   // A date, a time or an instant is a point, and the one thing it does is
-  // `end - start` with another of its kind (D-335).
-  // A claim may hold two dates, a side moved by whole days (D-471).
+  // `end - start` with another of its kind (D-335). A claim may hold two
+  // dates, a side moved by whole days (D-471).
   const typeOf = pointTypeOf(self, neighbours)
   const pointed = equationPointProblem(equation.left, equation.right, typeOf)
   if (pointed !== undefined) return `The claim ${identity.name}: ${pointed}`
@@ -592,6 +553,8 @@ function identityRejection(
     return `The claim ${identity.name} holds two points, and how far apart they may be is a number of days, not a percent.`
   }
 
+  // Every `in`, against the units this document knows (D-223): judged here,
+  // since `weight in g` on millilitres is wrong on every row ever typed.
   const unitProblem = identityUnitProblem(equation, forUnits, units)
   if (unitProblem !== undefined) return `The claim ${identity.name}: ${unitProblem}`
 
@@ -607,13 +570,9 @@ function identityRejection(
 /**
  * One aggregate's own rules (D-224).
  *
- * **The source has to point back here, and that is the check worth having.** An
- * aggregate over `recipe_line` summing through a column that points at
- * `ingredient` would fold every line of every recipe into one total, silently,
- * and the figure would look entirely plausible. So the column is resolved, its
- * type is checked, and *what it points at* is compared with the format being
- * declared — which is the one thing a list of format names could never have
- * answered, and the reason `neighbours` carries declarations.
+ * The source's link has to point back here: one that points elsewhere would
+ * fold every row of the source into every row of this format, silently, as a
+ * plausible figure.
  */
 export function aggregateRejection(
   each: AggregateDeclaration,
@@ -636,9 +595,8 @@ export function aggregateRejection(
     return `The total ${each.name} runs over ${each.over.format}, and this document declares no format called that.`
   }
 
-  // **Every row, said on purpose** (D-397): `every course` names no
-  // link, so there is no link to check — and the fold the check below exists
-  // to stop happening by accident is the one this asks for in a word.
+  // `every course` names no link (D-397): the fold the check below stops by
+  // accident is the one this asks for on purpose.
   const over = each.over.column
   if (over !== undefined) {
     const link = source.columns.find((one) => one.name === over)
@@ -676,10 +634,8 @@ export function aggregateRejection(
   const expression = parseExpression(each.expression)
   if ('problem' in expression) return `The total ${each.name}: ${expression.problem}`
 
-  // **In the source's vocabulary, not this format's.** The expression runs on a
-  // line rather than on the recipe, and an author who wrote `servings` into it
-  // meant a column of the wrong format — which is a sentence worth printing
-  // rather than a name that silently never resolves.
+  // Names resolve in the source's vocabulary, not this format's: the
+  // expression runs on each gathered row.
   const names = columnsNamedBy({ left: expression, right: expression })
   if (names.length === 0) {
     return `The ${aggregateWord(each.kind)} ${each.name} names no column of ${each.over.format}, so it would be the same figure on every row.`
@@ -687,9 +643,8 @@ export function aggregateRejection(
   const forUnits: ColumnDeclaration[] = [...source.columns]
   for (const name of names) {
     if (name === TODAY) return `The total ${each.name} names ${TODAY}: a total is what a claim reads, and ${CLOCK_REASON}.`
-    // **A worked-out column folds as one the row stores** (D-334): the
-    // rows show `earned`, so a total of it is the sum of what they show. A
-    // rollup has folded one since U4 (D-335); this is the aggregate agreeing.
+    // A derived column folds as one the row stores (D-334, D-335): a total
+    // of it is the sum of what the rows show.
     const worked = workedOutOf(name, source, neighbours, units)
     if (worked !== undefined) {
       if ('problem' in worked) return `The total ${each.name} folds ${name}, which ${worked.problem}`
@@ -757,7 +712,7 @@ function workedOutOf(
 }
 
 /**
- * What a `latest` or `earliest` picks by (M25 E3, D-272): a column of the
+ * What a `latest` or `earliest` picks by (D-272): a column of the
  * source's own row — never a hop, which would be ordering by a second table —
  * of a type whose stored values sort the way they mean. Every other kind folds
  * every row, and an order on one would be a word that changes nothing.
@@ -790,12 +745,8 @@ function orderRejection(
 
 /**
  * An aggregate's filter against its source (D-260): one enum or boolean,
- * of the source row or one hop through its link, and a member it really has.
- *
- * **A member the column does not have is the refusal worth having.** `OUTFLOW`
- * spelled `OUTFLOWS` would match no row, and a sum of no rows is zero — a
- * figure, not a complaint, and the one an identity would then fail on for a
- * reason nobody could find.
+ * of the source row or one hop through its link, and a member it really has —
+ * a misspelt member matches no row, and a sum of no rows is a silent zero.
  */
 function filterRejection(
   each: AggregateDeclaration,
@@ -864,7 +815,7 @@ const ROLLUP_FIGURE_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>([
 ])
 
 /**
- * One rollup's own rules (M25 E2, D-271): the column it folds holds a figure,
+ * One rollup's own rules (D-271): the column it folds holds a figure,
  * the period is a month or a date truncated to one, the link is a link, and
  * every filter is D-260's.
  */
@@ -888,9 +839,8 @@ export function rollupRejection(
       return `${who} is a ${aggregateWord(each.kind)} of nothing. Say which column: \`${each.kind.toLowerCase()} of amount by …\`.`
     }
     const figure = columnOf(each.of)
-    // A derived column folds too, when it is a figure (D-335): the
-    // rollup reads it out of the same SQL its view is, so `sum of hours by
-    // month of date` is the hours a person sees on each row, added up.
+    // A derived column folds too, when it is a figure (D-335): the rollup
+    // reads it out of the same SQL as its view.
     const worked = (self.derived ?? []).find((one) => one.name === each.of)
     if (figure === undefined && worked !== undefined) {
       const compiled = compileDerived(
@@ -958,7 +908,7 @@ export function rollupRejection(
 const RULE_ORDER_TYPES: ReadonlySet<ColumnType> = new Set<ColumnType>(['integer', 'date', 'month', 'instant', 'enum'])
 
 /**
- * One rule set's own rules (M25 E4, D-273): what it sets and what it sets it
+ * One rule set's own rules (D-273): what it sets and what it sets it
  * from point at one format, what it reads is text, the kind is on the list,
  * the order is required, and the source is an enum holding both members.
  * `self` is the rule format and the target is a neighbour — a document holding
@@ -1087,12 +1037,7 @@ function ruleSetRejection(
   return undefined
 }
 
-/**
- * Why a declaration cannot be accepted, in a sentence, or nothing.
- *
- * The first problem, which is what a reader with one line to spend wants: the
- * artefact parser, the plugin's refusal, a model's retry.
- */
+/** Why a declaration cannot be accepted, in a sentence — its first problem — or nothing. */
 export function declarationRejection(
   format: Format,
   neighbours: readonly FormatDeclaration[] = [],
@@ -1202,17 +1147,12 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
     }
   }
 
-  // A currency lives in the row, not in the declaration: one ingredient bought
-  // abroad and one bought here are two rows of one format. A `unit` on a money
-  // column would be a second, quieter place for the currency to be written, and
-  // the two would disagree.
+  // A currency lives in the row; a `unit` here would be a second place for it,
+  // and the two would disagree.
   if (column.type === 'money' && column.unit !== undefined) {
     return `The column ${column.name} is money, so its currency is stored per row rather than declared as a unit.`
   }
-  // An id is not *in* anything (D-224). The same shape of refusal as money
-  // one line up, and worth making for the same reason: a unit on a link would
-  // be read by `identityUnitProblem` and by nothing else, so it would look like
-  // it meant something.
+  // An id is not *in* anything (D-224); a unit here would look like it meant something.
   if (isLinkType(column.type) && column.unit !== undefined) {
     return `The column ${column.name} is a link, so it holds the id of a row rather than a figure in ${column.unit}.`
   }
@@ -1234,14 +1174,11 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
   if (!isLinkType(column.type) && column.target !== undefined) {
     return `The column ${column.name} points at ${column.target} but is a ${column.type}, not a link.`
   }
-  // **Empty is what most rows of a `links` column hold** — a unit blocked by
-  // nothing — and no `NOT NULL` could say *at least one*: the members are rows
-  // of another table (D-300).
+  // Empty is a real answer for a list, and no `NOT NULL` could say *at least
+  // one*: the members are rows of another table (D-300, D-398).
   if (column.type === 'links' && column.required) {
     return `The column ${column.name} links several rows, and none is a real answer, so it cannot be required.`
   }
-  // **The same for several of a list** (D-398): a recipe with no tags
-  // is a real answer, and the members are rows of a table of their own.
   if (column.type === 'enums' && column.required) {
     return `The column ${column.name} holds several of a list, and none is a real answer, so it cannot be required.`
   }
@@ -1253,10 +1190,7 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
     return `The column ${column.name} has an empty unit. Leave it out rather than blank.`
   }
 
-  // A quantity's unit is in the row, which is the whole of what the type is for
-  // (D-225). One declared on the column would be a second, quieter place
-  // for it to be written, and the two would disagree on the row where it
-  // matters — the same refusal money gets, for the same reason.
+  // A quantity's unit is in the row (D-225) — the same refusal money gets.
   if (column.type === 'quantity' && column.unit !== undefined) {
     return `The column ${column.name} is a quantity, so what each figure is in is stored per row rather than declared once. That is the difference between it and a real column in ${column.unit}.`
   }
@@ -1265,9 +1199,7 @@ function columnRejection(column: ColumnDeclaration): string | undefined {
     if (column.per.trim() === '') {
       return `The column ${column.name} has an empty per. Leave it out rather than blank.`
     }
-    // A ratio is a number, and it is *this unit per that one*. Both halves or
-    // neither: a `per` with nothing above it is half a fact, and the identity
-    // that bridged through it would be multiplying by a figure in nothing.
+    // A ratio is a number, *this unit per that one*: both halves or neither.
     if (!NUMERIC_TYPES.has(column.type)) {
       return `The column ${column.name} is ${column.unit ?? 'something'} per ${column.per} but is a ${column.type}. A ratio between two units is a number, so it is an integer, a real or a decimal.`
     }

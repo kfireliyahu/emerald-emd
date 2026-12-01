@@ -1,26 +1,11 @@
 /**
- * Splitter math — docs/packs/ledger/05-domain-rules-and-calculations.md ("Splitter math") and
+ * Splitter math — docs/packs/ledger/05-domain-rules-and-calculations.md and
  * docs/packs/ledger/f05-paycheck-splitter.md.
  *
- * Pure functions over plain values: no database, no clock, no React. Written and
- * tested before the screen exists, as every milestone here has opened.
- *
- * Four things hold everywhere in this file:
- *
- * - **Percentages are of the splittable amount**, never of what is left after
- *   the fixed amounts. That is docs/packs/ledger/05 step 4, and it is deliberate: it keeps a
- *   percentage stable when an unrelated fixed amount changes. The screen says so
- *   in one line.
- * - **Nothing is ever auto-corrected.** Percentages summing to 130% are allowed,
- *   a negative splittable amount is shown rather than clamped, and planning to
- *   spend more than you earn is a drawdown rather than an error (docs/packs/ledger/f05's open
- *   question, settled here as it recommended).
- * - **The parts sum to the whole, exactly.** `distribute` is largest-remainder,
- *   so a plan at 100% lands on the splittable amount to the agora — which is
- *   F05's first acceptance criterion.
- * - **A rate is not money.** Allocations carry integer basis points, and the one
- *   place a percentage becomes an amount is integer multiplication and division
- *   inside `distribute` (D-003).
+ * - Percentages are of the splittable amount, never of what the fixed amounts left.
+ * - Nothing is auto-corrected: 130% is allowed, a negative splittable amount is shown, overspending is a drawdown.
+ * - The parts sum to the whole to the agora: `distribute` is largest-remainder.
+ * - A rate is not money: allocations carry integer basis points (D-003).
  */
 
 import { money, sum, type CurrencyCode, type Money } from '@/core/money.ts'
@@ -41,19 +26,9 @@ export interface ResolvedBasis {
   readonly sampleSize: number
   /** Bonus months an average left out, so the screen can say "excluding 1". */
   readonly excluded: number
-  /**
-   * True when the plan asked for a paycheck that is not there.
-   *
-   * docs/packs/ledger/f05: with no paycheck recorded the basis falls back to a typed amount
-   * with a prompt to add one. The fallback is reported rather than silently
-   * substituted — a plan built on a zero the user never typed is worse than an
-   * empty screen that says why.
-   */
+  /** The plan asked for a paycheck that is not there — reported, never a silent zero. */
   readonly unavailable: boolean
-  /**
-   * Set when there is no payslip and the figure is **the salary that came in**
-   * instead: how many months of deposits it is of, and the newest.
-   */
+  /** Set when there is no payslip and the figure is the salary that came in: how many months, and the newest. */
   readonly fromSalary?: { readonly months: number; readonly newest: YearMonth } | undefined
 }
 
@@ -64,16 +39,8 @@ export interface LandedSalary {
 }
 
 /**
- * What `basisKind` actually comes to, in shekels — the four rows of docs/packs/ledger/f05's
- * basis table.
- *
- * **Every one of them is a net figure**, which is what settles F05's open
- * question about net versus gross: there is no basis kind that could produce a
- * gross, so percentages are of net by construction rather than by choice.
- *
- * `averageNet` answers `AVERAGE_LAST_N` — the one that already existed, with
- * bonus months excluded and its sample size reported. Nothing here re-derives
- * it.
+ * What `basisKind` comes to. Every kind is a net figure, so percentages are of
+ * net by construction; `averageNet` answers `AVERAGE_LAST_N`.
  */
 export function resolveBasis(
   plan: SplitPlan,
@@ -86,9 +53,8 @@ export function resolveBasis(
 }
 
 /**
- * **No payslip, so the salary that came in**: the newest month's
- * deposits for *my last paycheck*, the last few months' average for an average.
- * Said as such on screen, never passed off as a slip. Undefined with none.
+ * No payslip, so the salary that came in: the newest month's deposits, or the
+ * last few months' average. Undefined with none.
  */
 function fromLanded(plan: SplitPlan, landed: readonly LandedSalary[]): ResolvedBasis | undefined {
   const months = landed
@@ -142,12 +108,8 @@ function resolveFromSlips(plan: SplitPlan, paychecks: readonly Paycheck[]): Reso
 }
 
 /**
- * One bucket's share of one plan, computed.
- *
- * Carries the allocation and the bucket rather than ids, because every caller —
- * the table, the stacked bar, the apply flow — needs all three together and
- * looking two of them up again is how a row ends up showing one bucket's name
- * over another's number.
+ * One bucket's share of one plan. Carries the allocation and bucket, not ids,
+ * so no caller can pair one bucket's name with another's number.
  */
 export interface ComputedAllocation {
   readonly allocation: Allocation
@@ -163,27 +125,18 @@ type PlanStatus =
   | 'EXACT'
   /** Something is left over. Neutral — the user is still thinking. */
   | 'UNALLOCATED'
-  /**
-   * More assigned than there is. Allowed and labelled, never corrected: docs/packs/ledger/f05
-   * calls this a drawdown, and planning to spend savings is a real thing people
-   * do on purpose.
-   */
+  /** More assigned than there is: a drawdown, labelled and never corrected. */
   | 'OVER_ALLOCATED'
 
 export interface SplitResult {
   /** The basis before anything is taken off the top. */
   readonly basis: Money
-  /** What F09 says comes off the top. Zero when the mode is `NONE` — or when it is in the split. */
+  /** The fixed expenses that come off the top. Zero when they are in the split instead. */
   readonly fixedExpenses: Money
   /**
-   * The same total drawn **inside** the split instead, when the plan says so
-   * (D-174). Undefined otherwise, which is the ordinary case.
-   *
-   * **Deliberately not an entry in `allocations`.** A synthetic row there would
-   * be iterated by `applyPlan`, `planVersusActual` and `bucketActuals`, none of
-   * which could look its bucket up — so it would read as a plan line with no
-   * actuals rather than as what it is. It is a share of the bar and of the
-   * balance, and nothing else.
+   * The fixed expenses drawn inside the split, when the plan says so (D-174).
+   * Not an entry in `allocations`: it has no bucket, and every reader of those
+   * looks one up.
    */
   readonly fixedShare: Money | undefined
   /** `basis − fixedExpenses`. **Negative is possible** and is shown, not clamped. */
@@ -194,15 +147,6 @@ export interface SplitResult {
   readonly status: PlanStatus
 }
 
-/**
- * The whole of docs/packs/ledger/05's splitter math, in the order it specifies.
- *
- * `basis` and `fixedExpenses` are passed in rather than looked up: the basis
- * comes from `averageNet` or a paycheck or a typed number, and the fixed-expense
- * total comes from `fixedExpenseBasis` — which is the only function allowed to
- * decide what a payroll deduction contributes (D-053). Recomputing either here
- * would be a second answer to a question that already has one.
- */
 /** What the plan's fixed expenses come to, by what each does to it (D-319). */
 interface FixedForSplit {
   /** Comes off the basis before anything is divided. */
@@ -211,6 +155,10 @@ interface FixedForSplit {
   readonly inSplit: Money
 }
 
+/**
+ * docs/packs/ledger/05's splitter math, in its order. `basis` and `taken` are
+ * passed in so that the fixed-expense total has one source (D-053).
+ */
 export function splitPlan(
   plan: SplitPlan,
   buckets: readonly SplitBucket[],
@@ -219,13 +167,8 @@ export function splitPlan(
   taken: FixedForSplit,
 ): SplitResult {
   const currency = plan.currency
-  /**
-   * **Two kinds of fixed expense, and a plan says which is which** (D-174,
-   * D-319). One comes out of net before the split, so the percentages divide
-   * what is left; the other is one share of the split, a stripe at its head.
-   * The same money either way, and a different meaning for every percentage —
-   * which is why the roles are the plan's and not a setting beside the theme.
-   */
+  // Net-off fixed expenses shrink what the percentages divide; in-split ones
+  // are a share of it. The plan says which (D-174, D-319).
   const subtracted = taken.netOff
   const inSplit = taken.inSplit.minor !== 0
   const splittable = money(basis.minor - subtracted.minor, currency)
@@ -237,9 +180,8 @@ export function splitPlan(
 
   const fixed = resolved.filter((allocation) => allocation.mode === 'FIXED_AMOUNT')
   const percentage = resolved.filter((allocation) => allocation.mode === 'PERCENTAGE')
-  // At most one, by unique index. `find` rather than a throw if a hand-edited
-  // file holds two: the first wins and the second gets nothing, which is a
-  // strange plan rather than an unopenable document.
+  // At most one, by unique index; a hand-edited file holding two gets the
+  // first, rather than refusing to open.
   const remainder = resolved.find((allocation) => allocation.mode === 'REMAINDER')
 
   const amounts = new Map<string, Money>()
@@ -268,15 +210,13 @@ export function splitPlan(
     0,
   )
 
-  // The fixed expenses that are a share of the split are spoken for before the
-  // remainder is: what is left is left after them (D-319).
+  // In-split fixed expenses are spoken for before the remainder (D-319).
   const unassigned =
     splittable.minor - assignedBeforeRemainder - (inSplit ? taken.inSplit.minor : 0)
 
   if (remainder !== undefined) {
-    // Step 5: whatever is left, **including when that is negative**. A remainder
-    // bucket showing -₪300 is the honest rendering of a plan that over-commits;
-    // clamping it to zero would hide the overage inside a balance of zero.
+    // Step 5: whatever is left, negative included — clamping would hide an
+    // over-committed plan inside a balance of zero.
     amounts.set(remainder.id, money(unassigned, currency))
   }
 
@@ -310,13 +250,8 @@ export function splitPlan(
 }
 
 /**
- * What the percentage allocations come to in total, before they are divided
- * among themselves.
- *
- * Rounded **once**, here, rather than once per bucket — which is what makes a
- * plan summing to exactly 100% land on the splittable amount exactly rather than
- * two agorot short of it. `distribute` then splits this figure by largest
- * remainder, and its parts sum to it by construction.
+ * The percentage allocations' total, rounded once here rather than per bucket,
+ * so a plan at exactly 100% lands on the splittable amount to the agora.
  */
 function percentageTotal(splittable: Money, weights: readonly number[]): number {
   const totalBasisPoints = weights.reduce((running, weight) => running + weight, 0)
@@ -329,23 +264,11 @@ function percentageTotal(splittable: Money, weights: readonly number[]): number 
 }
 
 /**
- * What the balance indicator says.
- *
- * Without a `REMAINDER` allocation this is just the sign of the balance. With
- * one it cannot be, because a remainder always drives the balance to zero: a
- * plan assigning 130% of its basis would otherwise report as perfectly
- * balanced while its remainder bucket quietly held a negative number.
- *
- * So the remainder is judged by **which way it points**. A remainder with the
- * same sign as the splittable amount is money left to give away, which is what
- * a remainder bucket is for. One pointing the other way is a shortfall the
- * bucket cannot conjure — the other allocations took more than there was.
- *
- * That phrasing rather than "any negative amount" because the splittable amount
- * is itself negative when fixed expenses exceed the basis (docs/packs/ledger/f05 says to show
- * that, not clamp it). Every share of a negative amount is negative, and a plan
- * that divides it exactly is exact — there is nothing over-allocated about
- * having no money.
+ * What the balance indicator says. A remainder always drives the balance to
+ * zero, so with one the remainder is judged by its sign against the splittable
+ * amount's: opposed is over-allocated. Not "any negative": the splittable amount
+ * is itself negative when fixed expenses exceed the basis, and dividing that
+ * exactly is exact.
  */
 function statusOf(
   splittable: Money,
@@ -387,31 +310,11 @@ interface Redistribution {
 }
 
 /**
- * Drag one slider; give back what it took, or take back what it gave —
- * docs/packs/ledger/f05's locking and redistribution.
- *
- * Dragging takes from the other unlocked percentages **while they have anything
- * left to give**, so rebalancing inside a plan keeps its total where it was.
- * Once they are all at zero the drag keeps going and the plan over-allocates,
- * which the balance strip reports as a drawdown.
- *
- * **That last part is a deliberate departure from docs/packs/ledger/f05**, which says the
- * drag is "clamped" when everything else is locked. Clamping to the pool makes
- * the pool a ceiling that can never be raised: three buckets summing to 49%
- * leave every one of them unable to pass 49, for ever, with nothing on screen
- * explaining why. That is a worse failure than an over-allocated plan, and it
- * contradicts the same note's stronger and more repeated rule — the app never
- * normalizes a plan to 100%, because people deliberately under- and
- * over-allocate while they think. The clamp that remains is the honest one: 0
- * and 100% of the basis, which is what a slider can express (D-059).
- *
- * Locked allocations and fixed amounts never move, which is F05's second
- * acceptance criterion and is untouched by any of this.
- *
- * The redistribution itself is one `distribute` call. The others must sum to
- * what the pool has left, proportionally to where they already are — which is
- * exactly what largest-remainder does, including keeping the total exact and
- * never letting a share go negative.
+ * Drag one slider: the other unlocked percentages give way proportionally while
+ * they have anything left, then the plan over-allocates. Not clamped to the
+ * pool, unlike docs/packs/ledger/f05 says — that would make the pool a ceiling
+ * nothing could raise; the only clamp is 0 to 100% (D-059). Locked allocations
+ * and fixed amounts never move.
  */
 export function redistribute(
   allocations: readonly Allocation[],
@@ -420,10 +323,8 @@ export function redistribute(
 ): Redistribution {
   const target = allocations.find((allocation) => allocation.id === allocationId)
 
-  // A locked slider is not draggable, and a fixed amount has no percentage to
-  // drag. Both come back unchanged rather than throwing: the screen can disable
-  // the control, and a disabled control that is somehow used must not corrupt a
-  // plan.
+  // A locked slider or a fixed amount comes back unchanged rather than
+  // throwing: a disabled control somehow used must not corrupt a plan.
   if (target === undefined || target.mode !== 'PERCENTAGE' || target.isLocked) {
     return {
       allocations,
@@ -446,8 +347,7 @@ export function redistribute(
   )
 
   const applied = Math.max(0, Math.min(Math.round(requestedBasisPoints), BASIS_POINTS_PER_WHOLE))
-  // The others give way — down to zero, and no further. Past that the plan
-  // over-allocates rather than the drag refusing to move: see the note above.
+  // The others give way down to zero; past that the plan over-allocates.
   const shares = distribute(
     Math.max(0, pool - applied),
     movable.map((allocation) => allocation.basisPoints ?? 0),
@@ -469,15 +369,8 @@ export function redistribute(
 const BASIS_POINTS_PER_WHOLE = 10_000
 
 /**
- * Buckets whose target is gone — docs/packs/ledger/f05's "bucket target archived/deleted".
- *
- * The plan still works: the allocation arithmetic never reads `targetKind` at
- * all, so an orphaned bucket splits money exactly as it did yesterday. What
- * changes is what applying the plan would do, which is why this is reported
- * rather than repaired. docs/packs/ledger/f05 says the bucket "becomes `FREE` with a warning
- * badge"; it becomes `FREE` **in effect**, and the stored row is left alone so
- * that restoring the category from the recently-deleted view (M6.5) restores the
- * bucket with it.
+ * Buckets whose target is gone. They become `FREE` in effect only: the stored
+ * row is left alone, so restoring the deleted category restores the bucket.
  */
 export function orphanedBuckets(
   buckets: readonly SplitBucket[],
@@ -503,9 +396,9 @@ export function effectiveTargetKind(
 }
 
 type SuggestionKind =
-  /** Create a deposit toward a saving goal. Needed F07, so M4 never produced one. */
+  /** Create a deposit toward a saving goal. */
   | 'SAVING_DEPOSIT'
-  /** Record a payment against a debt. Needed F08 and schema 27 (D-190). */
+  /** Record a payment against a debt (D-190). */
   | 'DEBT_PAYMENT'
 
 export interface Suggestion {
@@ -520,32 +413,18 @@ export interface Suggestion {
   /** What it is now, when it is already something. */
   readonly current: Money | undefined
   /**
-   * True when the target already holds exactly this amount.
-   *
-   * docs/packs/ledger/f05: applying the same plan twice to one month "diffs against what
-   * already exists and only suggests the delta". Reported rather than filtered
-   * so the screen can say "3 already match" instead of silently showing fewer
-   * rows than the plan has buckets — a list that shrinks for unexplained
-   * reasons is how a user stops trusting the count.
+   * The target already holds exactly this amount. Reported rather than filtered,
+   * so the screen can say how many already match.
    */
   readonly unchanged: boolean
   /**
    * `DEBT_PAYMENT` only: this debt already gains payments without the plan.
-   *
-   * A merchant pattern, a category, an installment group or a payroll link —
-   * `selfDiscoveringDebts` asks both sides. Accepting the row anyway is allowed
-   * and sometimes right (an extra payment off a tracked mortgage is a real
-   * thing), so this is carried to the panel as a sentence rather than used to
-   * hide or disable anything (D-190). False for a goal: a goal that finds its
-   * own money is `fedBy` instead, and that one is refused rather than warned.
+   * A warning, never a block — an extra payment can be right (D-190).
    */
   readonly alsoDiscovered: boolean
   /**
-   * `SAVING_DEPOSIT` only: real money already feeds this goal, so the plan writes
-   * nothing for it. Its deposits arrive through the feed — the bank's
-   * transfers filed under its category — and a planned deposit beside them is the
-   * same month's money counted twice. Never in `changes`; the row says what feeds
-   * it instead of offering to record anything.
+   * `SAVING_DEPOSIT` only: real money already feeds this goal, so a planned
+   * deposit would count the month twice. Never in `changes`.
    */
   readonly fedBy: GoalFeed | undefined
 }
@@ -558,29 +437,9 @@ export interface ApplyPlan {
 }
 
 /**
- * What applying this plan to a month would do — docs/packs/ledger/f05's suggestion list.
- *
- * **Suggestions, never records.** This function returns a proposal and writes
- * nothing; the user confirms each or all, and only then does a repository run.
- * That is docs/packs/ledger/06's confirmation-queue principle, and it is what makes the
- * automation in this app trustworthy rather than alarming.
- *
- * `currentTargets` is what each target already holds **for this period**, keyed
- * by target id: a category's monthly target, or what this plan has already
- * deposited into a goal for this month. One map because the question is one
- * question — "is this already done?" — and a second apply of the same plan then
- * produces `unchanged: true` rather than a list of no-ops, which is the "diffs
- * against what already exists" of docs/packs/ledger/f05's edge-case table.
- *
- * **All three target kinds produce suggestions since schema 27** (D-190).
- * `DEBT` used to come back unwritten, because a plan that describes a payment
- * and silently does not make one is worse than a plan that says so; now it makes
- * one, and what it says instead is which debts the app was already going to find
- * a payment for on its own — `alsoDiscovered`, from `selfDiscoveringDebts`.
- *
- * **A goal real money already feeds is the exception, and it is refused rather
- * than warned**: its row comes back `fedBy` and out of `changes`, so
- * Use for the month writes nothing into it.
+ * What applying this plan to a month would do: suggestions, never records — the
+ * user confirms them. `currentTargets` is what each target already holds for
+ * this period, keyed by target id, so a second apply comes back `unchanged`.
  */
 export function applyPlan(
   result: SplitResult,
@@ -598,9 +457,8 @@ export function applyPlan(
     const { bucket } = entry
     const kind = effectiveTargetKind(bucket, knownTargetIds)
 
-    // FREE, a fund and an account are pure plan: nothing outside the splitter
-    // reads them (D-319). A category is too: its target IS the bucket (D-327), so there is
-    // nothing to copy and applying a plan writes nothing for one.
+    // FREE, a fund and an account are pure plan (D-319); a category's target is
+    // the bucket itself (D-327). Applying writes nothing for any of them.
     if (
       (kind !== 'SAVING_GOAL' && kind !== 'DEBT') ||
       bucket.targetId === undefined
@@ -632,30 +490,16 @@ export function applyPlan(
   }
 }
 
-/**
- * The three target kinds that write something, and what each writes.
- *
- * A table rather than a chain of ternaries, because the mapping is the whole of
- * the difference and a fourth kind arriving should be a row here rather than a
- * condition someone has to find.
- */
+/** The target kinds that write something, and what each writes. */
 const SUGGESTION_OF_TARGET: Readonly<Record<'SAVING_GOAL' | 'DEBT', SuggestionKind>> =
   {
     SAVING_GOAL: 'SAVING_DEPOSIT',
     DEBT: 'DEBT_PAYMENT',
   }
 
-// --- Plan versus actual (docs/packs/ledger/f05, "Plan vs actual") -----------------------
+// --- Plan versus actual ---
 
-/**
- * Where a bucket's actual figure came from.
- *
- * Named rather than implied, because the four are not the same kind of claim and
- * a reader is owed the difference. Spending in a category is a fact about the
- * ledger; a deposit is a fact the user recorded; a fixed-expense total is the
- * app's own reconstruction. A comparison that printed all four as "actual" with
- * no provenance would be the drill-through problem D-088 solved, one layer up.
- */
+/** Where a bucket's actual figure came from — named, because each is a different kind of claim (D-088). */
 type ActualBasis =
   /** Outflow filed to the category, its subcategories rolled in. */
   | 'CATEGORY_SPEND'
@@ -679,11 +523,7 @@ export type VarianceVerdict =
   | 'OVER'
   /** To the agora. */
   | 'ON_PLAN'
-  /**
-   * Nothing to compare against — a `FREE` bucket, or one whose target is gone.
-   * **Not zero** (D-087): "we did not measure" and "we measured nothing" are
-   * different sentences and only one of them belongs in a total.
-   */
+  /** Nothing to compare against — a `FREE` bucket, or a gone target. Not zero (D-087). */
   | 'NO_BASIS'
 
 export interface VarianceLine {
@@ -714,34 +554,11 @@ export interface PlanVersusActual {
 }
 
 /**
- * Planned versus actual, per bucket — docs/packs/ledger/f05's "closes the loop", and the last
- * thing that turns the splitter from a toy into a tool.
- *
- * The actuals are **passed in, keyed by bucket id**, for the reason every other
- * function in this file takes its inputs: measuring them means four different
- * queries against four different tables, and a pure function that could reach
- * them would not be pure. What this function owns is the arithmetic and, more
- * importantly, the bookkeeping about what is comparable.
- *
- * **A missing entry is `NO_BASIS`, and it stays out of both totals.** A `FREE`
- * bucket is a plan and nothing else — there is no ledger row anywhere that could
- * confirm or deny it — and scoring it as ₪0 actual would report every plan with
- * fun money in it as massively underspent. The two figures at the top of the
- * screen are therefore sums over the same set of lines, which is the only way
- * they can be subtracted from each other honestly.
- *
- * **A zero that was measured is kept.** A category with no transactions in the
- * month really did cost nothing, and that is the most interesting line on the
- * screen — the plan set aside money and none of it went out.
- *
- * **No tolerance band.** `ON_PLAN` means equal to the agora. A "close enough"
- * threshold would be a number this app invented, and the variance column already
- * says how close.
- *
- * **The verdict is not a judgement.** `OVER` on a groceries bucket and `OVER` on
- * an emergency-fund bucket are opposite news, and nothing here knows which is
- * which; docs/11 reserves colour for a problem, and the screen draws a bar and a
- * number rather than a verdict in red.
+ * Planned versus actual, per bucket; the actuals come in keyed by bucket id.
+ * A missing entry is `NO_BASIS` and stays out of both totals, so the totals are
+ * over the same lines; a measured zero is kept. `ON_PLAN` is equal to the
+ * agora, with no tolerance band. `OVER` is not bad news on its own — it depends
+ * on the bucket.
  */
 export function planVersusActual(
   result: SplitResult,
@@ -799,14 +616,8 @@ export function planVersusActual(
 }
 
 /**
- * Which basis a bucket's actual would come from, or undefined for the buckets
- * that have none.
- *
- * The caller's job is the four queries; this is the one place that says which of
- * them applies, so the screen and any future reader of this comparison cannot
- * disagree about it. `effectiveTargetKind` first, so a bucket whose category was
- * deleted is `NO_BASIS` rather than a query against an id that resolves to
- * nothing.
+ * Which basis a bucket's actual would come from, or undefined for none. A
+ * bucket whose target was deleted has none.
  */
 export function actualBasisFor(
   bucket: SplitBucket,
@@ -819,8 +630,7 @@ export function actualBasisFor(
       return 'GOAL_DEPOSITS'
     case 'DEBT':
       return 'DEBT_PAYMENTS'
-    // A fund and an account are pointed at and not measured (D-319), and FREE
-    // is the one kind with nothing behind it, by design.
+    // A fund and an account are pointed at, not measured (D-319).
     case 'FUND':
     case 'ACCOUNT':
     case 'FREE':
@@ -829,23 +639,9 @@ export function actualBasisFor(
 }
 
 /**
- * One allocation moved to an amount, in the terms that allocation is written in
- * (D-174).
- *
- * A bar drag produces **minor units**, because that is the only unit a
- * horizontal distance has. What an allocation holds is a percentage or an
- * amount, and which one it holds is the user's earlier decision — so a drag
- * converts into that rather than changing what kind of allocation this is. A
- * `REMAINDER` is not moved at all: it is *defined* as what is left, and setting
- * it would be setting everything else.
- *
- * **Percentages go through `redistribute`**, so a locked row cannot move
- * however far the pointer went — the same guard the row's own slider gets,
- * rather than a second answer that happens to agree today.
- *
- * Here rather than in the screen because it is arithmetic about a plan, and
- * because the preview a person watches and the value that is committed have to
- * be produced by the same function or the bar lies about where it will land.
+ * One allocation moved to an amount in minor units, converted into the unit the
+ * allocation is written in (D-174). A `REMAINDER` never moves; percentages go
+ * through `redistribute`, so a locked row cannot move either.
  */
 export function draggedTo(
   allocations: readonly Allocation[],
@@ -864,37 +660,24 @@ export function draggedTo(
     )
   }
 
-  // A share of nothing is not a share: with no splittable amount there is no
-  // percentage a distance could mean, so the drag is refused rather than
-  // dividing by zero.
+  // With nothing to split, a distance means no percentage: refused.
   if (splittable.minor === 0) return allocations
   const basisPoints = Math.max(0, Math.round((minor / splittable.minor) * 10_000))
   return redistribute(allocations, id, basisPoints).allocations
 }
 
 /**
- * **A change flows only to the right** (refining D-319's neighbours
- * trading). Whatever makes bucket k a different size — a divider dragged, an
- * amount or a percentage typed — never moves a bucket to its left: the
- * difference is taken from the buckets after it, the next one first and then
- * onward when that one reaches zero, or given to the next one that can take it.
+ * A change flows only to the right (D-319): resizing a bucket takes from the
+ * buckets after it, next first, or gives to the next one; nothing to its left moves.
  *
- * - **A `REMAINDER` after it** is what is left, so it absorbs the rest and is
- *   not written; the walk stops there.
- * - **Locked buckets** are skipped over (they neither give nor take); a locked
- *   bucket, or a remainder, cannot itself be changed.
- * - **Past the last bucket** the free money gives, up to `room`. Dragging stops
- *   there; a typed figure (`overflow`) does not, because a plan may over-allocate
- *   while it is thought through (D-059).
- * - `value` is in the unit the bucket is written in — minor units for a fixed
- *   amount, basis points for a percentage — and is **not snapped**: a figure
- *   somebody typed keeps the precision they typed. Dragging snaps first
- *   (`tradedAt`).
+ * - A `REMAINDER` after it absorbs the rest and the walk stops.
+ * - Locked buckets are skipped; a locked bucket or a remainder cannot be changed.
+ * - Past the last bucket the free money gives, up to `room`; a typed figure
+ *   (`overflow`) may go further (D-059).
+ * - `value` is in the bucket's own unit (minor units or basis points) and is not
+ *   snapped; `tradedAt` snaps a drag first.
  *
- * Each bucket changes in its own unit; two percentages trade basis points
- * exactly so the pair's sum is exact. `order` is the order the buckets are
- * shown in, which is what "to the right" means (the array's own order when
- * omitted).
+ * Two percentages trade basis points exactly. `order` is the on-screen order.
  */
 export function changedTo(
   allocations: readonly Allocation[],
@@ -989,12 +772,9 @@ export function changedTo(
 }
 
 /**
- * **A bucket leaves the plan and its share goes to the bucket on its right** (D-322)
- * — in that bucket's own unit, by the same rule `changedTo`
- * applies. A `REMAINDER` on the right absorbs it; with nothing to take it
- * (the bucket was last, or everything to its right is locked) it falls to the
- * money not given a job. A locked bucket can still be removed: the lock keeps
- * a divider from moving it, and removing is the person's own say.
+ * A bucket leaves the plan and its share goes to the bucket on its right, by
+ * `changedTo`'s rule (D-322); with none to take it, it falls to the unassigned
+ * money. A locked bucket can still be removed.
  */
 export function withoutAllocation(
   allocations: readonly Allocation[],
@@ -1018,16 +798,9 @@ export function withoutAllocation(
 }
 
 /**
- * **A divider moves bucket k, and only what is to its right gives way** (M28
- * U7, D-319; F7). The bar's and the ring's handle, pointer or arrow keys:
- * `leftMinor` is where the hand put the divider, **snapped to what the bucket
- * is written in** — a fixed amount to `snap` (₪50), a percentage to a whole
- * percent — and then `changedTo` does the rest, so a drag and a typed figure
- * are one rule with one difference, the snapping.
- *
- * A locked bucket, or a `REMAINDER` (it has no size of its own to move),
- * refuses. The same guard `redistribute` applies: a bar must not be the way
- * round it.
+ * A divider dragged to `leftMinor` (D-319): snapped to the bucket's unit — a
+ * fixed amount to `snap`, a percentage to a whole percent — then `changedTo`.
+ * A locked bucket or a `REMAINDER` refuses.
  */
 export function tradedAt(
   allocations: readonly Allocation[],
@@ -1048,24 +821,9 @@ export function tradedAt(
 }
 
 /**
- * One allocation halved, with the other half given to a new bucket (D-174).
- *
- * *"Split a slice into a new bucket"* — the second half of making the bar a
- * control. **The plan's total does not move**, which is the property that makes
- * "split" the right word: whatever the slice was, the two halves come to it,
- * and a plan that summed to 97% before still sums to 97% after.
- *
- * The remainder is left alone for `draggedTo`'s reason: it is what is left, so
- * halving it would be halving everything else.
- *
- * The odd agora — or the odd basis point — goes to the **new** bucket, which is
- * arbitrary and worth stating so nobody has to work out whether it was.
- *
- * The new allocation is returned **beside** the one it came out of. Where its
- * row then *appears* is the bucket's own sort order, which puts a newly created
- * bucket last exactly as it does for every other way of adding one — the list
- * on this screen is ordered by bucket, not by allocation, and this is not the
- * function to make an exception in.
+ * One allocation halved, the other half given to a new bucket (D-174); the
+ * plan's total does not move. A `REMAINDER` is left alone. The odd agora or
+ * basis point goes to the new bucket — arbitrarily.
  */
 export function splitAllocation(
   allocations: readonly Allocation[],
@@ -1109,9 +867,8 @@ export function splitAllocation(
 }
 
 /**
- * How many whole months a goal needs at the rate a bucket gives it (M28 U7,
- * S4): `reached` when nothing is left, nothing when the bucket gives it
- * nothing. A rate is not a forecast — it is what the plan says, held still.
+ * How many whole months a goal needs at the rate a bucket gives it: `reached`
+ * when nothing is left, undefined when the bucket gives it nothing.
  */
 export function monthsToReach(remaining: Money, monthly: Money): number | 'reached' | undefined {
   if (remaining.minor <= 0) return 'reached'

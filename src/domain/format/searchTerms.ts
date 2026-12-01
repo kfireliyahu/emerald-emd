@@ -1,20 +1,11 @@
 /**
- * **What a search across a whole document looks for**.
- *
- * Two kinds of term, and they differ on purpose:
- *
- * - **typed** — what a person or a conversation asks for. A substring, folded
- *   the way `format_rows`' `search` folds (`LOWER` there, `toLowerCase` here, so
- *   a name typed back in another case still finds its row), and named in the
- *   answer by itself, since the asker already holds it.
- * - **a denylist line** — what must never be shared. The file is in
- *   `git filter-repo --replace-text` form, the one `src/privacy.test.ts` reads,
- *   so one list serves the repository check, the history rewrite and a scan of a
- *   document: `literal==>replacement` or `regex:pattern==>replacement`, one per
- *   line, `#` for a comment, only the left side read. **Case is kept**, because
- *   it is kept in filter-repo, and a scan that found more than the rewrite would
- *   replace would report hits nobody can clear. **A term is named by its line
- *   number, never by itself**, so an answer about the list does not repeat it.
+ * **What a search across a whole document looks for** — two kinds of term:
+ * - **typed** — a substring, case-folded as `format_rows`' `search` folds, and
+ *   named in the answer by itself.
+ * - **a denylist line** — in `git filter-repo --replace-text` form, the one
+ *   `src/privacy.test.ts` reads; only the left side is read. Case is kept, as
+ *   filter-repo keeps it, so a scan never reports a hit the rewrite cannot clear.
+ *   A term is named by its line number, never by itself, so an answer never repeats it.
  */
 
 export interface SearchTerm {

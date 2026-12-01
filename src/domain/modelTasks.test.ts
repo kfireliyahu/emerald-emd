@@ -88,7 +88,7 @@ describe('the tasks themselves', () => {
 
   it('tells the model the role vocabulary rather than leaving it to be discovered', () => {
     // D-114: unaided, a model asked to use an app's vocabulary invents members
-    // of it. The list comes from the *document* since M19 U1 (D-212), so this
+    // of it. The list comes from the *document* (D-212), so this
     // hands over the seed and checks both halves are built from the same array.
     const context = { headers: [], sampleRows: [], roles: COLUMN_ROLES }
     for (const role of COLUMN_ROLES) expect(statementColumns.system(context)).toContain(role)
@@ -96,7 +96,7 @@ describe('the tasks themselves', () => {
   })
 
   it('asks with the document’s vocabulary, not this build’s', () => {
-    // The whole of U1 in one assertion: a role somebody added because a real
+    // A role somebody added because a real
     // statement printed a column no release could name (D-208) reaches both the
     // system prose and the grammar, and the list is still closed around it.
     const context = { headers: [], sampleRows: [], roles: [...COLUMN_ROLES, 'settlementDate'] }

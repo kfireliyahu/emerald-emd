@@ -1,20 +1,14 @@
 /**
  * **Guide me** — a walk through the real screens, one place at a time (D-330).
  *
- * The engine's half: a pack hands it a list of steps and what its document
- * says about each, and these functions decide which step comes next, which are
- * passed over and where a guide that was put away picks up. **A step only
- * points** (choice b, A): the screen does the work and the step
- * ticks itself when the document shows it done, so the guide adds no write of
- * its own beyond remembering where it stopped.
- *
- * Nothing here knows about money. The ledger is the first pack to declare a list
- * (`data/packs/ledger/guide.ts`); the engine's own guide — formats, linking — is
- * the same reader with another list. Plain functions over plain values: no
- * React, no sql.js, no DOM.
+ * A pack hands it steps and what its document says about each; these decide
+ * which comes next, which are passed over and where a put-away guide resumes.
+ * A step only points: the screen does the work and the step ticks itself, so
+ * the guide writes nothing but where it stopped. Nothing here knows about money
+ * (the ledger's list is `data/packs/ledger/guide.ts`).
  */
 
-/** One place on a real screen, as a pack declares it (S2). */
+/** One place on a real screen, as a pack declares it. */
 export interface GuideStep {
   readonly id: string
   /** The route the step stands on, as the router names it: `/plan`. */
@@ -22,7 +16,7 @@ export interface GuideStep {
   /** Where that is, in the rail's words: `Plan › The split`. */
   readonly where: string
   /**
-   * The named place on the screen (S4) — a screen marks it `data-guide="plan.split"`,
+   * The named place on the screen — a screen marks it `data-guide="plan.split"`,
    * and a test fails when a step names a place no screen has.
    */
   readonly place: string
@@ -30,14 +24,11 @@ export interface GuideStep {
   readonly body: string
   /** What the document has to show for the step to tick itself, as a phrase: `a plan exists`. */
   readonly test: string
-  /**
-   * A step that has nothing to show until another is done (S5): it says so and
-   * waits, rather than pointing at an empty page as if it were done.
-   */
+  /** A step with nothing to show until another is done: it says so and waits. */
   readonly needs?: { readonly step: string; readonly until: string } | undefined
 }
 
-/** What the document says about one step. `says` names what it found (S1). */
+/** What the document says about one step. `says` names what it found. */
 interface GuideCheck {
   readonly done: boolean
   readonly says?: string | undefined
@@ -46,17 +37,10 @@ interface GuideCheck {
 export type GuideChecks = Readonly<Record<string, GuideCheck>>
 
 /**
- * Where the guide is in this document — the place onboarding's progress kept,
- * reshaped (choice a, B).
- *
- * `step` is where it stopped when it was put away; `started` is whether the
- * walk was ever opened, which turns Home's *Guide me* into *Continue the
- * guide*; `lineAway` is Home's line, dismissed — kept in the document, so it
- * holds on every machine that opens it.
- *
- * There is no `offered` any more (D-581): a new document is never asked
- * on its own, so there is nothing to remember having asked. A document that
- * stored one still decodes — the key is ignored.
+ * Where the guide is in this document, kept in the document so it holds on
+ * every machine. `step` is where it was put away; `started` turns Home's *Guide
+ * me* into *Continue the guide*; `lineAway` is Home's line, dismissed. A stored
+ * `offered` key is ignored (D-581).
  */
 export interface GuideProgress {
   readonly started: boolean
@@ -67,11 +51,7 @@ export interface GuideProgress {
 /** A new document: the line on Home, and nothing opened. */
 export const FRESH_GUIDE: GuideProgress = { started: false, step: undefined, lineAway: false }
 
-/**
- * A document that already holds work and stored nothing: no line on Home. Help ›
- * Guide me still opens it — the app forgetting what it can plainly see is the
- * thing onboarding's `NO_ONBOARDING` existed to prevent.
- */
+/** A document that already holds work and stored nothing: no line on Home. Help › Guide me still opens it. */
 export const QUIET_GUIDE: GuideProgress = { started: false, step: undefined, lineAway: true }
 
 export function isDone(checks: GuideChecks, id: string): boolean {
@@ -89,9 +69,8 @@ export function firstOpen(steps: readonly GuideStep[], checks: GuideChecks): num
 }
 
 /**
- * The step after (or before) this one, **passing over the done ones** (choice d, B):
- * ticked in the strip and still one press away, but Next does not stop on them.
- * Returns `steps.length` past the end and `-1` before the start.
+ * The step after (or before) this one, **passing over the done ones**: Next
+ * does not stop on them. Returns `steps.length` past the end and `-1` before the start.
  */
 export function move(steps: readonly GuideStep[], checks: GuideChecks, from: number, direction: 1 | -1): number {
   let index = from + direction
@@ -99,10 +78,7 @@ export function move(steps: readonly GuideStep[], checks: GuideChecks, from: num
   return index
 }
 
-/**
- * Where the guide opens (choice c, B): the step it stopped at, unless that one
- * has been done since — then the first step still open.
- */
+/** Where the guide opens: the step it stopped at, unless done since — then the first still open. */
 export function resumeAt(steps: readonly GuideStep[], checks: GuideChecks, progress: GuideProgress): number {
   const stopped = steps.findIndex((step) => step.id === progress.step)
   if (stopped >= 0 && !isDone(checks, progress.step ?? '')) return stopped

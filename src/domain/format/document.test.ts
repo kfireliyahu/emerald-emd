@@ -1,12 +1,7 @@
 /**
- * **The shapes `docs/memory.emd` does not have yet** — money, quantities, a
- * newline in a cell, a unit somebody corrected, and every refusal.
- *
- * `formatDocumentRepository.test.ts` runs the whole thing over the real
- * document, which is the test that matters and the one that cannot cover what
- * that document has never held. This file is the other half, and its shape is
- * one claim at a time: **anything that goes in comes back, byte for byte, and
- * everything that cannot is refused by name.**
+ * The shapes `docs/memory.emd` does not hold — money, quantities, a newline in a cell, a
+ * corrected unit, and every refusal; `formatDocumentRepository.test.ts` covers the real one.
+ * Each claim: what goes in comes back byte for byte, and what cannot is refused by name.
  */
 
 import { describe, expect, it } from 'vitest'

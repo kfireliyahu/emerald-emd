@@ -1,22 +1,14 @@
-/** A board: its columns, and the lanes a link or a member splits it into. Split from format/view.ts by job. */
+/** A board: its columns, and the lanes a link or a member splits it into. */
 
 import { nameColumnOf } from './links.ts'
 
 /**
- * **A board** — D-301.
- *
- * One format's rows as cards in lanes, one lane per member of an enum column.
- * A kind of view like the entry page, kept the same way: per format, a setting
- * per column in `format_view_column`, beside the declaration and never in it.
- * Two words, and nothing else a board keeps:
- *
- * - `lanes` — the enum column the lanes are the members of. A format that
- *   names none is drawn by its first enum, so every format with an enum has a
- *   board whether anyone declared one or not.
- * - `card` — a column shown on each card under its name. **A card shows the
- *   format's name column and the columns that say `card`, and nothing else** —
- *   D-294's line between a view and a workspace: nothing on it a column did not
- *   put there.
+ * **A board** (D-301): one format's rows as cards in lanes, a setting per column
+ * in `format_view_column`.
+ * - `lanes` — the enum column the lanes are the members of; the first enum when
+ *   none is named, so every format with an enum has a board.
+ * - `card` — a column shown on each card under its name. A card shows nothing a
+ *   column did not put there (D-294).
  */
 export type BoardPart = 'lanes' | 'card'
 
@@ -40,10 +32,8 @@ export interface BoardShape<C extends BoardColumn> {
 
 /**
  * The board a format draws, or nothing when it has no enum to lay lanes by.
- *
- * The column a setting names as `lanes` while it is still an enum, and the
- * first enum otherwise — so a column retyped under a board falls back rather
- * than drawing lanes of something that has no members, as `wayOf` does.
+ * The column a setting names as `lanes` while it is still an enum, else the
+ * first enum — a column retyped under a board falls back, as `wayOf` does.
  */
 export function boardOf<C extends BoardColumn>(
   columns: readonly C[],

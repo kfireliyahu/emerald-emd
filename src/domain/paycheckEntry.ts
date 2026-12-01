@@ -1,17 +1,9 @@
 /**
- * A payslip while it is being typed — F04's entry flow, as pure functions.
+ * A payslip while it is being typed — the entry flow, as pure functions.
  *
- * The form's shape lives here rather than inside the component for the reason
- * `ruleEditing.ts` gives: a thing being typed has to become the real record
- * before anything can say whether it is sayable, and `validatePaycheck` must be
- * the only opinion about that. `draftEntry` is that conversion, so the editor
- * checks the same object it saves and the reconciliation strip runs the same
- * `reconciliationDelta` the paycheck detail will.
- *
- * **Amounts arrive already parsed.** Reading `₪1,234.56` off a typed field is
- * the screen's job — it holds the text, this holds the number — exactly as the
- * rule editor keeps its bound text in the component and its `Money` in the
- * draft. No React, no sql.js, no DOM (docs/conventions.md).
+ * - `draftEntry` turns the draft into the real record, so `validatePaycheck` and
+ *   `reconciliationDelta` are the only opinions, on the same object the editor saves.
+ * - Amounts arrive already parsed: the screen holds the typed text, this the `Money`.
  */
 
 import { newId } from '@/core/id.ts'
@@ -27,15 +19,9 @@ import { reconciliationDelta, validatePaycheck, type PaycheckProblem } from '@/d
 import type { PayslipReview } from '@/domain/review.ts'
 
 /**
- * One line of the form.
- *
- * `key` is the line's identity while it is being edited and nothing more — a
- * saved line's id is the database's. Without one, deleting the third of eight
- * lines would leave React re-labelling the rows underneath it.
- *
- * `employer` is undefined when the field is empty, which is the same
- * distinction the stored column makes: no employer side at all, rather than an
- * employer side of nothing.
+ * One line of the form. `key` is its identity while edited, so deleting a row
+ * does not re-label the rows under it. `employer` undefined is no employer side
+ * at all, not an employer side of nothing — as the stored column has it.
  */
 export interface DraftLine {
   readonly key: string
@@ -44,15 +30,9 @@ export interface DraftLine {
   readonly employer: Money | undefined
   /**
    * The salary base the line's percentages were computed on, where the slip
-   * prints one — and it is **not the gross** (D-169).
-   *
-   * Carried now, where four milestones deliberately dropped it. The old
-   * argument was right about the danger and wrong about the remedy: a figure no
-   * equation runs through, stored where nobody can see or correct it, is worse
-   * than one not stored at all (D-138). The answer is the column in the form,
-   * not the silence — because this is the one figure on the slip that can be
-   * set against the base the fund's own deposit table prints, and without it
-   * that check cannot be made at all.
+   * prints one — **not the gross** (D-169). A column in the form, so it is
+   * visible and correctable (D-138); the one figure that can be set against a
+   * fund's own deposit table.
    */
   readonly basis: Money | undefined
   readonly note: string
@@ -70,17 +50,9 @@ export interface PaycheckDraft {
 }
 
 /**
- * A new slip, for the month before the one we are standing in.
- *
- * F04 defaults the period to the previous month because that is the slip that
- * has just arrived: salaries are paid in arrears, and a user opening this form
- * on 9 July is holding June's payslip. The payment date defaults to today for
- * the same reason — they are entering it because it landed.
- *
- * **Unless that month already has a slip** (D-634): then it opens on
- * the month after the newest slip, the one that is missing, rather than on a
- * month the form would at once call taken. The note about a second slip stays
- * for one typed on purpose.
+ * A new slip, for last month — salaries are paid in arrears, so on 9 July the
+ * slip in hand is June's — paid today. If last month already has a slip, the
+ * month after the newest slip instead (D-634).
  */
 export function blankDraft(
   today: LocalDate,
@@ -141,18 +113,9 @@ export function draftFrom(entry: PaycheckWithLines): PaycheckDraft {
 }
 
 /**
- * **Copy from last month** — F04's single biggest usability win, and the reason
- * entering a slip is a two-field task in the common case.
- *
- * Every line comes across with its amounts, because "the same as last month" is
- * true of most of them and the ones that moved are the ones the user is here to
- * change. What does **not** come across is the month, the payment date, and the
- * irregular flag: the period steps forward by one, the payment date is today,
- * and a bonus month is emphatically not a template for the next one.
- *
- * The note does not come across either. Last month's "13th salary" or "includes
- * back pay" is a fact about last month, and a note the user did not write is
- * worse than no note.
+ * Copy from last month: every line with its amounts. Not the month (it steps
+ * forward), the payment date (today), the irregular flag (a bonus month is no
+ * template) or the note (a fact about last month).
  */
 export function copiedFrom(previous: PaycheckWithLines, today: LocalDate): PaycheckDraft {
   const copied = draftFrom(previous)
@@ -162,37 +125,17 @@ export function copiedFrom(previous: PaycheckWithLines, today: LocalDate): Paych
     paymentDate: today,
     note: '',
     isIrregular: false,
-    // New keys: these are new lines that happen to start with last month's
-    // numbers, and reusing the saved ids would make two records claim one.
+    // New keys: reusing the saved ids would make two records claim one.
     lines: copied.lines.map((line) => ({ ...line, key: newId() })),
   }
 }
 
 /**
- * A read payslip as a form to check over — the accept at the end of the confirm
- * surface, and the only thing that happens when it is pressed.
+ * A read payslip as a form to check over. **It fills the form; it saves
+ * nothing** — the person's save in the editor is the only write.
  *
- * **It fills the form. It does not save anything.** The slip arrives where a
- * typed one arrives, in the editor, with the same validation, the same
- * reconciliation strip and the same save button — which is the milestone's
- * standing rule kept structurally rather than remembered: nothing is written
- * without a human action, and the human action is the one that was already
- * there.
- *
- * **A row the review could not name arrives with no type and the slip's own
- * words in its note.** `draftProblems` then reports `LINE_WITHOUT_TYPE` and the
- * editor will not save until a person has named it — which is D-132's line held
- * at the last possible moment: the template said where the deduction is, and
- * naming it is the user's.
- *
- * **The basis amounts are carried now** (D-169), where four milestones dropped
- * them. The old rule — read them, show them, do not store them — was right that
- * a figure no equation runs through must never be stored somewhere nobody can
- * see or correct it (D-138), and wrong that the remedy was silence: the form
- * has a column for the base, so it is visible and correctable exactly like the
- * employer's side beside it. What that buys is the only comparison this app can
- * make against a fund's own salary column. The plugin has always written
- * `basis_amount`; the app's editor now does too.
+ * A row the review could not name arrives with no type, so `LINE_WITHOUT_TYPE`
+ * blocks the save until a person names it (D-132). Basis amounts are carried (D-169).
  */
 export function draftFromSlip(
   review: PayslipReview,
@@ -203,12 +146,10 @@ export function draftFromSlip(
     review.figures.find((figure) => figure.field === field)?.amount ?? zero(currency)
 
   return {
-    // A month nothing read is the month a blank form would have offered, and
-    // the surface has already said it could not read one.
+    // A month nothing read is the month a blank form would have offered.
     period: review.salaryMonth ?? addMonths(yearMonthOf(today), -1),
     paymentDate: review.payDate ?? today,
-    // Nothing reads an employer name off a slip: it is on the page, but no task
-    // asks for it and no template field holds it. The user types it or leaves it.
+    // No template field holds the employer name; the user types it.
     employerName: '',
     gross: amountOf('grossLine'),
     net: amountOf('netLine'),
@@ -222,9 +163,8 @@ export function draftFromSlip(
       employee: row.employee ?? zero(currency),
       employer: row.employer,
       basis: row.basis,
-      // The slip's own words, for a row the review could not name — unless the
-      // words are not words, in which case the note would carry the same
-      // nonsense into the saved record (D-144).
+      // The slip's own words, for a row the review could not name — unless they
+      // are unreadable, which would carry nonsense into the record (D-144).
       note: row.deductionTypeId === undefined && row.labelIsReadable ? row.label : '',
     })),
   }
@@ -232,12 +172,8 @@ export function draftFromSlip(
 
 /**
  * The draft as the record it will become, so every figure in `paycheck.ts` can
- * be asked about it while it is still being typed.
- *
- * The ids are placeholders — a draft has no identity until it is saved — and
- * nothing that reads an entry reads them. Lines with no type chosen are left
- * in: an empty row the user has not filled in yet must not silently change the
- * delta by disappearing from it.
+ * be asked about it while it is typed. The ids are placeholders. Lines with no
+ * type stay in, so an unfilled row does not change the delta by vanishing.
  */
 export function draftEntry(draft: PaycheckDraft, id = 'draft'): PaycheckWithLines {
   const paycheck: Paycheck = {
@@ -272,15 +208,8 @@ export function draftEntry(draft: PaycheckDraft, id = 'draft'): PaycheckWithLine
 type DraftProblem = PaycheckProblem | 'LINE_WITHOUT_TYPE'
 
 /**
- * What stops this draft being saved — and deliberately not much.
- *
- * `validatePaycheck` is the whole of the money side, so the editor cannot
- * develop a second opinion about what a payslip may say. The one thing added
- * here belongs to the form rather than to the record: a line with no deduction
- * type chosen has nothing to be a line *of*.
- *
- * A non-zero reconciliation delta is not here and never will be. It is
- * information, and blocking on it would be the app arguing with the slip.
+ * What stops this draft being saved: `validatePaycheck`, plus a line with no
+ * deduction type. Never a non-zero reconciliation delta — that is information.
  */
 export function draftProblems(draft: PaycheckDraft): readonly DraftProblem[] {
   const problems: DraftProblem[] = [...validatePaycheck(draftEntry(draft))]
@@ -290,13 +219,9 @@ export function draftProblems(draft: PaycheckDraft): readonly DraftProblem[] {
 
 /**
  * The one-tap fix beside the reconciliation strip: whatever is unaccounted for,
- * as a single line of the type given.
- *
- * The amount is the delta's **magnitude**, because a line holds a magnitude
- * (D-048). A negative delta means more has been itemized than the difference
- * allows, and adding another deduction would take it further from zero — so
- * there is nothing to offer, and this returns the draft untouched. The screen
- * only shows the button when the delta is positive.
+ * as a single line of the type given, as a magnitude (D-048). A negative delta
+ * has nothing to offer — another deduction moves it further from zero — so the
+ * draft comes back untouched.
  */
 export function withDifferenceAsLine(
   draft: PaycheckDraft,
@@ -312,13 +237,7 @@ export function withDifferenceAsLine(
   }
 }
 
-/**
- * How far the itemization is from the net, as the amount the strip shows.
- *
- * A thin pass-through so the screen has one import for the number it lives on,
- * and so the strip and the paycheck detail cannot end up calling different
- * things.
- */
+/** How far the itemization is from the net — the same call the paycheck detail makes. */
 export function draftDelta(draft: PaycheckDraft, types: readonly DeductionType[]): Money {
   return reconciliationDelta(draftEntry(draft), types)
 }
@@ -328,14 +247,7 @@ export function grossToNet(draft: PaycheckDraft): Money {
   return subtract(draft.gross, draft.net)
 }
 
-/**
- * The types the user actually uses, most recent first.
- *
- * F04 wants the picker to lead with recents, and the honest source for "recent"
- * is the slips already entered: the types on the newest paycheck are the ones
- * this month's will almost certainly repeat. Ordered by the newest slip a type
- * appears on, so a type used once last year sits below one used last month.
- */
+/** The types the user actually uses, ordered by the newest slip each appears on. */
 export function recentTypeIds(
   entries: readonly PaycheckWithLines[],
   limit = 12,
@@ -377,13 +289,7 @@ export const KIND_LABEL: Readonly<Record<DeductionKind, string>> = {
   ADDITION: 'Addition',
 }
 
-/**
- * The picker's contents: recents first, then everything else grouped by kind.
- *
- * A type in the recents group is **not** repeated below it. Two copies of
- * "Pension" in one dropdown is a picker that looks broken, and the second one
- * teaches nothing the first did not.
- */
+/** The picker's contents: recents first, then everything else grouped by kind, never repeating a recent. */
 export function pickerGroups(
   types: readonly DeductionType[],
   recentIds: readonly string[],
@@ -395,8 +301,7 @@ export function pickerGroups(
     if (type !== undefined) recents.push(type)
   }
 
-  // Insertion-ordered, so the kinds appear in the order the vocabulary is
-  // sorted in rather than in the order the enum happens to be written.
+  // Insertion-ordered: kinds follow the vocabulary's order, not the enum's.
   const byKind = new Map<DeductionKind, DeductionType[]>()
   for (const type of types) {
     if (recentIds.includes(type.id)) continue
@@ -414,13 +319,9 @@ export function pickerGroups(
 }
 
 /**
- * What a new type of a given kind starts as.
- *
- * The two flags are the whole reason F04 exists, and a user adding "Parking" in
- * the middle of entering a slip should not have to answer a question about
- * take-home pay to get on with it. The defaults are the truth for every kind:
- * employer-side and notional items do not reduce net, and the three wealth kinds
- * count as saving. Correcting one is what the deduction types screen is for.
+ * What a new type of a given kind starts as, so adding one mid-slip asks
+ * nothing: employer-side and notional items do not reduce net, and the three
+ * wealth kinds count as saving.
  */
 export function defaultFlags(kind: DeductionKind): {
   readonly reducesNet: boolean
@@ -448,11 +349,7 @@ export function flagsAsGuessed(type: Pick<DeductionType, 'kind' | 'reducesNet' |
   return guess.reducesNet === type.reducesNet && guess.countsAsSaving === type.countsAsSaving
 }
 
-/**
- * The two flags in words — the *Counts as* answer the deduction types screen shows
- * and `set_deduction_types` takes: what the kind guessed, or what
- * a person said instead.
- */
+/** The two flags in words — the *Counts as* answer the deduction types screen shows and `set_deduction_types` takes. */
 export function countsAsWords(type: Pick<DeductionType, 'reducesNet' | 'countsAsSaving'>): string {
   if (type.reducesNet && type.countsAsSaving) return 'Out of net, saving'
   if (type.reducesNet) return 'Out of net'
@@ -460,11 +357,7 @@ export function countsAsWords(type: Pick<DeductionType, 'reducesNet' | 'countsAs
   return 'Not cash'
 }
 
-/**
- * **A kind change carries the flags with it** — when they were still the
- * old kind's guess. Flags somebody set by hand stay as they are: a user override
- * wins over a guess, and the kind is only ever a guess about them.
- */
+/** A kind change carries the flags with it only while they were the old kind's guess; hand-set flags stay. */
 export function kindChange(
   type: Pick<DeductionType, 'kind' | 'reducesNet' | 'countsAsSaving'>,
   kind: DeductionKind,
@@ -480,10 +373,9 @@ const FUNDS_FOR: Partial<Record<DeductionKind, readonly string[]>> = {
 }
 
 /**
- * **What an unlinked line most likely pays into, to confirm rather than to ask**:
- * the one open fund its kind lands in, or the one open payroll loan a
- * repayment line pays off. Two candidates, or none, is no guess — a guess that
- * picked between two would be the app choosing quietly.
+ * What an unlinked line most likely pays into, to confirm rather than ask: the
+ * one open fund its kind lands in, or the one open payroll loan. Two
+ * candidates, or none, is no guess — picking would be choosing quietly.
  */
 export function guessDestination(
   type: Pick<DeductionType, 'kind' | 'countsAsSaving'>,

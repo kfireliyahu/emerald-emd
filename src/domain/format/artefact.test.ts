@@ -1,5 +1,5 @@
 /**
- * **The acceptance test for M19 U1 is in this file**, and it is one line of
+ * **The engine's acceptance test is in this file**, and it is one line of
  * `engine.md`: *"`Ingredients/Pasta.md` is the specification. If a declaration
  * can hold that note, the engine exists."*
  *
@@ -223,7 +223,7 @@ describe('identities in a file', () => {
     const back = read(text)
     if (!back.ok) throw new Error(back.error)
     expect(back.value).toEqual(declared)
-    // A file written before M33 U3a said `checks: none`, and still reads.
+    // An older file said `checks: none`, and still reads.
     const before = read(text.replace('claims: none', 'checks: none'))
     if (!before.ok) throw new Error(before.error)
     expect(before.value).toEqual(declared)
@@ -266,8 +266,7 @@ describe('identities in a file', () => {
   })
 
   it('reads a file with no identities and no `checks:` line — the default (M38 U5)', () => {
-    // H3 in the third surface: `checks: none` may still be written, and is no
-    // longer needed.
+    // `checks: none` may still be written, and is no longer needed.
     const text = write(Format.of({
       language: DECLARATION_LANGUAGE,
       name: 'thing',
@@ -359,14 +358,9 @@ describe('a file with a quantity and a ratio in it', () => {
 })
 
 /**
- * The parity break U5 found and U6 fixed (D-234).
- *
- * A conversation writes a declaration carrying a `link` with `declare_format`,
- * which judges it against the formats the document has. This reader judged every
- * declaration against **none**, so the same file coming back through *From a
- * declaration* at `#/formats` was refused for naming a format that plainly
- * existed. The two halves disagreed about what a declaration is, which is
- * exactly what `src/parity.test.ts` was opened to stop.
+ * A declaration with a `link` is judged against the formats the document has,
+ * on a screen as in a conversation, so a file naming an existing format is not
+ * refused (D-234).
  */
 describe('a declaration read beside the ones the document already has', () => {
   const INGREDIENT: FormatDeclaration = {

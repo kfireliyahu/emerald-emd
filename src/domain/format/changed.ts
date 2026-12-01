@@ -1,31 +1,11 @@
 /**
- * **When each format last changed** (D-462).
+ * **When each format last changed** (D-462): `format.updated_at`, set whenever a row
+ * of it (or of a `links`/`enums` member table) is added, changed or removed.
  *
- * site.emd's `copy_slot` and `asset` were declared by a session nobody had
- * asked, never read again, and went stale — their keys outlived a rename and a
- * unit was marked built over thirty placeholder rows — and nothing said so,
- * because a document knew how many rows a format had and never when anybody
- * last touched one. So each format carries one mark: the last moment a row of
- * it was added, changed or removed, or its declaration changed.
- *
- * **One mark per format, in the column the format already had.** `format`
- * has carried `updated_at` since schema 32, written when a declaration was
- * saved and read by nothing; it is the mark now, so there is no migration and
- * no document lags behind for it. A per-row timestamp was the rejected
- * alternative: an engine column on every table that a person never declared.
- *
- * **Written by every write, by SQLite rather than by the callers.** Rows of a
- * declared table are written by the engine's repositories and by thirty of the
- * ledger's, half of them in raw SQL, so a mark a caller had to remember would be
- * a mark somebody forgot. Each declared table — and each member table of a
- * `links` or `enums` column, whose rows are the format's too — gets three
- * `AFTER` triggers that set the mark to the moment of the write. They name no
- * column of the table, so no reconcile step has to take them down; a table the
- * reconciler rebuilds loses them with the old table, and they are put back
- * after every reconcile and adopt, and on every open the plugin makes.
- *
- * Named `<table>__changed__<event>`, which no constraint trigger
- * (`<table>__check_…`) and no member table can be.
+ * Set by SQLite `AFTER` triggers, never by callers — half the ledger's writes are raw
+ * SQL. The triggers name no column; a rebuilt table loses them, so they are put back
+ * after every reconcile and adopt and on every plugin open. Named
+ * `<table>__changed__<event>`, which no constraint trigger or member table can be.
  */
 
 import { quoteIdentifier, quoteLiteral } from './sqlText.ts'
@@ -37,10 +17,7 @@ const EVENTS = ['insert', 'update', 'delete'] as const
 /** What marks a format's change triggers, after the table's name. */
 const CHANGED_TRIGGER_MARKER = '__changed__'
 
-/**
- * Now, in epoch milliseconds, as SQLite reads its own clock — the unit
- * `format.updated_at` has always been in.
- */
+/** Now in epoch milliseconds, by SQLite's own clock — the unit `format.updated_at` is in. */
 const NOW_MS_SQL = "CAST(ROUND((julianday('now') - 2440587.5) * 86400000) AS INTEGER)"
 
 /** One trigger: its name, the table it is on, and the statement that makes it. */
@@ -58,7 +35,7 @@ function tablesOf(format: Format): readonly string[] {
   ]
 }
 
-/** The triggers that keep `declaration`'s mark — three per table its rows live in. */
+/** The triggers that keep the format's mark — three per table its rows live in. */
 export function changeTriggersFor(format: Format): readonly ChangeTrigger[] {
   return tablesOf(format).flatMap((table) =>
     EVENTS.map((event) => {

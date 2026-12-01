@@ -1,40 +1,12 @@
 /**
  * Statistics math — the monthly summary, the comparisons, the category
- * breakdown, the cumulative curve, the yearly overview and the trends.
- * docs/packs/ledger/f10-statistics-and-reports.md, against docs/packs/ledger/05's definitions.
+ * breakdown, the cumulative curve, the yearly overview and the trends
+ * (docs/packs/ledger/f10-statistics-and-reports.md, docs/packs/ledger/05's definitions).
+ * Nothing here sums a ledger: SQL groups per month or per day, this is the arithmetic on top.
  *
- * Pure functions over plain values: no database, no clock, no React. Written and
- * tested before a screen or a query exists, exactly as M2 opened with the rules
- * engine, M3 with the paycheck figures, M4 with the fixed-expense detector, M5
- * with the bank-import domain, F07 with `savings.ts` and F08 with `debt.ts`.
- *
- * **Nothing in this file sums a ledger.** docs/packs/ledger/f10 requires aggregation in SQL,
- * so what arrives is one row per month or per day, already grouped. What happens
- * here is the arithmetic on top of it — the part that can be quietly wrong.
- *
- * Four rules hold everywhere, and each is a way a chart lies:
- *
- * - **Zero and unknown are different.** A month with no data is `undefined`, in
- *   the year's slots and in a trend's points alike. A gap drawn as a zero says
- *   spending stopped; a gap drawn as a gap says nobody knows. A chart draws a
- *   break for this reason, and this is the same rule one layer down.
- * - **A partial month is never in an average.** Every averaging function here
- *   filters on `isComplete` and none of them takes a flag to include one. A
- *   month in progress measured against three finished ones always flatters.
- * - **Saving is not spending.** `balance` is `income − expenses` and `saved`
- *   sits beside it. There is no path in this file by which saving reaches an
- *   expense figure.
- * - **A comparison that cannot be made says so.** Three chips, three ways to be
- *   unanswerable, each named — because "unchanged from last year" and "there is
- *   no last year" are opposite claims and a zero says the first.
- *
- * The **savings-rate trap** is worth stating once here too, because it is the
- * one figure in this module that could be double the truth. docs/packs/ledger/05 defines the
- * effective rate as payslip saving lines plus saving deposits, and since D-077 a
- * payslip line linked to a goal generates both. `MonthObservation` therefore
- * splits the two halves, `monthSummary` is the only place they are added, and
- * `deposited` is documented as the deposits the payslip did not already account
- * for.
+ * - Zero and unknown differ: a month with no data is `undefined`, never a zero.
+ * - A partial month is never in an average; no function takes a flag to include one.
+ * - Saving is not spending: no path here lets saving reach an expense figure.
  */
 
 import {
@@ -90,17 +62,11 @@ const MONTHS_IN_YEAR = 12
 // --- One month --------------------------------------------------------------
 
 /**
- * docs/packs/ledger/05's four definitions, in one place so nothing else may restate them.
+ * docs/packs/ledger/05's four definitions, the one place they are computed.
  *
- * `income` includes the payslip net rather than the salary deposit, which is why
- * F06's salary reconciliation (D-078) had to exist before this could be right:
- * counting both would report every salary twice, and counting neither would lose
- * the months with no payslip entered.
- *
- * The savings rate is measured against **income**, not against the whole
- * compensation `savingsRateBasisPoints` uses in `paycheck.ts` — those answer
- * different questions and both are worth having. This one is "of what arrived,
- * how much stayed", which is the figure a month can be judged on.
+ * `income` is the payslip net, not the salary deposit (D-078 keeps the two from
+ * both counting). The savings rate is against income, not the whole
+ * compensation `paycheck.ts` measures: "of what arrived, how much stayed".
  */
 export function monthSummary(observation: MonthObservation): MonthSummary {
   const income = add(observation.payrollNet, observation.inflow)
@@ -127,15 +93,10 @@ export function monthSummary(observation: MonthObservation): MonthSummary {
 }
 
 /**
- * **Saved is what was put aside from this month's money** (D-607).
- *
- * What moved into savings and goals, but never more than the month left over:
- * 12,000 moved to a broker in a month that left 4,000 is 4,000 saved and 8,000
- * from earlier savings, so saved is never above left over and the rate never
- * above 100%. A month that left nothing, or less than nothing, saved nothing of
- * its own — a negative left over is not a negative saving. What moved back out
- * (a negative `moved`) stays what it is: the month saved less than nothing, a
- * smaller figure rather than a hidden one (D-309).
+ * Saved is what moved into savings, but never more than the month left over
+ * (D-607): 12,000 moved in a month that left 4,000 is 4,000 saved and 8,000 from
+ * earlier savings. A negative left over saves nothing; a negative `moved` stays
+ * negative (D-309).
  */
 function putAside(
   moved: Money,
@@ -147,17 +108,12 @@ function putAside(
 }
 
 /**
- * **Whether the card statements covering a month are read** (D-607).
+ * Whether the card statements covering a month are read (D-607).
  *
- * A purchase counts in the month it was bought and a card bills it the month
- * after, so a month is finished only once each card's statement of the next
- * month is in. `cards` is each card's statement months (`billedIn`). A card
- * blocks the month when it was in use by then — its first statement at or
- * before the month — and its next month's statement is missing: inside its run
- * (a statement never read), or past its last one while the card is still
- * recent. A card quiet longer than `RECENT` months is a card put away and
- * blocks nothing after its last statement — `statementGaps`' own rule, so a
- * closed card does not hold every month open for ever.
+ * A card bills a purchase the month after, so a month is finished only once each
+ * card's next-month statement is in. `cards` is each card's `billedIn` months. A
+ * card quiet longer than `RECENT` months blocks nothing after its last statement
+ * — `statementGaps`' rule — so a closed card does not hold every month open.
  */
 export function cardStatementsRead(
   period: YearMonth,
@@ -178,10 +134,8 @@ export function cardStatementsRead(
 }
 
 /**
- * **The newest finished month** (D-607): Home and `month_summary` open on it,
- * not on the month still running, where nothing has come in yet. The newest
- * month with data when none is finished, so a document read for the first time
- * this month still opens on something.
+ * The newest finished month (D-607), or the newest month with data when none
+ * is finished, so a document read for the first time still opens on something.
  */
 export function lastFinishedMonth(summaries: readonly MonthSummary[]): YearMonth | undefined {
   return [...summaries].reverse().find((one) => one.isComplete)?.period ?? summaries.at(-1)?.period
@@ -230,11 +184,9 @@ function noBasis(reason: ComparisonGap): Comparison {
 }
 
 /**
- * This month against the one before it.
- *
- * A month still in progress is compared anyway — it is what the user is looking
- * at — but the month it is compared *against* must be finished, or a summary
- * opened on the second of the month would report a 95% fall in spending.
+ * This month against the one before it. The month in progress is compared
+ * anyway, but the one it is compared against must be finished, or the second of
+ * the month would report a 95% fall in spending.
  */
 export function versusPreviousMonth(
   summaries: readonly MonthSummary[],
@@ -252,13 +204,9 @@ export function versusPreviousMonth(
 }
 
 /**
- * This month against the average of the three complete months before it.
- *
- * **The three months are the three most recent complete ones before this one,
- * not the three calendar months before it.** A document missing April does not
- * get a third of an average; it reaches further back for a real month. That is
- * `observedMonthlyPrincipal`'s call (D-083) and `CandidateMonth`'s before it —
- * a window over months that exist, never over slots.
+ * This month against the average of the three most recent complete months
+ * before it — months that exist, not calendar slots, so a missing April reaches
+ * further back (D-083).
  */
 export function versusRecentAverage(
   summaries: readonly MonthSummary[],
@@ -321,17 +269,9 @@ export function compareMonth(
  * The month's spending by category, rolled up, ranked, and each line compared
  * against its own recent average.
  *
- * **Uncategorized is a line like any other and cannot be filtered out here.**
- * docs/packs/ledger/f10 is emphatic: hiding it is how these apps quietly lie, and the total
- * the shares are taken against includes it — so a document with half its
- * spending unlabelled shows a 50% slice saying so rather than a tidy breakdown
- * of the other half.
- *
- * The rollup is this function's rather than the query's, so that "flat" is a
- * parameter instead of a second query with a second definition of a parent.
- * A parent's own directly-filed spending stays in its total and appears among
- * its children as itself, because it is real spending and dropping it would make
- * the children fail to add up to the parent.
+ * Uncategorized is a line like any other and the shares' total includes it, so
+ * half the spending unlabelled shows as a 50% slice. A parent's own spending
+ * appears among its children as itself, so the children add up to the parent.
  */
 export function categoryBreakdown(
   observations: readonly CategoryObservation[],
@@ -370,11 +310,8 @@ export function categoryBreakdown(
     return observations.map((one) => line(one, [])).sort(byOutflowDescending)
   }
 
-  // Roll each row into its parent when the parent is in the month too, and
-  // leave it standing on its own when it is not — a subcategory whose parent
-  // had no spending of its own is still a real line, not an orphan to drop.
-  // **At every level** (D-348): the tree is three deep, so a parent's
-  // figure is its own and everything rolled into its children's.
+  // A row rolls into its parent only when the parent is in the month too;
+  // otherwise it stands on its own. At every level of the three (D-348).
   const byId = new Map(
     observations
       .filter((one) => one.categoryId !== undefined)
@@ -403,8 +340,6 @@ export function categoryBreakdown(
       outflow: sum([root.outflow, ...children.map((one) => one.outflow)], currency),
       transactionCount: root.transactionCount + children.reduce((n, one) => n + one.transactionCount, 0),
     }
-    // The parent's own spending is a child of itself, so the children add up
-    // to the parent and a reader can see which part was filed where.
     const parts = root.outflow.minor === 0 ? children : [line(root, []), ...children]
     return line(rolled, [...parts].sort(byOutflowDescending))
   }
@@ -417,15 +352,9 @@ function byOutflowDescending(a: CategoryLine, b: CategoryLine): number {
 }
 
 /**
- * One category against its own recent average.
- *
- * A month in which the category had no spending at all counts as **zero**, not
- * as a missing month, and that is the one place in this file where an absence is
- * a zero rather than a gap. The reason is that the observation is of the
- * *month*, not of the category: the month was imported, and "nothing at the
- * dentist in June" is a fact about June rather than a hole in the data. Treating
- * it as unknown would report every occasional category as a fresh discovery
- * every time it reappeared.
+ * One category against its own recent average. A month without the category
+ * counts as **zero**, the one place here where absence is a zero: the month was
+ * imported, so "nothing at the dentist in June" is a fact, not a hole.
  */
 function categoryComparison(
   observation: CategoryObservation,
@@ -455,20 +384,9 @@ function sameCategory(a: CategoryObservation, b: CategoryObservation): boolean {
 /**
  * Day-of-month running spend, with the previous month behind it.
  *
- * docs/packs/ledger/f10 calls this the single most behaviourally useful chart in the app,
- * because it answers "am I ahead of where I usually am?" without asking anyone
- * to hold two numbers in their head.
- *
- * **A day with no spending is a flat step, not a gap**, which is the opposite of
- * the rule everywhere else in this file and for a reason: a running total is
- * defined on every day of the month whether or not anything happened, and a
- * curve with holes in it would be unreadable. What is genuinely unknown is the
- * part of the month that has not happened yet, and that is handled by stopping
- * the line rather than by drawing it flat to the thirty-first.
- *
- * `projectedTotal` is docs/packs/ledger/f10's open question settled as it recommends — a
- * neutral figure, on this chart only, and absent once the month is done, where
- * the total is the answer rather than a guess.
+ * A day with no spending is a flat step, not a gap — a running total is defined
+ * on every day; the unknown rest of the month is handled by stopping the line.
+ * `projectedTotal` is absent once the month is done.
  */
 export function cumulativeSpend(
   period: YearMonth,
@@ -501,10 +419,7 @@ export function cumulativeSpend(
     previous,
     daysInMonth: length,
     daysElapsed: elapsed,
-    // Straight-line, and the arithmetic is integer: spent × days ÷ elapsed. A
-    // month one day old projects wildly and says nothing the reader does not
-    // already know, which is why this is a figure beside a chart rather than a
-    // sentence anywhere else.
+    // Straight-line, in integers: spent × days ÷ elapsed.
     projectedTotal:
       isComplete || elapsed === 0
         ? undefined
@@ -544,17 +459,9 @@ function previousMonthLength(period: YearMonth): number {
 // --- The year ---------------------------------------------------------------
 
 /**
- * Twelve months with their gaps intact, and every total a sum of exactly those
- * twelve.
- *
- * **F10's first acceptance criterion is structural here rather than tested into
- * place**: the yearly figures are computed from the same `MonthSummary[]` the
- * month-over-month table prints, so there is no second path for them to disagree
- * along. A query that summed the year directly would be that second path, which
- * is why there is not one.
- *
- * The averages and the best and worst months use **complete months only**.
- * December of a year in progress is not a bad month; it is an unfinished one.
+ * Twelve months with their gaps intact, every total a sum of exactly the
+ * `MonthSummary[]` the monthly table prints — so the two cannot disagree.
+ * Averages and the best and worst months use complete months only.
  */
 export function yearOverview(
   summaries: readonly MonthSummary[],
@@ -588,10 +495,7 @@ export function yearOverview(
     months,
     income,
     expenses,
-    // Not `sum(month.balance)` and not a coincidence that it agrees: income and
-    // expenses are each a sum of the twelve, and the balance is their
-    // difference, so the year's balance is the sum of the months' by
-    // construction rather than by a second addition that could drift.
+    // Equals the sum of the months' balances by construction, not by a second addition.
     balance: subtract(income, expenses),
     saved,
     savingsRateBasisPoints: ratioBasisPoints(saved, income),
@@ -623,16 +527,9 @@ export function salaryProblem(salary: SalaryBank | undefined): boolean {
 }
 
 /**
- * docs/packs/ledger/f10's income detail: what actually brought the month's money in.
- *
- * **The headline's own arithmetic, shown as its parts.** `MonthSummary.income`
- * is `payrollNet + inflow`, and `total` here is the same sum reassembled from
- * the lines — so a detail that does not add up to the figure above it is a bug
- * this shape makes visible rather than a discrepancy the reader has to find.
- *
- * **Whether a deposit is a slip arriving is not decided here.** The salary
- * match decides, in one place (D-078, D-317); the observations arrive with what
- * the bank said and this function only totals them and counts what is wrong.
+ * docs/packs/ledger/f10's income detail: `MonthSummary.income` reassembled from
+ * its lines. Whether a deposit is a slip arriving is decided by the salary
+ * match (D-078, D-317), not here.
  */
 export function incomeDetail(
   period: YearMonth,
@@ -676,15 +573,9 @@ export interface LedgerClaim {
 /**
  * Which rows each live fixed expense claims, in the order claims are settled.
  *
- * **A charge belongs to exactly one commitment**, and this order is what decides
- * which. Merchant patterns come before categories because a pattern is the more
- * specific statement — declaring "Netflix" and declaring "Entertainment" and
- * then charging Netflix is one charge, not two, and counting it twice would put
- * `fixed` above the month's total spending.
- *
- * Written here, once, and read by both halves: the query builds its buckets from
- * this list in this order and `spendingSplit` reads the results back through it.
- * Two spellings of the precedence would be two answers to "what is fixed".
+ * A charge belongs to exactly one commitment: merchant patterns come before
+ * categories, as the more specific claim, or one charge would count twice. The
+ * query and `spendingSplit` both read this order, so there is one precedence.
  */
 export function ledgerClaims(
   expenses: readonly FixedExpense[],
@@ -714,16 +605,9 @@ const STATUS_ORDER: Readonly<Record<FixedLineStatus, number>> = {
 /**
  * docs/packs/ledger/f10's fixed-versus-variable split, from one grouping of one month.
  *
- * `variable` is a **subtraction, not a second sum**: everything the claims did
- * not take. That is what makes `fixed + variable = expenses` a property of the
- * shape rather than a coincidence two queries have to keep agreeing on.
- *
- * **A payroll deduction never reaches `fixed`.** It is a line with a declared
- * share and no charge, because it is already out of net and the ledger has never
- * seen it — `fixedExpenseBasis`' one rule (docs/packs/ledger/f09: the most dangerous bug in
- * the feature) arriving in its second caller. `MANUAL_ONLY` is kept apart from
- * it for the same reason in reverse: it is not out of net, it is simply a number
- * nothing can check.
+ * `variable` is a subtraction, not a second sum, so `fixed + variable = expenses`
+ * by construction. A payroll deduction never reaches `fixed`: it is already out
+ * of net and the ledger never saw it (`fixedExpenseBasis`' rule, docs/packs/ledger/f09).
  */
 export function spendingSplit(
   period: YearMonth,
@@ -746,10 +630,8 @@ export function spendingSplit(
           ? 'NOT_TRACKED'
           : match !== undefined
             ? 'CHARGED'
-            : // A bimonthly bill in its off month is not a bill that failed to
-              // arrive, and `isChargeMonth` is the one place that distinction
-              // is drawn (docs/packs/ledger/f09). Asked here rather than restated, so this
-              // screen cannot start crying wolf on its own.
+            : // A bimonthly bill in its off month did not fail to arrive;
+              // `isChargeMonth` is the one place that is decided.
               isChargeMonth(expense, period)
               ? 'NOT_CHARGED'
               : 'NOT_DUE'
@@ -801,9 +683,7 @@ export function spendingSplit(
       currency,
     ),
     fixedShareBasisPoints: ratioBasisPoints(fixed, totals.expenses),
-    // Its own division rather than the complement of the one above: the two
-    // round independently and a screen doing the subtraction itself is a screen
-    // doing arithmetic, which is the one thing these shapes exist to stop.
+    // Its own division, not the complement: the two round independently.
     variableShareBasisPoints: ratioBasisPoints(variable, totals.expenses),
     fixedShareOfIncomeBasisPoints: ratioBasisPoints(fixed, totals.income),
     lines,
@@ -820,11 +700,8 @@ function findMonth(
 }
 
 /**
- * The mean of some amounts, rounded half-up and staying in minor units.
- *
- * Never called with an empty list — every caller checks first, because the mean
- * of nothing is `undefined` and returning a zero here would hand every one of
- * them a figure to print.
+ * The mean of some amounts, rounded half-up in minor units. Throws on an empty
+ * list: the mean of nothing is `undefined`, and every caller checks first.
  */
 function average(amounts: readonly Money[]): Money {
   const first = amounts[0]

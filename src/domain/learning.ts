@@ -1,17 +1,6 @@
 /**
- * Learning from corrections — F03's fifth design commitment.
- *
- * Correcting a category offers to write a rule. That offer is how the rule set
- * grows for someone who never opens the rules screen, and it is the reason the
- * built-in set can wait: a rule the user's own history taught the app beats a
- * rule the app guessed at.
- *
- * Everything here is a pure function over plain values — no React, no sql.js,
- * no DOM (docs/conventions.md). What is *not* here is as deliberate as what is:
- * nothing in this file writes anything. It decides whether there is an offer
- * worth making and what the offer would create, and a rule exists only after
- * the user clicks. "Nothing is auto-anything" is the rule this unit is most
- * likely to break.
+ * Learning from corrections: correcting a category offers to write a rule.
+ * Nothing here writes — a rule exists only after the user clicks.
  */
 
 import { asRule, draftProblems, type RuleDraft, type RuleIdentity } from '@/domain/ruleEditing.ts'
@@ -19,14 +8,7 @@ import { firstMatch } from '@/domain/categorization.ts'
 import type { CategoryRule, RuleSubject } from '@/domain/model/rules.ts'
 import { planReapply, type ReapplyCandidate } from '@/domain/reapply.ts'
 
-/**
- * How many corrections of one merchant to one category before the offer stops
- * being a quiet aside.
- *
- * F03's number. The third time is when a coincidence has become a habit, and
- * the point of saying so more loudly is that the user has now done by hand,
- * three times, the exact thing one click would have stopped.
- */
+/** How many corrections of one merchant to one category before the offer stops being a quiet aside. */
 export const INSISTENT_AFTER = 3
 
 /** What just happened, and what the rule set currently makes of the same row. */
@@ -35,10 +17,7 @@ interface CorrectionFacts {
   readonly subject: RuleSubject
   /** The category the user chose. Undefined when they cleared it instead. */
   readonly categoryId: string | undefined
-  /**
-   * How many *different* transactions of this merchant the user has now put in
-   * this category by hand, this one included. One is the ordinary case.
-   */
+  /** How many different transactions of this merchant the user has put in this category by hand, this one included. */
   readonly corrections: number
   /** Every live rule, so the offer can tell whether one already says this. */
   readonly rules: readonly CategoryRule[]
@@ -55,21 +34,10 @@ export interface LearningOffer {
 }
 
 /**
- * The offer to make after a correction, or nothing.
- *
- * Nothing, in three cases, and each is a question that would be silly to ask:
- *
- * - The user **cleared** the category. "Always categorize this as nothing" is
- *   not a rule anyone means to write.
- * - The rule it would create **could not be saved** — an empty normalized
- *   merchant, no category. `draftProblems` is asked rather than re-deriving the
- *   conditions, so the offer can never propose something the editor would
- *   refuse; there is one opinion about what a valid rule is.
- * - A rule **already says this**. Not "a rule exists for this merchant" — the
- *   engine is asked what it would do with this exact row, so a correction that
- *   overrules a rule still gets the offer (that is the case F03 cares about
- *   most), while a row that was merely imported before the rule was written
- *   does not ask the user to write it twice.
+ * The offer to make after a correction, or nothing when the user cleared the
+ * category, when `draftProblems` would refuse the rule, or when the engine
+ * already files this exact row there. A correction that overrules a rule still
+ * gets the offer.
  */
 export function offerForCorrection(facts: CorrectionFacts): LearningOffer | undefined {
   const { subject, categoryId, corrections, rules } = facts
@@ -90,24 +58,10 @@ export function offerForCorrection(facts: CorrectionFacts): LearningOffer | unde
 }
 
 /**
- * What a learned rule is: a merchant name **contained**, in that category.
- *
- * **`CONTAINS`, the one kind every way of making a rule writes (D-373).** It
- * used to be `EXACT_MERCHANT` here and `CONTAINS` everywhere else (D-042), and
- * the two are wrong in different ways on real merchant strings:
- *
- * - **Exact misses quietly and every month.** `normalizeMerchant` takes a
- *   trailing branch number off, and nothing else — `שופרסל דיל 344 חולון`,
- *   `AMZN MKTP US*2K4LM1AB3` and a ten-digit terminal number all change past
- *   it, so the rule never fires and the row is back in By merchant next month.
- *   And a shortened pattern, the one edit the offer invites, matches nothing at
- *   all as exact, which is why the offer had to switch kinds behind the field.
- * - **Contains can claim too much**: a short name inside a longer, different
- *   one. That is the error you can see before it is written — the offer counts
- *   the rows it would file — and every row it files names it afterwards.
- *
- * So the field is the whole control: the full merchant by default, shortened to
- * the part that stays the same when the rest does not.
+ * What a learned rule is: the merchant name, `CONTAINS`, in that category
+ * (D-373). Exact misses quietly every month — `normalizeMerchant` strips only a
+ * trailing branch number, and `שופרסל דיל 344 חולון` varies past it; contains
+ * can claim too much, but the offer counts the rows it would file first.
  */
 export function learnedDraft(merchantNormalized: string, categoryId: string): RuleDraft {
   return {
@@ -120,10 +74,8 @@ export function learnedDraft(merchantNormalized: string, categoryId: string): Ru
 }
 
 /**
- * The offer for a rule somebody asked for — the row menu's and the detail
- * panel's "rule from this merchant" (D-373) — rather than one a correction
- * prompted. The same offer, so there is one place a rule is made from a row; the
- * category may still be empty, and the offer asks for it.
+ * The offer for a rule somebody asked for from a row, rather than one a
+ * correction prompted (D-373). The category may be empty; the offer asks for it.
  */
 export function offerForDraft(merchantNormalized: string, draft: RuleDraft): LearningOffer {
   return {
@@ -155,12 +107,9 @@ const OFFERED: RuleIdentity = {
 }
 
 /**
- * How many rows already here the offered rule would file — the rows "and the
- * earlier ones" would move, counted before anything is written.
- *
- * The same plan the write makes (`planReapply` with the rule among the others,
- * keeping only what it wins), so the number cannot disagree with what pressing
- * the button does. The candidates are the rows nobody chose by hand.
+ * How many rows already here the offered rule would file, by the same
+ * `planReapply` the write makes, so the count matches the button. The
+ * candidates are the rows nobody chose by hand.
  */
 export function pastRows(
   draft: RuleDraft,
