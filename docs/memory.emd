@@ -20004,9 +20004,12 @@ report: M66 U2 built at 64f634e on conversation-gaps. New src/plugin/once.ts kee
 milestone: M66
 scope: plugin
 title: A filter that matches nothing names the near values
-state: planned
+state: in_progress
 brief: "`format_rows unit match:{ref:\"U1\"}` answers `No unit rows match` while `M32 U1` exists, and the session concludes the row is missing. When an exact `match` on a text, enum or link column finds no row, the answer names up to five values that column holds that contain the asked value, end with it, or differ only in spacing or punctuation (`M32 U1`, `D-657` for `D657`), and the call that would find them. Same for `where` in `update_format_rows` and `delete_format_rows`, whose refusal today says no row. Under a `search` that finds nothing, nothing new. Never a fuzzy guess that names an unrelated row: no edit distance across words.\n\nTests: the three near kinds; a miss with nothing near says what it says today; a link column's near value is the linked row's name. The text stays one or two lines."
 files: src/plugin/tools/formats.ts
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: src/plugin/tools/formats.ts
 
 ### M66 U4
