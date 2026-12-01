@@ -17,7 +17,9 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { Flip } from '@/ui/motion/Flip.tsx'
 
-import { Field, NO_LINKED, type LinkChoice } from './EntryView.tsx'
+import { Field } from './Field.tsx'
+import type { LinkChoice } from './linkTargets.ts'
+import { NO_LINKED } from './fieldStyle.ts'
 import {
   addsAsWords,
   dayWordOf,

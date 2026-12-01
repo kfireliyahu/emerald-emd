@@ -19,7 +19,7 @@ import { column, DECLARATION_LANGUAGE, type FormatDeclaration } from '@/domain/f
 import { withField } from '@/domain/format/rowDraft.ts'
 import { SEEDED_UNITS } from '@/domain/format/unit.ts'
 
-import { NewLinkForm, type LinkMaker } from './EntryView.tsx'
+import { NewLinkForm, type LinkMaker } from './Field.tsx'
 import { linkChoices, newLinked, stageLinked, type NewLinked } from './linkTargets.ts'
 
 const NOW = Date.UTC(2026, 10, 3)
