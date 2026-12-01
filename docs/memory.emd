@@ -6523,7 +6523,8 @@ evidence: 9 private document makers; 18 private `reopen` with 3 bodies (openData
 action: merge
 into: src/testing/documents.ts: emptyDocumentFile(name?), ledgerDocumentFile(), reopen(path), callTool(tool, args)
 risk: Low; tests only. Do it suite by suite, not as one sweep.
-state: open
+state: done
+outcome: M67 U11: src/testing/documents.ts holds writeDocument/saveDocument (bytes or text), documentFile, emptyDocument, ledgerDocument, declaredDocument and reopen (either encoding). 70 test files use it; all 18 private reopen helpers and 5 of the 9 private makers are gone, and no test writes a database to a temp .emd by hand any more. Kept on purpose: setup/taxonomy/inbox make theirs through create_document (the tool is what they test), trialSurface returns its folder, subscriptions writes plain text; in-memory round trips (openDatabase(exportDatabase(db))) stay engine calls. callTool was not made: a tool call is already tool.run(args, NO_CLIENT). Suite 408 files/6268 tests 173 s before, 409/6271 158 s after (+3: the helper's own test).
 
 ### DUP-2
 found_by: M67 U0
@@ -18503,11 +18504,17 @@ report: Two of D-667's three objects, each its own commit, every caller moved. (
 milestone: M67
 scope: practice
 title: Tests build and reopen documents through one shared helper
-state: planned
+landed: 2026-12-01
+state: built
 brief: Maintainer's ruling, 2026-12-01 (decision 8). Finding DUP-19 (`format_rows finding match:{ref:DUP-19}`): 9 private empty-document makers, 18 private `reopen` helpers, and 77 test files writing a temporary .emd by hand; src/testing holds only a temp folder. Make `src/testing/documents.ts` (a document in either encoding, a format declared, rows written, reopened) and move the tests onto it, folder by folder. No test's meaning changes; the suite's count stays the same or says why. Measure the suite's time before and after. Finding taken: state `done` with an `outcome`.
-files: "src/testing/\nsrc/plugin/tools/formats.test.ts"
+files: "src/testing/documents.ts\nsrc/testing/documents.test.ts\nsrc/testing/setup.ts\nhosts/claude/hooks/seen.ts\nhosts/claude/hooks/seen.test.ts\nhosts/claude/hooks/commands.test.ts\nsrc/plugin/**/*.test.ts\nsrc/ui/formats/*.test.ts\nsrc/data/repositories/formatReady.test.ts"
 blocks: ["M67 U10"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
+commit: 9138b3f
 paths: "src/testing/\n**/*.test.ts"
+report: "M67 U11 built on m67-cleanup (work 076db1f..9138b3f, 8 commits). No decision.\n\nFirst, the emerald-hooks error on close: not live sessions. globalSetup gives each run its own TEMP and fails if anything is left in it; hosts/claude/inbox.test.ts runs the inbox hook with --once-per-session and never set EMERALD_HOOK_CACHE, so seen.ts kept its cache in the run's temp as emerald-hooks. Fix: src/testing/setup.ts points EMERALD_HOOK_CACHE at a per-file tempPathSync folder, as it does the backups (named, not imported: src/ may not import hosts/, hostBoundary.test.ts); commands.test.ts drops its own copy; hosts/claude/hooks/seen.test.ts checks a test's cache never lands in temp/emerald-hooks. The real cache stays in the system temp (D-703 unchanged). Commits 076db1f, 181637e.\n\nThe unit: src/testing/documents.ts - writeDocument / saveDocument (bytes or text, leave open or close), documentFile (fresh temp folder), emptyDocument, ledgerDocument, declaredDocument (formats declared, rows written), reopen (either encoding) - with its own test. Moved by script, folder by folder: src/plugin/tools, the rest of src/plugin, src/ui/formats, the either-encoding makers and formatReady. 70 test files now use it; all 18 private reopen helpers gone, 5 of 9 private makers gone, no test writes a database to a temp .emd by hand. Kept on purpose: setup/taxonomy/inbox make documents through create_document (the tool is under test), trialSurface returns its folder too, subscriptions writes plain text, in-memory round trips stay engine calls, parity.test.ts keeps its dynamic imports. callTool (in the finding's into) not made: tool.run(args, NO_CLIENT) is already one call. DUP-19 is done with its outcome.\n\nSuite: before 408 files / 6268 tests, 173 s (one failure then: my first hook commit crossed src->hosts, fixed in 181637e); after 409 / 6271, 158 s, all green; +3 tests are the helper's own. Time change is within machine noise. A row-order assumption in the helper's test was caught by the full run and fixed (9138b3f)."
 
 ### M67 U12
 milestone: M67
