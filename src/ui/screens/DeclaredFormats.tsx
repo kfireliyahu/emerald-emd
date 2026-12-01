@@ -109,7 +109,7 @@ export function DeclaredFormats() {
       unreadable: unreadableFormats(db),
       orphans: orphanedTables(db),
     }
-    // `revision` is the dependency that matters: every mutation bumps it.
+    // `revision`: re-read after every write.
   }, [db, revision])
 
   /**

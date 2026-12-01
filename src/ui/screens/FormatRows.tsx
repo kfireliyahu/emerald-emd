@@ -259,7 +259,7 @@ export function FormatRows({
 
   const data = useMemo(
     () => (db === undefined || name === undefined ? undefined : sheetDataOf(db, name, filter, order, board, list)),
-    // `revision` is the dependency that matters: every mutation bumps it.
+    // `revision`: re-read after every write.
     [db, name, revision, filter, order, board, list],
   )
 
