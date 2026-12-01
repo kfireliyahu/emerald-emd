@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-
 import { readPreference, writePreference } from '@/data/runtime/preference.ts'
 import { createStore, type Store } from '@/state/store.ts'
 

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
-
-import type { UpdateState } from '../../electron/bridge.ts'
+import type { UpdateState } from '../../../electron/bridge.ts'
 import { shellUpdates } from '@/data/storage/desktop.ts'
 import { createStore } from '@/state/store.ts'
 

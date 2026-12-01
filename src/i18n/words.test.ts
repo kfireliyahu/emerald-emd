@@ -85,7 +85,7 @@ const U5 = [
   'src/ui/screens/Export.tsx',
   'src/ui/screens/Mcp.tsx',
   // M64 U12 (D-624): the Settings frame, and a document with no ledger, translated as they were redesigned.
-  'src/ui/settings/SettingsPage.tsx',
+  'src/ui/screens/SettingsPage.tsx',
   'src/ui/screens/NoLedger.tsx',
   'src/ui/guide/Guide.tsx',
   'src/ui/Sidebar.tsx',
@@ -183,7 +183,7 @@ const M64_F26 = [
 
 /** M64 F2 and F14 (D-630): the promotion panel, and a paycheck typed by hand or confirmed, with its deduction choice and its sentence. */
 const M64_F2 = [
-  'src/ui/categorize/PromotionPanel.tsx',
+  'src/ui/categories/PromotionPanel.tsx',
   'src/ui/paychecks/PaycheckEditor.tsx',
   'src/ui/paychecks/ReconciliationStrip.tsx',
   'src/ui/paychecks/DeductionTypeSelect.tsx',

@@ -91,7 +91,7 @@ import { rollupChart } from '@/ui/formats/rollupChart.ts'
 import { dashboardEntry, dashboardState, formatPath, listPath, savedViewPath } from '@/ui/nav.ts'
 import { today } from '@/ui/today.ts'
 import { errorText } from '@/core/errorText.ts'
-import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
+import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **A dashboard** — M53 U7, D-514, D-521, ported from the approved mockup

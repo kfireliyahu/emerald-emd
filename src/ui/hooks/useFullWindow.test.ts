@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-
 import { claimWindow, isWindowTaken } from './useFullWindow.ts'
 
 /** Let the deferred release run. */

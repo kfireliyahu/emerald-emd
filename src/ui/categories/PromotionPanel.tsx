@@ -1,5 +1,4 @@
 import { useState } from 'react'
-
 import { formatMoney, fromMajorUnits, type Money } from '@/core/money.ts'
 import { type LocalDate } from '@/core/time.ts'
 import { parseAmountText } from '@/data/importer/normalize.ts'

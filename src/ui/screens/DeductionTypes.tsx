@@ -36,7 +36,7 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { today } from '@/ui/today.ts'
 import { errorText } from '@/core/errorText.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite.ts'
 import { Field } from '@/ui/components/Field.tsx'
 
 /**

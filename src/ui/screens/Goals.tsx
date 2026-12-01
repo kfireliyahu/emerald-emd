@@ -49,7 +49,7 @@ import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
 import { errorText } from '@/core/errorText.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **Goals, answered first** (M64 U10, D-622; M28 U8 made it the page that

@@ -19,7 +19,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { Working } from '@/ui/components/Working.tsx'
 import { useKeepsLedger } from '@/ui/packs.ts'
 import { today } from '@/ui/today.ts'
-import { answer, useUpdateState } from '@/ui/useUpdates.ts'
+import { answer, useUpdateState } from '@/ui/hooks/useUpdates.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**

@@ -30,7 +30,7 @@ import { PaycheckEditor } from '@/ui/paychecks/PaycheckEditor.tsx'
 import { ReadSlip } from '@/ui/paychecks/ReadSlip.tsx'
 import { savePaycheckDraft } from '@/ui/paychecks/savePaycheck.ts'
 import { today } from '@/ui/today.ts'
-import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
+import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * Reading a payslip into the document, whole: the reader, the confirm surface,

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { Database } from 'sql.js'
-
 import { errorText } from '@/core/errorText.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 

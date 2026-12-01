@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-
 import { saveShortcut } from './useSaveShortcuts.ts'
 
 const press = (key: string, modifiers: { ctrl?: boolean; meta?: boolean; shift?: boolean } = {}) => ({

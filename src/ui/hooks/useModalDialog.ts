@@ -1,5 +1,4 @@
 import { useEffect, type KeyboardEvent, type RefObject } from 'react'
-
 import { createStore } from '@/state/store.ts'
 
 /**

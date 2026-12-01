@@ -134,7 +134,7 @@ import { isFiltered, type RowFilter } from '@/data/repositories/formatFilterRepo
 import { EntryList } from '@/ui/formats/EntryList.tsx'
 import { heldIds, listColumns, listQuery } from '@/ui/formats/entryList.ts'
 import { filterAddress, inputAddress, inputShapeOf } from '@/ui/formats/addressFilter.ts'
-import { toggleEntryList, useEntryListHidden } from '@/ui/useEntryList.ts'
+import { toggleEntryList, useEntryListHidden } from '@/ui/hooks/useEntryList.ts'
 import { rollupWords } from '@/ui/formats/dashboard.ts'
 import { errorText } from '@/core/errorText.ts'
 import { Centered } from '@/ui/components/Centered.tsx'

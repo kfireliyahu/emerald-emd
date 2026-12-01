@@ -18,7 +18,7 @@ import {
   unwrapFraction,
   type RingDims,
 } from '@/ui/plan/ringGeometry.ts'
-import { prefersReducedMotion } from '@/ui/useAnimatedNumber.ts'
+import { prefersReducedMotion } from '@/ui/hooks/useAnimatedNumber.ts'
 
 export type PlanView = 'bar' | 'ring'
 

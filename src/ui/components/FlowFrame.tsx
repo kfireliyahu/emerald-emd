@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 
 import { Button } from '@/ui/components/Button.tsx'
-import { useClaimWindow } from '@/ui/useFullWindow.ts'
+import { useClaimWindow } from '@/ui/hooks/useFullWindow.ts'
 
 /**
  * A flow that takes the whole window, and the one way out of it.

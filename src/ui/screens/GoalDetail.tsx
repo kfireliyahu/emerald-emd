@@ -35,7 +35,7 @@ import { useClosePane } from '@/ui/screens/ListDetail.tsx'
 import { today } from '@/ui/today.ts'
 import { Legend, LegendItem, Src, SWATCH, Tag, type TagTone } from '@/ui/wealth/parts.tsx'
 import { whereDetail, whereName } from '@/ui/wealth/words.ts'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * A goal's drawer, as the approved mockup draws it (M28 U8, rebuilt in F10): what

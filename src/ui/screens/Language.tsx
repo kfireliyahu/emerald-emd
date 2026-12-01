@@ -2,7 +2,7 @@ import { setLanguage, useLanguage, useT } from '@/i18n/current.ts'
 import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '@/i18n/language.ts'
 import { ChoiceField } from '@/ui/components/ChoiceField.tsx'
 import { FIELD } from '@/ui/components/fieldLook.ts'
-import { SettingRow, SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
  * **Settings › Language** — M60 U1 (D-583, D-584). The language of the app's

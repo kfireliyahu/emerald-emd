@@ -19,7 +19,7 @@ import { useFormatPlaces } from '@/ui/formats/places.ts'
 import { packRails, showingOf, useKeptPacks } from '@/ui/packs.ts'
 import { RailFolder, useDeclarations } from '@/ui/RailFolder.tsx'
 import { ThemeCycleButton, ThemeToggle } from '@/ui/components/ThemeToggle.tsx'
-import { toggleSidebar, useSidebarCollapsed } from '@/ui/useSidebar.ts'
+import { toggleSidebar, useSidebarCollapsed } from '@/ui/hooks/useSidebar.ts'
 
 /**
  * The navigation, down the left side (D-130, reversing D-054).

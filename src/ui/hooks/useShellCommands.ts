@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
-
-import type { ShellDocumentState } from '../../electron/bridge.ts'
+import type { ShellDocumentState } from '../../../electron/bridge.ts'
 import { shellDocuments } from '@/data/storage/desktop.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'
 import { openAbout } from '@/ui/About.tsx'
@@ -8,7 +7,7 @@ import { openCommandPalette } from '@/ui/commands.ts'
 import { openEarlierCopies } from '@/ui/EarlierCopies.tsx'
 import { openGuide } from '@/ui/guide/guideState.ts'
 import { openDocumentKeptPacks } from '@/ui/packs.ts'
-import { toggleSidebar } from '@/ui/useSidebar.ts'
+import { toggleSidebar } from '@/ui/hooks/useSidebar.ts'
 
 /**
  * The File menu, a double-clicked document, and the question the window asks

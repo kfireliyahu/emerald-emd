@@ -45,7 +45,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { today } from '@/ui/today.ts'
 import { useClosePane } from '@/ui/screens/ListDetail.tsx'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**

@@ -7,7 +7,7 @@ import { countKey } from '@/i18n/count.ts'
 import { useT } from '@/i18n/current.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
-import { useWindowTaken } from '@/ui/useFullWindow.ts'
+import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 
 /** Where the batch is read. */
 const READ_SLIPS = '/paychecks/read'

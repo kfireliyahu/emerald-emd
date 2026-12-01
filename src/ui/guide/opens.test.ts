@@ -15,7 +15,7 @@ const PRESSES = [
   'src/ui/Sidebar.tsx', // the rail's compass
   'src/ui/commands.ts', // the palette
   'src/ui/guide/GuideLine.tsx', // Home's line
-  'src/ui/useShellCommands.ts', // Help › Guide me
+  'src/ui/hooks/useShellCommands.ts', // Help › Guide me
 ]
 
 function sources(dir: string): string[] {

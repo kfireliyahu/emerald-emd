@@ -21,7 +21,7 @@ import type { MessageKey } from '@/i18n/catalogue.ts'
 import { useT } from '@/i18n/current.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
-import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
  * The local model: what is on this machine, and which of it the app will use —

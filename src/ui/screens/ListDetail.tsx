@@ -6,8 +6,8 @@ import { PanelEdge } from '@/ui/components/PanelEdge.tsx'
 import { historyIndex } from '@/ui/HistoryArrows.tsx'
 import { EASING, MOTION_MS, motionOn } from '@/ui/motion/motion.ts'
 import { LAYOUT_MOTION } from '@/ui/motion/settle.ts'
-import { useWindowTaken } from '@/ui/useFullWindow.ts'
-import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/usePanelWidth.ts'
+import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
+import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
  * A list, and the thing it names, in one window (D-130).

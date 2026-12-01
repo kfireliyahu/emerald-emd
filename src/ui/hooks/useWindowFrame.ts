@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-
 import { shellWindow } from '@/data/storage/desktop.ts'
 
 /**

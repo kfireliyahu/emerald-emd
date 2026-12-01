@@ -33,7 +33,7 @@ import { OpenedRow, type Opening } from '@/ui/wealth/NetWorthOpened.tsx'
 import { NET_WORTH_GROUPS, netWorthTable, type NetWorthRow } from '@/ui/wealth/netWorthRows.ts'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **Net worth, answered first** (M64 U10, D-622; M36 U08 made it one table).

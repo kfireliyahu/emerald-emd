@@ -10,7 +10,7 @@ import { ChoiceField } from '@/ui/components/ChoiceField.tsx'
 import { FIELD } from '@/ui/components/fieldLook.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
-import { SettingRow, SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**

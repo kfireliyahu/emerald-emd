@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useT } from '@/i18n/current.ts'
 import { activeTab, holdTabs, placeName, tabsFor } from '@/ui/nav.ts'
 import { useHeldBack } from '@/ui/heldBack.ts'
-import { useWindowTaken } from '@/ui/useFullWindow.ts'
+import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 
 /**
  * The views of one screen, as a strip above it (D-157).

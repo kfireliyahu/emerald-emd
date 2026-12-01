@@ -42,8 +42,8 @@ import { decideForCard } from '@/data/repositories/cardSettlementRepository.ts'
 import { rescanSettlements } from '@/data/importer/settlementScan.ts'
 import { suggestTransfers } from '@/data/repositories/transferPairRepository.ts'
 import { Flip } from '@/ui/motion/Flip.tsx'
-import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 import { joined } from '@/i18n/joined.ts'
 
 /**

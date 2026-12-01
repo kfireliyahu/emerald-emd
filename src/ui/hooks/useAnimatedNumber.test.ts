@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-
 import { COUNT_DURATION_MS, countAt, easeOut } from './useAnimatedNumber.ts'
 
 /**

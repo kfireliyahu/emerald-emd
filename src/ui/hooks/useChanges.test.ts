@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-
-import { liveIndex, toneOf } from './formats/tone.ts'
+import { liveIndex, toneOf } from '../formats/tone.ts'
 import { changeClass, changesSince } from './useChanges.ts'
 
 describe('changesSince (M27 U8)', () => {

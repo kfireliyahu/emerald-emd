@@ -11,7 +11,7 @@ import { formatPlacesOf } from '@/ui/formats/places.ts'
 import { openGuide } from '@/ui/guide/guideState.ts'
 import { railSections } from '@/ui/nav.ts'
 import { openDocumentKeptPacks, packRails, showingOf } from '@/ui/packs.ts'
-import { toggleSidebar } from '@/ui/useSidebar.ts'
+import { toggleSidebar } from '@/ui/hooks/useSidebar.ts'
 
 /**
  * Everything you can do, as a list (D-130).

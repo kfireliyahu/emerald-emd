@@ -4,7 +4,7 @@ import { useT } from '@/i18n/current.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
 import { clearRead, showRead, useDocumentRead } from '@/state/reading.ts'
-import { useWindowTaken } from '@/ui/useFullWindow.ts'
+import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 
 /**
  * The document being read, at the foot of the window, while you are somewhere

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-
 import { money, type Money } from '@/core/money.ts'
 
 /**

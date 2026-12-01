@@ -13,7 +13,7 @@ import { Kbd } from '@/ui/components/Kbd.tsx'
 import { isDemo } from '@/ui/edition.ts'
 import { useKeepsLedger } from '@/ui/packs.ts'
 import { modifierKey } from '@/ui/platform.ts'
-import { SettingRow, SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingRow, SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { today } from '@/ui/today.ts'
 
 /**

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
 import { clampWidth, draggedWidth, keyedWidth, PANEL_BIG_STEP, PANEL_STEP, panelWidth, panelWidthStyle, setPanelWidth } from './usePanelWidth.ts'
 
 /**

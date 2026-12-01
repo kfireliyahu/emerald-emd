@@ -2,7 +2,7 @@ import { useLayoutEffect, useReducer, type KeyboardEvent, type PointerEvent, typ
 
 import { useT } from '@/i18n/current.ts'
 import { pageIsRtl } from '@/ui/direction.ts'
-import { clampWidth, draggedWidth, keyedWidth, setPanelWidth, usePanelWidth, type PanelBounds, type PanelKind } from '@/ui/usePanelWidth.ts'
+import { clampWidth, draggedWidth, keyedWidth, setPanelWidth, usePanelWidth, type PanelBounds, type PanelKind } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
  * **The handle on a side panel's inner edge** (M64 F69, D-644): drag it with the

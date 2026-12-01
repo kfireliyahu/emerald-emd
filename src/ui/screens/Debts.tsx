@@ -60,7 +60,7 @@ import { AMOUNT_FIELD, Seg } from '@/ui/wealth/parts.tsx'
 import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **Debts, answered first** (M64 U10, D-622): *how much do I still owe, and

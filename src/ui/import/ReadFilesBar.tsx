@@ -6,7 +6,7 @@ import { useT } from '@/i18n/current.ts'
 import { batchLine, useStatementBatch } from '@/state/statementBatch.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
-import { useWindowTaken } from '@/ui/useFullWindow.ts'
+import { useWindowTaken } from '@/ui/hooks/useFullWindow.ts'
 
 /** Where the batch is read, and where a file that does not add up shows its gap. */
 const READ_FILES = '/read'

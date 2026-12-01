@@ -63,7 +63,7 @@ import { eligibleParents, parentsFor } from '@/ui/categories/parentFilter.ts'
 import { Flip } from '@/ui/motion/Flip.tsx'
 import { ValueChoice } from '@/ui/components/ChoiceField.tsx'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite.ts'
 import { joinedMaqaf } from '@/i18n/joined.ts'
 
 /** The three parts of the list, by what a category is: what you spend, what moved, what came in. */

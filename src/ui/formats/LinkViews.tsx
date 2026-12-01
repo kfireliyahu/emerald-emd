@@ -29,7 +29,7 @@ import { chosenLines, lineChoosable, namedByRow } from '@/ui/formats/lineColumns
 import { StateChip } from '@/ui/formats/StateChip.tsx'
 import { liveIndex, memberText, toneOf } from '@/ui/formats/tone.ts'
 import { entryPath, FORMATS_PATH } from '@/ui/nav.ts'
-import { changeClass, useChanges, type Change } from '@/ui/useChanges.ts'
+import { changeClass, useChanges, type Change } from '@/ui/hooks/useChanges.ts'
 import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { dayWords, whenWords } from '@/ui/formats/ListView.tsx'
 import { agendaAnswer } from '@/ui/formats/viewAnswers.ts'

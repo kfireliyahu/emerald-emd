@@ -11,7 +11,7 @@ import { groupTitle, toolWords } from '@/ui/mcp/words.ts'
 import { useKeptPacks } from '@/ui/packs.ts'
 import { isWindows } from '@/ui/platform.ts'
 import { SidePanel } from '@/ui/components/SidePanel.tsx'
-import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 
 /**
  * Talking to this document from an assistant (M26 U7, D-295).

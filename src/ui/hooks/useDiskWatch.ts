@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-
 import { useDocumentStore } from '@/state/documentStore.ts'
 
 /**

@@ -35,7 +35,7 @@ import {
 import { SnapshotEditor } from '@/ui/funds/SnapshotEditor.tsx'
 import { useT } from '@/i18n/current.ts'
 import { today } from '@/ui/today.ts'
-import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
+import { useGuardedWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 interface Editing {
   readonly snapshot: FundBalanceSnapshot

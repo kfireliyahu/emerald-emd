@@ -10,7 +10,7 @@ import { Bidi } from '@/ui/Bidi.tsx'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Working } from '@/ui/components/Working.tsx'
-import { openDialog, useModalDialog } from '@/ui/useModalDialog.ts'
+import { openDialog, useModalDialog } from '@/ui/hooks/useModalDialog.ts'
 import { errorText } from '@/core/errorText.ts'
 
 /**

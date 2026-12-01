@@ -6,7 +6,7 @@ import { CommandPaletteButton } from '@/ui/CommandPalette.tsx'
 import { DocumentBar } from '@/ui/DocumentBar.tsx'
 import { HistoryArrows } from '@/ui/HistoryArrows.tsx'
 import { useTheme } from '@/ui/theme/useTheme.ts'
-import { useWindowFocused, useWindowFrame } from '@/ui/useWindowFrame.ts'
+import { useWindowFocused, useWindowFrame } from '@/ui/hooks/useWindowFrame.ts'
 
 /**
  * The title bar the app draws, in a window with no frame of its own (D-130).

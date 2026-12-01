@@ -49,7 +49,7 @@ import { today } from '@/ui/today.ts'
 import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **Funds, answered first** (M64 U10, D-622): *are my pension and study funds

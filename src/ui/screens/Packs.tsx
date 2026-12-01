@@ -17,7 +17,7 @@ import { countKey } from '@/i18n/count.ts'
 import { currentLanguage, useT, type Translate } from '@/i18n/current.ts'
 import { Button } from '@/ui/components/Button.tsx'
 import { useKeptPacks } from '@/ui/packs.ts'
-import { SettingsPage } from '@/ui/settings/SettingsPage.tsx'
+import { SettingsPage } from '@/ui/screens/SettingsPage.tsx'
 import { errorText } from '@/core/errorText.ts'
 import { joined } from '@/i18n/joined.ts'
 

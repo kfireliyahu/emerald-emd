@@ -110,7 +110,7 @@ const REVIEWED = [
   'src/ui/rules/ReapplyPanel.tsx',
   // M64 F2, F14, F23 (D-630): the kit's choices, the promotion panel, and a paycheck by hand.
   'src/ui/components/SelectOrNew.tsx',
-  'src/ui/categorize/PromotionPanel.tsx',
+  'src/ui/categories/PromotionPanel.tsx',
   'src/ui/paychecks/PaycheckEditor.tsx',
   'src/ui/paychecks/ReconciliationStrip.tsx',
   'src/ui/paychecks/DeductionTypeSelect.tsx',
@@ -552,7 +552,7 @@ describe('the views and dashboards, swept (M54 F3)', () => {
     }
     // Calendar is a Settings page since M64 U12 (D-624): its one h1 is the shared frame's.
     expect(readFileSync('src/ui/screens/Calendar.tsx', 'utf8')).toContain("<SettingsPage title={t('rail.calendar')}")
-    expect(readFileSync('src/ui/settings/SettingsPage.tsx', 'utf8').match(/<h1 /g)).toHaveLength(1)
+    expect(readFileSync('src/ui/screens/SettingsPage.tsx', 'utf8').match(/<h1 /g)).toHaveLength(1)
   })
 })
 
@@ -708,7 +708,7 @@ describe('the document’s own screens, notices and dialogs, swept (M54 F6)', ()
     'src/ui/screens/Packs.tsx',
     'src/ui/screens/Export.tsx',
     // M64 U12 (D-624): the Settings frame and the accounts page on it.
-    'src/ui/settings/SettingsPage.tsx',
+    'src/ui/screens/SettingsPage.tsx',
     'src/ui/screens/Accounts.tsx',
     'src/ui/screens/Overview.tsx',
     // M64 U10 (D-622): the rest of Wealth, as it was redesigned.

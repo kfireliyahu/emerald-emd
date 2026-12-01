@@ -18,7 +18,7 @@ import { countKey } from '@/i18n/count.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { useMark } from '@/ui/motion/useMark.ts'
-import { useChanges } from '@/ui/useChanges.ts'
+import { useChanges } from '@/ui/hooks/useChanges.ts'
 import { BalanceProof, verdictInk } from '@/ui/formats/Balance.tsx'
 
 /**

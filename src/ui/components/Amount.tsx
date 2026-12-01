@@ -1,6 +1,6 @@
 import { formatMoney, isNegative, type Money } from '@/core/money.ts'
 import { useT } from '@/i18n/current.ts'
-import { useAnimatedMoney } from '@/ui/useAnimatedNumber.ts'
+import { useAnimatedMoney } from '@/ui/hooks/useAnimatedNumber.ts'
 
 /**
  * A money value, right-aligned and tabular.

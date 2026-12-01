@@ -4,7 +4,7 @@ import { useT } from '@/i18n/current.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { ActionGlyph } from '@/ui/components/ActionGlyph.tsx'
 import { PanelEdge } from '@/ui/components/PanelEdge.tsx'
-import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/usePanelWidth.ts'
+import { panelWidthStyle, usePanelWidth, type PanelBounds } from '@/ui/hooks/usePanelWidth.ts'
 
 /**
  * **Detail opens beside the page** (M64 U4, D-614 from A, D-615): a figure's

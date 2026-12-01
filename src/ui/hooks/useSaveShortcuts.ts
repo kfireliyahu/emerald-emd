@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-
 import { writeSnapshot } from '@/data/storage/crashCache.ts'
 import { exportDatabase } from '@/data/db/database.ts'
 import { useDocumentStore } from '@/state/documentStore.ts'

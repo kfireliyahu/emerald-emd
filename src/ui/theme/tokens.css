@@ -590,7 +590,7 @@ html {
 
 /* Where the keyboard is, in a table (D-130). ---------------------------------
    The cursor is application state rather than DOM focus — see
-   `src/ui/useRowCursor.ts` — so it has to draw its own marker, and it survives
+   `src/ui/hooks/useRowCursor.ts` — so it has to draw its own marker, and it survives
    the window losing focus for exactly that reason.
 
    The same 2px `accent` rule the sidebar's active item wears, which is the

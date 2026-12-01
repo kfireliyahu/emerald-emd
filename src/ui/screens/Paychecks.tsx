@@ -35,7 +35,7 @@ import { PayslipIntake } from '@/ui/paychecks/PayslipIntake.tsx'
 import { savePaycheckDraft } from '@/ui/paychecks/savePaycheck.ts'
 import { today } from '@/ui/today.ts'
 import { Centered } from '@/ui/components/Centered.tsx'
-import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
+import { useDocumentWrite, type DocumentWork } from '@/ui/hooks/useDocumentWrite.ts'
 
 /**
  * **Paychecks** — the report (M64 U8, D-620; the direction D-614, the language
