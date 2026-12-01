@@ -849,7 +849,9 @@ two, review entries. Two shaped tools over the development pack (`tools/landing.
   `planned`: `update_format_rows`'s own mutation, for a list.
 - **`land_units`** — per unit, its new `decisions` (date, milestone, scope and `live` default to
   the unit's), the unit to `built` with `landed`, `files` and `decision`, its `review_entries`, and
-  `close_milestone`. A unit already built or dropped is refused before anything is judged.
+  `close_milestone`. A unit already built or dropped is refused before anything is judged. A new
+  decision's `amends` (M66 U5, D-658) sets each decision it names from `live` to `amended`, a step of
+  its own after the decisions; one already `amended` or `superseded` is left as it is.
 
 **Where a unit was worked, in git's words** (M51 U2, D-484): `claim_units`
 takes an optional `branch`, written on every unit it takes, and `land_units` takes per unit the

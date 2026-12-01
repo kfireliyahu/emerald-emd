@@ -3,6 +3,7 @@ emerald: views
 ---
 
 ### decision entry
+amends: header
 answer: markdown
 milestone: header
 question: markdown

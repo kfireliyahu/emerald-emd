@@ -1,13 +1,13 @@
 ---
 format: decision
 title: Decision
-language: 13
+language: 14
 claims: none
 ---
 
 One decision the project made, as a row: what was undecided, what was decided, when, and whether it still stands. A decision log kept as prose grows until nobody reads it end to end, and then the same question gets decided again, differently, by somebody who did not know it had been answered. A row is found by asking — `search:"caching"`, `match:{state:live}` — rather than by reading.
 
-**A decision others already rely on is not changed in place.** When it stops being true, a later decision supersedes it: the new row names the old one in `supersedes`, and the old one's `state` becomes `amended` or `superseded`. That is why there is no field to overwrite, and why the history stays readable. Correcting the wording of a decision the same day it was written is fine; changing what it says once others have acted on it is not.
+**A decision others already rely on is not changed in place.** When part of it stops being true, a later decision names it in `amends` and its `state` becomes `amended`, the rest of it still standing; when all of it does, the later one names it in `supersedes` and it becomes `superseded`. That is why there is no field to overwrite, and why the history stays readable. Correcting the wording of a decision the same day it was written is fine; changing what it says once others have acted on it is not.
 
 `question` and `answer` are the two halves every decision has. Kept apart, a session can be handed the answer alone and act on it, and go and read the question when the answer is not enough.
 
@@ -26,8 +26,9 @@ A decision makes no claim: its rules are "not empty" and "this link resolves", w
 | title | text |  |  |  | yes | no |  |  |  | The decision in one line, as a sentence — `Orders are kept for seven years`. |
 | question | text |  |  |  | yes | no |  |  |  | What was undecided before this — the thing a later session would otherwise decide differently by accident. |
 | answer | text |  |  |  | yes | no |  |  |  | What was decided. Enough on its own that a session need not read the argument to act correctly. |
-| supersedes | link | decision |  |  | no | no |  |  |  | The earlier decision this one replaces or amends — `D-7`. Empty for a decision that changes nothing before it. |
+| supersedes | link | decision |  |  | no | no |  |  |  | The earlier decision this one replaces whole — `D-7`. Empty for a decision that replaces nothing before it. |
 | state | enum |  |  |  | yes | no | live, amended, superseded |  |  | Whether this is still the decision of record. `amended`: a later decision changed part of it and the rest still stands. `superseded`: a later decision replaced it. A decision others rely on is never rewritten, so this column is how to ask. |
 | affects | text |  |  |  | no | no |  |  |  | The files this decision makes wrong, one path per line — `guide/install.md`, or an absolute path anywhere on the machine such as `~/notes/setup.md`. Each is searched for the claim the decision made false when it lands. Empty for a decision that makes no prose wrong. |
+| amends | links | decision |  |  | no | no |  |  |  | The earlier decisions this one changes part of, the rest of each still standing — `["D-7", "D-9"]`. Each becomes `amended` when this one lands. Empty for a decision that amends nothing. |
 
 ## rows

@@ -544,6 +544,7 @@ written out here.
 | D-645 | 2026-11-26 | Closing a goal that still holds money asks, at its Close, whether the money was spent: spent, `closeGoal` records the withdrawal of what it holds in each holding (a typed money-out row whose why is *spent on the goal*) and closes it in one write, undoable; not spent, it closes and the money stays held; a goal's panel takes money out beside money in; `close_goals` is the conversation's half | M64 |
 | D-646 | 2026-11-26 | A screen fills the window's width: no page frame, board, roadmap, table, form grid or chart is held narrow by a fixed cap; prose alone keeps its measure, and a chart is drawn at the width it is shown | M64 |
 | D-657 | 2026-12-01 | A variant is one format with a kind column and the columns each kind requires, already enforced; Emerald names and teaches it and writes a row's children in one call, and builds no new concept for it | M66 |
+| D-658 | 2026-12-01 | A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` | M66 |
 | D-660 | 2026-12-01 | An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage | M66 |
 | D-475 | 2026-10-14 | Finding an entry, three ways, each landing on the one entry view: a format in the rail is a folder that opens to its first twelve entries in its own order, with a filter line and *All n*; the entry at `entry/:id` keeps the list of its format beside it, the pager made visible, walked with the arrow keys and holding the address's search; and the palette finds entries by name first, then by any column, through `searchDocument` (driver's picks, not yet the maintainer's) | M37 |
 | D-379 | 2026-10-05 | The ledger reads the figures its formats declare — a debt's balance, a goal's totals, a payslip's unexplained and saved, a fund's latest — and a reading's price check is an identity | M36 |
@@ -968,6 +969,34 @@ M65, which works on the same forms.
 
 **Rejected.** A variant type in the declaration language: a second way to say what claims already
 say.
+
+## D-658 · 2026-12-01 · A decision names the decisions it changes part of in `amends`, a list of decisions beside `supersedes`, which now means replaced whole; landing a decision that amends others sets each still `live` to `amended` <a id="d-658"></a>
+
+**Context.** M66 U5. A decision that changed part of earlier ones said so in prose (*Amended by
+D-x* in their answers), so finding what one amended was a text search, and the amended row's state
+was set by hand. `supersedes` held one decision, and its note said *replaces or amends*.
+
+**Decision.**
+
+1. **`amends: → [decision]`** on the development pack's `decision`: optional, a `links` list, so a
+   decision amending three earlier ones names all three. `supersedes` stays a single link and now
+   means *replaced whole*; its note and the format's notes say which is which.
+2. **A document made before it carries forward** (D-276, D-443, D-576): keeping the pack again
+   completes its `decision` with `amends` at the format's language (14, the first with `links`),
+   its rows kept. `pack.test.ts` proves it in both encodings, and `docs/memory.emd` is kept with
+   this build's pack. The decision entry shows `amends` in its header line beside `supersedes`.
+3. **Landing sets the state.** `land_units`' decisions take `amends` as any column, and each decision
+   it names that is `live` goes to `amended`, a step of its own after the decisions are written, so
+   the diff says so (`## decision amended`). One already `amended` or `superseded` is left: a
+   decision that amends a superseded one does not bring it back. Written through
+   `record_format_rows` directly, nothing changes state: that stays the writer's.
+
+**Rejected.** Making `supersedes` a list and reading *amended* off the state alone: one column
+would mean two things again. Setting the state on every write of `amends`, not only a landing: the
+pack carries no code that writes, and a landing is the one place the pack's own tool writes
+decisions.
+
+**Not in this unit.** Rewriting this project's past *Amended by* prose into links.
 
 ## D-660 · 2026-12-01 · An edit changes part of a field: `append` joins its text after one new line, `replace` needs its `from` exactly once (or `count` times), `add` and `remove` refuse a member already there or absent; each becomes the column's whole new value, judged as `values` is, and the answer shows only the passage <a id="d-660"></a>
 
