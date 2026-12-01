@@ -4,7 +4,7 @@
  * `show_format`'s frame draws without a client that draws MCP Apps.
  *
  * It plays both of a host's halves. Over stdio it is the MCP client a host is:
- * it starts the built server over stdio, as make-demo-document.mjs does, says in
+ * it starts the built server over stdio through scripts/mcp-call.mjs, says in
  * `initialize` that it draws MCP Apps (the `io.modelcontextprotocol/ui`
  * extension), finds `show_format` and the `ui://` page its `_meta.ui` names in
  * `tools/list`, calls it, and reads the page. Then it writes one page,
@@ -86,15 +86,7 @@ import { createServer as createHttpServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import {
-  CallToolResultSchema,
-  EmptyResultSchema,
-  ListResourcesResultSchema,
-  ReadResourceResultSchema,
-  ResourceUpdatedNotificationSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import { connect } from "./mcp-call.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const serverArg = process.argv.slice(2).find((arg) => arg.startsWith("--server="))?.slice("--server=".length);
@@ -168,25 +160,19 @@ if (
 // Called at the foot of the file, once the host page below is defined.
 async function main() {
   const full = flags.has("--full");
-  const client = new Client(
-    { name: "emerald-frame-try", version: "1" },
+  const client = await connect({
+    server: SERVER,
+    args: full ? [] : ["--engine-only"],
+    name: "emerald-frame-try",
     // What a host that draws MCP Apps says it can do (SEP-1865) — or, with
     // --no-ui, nothing: a host that draws without saying so (M41 F2).
-    {
-      capabilities: advertises ? { extensions: { [UI_EXTENSION]: { mimeTypes: [APP_MIME] } } } : {},
-    },
-  );
-  await client.connect(
-    new StdioClientTransport({
-      command: process.execPath,
-      args: full ? [SERVER] : [SERVER, "--engine-only"],
-      stderr: "inherit",
-    }),
-  );
+    capabilities: advertises ? { extensions: { [UI_EXTENSION]: { mimeTypes: [APP_MIME] } } } : {},
+    stderr: "inherit",
+  });
 
   try {
-    const server = client.getServerVersion();
-    const { tools } = await client.listTools();
+    const server = client.server.serverInfo;
+    const tools = await client.tools();
     const tool = tools.find((one) => one.name === TOOL);
     if (tool === undefined)
       throw new Error(
@@ -200,11 +186,11 @@ async function main() {
     const toolArguments = start
       ? { path: document }
       : { path: document, format, ...(view === undefined ? {} : { view }) };
-    const result = await client.callTool({
+    const result = await client.request("tools/call", {
       name: TOOL,
       arguments: toolArguments,
     });
-    const read = await client.readResource({ uri });
+    const read = await client.request("resources/read", { uri });
     const page =
       read.contents.find((one) => one.uri === uri) ?? read.contents[0];
     if (page === undefined || typeof page.text !== "string")
@@ -219,7 +205,7 @@ async function main() {
     // Asked as the frame asks it: the path from the call's input, the key from the page.
     const firstCopy =
       !live && key !== undefined && !result.isError
-        ? handedOn(await client.callTool({ name: "frame_copy", arguments: { path: document, key } }))
+        ? handedOn(await client.request("tools/call", { name: "frame_copy", arguments: { path: document, key } }))
         : undefined;
     console.log(
       `${server?.name ?? "server"} ${server?.version ?? ""}${full ? "" : " (--engine-only)"}; ` +
@@ -253,9 +239,9 @@ async function main() {
       server: {
         ...server,
         engineOnly: !full,
-        protocolVersion: client.transport?.protocolVersion,
+        protocolVersion: client.server.protocolVersion,
       },
-      serverCapabilities: client.getServerCapabilities(),
+      serverCapabilities: client.server.capabilities,
       tool,
       toolArguments,
       label: start ? "start_here" : `${TOOL}(${JSON.stringify(format)}${view ? `, ${view}` : ""})`,
@@ -296,7 +282,7 @@ async function main() {
     );
     if (!flags.has("--no-open")) openInBrowser(target);
   } finally {
-    if (!live) await client.close();
+    if (!live) client.close();
   }
 }
 
@@ -308,18 +294,18 @@ async function main() {
 async function serveLive(client, html) {
   const listeners = new Set();
   const say = (line) => console.log(`${new Date().toISOString().slice(11, 23)}  ${line}`);
-  client.setNotificationHandler(ResourceUpdatedNotificationSchema, (notification) => {
+  client.onNotification("notifications/resources/updated", (notification) => {
     say(`server → host: notifications/resources/updated ${notification.params.uri}${push ? " (forwarded to the frame)" : ""}`);
     const event = `data: ${JSON.stringify({ method: notification.method, params: notification.params })}\n\n`;
     for (const listener of listeners) listener.write(event);
   });
-  // What this host passes on, and the schema each answer is read with.
-  const FORWARDS = {
-    "tools/call": CallToolResultSchema,
-    "resources/read": ReadResourceResultSchema,
-    "resources/list": ListResourcesResultSchema,
-    ...(push ? { "resources/subscribe": EmptyResultSchema, "resources/unsubscribe": EmptyResultSchema } : {}),
-  };
+  // What this host passes on.
+  const FORWARDS = new Set([
+    "tools/call",
+    "resources/read",
+    "resources/list",
+    ...(push ? ["resources/subscribe", "resources/unsubscribe"] : []),
+  ]);
   const body = (request) =>
     new Promise((resolve, reject) => {
       let text = "";
@@ -349,16 +335,15 @@ async function serveLive(client, html) {
     }
     if (request.method === "POST" && url.pathname === "/mcp") {
       const { method, params } = JSON.parse(await body(request));
-      const schema = FORWARDS[method];
       response.writeHead(200, { "content-type": "application/json" });
-      if (schema === undefined) {
+      if (!FORWARDS.has(method)) {
         say(`frame → host: ${method}, refused`);
         response.end(JSON.stringify({ error: { code: -32601, message: `This host does not forward ${method}.` } }));
         return;
       }
       const asked = performance.now();
       try {
-        const result = await client.request({ method, params }, schema);
+        const result = await client.request(method, params);
         const size = JSON.stringify(result).length;
         say(
           `frame → host → server: ${method}${method === "tools/call" ? ` ${params?.name}` : ` ${params?.uri ?? ""}`}, ` +
@@ -386,7 +371,7 @@ async function serveLive(client, html) {
   const stop = async () => {
     for (const listener of listeners) listener.end();
     server.close();
-    await client.close();
+    client.close();
     process.exit(0);
   };
   process.on("SIGINT", stop);

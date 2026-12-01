@@ -65,11 +65,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
-
 import { makeShowcase } from './demo-showcase.mjs'
 import { makeYear } from './demo-year.mjs'
+import { connect } from './mcp-call.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SERVER = path.join(REPO, 'dist-plugin', 'server.mjs')
@@ -91,26 +89,24 @@ try {
 
 mkdirSync(folder, { recursive: true })
 
-const client = new Client({ name: 'make-demo-document', version: '0.1.0' }, { capabilities: {} })
 // The copies a write takes go to Emerald's own per-user folder (D-455); a build's
 // go to a folder of its own, removed when it is done, never the machine's.
 const copies = mkdtempSync(path.join(tmpdir(), 'emerald-demo-copies-'))
-await client.connect(
-  new StdioClientTransport({
-    command: process.execPath,
-    args: [SERVER],
-    env: { ...process.env, EMERALD_BACKUPS_DIR: copies },
-  }),
-)
+const client = await connect({
+  server: SERVER,
+  env: { ...process.env, EMERALD_BACKUPS_DIR: copies },
+  name: 'make-demo-document',
+  stderr: 'inherit',
+})
 
 async function call(name, args) {
-  const result = await client.callTool({ name, arguments: args })
-  const text = (result.content ?? []).map((part) => part.text ?? '').join('\n')
+  const { ok, text } = await client.call(name, args)
   // A refusal is not always an error: a declaration that cannot be accepted
   // answers in prose that nothing was written. Either way, the build stops.
-  if (result.isError || /nothing was written|declares no formats/i.test(text)) {
-    await client.close()
-    throw new Error(`${name} refused:\n${text.slice(0, 1200)}`)
+  if (!ok || /nothing was written|declares no formats/i.test(text)) {
+    client.close()
+    throw new Error(`${name} refused:
+${text.slice(0, 1200)}`)
   }
   console.log(`  ${name}`)
   return text
@@ -241,7 +237,7 @@ for (const format of ['tour', 'tour_step']) {
 ${answer.slice(0, 600)}`)
 }
 
-await client.close()
+client.close()
 rmSync(copies, { recursive: true, force: true })
 
 // The plugin keeps a named copy beside a large write — a

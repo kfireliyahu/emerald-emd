@@ -419,7 +419,8 @@ describe('the hook set', () => {
   it("is the same in this repo's settings and in the set the plugin ships", async () => {
     const repo = JSON.parse(await readFile(join('.claude', 'settings.json'), 'utf8'))
     const shipped = JSON.parse(await readFile(join('hosts', 'claude', 'hooks', 'hooks.json'), 'utf8'))
-    const here = commandsOf(repo, '$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs')
+    // Here the built bundle runs through scripts/run-hook.mjs, which says so when a fresh worktree has none (M67 U5).
+    const here = commandsOf(repo, '$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs" "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs')
     // The plugin runs the same bundle from the published package, pinned (M42 U4, D-499), plus
     // one of its own this repository never needs: the setup steps where no plugin server starts (M42 F8).
     const fromThePackage = commandsOf(shipped, /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/unless-mod\.mjs" npx -y --prefer-offline -p emerald-mcp@[\d.]+ emerald-hooks/, 'node "<server>"')

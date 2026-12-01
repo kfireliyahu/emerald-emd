@@ -1,11 +1,12 @@
 ---
 name: redesign-screen
-description: Rebuild one of Emerald's screens in the redesign's direction (M64, D-614 "the report", D-615 the language) — the screen's one question answered first, every block kept, moved one click behind what it explains, or cut, the kit's displays only, the density budget passed, a taste check and its fixes, light, dark and Hebrew. Use in this repository for every M64 unit that redesigns a screen or route ("redesign the Year screen", "rebuild Transactions in the new direction", "M64 U6"), and whenever a route comes off the budget's exempt list. Not for reviewing a screen without rebuilding it (that is design-review), and not for a new screen that has no inventory row yet.
+description: Rebuild one of Emerald's screens in the redesign's direction (D-614 "the report", D-615 the language) — the screen's one question answered first, every block kept, moved one click behind what it explains, or cut, the kit's displays only, the density budget passed, a taste check and its fixes, light, dark and Hebrew. Use in this repository whenever a screen or route is rebuilt, whatever the milestone ("redesign the Year screen", "rebuild Transactions in the new direction", a unit that redesigns a route), and whenever a route comes off the budget's exempt list. Not for reviewing a screen without rebuilding it (that is design-review), and not for a new screen that has no inventory row yet.
 ---
 
 # Redesign a screen
 
-How M64 U5 rebuilt Home (D-616), kept to what worked. **The rules are rows, not this file**
+The standing way a screen is rebuilt (M67 U5), from how Home was rebuilt first (D-616), kept to what
+worked. **The rules are rows, not this file**
 (D-437): `format_rows rule match:{scope:ui, state:live} columns:[name, statement] limit:100` on
 `docs/memory.emd`, read once, never restated.
 

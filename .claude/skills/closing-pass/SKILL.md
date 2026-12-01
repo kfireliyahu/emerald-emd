@@ -83,14 +83,16 @@ landing without its commit leaves the row pointing nowhere — M42 U2 and U4 did
 2. **`land_units` with `commit:` that commit's short hash** (`git rev-parse --short HEAD`) and your
    `report` — one call: it writes, and answers with the diff by format (D-573).
 3. **Commit the landing**: `docs/memory.emd` alone, in a commit of its own (*"<unit> landed: built at
-   <hash>"*), then push both.
+   <hash>"*). Both commits are on the milestone's branch, and neither is pushed (step 5).
 
 A landing without `commit` is refused unless it says `same_commit: true` (M51 F4), which puts the
 landing in its work's own commit and leaves `commit` empty for good. The tool allows it for a
 project that wants it; this one does not — the three steps above, always.
 - **Run for a manager, in a worktree? Propose, do not land** (M51 U3, D-485). Commit your work, then
-  write one `inbox` row with `record_format_rows` to **the document path your hooks printed** (the
-  main checkout's copy, never one under the worktree's folder), `from` that same path, with `subject`,
+  write one `inbox` row with `record_format_rows` to **the main checkout's document, by the absolute
+  path your prompt gives** (D-666) — never a copy under the worktree's folder, and never a path you
+  worked out: a fresh worktree has no `dist-plugin/`, so its hooks print only a line saying so, with
+  that path — `from` that same path, with `subject`,
   `sent_on`, `refs:"<your unit>"`, `state:"new"`, and a `body` of a line for a person then
   one fenced `json` block holding exactly what `land_units`' `units` would: `unit`, `files`, `commit`
   (`git rev-parse --short HEAD`), `branch`, `decisions`, `review_entries`, `follow_ups` — no `close_milestone` or `accept_entries`.
@@ -110,7 +112,7 @@ in the order above: a diff on it is somebody's write, never debris, and a hook r
 ## 2b. A change to what the server says: read it cold
 
 A change to `src/plugin/instructions.ts` or to any tool's description runs `npm run build:plugin`
-and `node scripts/ask-cold.mjs` before the commit, and you read the answers against D-506 and D-507
+and `npm run check:cold` (`scripts/ask-cold.mjs`) before the commit, as a release does, and you read the answers against D-506 and D-507
 (M42 F7) — the flags it prints are prompts for that judgment, not a pass. Say in the report what a
 cold model now gets wrong, if anything.
 
@@ -127,8 +129,9 @@ npm run typecheck
 `related` follows imports: a test that *reads* a file you changed — a skill, a script it runs, a
 pack's `views.md` — is named by its path (a skill: `npx vitest run hosts/claude`). The full suite (`npx vitest run`) only when the change is broad — the engine core in `src/domain/`, a
 dependency, `vite.config.ts`, the test setup in `src/testing/` — and once, never repeated.
-`.github/workflows/test.yml` runs it on every push to main and deploys the demo only after it
-passes; **a red run there is the next session's first task**. Red here means fix it or stop and say
+`.github/workflows/test.yml` runs it on every push to main — the maintainer's, once a milestone's
+branch is merged — and deploys the demo only after it passes; **a red run there is the next session's
+first task**. Red here means fix it or stop and say
 so, never commit around it.
 
 ```bash
@@ -165,7 +168,7 @@ question and buttons whose click sends a message as the person (in the Claude de
 (M51 U8, D-490); never assume it, and never name the tool as the only way. What goes in it:
 
 - **`recap`** — what landed (the unit, its commit) and what is *not* verified: not tried in the
-  app, not pushed, a test skipped. Two or three sentences; no recommendation.
+  app, a test skipped. Two or three sentences; no recommendation.
 - **The first button is `Start <next ready unit>`** — the *Ready to start* answer of `start_here`
   after your landing, by `ref` and title. Its message carries the ref and the instruction to claim
   it: *"Start M51 U9 — <title>. Claim it with claim_units first (refused unless still planned),
@@ -187,8 +190,6 @@ The deferred queue failed: read a fortnight later by a session that built none o
 thirty entries and 1,214 lines with M19's still unspent. What was still live in it is `review_entry`
 rows, and so is what the maintainer's trials find.
 
->>>>
-
 Tests and a browser check prove the code does what the session believed. They have never been
 what caught the expensive bugs in this project — a real payslip did (D-142), a real pension
 report did (D-152), and an afternoon against a real broker statement found seven units inside a
@@ -199,9 +200,11 @@ gets chosen.
 
 ## 5. End the session
 
-The work's commit, then the landing's (step 2a's order), **and push to `origin main`** (every commit is
-pushed to main, 2026-10-03); pull first when another session may have pushed, then stop. Don't start the
-next unit in the same session. A push that fails is reported, never forced.
+The work's commit, then the landing's (step 2a's order), **on the milestone's branch, and nothing
+pushed** (D-666). A milestone runs on a branch of its own, cut from `main` — or from the branch of the
+milestone it builds on — and its units land there; **no session pushes, and none touches `main`**: the
+maintainer merges the branch and pushes. A session that finds itself on `main` stops and asks which
+branch the milestone is on. Then stop. Don't start the next unit in the same session.
 
 A session's cost is turns × context, so it grows **quadratically** with length: a 700-turn
 session costs roughly four times a 350-turn one for the same work. Measured over 67 sessions,

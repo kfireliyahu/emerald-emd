@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest'
  * M42 U4 builds ships them. A skill this repository uses as it is keeps a copy
  * in `.claude/skills/`, where Claude Code finds it while Emerald is developed —
  * and the copy is the same file, byte for byte, or one of them has drifted.
+ * This folder is the source (M67 U5): `npm run docs:check` fails on the same
+ * drift at every closing pass, and `-- --write` copies the shipped file over.
  *
  * **The development pack's workflows are generic copies** (M42 U7, D-504):
  * run-milestone, closing-pass and review-phase for any project keeping the

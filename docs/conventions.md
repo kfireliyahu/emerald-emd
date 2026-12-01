@@ -37,7 +37,8 @@ on-ramp, the demo, and the whole evidence base.
    milestones, the units ready to take, the open questions, the latest decisions. **The
    `SessionStart` hook has already printed it** (M47 U1), and the `UserPromptSubmit` one prints a
    new inbox row in full the first time a session meets it and a one-line count after (M51 U6), so neither is a call and the inbox is never polled; call it only
-   when it is missing (`dist-plugin/` not built). Those two are the
+   when it is missing — in a fresh worktree, where `dist-plugin/` is not built, the hook says so in
+   one line and names the main checkout's document (M67 U5). Those two are the
    whole orientation, and there is no status file (D-434); [the index](./00-index.md) is the map if
    you need to find a note. **A review session asks for its milestone's open `review_entry` rows**
    (the `review-phase` skill).
@@ -98,6 +99,11 @@ superseded decision, and fails when CLAUDE.md's block differs from the `always` 
   [the decision log](./09-decision-log.md). **A declared format is not a schema change** — the
   reconciler makes the document's tables match its declarations on open, which is the whole point
   of there being no migration chain for them (D-214, D-216).
+- Changed the development pack (`src/data/packs/development/`) → `npm run build:plugin`, then
+  **`node scripts/mcp-call.mjs keep_packs '{"packs":["development"]}'`** keeps the change on
+  `docs/memory.emd`, committed with it. The server a session talks to is usually the desktop app's
+  build, which lags a change made this session; `mcp-call.mjs` is one tool call on the fresh
+  `dist-plugin/` — any tool, `@args.json` for a long argument, `--document` for another file (M67 U5).
 - New architectural decision → append it to the **Open milestones** section of
   [the decision log](./09-decision-log.md), with date, decision, rationale and alternatives
   rejected, and its `decision` row, which is its index line (D-665). Never edit past entries;
@@ -167,8 +173,10 @@ to read `docs/` in order to audit it — the pass is scoped to what you touched.
    ref and the instruction to claim it; where there is no box, the message stays prose.
 
 **A change to what the server says** — `src/plugin/instructions.ts` or a tool's description — runs
-`npm run build:plugin` and `node scripts/ask-cold.mjs` before the commit, and the session reads the
-answers (M42 F7): a stranger's model found D-506's and D-507's framing before this project did.
+`npm run build:plugin` and `npm run check:cold` (`scripts/ask-cold.mjs`) before the commit, and the
+session reads the answers (M42 F7): a stranger's model found D-506's and D-507's framing before this
+project did. **It is also the check before a release** — a version cut for npm, the plugin or the
+desktop app — whatever the release changed (M67 U5).
 
 ```
 npm run docs:check

@@ -4,7 +4,7 @@
  * Emerald is, with nothing of this project's in reach but the built server.
  *
  *   npm run build:plugin
- *   node scripts/ask-cold.mjs [--only engine|full] [--model <m>] [--jobs <n>] [--out <file>]
+ *   npm run check:cold -- [--only engine|full] [--model <m>] [--jobs <n>] [--out <file>]
  *                               [--question <text>] [--server <server.mjs>]
  *
  * D-506 and D-507 were both found by a session at the maintainer's workplace

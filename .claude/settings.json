@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs\" start-here \"$CLAUDE_PROJECT_DIR\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs\" \"$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs\" start-here \"$CLAUDE_PROJECT_DIR\"",
             "timeout": 30
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs\" rows \"$CLAUDE_PROJECT_DIR\" inbox --match state=new --once-per-session",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs\" \"$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs\" rows \"$CLAUDE_PROJECT_DIR\" inbox --match state=new --once-per-session",
             "timeout": 15
           }
         ]

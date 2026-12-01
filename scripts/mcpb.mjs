@@ -22,9 +22,11 @@
  * The version, licence, author and repository are the repository's own `package.json`'s, like the
  * npm package's. The icon is `build/extension.png`, cut from `src/ui/emerald.svg` at 512 by `npm run icons`.
  */
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+
+import { connect } from './mcp-call.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const built = join(root, 'dist-plugin')
@@ -33,41 +35,14 @@ const output = join(root, 'release', 'emerald.mcpb')
 const SERVER = 'server.mjs'
 const ARGS = ['--engine-only']
 
-/** The server's tools, asked over stdio the way any client asks. */
-function toolsOf(server) {
-  return new Promise((done, fail) => {
-    const child = spawn(process.execPath, [server, ...ARGS])
-    const send = (message) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
-    let pending = ''
-    let errors = ''
-    const timer = setTimeout(() => {
-      child.kill()
-      fail(new Error(`the server did not list its tools in 30 s\n${errors}`))
-    }, 30_000)
-    child.stderr.on('data', (chunk) => (errors += chunk))
-    child.on('exit', (code) => fail(new Error(`the server exited (${code}) before listing its tools\n${errors}`)))
-    child.stdout.on('data', (chunk) => {
-      const lines = (pending + chunk).split('\n')
-      pending = lines.pop()
-      for (const line of lines) {
-        const message = JSON.parse(line)
-        if (message.id === 1) {
-          send({ method: 'notifications/initialized' })
-          send({ id: 2, method: 'tools/list' })
-        } else if (message.id === 2) {
-          clearTimeout(timer)
-          child.removeAllListeners('exit')
-          child.kill()
-          done(message.result.tools)
-        }
-      }
-    })
-    send({
-      id: 1,
-      method: 'initialize',
-      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'build-mcpb', version: '0' } },
-    })
-  })
+/** The server's tools, asked over stdio the way any client asks: the client every script shares. */
+async function toolsOf(server) {
+  const client = await connect({ server, args: ARGS, name: 'build-mcpb', timeout: 30_000 })
+  try {
+    return await client.tools()
+  } finally {
+    client.close()
+  }
 }
 
 /** A description's first sentence: the install page lists every tool, and the server says the rest. */

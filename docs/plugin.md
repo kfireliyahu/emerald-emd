@@ -1538,8 +1538,8 @@ hold it for a reviewer (a pinned npx package) and would block the hooks'
 a session at the maintainer's workplace. After `npm run build:plugin`:
 
 ```
-node scripts/ask-cold.mjs                  # both modes; --only engine|full, --model <m>, --out <file>
-node scripts/ask-cold.mjs --question planning --server <a build kept aside>   # one question, an earlier build
+npm run check:cold                         # both modes; -- --only engine|full, --model <m>, --out <file>
+npm run check:cold -- --question planning --server <a build kept aside>   # one question, an earlier build
 ```
 
 Each question in the script's list is its own fresh `claude -p` in a new empty temp folder, with

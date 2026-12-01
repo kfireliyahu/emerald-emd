@@ -155,6 +155,12 @@ npm run dist:mac       # the macOS disk image → release/   (needs a Mac)
 npm run test           # Vitest
 npm run typecheck      # tsc --noEmit
 npm run docs:check     # the closing pass, mechanical half — run it before you commit
+npm run check:cold     # a stranger's model reads the server cold — before a release
+
+node scripts/mcp-call.mjs <tool> '<json args>' [--document <path>]
+                       # one tool call on the fresh dist-plugin build (keep_packs after a pack change)
+node scripts/land-worktree.mjs <branch>…
+                       # worktree children merged onto the milestone's branch, then removed
 npm run archive:history  # a milestone closed: its history to docs/memory-archive.emd
 
 node scripts/inspect-pdf.mjs <file.pdf> [--numbers-only]

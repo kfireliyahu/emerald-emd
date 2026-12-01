@@ -25,6 +25,7 @@ on:
       - package-lock.json
       - scripts/npm-package.mjs
       - scripts/check-package.mjs
+      - scripts/mcp-call.mjs
       - .github/workflows/package.yml
   workflow_dispatch:
 

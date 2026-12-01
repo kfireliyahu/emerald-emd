@@ -33,6 +33,12 @@ no path; a group under *One after another* does; a unit under *Unknown* has no `
 alone. **What it puts under *At once* starts together**, by sessions or by the `Agent` tool alike
 (D-534); the rest go one after another.
 
+**The milestone has a branch of its own** (D-666): cut from `main`, or from the branch of the
+milestone it builds on, and every unit lands there. **No session pushes, and none touches `main`** —
+the maintainer merges the branch and pushes. If this checkout is on `main`, cut it before the first
+claim (`git switch -c m<NN>-<what it is>`, from the milestone it builds on when its brief says so);
+if the milestone already has one, switch to it.
+
 ## 2. Claim, then hand it over
 
 **Claim first** (M27 U6, M47 U3): one `claim_units` against memory.emd, by `ref` — never by an id
@@ -64,8 +70,8 @@ review rows that each say what is wrong and what the rule asks. A unit measured 
 13 to 40 minutes, and most of it was the model thinking through work that was already decided.
 (On the `Agent` tool the same field is `effort`.)
 
-- **One after another → `use_worktree:false`.** It shares this checkout, commits on `main` and lands
-  its own unit, exactly as a subagent did. The next starts only after this one has landed.
+- **One after another → `use_worktree:false`.** It shares this checkout, commits on the milestone's
+  branch and lands its own unit, exactly as a subagent did. The next starts only after this one has landed.
 
 **One writer per checkout** (M51 F5). While a child works in this checkout, **this session writes no
 row in `docs/memory.emd` and commits nothing here** — not a brief, not a verdict, not a pin. A change
@@ -73,8 +79,8 @@ you need either goes into the child's prompt, for its own landing to carry, or w
 has landed. On 2026-10-18 the driver committed `docs/memory.emd` while a child had uncommitted work in
 the same folder; it was safe only because the child had not written its rows yet. A commit that must
 not wait touches only files the child's `paths` do not name, stages them by name and never
-`docs/memory.emd`, and the child's prompt says so (*"the driver may push one commit touching only
-X; pull before you push and never stage it"*).
+`docs/memory.emd`, and the child's prompt says so (*"the driver may make one commit touching only
+X; never stage it"*).
 - **At once → `use_worktree:true`, one worktree each**, only for units `dispatch_plan` put under
   *At once*. **A worktree on Windows costs its own `npm install`** (minutes, and `node_modules` is
   737 MB), and `node_modules` is **never** junctioned into one — `git worktree remove` deletes through
@@ -101,7 +107,9 @@ use.
 
 Self-contained, whichever tool carries it:
 
-> Build **<ref> — <title>** in the Emerald repo at <this checkout's path>, on `main`.
+> Build **<ref> — <title>** in the Emerald repo at <this checkout's path>, on the branch
+> `<the milestone's branch>` (already checked out; not `main` — commit there, never touch `main`, and
+> do not push).
 > Follow `CLAUDE.md`; read `docs/conventions.md` first, and nothing else in
 > `docs/` that the unit does not need. The unit is already claimed for you — do not claim it again.
 > The brief, from `docs/memory.emd`:
@@ -126,36 +134,36 @@ Self-contained, whichever tool carries it:
 > broad, and once; `check:tours` only if the unit touches what a tour drives (`docs/conventions.md`);
 > CI runs the rest — verify it in the browser where it renders,
 > then run the closing pass (the `closing-pass` skill) in its order: commit the work, then
-> `land_units` with that commit's hash and your `report`, then commit the landing; push to origin
-> main. Stage only your own files, never `git add -A`. **Do not start another unit.** You are run by
+> `land_units` with that commit's hash and your `report`, then commit the landing. Stage only your
+> own files, never `git add -A`. **Do not start another unit.** You are run by
 > a driver: end with a report, not the host's next-step box. Your full report goes in the unit's
 > `report` column.
 > Report back in under 15 lines, **the commit hash and whether docs:check is green first**: what
 > landed; the decision number, if any; what the maintainer should look at to judge it (the route, and
 > what would be wrong), or "nothing to look at"; and anything left undone or found along the way.
 
-**A unit in its own worktree** gets, in place of "commit and push to origin main":
+**A unit in its own worktree** gets, in place of the branch line and the landing:
 
 > You are in a git worktree of your own. Run `npm ci --prefer-offline --no-audit --no-fund` there
 > first, and never junction `node_modules` from the main checkout; `npm run build:plugin` before
 > `probe:screens`' first run, which makes the demo documents from it. If you need the browser pane,
 > start your own server, `preview_start name:"demo-tour-<n>"` (port 419<n>), never `demo-tour`
 > (4181), which is the main checkout's. Commit on your worktree's branch and do not push or touch
-> `main`. Your closing pass lands nothing: it proposes the landing as one `inbox` row to the document
-> path your hooks printed (the closing-pass skill says how) — report that row's id. Your decision
+> `main`. Your closing pass lands nothing: it proposes the landing as one `inbox` row to
+> **<the main checkout's document, by its absolute path>** (the closing-pass skill says how), never a
+> copy under your worktree — report that row's id. Your decision
 > number is **D-<n>** (more: D-<n+1>, … only if this list says so) — the driver hands out numbers so
 > two worktrees do not take the same one.
 
-Give each worktree child its own decision numbers, from the next free one in the log's index, and
-its own `<n>` from 1 to 4 for its demo port.
+Give each worktree child the main document's absolute path outright — a fresh worktree has no
+`dist-plugin/`, so its hooks print only a line saying so — its own decision numbers, from the next
+after the highest `decision` row, and its own `<n>` from 1 to 4 for its demo port.
 
 ## 3. After each unit
 
 1. **Check it landed, whatever the report says.** A session's note back is only its first 400
    characters, and a subagent's report is its own account, so read the facts: `git log --oneline -3`,
-   `git status --short`, `npm run docs:check` and `gh run list --workflow test.yml --branch main
-   --limit 2` (CI on what was pushed — a run still going is checked again before the next unit, and a
-   red one is a stop: fixing it is the next unit, M51 F6), in one call, and the unit's row
+   `git status --short` and `npm run docs:check`, in one call, and the unit's row
    (`format_rows unit match:{ref:"<ref>"} columns:[ref, state, commit, report]`). **The full report
    is the row's `report` column** (M51 F4), never the child's transcript paged through. No commit, or
    a red check, means **stop and say so**. Do not repair it yourself. One still `in_progress` after its child
@@ -168,18 +176,21 @@ its own `<n>` from 1 to 4 for its demo port.
    session's; keep or finish them"*, never discarded — then `claim_units units:["<ref>"]
    take_over:"<its taken_by>" taken_by:"…" branch:"…" commit:true`, which is refused unless that
    taker still holds it, and hand it to a fresh child as in step 2.
-2. **A worktree child's work reaches `main` through you.** When every unit started together has
-   reported: `git merge --no-edit <its branch>` for each, in `ref` order — a merge keeps the child's
-   commit hash, which its proposal names; a rebase would not. A conflict that is only both sides
-   appending (decision-log entries) is resolved by keeping both, in number
-   order; **one only in the plugin's version pin** (`hosts/claude/.claude-plugin/plugin.json`'s
-   `version`, `hosts/claude-plugin-release.json`), where two children each cut the next version, is
-   resolved by taking either side and running `node scripts/pin-plugin.mjs --plugin` once the
-   merges are done, committed with them; any other conflict is a stop. Then `npm run docs:check`, then **one `land_units
-   inbox:[{id, other_branch:true}, …]`** for every proposal (M51 U3, D-485) — one call, which writes
-   (D-573) — never a landing rebuilt from a report's prose. A proposal names its worktree's branch and
-   the claim names `main`, so without `other_branch` each is refused (found in M42 U7's dry run). Commit `docs/memory.emd`, push to origin main, and remove
-   each worktree once its branch is merged (`git worktree remove`, with no junction inside it).
+2. **A worktree child's work reaches the milestone's branch through you.** When every unit started
+   together has reported: **`node scripts/land-worktree.mjs <branch>…`**, the branches in `ref` order
+   (M67 U5). It merges each with `--no-edit` — a merge keeps the child's commit hash, which its
+   proposal names; a rebase would not — and resolves the two known conflicts: both sides appending
+   decision-log entries (both kept, in number order) and the plugin's version pin, where two children
+   each cut the next version (this side taken, then `node scripts/pin-plugin.mjs --plugin`, in the
+   merge). **Any other conflict aborts that merge and stops**, naming the file — a
+   `.claude/launch.json` where both sides removed configurations is the usual one, resolved by hand,
+   then the script rerun from that branch. It then runs `npm run docs:check`, removes each merged
+   worktree (refusing one whose `node_modules` is a junction) and deletes its branch. Then **one
+   `land_units inbox:[{id, other_branch:true}, …]`** for every proposal (M51 U3, D-485) — one call,
+   which writes (D-573) — never a landing rebuilt from a report's prose. A proposal names its
+   worktree's branch and the claim the milestone's, so without `other_branch` each is refused (found
+   in M42 U7's dry run). A docs:check red over a child's decision clears once that call writes its
+   row. Commit `docs/memory.emd`; push nothing.
 3. Relay the report, shorter: what landed, and what to look at.
 4. **Stop and wait for the maintainer's verdict when the unit is the maintainer's to judge.** That is every unit of a milestone
    that is about how things look or feel (all of M26), and any unit whose brief says to ask. For
@@ -196,8 +207,10 @@ its own `<n>` from 1 to 4 for its demo port.
 
 ## 4. When to stop
 
-- The maintainer says stop, or every planned unit is built. **Say the milestone is built and stop.
-  Closing it is the maintainer's** (`CLAUDE.md`).
+- The maintainer says stop, or every planned unit is built. **Every unit built → the full suite once**
+  (`npx vitest run`): CI runs only when the maintainer merges and pushes `main`, so this is the run
+  the branch gets; red is a stop. **Say the milestone is built, on which branch, and stop. Merging it
+  and closing it are the maintainer's** (`CLAUDE.md`).
 - A child failed, or left the tree dirty or red.
 - This session's own context passes ~150k. Say so, and ask for a fresh driver. It resumes from
   the rows, since nothing lives in this session that isn't in them.

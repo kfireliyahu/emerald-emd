@@ -439,8 +439,8 @@ function checkTermRows() {
  * fails the closing pass rather than quietly sending sessions back to polling.
  */
 const HOOK_LINES = [
-  ['SessionStart', 'node "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs" start-here "$CLAUDE_PROJECT_DIR"'],
-  ['UserPromptSubmit', 'node "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs" rows "$CLAUDE_PROJECT_DIR" inbox --match state=new --once-per-session'],
+  ['SessionStart', 'node "$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs" "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs" start-here "$CLAUDE_PROJECT_DIR"'],
+  ['UserPromptSubmit', 'node "$CLAUDE_PROJECT_DIR/scripts/run-hook.mjs" "$CLAUDE_PROJECT_DIR/dist-plugin/hooks.mjs" rows "$CLAUDE_PROJECT_DIR" inbox --match state=new --once-per-session'],
 ]
 
 function checkSessionHooks() {
@@ -465,6 +465,30 @@ function checkSessionHooks() {
   }
   if (typeof named !== 'string' || !fs.existsSync(path.join(root, named))) {
     errors.push('.claude/emerald.json must name the document the hooks read — { "document": "docs/memory.emd" }')
+  }
+}
+
+/**
+ * **A skill this repository uses as it ships has one source** (M67 U5, ENV-23):
+ * `hosts/claude/skills/`, which the plugin ships. Claude Code finds this
+ * repository's own skills under `.claude/skills/` alone, so the copy there is
+ * the same file, byte for byte; `--write` copies the shipped one over it. A fix
+ * made in the copy fails here rather than being lost at the next copy.
+ */
+const SHIPPED_SKILLS = ['declare-a-format']
+
+function checkShippedSkills() {
+  for (const name of SHIPPED_SKILLS) {
+    const source = `hosts/claude/skills/${name}/SKILL.md`
+    const copy = `.claude/skills/${name}/SKILL.md`
+    if (fs.existsSync(path.join(root, copy)) && read(copy) === read(source)) continue
+    if (process.argv.includes('--write')) {
+      fs.mkdirSync(path.join(root, path.dirname(copy)), { recursive: true })
+      fs.writeFileSync(path.join(root, copy), read(source))
+      console.log(`  wrote  ${copy}, from ${source}`)
+      continue
+    }
+    errors.push(`${copy} is not ${source}, its source — make the change there, then npm run docs:check -- --write copies it`)
   }
 }
 
@@ -554,6 +578,7 @@ checkAffectedFiles()
 checkRuleRows()
 checkTermRows()
 checkSessionHooks()
+checkShippedSkills()
 checkBudgets()
 checkHeadingMap(files)
 reportReadCost(files)

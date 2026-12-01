@@ -18,14 +18,17 @@
  * 4. **`init` in an empty repository** (M50 U1) — `npx -y -p <tarball> emerald-mcp init`, then the
  *    SessionStart hook it wrote printing start_here, then a second run that changes no file.
  *
- * It imports only Node's own modules and runs on the oldest Node it checks. It writes nothing in
+ * It imports only Node's own modules — and `mcp-call.mjs`, the stdio client the scripts share, which
+ * does too — and runs on the oldest Node it checks. It writes nothing in
  * the repository: the document, the tarball and the npm cache go in a temporary folder.
  */
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { connect } from './mcp-call.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const folder = resolve(root, process.argv[2] ?? 'dist-plugin')
@@ -55,49 +58,15 @@ function check(ok, what, detail = '') {
   }
 }
 
-/** One stdio server, spoken to one request at a time. */
-function serve(args) {
-  const child = spawn(node, [join(folder, 'server.mjs'), ...args], { stdio: ['pipe', 'pipe', 'pipe'] })
-  const waiting = new Map()
-  let buffer = ''
-  let stderr = ''
-  let next = 1
-  child.stderr.on('data', (chunk) => (stderr += chunk))
-  child.stdout.on('data', (chunk) => {
-    buffer += chunk
-    let at
-    while ((at = buffer.indexOf('\n')) !== -1) {
-      const line = buffer.slice(0, at).trim()
-      buffer = buffer.slice(at + 1)
-      if (!line) continue
-      const message = JSON.parse(line)
-      waiting.get(message.id)?.(message)
-      waiting.delete(message.id)
-    }
-  })
-  const exited = new Promise((done) => child.on('exit', done))
-  return {
-    request(method, params) {
-      const id = next++
-      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`)
-      return Promise.race([
-        new Promise((done) => waiting.set(id, done)),
-        exited.then((code) => ({ error: { message: `the server exited (${code}): ${stderr}` } })),
-        new Promise((done) => setTimeout(() => done({ error: { message: `no answer to ${method} in 60 s` } }), 60_000)),
-      ])
-    },
-    notify(method) {
-      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method })}\n`)
-    },
-    async call(name, args) {
-      const answer = await this.request('tools/call', { name, arguments: args })
-      const text = (answer.result?.content ?? []).map((part) => part.text ?? '').join('\n')
-      return { ok: !answer.error && !answer.result?.isError, text: answer.error?.message ?? text }
-    },
-    close() {
-      child.stdin.end()
-      child.kill()
-    },
+/** The package's server over stdio, initialized, through the client every script shares (scripts/mcp-call.mjs). */
+async function serve(args) {
+  try {
+    const client = await connect({ server: join(folder, 'server.mjs'), args, name: 'check-package', timeout: 60_000 })
+    check(Boolean(client.server.serverInfo), `initialize${args.length > 0 ? ` (${args.join(' ')})` : ''}`, JSON.stringify(client.server))
+    return client
+  } catch (error) {
+    check(false, 'initialize', error.message)
+    throw error
   }
 }
 
@@ -119,17 +88,9 @@ function run(command, args, options = {}) {
 
 try {
   // 1. The server's handshake, and a document it writes and reads back.
-  const server = serve(['--engine-only'])
-  const hello = await server.request('initialize', {
-    protocolVersion: '2025-06-18',
-    capabilities: {},
-    clientInfo: { name: 'check-package', version: '1' },
-  })
-  check(Boolean(hello.result?.serverInfo), 'initialize', JSON.stringify(hello.error ?? hello))
-  server.notify('notifications/initialized')
-  const listed = await server.request('tools/list', {})
-  const tools = listed.result?.tools ?? []
-  check(tools.some((tool) => tool.name === 'start_here'), `tools/list (${tools.length} tools)`, JSON.stringify(listed.error ?? listed))
+  const server = await serve(['--engine-only'])
+  const tools = await server.tools()
+  check(tools.some((tool) => tool.name === 'start_here'), `tools/list (${tools.length} tools)`)
 
   const created = await server.call('create_document', { path, packs: ['development'] })
   check(created.ok && existsSync(path), 'create_document with the development pack', created.text)
@@ -145,10 +106,8 @@ try {
   server.close()
 
   // The full server is the same file without the flag; it lists the ledger's tools too.
-  const full = serve([])
-  await full.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check-package', version: '1' } })
-  full.notify('notifications/initialized')
-  const fullTools = (await full.request('tools/list', {})).result?.tools ?? []
+  const full = await serve([])
+  const fullTools = await full.tools()
   check(fullTools.length > tools.length, `tools/list without --engine-only (${fullTools.length} tools)`)
   full.close()
 
