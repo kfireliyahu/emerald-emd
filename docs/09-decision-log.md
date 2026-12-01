@@ -501,6 +501,8 @@ written out here.
 | D-596 | 2026-11-17 | A form's field is sized by dragging its edge, and the width is the form's own: kept in the input view's address as `width:<column>=<px>`, the same on a dashboard's block and on the form's page, set in a conversation with `arrange_views` `widths`, and never the format's table widths | Later |
 | D-597 | 2026-11-18 | A row's action is carried by the conversation that wrote the row, through the connectors that conversation already has; a row typed in the app waits, pending in the document, for the next conversation; Emerald holds no login of another service and starts no session of its own | M62 |
 | D-598 | 2026-11-18 | A conversation asks once for everything waiting — these rows were added, act on them? — and deleting a row, or moving it to another state, leaves what its action made elsewhere alone | M62 |
+| D-599 | 2026-11-18 | What an action has due is worked out from the rows against what was last sent, not queued when a row is written | M62 |
+| D-600 | 2026-11-18 | A change goes as an update only when the update tool takes every column that changed; otherwise it is a replace, asked in the same one question | M62 |
 | D-601 | 2026-11-23 | A format's rows go out as JSON: a subcommand of the server, a tool that writes only inside the document's folder, and saved exports as rows; money as exact text beside its currency, the same bytes every time | M63 |
 | D-602 | 2026-11-23 | The export tool is marked a write: it reads the document and never writes it, so parity counts it a read, but it writes a file, so `readOnlyHint` is false, not destructive, idempotent | M63 |
 | D-603 | 2026-11-23 | A nest is one string a person types — `keyword.card as=keywords order=position` — the same on the command line, in the tool and in a saved export's cell; its link back is read off the graph, refused when there are two, and left out of each child | M63 |
@@ -765,6 +767,44 @@ its document and calendar were the maintainer's picks too (a new meals document 
 calendar of its own).
 Replacing on change (a tool with no update) is unaffected: a changed row is not a deleted one.
 
+## D-599 · 2026-11-18 · What an action has due is worked out from the rows against what was last sent, not queued when a row is written <a id="d-599"></a>
+
+**Context.** D-597 lets a row typed in the app wait for the next conversation, but the app knows
+nothing of actions: no write path records that a row now needs one. M62 U1, the spike, had to find
+an app-typed and an app-changed row at the next `start_here`.
+
+**Decision.** Due is worked out whenever the document is read for it. A row whose kept column is
+empty and that nothing was sent for is due to be made; a row whose source columns (the ones its
+inputs read) differ from the version last sent is due to be changed. What was sent is kept per row:
+the tool, the inputs, the row version, and what came back or the error. So no write path needs a
+hook, the app's included, and a deleted row has nothing due (D-598). Source columns are compared,
+never filled inputs: a conversion such as the next date moves every day.
+
+**Rejected.** A queue written beside each row write (every write path, the app's too, would need
+it, and a row changed twice would queue twice); comparing the filled inputs (they move with the
+clock).
+
+**Consequences.** Found in M62 U1, where both rows were found by the next `start_here`. Landed
+from the spike's inbox row by M67 U1; the spike's branch is deleted and its report on the unit row
+is the record.
+
+## D-600 · 2026-11-18 · A change goes as an update only when the update tool takes every column that changed; otherwise it is a replace, asked in the same one question <a id="d-600"></a>
+
+**Context.** A row can change in a column the target's update tool cannot carry — a calendar
+event's repeat days, which `update_event` does not take. In M62 U1 a change of days went as a time
+change, and the row and the calendar then disagreed with nothing left to notice it.
+
+**Decision.** The declaration's update names the inputs it carries. A change only to columns those
+inputs read is an update. A change to any other source column is a replace — make the new one,
+remove the old one, which D-598 allows a changed row — named with its reason in the same one
+question. An update is never reported done while part of the change was dropped.
+
+**Rejected.** Sending the update and dropping what it cannot carry (what M62 U1 did, silently
+wrong); refusing the change (the person meant it).
+
+**Consequences.** An action's declaration says what its update carries. Landed from the spike's
+inbox row by M67 U1.
+
 ## D-601 · 2026-11-23 · A format's rows go out as JSON: a subcommand of the server, a tool that writes only inside the document's folder, and saved exports as rows; money as exact text beside its currency, the same bytes every time <a id="d-601"></a>
 
 **Context.** D-285 named an export as the way out of a document, and none was built. A project
@@ -910,57 +950,6 @@ neither pack would get a place holding only Save as, not asked for); the plugin'
 
 **Consequences.** The term `Export` is the app's. A shell older than M63 U4 has no `exports` on its
 bridge, and the page draws no section, as in a browser tab.
-
-## D-632 · 2026-11-26 · The engine's other views keep the format's one Add and one strip of controls, and say every word through the catalogue: Roadmap and Ready to start carry the table's Add behind the same refusal; the board's Lanes by, the roadmap's fold filters, In the order of, Columns and Fold all, and the ready list's Columns sit in one strip of the same classes under the tabs; a line or card left at its view's columns drops a state its group already says and a link its name already says; and a sentence the engine builds for a screen is a key and its parts, said by the screen <a id="d-632"></a>
-
-**Context.** M64 F17-F20, after U14 (D-626) and F9 (D-627). Switching from Table or Board to
-Roadmap or Ready to start lost the format's one primary Add; the roadmap's title row held three
-fields and cut the fold's filter to *Filter unit b*; the board, the roadmap and the ready list each
-drew their controls their own way. The taste check found the ready list's rows each saying PLANNED
-under *Ready to start* and a unit's milestone `M2` beside its ref `M2 U3`, on the board too. And
-probe:screens in Hebrew still found English on the board (47), the roadmap (24), ready (18), the
-agenda (19) and the connections (73), and in sentences `src/domain/format` builds for a screen.
-
-**Decision.**
-
-1. **Roadmap and Ready to start carry the table's Add** (`FormatLinkViews`' frame): hidden behind
-   the same refusal (`rowWriteRefusalOnScreen`, a read-only copy), and opening what the table's opens
-   — the default input view, or a new entry. One primary on every view of a format.
-2. **The views' controls are one strip under the tabs** (`VIEW_STRIP` in `BoardView.tsx`): the
-   board's *Lanes by* and *Columns*; the roadmap's filters for what it folds (moved off the title row
-   and wide enough to say whose rows), *In the order of*, *Columns* and *Fold all*; the ready list's
-   *Columns*. *Columns* is a text action like *Fold all* beside it. A roadmap row's dot still folds it
-   for the pointer, but the chevron is its one keyboard stop.
-3. **A line or a card at its view's own columns says nothing its group or its name says**
-   (`lineColumns.ts`): no state chip on the ready list when its ready state is one member
-   (`chosenLines(…, grouped)`), and no link whose words are whole words of the row's name
-   (`namedByRow`: `M2` in `M2 U3`, never in `M20 U1`). A column chosen under *Columns* is drawn
-   regardless.
-4. **The words are the catalogue's, in English and Hebrew**: `views` (board, list, roadmap, ready,
-   agenda, day words, *Columns*), two new areas `connections` (the graph, *Every connection, in
-   words*, the connection form) and `dashboards` (blocks, making one, a rollup), and `formats` (making
-   a format, a column's questions, Show as, a range, the input view's kept and lacking sentences).
-   Every file is on `words.test.ts`' translated list.
-5. **A sentence the engine builds for a screen returns a key and its parts** (`Said<K>` in
-   `view.ts`: `showAsKey`, `tickSaid`, `relativeDaySaid`, `dueSaidOf`, `figureRangeSaying`), and the
-   screen says it with `t()`. `src/domain/format` imports nothing from `src/i18n`, not even a type
-   (`boundary.test.ts`), so the keys are literal types `t()` checks where it is called. The English
-   functions stay for the plugin, which answers a model in English; a function the screen also calls
-   takes an optional `t` that defaults to English (`cellText`, `keptSentence`, `lackingSentence`,
-   `creationOf`).
-
-**The budget** for `#/formats/milestone/roadmap` and `#/formats/unit/ready` rises by what the Add
-costs (an action, a word, the filled colour) — the brief asked for the Add, and the table's route
-already pays it.
-
-**Still English** (follow-ups M64 F35-F37): the connections' sentences built in
-`src/domain/format/connections.ts` (`edgeWords`, the panel's headline, a column's endpoint hover),
-the dashboard's helpers in `src/ui/formats/dashboard.ts` and the refusals of `madeInPlace.ts` and
-`inputBlock.ts`, and quick add's placeholder in `listView.ts`; and type tiles (`TYPE_WORDS`).
-
-**Rejected.** Keeping the Add on the table alone (switching views lost the one action the format
-asks for). A per-view toolbar of its own (three looks for one job). Importing `MessageKey` into the
-domain (the boundary forbids it, and a literal key type checks the same at the call).
 
 ## D-657 · 2026-12-01 · A variant is one format with a kind column and the columns each kind requires, already enforced; Emerald names and teaches it and writes a row's children in one call, and builds no new concept for it <a id="d-657"></a>
 
