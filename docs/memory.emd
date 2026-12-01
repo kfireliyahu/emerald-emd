@@ -6324,7 +6324,8 @@ evidence: 24 local `function Centered`; hashing the bodies gives 7 variants, 11 
 action: merge
 into: src/ui/components/Centered.tsx (one component, `as`/width prop)
 risk: Low in code; these are the screens M64's redesign rewrites on m64-redesign, so merging on main now makes conflicts there.
-state: open
+state: done
+outcome: M67 U7: src/ui/components/Centered.tsx (width md|prose|none, block) replaces 24 copies in 7 variants.
 
 ### DUP-10
 found_by: M67 U0
@@ -6420,7 +6421,8 @@ evidence: Identical: `basisPoints === undefined ? '' : basisPointsText(basisPoin
 action: merge
 into: src/core/percent.ts beside formatPercent
 risk: None.
-state: open
+state: done
+outcome: M67 U7: basisPointsOrBlank in core/percent.ts replaces the copies in FundEditor and csv.ts.
 
 ### DUP-18
 found_by: M67 U0
@@ -6433,6 +6435,7 @@ action: merge
 into: src/core/text.ts `isolated(text)` and `isolatedLtr(text)` (core so electron can import it too)
 risk: None; same characters.
 state: open
+outcome: M67 U7: isolated and isolatedLtr in core/text.ts replace viewAnswers', ByMerchant's and months' copies; electron/recents.ts:69 is M67 U8's.
 
 ### DUP-19
 found_by: M67 U0
@@ -6456,7 +6459,8 @@ evidence: `const write = (work) => { setProblem(undefined); try { mutate(...); r
 action: merge
 into: a hook useDocumentWrite() in src/ui/ (returns { write, problem, clearProblem })
 risk: Some closures also rescan settlements or pass `now`; the hook needs an after-write callback. Same M64 branch overlap as above.
-state: open
+state: done
+outcome: M67 U7: src/ui/useDocumentWrite.ts (useDocumentWrite, useGuardedWrite) replaces 14 closures; screens that also clear an undo keep a 3-line wrapper.
 
 ### DUP-20
 found_by: M67 U0
@@ -6589,6 +6593,7 @@ action: merge
 into: src/core/errorText.ts `messageOf(error: unknown): string` (core so electron and domain may reach it)
 risk: None beyond churn; purely mechanical.
 state: open
+outcome: M67 U7: src/core/errorText.ts, used in all 31 src/ui files; 33 sites in 23 files outside src/ui (plugin, electron, App, state, domain, data, demo) are M67 U8's.
 
 ### DUP-30
 found_by: M67 U0
@@ -6637,7 +6642,8 @@ evidence: "jscpd: 7 exact clones ReadReport/ReadSlip (22+22+18+14+14+13+13+12 li
 action: merge
 into: src/ui/documents/ReadFlow.tsx (the read step) and src/ui/documents/ReviewFrame.tsx (title by source, page + pointed line, doubts), each flow passing only its figures table
 risk: Medium: two flows that the maintainer judges on real documents; a shared frame changes both at once. Ledger work is now M59's.
-state: open
+state: done
+outcome: M67 U7: one read-then-review flow in src/ui/documents/ (useReadFlow, ReadStep, ReviewFrame); each flow supplies its words and figures; each keeps its own Doubts.
 
 ### DUP-5
 found_by: M67 U0
@@ -6649,7 +6655,8 @@ evidence: jscpd: DepositCheck.tsx:300-323 = FundDetail.tsx:944-967 (24 lines), F
 action: merge
 into: src/ui/wealth/parts.tsx already exports Section/Tag: move Figure and Verdict there (or ui/components/), and have the local Field variants use components/Field.tsx
 risk: Visual drift between screens is possibly intended per screen; M64's kit may already replace these.
-state: open
+state: done
+outcome: M67 U7: Figure and Section once in wealth/parts.tsx; DeductionTypes' and PanelForm's fields use components/Field; three Verdicts, two Fields and two Tags kept, their markup or meaning differs.
 
 ### DUP-6
 found_by: M67 U0
@@ -6661,7 +6668,8 @@ evidence: Exact clones of 21+14 lines (save/cancel footer and validation block),
 action: merge
 into: src/ui/components/PanelForm.tsx footer for the editors; AskAtButton built on ConfirmAtButton
 risk: Low.
-state: open
+state: done
+outcome: M67 U7: savings/EditorField.tsx for the holding and place editors; NoteField in PanelForm for four editors; useAnchoredPopover under ConfirmAtButton and AskAtButton.
 
 ### DUP-7
 found_by: M67 U0
@@ -6674,6 +6682,7 @@ action: merge
 into: core/text.ts `listed` for English answers; viewAnswers.ts `joined(t, parts)` (moved to src/i18n/) with one catalogue key for the UI
 risk: Hebrew wording: the five keys might have different Hebrew conjunction forms; check he/*.ts before collapsing keys. exportCommand.ts is being edited on this branch now.
 state: open
+outcome: M67 U7: src/i18n/joined.ts (joined, joinedMaqaf; keys views.and and views.andMaqaf) for the screens; domain/format/reread.ts uses core's listed; the plugin copies (exportCommand.ts, tools/formats.ts, tools/views.ts) are M67 U8's.
 
 ### DUP-8
 found_by: M67 U0
@@ -8081,7 +8090,8 @@ from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M67 U7 is built on worktree-agent-a105350c54a415261 at 74ad9b9: Centered, useDocumentWrite, errorText (src/ui), the read-then-review flow, the display blocks, the editor scaffolding, joined, basisPointsOrBlank and isolated each have one home; probe:screens identical before and after on 112 results; full suite green.\n\n```json\n{\"unit\":\"M67 U7\",\"files\":\"src/ui/components/Centered.tsx\\nsrc/ui/useDocumentWrite.ts\\nsrc/core/errorText.ts\\nsrc/core/errorText.test.ts\\nsrc/ui/documents/useReadFlow.ts\\nsrc/ui/documents/ReadStep.tsx\\nsrc/ui/documents/ReviewFrame.tsx\\nsrc/ui/funds/ReadReport.tsx\\nsrc/ui/paychecks/ReadSlip.tsx\\nsrc/ui/funds/ReportReview.tsx\\nsrc/ui/paychecks/SlipReview.tsx\\nsrc/ui/wealth/parts.tsx\\nsrc/ui/components/Field.tsx\\nsrc/ui/components/PanelForm.tsx\\nsrc/ui/savings/EditorField.tsx\\nsrc/ui/components/useDismiss.ts\\nsrc/i18n/joined.ts\\nsrc/core/text.ts\\nsrc/core/percent.ts\\nsrc/data/export/csv.ts\\nsrc/domain/format/reread.ts\\nsrc/i18n/en/views.ts\\nsrc/i18n/he/views.ts\\nsrc/ui/screens/ (24 screens' Centered, 11 screens' guarded write)\",\"commit\":\"74ad9b9\",\"branch\":\"worktree-agent-a105350c54a415261\",\"decisions\":[],\"review_entries\":[],\"follow_ups\":[]}\n```"
 refs: M67 U7
-state: new
+state: applied
+became_unit: M67 U7
 
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
@@ -18538,23 +18548,28 @@ report: "M67 U6 built at 06be42b on m67-cleanup. Before -> after, measured on th
 milestone: M67
 scope: app
 title: One implementation per job in the screens: the empty state, the guarded write, the error text, the shared blocks, one reading flow
-state: in_progress
+landed: 2026-12-01
+state: built
 brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings, with each twin's path and the proposed home: `format_rows finding match:{ref:[DUP-1, DUP-2, DUP-3, DUP-4, DUP-5, DUP-6, DUP-7, DUP-17, DUP-18]}`.\n\n`Centered` once, in src/ui/components/ (DUP-1, 24 screens, 7 variants: one component with the props the variants need); a `useDocumentWrite()` hook for the clear-mutate-catch closure (DUP-2, 13 files); `errorText(error)` in src/core/ for the 73 inlined idioms (DUP-3); fund-report and payslip reading as one read-then-review flow (DUP-4, about 250 cloned lines; the maintainer ruled merge); the per-screen display blocks once (DUP-5); the holding and place editors' form scaffolding once (DUP-6); `listed` from core for sentence lists, under one catalogue key per shape (DUP-7); one basis-points formatter (DUP-17); bidi isolation inside a string through one helper (DUP-18).\n\nNo screen changes how it looks or reads: check the routes touched with `npm run probe:screens` before and after, light, dark and Hebrew, and say any difference. Each finding taken: state `done` with an `outcome`."
-files: "src/ui/components/\nsrc/core/\nsrc/ui/documents/ReadReport.tsx\nsrc/ui/documents/ReadSlip.tsx"
+files: "src/ui/components/Centered.tsx\nsrc/ui/useDocumentWrite.ts\nsrc/core/errorText.ts\nsrc/core/errorText.test.ts\nsrc/ui/documents/useReadFlow.ts\nsrc/ui/documents/ReadStep.tsx\nsrc/ui/documents/ReviewFrame.tsx\nsrc/ui/funds/ReadReport.tsx\nsrc/ui/paychecks/ReadSlip.tsx\nsrc/ui/funds/ReportReview.tsx\nsrc/ui/paychecks/SlipReview.tsx\nsrc/ui/wealth/parts.tsx\nsrc/ui/components/Field.tsx\nsrc/ui/components/PanelForm.tsx\nsrc/ui/savings/EditorField.tsx\nsrc/ui/components/useDismiss.ts\nsrc/i18n/joined.ts\nsrc/core/text.ts\nsrc/core/percent.ts\nsrc/data/export/csv.ts\nsrc/domain/format/reread.ts\nsrc/i18n/en/views.ts\nsrc/i18n/he/views.ts\nsrc/ui/screens/ (24 screens' Centered, 11 screens' guarded write)"
 blocks: ["M67 U4"]
 taken_by: run-milestone driver
 started: 2026-12-01
-branch: m67-cleanup
+branch: worktree-agent-a105350c54a415261
+commit: 74ad9b9
 paths: "src/ui/\nsrc/core/"
 
 ### M67 U8
 milestone: M67
 scope: plugin
 title: One implementation per job in the plugin, the repositories and the scripts: one format resolver, a write-tool factory, shared row helpers
-state: planned
-brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings: `format_rows finding match:{ref:[DUP-8, DUP-9, DUP-10, DUP-11, DUP-12, DUP-13, DUP-14, DUP-15, DUP-16, DUP-20, DUP-21, DUP-22]}`.\n\nOne format resolver with its refusal (DUP-8: written five times, and three of them skip the unsettled-table check, which is a bug to fix with a test); finding a holding by id or unique name once (DUP-9); a write-tool factory, definition plus item reader plus plan, describe and apply, that the write tools are built with, along with `requireString`/`commit` helpers in tool.ts (DUP-10, 89 and 51 repeats); the repositories' row helpers once (DUP-11); the ledger's settings read lists with the strict reader M45 named, with a test on a damaged list (DUP-12); the three FNV hashes in one file with honest names, values unchanged since they are stored (DUP-13); the backup fs adapter once (DUP-14); shownPath once (DUP-15); a rollup prints a real number to 6 significant digits, as a verdict does (DUP-16, the maintainer, 2026-12-01); the demo scripts' shared setup and money helpers once (DUP-21); the in-file repeats (DUP-22). Kept by ruling: the engine's English twins of catalogue sentences, guarded by tests, since the plugin answers in English (DUP-20) — mark it `kept`.\n\nNo tool's answer changes except DUP-8's fix and DUP-16: the plugin's tests and the ask-cold check say so. Each finding taken: state `done` with an `outcome`."
+state: in_progress
+brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings: `format_rows finding match:{ref:[DUP-8, DUP-9, DUP-10, DUP-11, DUP-12, DUP-13, DUP-14, DUP-15, DUP-16, DUP-20, DUP-21, DUP-22]}`.\n\nOne format resolver with its refusal (DUP-8: written five times, and three of them skip the unsettled-table check, which is a bug to fix with a test); finding a holding by id or unique name once (DUP-9); a write-tool factory, definition plus item reader plus plan, describe and apply, that the write tools are built with, along with `requireString`/`commit` helpers in tool.ts (DUP-10, 89 and 51 repeats); the repositories' row helpers once (DUP-11); the ledger's settings read lists with the strict reader M45 named, with a test on a damaged list (DUP-12); the three FNV hashes in one file with honest names, values unchanged since they are stored (DUP-13); the backup fs adapter once (DUP-14); shownPath once (DUP-15); a rollup prints a real number to 6 significant digits, as a verdict does (DUP-16, the maintainer, 2026-12-01); the demo scripts' shared setup and money helpers once (DUP-21); the in-file repeats (DUP-22). Kept by ruling: the engine's English twins of catalogue sentences, guarded by tests, since the plugin answers in English (DUP-20) — mark it `kept`.\n\nNo tool's answer changes except DUP-8's fix and DUP-16: the plugin's tests and the ask-cold check say so. Each finding taken: state `done` with an `outcome`.\nDriver, 2026-12-01, from M67 U7's report: also finish what U7 left outside src/ui. DUP-3: use src/core/errorText.ts at the 33 sites in 23 files outside src/ui — plugin write.ts (5), tools/plan.ts (2), document.ts (2), tools/taxonomy.ts, tools/landing.ts, tools/intake.ts, tools/formats.ts, tools/categoryEdits.ts, store.ts, server.ts, formatWatch.ts, files.ts, elsewhere.ts; electron updates.ts (2), documents.ts (electron may not import src/core today: give it the one helper the way the shell shares code, or a twin with a test that they agree); App.tsx (2), state/documentStore.ts, domain/format/jsonRows.ts, data/storage/fileSystem.ts, data/repositories/formatRowRepository.ts, demo/main.tsx, demo/tour/main.tsx, demo/tour/player.ts. DUP-7: the plugin's sentence-list copies (exportCommand.ts:112, plugin/tools/formats.ts:1526, plugin/tools/views.ts:801) onto core's listed. DUP-18: electron/recents.ts:69's bidi isolation onto core/text.ts's isolated (same constraint as electron above). Mark DUP-3, DUP-7 and DUP-18 done when finished."
 files: "src/plugin/tools/tool.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/data/repositories/"
 blocks: ["M67 U4"]
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: m67-cleanup
 paths: "src/plugin/\nsrc/data/repositories/\nsrc/core/\nelectron/bridge.ts\nscripts/demo/"
 
 ### M67 U9
