@@ -8,7 +8,7 @@ language: 24
 
 One decision the project made, as a row: what was undecided, what was decided, when, and whether it still stands. A decision log kept as prose grows until nobody reads it end to end, and then the same question gets decided again, differently, by somebody who did not know it had been answered. A row is found by asking — `search:"caching"`, `match:{state:live}` — rather than by reading.
 
-**A decision others already rely on is not changed in place.** When it stops being true, a later decision supersedes it: the new row names the old one in `supersedes`, and the old one's `state` becomes `amended` or `superseded`. That is why there is no field to overwrite, and why the history stays readable. Correcting the wording of a decision the same day it was written is fine; changing what it says once others have acted on it is not.
+**A decision others already rely on is not changed in place.** When part of it stops being true, a later decision names it in `amends` and its `state` becomes `amended`, the rest of it still standing; when all of it does, the later one names it in `supersedes` and it becomes `superseded`. That is why there is no field to overwrite, and why the history stays readable. Correcting the wording of a decision the same day it was written is fine; changing what it says once others have acted on it is not.
 
 `question` and `answer` are the two halves every decision has. Kept apart, a session can be handed the answer alone and act on it, and go and read the question when the answer is not enough.
 
@@ -27,9 +27,10 @@ A decision makes no claim: its rules are "not empty" and "this link resolves", w
 | title | text |  |  |  | yes | no |  |  |  | The decision in one line, as a sentence — `Orders are kept for seven years`. |
 | question | text |  |  |  | yes | no |  |  |  | What was undecided before this — the thing a later session would otherwise decide differently by accident. |
 | answer | text |  |  |  | yes | no |  |  |  | What was decided. Enough on its own that a session need not read the argument to act correctly. |
-| supersedes | link | decision |  |  | no | no |  |  |  | The earlier decision this one replaces or amends — `D-7`. Empty for a decision that changes nothing before it. |
+| supersedes | link | decision |  |  | no | no |  |  |  | The earlier decision this one replaces whole — `D-7`. Empty for a decision that replaces nothing before it. |
 | state | enum |  |  |  | yes | no | live, amended, superseded |  |  | Whether this is still the decision of record. `amended`: a later decision changed part of it and the rest still stands. `superseded`: a later decision replaced it. A decision others rely on is never rewritten, so this column is how to ask. |
 | affects | text |  |  |  | no | no |  |  |  | The files this decision makes wrong, one path per line — `guide/install.md`, or an absolute path anywhere on the machine such as `~/notes/setup.md`. Each is searched for the claim the decision made false when it lands. Empty for a decision that makes no prose wrong. |
+| amends | links | decision |  |  | no | no |  |  |  | The earlier decisions this one changes part of, the rest of each still standing — `["D-7", "D-9"]`. Each becomes `amended` when this one lands. Empty for a decision that amends nothing. |
 
 ## rows
 
@@ -5416,6 +5417,16 @@ question: Another project's session found no variants (one kind of thing in seve
 answer: No. A format with an enum `kind` column and `x is required only when kind is A` claims is a variant: the database refuses a row of one kind carrying another's fields or missing its own. What was missing is that nobody could find it, and that a row and its child rows take two calls. So the guide, the declare-a-format skill and `formats` name the pattern as variants, and `record_format_rows` takes a row's children inline, as `export_format_rows` folds them in (D-603). A form showing only the chosen kind's fields waits on M65. Rejected: a variant type in the declaration language (a second way to say what claims already say).
 state: live
 
+### D-658
+date: 2026-12-01
+milestone: M66
+scope: plugin
+title: A decision names the decisions it changes part of in amends, a list of decisions beside supersedes, which now means replaced whole; landing a decision that amends others sets each still live to amended
+question: A decision that changed part of earlier ones said so in prose, so what it amended was a text search and the amended row's state was set by hand; supersedes held one decision and meant replaces or amends. How does a decision name what it amends, and who sets the amended one's state?
+answer: The development pack's decision gains amends: links to decision, optional, a list. supersedes stays a single link meaning replaced whole. Keeping the pack again completes an older document's decision with amends at language 14, rows kept (tested in text and SQLite). The decision entry shows amends in its header line. land_units' decisions take amends like any column, and landing sets each named decision that is live to amended, in its own step after the decisions (the diff heads it 'decision amended'); one already amended or superseded is left as it is. Writing amends through record_format_rows directly changes no state. Not done: rewriting past 'Amended by' prose into links.
+state: live
+affects: "src/data/packs/development/formats/decision.format.md\ndocs/plugin.md"
+
 ### D-660
 date: 2026-12-01
 milestone: M66
@@ -7220,7 +7231,9 @@ from: F:/projects/emerald/docs/memory.emd
 sent_on: 2026-12-01
 body: "M66 U5's landing, from branch worktree-agent-a8039bbd263eae2ef at 3d467fa. After merging, keep the development pack again on docs/memory.emd with a build that has this change (npm run build:plugin, then keep_packs) — pack.test.ts's three docs/memory.emd checks fail until it is, because a worktree commits no copy of the document.\n\n```json\n{\"unit\": \"M66 U5\", \"files\": \"src/data/packs/development/formats/decision.format.md\\nsrc/data/packs/development/views.md\\nsrc/data/packs/development/past.ts\\nsrc/data/packs/development/pack.test.ts\\nsrc/plugin/tools/landing.ts\\nsrc/plugin/tools/landing.test.ts\\ndocs/plugin.md\\ndocs/09-decision-log.md\", \"commit\": \"3d467fa\", \"branch\": \"worktree-agent-a8039bbd263eae2ef\", \"decisions\": [{\"ref\": \"D-658\", \"title\": \"A decision names the decisions it changes part of in amends, a list of decisions beside supersedes, which now means replaced whole; landing a decision that amends others sets each still live to amended\", \"question\": \"A decision that changed part of earlier ones said so in prose, so what it amended was a text search and the amended row's state was set by hand; supersedes held one decision and meant replaces or amends. How does a decision name what it amends, and who sets the amended one's state?\", \"answer\": \"The development pack's decision gains amends: links to decision, optional, a list. supersedes stays a single link meaning replaced whole. Keeping the pack again completes an older document's decision with amends at language 14, rows kept (tested in text and SQLite). The decision entry shows amends in its header line. land_units' decisions take amends like any column, and landing sets each named decision that is live to amended, in its own step after the decisions (the diff heads it 'decision amended'); one already amended or superseded is left as it is. Writing amends through record_format_rows directly changes no state. Not done: rewriting past 'Amended by' prose into links.\", \"affects\": \"src/data/packs/development/formats/decision.format.md\\ndocs/plugin.md\"}], \"review_entries\": [], \"follow_ups\": [], \"report\": \"amends: -> [decision] added to the development pack's decision (links, optional), after affects; supersedes' note now says replaced whole, and the format notes say which is which. Older documents carry forward by keeping the pack again (pack.test.ts, both encodings). land_units sets each live decision a new one amends to amended in a step of its own; amended or superseded ones are left. Tests: pack.test.ts and landing.test.ts green; related run 1144/1145 (privacy timed out under load, passes alone); typecheck green. docs:check's one error is D-658's row, which this landing writes. docs/memory.emd must be kept with this build's pack on the main checkout after merge.\"}\n```"
 refs: M66 U5
-state: new
+state: applied
+answered_by: D-658
+became_unit: M66 U5
 
 ### Make the payoff visible: record what a session read, and a per-milestone retro
 from: maintainer — from another project (anonymous)
@@ -19965,9 +19978,12 @@ report: M66 U1 built at 9acc311 on conversation-gaps. update_format_rows takes, 
 milestone: M66
 scope: plugin
 title: Quiet answers: an export names what it wrote, and the notes about ids and backups are said once per conversation
-state: planned
+state: in_progress
 brief: "Over a long session the same text came back thousands of times: every write to a text-stored document ends with the paragraph about ids ending with the call; every committed write ends with where the backup went and how many were pruned; a saved-exports run prints a line for every file, current or not (19 lines when 2 changed).\n\nThe maintainer chose: once per conversation. The server process is the conversation: the first write in a process says the ids paragraph and the backup note in full, later ones say nothing of either, unless something differs (a backup failed or was refused, copies of a gone document swept, the encoding changed). A refusal still says where the earlier copies are. The every-saved-export answer names each file written or refused, then one line: N already current. The command line `export` keeps its own output, and decide whether it takes the same summary (a person at a terminal reads it once).\n\nTests: two writes in one process, the second without either note; a refused write still points at the copies; an export of 19 files with 2 changed answers in 3 lines. Keep `check: true` listing what differs."
 files: "src/plugin/write.ts\nsrc/plugin/backup.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts"
+taken_by: run-milestone driver
+started: 2026-12-01
+branch: conversation-gaps
 paths: "src/plugin/write.ts\nsrc/plugin/exportCommand.ts\nsrc/plugin/tools/exportRows.ts\nsrc/plugin/tools/formats.ts"
 
 ### M66 U3
@@ -19992,13 +20008,17 @@ paths: "src/plugin/tools/\nsrc/plugin/server.ts"
 milestone: M66
 scope: plugin
 title: A decision amends others: an `amends` link on the development pack's decision
-state: in_progress
+landed: 2026-12-01
+decision: D-658
+state: built
 brief: "A decision that changes earlier ones says so in prose (\"Amended by D-x\" in their answers), so finding what one amended is a text search, and the amended row's state is set by hand. `supersedes` exists, for a decision that replaces another whole.\n\nAdd `amends: → [decision]` to the development pack's `decision` format. A document made before it opens and carries forward with its rows (D-276, D-443, D-576), with the test, in both encodings. The pack's views and `start_here`'s column line follow (`pack.test.ts` prints the new table). `land_units`' decisions take `amends` too. Decide, and say in the report, whether landing a decision that amends another sets that one's state to `amended`; if it does, say it in the answer.\n\nNot in this unit: rewriting this project's own past \"amended by\" prose into links."
-files: "src/data/packs/development/formats\nsrc/data/packs/development/pack.test.ts\nsrc/plugin/tools/landing.ts"
+files: "src/data/packs/development/formats/decision.format.md\nsrc/data/packs/development/views.md\nsrc/data/packs/development/past.ts\nsrc/data/packs/development/pack.test.ts\nsrc/plugin/tools/landing.ts\nsrc/plugin/tools/landing.test.ts\ndocs/plugin.md\ndocs/09-decision-log.md"
 taken_by: run-milestone driver
 started: 2026-12-01
-branch: conversation-gaps
+branch: worktree-agent-a8039bbd263eae2ef
+commit: 3d467fa
 paths: src/data/packs/development/
+report: amends: -> [decision] added to the development pack's decision (links, optional), after affects; supersedes' note now says replaced whole, and the format notes say which is which. Older documents carry forward by keeping the pack again (pack.test.ts, both encodings). land_units sets each live decision a new one amends to amended in a step of its own; amended or superseded ones are left. Tests: pack.test.ts and landing.test.ts green; related run 1144/1145 (privacy timed out under load, passes alone); typecheck green. docs:check's one error is D-658's row, which this landing writes. docs/memory.emd must be kept with this build's pack on the main checkout after merge.
 
 ### M66 U6
 milestone: M66
@@ -20024,6 +20044,7 @@ issue: 420
 means: 480
 
 ### decision entry
+amends: header
 answer: markdown
 milestone: header
 question: markdown
