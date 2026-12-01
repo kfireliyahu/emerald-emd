@@ -179,6 +179,8 @@ import { heldIds, listColumns, listQuery } from '@/ui/formats/entryList.ts'
 import { filterAddress, inputAddress, inputShapeOf } from '@/ui/formats/addressFilter.ts'
 import { toggleEntryList, useEntryListHidden } from '@/ui/useEntryList.ts'
 import { rollupWords } from '@/ui/formats/dashboard.ts'
+import { errorText } from '@/core/errorText.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **A format's rows, on the format's own screen** — M20 U1
@@ -751,7 +753,7 @@ export function FormatRows({
   }, [db, shaping, data?.declaration, data?.declarations, data?.units, revision])
 
   if (db === undefined || data === undefined) {
-    return <Centered>{t('formats.rows.noDocument')}</Centered>
+    return <Centered width="prose">{t('formats.rows.noDocument')}</Centered>
   }
 
   // A hash naming a format this document has not got — a stale bookmark, or one
@@ -969,7 +971,7 @@ export function FormatRows({
     try {
       mutate(work)
     } catch (error) {
-      return error instanceof Error ? error.message : String(error)
+      return errorText(error)
     }
     setMaking(undefined)
     return undefined
@@ -1117,7 +1119,7 @@ export function FormatRows({
                 }),
               )
             } catch (error) {
-              return error instanceof Error ? error.message : String(error)
+              return errorText(error)
             }
             if (was === undefined) navigate(inputPath(declaration.name, named) + address, { replace: true, ...along })
             return undefined
@@ -1872,7 +1874,7 @@ export function FormatRows({
           revision={revision}
         />
       ) : data.rows.length === 0 && ((filtered && data.refusal === undefined) || locked !== undefined) ? (
-        <Centered>
+        <Centered width="prose">
           {!filtered || data.refusal !== undefined ? (
             <Phrase text={t('formats.rows.none')} parts={{ title: <Bidi>{declaration.title}</Bidi> }} />
           ) : search.trim() !== '' && filter.match === undefined ? (
@@ -2330,14 +2332,6 @@ function foldedVerdicts(
     identity,
     verdict: evaluateIdentity(identity, inputs, units),
   }))
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-prose">{children}</p>
-    </div>
-  )
 }
 
 /**

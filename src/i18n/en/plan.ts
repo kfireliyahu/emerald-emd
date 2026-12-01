@@ -247,7 +247,6 @@ export const plan = {
     nameLabel: 'Bucket name',
   },
   keep: 'Keep',
-  listed: '{rest} and {last}',
   basisKind: {
     LAST_PAYCHECK: 'My last paycheck',
     AVERAGE_LAST_N: 'Average of the last few months',

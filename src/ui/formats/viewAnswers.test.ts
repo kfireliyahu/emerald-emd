@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { translate } from '@/i18n/catalogue.ts'
 import type { Translate } from '@/i18n/current.ts'
+import { joined, joinedMaqaf } from '@/i18n/joined.ts'
 import type { ListPicture } from '@/ui/formats/listView.ts'
-import { boardAnswer, byMember, joined, listAnswer, readyAnswer } from '@/ui/formats/viewAnswers.ts'
+import { boardAnswer, byMember, listAnswer, readyAnswer } from '@/ui/formats/viewAnswers.ts'
 
 const en: Translate = (key, parts) => translate('en', key, parts)
 const he: Translate = (key, parts) => translate('he', key, parts)
@@ -17,6 +18,9 @@ describe('what an engine view answers first', () => {
     expect(joined(en, ['a'])).toBe('a')
     expect(joined(en, ['a', 'b', 'c'])).toBe('a, b and c')
     expect(joined(he, ['א', 'ב'])).toBe('א וב')
+    // The second Hebrew shape (M67 U7): Plan's lists and a category's uses join with a maqaf.
+    expect(joinedMaqaf(en, ['a', 'b', 'c'])).toBe('a, b and c')
+    expect(joinedMaqaf(he, ['א', 'ב', 'ג'])).toBe('א, ב ו־ג')
   })
 
   it('counts a board by lane, in the lanes’ order, leaving the empty ones out', () => {

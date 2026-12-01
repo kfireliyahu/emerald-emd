@@ -30,6 +30,7 @@ import { PaycheckEditor } from '@/ui/paychecks/PaycheckEditor.tsx'
 import { ReadSlip } from '@/ui/paychecks/ReadSlip.tsx'
 import { savePaycheckDraft } from '@/ui/paychecks/savePaycheck.ts'
 import { today } from '@/ui/today.ts'
+import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * Reading a payslip into the document, whole: the reader, the confirm surface,
@@ -59,7 +60,6 @@ export function PayslipIntake({
 }) {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
 
   const [draft, setDraft] = useState<PaycheckDraft | undefined>()
 
@@ -79,18 +79,14 @@ export function PayslipIntake({
 
   const currency: CurrencyCode = entries[0]?.paycheck.gross.currency ?? 'ILS'
 
+  const guarded = useGuardedWrite(onProblem)
+  /** A write whose work may answer `false`: it wrote nothing after all. */
   const write = (work: (database: Database, now: number) => boolean | void): boolean => {
-    onProblem(undefined)
-    try {
-      let ok = true
-      mutate((database) => {
-        ok = work(database, Date.now()) !== false
-      })
-      return ok
-    } catch (error) {
-      onProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
+    let ok = true
+    const landed = guarded((database, now) => {
+      ok = work(database, now) !== false
+    })
+    return landed && ok
   }
 
   /**

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import type { Database } from 'sql.js'
 
 import type { CurrencyCode } from '@/core/money.ts'
 import { storesTemplate } from '@/data/importer/documentLadder.ts'
@@ -36,6 +35,7 @@ import {
 import { SnapshotEditor } from '@/ui/funds/SnapshotEditor.tsx'
 import { useT } from '@/i18n/current.ts'
 import { today } from '@/ui/today.ts'
+import { useGuardedWrite } from '@/ui/useDocumentWrite.ts'
 
 interface Editing {
   readonly snapshot: FundBalanceSnapshot
@@ -82,7 +82,6 @@ export function ReportIntake({
 }) {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const t = useT()
   const leaveLabel = givenLeave ?? t('wealth.reading.back')
 
@@ -112,16 +111,7 @@ export function ReportIntake({
   const latest = snapshots[snapshots.length - 1]
   const currency: CurrencyCode = given ?? snapshots[0]?.totalBalance.currency ?? 'ILS'
 
-  const write = (work: (database: Database, at: number) => void): boolean => {
-    onProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      onProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
+  const write = useGuardedWrite(onProblem)
 
   /**
    * The accept at the end of the confirm surface — the paychecks screen's

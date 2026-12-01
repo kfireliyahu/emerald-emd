@@ -18,6 +18,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { BalanceLine } from '@/ui/debts/BalanceLine.tsx'
 import { ProgressRing } from '@/ui/savings/ProgressRing.tsx'
 import { today } from '@/ui/today.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * One debt: what is left, how it got there, and when it runs out.
@@ -257,12 +258,4 @@ function payoffBasisNote(projection: PayoffProjection, t: Translate): string | u
   return projection.basis === 'OBSERVED'
     ? t('wealth.debtDetail.basisObserved', { amount })
     : t('wealth.debtDetail.basisExpected', { amount })
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

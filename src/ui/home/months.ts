@@ -3,6 +3,7 @@ import { ratioBasisPoints } from '@/core/percent.ts'
 import { addMonths, compareYearMonths, toYearMonthString, type YearMonth } from '@/core/time.ts'
 import type { MonthSummary } from '@/domain/model/statistics.ts'
 import { versusRecentAverage, type ComparisonMetric } from '@/domain/statistics.ts'
+import { isolatedLtr } from '@/core/text.ts'
 
 /**
  * The arithmetic Home's two views page and compare by — M28 U5. Pure, so the
@@ -99,7 +100,6 @@ export function taxVersusAverage(
 
 /** `+4%` or `−3%`, the way a figure's comparison is written under it. */
 export function signedPercent(value: number): string {
-  // Isolated left to right (U+2066 … U+2069), so a Hebrew line keeps the sign
-  // before the number (M64 U5).
-  return `\u2066${value >= 0 ? '+' : '−'}${String(Math.abs(value))}%\u2069`
+  // Isolated left to right, so a Hebrew line keeps the sign before the number (M64 U5).
+  return isolatedLtr(`${value >= 0 ? '+' : '−'}${String(Math.abs(value))}%`)
 }

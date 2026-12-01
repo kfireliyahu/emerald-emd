@@ -39,6 +39,7 @@ import { GapPanel } from '@/ui/import/GapPanel.tsx'
 import { countKey } from '@/i18n/count.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **Read files** — `#/read`, M28 U5; the report since M64 U7 (D-619). One
@@ -198,7 +199,7 @@ export function ReadStatements() {
         },
       })
     } catch (cause) {
-      setProblem(cause instanceof Error ? cause.message : String(cause))
+      setProblem(errorText(cause))
     } finally {
       setWriting(false)
     }

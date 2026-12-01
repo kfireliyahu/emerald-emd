@@ -38,6 +38,7 @@ import { RuleEditor } from '@/ui/rules/RuleEditor.tsx'
 import { arrivedRuleId } from '@/ui/rules/madeHere.ts'
 import { TestBox } from '@/ui/rules/TestBox.tsx'
 import { Why } from '@/ui/rules/Why.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /** What the side panel holds: a rule's form, the built-in rules, the full test, or re-applying. */
 type Panel =
@@ -652,12 +653,4 @@ const ORIGIN_LABEL: Readonly<Record<RuleOrigin, MessageKey>> = {
   LEARNED_FROM_CORRECTION: 'rules.origin.LEARNED_FROM_CORRECTION',
   AI_SUGGESTED: 'rules.origin.AI_SUGGESTED',
   BUILT_IN: 'rules.origin.BUILT_IN',
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

@@ -68,7 +68,6 @@ export const categories: Translation<'categories'> = {
     goal: 'יעד חיסכון אחד שמוזן ממנה',
     goals: '{n} יעדי חיסכון שמוזנים ממנה',
     nothing: 'כלום',
-    last: '{rest} ו־{last}',
   },
   menu: {
     rename: 'שינוי שם',

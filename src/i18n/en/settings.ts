@@ -27,7 +27,6 @@ export const settings = {
     },
     answer: 'This document keeps {packs}.',
     answerNone: 'This document keeps no pack: only the formats declared in it.',
-    and: '{first} and {last}',
     object: '{object}',
     places: {
       roadmap: 'Roadmap',
@@ -121,7 +120,6 @@ export const settings = {
     dismiss: 'Dismiss',
     noDocument: 'Open a document, or create one, to see the accounts in it.',
     answer: '{accounts}.',
-    and: '{first} and {last}',
     count: {
       cards: { one: '1 card', other: '{count} cards' },
       banks: { one: '1 bank account', other: '{count} bank accounts' },

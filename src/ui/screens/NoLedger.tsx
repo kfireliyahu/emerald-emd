@@ -8,6 +8,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Button } from '@/ui/components/Button.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **What a ledger screen shows in a document that keeps no ledger** — M25 U2.
@@ -47,7 +48,7 @@ export function NoLedger({
         if (!installed.ok) throw new Error(installed.error)
       })
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
+      setProblem(errorText(error))
       return
     }
     waiting?.read()

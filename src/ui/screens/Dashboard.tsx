@@ -8,7 +8,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { DashboardView } from '@/ui/formats/Dashboard.tsx'
-import { joined } from '@/ui/formats/viewAnswers.ts'
+import { joined } from '@/i18n/joined.ts'
 
 /**
  * **The document's dashboard** — M53 U7, D-514, D-521, at `#/dashboard`: the

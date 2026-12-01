@@ -246,7 +246,6 @@ export const plan: Translation<'plan'> = {
     nameLabel: 'שם הסעיף',
   },
   keep: 'השארה',
-  listed: '{rest} ו־{last}',
   basisKind: {
     LAST_PAYCHECK: 'תלוש השכר האחרון',
     AVERAGE_LAST_N: 'ממוצע של החודשים האחרונים',

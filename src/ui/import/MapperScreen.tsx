@@ -30,6 +30,7 @@ import { MappingBar, type SavedMappingRef } from './MappingBar.tsx'
 import { PreviewStrip, totalOf } from './PreviewStrip.tsx'
 import { SheetGrid } from './SheetGrid.tsx'
 import { StageBar } from './StageBar.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * Guess or recall a mapping, let the user correct it, and show what it
@@ -166,7 +167,7 @@ export function MapperScreen({
   }
 
   if (table === undefined || state === undefined) {
-    return <Centered>{t('reading.mapper.noSheets')}</Centered>
+    return <Centered width="none">{t('reading.mapper.noSheets')}</Centered>
   }
 
   /**
@@ -672,13 +673,5 @@ function CurrencyPicker({
         className={`${SELECT} text-ink`}
       />
     </label>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p>{children}</p>
-    </div>
   )
 }

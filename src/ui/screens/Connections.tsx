@@ -36,6 +36,7 @@ import { SidePanel } from '@/ui/components/SidePanel.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { countKey } from '@/i18n/count.ts'
 import { useT, type Translate } from '@/i18n/current.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **Connections — the graph across formats.** M20 U5,
@@ -111,12 +112,12 @@ export function Connections() {
   }, [db, revision])
 
   if (db === undefined || data === undefined) {
-    return <Centered>{t('connections.screen.noDocument')}</Centered>
+    return <Centered width="prose">{t('connections.screen.noDocument')}</Centered>
   }
 
   if (data.declarations.length === 0) {
     return (
-      <Centered>
+      <Centered width="prose">
         <Phrase
           text={t('connections.screen.noFormats')}
           parts={{
@@ -496,13 +497,5 @@ function FindFormat({
         <span className="text-ink-secondary">{t('connections.screen.findNone')}</span>
       )}
     </span>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-prose">{children}</p>
-    </div>
   )
 }

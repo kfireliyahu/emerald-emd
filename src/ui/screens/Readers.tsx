@@ -29,6 +29,7 @@ import { Phrase } from '@/ui/components/Phrase.tsx'
 import { EmptyState } from '@/ui/components/WaitingList.tsx'
 import { useFilePicker, useReadFiles } from '@/ui/home/parts.tsx'
 import { labelFor, useRoleLabels } from '@/ui/import/roleLabel.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **Readers** — `#/read/readers` (M36 U10; the report since M64 U7, D-619).
@@ -497,12 +498,4 @@ function alikeNames(templates: readonly DocumentTemplate[]): ReadonlyMap<string,
 /** Header → role: the arrow points the reading way, mirrored in Hebrew. */
 function Arrow() {
   return <span className="inline-block text-ink-secondary rtl:-scale-x-100">→</span>
-}
-
-function Centered({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

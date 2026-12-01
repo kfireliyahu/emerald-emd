@@ -23,7 +23,6 @@ export const settings: Translation<'settings'> = {
     },
     answer: 'המסמך הזה שומר את {packs}.',
     answerNone: 'המסמך הזה לא שומר אף חבילה: רק את הפורמטים שהוצהרו בו.',
-    and: '{first} ו{last}',
     object: 'חבילת ה{title}',
     places: {
       roadmap: 'מפת דרכים',
@@ -117,7 +116,6 @@ export const settings: Translation<'settings'> = {
     dismiss: 'סגירה',
     noDocument: 'אפשר לפתוח מסמך, או ליצור אחד, כדי לראות את החשבונות שבו.',
     answer: '{accounts}.',
-    and: '{first} ו{last}',
     count: {
       cards: { one: 'כרטיס אחד', other: '{count} כרטיסים' },
       banks: { one: 'חשבון בנק אחד', other: '{count} חשבונות בנק' },

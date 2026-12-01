@@ -5,6 +5,7 @@ import { isSupportedFileName, readWorkbook, SUPPORTED_EXTENSIONS } from '@/data/
 import type { SheetTable } from '@/data/importer/sheetTable.ts'
 import { readStatementWorkbook, type StatementSheet } from '@/data/importer/statementBatch.ts'
 import { updateStatementBatch, type BatchFile, type StatementBatchState } from '@/state/statementBatch.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /** What Paychecks reads: a payslip is a PDF, or the text of one (M28 U3). */
 const PAYSLIP = /\.(pdf|txt)$/i
@@ -134,6 +135,6 @@ async function readOne(db: Database, file: File, id: string): Promise<readonly B
       ...restOf({ id, fileName, fileHash }, found.rest),
     ]
   } catch (cause) {
-    return [{ kind: 'failed', id, fileName, message: cause instanceof Error ? cause.message : String(cause) }]
+    return [{ kind: 'failed', id, fileName, message: errorText(cause) }]
   }
 }

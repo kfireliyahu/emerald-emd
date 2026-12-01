@@ -38,6 +38,7 @@ import { IconAction } from '@/ui/components/IconAction.tsx'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { BLANK, FIELD, FIELD_MULTILINE } from '@/ui/components/fieldLook.ts'
 import { FormulaField } from '@/ui/formats/FormulaField.tsx'
+import { joined } from '@/i18n/joined.ts'
 
 /**
  * **The window a connection is made in** — M20 U5 (D-233); said in plain words
@@ -213,7 +214,7 @@ export function ConnectionPanel({
             <Phrase
               text={t(countKey('connections.panel.blocked', names.length))}
               parts={{
-                names: <Bidi>{andList(t, names)}</Bidi>,
+                names: <Bidi>{joined(t, names)}</Bidi>,
                 title: <Bidi>{title(first?.format ?? pair.one)}</Bidi>,
               }}
             />
@@ -986,7 +987,7 @@ function TotalSentence({
             ? t('connections.total.noNumbers', words)
             : links.length === 0
               ? t('connections.total.useColumns')
-              : t('connections.total.useColumnsAnd', { links: andList(t, links) })}
+              : t('connections.total.useColumnsAnd', { links: joined(t, links) })}
           {unit !== undefined && <> {t('connections.total.comesOut', { rows, unit })}</>}
         </span>
       )}
@@ -1539,11 +1540,6 @@ function whoText(t: Translate, count: number | undefined, Many: string, start = 
   return start ? capitalize(said) : said
 }
 
-/** *a, b and c*, in the screen's language. */
-function andList(t: Translate, items: readonly string[]): string {
-  if (items.length <= 1) return items[0] ?? ''
-  return t('views.and', { rest: items.slice(0, -1).join(', '), last: items.at(-1) ?? '' })
-}
 
 /** How many rows a refusal is about, read from its own sentence: *12 rows in…*. */
 function rowsIn(refusal: Refusal): number | undefined {

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 
 import { formatMoney, type CurrencyCode, type Money } from '@/core/money.ts'
 import { storesTemplate } from '@/data/importer/documentLadder.ts'
@@ -7,16 +6,13 @@ import type { LocalDate } from '@/core/time.ts'
 import type { FundReportReading, ReadDeposit } from '@/domain/model/funds.ts'
 import type { AccountChange, AccountEdits, ReportReview as Review } from '@/domain/review.ts'
 import { Bidi } from '@/ui/Bidi.tsx'
-import { Button } from '@/ui/components/Button.tsx'
 import { AmountField, DateField, FIGURE_FIELD } from '@/ui/documents/ReadField.tsx'
-import { DocumentPane } from '@/ui/documents/DocumentPane.tsx'
 import { Look, lineOf } from '@/ui/documents/Look.tsx'
 import type { DocumentSource } from '@/ui/documents/openDocumentText.ts'
-import { FlowFrame } from '@/ui/components/FlowFrame.tsx'
 import { FIELD } from '@/ui/components/fieldLook.ts'
-import { FormatPicker } from '@/ui/paychecks/FormatPicker.tsx'
 
 import { DepositRows } from './DepositRows.tsx'
+import { ReviewFrame } from '@/ui/documents/ReviewFrame.tsx'
 
 /**
  * What a person is shown before a read fund report becomes a reading — the
@@ -146,119 +142,42 @@ export function ReportReview({
       ? 'Accept and read reports like this one with it'
       : 'Accept'
 
-  // The page, and the line being pointed at (D-168). Off until asked for: a
-  // render is work, and a backfill of eight quarterlies under a stored format
-  // has no reason to draw eight documents nobody is going to look at.
-  const [showing, setShowing] = useState(false)
-  const [look, setLook] = useState<number | undefined>()
-  const lines = outcome.reading.lines
-
   return (
-    <FlowFrame
-      title={
+    <ReviewFrame
+      noun="report"
+      outcome={outcome}
+      formats={formats.filter((format) => format !== undefined)}
+      onUseFormat={onUseFormat}
+      source={source}
+      progress={progress}
+      naming={names ? { name, onName, placeholder: 'e.g. Menora annual statement' } : undefined}
+      accept={accept}
+      onAccept={onAccept}
+      onDecline={onDecline}
+      onSkip={onSkip}
+      footnote={
         <>
-          {outcome.source === 'stored' && (
-            <>
-              Read with your reader{' '}
-              <span className="font-medium text-ink">{outcome.stored?.name}</span> — nothing was
-              asked of anything.
-            </>
-          )}
-          {outcome.source === 'derived' && (
-            <>A reader was worked out for this report. You are looking at what it read.</>
-          )}
-          {outcome.source === 'chosen' && (
-            <>
-              Read with the reader you picked. If the figures below are right, accepting teaches
-              this document to reach for it on a report like this one.
-            </>
+          Accepting fills in the reading form. Nothing is saved until you save it there.
+          {storesTemplate(outcome) && review.proof === 'failed' && (
+            <> This report does not add up, so the reader that read it is not kept.</>
           )}
         </>
       }
-      actions={
-        <>
-          {progress}
-          {source !== undefined && (
-            <Button variant="ghost" size="sm" onClick={() => setShowing(!showing)}>
-              {showing ? 'Hide the document' : 'Show the document'}
-            </Button>
-          )}
-          <FormatPicker
-            formats={formats.filter((format) => format !== undefined)}
-            current={outcome.stored?.id}
-            onPick={onUseFormat}
-          />
-        </>
-      }
+      paneNote="The document, as it was read. Point at a figure and its line is marked on the page."
       leaveLabel={leaveLabel}
       onLeave={onLeave}
-      // **Pinned, and drawn once.** Accept and Discard used to be at both ends
-      // of the surface because it is long enough to scroll past either — which
-      // is two copies of two controls, and D-152's whole finding is that the
-      // things a person has to *correct* here are in the middle. A footer that
-      // does not scroll is the same answer with half the buttons.
-      footer={
-        <div className="flex flex-wrap items-center gap-3 px-6 py-3">
-          <Button variant="primary" onClick={onAccept}>
-            {accept}
-          </Button>
-          <Button variant="ghost" onClick={onDecline}>
-            Discard
-          </Button>
-          {onSkip !== undefined && (
-            <Button variant="ghost" onClick={onSkip}>
-              Skip this report
-            </Button>
-          )}
-          <span className="text-caption text-ink-tertiary">
-            Accepting fills in the reading form. Nothing is saved until you save it there.
-            {storesTemplate(outcome) && review.proof === 'failed' && (
-              <> This report does not add up, so the reader that read it is not kept.</>
-            )}
-          </span>
-        </div>
-      }
+      lead={() => <Proof reading={outcome.reading} review={review} fundName={fundName} onReading={onReading} />}
     >
-      <div className="px-6 py-4">
-        <div
-          className={
-            showing && source !== undefined
-              ? 'grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]'
-              : ''
-          }
-        >
-          <div className="space-y-6">
-          <Proof
-            reading={outcome.reading}
-            review={review}
-            fundName={fundName}
-            onReading={onReading}
-          />
-
-          {names && (
-            <label className="flex flex-wrap items-center gap-2 text-ink-secondary">
-              Call this format
-              <input
-                className={`${FIELD} w-64`}
-                value={name}
-                onChange={(event) => onName(event.target.value)}
-                placeholder="e.g. Menora annual statement"
-              />
-              <span className="text-caption text-ink-tertiary">
-                Every later report that looks like this one is read with it, and nothing is asked
-                again.
-              </span>
-            </label>
-          )}
-
+      {({ onLook, onShow }) => (
+        <>
           <Figures
             reading={outcome.reading}
             review={review}
             currency={currency}
-            lines={lines}
+            lines={outcome.reading.lines}
             onReading={onReading}
-            onLook={setLook}
-            onShow={() => setShowing(true)}
+            onLook={onLook}
+            onShow={onShow}
           />
 
           <DepositRows
@@ -282,23 +201,13 @@ export function ReportReview({
             review={review}
             attempts={outcome.attempts}
             notice={notice}
-            lines={lines}
-            onLook={setLook}
-            onShow={() => setShowing(true)}
+            lines={outcome.reading.lines}
+            onLook={onLook}
+            onShow={onShow}
           />
-          </div>
-
-          {showing && source !== undefined && (
-            <div className="fc-pop-enter sticky top-0 space-y-2">
-              <p className="text-caption text-ink-tertiary">
-                The document, as it was read. Point at a figure and its line is marked on the page.
-              </p>
-              <DocumentPane source={source} active={look} read={Object.values(lines)} />
-            </div>
-          )}
-        </div>
-      </div>
-    </FlowFrame>
+        </>
+      )}
+    </ReviewFrame>
   )
 }
 

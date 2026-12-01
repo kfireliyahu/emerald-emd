@@ -34,6 +34,7 @@ import { monthsOfYear, newestWithData, signedPercent, yearsWithData } from '@/ui
 import { Pager, useFilePicker, useReadFiles } from '@/ui/home/parts.tsx'
 import { useHomeKeys } from '@/ui/home/useHomeKeys.ts'
 import { today } from '@/ui/today.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /** What the Year's panel holds: a total's breakdown, or one category's months. The rest of the categories grow in place (M64 F13). */
 type Panel =
@@ -117,7 +118,7 @@ export function Year() {
   useHomeKeys({ page: (step) => page(step === -1 ? prev : next), readFiles: picker.open })
 
   if (db === undefined || data === undefined) {
-    return <Centered>{t('home.year.noDocument')}</Centered>
+    return <Centered block>{t('home.year.noDocument')}</Centered>
   }
 
   const { overview, before, payroll } = data
@@ -448,14 +449,6 @@ export function Year() {
     <div className="flex h-full">
       <div className="h-full min-w-0 flex-1 overflow-auto">{pageBody}</div>
       {panelBody}
-    </div>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <div className="max-w-md">{children}</div>
     </div>
   )
 }

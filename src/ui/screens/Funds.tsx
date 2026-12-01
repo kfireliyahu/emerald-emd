@@ -48,6 +48,8 @@ import { Problem } from '@/ui/screens/Overview.tsx'
 import { today } from '@/ui/today.ts'
 import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **Funds, answered first** (M64 U10, D-622): *are my pension and study funds
@@ -79,7 +81,7 @@ export function Funds() {
 
   const [editingFund, setEditingFund] = useState<EditingFund | undefined>()
   const [editingSnapshot, setEditingSnapshot] = useState<EditingSnapshot | undefined>()
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   const [showArchived, setShowArchived] = useState(false)
   const [menu, setMenu] = useState<Menu | undefined>()
   // The paths that name a panel open this screen with it open (M28 U8, M36 U10).
@@ -117,16 +119,6 @@ export function Funds() {
     return <Centered>{t('wealth.funds.noDocument')}</Centered>
   }
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   // A form with several fields opens beside the page, the funds behind it (D-617, M64 F3):
   // saving or leaving closes the panel on the screen it was opened from.
@@ -656,13 +648,5 @@ function Said({ tone, children }: { readonly tone: 'plain' | 'bad'; readonly chi
       <span aria-hidden className={`inline-block size-1.5 shrink-0 rounded-full ${tone === 'bad' ? 'bg-negative' : 'bg-ink-secondary'}`} />
       <span>{children}</span>
     </span>
-  )
-}
-
-function Centered({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
   )
 }

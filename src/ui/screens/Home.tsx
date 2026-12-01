@@ -43,6 +43,7 @@ import { useHomeKeys } from '@/ui/home/useHomeKeys.ts'
 import { waitingLine } from '@/ui/home/WaitingList.tsx'
 import { today } from '@/ui/today.ts'
 import { UNCATEGORIZED_OPTION } from '@/ui/transactions/FilterBar.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **Home · Month** — the report (M64 U5, D-616; the direction D-614, the
@@ -138,7 +139,7 @@ export function Home() {
   useHomeKeys({ page: (step) => go(step === -1 ? prev : next), readFiles: picker.open })
 
   if (db === undefined || summary === undefined) {
-    return <Centered>{t('home.month.noDocument')}</Centered>
+    return <Centered block>{t('home.month.noDocument')}</Centered>
   }
 
   const waiting = waitingCounts(summary.attention).all
@@ -430,13 +431,5 @@ function SaidAmount({ value, tone }: { readonly value: Money; readonly tone: 'po
     <span className={`font-medium whitespace-nowrap ${value.minor === 0 ? '' : tone === 'positive' ? 'text-positive' : 'text-negative'}`} dir="ltr" data-tone={value.minor === 0 ? undefined : tone}>
       {wholeMoney(value)}
     </span>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <div className="max-w-md">{children}</div>
-    </div>
   )
 }

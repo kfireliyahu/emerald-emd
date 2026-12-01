@@ -44,6 +44,9 @@ import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
 import { today } from '@/ui/today.ts'
 import { useClosePane } from '@/ui/screens/ListDetail.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
+import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
  * One fund, in full — docs/f13's fund detail screen.
@@ -66,7 +69,6 @@ import { useClosePane } from '@/ui/screens/ListDetail.tsx'
 export function FundDetail() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const closePane = useClosePane()
   const t = useT()
   const { fundId } = useParams<{ fundId: string }>()
@@ -79,7 +81,7 @@ export function FundDetail() {
   const [reading, setReading] = useState(dropped !== undefined && dropped.length > 0)
   const held = useDocumentRead()
   const showReader = reading || (held?.kind === 'report' && held.open)
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   const [menu, setMenu] = useState<{ readonly at: { x: number; y: number }; readonly title: string; readonly items: readonly MenuItem[] } | undefined>()
 
   const analysis = useMemo(
@@ -109,16 +111,6 @@ export function FundDetail() {
   const latest = snapshots[snapshots.length - 1]
   const now = today()
 
-  const write = (work: (database: import('sql.js').Database, at: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   /**
    * The whole report loop lives in `ReportIntake` (D-166) — the stack, the
@@ -933,45 +925,6 @@ function feeHint(fee: EffectiveFee, t: Translate): string {
   return t(countKey('wealth.fundDetail.fee.inLine', fee.months), { count: fee.months })
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="mb-3 border-b border-hairline pb-2 text-caption font-medium text-ink-secondary uppercase">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
-function Figure({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string | undefined
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col items-start gap-0.5">
-      <span className="text-caption font-medium text-ink-secondary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && hint !== '' && (
-        <span className="text-caption text-ink-secondary">{hint}</span>
-      )}
-    </div>
-  )
-}
-
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="max-w-2xl text-ink-secondary">{children}</p>
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

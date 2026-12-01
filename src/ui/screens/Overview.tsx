@@ -31,6 +31,8 @@ import { today } from '@/ui/today.ts'
 import { OpenedRow, type Opening } from '@/ui/wealth/NetWorthOpened.tsx'
 import { NET_WORTH_GROUPS, netWorthTable, type NetWorthRow } from '@/ui/wealth/netWorthRows.ts'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **Net worth, answered first** (M64 U10, D-622; M36 U08 made it one table).
@@ -50,13 +52,12 @@ import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
 export function Overview() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
   const t = useT()
   const words = useWealthWords()
   const [panel, setPanel] = useState<Panel | undefined>()
   const [showArchived, setShowArchived] = useState(false)
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   // Home's New figure names the holding it is about (M36 U01): its row opens, with the form.
   const wanted = readingWanted(useLocation().state)
   const [reading, setReading] = useState<string | undefined>(wanted)
@@ -82,16 +83,6 @@ export function Overview() {
     return <Centered>{t('wealth.worth.noDocument')}</Centered>
   }
 
-  const write: Write = (work) => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   const { table } = read
   const now = table.worth
@@ -632,13 +623,5 @@ function AddPlace({ write, onDone }: { readonly write: Write; readonly onDone: (
         </Button>
       </div>
     </form>
-  )
-}
-
-function Centered({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
   )
 }

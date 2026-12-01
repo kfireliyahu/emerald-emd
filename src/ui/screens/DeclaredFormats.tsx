@@ -51,6 +51,7 @@ import { creationOf, openingShape, type Shape } from '@/ui/formats/shape.ts'
 import type { ImportedShape } from '@/ui/screens/FormatRows.tsx'
 import { deleteFormatRefusal, rowWriteRefusal } from '@/domain/format/owner.ts'
 import { formatsByPack, useKeptPacks } from '@/ui/packs.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * **The formats this document declares** — M19 U1 (D-216), rebuilt by U2a
@@ -173,7 +174,7 @@ export function DeclaredFormats() {
   }
 
   if (db === undefined || data === undefined) {
-    return <Centered>{t('formats.declare.noDocument')}</Centered>
+    return <Centered width="prose">{t('formats.declare.noDocument')}</Centered>
   }
 
   if (mode.kind === 'NEW' && judged !== undefined) {
@@ -746,12 +747,4 @@ function describe(kind: ReconcilePlan['steps'][number]['kind']): MessageKey {
     case 'DROP_CHECK':
       return 'formats.declare.step.dropCheck'
   }
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-prose">{children}</p>
-    </div>
-  )
 }

@@ -4,6 +4,8 @@ import { countKey } from '@/i18n/count.ts'
 import type { Translate } from '@/i18n/current.ts'
 import type { ListPicture } from '@/ui/formats/listView.ts'
 import { memberText, toneOf } from '@/ui/formats/tone.ts'
+import { joined } from '@/i18n/joined.ts'
+import { isolated } from '@/core/text.ts'
 
 /**
  * **What each engine view answers first, in words** (M64 U14, D-626, after
@@ -17,17 +19,6 @@ import { memberText, toneOf } from '@/ui/formats/tone.ts'
  * words are the catalogue's (`views.*`), and a member's name is the document's,
  * said as it is written.
  */
-
-/** A document's word inside a sentence that is one string: first-strong isolated, as `Bidi` isolates an element. */
-export function isolated(text: string): string {
-  return `${String.fromCharCode(0x2068)}${text}${String.fromCharCode(0x2069)}`
-}
-
-/** `a`, `a and b`, `a, b and c` — in the catalogue's own *and*. */
-export function joined(t: Translate, parts: readonly string[]): string {
-  if (parts.length <= 1) return parts.join('')
-  return t('views.and', { rest: parts.slice(0, -1).join(', '), last: parts[parts.length - 1] ?? '' })
-}
 
 /** `4 planned, 1 in progress and 30 built`: each member that holds something, in its declared order. */
 export function byMember(t: Translate, counts: readonly (readonly [member: string | undefined, count: number])[]): string {

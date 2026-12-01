@@ -31,7 +31,8 @@ import { entryPath, FORMATS_PATH } from '@/ui/nav.ts'
 import { changeClass, useChanges, type Change } from '@/ui/useChanges.ts'
 import { useDates, useT, type Translate } from '@/i18n/current.ts'
 import { dayWords, whenWords } from '@/ui/formats/ListView.tsx'
-import { agendaAnswer, isolated } from '@/ui/formats/viewAnswers.ts'
+import { agendaAnswer } from '@/ui/formats/viewAnswers.ts'
+import { isolated } from '@/core/text.ts'
 
 /**
  * **The roadmap** — M27 U4, D-302; drawn as a timeline since M27 U8, D-306.

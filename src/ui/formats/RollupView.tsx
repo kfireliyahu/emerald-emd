@@ -19,6 +19,7 @@ import { useDocumentStore } from '@/state/documentStore.ts'
 import { listFormats } from '@/data/repositories/formatRepository.ts'
 import { changeRollup, rollupDeleted } from '@/ui/formats/rollupInPlace.ts'
 import { today } from '@/ui/today.ts'
+import { errorText } from '@/core/errorText.ts'
 
 /**
  * **A rollup, as a view on its format's page** (M25 E2, D-271) — the screen's
@@ -228,7 +229,7 @@ function DeleteChart({ format, name, said }: { format: string; name: string; sai
                 changeRollup(db, judged.value)
               })
             } catch (error) {
-              setRefusal(error instanceof Error ? error.message : String(error))
+              setRefusal(errorText(error))
             }
           }}
         >

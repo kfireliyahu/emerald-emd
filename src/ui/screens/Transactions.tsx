@@ -106,6 +106,7 @@ import { countKey } from '@/i18n/count.ts'
 import { useDates, useT } from '@/i18n/current.ts'
 import type { MessageKey } from '@/i18n/catalogue.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
 
 /**
  * The ledger: what is actually in the document, where you narrow it down, and
@@ -1703,12 +1704,4 @@ function arrivedFilter(state: unknown): FilterFields {
       ? { withSubcategories: true }
       : {}),
   }
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

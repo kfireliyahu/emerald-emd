@@ -34,6 +34,8 @@ import { PaychecksPanel, type PaycheckPanel } from '@/ui/paychecks/PaychecksPane
 import { PayslipIntake } from '@/ui/paychecks/PayslipIntake.tsx'
 import { savePaycheckDraft } from '@/ui/paychecks/savePaycheck.ts'
 import { today } from '@/ui/today.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite, type DocumentWork } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **Paychecks** — the report (M64 U8, D-620; the direction D-614, the language
@@ -63,7 +65,6 @@ import { today } from '@/ui/today.ts'
 export function Paychecks() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const navigate = useNavigate()
   const t = useT()
   const dates = useDates()
@@ -76,7 +77,7 @@ export function Paychecks() {
    */
   const held = useDocumentRead()
   const showReader = held?.kind === 'payslip' && held.open
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write: guarded, problem, setProblem } = useDocumentWrite()
   const landing = useLocation().state as Landing
   /** The slip open: by id, or `month:YYYY-MM` for the newest slip of a month; undefined is the newest. */
   const [wanted, setWanted] = useState<string | undefined>(() =>
@@ -142,15 +143,10 @@ export function Paychecks() {
   const editingId = editing?.kind === 'edit' ? editing.id : undefined
   const paychecks = entries.map((entry) => entry.paycheck)
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void, keepUndo = false): void => {
-    setProblem(undefined)
+  const write = (work: DocumentWork, keepUndo = false): void => {
     // Undo is for the last thing done: any other write after a delete takes it away.
     if (!keepUndo) setDeleted(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-    }
+    guarded(work)
   }
   const edit = (next: Editing): void => {
     setEditing(next)
@@ -675,11 +671,3 @@ function MissingRow({
 type Editing =
   | { readonly kind: 'new'; readonly draft: PaycheckDraft }
   | { readonly kind: 'edit'; readonly id: string; readonly draft: PaycheckDraft }
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
-}

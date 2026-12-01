@@ -59,6 +59,8 @@ import { today } from '@/ui/today.ts'
 import { AMOUNT_FIELD, Seg } from '@/ui/wealth/parts.tsx'
 import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **Debts, answered first** (M64 U10, D-622): *how much do I still owe, and
@@ -80,7 +82,6 @@ type Horizon = 6 | 12 | 24
 export function Debts() {
   const db = useDocumentStore((state) => state.db)
   const revision = useDocumentStore((state) => state.revision)
-  const mutate = useDocumentStore((state) => state.mutate)
   const t = useT()
   const words = useWealthWords()
   const navigate = useNavigate()
@@ -88,7 +89,7 @@ export function Debts() {
   const [view, setView] = useState<View>('DEBTS')
   const [editingDebt, setEditingDebt] = useState<{ isNew: boolean; debt: Debt } | undefined>()
   const [editingPayment, setEditingPayment] = useState<{ isNew: boolean; payment: DebtPayment } | undefined>()
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   const [showClosed, setShowClosed] = useState(false)
   const [horizon, setHorizon] = useState<Horizon>(12)
   const [typed, setTyped] = useState<Readonly<Record<string, string>>>({})
@@ -111,16 +112,6 @@ export function Debts() {
     return <Centered>{t('wealth.debts.noDocument')}</Centered>
   }
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
 
   const debtForm =
     editingDebt === undefined
@@ -639,13 +630,5 @@ function DebtTableRow({
         <MoreButton label={t('wealth.common.moreFor', { name: line.name })} onMenu={onMenu} />
       </td>
     </tr>
-  )
-}
-
-function Centered({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
   )
 }

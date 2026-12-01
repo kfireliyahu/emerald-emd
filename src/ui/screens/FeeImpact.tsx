@@ -26,6 +26,8 @@ import { Button } from '@/ui/components/Button.tsx'
 import { MENU_MOST, ValueChoice } from '@/ui/components/ChoiceField.tsx'
 import { FIELD, SELECT } from '@/ui/components/fieldLook.ts'
 import { Phrase } from '@/ui/components/Phrase.tsx'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { Figure, Section } from '@/ui/wealth/parts.tsx'
 
 /**
  * What the management fee costs over a working life — docs/f13's fee-impact
@@ -255,7 +257,7 @@ function Illustration({
   return (
     <>
       <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-        <Figure
+        <Figure stretch
           label={t('wealth.feeImpact.worth')}
           hint={t(countKey('wealth.feeImpact.worthHint', assumptions.years), { count: assumptions.years })}
         >
@@ -274,7 +276,7 @@ function Illustration({
           </span>
         </Figure>
 
-        <Figure label={t(`wealth.kinds.fund.${fund.fundType}`)} hint={fund.employerName ?? ''}>
+        <Figure stretch label={t(`wealth.kinds.fund.${fund.fundType}`)} hint={fund.employerName ?? ''}>
           <Bidi className="text-heading font-medium">{fund.name}</Bidi>
         </Figure>
       </div>
@@ -289,7 +291,7 @@ function Illustration({
         )}
       </p>
 
-      <Section title={t('wealth.feeImpact.twoFees')}>
+      <Section roomy title={t('wealth.feeImpact.twoFees')}>
         {fund.fees.onAccumulationBasisPoints === undefined && (
           <p className="mb-3 max-w-2xl text-caption text-ink-secondary">
             <Phrase
@@ -369,7 +371,7 @@ function Illustration({
         )}
       </Section>
 
-      <Section title={t('wealth.feeImpact.against')}>
+      <Section roomy title={t('wealth.feeImpact.against')}>
         <div className="grid grid-cols-1 gap-x-12 gap-y-5 @lg:grid-cols-2">
           <AmountSlider
             label={t('wealth.feeImpact.start')}
@@ -415,7 +417,7 @@ function Illustration({
         </div>
       </Section>
 
-      <Section title={t('wealth.feeImpact.differenceTitle')}>
+      <Section roomy title={t('wealth.feeImpact.differenceTitle')}>
         <div className="grid grid-cols-1 gap-x-12 gap-y-6 @lg:grid-cols-3">
           {result.scenarios.map((scenario, index) => (
             <div key={index} className="flex flex-col gap-2">
@@ -745,45 +747,6 @@ function FeeBar({ reached, could }: { reached: Money; could: Money }) {
       aria-label={t('wealth.feeImpact.bar', { reached: formatMoney(reached), could: formatMoney(could) })}
     >
       <div className="h-full bg-ink-tertiary" style={{ width: `${String(filled)}%` }} />
-    </div>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="mb-4 border-b border-hairline pb-2 text-caption font-medium text-ink-secondary uppercase">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
-function Figure({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string | undefined
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-caption font-medium text-ink-secondary uppercase">{label}</span>
-      {children}
-      {hint !== undefined && hint !== '' && (
-        <span className="text-caption text-ink-secondary">{hint}</span>
-      )}
-    </div>
-  )
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
     </div>
   )
 }

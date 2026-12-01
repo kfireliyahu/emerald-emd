@@ -52,6 +52,9 @@ import { today } from '@/ui/today.ts'
 import { AMOUNT_FIELD, Seg } from '@/ui/wealth/parts.tsx'
 import { MoreButton, removeQuestion, type Menu } from '@/ui/wealth/rowMenu.tsx'
 import { useWealthWords, type WealthWords } from '@/ui/wealth/words.ts'
+import { errorText } from '@/core/errorText.ts'
+import { Centered } from '@/ui/components/Centered.tsx'
+import { useDocumentWrite } from '@/ui/useDocumentWrite.ts'
 
 /**
  * **Goals, answered first** (M64 U10, D-622; M28 U8 made it the page that
@@ -87,7 +90,7 @@ export function Goals() {
   const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
   const [editingDeposit, setEditingDeposit] = useState<{ isNew: boolean; deposit: SavingDeposit } | undefined>()
-  const [problem, setProblem] = useState<string | undefined>()
+  const { write, problem, setProblem } = useDocumentWrite()
   const [showClosed, setShowClosed] = useState(false)
   const [typed, setTyped] = useState<Readonly<Record<string, string>>>({})
   const [menu, setMenu] = useState<Menu | undefined>()
@@ -113,16 +116,6 @@ export function Goals() {
     setSearch({}, { replace: true })
   }, [editId, goals, setSearch])
 
-  const write = (work: (database: import('sql.js').Database, now: number) => void): boolean => {
-    setProblem(undefined)
-    try {
-      mutate((database) => work(database, Date.now()))
-      return true
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
   // Closing from a row's menu, with what it did and its Undo said above the list (M64 F72).
   const closing = useGoalClose(write)
 
@@ -170,7 +163,7 @@ export function Goals() {
                   savedId = saveGoalAnswer(database, answer, Date.now()).id
                 })
               } catch (error) {
-                setGoalProblem(error instanceof Error ? error.message : String(error))
+                setGoalProblem(errorText(error))
                 return
               }
               close(savedId)
@@ -744,12 +737,4 @@ function applyDraft(db: import('sql.js').Database, draft: DepositDraft, now: num
   // `source_kind` is deliberately not among what an edit writes: correcting the
   // amount of a growth row must not turn it into a manual deposit.
   updateDeposit(db, deposit.id, { goalId: deposit.goalId, date: deposit.date, amount: deposit.amount, holdingId: deposit.holdingId, note: deposit.note }, now)
-}
-
-function Centered({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 text-center text-ink-secondary">
-      <p className="max-w-md">{children}</p>
-    </div>
-  )
 }

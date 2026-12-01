@@ -75,6 +75,45 @@ export function Tag({ tone = 'plain', children }: { tone?: TagTone; children: Re
   )
 }
 
+/**
+ * A labelled figure on a fund's pages — the label in small capitals above it and
+ * a hint under it (M67 U7: Deposit check, Fee impact and a fund's page each
+ * wrote it). `stretch` lets its lines run the column's width, as Fee impact's do.
+ */
+export function Figure({
+  label,
+  hint,
+  stretch = false,
+  children,
+}: {
+  label: string
+  hint?: string | undefined
+  stretch?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className={`flex flex-col${stretch ? '' : ' items-start'} gap-0.5`}>
+      <span className="text-caption font-medium text-ink-secondary uppercase">{label}</span>
+      {children}
+      {hint !== undefined && hint !== '' && (
+        <span className="text-caption text-ink-secondary">{hint}</span>
+      )}
+    </div>
+  )
+}
+
+/** A section of a fund's page under a ruled small-capitals heading; `roomy` puts a step more under the rule, as Fee impact does. */
+export function Section({ title, roomy = false, children }: { title: string; roomy?: boolean; children: ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className={`${roomy ? 'mb-4' : 'mb-3'} border-b border-hairline pb-2 text-caption font-medium text-ink-secondary uppercase`}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
 /** `.src`: the quiet line under a name. */
 export function Src({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`text-caption text-ink-secondary ${className}`}>{children}</div>
