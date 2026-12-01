@@ -5636,6 +5636,56 @@ answer: incremental with tsBuildInfoFile under node_modules/.cache/tsc. build:pl
 state: live
 affects: "docs/02-architecture.md\ndocs/conventions.md"
 
+### D-705
+date: 2026-12-01
+milestone: M67
+scope: plugin
+title: The shell may import a file from src/ that imports nothing: its words, and the dependency-free helpers in src/core/
+question: May electron/ import code from src/ beyond its words?
+answer: Yes, a src/ file that imports nothing that runs: src/core/errorText.ts, text.ts and hash.ts today. electron/language.test.ts lists every such import and checks each target imports nothing. bridge.ts still imports no Node module that runs.
+state: live
+affects: "docs/02-architecture.md\nelectron/language.test.ts"
+
+### D-706
+date: 2026-12-01
+milestone: M67
+scope: plugin
+title: The plugin finds a format by name in one place, src/plugin/formatLookup.ts, and every tool refuses an unsettled table
+question: Where does a plugin tool look a format up by name, and what does it refuse?
+answer: formatLookup.ts `resolve(document, name, declared?)`: a missing name (`This document has no format called X. It has A, B.`), an unreadable format, and a table that does not match its declaration. The pure lookup is domain/format/named.ts `formatNamed`, which the app's export uses. arrange_views and the dashboard go through it.
+state: live
+affects: "src/plugin/tools/formats.ts\nsrc/plugin/tools/views.ts\nsrc/plugin/tools/dashboard.ts\nsrc/data/export/formatExport.ts"
+
+### D-707
+date: 2026-12-01
+milestone: M67
+scope: plugin
+title: A rollup prints a real number to six significant digits, as a verdict does
+question: How many digits does a rollup's group print for a real number?
+answer: Six significant, through identity.ts figureText (the maintainer's ruling, 2026-12-01). rollup.ts' function is groupFigureText; export.ts' plain decimal is decimalText.
+state: live
+affects: "src/domain/format/rollup.ts\nsrc/domain/format/aggregate.ts\nsrc/domain/format/export.ts"
+
+### D-708
+date: 2026-12-01
+milestone: M67
+scope: plugin
+title: A write tool's run is writeRun(build, commits): the path, whether it commits, and the mutation, written once
+question: How is a new write tool's run written?
+answer: `run: writeRun((args) => mutation)` from plugin/write.ts, with `writesNow` as the second argument for a first-call write; `commitArg` and `readRecords` from tools/tool.ts. The definition stays hand-written, its commit wording its own.
+state: live
+affects: "src/plugin/write.ts\nsrc/plugin/tools/tool.ts"
+
+### D-709
+date: 2026-12-01
+milestone: M67
+scope: plugin
+title: The ledger's stored lists are read with the strict reader: a damaged list reads as empty, never partly
+question: How does a repository read a stored JSON list of strings?
+answer: With src/domain/format/stringList.ts stringListOf and an explicit `?? []`; the lenient reader is gone. repositories/json.ts is cells.ts, holding moneyCells, textOf and decodeEach.
+state: live
+affects: "src/data/repositories/cells.ts\nsrc/data/repositories/documentTemplateRepository.ts\nsrc/data/repositories/institutionRepository.ts"
+
 <!-- emerald: finding.format.md -->
 ---
 format: finding
@@ -6337,7 +6387,8 @@ evidence: "`requireString(args,'path')` 89x; `args['commit'] === true` 51x (not 
 action: merge
 into: src/plugin/tools/tool.ts: `commitArg(args)`, `COMMIT_PROP`, `readRecords(args, key, max)`, and a `batchWriteTool({definition, item, plan, describe, apply})` factory that writes run()
 risk: Low per tool, but touches ~40 files; the 17 commit wordings may be deliberate per tool.
-state: open
+state: done
+outcome: M67 U8: `writeRun(build, commits)` in plugin/write.ts builds 22 write tools' run; `commitArg` and `readRecords` in tools/tool.ts, `commitArg` at every `args['commit'] === true`, readRecords in fixed, funds, paychecks, goalRhythm. Definitions untouched (each tool's commit wording kept, so the tool list does not grow); a run that uses the path itself (ingest, intake, transfers, waiting, rules) and the 'in one call.' ceilings (categorize, taxonomy) stay hand-written (D-708).
 
 ### DUP-11
 found_by: M67 U0
@@ -6349,7 +6400,8 @@ evidence: moneyCells 3x byte-identical; decodeAll 6x the same loop (decode each,
 action: merge
 into: src/data/repositories/json.ts (rename cells.ts): moneyCells, textOf, decodeEach(rows, decode)
 risk: None; within the 'repository owns its SQL' rule since only decoding helpers move.
-state: open
+state: done
+outcome: M67 U8: src/data/repositories/json.ts is cells.ts with moneyCells, textOf and decodeEach; the three moneyCells, six decodeAll loops and two text() copies use them.
 
 ### DUP-12
 found_by: M67 U0
@@ -6361,7 +6413,8 @@ evidence: "Repository one is lenient (drops non-strings, [] on bad JSON); engine
 action: maintainer
 into: src/domain/format/stringList.ts, with callers choosing `?? []` explicitly
 risk: A ledger setting with one bad entry would read as missing instead of partially.
-state: open
+state: done
+outcome: M67 U8: the lenient stringListOf is gone; documentTemplate's pinned fields and institution aliases read with src/domain/format/stringList.ts `?? []`; test: a pinned list with a damaged entry reads as no pins (D-709).
 
 ### DUP-13
 found_by: M67 U0
@@ -6373,7 +6426,8 @@ evidence: "core/id splits chars above U+00FF into two bytes; reread runs two see
 action: maintainer
 into: src/core/hash.ts with the variants named for what they are (idHash, fingerprint64, folderHash)
 risk: High if unified: these values are persisted (ids, reread fingerprints, backup folder names); changing any orphans existing data. Only naming/colocating is safe.
-state: open
+state: done
+outcome: M67 U8: src/core/hash.ts with idHash (core/id.ts), fingerprint64 (reread.ts) and folderHash (electron/bridge.ts); hash.test.ts pins the values each wrote before.
 
 ### DUP-14
 found_by: M67 U0
@@ -6385,7 +6439,8 @@ evidence: 16-line exact clone `const backupFileSystem: BackupFileSystem = { read
 action: merge
 into: export it once beside bridge.ts (e.g. electron/nodeBackupFs.ts), imported by both
 risk: The plugin bundle must not pull Electron; the adapter is node-only so it is safe if kept out of bridge's Electron imports.
-state: open
+state: done
+outcome: M67 U8: `nodeBackupFileSystem(fs, path)` in electron/bridge.ts, each caller handing its own node imports so bridge.ts still imports nothing that runs; electron/documents.ts and plugin/backup.ts use it.
 
 ### DUP-15
 found_by: M67 U0
@@ -6397,7 +6452,8 @@ evidence: Identical 3-line bodies.
 action: merge
 into: src/plugin/paths.ts (or export the one in exportCommand.ts)
 risk: exportCommand.ts has uncommitted edits on conversation-gaps right now.
-state: open
+state: done
+outcome: M67 U8: watchCommand.ts imports exportCommand.ts' shownPath.
 
 ### DUP-16
 found_by: M67 U0
@@ -6409,7 +6465,8 @@ evidence: "Same names, different precision/format; the aggregate comment says 's
 action: maintainer
 into: one figureText(value, digits) in src/domain/format/identity.ts; rename export.ts moneyText to decimalText
 risk: Changing rollup precision changes what a rollup answer prints.
-state: open
+state: done
+outcome: M67 U8: the rollup's figureText is groupFigureText and prints a real through identity.ts' figureText, six significant digits; aggregate's trim is gone into it; export.ts' moneyText is decimalText (D-707). Test in rollup.test.ts.
 
 ### DUP-17
 found_by: M67 U0
@@ -6434,8 +6491,8 @@ evidence: Three FSI…PDI wrappers and one LRI wrapper; only viewAnswers names i
 action: merge
 into: src/core/text.ts `isolated(text)` and `isolatedLtr(text)` (core so electron can import it too)
 risk: None; same characters.
-state: open
-outcome: M67 U7: isolated and isolatedLtr in core/text.ts replace viewAnswers', ByMerchant's and months' copies; electron/recents.ts:69 is M67 U8's.
+state: done
+outcome: M67 U7: isolated/isolatedLtr in core/text.ts for the screens. M67 U8: electron/recents.ts' isolate is gone for core's isolated, in recents.ts and main.ts.
 
 ### DUP-19
 found_by: M67 U0
@@ -6472,7 +6529,8 @@ evidence: "67 and 29 identical lines. Deliberate: the engine may not import i18n
 action: maintainer
 into: keep (test-guarded), or let the engine return keys only and the plugin read src/i18n/en
 risk: Moving the plugin to read the catalogue makes the plugin depend on i18n.
-state: open
+state: kept
+outcome: Kept by the maintainer's ruling (M67 U8 brief): the engine's English twins stay, guarded by tests, since the plugin answers in English.
 
 ### DUP-21
 found_by: M67 U0
@@ -6484,7 +6542,8 @@ evidence: jscpd: 22+18+12+11 lines (demo-showcase/demo-year, including `money` a
 action: merge
 into: scripts/lib/demo.mjs and scripts/lib/shots.cjs
 risk: None in the product; scripts only.
-state: open
+state: done
+outcome: M67 U8: scripts/lib/demo.mjs (XLSX, generator, cents, major, shekels, strictCall, fileRules, billIds) for demo-showcase and demo-year; scripts/lib/shots.cjs (serveFolder, listen) for make-demo-poster and make-demo-shots.
 
 ### DUP-22
 found_by: M67 U0
@@ -6496,7 +6555,8 @@ evidence: jscpd intra-file clones of 12-21 lines each (schema item blocks, unit-
 action: merge
 into: a local helper in each file
 risk: Low; local refactors.
-state: open
+state: done
+outcome: M67 U8: local helpers in row.ts (coerceOffered), declaration.ts (numericName), savings.ts (idNameAndKind), goalRhythm.ts (goalOf; the run skeletons went to writeRun), wealth.ts (projectionTool). Left as they were: intake.ts, DeductionTypes.tsx, MakeBlock.tsx and exportFiles.ts (moved since the survey), each a 12-line local repeat.
 
 ### DUP-23
 found_by: M67 U0
@@ -6592,8 +6652,8 @@ evidence: `error instanceof Error ? error.message : String(error)` (and `err`/`e
 action: merge
 into: src/core/errorText.ts `messageOf(error: unknown): string` (core so electron and domain may reach it)
 risk: None beyond churn; purely mechanical.
-state: open
-outcome: M67 U7: src/core/errorText.ts, used in all 31 src/ui files; 33 sites in 23 files outside src/ui (plugin, electron, App, state, domain, data, demo) are M67 U8's.
+state: done
+outcome: M67 U7: src/core/errorText.ts in the 31 src/ui files. M67 U8: the 33 sites in 23 files outside src/ui, electron's three included (D-705 lets the shell import a src/ file that imports nothing).
 
 ### DUP-30
 found_by: M67 U0
@@ -6681,8 +6741,8 @@ evidence: Four English copies of `slice(0,-1).join(', ') + ' and ' + last`; eigh
 action: merge
 into: core/text.ts `listed` for English answers; viewAnswers.ts `joined(t, parts)` (moved to src/i18n/) with one catalogue key for the UI
 risk: Hebrew wording: the five keys might have different Hebrew conjunction forms; check he/*.ts before collapsing keys. exportCommand.ts is being edited on this branch now.
-state: open
-outcome: M67 U7: src/i18n/joined.ts (joined, joinedMaqaf; keys views.and and views.andMaqaf) for the screens; domain/format/reread.ts uses core's listed; the plugin copies (exportCommand.ts, tools/formats.ts, tools/views.ts) are M67 U8's.
+state: done
+outcome: M67 U7: src/i18n/joined.ts for the screens, reread.ts on core's listed. M67 U8: exportCommand.ts (and its rowsOf onto plural), tools/formats.ts, tools/views.ts and near.ts use core's listed.
 
 ### DUP-8
 found_by: M67 U0
@@ -6694,7 +6754,8 @@ evidence: Each does `listFormats(db).find(one => one.name === name)` and returns
 action: merge
 into: one resolver (formats.ts `resolve`, moved to src/plugin/formatLookup.ts), with a pure `formatNamed(declared, name)` in src/domain/format for data/export
 risk: views/dashboard would start refusing an unsettled table they currently serve — a behaviour change, arguably the fix.
-state: open
+state: done
+outcome: M67 U8: src/plugin/formatLookup.ts `resolve` (moved from tools/formats.ts) over a pure `formatNamed` in src/domain/format/named.ts, which the app's export uses; views and the dashboard (format and block) go through it, so they now refuse an unreadable format and an unsettled table (test in tools/views.test.ts). One refusal wording, names plain (D-706).
 
 ### DUP-9
 found_by: M67 U0
@@ -6706,7 +6767,8 @@ evidence: The two findHolding bodies are identical (17-line jscpd clone): by id,
 action: merge
 into: src/plugin/tools/pick.ts `byIdOrName(items, wanted, { noun, listedBy })`
 risk: Low; refusal wording would be unified.
-state: open
+state: done
+outcome: M67 U8: `byIdOrName` in src/plugin/tools/pick.ts serves both findHolding copies. savings' resolvePlace/resolveHolding (create when missing, first match) and goalRhythm's findGoal (first match, no refusal) keep their own semantics: merging them would change their answers.
 
 ### ENV-1
 found_by: M67 U0
@@ -18563,14 +18625,18 @@ paths: "src/ui/\nsrc/core/"
 milestone: M67
 scope: plugin
 title: One implementation per job in the plugin, the repositories and the scripts: one format resolver, a write-tool factory, shared row helpers
-state: in_progress
+landed: 2026-12-01
+decision: D-705
+state: built
 brief: "Maintainer's ruling, 2026-12-01 (decision 8): every merge. Findings: `format_rows finding match:{ref:[DUP-8, DUP-9, DUP-10, DUP-11, DUP-12, DUP-13, DUP-14, DUP-15, DUP-16, DUP-20, DUP-21, DUP-22]}`.\n\nOne format resolver with its refusal (DUP-8: written five times, and three of them skip the unsettled-table check, which is a bug to fix with a test); finding a holding by id or unique name once (DUP-9); a write-tool factory, definition plus item reader plus plan, describe and apply, that the write tools are built with, along with `requireString`/`commit` helpers in tool.ts (DUP-10, 89 and 51 repeats); the repositories' row helpers once (DUP-11); the ledger's settings read lists with the strict reader M45 named, with a test on a damaged list (DUP-12); the three FNV hashes in one file with honest names, values unchanged since they are stored (DUP-13); the backup fs adapter once (DUP-14); shownPath once (DUP-15); a rollup prints a real number to 6 significant digits, as a verdict does (DUP-16, the maintainer, 2026-12-01); the demo scripts' shared setup and money helpers once (DUP-21); the in-file repeats (DUP-22). Kept by ruling: the engine's English twins of catalogue sentences, guarded by tests, since the plugin answers in English (DUP-20) — mark it `kept`.\n\nNo tool's answer changes except DUP-8's fix and DUP-16: the plugin's tests and the ask-cold check say so. Each finding taken: state `done` with an `outcome`.\nDriver, 2026-12-01, from M67 U7's report: also finish what U7 left outside src/ui. DUP-3: use src/core/errorText.ts at the 33 sites in 23 files outside src/ui — plugin write.ts (5), tools/plan.ts (2), document.ts (2), tools/taxonomy.ts, tools/landing.ts, tools/intake.ts, tools/formats.ts, tools/categoryEdits.ts, store.ts, server.ts, formatWatch.ts, files.ts, elsewhere.ts; electron updates.ts (2), documents.ts (electron may not import src/core today: give it the one helper the way the shell shares code, or a twin with a test that they agree); App.tsx (2), state/documentStore.ts, domain/format/jsonRows.ts, data/storage/fileSystem.ts, data/repositories/formatRowRepository.ts, demo/main.tsx, demo/tour/main.tsx, demo/tour/player.ts. DUP-7: the plugin's sentence-list copies (exportCommand.ts:112, plugin/tools/formats.ts:1526, plugin/tools/views.ts:801) onto core's listed. DUP-18: electron/recents.ts:69's bidi isolation onto core/text.ts's isolated (same constraint as electron above). Mark DUP-3, DUP-7 and DUP-18 done when finished."
-files: "src/plugin/tools/tool.ts\nsrc/plugin/tools/formats.ts\nsrc/plugin/write.ts\nsrc/data/repositories/"
+files: "src/plugin/formatLookup.ts\nsrc/domain/format/named.ts\nsrc/plugin/write.ts\nsrc/plugin/tools/tool.ts\nsrc/plugin/tools/pick.ts\nsrc/data/repositories/cells.ts\nsrc/core/hash.ts\nelectron/bridge.ts\nelectron/language.test.ts\nsrc/domain/format/rollup.ts\nscripts/lib/demo.mjs\nscripts/lib/shots.cjs\nsrc/plugin/tools/views.ts\nsrc/plugin/tools/dashboard.ts"
 blocks: ["M67 U4"]
 taken_by: run-milestone driver
 started: 2026-12-01
 branch: m67-cleanup
+commit: 5cd5310
 paths: "src/plugin/\nsrc/data/repositories/\nsrc/core/\nelectron/bridge.ts\nscripts/demo/"
+report: M67 U8 built at 5cd5310 on m67-cleanup. One home each: format resolver src/plugin/formatLookup.ts over pure domain/format/named.ts formatNamed (DUP-8); arrange_views, a format's dashboard and a dashboard block skipped the unsettled-table and unreadable checks and now refuse, tested in tools/views.test.ts; one refusal wording, names plain. byIdOrName in tools/pick.ts (DUP-9; savings' create-when-missing resolvers and goalRhythm's findGoal kept, merging would change answers). writeRun in write.ts builds 22 write tools, commitArg/readRecords in tool.ts, definitions untouched so the tool list did not grow (DUP-10). repositories/json.ts is cells.ts with moneyCells/textOf/decodeEach (DUP-11); strict stringListOf for template pins and institution aliases with a damaged-list test (DUP-12). src/core/hash.ts idHash/fingerprint64/folderHash, values pinned by a test (DUP-13). nodeBackupFileSystem factory in bridge.ts (DUP-14). shownPath once (DUP-15). Rollup reals to 6 significant digits via groupFigureText; export's moneyText is decimalText (DUP-16). scripts/lib/demo.mjs and shots.cjs (DUP-21). Local helpers in row.ts, declaration.ts, savings.ts, goalRhythm.ts, wealth.ts; intake.ts, DeductionTypes.tsx, MakeBlock.tsx, exportFiles left (DUP-22). errorText at 33 sites outside src/ui incl. electron, core listed in the plugin, recents uses core isolated (DUP-3, DUP-7, DUP-18); D-705 lets the shell import src files that import nothing. DUP-20 kept. Found: M67 U6's hooks tests left emerald-hooks in the system temp folder (the full suite's teardown failed); commands.test.ts now points EMERALD_HOOK_CACHE at a tempDir. Full suite green apart from that, typecheck green, check:cold 14 runs 0 failed, 7 flagged (descriptions unchanged).
 
 ### M67 U9
 milestone: M67
